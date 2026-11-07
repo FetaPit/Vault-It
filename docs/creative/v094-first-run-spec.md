@@ -14,6 +14,62 @@ Code refs are to `index.html` at b79ee52 (release/pioneer-v2 head).
 | Married couples | Not covered. | Gap |
 | No account area | An Account box exists (Settings, box 1, `#set-account`) but Settings is not signposted on a phone. | Findability |
 
+## 0. Sign-in and onboarding house build (top priority, Pete via EA, 7 Nov)
+
+Ask: the House Builder house **builds** behind sign-up and onboarding, not only a finished house behind the email step.
+Grounded in `v092/signin-house-3d` (2ae43b5) and brief `docs/creative/briefs/signin-house-3d.md` (dd2d82c). I read that code and brief; I have not run the build, so every number below is a target for Pete T to measure.
+
+What exists: `HB3D.SigninHouse` (`src/hb3d/house_gl.js`), instanced raw WebGL, model built in a worker (about 0.5 s), one turn per 50 s, pointer push uniform (`uExp`, `uPush`), still WebP poster, canvas drawn only on the email step. Fallbacks: reduced motion, no WebGL, software GPU, Save-Data, 2 cores or fewer, under 2 GB, `?signin3d=0`.
+
+### (a) Build sequence and timing
+Drive it with one uniform, `uBuild` (0 to 1), revealing each brick by its centre height, the same trick `uExp` already uses. No new model data, no new bytes.
+
+| Time | What happens |
+|---|---|
+| 0 to 0.4 s | Poster still is already showing. Canvas fades in on an empty plot: ground plate and foundation courses appear. |
+| 0.4 to 3.4 s | Courses rise bottom to top. Each brick drops about 12 percent of house height, eases in (cubic out), staggered by height with a little noise so it reads as laying, not a wipe. |
+| 3.0 to 4.2 s | Roof lifts on last, ridge line first. |
+| 4.2 to 4.8 s | Door and windows pop in (windows take a short teal glow). |
+| 4.8 to 6.0 s | Settles: turn speed eases from about 3 times to the 50 s turn. Pointer push is live from 4.8 s. |
+
+Rules: plays once per page load, on the first email step shown. Returning to the email step later shows the finished house at once. Total 6 s. The card is usable from 0 s; the build never waits for or slows input. Start only after idle and the email field is usable (brief amendment), cross-fade over 400 ms.
+
+### (b) One continuous scene behind sign-up and onboarding
+- Move the canvas out of the email step into a single fixed layer under both `#login-overlay` and `#welcome-overlay`. One house, one WebGL context, for the whole first run: email, code, PIN, welcome, each onboarding step.
+- Today it stops on code and PIN. Change to **freeze on the last frame** (stop the loop, keep the canvas) so the house does not vanish between steps. Resume when the step needs motion. Free the context when onboarding closes, as now.
+- Panels dim the scene with a scrim (see (e)). The house stays visible as a band above or beside the panel at 390, and large behind the panel at 1100 and 1440.
+- Reactions to answers (small, optional, in this order of value):
+  1. **Home type:** picking a type swaps the model. Worker rebuilds (about 0.5 s), then a quick 1.2 s re-assemble, not a full 6 s build. Skipped question keeps the detached house.
+  2. **Progress:** each onboarding step done lights one more window (teal). Cheap: one uniform.
+  3. No reaction to money answers. The house must not imply a price or a deposit.
+
+### (c) Fallbacks and first-load budget
+Keep all existing fallbacks unchanged. Budget (Pete T to measure and report):
+- Critical path: still WebP shows first. No render-blocking script added. No new host. No new bytes for the build (uniform only).
+- Worker build at most 0.6 s, off the main thread. Any main-thread task at most 50 ms (brief says 100; tighten), checked with a long task observer in the test.
+- Frame JS at most 4 ms. Auto-fall back to the still if median frame time is over 33 ms across the first 60 frames, or on context loss.
+- DPR cap 1.5 on phones, 1.25 if the first frames are slow. Pause when the tab is hidden.
+- Test: canvas never takes focus or clicks; typing and autofill unaffected; card position unchanged against fd3a031.
+
+### (d) Reduced motion
+Show the finished still. No build, no turn, no pointer push, no window glow. Home type answer: cross-dissolve to the still, one image per type only if Pete wants it (decision below), otherwise keep the single still. Respect both `prefers-reduced-motion` and the in-app reduced-motion switch (both already read in `_ahSceneWanted`).
+
+### (e) Light and dark legibility
+- Scrim under every panel: Night `bg / .78`, Daylight `bg / .82`, plus a 10 px blur only where the GPU is not software (blur is the costly part). Measure text contrast against the worst frame (bright roof or brick under the card), target 4.5:1 for body and 3:1 for large text.
+- Daylight: scene is tinted to paper, bricks lower in saturation, no bloom. Check the Help and gold button on Daylight.
+- During the build (first 6 s) hold the scrim at the higher value, then ease it down. Motion behind text is the legibility risk, so the card never goes below the contrast target at any frame.
+- Shots at 390, 690, 1100, 1440, Night and Daylight, at 0.5, 2, 4 and 6 s. Type floor 10.5 px, FCA line stays visible, no sideways scroll.
+
+### (f) Who builds what, and what needs Pete
+Pete T builds: `uBuild` and the timing curve, moving the canvas to the shared layer, freeze and resume, window glow uniform, the budget measurements, the tests (build runs once, reduced motion shows the still, no canvas on the wrong steps, no new host, long task limit).
+Pedro reviews shots, then rollout-qc. This also needs the existing v0.9.2 preview approval first, since the build sits on top of that branch.
+Needs a Pete decision:
+1. Is the 6 s build right, or shorter (4 s) so it never feels like waiting? Recommend 4 s on a returning device, 6 s on first ever load.
+2. House changes with home type, or stays one detached house all the way through? (Recommend it changes, it is the strongest sign the app listens.)
+3. Windows lighting with progress: yes or no?
+4. One reduced-motion still, or one per home type (adds image weight)?
+5. Should the v0.9.2 house ship on its own first, with the build as the next step? (Recommend yes, lower risk for 0.9.4.)
+
 ## 1. First-run flow
 
 Principle: the first screen after sign-in is hers. Sample data must never be mixed into a real person's numbers.
