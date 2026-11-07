@@ -75,9 +75,12 @@ Pension line on the roadmap:
 
 Only the Help button (above) failed. Welcome and login cards, the demo chip and the Feedback pill sit inside the viewport at all four widths in both themes and no page scrolls sideways (measured scrollWidth equals viewport). The login card on Daylight reads clean. Screenshots not committed (git-ignored `shots/`).
 
-## Questions for Pete
+## Decisions (Pete, 7 Nov 2026, "1 yes 2 yes", taken as yes to the recommendations)
 
-1. Couples: ship the "my share" toggle in v0.9.4, or note it for v0.9.5? (Recommend 0.9.5, with the one question in onboarding now.)
-2. Should signed-out visitors still land on the Alex demo, or on an empty app with a "Try with sample data" button? (Recommend the button: less confusing, and honest.)
-3. Email change: is `send-auth-email` able to confirm a new address today? Needs David.
-4. Billing wording ("no card until the trial ends") must match Stripe. Confirm.
+1. Couples: the "do you share bills" onboarding question ships now; the per-line "my share" toggle is v0.9.5.
+2. Signed-out visitors land on an empty app with a **Try with sample data** button, not on Alex.
+
+## Open for David
+
+3. Can `send-auth-email` confirm a new address today (Change email)?
+4. Billing wording ("no card until the trial ends") must match the real Stripe flow.
