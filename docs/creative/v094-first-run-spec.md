@@ -63,12 +63,12 @@ Show the finished still. No build, no turn, no pointer push, no window glow. Hom
 ### (f) Who builds what, and what needs Pete
 Pete T builds: `uBuild` and the timing curve, moving the canvas to the shared layer, freeze and resume, window glow uniform, the budget measurements, the tests (build runs once, reduced motion shows the still, no canvas on the wrong steps, no new host, long task limit).
 Pedro reviews shots, then rollout-qc. This also needs the existing v0.9.2 preview approval first, since the build sits on top of that branch.
-Needs a Pete decision:
-1. Is the 6 s build right, or shorter (4 s) so it never feels like waiting? Recommend 4 s on a returning device, 6 s on first ever load.
-2. House changes with home type, or stays one detached house all the way through? (Recommend it changes, it is the strongest sign the app listens.)
-3. Windows lighting with progress: yes or no?
-4. One reduced-motion still, or one per home type (adds image weight)?
-5. Should the v0.9.2 house ship on its own first, with the build as the next step? (Recommend yes, lower risk for 0.9.4.)
+Decisions (Pete, 8 Nov 2026):
+1. Build runs 6 s on every first show (no 4 s variant).
+2. The house changes with the home type.
+3. Windows light up with onboarding progress.
+4. Reduced motion uses one still for every home type.
+5. The v0.9.2 house ships first; the build follows as the next step on top of it.
 
 ## 1. First-run flow
 
