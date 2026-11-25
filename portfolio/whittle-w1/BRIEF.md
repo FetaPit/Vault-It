@@ -13,7 +13,7 @@ The same piece also supports the Leonardo 3D Multimedia Designer application.
 ## Honesty rules (read first)
 
 1. The hero model must be modelled by Pete, in software he will name on the CV. Blender, or a 3DS Max trial. Do not claim 3DS Max unless it was used.
-2. The v0 viewer in this folder uses **placeholder geometry generated in code**. It proves the exploded-view interaction only. It is not Pete's modelling and must never be shown as such. It is replaced by Pete's exported glTF.
+2. The v0 viewer in this folder uses **placeholder geometry generated in code**. It proves the exploded-view interaction only. It is not Pete's modelling and must never be shown as such. It is replaced by Pete's exported glTF. Update v1: the viewer now loads a code-generated reference GLB (`source/model/`, see its README). Still not Pete's modelling, still replaced by his own glTF.
 3. The RAF Museum's "Explore Frank Whittle's Jet Engine" panel is a physical exhibit. No open licence or downloadable model was found. It is inspiration only. Nothing is copied. Do not call this "open source".
 4. The two reference images supplied (a blueprint sheet for a fictional "Bronto 4-X-VA" engine, and a turbojet core exploded render) are inspiration for layout and interaction only. Do not reuse their artwork, names, text or branding.
 5. Label everything: "Simplified educational model, built from public specs, not an engineering drawing."

@@ -52,7 +52,7 @@ th{color:var(--muted);font-weight:500}
 </head>
 <body>
 <div class="bar">
-  <div><b>Whittle W.1 | exploded view</b><small>INDEPENDENT SPEC PROJECT | v0 PLACEHOLDER GEOMETRY</small></div>
+  <div><b>Whittle W.1 | exploded view</b><small id="tagline">INDEPENDENT SPEC PROJECT | v0 PLACEHOLDER GEOMETRY</small></div>
   <button class="btn" id="bTheme" type="button" aria-pressed="false">Daylight</button>
 </div>
 <main>
@@ -122,7 +122,7 @@ th{color:var(--muted);font-weight:500}
     <div><span>Project</span>Independent spec project</div>
     <div><span>Drawing</span>Whittle W.1, simplified educational model</div>
     <div><span>View</span>Exploded isometric, schematic, 1 unit = 100 mm</div>
-    <div><span>Status</span>v0: placeholder geometry generated in code, to be replaced by a hand-modelled glTF</div>
+    <div><span>Status</span><i id="statusText" style="font-style:normal">v0: placeholder geometry generated in code, to be replaced by a hand-modelled glTF</i></div>
     <div><span>Viewer</span>Vault-It 3D engine camera, orbit and themes</div>
     <div><span>Not</span>An engineering drawing</div>
   </section>
@@ -155,7 +155,7 @@ var PARTS=[
  {n:"Bearing housing",f:"Supports the shaft at the hot end.",k:"struct",dx:7.2,rl:0,an:[5.7,1.3,0]},
  {n:"Jet pipe",f:"Lets the gas out fast, which makes thrust.",k:"hot",dx:9.6,rl:0,an:[6.5,2.3,0]}
 ];
-var SHAFT=8;
+var CULL=location.search.indexOf("cull=0")<0,SHAFT=8,SHX=[-1.2,7.4],PX=[];
 
 /* ---- placeholder geometry, generated in code ---- */
 var FACES=[];
@@ -226,7 +226,7 @@ function build(){
   /* 10 jet pipe */
   shellPair(10,[[5.0,2.9],[6.5,2.3],[8.0,1.6]],28,.15);
 }
-build();
+build();computePX();
 
 /* ---- gas path for the airflow overlay: [x, radius, azimuth weight, hot] ---- */
 var PATH=[[-8.4,1.3,1,0],[-4.9,1.1,1,0],[-3.6,1.2,1,0],[-3.6,3.6,1,0],[-3.0,4.3,.7,0],[-2.6,4.95,.3,0],[3.4,4.95,0,0],[3.2,3.25,0,0],[-1.2,3.3,0,0],[-1.3,3.0,0,1],[3.0,2.8,0,1],[3.9,1.8,0,1],[4.6,1.4,0,1],[5.8,1.0,0,1],[8.6,.55,0,1]];
@@ -253,16 +253,19 @@ var COL={dark:{cold:[68,192,185],hot:[240,140,60],rotor:[232,197,106],shaft:[201
 
 function partOff(pi,x,ia,e){
   var p=PARTS[pi],dx=p.dx;
-  if(pi===SHAFT)dx=x<0?-1.2:7.4;
+  if(pi===SHAFT)dx=x<0?SHX[0]:SHX[1];
   var rl=p.rl*e;
   return [dx*e,ia==null?0:rl*Math.cos(ia),ia==null?0:rl*Math.sin(ia)];
+}
+function computePX(){
+  PX=PARTS.map(function(){return [1e9,-1e9]});
+  FACES.forEach(function(F){F.p.forEach(function(q){var r=PX[F.pi];if(q[0]<r[0])r[0]=q[0];if(q[0]>r[1])r[1]=q[0]})});
 }
 function extent(e){
   var lo=1e9,hi=-1e9;
   PARTS.forEach(function(p,i){
-    var a=i===SHAFT?-5.2-1.2*e:null,b=i===SHAFT?5.9+7.4*e:null;
-    var x0=a!==null?a:-8+p.dx*e,x1=b!==null?b:8+p.dx*e;
-    if(i!==SHAFT){var ranges=[[-8,-5],[-5.2,-2.4],[-4.2,-3.2],[-2.8,3.4],[-1.95,3.4],[-1.95,-1.4],[3.6,4.2],[4.35,4.85],0,[5,6.2],[5,8]];var r=ranges[i];if(r){x0=r[0]+p.dx*e;x1=r[1]+p.dx*e}}
+    var r=PX[i];if(!r||r[0]>r[1])return;
+    var x0=r[0]+(i===SHAFT?SHX[0]:p.dx)*e,x1=r[1]+(i===SHAFT?SHX[1]:p.dx)*e;
     lo=Math.min(lo,x0);hi=Math.max(hi,x1);
   });
   return [lo,hi];
@@ -293,6 +296,7 @@ function render(ts,dt){
     }
     off=partOff(F.pi,F.c[0],F.ia,e);
     var cx=F.c[0]+off[0]-mid,cy=F.c[1]+off[1],cz=F.c[2]+off[2];
+    if(CULL&&F.cull&&(F.n[0]*(cx-pos[0])+F.n[1]*(cy-pos[1])+F.n[2]*(cz-pos[2]))>0)continue;
     var z=(cx-pos[0])*fw[0]+(cy-pos[1])*fw[1]+(cz-pos[2])*fw[2];
     list.push({F:F,z:z,off:off});
   }
@@ -313,7 +317,7 @@ function render(ts,dt){
     var col=pal[PARTS[F.pi].k],sh=shade(F),a=ghost?.1:(day?.9:.93);
     c.beginPath();c.moveTo(sp[0][0],sp[0][1]);for(j=1;j<sp.length;j++)c.lineTo(sp[j][0],sp[j][1]);c.closePath();
     c.fillStyle="rgba("+(col[0]*sh|0)+","+(col[1]*sh|0)+","+(col[2]*sh|0)+","+a+")";c.fill();
-    c.strokeStyle="rgba("+pal.edge+","+(ghost?.12:(sel===F.pi?.7:.32))+")";c.lineWidth=sel===F.pi?1:.6;c.stroke();
+    if(sel===F.pi||sp.length<4||Math.abs((sp[1][0]-sp[0][0])*(sp[2][1]-sp[0][1])-(sp[2][0]-sp[0][0])*(sp[1][1]-sp[0][1]))>18){c.strokeStyle="rgba("+pal.edge+","+(ghost?.1:(sel===F.pi?.7:.22))+")";c.lineWidth=sel===F.pi?1:.5;c.stroke()}
     if(!ghost||sel===F.pi)drawn.push({sp:sp,pi:F.pi});
   }
   if(flow)drawFlow(e,mid,day,dt);
@@ -419,6 +423,62 @@ function setTheme(t){
 bTheme.addEventListener("click",function(){setTheme(engineTheme()==="light"?"dark":"light")});
 try{var saved=localStorage.getItem("vi-theme");if(saved==="light"||saved==="dark")setTheme(saved)}catch(_){}
 
+
+/* ---- glTF (GLB) loader: replaces the placeholder with the exported model when it is found ---- */
+function parseGLB(buf){
+  var dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error("not a GLB");
+  var jl=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl)));
+  var bo=20+jl+8,bin=bo;
+  function acc(i){
+    var a=json.accessors[i],bv=json.bufferViews[a.bufferView],off=bin+(bv.byteOffset||0)+(a.byteOffset||0),n=a.count*({SCALAR:1,VEC2:2,VEC3:3}[a.type]);
+    if(a.componentType===5126)return new Float32Array(buf,off,n);
+    if(a.componentType===5123)return new Uint16Array(buf,off,n);
+    return new Uint32Array(buf,off,n);
+  }
+  var S=10; /* metres to viewer units (1 unit = 100 mm) */
+  var parts=[],faces=[];
+  json.scenes[0].nodes.forEach(function(ri){
+    var root=json.nodes[ri],ex=root.extras;if(!ex)return;
+    var pi=parts.length;
+    parts.push({n:ex.name,f:ex.fn,k:ex.group,dx:ex.explode.dx*S,rl:ex.explode.rl*S,an:[ex.anchor[0]*S,ex.anchor[1]*S,ex.anchor[2]*S],stretch:ex.stretch?[ex.stretch[0]*S,ex.stretch[1]*S]:null});
+    var inst=root.children?root.children.map(function(ci){return json.nodes[ci]}):[root];
+    var mesh=json.meshes[(root.mesh!=null?root:inst[0]).mesh],pr=mesh.primitives[0];
+    var pos=acc(pr.attributes.POSITION),idx=acc(pr.indices);
+    inst.forEach(function(nd){
+      var ang=0,ia=null;
+      if(root.children){var q=nd.rotation;ang=2*Math.atan2(q[0],q[3]);ia=ang}
+      var ca=Math.cos(ang),sa=Math.sin(ang);
+      function V(k){var x=pos[k*3]*S,y=pos[k*3+1]*S,z=pos[k*3+2]*S;return [x,y*ca-z*sa,y*sa+z*ca]}
+      for(var t=0;t<idx.length;t+=3){
+        var A=V(idx[t]),B=V(idx[t+1]),C=V(idx[t+2]);
+        var ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];
+        var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz);if(l<1e-9)continue;
+        var cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,cz=(A[2]+B[2]+C[2])/3,rr=Math.hypot(cy,cz)||1;
+        faces.push({p:[A,B,C],pi:pi,n:[nx/l,ny/l,nz/l],c:[cx,cy,cz],shell:!!ex.shell,rad:[cy/rr,cz/rr],ia:ia,cull:true});
+      }
+    });
+  });
+  return {parts:parts,faces:faces};
+}
+function useModel(m,label){
+  PARTS=m.parts;FACES.length=0;m.faces.forEach(function(f){FACES.push(f)});
+  var sh=PARTS[SHAFT].stretch;if(sh)SHX=sh;
+  computePX();
+  Array.prototype.forEach.call(list.querySelectorAll(".nm"),function(el,i){if(PARTS[i])el.textContent=PARTS[i].n});
+  if(label)Object.keys(label).forEach(function(id){var el=doc.getElementById(id);if(el)el.textContent=label[id]});
+  window.__whittle.faces=FACES.length;
+  select(-1);
+}
+function loadModel(){
+  if(!window.fetch||location.search.indexOf("model=placeholder")>=0)return;
+  var url=(cw<640||location.search.indexOf("lod=lite")>=0)?"source/model/whittle_w1_lite.glb":"source/model/whittle_w1.glb";
+  window.__whittle.modelUrl=url;
+  fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){
+    useModel(parseGLB(b),{tagline:"INDEPENDENT SPEC PROJECT | v1 CODE-GENERATED REFERENCE MODEL",statusText:"v1: reference model generated in code (not hand-modelled), to be replaced by a hand-modelled glTF"});
+    window.__whittle.model="glb";
+  }).catch(function(){window.__whittle.model="placeholder"});
+}
+
 /* tap a part in the view to isolate it */
 var down=null;
 cv.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY,t:performance.now()}});
@@ -438,6 +498,7 @@ size();
 if(reduce){doc.getElementById("bAuto").setAttribute("aria-pressed","false")}
 if(cw<640){exT=.7;if(reduce)ex=.7;sl.value=70}else sl.value=100;kick();
 window.__whittle={st:st,setExplode:function(v){exT=v;ex=v;sl.value=v*100;kick()},setCut:function(v){cut=v;kick()},setFlow:function(v){flow=v;if(v){exT=0;ex=0}kick()},select:select,faces:FACES.length};
+loadModel();
 })();
 </script>
 </body>
