@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whittle W.1 exploded view | spec project</title>
+<meta name="description" content="Independent spec project: an interactive exploded view of a simplified Whittle W.1 turbojet.">
+<link rel="stylesheet" href="../../vault-it-tokens.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.45;overflow-x:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line2)}
+.bar b{font-family:var(--font-display);font-size:15px;letter-spacing:.04em}
+.bar small{display:block;font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.08em}
+button{font:inherit;color:inherit}
+.btn{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px;min-height:44px;border-radius:var(--r-pill);border:1px solid var(--line2);background:var(--rail-btn);cursor:pointer}
+.btn[aria-pressed="true"]{border-color:var(--teal);color:var(--teal);box-shadow:var(--dglow)}
+.btn:focus-visible,#stage:focus-visible,#explode:focus-visible,.parts button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+h1{font-family:var(--font-display);font-size:clamp(22px,4.4vw,34px);line-height:1.1;margin:8px 0 4px}
+.lede{color:var(--muted);margin:0 0 14px;max-width:70ch}
+.layout{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:900px){.layout{grid-template-columns:minmax(0,1fr) 300px}}
+.stagebox{position:relative;border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--stage-bg)}
+.stagebox::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--scan);background-size:var(--scan-size)}
+#stage{display:block;width:100%;height:min(64vh,620px);min-height:340px;cursor:grab;touch-action:pan-y;position:relative;z-index:1}
+.sheet{position:absolute;left:12px;top:10px;z-index:2;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;color:var(--stat);text-shadow:var(--stext);pointer-events:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.sl{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.sl input{flex:1;min-width:120px;accent-color:var(--teal);height:44px}
+.panel{border:1px solid var(--line2);border-radius:var(--r-card);background:var(--panel);padding:12px}
+.panel h2,.tables h2{font-family:var(--font-display);font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 8px;color:var(--teal)}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.parts button{width:100%;display:grid;grid-template-columns:26px 12px 1fr;gap:8px;align-items:center;text-align:left;padding:8px;min-height:44px;border-radius:10px;border:1px solid transparent;background:transparent;cursor:pointer;font-size:13px}
+.parts button[aria-pressed="true"]{border-color:var(--teal);background:var(--panel2)}
+.parts .num{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.parts .chip{width:12px;height:12px;border-radius:3px}
+#info{margin-top:10px;padding:10px;border-radius:10px;background:var(--panel2);font-size:13px;min-height:84px}
+.tables{display:grid;gap:14px;margin-top:18px;grid-template-columns:1fr}
+@media(min-width:900px){.tables{grid-template-columns:repeat(3,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+caption{text-align:left;font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;color:var(--teal);padding-bottom:6px}
+th,td{border-top:1px solid var(--line2);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+.tb{margin-top:18px;border:1px solid var(--line2);border-radius:var(--r-card);padding:12px;display:grid;gap:6px 18px;grid-template-columns:1fr;font-size:12.5px;font-family:var(--font-mono)}
+@media(min-width:700px){.tb{grid-template-columns:1fr 1fr}}
+.tb div span{color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-right:6px}
+.fine{font-size:12px;color:var(--muted);margin-top:12px}
+#err{padding:14px;border:1px solid var(--red);border-radius:12px;margin:12px 0}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div><b>Whittle W.1 | exploded view</b><small>INDEPENDENT SPEC PROJECT | v0 PLACEHOLDER GEOMETRY</small></div>
+  <button class="btn" id="bTheme" type="button" aria-pressed="false">Daylight</button>
+</div>
+<main>
+  <h1>How a Whittle W.1 jet engine goes together</h1>
+  <p class="lede">Drag to orbit, slide to explode, pick a part to isolate it. A simplified educational model of the engine that first flew from RAF Cranwell on 15 May 1941. Not an engineering drawing.</p>
+  <div id="err" hidden>The 3D engine file did not load, so the viewer cannot start. The parts list and tables below still work.</div>
+  <div class="layout">
+    <section aria-label="3D viewer">
+      <div class="stagebox">
+        <div class="sheet" aria-hidden="true">SHEET 1 OF 1 | EXPLODED ISOMETRIC | SCHEMATIC</div>
+        <canvas id="stage" tabindex="0" role="img" aria-label="Interactive 3D exploded view of a simplified Whittle W.1 turbojet. Use arrow keys to orbit and plus and minus to zoom. The parts are listed beside the viewer."></canvas>
+      </div>
+      <div class="controls">
+        <label class="sl">Explode <input id="explode" type="range" min="0" max="100" value="100" aria-label="Explode amount"></label>
+        <button class="btn" id="bCut" type="button" aria-pressed="false">Cutaway</button>
+        <button class="btn" id="bFlow" type="button" aria-pressed="false">Airflow</button>
+        <button class="btn" id="bAuto" type="button" aria-pressed="true">Auto-orbit</button>
+        <button class="btn" id="bZin" type="button" aria-label="Zoom in">+</button>
+        <button class="btn" id="bZout" type="button" aria-label="Zoom out">-</button>
+        <button class="btn" id="bReset" type="button">Reset</button>
+      </div>
+    </section>
+    <aside class="panel" aria-label="Parts">
+      <h2>Parts</h2>
+      <ol class="parts" id="partList"></ol>
+      <div id="info" aria-live="polite">Pick a part to see what it does.</div>
+    </aside>
+  </div>
+
+  <section class="tables" aria-label="Data tables">
+    <table>
+      <caption>Table 1 | Public data (Smithsonian NASM, W.1X)</caption>
+      <tbody>
+        <tr><th scope="row">Type</th><td>Turbojet</td></tr>
+        <tr><th scope="row">Compressor</th><td>Single-stage, double-entry, centrifugal</td></tr>
+        <tr><th scope="row">Combustors</th><td>10 reverse-flow chambers</td></tr>
+        <tr><th scope="row">Turbine</th><td>Single-stage, axial</td></tr>
+        <tr><th scope="row">Thrust</th><td>5,516 N at 17,750 rpm</td></tr>
+        <tr><th scope="row">Weight</th><td>254 kg</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>Table 2 | Gas path, in order</caption>
+      <thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        <tr><td>1 Intake</td><td>Air is drawn in.</td></tr>
+        <tr><td>2 Impeller</td><td>Air is thrown outward and speeds up.</td></tr>
+        <tr><td>3 Diffuser</td><td>Speed becomes pressure.</td></tr>
+        <tr><td>4 Chambers</td><td>Fuel burns and the gas heats.</td></tr>
+        <tr><td>5 Nozzle and turbine</td><td>Hot gas drives the shaft.</td></tr>
+        <tr><td>6 Jet pipe</td><td>Gas leaves fast, making thrust.</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>Table 3 | Timeline</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead>
+      <tbody>
+        <tr><td>Jan 1930</td><td>Whittle files his jet engine patent.</td></tr>
+        <tr><td>12 Apr 1937</td><td>First bench run of the Whittle Unit.</td></tr>
+        <tr><td>14 Dec 1940</td><td>First run of the W.1.</td></tr>
+        <tr><td>15 May 1941</td><td>Gloster E.28/39 first flight, RAF Cranwell.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="tb" aria-label="Title block">
+    <div><span>Project</span>Independent spec project</div>
+    <div><span>Drawing</span>Whittle W.1, simplified educational model</div>
+    <div><span>View</span>Exploded isometric, schematic, 1 unit = 100 mm</div>
+    <div><span>Status</span>v0: placeholder geometry generated in code, to be replaced by a hand-modelled glTF</div>
+    <div><span>Viewer</span>Vault-It 3D engine camera, orbit and themes</div>
+    <div><span>Not</span>An engineering drawing</div>
+  </section>
+  <p class="fine">Independent spec project. Not affiliated with RTX, Raytheon UK, the Royal Navy, the RAF or any museum. Sources: Smithsonian National Air and Space Museum, Science Museum Group, Whittle's 1930 patent. Layout and airflow in the model are schematic.</p>
+</main>
+
+<script src="../../vault-it-3d-engine.js"></script>
+<script>
+(function(){
+"use strict";
+var VE=window.ViEngine,doc=document,errEl=doc.getElementById("err");
+if(!VE||!VE.Proj||!VE.orbit){errEl.hidden=false;return}
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var TAU=Math.PI*2;
+function clamp(v,a,b){return v<a?a:v>b?b:v}
+function P3(x,r,a,y0,z0){return [x,(y0||0)+r*Math.cos(a),(z0||0)+r*Math.sin(a)]}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
+
+/* ---- parts: name, plain-language job, colour group, explode offset along the axis, radial push, callout anchor [x,r,angle] ---- */
+var PARTS=[
+ {n:"Intake casing",f:"Guides air to both sides of the impeller.",k:"cold",dx:-6.0,rl:0,an:[-6.6,3.3,0]},
+ {n:"Compressor casing",f:"Holds the impeller and slows the air in the diffuser so its pressure rises.",k:"struct",dx:-3.6,rl:0,an:[-3.6,4.7,0]},
+ {n:"Double-entry impeller",f:"Spins air outward from both faces to raise its speed and pressure.",k:"rotor",dx:-1.2,rl:0,an:[-3.8,3.55,0]},
+ {n:"Delivery pipes (10)",f:"Carry compressed air to the combustion chambers.",k:"cold",dx:-0.4,rl:1.6,an:[0.5,4.95,0]},
+ {n:"Combustion chambers (10)",f:"Fuel burns in the air here. Public data lists ten reverse-flow chambers. The layout in this model is schematic.",k:"hot",dx:0.8,rl:1.2,an:[1.0,3.62,0]},
+ {n:"Fuel burners (10)",f:"Spray fuel into each chamber.",k:"hot",dx:-1.0,rl:1.2,an:[-1.7,3.2,0]},
+ {n:"Turbine nozzle ring",f:"Directs the hot gas onto the turbine blades.",k:"hot",dx:2.6,rl:0,an:[3.9,3.4,0]},
+ {n:"Turbine wheel",f:"Takes energy from the gas to turn the shaft and the impeller.",k:"rotor",dx:4.4,rl:0,an:[4.6,2.75,0]},
+ {n:"Main shaft",f:"Joins the turbine to the impeller.",k:"shaft",dx:0,rl:0,an:[-5.0,0.45,0]},
+ {n:"Bearing housing",f:"Supports the shaft at the hot end.",k:"struct",dx:7.2,rl:0,an:[5.7,1.3,0]},
+ {n:"Jet pipe",f:"Lets the gas out fast, which makes thrust.",k:"hot",dx:9.6,rl:0,an:[6.5,2.3,0]}
+];
+var SHAFT=8;
+
+/* ---- placeholder geometry, generated in code ---- */
+var FACES=[];
+function addFace(pi,pts,shell,rad,ia){
+  var a=pts[0],b=pts[1],c=pts[2],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+  var nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1,cx=0,cy=0,cz=0,n=pts.length;
+  for(var i=0;i<n;i++){cx+=pts[i][0];cy+=pts[i][1];cz+=pts[i][2]}
+  FACES.push({p:pts,pi:pi,n:[nx/l,ny/l,nz/l],c:[cx/n,cy/n,cz/n],shell:!!shell,rad:rad||null,ia:ia==null?null:ia});
+}
+function revolve(pi,prof,seg,o){
+  o=o||{};var y0=o.y0||0,z0=o.z0||0,i,k;
+  for(i=0;i<prof.length-1;i++){
+    var A=prof[i],B=prof[i+1];if(A[1]===0&&B[1]===0)continue;
+    for(k=0;k<seg;k++){
+      var a0=k/seg*TAU,a1=(k+1)/seg*TAU,am=(a0+a1)/2;
+      addFace(pi,[P3(A[0],A[1],a0,y0,z0),P3(B[0],B[1],a0,y0,z0),P3(B[0],B[1],a1,y0,z0),P3(A[0],A[1],a1,y0,z0)],o.shell,[Math.cos(am),Math.sin(am)],o.ia);
+    }
+  }
+}
+function tube(pi,pts,rad,seg,ia){
+  for(var s=0;s<pts.length-1;s++){
+    var A=pts[s],B=pts[s+1],d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(d[0],d[1],d[2]);
+    d=[d[0]/l,d[1]/l,d[2]/l];
+    var h=Math.abs(d[0])<.9?[1,0,0]:[0,1,0],u=cross(d,h),ul=Math.hypot(u[0],u[1],u[2]);
+    u=[u[0]/ul,u[1]/ul,u[2]/ul];var v=cross(d,u);
+    var ring=function(P,a){var ca=Math.cos(a)*rad,sa=Math.sin(a)*rad;return [P[0]+u[0]*ca+v[0]*sa,P[1]+u[1]*ca+v[1]*sa,P[2]+u[2]*ca+v[2]*sa]};
+    for(var k=0;k<seg;k++){
+      var a0=k/seg*TAU,a1=(k+1)/seg*TAU;
+      addFace(pi,[ring(A,a0),ring(B,a0),ring(B,a1),ring(A,a1)],false,null,ia);
+    }
+  }
+}
+function shellPair(pi,prof,seg,t){
+  revolve(pi,prof,seg,{shell:true});
+  revolve(pi,prof.map(function(p){return [p[0],Math.max(.05,p[1]-t)]}),seg,{shell:true});
+}
+function build(){
+  var k,i,a;
+  /* 0 intake casing */
+  shellPair(0,[[-8,1.9],[-7.2,2.3],[-6.3,3.0],[-5.4,3.9],[-5.0,4.2]],26,.18);
+  /* 1 compressor casing and diffuser */
+  shellPair(1,[[-5.2,4.0],[-5.0,4.7],[-2.6,4.7],[-2.4,4.0]],28,.2);
+  /* 2 impeller: disc plus vanes on both faces */
+  revolve(2,[[-4.2,.5],[-4.05,1.2],[-3.95,3.5],[-3.7,3.6],[-3.45,3.5],[-3.35,1.2],[-3.2,.5]],28);
+  for(k=0;k<20;k++){
+    a=k/20*TAU;
+    addFace(2,[P3(-4.04,.9,a),P3(-3.97,3.4,a),P3(-3.97,3.4,a),P3(-4.6,.9,a)],false);
+    addFace(2,[P3(-3.51,.9,a),P3(-3.58,3.4,a),P3(-3.58,3.4,a),P3(-2.95,.9,a)],false);
+  }
+  /* 3 delivery pipes and 4 chambers and 5 burners */
+  for(k=0;k<10;k++){
+    a=k/10*TAU;
+    tube(3,[P3(-2.8,4.3,a),P3(-2.4,4.95,a),P3(3.4,4.95,a),P3(3.4,3.6,a)],.26,8,a);
+    var cy=3*Math.cos(a),cz=3*Math.sin(a);
+    revolve(4,[[-1.5,0],[-1.4,.35],[-1.2,.55],[-.9,.62],[3.0,.62],[3.3,.5],[3.4,0]],14,{y0:cy,z0:cz,shell:true,ia:a});
+    revolve(5,[[-1.95,.05],[-1.6,.22],[-1.4,.22]],8,{y0:cy,z0:cz,ia:a});
+  }
+  /* 6 nozzle ring */
+  revolve(6,[[3.6,1.0],[3.6,3.4],[4.2,3.4],[4.2,1.0]],28,{shell:true});
+  for(k=0;k<24;k++){a=k/24*TAU;addFace(6,[P3(3.65,1.3,a),P3(4.15,1.3,a+.1),P3(4.15,3.1,a+.1),P3(3.65,3.1,a)],false)}
+  /* 7 turbine wheel */
+  revolve(7,[[4.35,.5],[4.4,2.2],[4.8,2.2],[4.85,.5]],28);
+  for(k=0;k<40;k++){a=k/40*TAU;addFace(7,[P3(4.4,2.2,a),P3(4.8,2.2,a),P3(4.75,2.75,a+.07),P3(4.45,2.75,a+.07)],false)}
+  /* 8 shaft */
+  revolve(8,[[-5.2,0],[-5.2,.45],[5.9,.45],[5.9,0]],14);
+  /* 9 rear bearing housing */
+  revolve(9,[[5.0,.45],[5.0,.9],[5.4,1.3],[6.0,1.3],[6.2,.9],[6.2,.45]],20);
+  /* 10 jet pipe */
+  shellPair(10,[[5.0,2.9],[6.5,2.3],[8.0,1.6]],28,.15);
+}
+build();
+
+/* ---- gas path for the airflow overlay: [x, radius, azimuth weight, hot] ---- */
+var PATH=[[-8.4,1.3,1,0],[-4.9,1.1,1,0],[-3.6,1.2,1,0],[-3.6,3.6,1,0],[-3.0,4.3,.7,0],[-2.6,4.95,.3,0],[3.4,4.95,0,0],[3.2,3.25,0,0],[-1.2,3.3,0,0],[-1.3,3.0,0,1],[3.0,2.8,0,1],[3.9,1.8,0,1],[4.6,1.4,0,1],[5.8,1.0,0,1],[8.6,.55,0,1]];
+var SEGLEN=[],PLEN=0;
+(function(){for(var i=0;i<PATH.length-1;i++){var l=Math.hypot(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1]);SEGLEN.push(l);PLEN+=l}})();
+function pathAt(t,az,jit,rj){
+  var d=t*PLEN,i=0;while(i<SEGLEN.length-1&&d>SEGLEN[i]){d-=SEGLEN[i];i++}
+  var f=clamp(d/SEGLEN[i],0,1),A=PATH[i],B=PATH[i+1];
+  var x=A[0]+(B[0]-A[0])*f,r=A[1]+(B[1]-A[1])*f+rj,w=A[2]+(B[2]-A[2])*f;
+  return {p:P3(x,Math.max(.1,r),az+jit*w),hot:A[3]||B[3]};
+}
+var PARTICLES=[];(function(){for(var i=0;i<150;i++)PARTICLES.push({k:i%10,t:Math.random(),jit:(Math.random()-.5)*.6,rj:(Math.random()-.5)*.35,sp:.85+Math.random()*.3})})();
+
+/* ---- state, camera, controls (camera and orbit come from the Vault-It engine) ---- */
+var cv=doc.getElementById("stage"),c=cv.getContext("2d");
+var st={yaw:.3,pitch:.3,dist:34,zoom:1,ty:0,fit:.9,shiftY:0};
+var DEF={yaw:.3,pitch:.3,zoom:1};
+var ex=reduce?1:0,exT=1,cut=false,flow=false,auto=!reduce,sel=-1,dirty=true,idle=-9999,cw=300,ch=200,dpr=1,vis=true,raf=0,last=0,drawn=[],P=null;
+var ob=VE.orbit(cv,st,{touch:function(){idle=performance.now();dirty=true}});
+
+var LIGHT=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
+var COL={dark:{cold:[68,192,185],hot:[240,140,60],rotor:[232,197,106],shaft:[201,168,76],struct:[120,150,180],edge:"190,240,236"},
+         light:{cold:[41,123,118],hot:[207,108,36],rotor:[139,106,21],shaft:[161,131,49],struct:[90,120,150],edge:"11,31,34"}};
+
+function partOff(pi,x,ia,e){
+  var p=PARTS[pi],dx=p.dx;
+  if(pi===SHAFT)dx=x<0?-1.2:7.4;
+  var rl=p.rl*e;
+  return [dx*e,ia==null?0:rl*Math.cos(ia),ia==null?0:rl*Math.sin(ia)];
+}
+function extent(e){
+  var lo=1e9,hi=-1e9;
+  PARTS.forEach(function(p,i){
+    var a=i===SHAFT?-5.2-1.2*e:null,b=i===SHAFT?5.9+7.4*e:null;
+    var x0=a!==null?a:-8+p.dx*e,x1=b!==null?b:8+p.dx*e;
+    if(i!==SHAFT){var ranges=[[-8,-5],[-5.2,-2.4],[-4.2,-3.2],[-2.8,3.4],[-1.95,3.4],[-1.95,-1.4],[3.6,4.2],[4.35,4.85],0,[5,6.2],[5,8]];var r=ranges[i];if(r){x0=r[0]+p.dx*e;x1=r[1]+p.dx*e}}
+    lo=Math.min(lo,x0);hi=Math.max(hi,x1);
+  });
+  return [lo,hi];
+}
+
+function size(){
+  var r=cv.getBoundingClientRect();cw=Math.max(2,r.width);ch=Math.max(2,r.height);
+  dpr=Math.min(window.innerWidth<700?1.5:2,window.devicePixelRatio||1);
+  cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);dirty=true;
+}
+function shade(f){var d=Math.abs(f.n[0]*LIGHT[0]+f.n[1]*LIGHT[1]+f.n[2]*LIGHT[2]);return .4+.6*d}
+
+function render(ts,dt){
+  var th=engineTheme(),pal=COL[th],day=th==="light";
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
+  var e=ex,span=extent(e),mid=(span[0]+span[1])/2,len=span[1]-span[0]+3;
+  var fx=Math.min(ch,cw*st.fit)/2/Math.tan(19*Math.PI/180);
+  st.dist=Math.max(len*fx/(cw*.92),13*fx/(ch*.8),20)*1.04;
+  P=new VE.Proj(st,{x:0,y:0,w:cw,h:ch});
+  var pos=P.pos,fw=P.f,v0=pos[1],v1=pos[2],vl=Math.hypot(v0,v1)||1;v0/=vl;v1/=vl;
+  var list=[],i,j,F,off,ghost,hidden;
+  var xray=flow;
+  for(i=0;i<FACES.length;i++){
+    F=FACES[i];
+    if(cut&&F.shell){
+      var rx=F.rad?F.rad[0]:0,rz=F.rad?F.rad[1]:0;
+      if(rx*v0+rz*v1>.25)continue;
+    }
+    off=partOff(F.pi,F.c[0],F.ia,e);
+    var cx=F.c[0]+off[0]-mid,cy=F.c[1]+off[1],cz=F.c[2]+off[2];
+    var z=(cx-pos[0])*fw[0]+(cy-pos[1])*fw[1]+(cz-pos[2])*fw[2];
+    list.push({F:F,z:z,off:off});
+  }
+  list.sort(function(a,b){return b.z-a.z});
+  drawn=[];
+  for(i=0;i<list.length;i++){
+    F=list[i].F;off=list[i].off;
+    var pts=F.p,sp=[],ok=true;
+    for(j=0;j<pts.length;j++){
+      var q=pts[j],o=off;
+      if(F.pi===SHAFT)o=partOff(F.pi,q[0],F.ia,e);
+      var s=P.pt(q[0]+o[0]-mid,q[1]+o[1],q[2]+o[2]);
+      if(s[2]<=1.01){ok=false;break}
+      sp.push(s);
+    }
+    if(!ok)continue;
+    ghost=(sel>=0&&F.pi!==sel)||(xray&&F.shell);
+    var col=pal[PARTS[F.pi].k],sh=shade(F),a=ghost?.1:(day?.9:.93);
+    c.beginPath();c.moveTo(sp[0][0],sp[0][1]);for(j=1;j<sp.length;j++)c.lineTo(sp[j][0],sp[j][1]);c.closePath();
+    c.fillStyle="rgba("+(col[0]*sh|0)+","+(col[1]*sh|0)+","+(col[2]*sh|0)+","+a+")";c.fill();
+    c.strokeStyle="rgba("+pal.edge+","+(ghost?.12:(sel===F.pi?.7:.32))+")";c.lineWidth=sel===F.pi?1:.6;c.stroke();
+    if(!ghost||sel===F.pi)drawn.push({sp:sp,pi:F.pi});
+  }
+  if(flow)drawFlow(e,mid,day,dt);
+  drawCallouts(e,mid,th);
+}
+function engineTheme(){return VE.rootTheme?VE.rootTheme():"dark"}
+
+function drawFlow(e,mid,day,dt){
+  var i,p,q,s,hot;
+  c.save();c.globalCompositeOperation=day?"source-over":"lighter";
+  if(reduce){
+    [0,5].forEach(function(k){
+      c.beginPath();var started=false;
+      for(var t=0;t<=1.0001;t+=.01){var r=pathAt(t,k/10*TAU,0,0),sp=P.pt(r.p[0]-mid,r.p[1],r.p[2]);if(!started){c.moveTo(sp[0],sp[1]);started=true}else c.lineTo(sp[0],sp[1])}
+      c.setLineDash([6,5]);c.strokeStyle=day?"rgba(0,107,103,.8)":"rgba(68,192,185,.8)";c.lineWidth=1.4;c.stroke();c.setLineDash([]);
+    });
+    c.restore();return;
+  }
+  for(i=0;i<PARTICLES.length;i++){
+    p=PARTICLES[i];p.t+=dt*p.sp*7.5/PLEN;if(p.t>1)p.t-=1;
+    q=pathAt(p.t,p.k/10*TAU,p.jit,p.rj);s=P.pt(q.p[0]-mid,q.p[1],q.p[2]);
+    if(s[2]<=1.01)continue;hot=q.hot;
+    c.beginPath();c.arc(s[0],s[1],Math.max(1.3,s[3]*.1),0,TAU);
+    c.fillStyle=hot?(day?"rgba(207,108,36,.95)":"rgba(255,170,90,.9)"):(day?"rgba(0,107,103,.95)":"rgba(120,235,228,.9)");c.fill();
+  }
+  c.restore();
+}
+
+function drawCallouts(e,mid,th){
+  var day=th==="light",narrow=cw<640,items=[],i;
+  for(i=0;i<PARTS.length;i++){
+    var A=PARTS[i].an,pt=P3(A[0],A[1],A[2]),o=partOff(i,A[0],i>=3&&i<=5?0:null,e);
+    var s=P.pt(pt[0]+o[0]-mid,pt[1]+o[1],pt[2]+o[2]);
+    if(s[2]<=1.01)continue;items.push({i:i,x:s[0],y:s[1]});
+  }
+  var L=items.filter(function(m){return m.x<cw/2}).sort(function(a,b){return a.y-b.y}),R=items.filter(function(m){return m.x>=cw/2}).sort(function(a,b){return a.y-b.y});
+  function lay(arr){var y=-1e9;arr.forEach(function(m){m.ly=Math.max(m.y,y+22);y=m.ly});var over=y-(ch-14);if(over>0)arr.forEach(function(m){m.ly-=over})}
+  lay(L);lay(R);
+  c.font="12px "+(getComputedStyle(doc.body).getPropertyValue("--font-mono")||"monospace");c.textBaseline="middle";
+  items.forEach(function(m){
+    var dim=sel>=0&&sel!==m.i,left=m.x<cw/2,ex1=left?10:cw-10;
+    var ink=day?"11,31,34":"232,232,232",acc=day?"41,123,118":"68,192,185",al=dim?.3:1;
+    if(!narrow){
+      c.beginPath();c.moveTo(m.x,m.y);c.lineTo(left?ex1+8:ex1-8,m.ly);c.strokeStyle="rgba("+acc+","+.55*al+")";c.lineWidth=1;c.stroke();
+      c.fillStyle="rgba("+ink+","+al+")";c.textAlign=left?"left":"right";
+      var label=(m.i+1)+"  "+PARTS[m.i].n,tw=c.measureText(label).width;c.fillStyle=day?"rgba(243,247,246,.82)":"rgba(0,10,14,.72)";c.fillRect(left?ex1-3:ex1-tw-3,m.ly-17,tw+6,16);c.fillStyle="rgba("+ink+","+al+")";c.fillText(label,ex1,m.ly-9);
+    }
+    c.beginPath();c.arc(m.x,m.y,10,0,TAU);c.fillStyle=day?"rgba(255,255,255,.92)":"rgba(0,19,26,.88)";c.fill();
+    c.strokeStyle="rgba("+acc+","+al+")";c.lineWidth=1.3;c.stroke();
+    c.fillStyle="rgba("+ink+","+al+")";c.textAlign="center";c.fillText(String(m.i+1),m.x,m.y+.5);
+  });
+}
+
+/* ---- loop ---- */
+function frame(ts){
+  raf=0;if(!vis)return;
+  var dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;
+  var changed=false;
+  if(reduce){if(ex!==exT){ex=exT;changed=true}}
+  else if(Math.abs(exT-ex)>.0005){ex+=(exT-ex)*Math.min(1,dt*3.4);if(Math.abs(exT-ex)<.0005)ex=exT;changed=true}
+  if(auto&&!ob.isDrag()&&ts-idle>2500){var tgt=DEF.yaw+Math.sin(ts/5200)*.42;st.yaw+=(tgt-st.yaw)*Math.min(1,dt*1.6);changed=true}
+  if(changed||dirty||(flow&&!reduce)){render(ts,dt);dirty=false}
+  raf=requestAnimationFrame(frame);
+}
+function kick(){dirty=true;if(vis&&!raf){last=0;raf=requestAnimationFrame(frame)}}
+
+/* ---- ui ---- */
+var list=doc.getElementById("partList"),info=doc.getElementById("info");
+function colourVar(k){return {cold:"var(--teal)",hot:"var(--orange)",rotor:"var(--gold)",shaft:"var(--brass)",struct:"var(--blue)"}[k]}
+PARTS.forEach(function(p,i){
+  var li=doc.createElement("li"),b=doc.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.dataset.i=i;
+  b.innerHTML='<span class="num">'+(i+1)+'</span><span class="chip" style="background:'+colourVar(p.k)+'"></span><span class="nm"></span>';
+  b.querySelector(".nm").textContent=p.n;li.appendChild(b);list.appendChild(li);
+  b.addEventListener("click",function(){select(sel===i?-1:i)});
+});
+function select(i){
+  sel=i;
+  Array.prototype.forEach.call(list.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.i===i))});
+  info.textContent=i<0?"Pick a part to see what it does.":(i+1)+" "+PARTS[i].n+". "+PARTS[i].f;
+  kick();
+}
+function toggle(id,get,set){var b=doc.getElementById(id);b.addEventListener("click",function(){var v=!get();set(v);b.setAttribute("aria-pressed",String(v));kick()});return b}
+var bFlow=doc.getElementById("bFlow");
+toggle("bCut",function(){return cut},function(v){cut=v});
+toggle("bAuto",function(){return auto},function(v){auto=v});
+bFlow.addEventListener("click",function(){
+  flow=!flow;bFlow.setAttribute("aria-pressed",String(flow));
+  if(flow){exT=0;doc.getElementById("explode").value=0}
+  kick();
+});
+var sl=doc.getElementById("explode");
+sl.addEventListener("input",function(){exT=sl.value/100;if(exT>.05&&flow){flow=false;bFlow.setAttribute("aria-pressed","false")}kick()});
+doc.getElementById("bZin").addEventListener("click",function(){st.zoom=clamp(st.zoom*1.12,.6,1.8);kick()});
+doc.getElementById("bZout").addEventListener("click",function(){st.zoom=clamp(st.zoom/1.12,.6,1.8);kick()});
+doc.getElementById("bReset").addEventListener("click",function(){st.yaw=DEF.yaw;st.pitch=DEF.pitch;st.zoom=DEF.zoom;sel=-1;select(-1);kick()});
+cv.addEventListener("keydown",function(){kick()});
+var bTheme=doc.getElementById("bTheme");
+function setTheme(t){
+  doc.documentElement.setAttribute("data-theme",t);
+  bTheme.textContent=t==="light"?"Night":"Daylight";bTheme.setAttribute("aria-pressed",String(t==="light"));
+  try{localStorage.setItem("vi-theme",t)}catch(_){}kick();
+}
+bTheme.addEventListener("click",function(){setTheme(engineTheme()==="light"?"dark":"light")});
+try{var saved=localStorage.getItem("vi-theme");if(saved==="light"||saved==="dark")setTheme(saved)}catch(_){}
+
+/* tap a part in the view to isolate it */
+var down=null;
+cv.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY,t:performance.now()}});
+cv.addEventListener("pointerup",function(e){
+  if(!down)return;var moved=Math.hypot(e.clientX-down.x,e.clientY-down.y),dtm=performance.now()-down.t;down=null;
+  if(moved>6||dtm>400)return;
+  var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
+  for(var i=drawn.length-1;i>=0;i--){if(inPoly(drawn[i].sp,mx,my)){select(sel===drawn[i].pi?-1:drawn[i].pi);return}}
+  select(-1);
+});
+function inPoly(sp,x,y){var ins=false,n=sp.length,i,j;for(i=0,j=n-1;i<n;j=i++){var xi=sp[i][0],yi=sp[i][1],xj=sp[j][0],yj=sp[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins}
+
+if("ResizeObserver" in window)new ResizeObserver(size).observe(cv);else window.addEventListener("resize",size);
+if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)kick()},{threshold:.01}).observe(cv);
+doc.addEventListener("visibilitychange",function(){vis=!doc.hidden;if(vis)kick()});
+size();
+if(reduce){doc.getElementById("bAuto").setAttribute("aria-pressed","false")}
+if(cw<640){exT=.7;if(reduce)ex=.7;sl.value=70}else sl.value=100;kick();
+window.__whittle={st:st,setExplode:function(v){exT=v;ex=v;sl.value=v*100;kick()},setCut:function(v){cut=v;kick()},setFlow:function(v){flow=v;if(v){exT=0;ex=0}kick()},select:select,faces:FACES.length};
+})();
+</script>
+</body>
+</html>
