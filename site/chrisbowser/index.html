@@ -21,7 +21,13 @@ a{color:inherit}
 .pc-body.drag{transition:none}
 .pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#0A0804 0%,#030303 55%,#010101 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 0 1px rgba(201,162,74,.34) inset}
 .pc-front{transform:translateZ(.5cqw)}
-.pc-back{transform:rotateY(180deg) translateZ(.5cqw);background:linear-gradient(135deg,#E6C76A 0%,#C9A24A 48%,#DDB955 100%)}   /* round 24: the reverse is gold with black type */
+.pc-back{transform:rotateY(180deg) translateZ(.5cqw);
+ /* round 25: brushed metallic gold, in layers: fine horizontal brushing, a grain of long streaks (an inline image, no file or host), a soft vertical sheen, and gold banded dark to bright like polished-then-brushed brass; the black type needs the darkest band to stay at 5.5 to 1 or better */
+ background:repeating-linear-gradient(0deg,rgba(255,244,200,.10) 0 1px,rgba(60,38,4,.07) 1px 2px,rgba(255,244,200,0) 2px 3px),
+  repeating-linear-gradient(0deg,rgba(60,38,4,.06) 0 1px,rgba(255,244,200,0) 1px 4px,rgba(255,244,200,.07) 4px 5px),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='240'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.003 .85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .02  0 0 0 .9 -.34'/></filter><rect width='360' height='240' filter='url(%23n)'/></svg>") 0 0/360px 240px,
+  linear-gradient(100deg,rgba(255,248,214,0) 14%,rgba(255,248,214,.34) 30%,rgba(255,248,214,0) 44%,rgba(255,240,180,.22) 66%,rgba(255,240,180,0) 82%),
+  linear-gradient(135deg,#C79A3C 0%,#EBCF7C 16%,#CFA64B 33%,#F4DE92 50%,#C9A24A 68%,#E3C265 84%,#C79A3C 100%)}
 .pc-edge{position:absolute;background:linear-gradient(#5C4A22,#1E1708)}
 .pc-e-t,.pc-e-b{left:4.2cqw;right:4.2cqw;height:1cqw}.pc-e-t{top:-.5cqw;transform:rotateX(90deg)}.pc-e-b{bottom:-.5cqw;transform:rotateX(90deg)}
 .pc-e-l,.pc-e-r{top:4.2cqw;bottom:4.2cqw;width:1cqw}.pc-e-l{left:-.5cqw;transform:rotateY(90deg)}.pc-e-r{right:-.5cqw;transform:rotateY(90deg)}
