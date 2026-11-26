@@ -37,6 +37,11 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     const cb = await p.locator('.pc').boundingBox();
     ok(cb && Math.abs(cb.width / cb.height - 85 / 55) < 0.03 && cb.width <= w - 32, 'the card is business-card shaped and fits the ' + name);
     ok(await facing(p) === 'front', 'starts on the front');
+    { const nb = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')).backgroundImage, nums = (f.match(/rgb\((\d+), (\d+), (\d+)\)/g) || []).map((c) => c.match(/\d+/g).slice(0, 3).map(Number)), g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, glow = getComputedStyle(document.querySelector('.pc'), '::before');
+        return { maxChan: Math.max(...nums.flat()), stops: nums.length, gloss: (g.match(/rgba\(255, 238, 170/g) || []).length > 0 && /rgba\(201, 162, 74/.test(g), glowBg: /radial-gradient/.test(glow.backgroundImage) && /233, 203, 116/.test(glow.backgroundImage), z: glow.zIndex, blur: /blur/.test(glow.filter) }; });
+      ok(nb.stops >= 3 && nb.maxChan <= 20, 'the card face is close to black: brightest base colour channel ' + nb.maxChan);
+      ok(nb.gloss, 'a high-contrast gold reflection runs across it');
+      ok(nb.glowBg && nb.z === '-1' && nb.blur, 'a soft gold glow sits behind the card'); }
 
     // black theme, gold script signature, a draw-on animation and a shine that follows the card
     { const t = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')), s = document.querySelector('.pc-sig'), cs = getComputedStyle(s);
@@ -78,6 +83,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
         return { iconLeft: ic.left - r.left, textMid: Math.abs((t.left + t.width / 2) - (r.left + r.width / 2)), grads: (cs.backgroundImage.match(/gradient/g) || []).length, clip: cs.backgroundClip, border: parseFloat(cs.borderTopWidth), bc: cs.borderTopColor, dark: /rgb\(10, 10, 10\)/.test(cs.backgroundImage), gold: /rgb\(233, 203, 116\)/.test(cs.backgroundImage) }; }));
       ok(bt.length === 5 && bt.every((b) => b.iconLeft >= 8 && b.iconLeft <= 24), 'the button icons sit at the left edge: ' + bt.map((b) => Math.round(b.iconLeft)).join(','));
       ok(bt.every((b) => b.textMid <= 6), 'the button copy is centred: ' + bt.map((b) => Math.round(b.textMid)).join(','));
+      ok(await p.evaluate(() => { const u = document.querySelector('#pc-wa .pc-ic use').getAttribute('href'), sym = document.querySelector(u), paths = sym ? sym.querySelectorAll('path') : [], g = sym && sym.querySelector('g'); return u === '#vi-whatsapp' && paths.length >= 2 && !!g && g.getAttribute('fill') === 'none' && /currentColor/.test(g.getAttribute('stroke')); }), 'the WhatsApp button carries a traced (outlined) WhatsApp logo');
       ok(bt.every((b) => b.grads === 2 && /padding-box, border-box/.test(b.clip) && b.border >= 1 && b.dark && b.gold), 'every button is black with a gold gradient outline'); }
     ok([...p.hosts].every((h) => /^fonts\.(googleapis|gstatic)\.com$/.test(h)), 'no new outside hosts, only Google Fonts: ' + ([...p.hosts].join(' ') || 'none'));
     ok(p.errs.length === 0, 'no page errors ' + p.errs.join(';'));
