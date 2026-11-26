@@ -67,6 +67,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     const back = await p.evaluate(() => document.querySelector('.pc-back').innerText);
     ok(/chrisbowsercopy@gmail\.com/.test(back) && /\+44 7349 889590/.test(back) && /linkedin\.com\/in\/chrisbowser/.test(back) && /chrisbowsercopy\.com/.test(back), 'the back shows email, WhatsApp number, LinkedIn and website');
     ok(await p.locator('.pc-back svg.pc-qr').count() === 1 && /vault-it\.co\/chrisbowser/.test(back), 'the back carries a QR code for his address');
+    ok(await p.evaluate(() => { const q = document.querySelector('.pc-qrbox'), cs = getComputedStyle(q), path = document.querySelector('.pc-qr path'); return cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none' && parseFloat(cs.borderTopWidth) === 0 && /url\(#pc-qg\)/.test(path.getAttribute('fill')) && document.querySelectorAll('#pc-qg stop').length >= 3; }), 'the QR is drawn in a gold gradient with no box or colour behind it');
     const rowsFit = await p.evaluate(() => { const c = document.querySelector('.pc-back').getBoundingClientRect(), r = document.querySelector('.pc-rows').getBoundingClientRect(), q = document.querySelector('.pc-qrbox').getBoundingClientRect(); return r.right <= q.left - 2 && r.bottom <= c.bottom && r.top >= document.querySelector('.pc-brole').getBoundingClientRect().bottom; });
     ok(rowsFit, 'the contact rows fit beside the QR code and do not collide');
     await p.locator('#pc-flip').click(); await p.waitForTimeout(800);
@@ -91,11 +92,18 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     const LINE = 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.';
     await q.waitForTimeout(2600); const part = await q.evaluate(() => document.getElementById('pc-typed').textContent);
     ok(part.length > 0 && part.length < LINE.length && LINE.startsWith(part), 'the line is typed live, not shown at once: "' + part + '"');
-    ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return getComputedStyle(c).animationName === 'pc-blink' && c.getBoundingClientRect().width > 0; }), 'a cursor blinks beside the typing');
+    ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return c.classList.contains('typing') && getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().width > 4; }), 'a solid block cursor follows the typing');
+    ok(await q.evaluate(() => /Cutive Mono/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Cutive Mono)');
     for (let i = 0; i < 30 && (await q.evaluate(() => document.getElementById('pc-typed').textContent)) !== LINE; i++) await q.waitForTimeout(500);
     ok((await q.evaluate(() => document.getElementById('pc-typed').textContent)) === LINE, 'the whole line gets typed');
+    ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return !c.classList.contains('typing') && getComputedStyle(c).animationName === 'pc-blink'; }), 'when the writing is done the cursor goes back to blinking');
     ok((await q.evaluate(() => window.__ticks)) >= LINE.length - 4, 'every key makes a typing sound: ' + await q.evaluate(() => window.__ticks) + ' clicks');
     ok(await q.evaluate(() => { const l = document.getElementById('pc-line').getBoundingClientRect(), c = document.querySelector('.pc').getBoundingClientRect(); return l.top >= c.bottom - 1 && /Converting website traffic/.test(document.getElementById('pc-line').getAttribute('aria-label')); }), 'the line sits under the card and screen readers get all of it at once');
+    { const fr = await q.evaluate(() => { const box = document.querySelector('.pc-type').getBoundingClientRect(), r = document.querySelector('.pc-frame rect'), cs = getComputedStyle(r), line = document.getElementById('pc-line').getBoundingClientRect(), card = document.querySelector('.pc').getBoundingClientRect();
+        return { w: box.width, h: box.height, off: cs.strokeDashoffset, stroke: cs.stroke, sw: parseFloat(cs.strokeWidth), pad: line.left - box.left, top: box.top - card.bottom, anim: cs.animationName, stops: document.querySelectorAll('#pc-fg stop').length }; });
+      ok(/url/.test(fr.stroke) && fr.stops >= 6 && fr.sw >= 1.5, 'the box is outlined in the same gold gradient as the buttons: ' + fr.stops + ' stops, ' + fr.sw + 'px');
+      ok(parseFloat(fr.off) === 0, 'the gold line has finished drawing round the box');
+      ok(fr.pad >= 20 && fr.h >= 150 && fr.top >= 8, 'the copy has room: ' + Math.round(fr.pad) + 'px side padding, box ' + Math.round(fr.w) + ' by ' + Math.round(fr.h)); }
     ok(await q.locator('#pc-snd').innerText().then((t) => /SOUND ON/i.test(t)), 'the sound switch says it is on');
     await q.locator('#pc-snd').click(); ok(await q.locator('#pc-snd').innerText().then((t) => /SOUND OFF/i.test(t)), 'the sound switch turns it off');
     ok(await q.evaluate(() => { const before = window.__ticks; return before > 0; }), 'sound can be turned off by the visitor'); await ctx.close(); }
