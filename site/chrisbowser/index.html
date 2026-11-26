@@ -85,7 +85,13 @@ a{color:inherit}
 .pc-cursor.typing.hit{animation:pc-hit .16s ease-out}
 @keyframes pc-hit{from{background:#FFF8DC;box-shadow:0 0 1.1em 0 rgba(255,244,196,.95);transform:scaleY(1.12)}to{background:var(--gold3);box-shadow:0 0 .5em rgba(243,220,138,.55);transform:none}}
 /* actions */
-.pc-flip{font:13px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--gold3);background:#100D06;border:1px solid var(--gold2);border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
+/* the flip control: a quiet circular icon under the card at the right; the button is a 44px target, the visible ring is 32px */
+.pc-flipbar{width:min(100%,520px);display:flex;justify-content:flex-end;margin:-18px 0 -14px}
+.pc-flip{width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:none;border:0;color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pc-fi{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;border:1px solid rgba(201,162,74,.35);opacity:.8;transition:opacity .2s,border-color .2s,color .2s}
+.pc-fi svg{width:16px;height:16px}
+.pc-flip:hover .pc-fi{opacity:1;border-color:var(--gold2);color:var(--gold3)}
+@media(prefers-reduced-motion:reduce){.pc-fi{transition:none}}
 .pc-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:min(100%,520px)}
 .pc-acts .pc-btn:last-child:nth-child(odd){grid-column:1/-1}
 .pc-foot{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,520px);margin-top:14px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
@@ -125,8 +131,8 @@ a{color:inherit}
 </div>
 <div class="pc-edge pc-e-t"></div><div class="pc-edge pc-e-b"></div><div class="pc-edge pc-e-l"></div><div class="pc-edge pc-e-r"></div>
 </div></div>
+<div class="pc-flipbar"><button type="button" class="pc-flip" id="pc-flip" aria-label="Flip card" title="Flip card"><span class="pc-fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"/><path d="M4 20v-4.5h4.5"/></svg></span></button></div>
 <div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"><span class="pc-l" id="pc-l1"><i class="pc-cursor" aria-hidden="true"></i></span><span class="pc-l" id="pc-l2"></span><span class="pc-l" id="pc-l3"></span></span></p></div>
-<button type="button" class="pc-flip" id="pc-flip">FLIP CARD</button>
 <div class="pc-acts">
 <a class="pc-btn main" id="pc-save" href="chrisbowser/chris-bowser.vcf"><svg class="pc-ic" aria-hidden="true"><use href="#vi-user"/></svg>Save contact</a>
 <a class="pc-btn" id="pc-wa" href="https://wa.me/447349889590" rel="noopener"><svg class="pc-ic" aria-hidden="true"><use href="#vi-whatsapp"/></svg>WhatsApp Chris</a>
