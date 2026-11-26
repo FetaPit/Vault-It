@@ -11,7 +11,8 @@ function _refreshPioneerSettingsUI(){
   if(line)line.textContent=key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
   if(inactive){inactive.style.display=paid?'none':'block';
     inactive.textContent='This account is not on a plan. The plans: '+VI_PLANS.monthly.name+' at '+viPlanLabel('monthly')+'; '+VI_PLANS.annual.name+' at '+viPlanLabel('annual')+'; or a '+VI_PLANS.founder.name+' at '+viPlanLabel('founder')+'.';}
-  // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes by email
+  // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes through Manage plan (Stripe's portal), or by email
+  try{viManagePlanPaint();}catch(e){}
   [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=paid?'none':'';});
   try{viPricePaint();}catch(e){}
   if(badge)badge.innerHTML=paid

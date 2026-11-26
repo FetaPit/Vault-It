@@ -43,7 +43,18 @@ var VI_PLANS = {
 VI_PLANS.monthly = VI_PLANS.vaulter_month; VI_PLANS.annual = VI_PLANS.pioneer_year;
 // the order the cards show them in
 var VI_PLAN_KEYS = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year', 'founder'];
-var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // no self-serve cancel in the app yet: subscribers email to cancel
+var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
+// Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
+// invoice history, no plan switching). This is its hosted login page: the person enters their email and Stripe sends a code. A plain link, no fetch, nothing
+// from the account in the address. The host is named in the privacy notice (shell/legal.js) and in tests/test_beta_client.js.
+var VI_PORTAL_URL = 'https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00';
+// "Manage plan" shows for a signed-in account on a plan: paid, or in the free days Stripe gives before the first charge (the server records both as on a plan, so viPaid() covers both).
+// Never on the sample, signed out, or with no plan: the card wall is where a person without a plan chooses one.
+function viCanManagePlan() { try { return !!(viPaid() && viWallApplies()); } catch (e) { return false; } }
+function viManagePlanPaint() {
+  var can = viCanManagePlan();
+  [].forEach.call(document.querySelectorAll('[data-manage-plan]'), function (el) { el.style.display = can ? '' : 'none'; });
+}
 // The app is in beta, so every account counts as an alpha tester until the profile carries a tester flag (secure paid gateway, queued);
 // a device can also be marked with vi_beta ('false' = not on the alpha trial, still on beta prices while the beta is open).
 // The beta closes on 31 December 2026 (owner, 13 Nov 2026) and the beta links are switched off in Stripe on 1 January 2027, so the app switches to the
@@ -110,7 +121,7 @@ function showUpgrade(plan) {
   if (!acct) { showToast('Sign in or create your account first: a plan belongs to an account.', 6000); return; }
   // (the server's plain "no plan" beats a paid flag left on this device: the wall's own buttons always reach the checkout)
   var serverNo = false; try { serverNo = typeof _viPlanState !== 'undefined' && _viPlanState === 'off'; } catch (e) {}
-  if (viPaid() && !serverNo) { showToast('This account is already on a plan. To change or cancel it, email ' + VI_CANCEL_EMAIL + '.', 7000); return; }
+  if (viPaid() && !serverNo) { showToast('This account is already on a plan. To change or cancel it, choose Manage plan in Settings, or email ' + VI_CANCEL_EMAIL + '.', 7000); return; }
   var user = {};
   try { user = JSON.parse(localStorage.getItem('vi_user') || '{}'); } catch(e) {}
   var q = [];
