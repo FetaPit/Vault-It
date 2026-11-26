@@ -81,11 +81,13 @@ a{color:inherit}
 .pc-flip{font:13px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--gold3);background:#100D06;border:1px solid var(--gold2);border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
 .pc-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:min(100%,520px)}
 .pc-acts .pc-btn:last-child:nth-child(odd){grid-column:1/-1}
-.pc-foot{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,520px);margin-top:10px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
-.pc-pub{display:flex;align-items:center;gap:8px;font:500 13px/1 'DM Sans',Arial,sans-serif;color:var(--muted)}
-.pc-pl{display:block;height:26px;width:auto}
-.pc-more{font:13px/1.5 'DM Sans',Arial,sans-serif;color:var(--muted)}
-.pc-more a{color:var(--gold3);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.pc-foot{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,520px);margin-top:14px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
+.pc-more{font:12px/1.4 'DM Sans',Arial,sans-serif;color:var(--muted)}
+/* PT Live Design teal (#006780, the colour of its logo), kept small and quiet so Chris stays the focus */
+.pc-get{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 22px;border-radius:999px;background:#006780;color:#EAF7FA;font:600 12px/1 'DM Sans',Arial,sans-serif;letter-spacing:.04em;text-decoration:none;box-shadow:0 0 0 1px rgba(0,103,128,.5)}
+.pc-get:hover,.pc-get:focus-visible{background:#007A96;outline:2px solid rgba(160,222,236,.6);outline-offset:3px}
+.pc-pub{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font:400 11px/1 'DM Sans',Arial,sans-serif;color:var(--muted);opacity:.85}
+.pc-pl{display:block;height:15px;width:auto}
 .pc-btn{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:12px 46px;border-radius:12px;border:1.5px solid transparent;
  background:linear-gradient(#0A0A0A,#0A0A0A) padding-box,linear-gradient(100deg,#7A5A1B 0%,#E9CB74 16%,#FFF3C4 28%,#B8862E 46%,#F3DC8A 64%,#8A6A1E 82%,#E9CB74 100%) border-box;background-size:100% 100%,320% 100%;background-position:0 0,0% 0;
  color:var(--ink);font:600 15px/1.25 'DM Sans',Arial,sans-serif;text-decoration:none;cursor:pointer;animation:pc-rim 5.5s ease-in-out infinite alternate}
@@ -125,7 +127,7 @@ a{color:inherit}
 <a class="pc-btn" href="mailto:chrisbowsercopy@gmail.com"><svg class="pc-ic" aria-hidden="true"><use href="#vi-mail"/></svg>Email Chris</a>
 <a class="pc-btn" href="https://www.chrisbowsercopy.com" rel="noopener"><svg class="pc-ic" aria-hidden="true"><use href="#vi-home"/></svg>Website</a>
 </div>
-<footer class="pc-foot"><p class="pc-pub">Published by <img class="pc-pl" src="chrisbowser/ptlive.png" alt="PT Live Design"></p><p class="pc-more">Would you like a virtual business card for your business? <a href="https://ptlive.design/digital-business-card" rel="noopener">Click here</a></p></footer>
+<footer class="pc-foot"><p class="pc-more">Would you like a virtual business card for your business?</p><a class="pc-get" href="https://ptlive.design/digital-business-card" rel="noopener">Get yours</a><p class="pc-pub">Published by <img class="pc-pl" src="chrisbowser/ptlive.png" alt="PT Live Design"></p></footer>
 <script>
 (function(){
 var card=document.querySelector('.pc'),body=card.querySelector('.pc-body');
@@ -158,7 +160,7 @@ function frame(t){var k=sig.clientWidth/1200,x,y,a=0,sc=1,wx;
 var t0=0;
 function run(now){var t=now-t0;if(t>=TOTAL){frame(TOTAL+1);raf=0;var f=onSigDone;onSigDone=null;if(f)f();return}frame(t);raf=requestAnimationFrame(run)}
 function write(){if(!sig||rm.matches)return;cancelAnimationFrame(raf);frame(0);t0=performance.now();raf=requestAnimationFrame(run)}
-window.__pcSig={total:TOTAL,hold:HOLD,lift:LIFT,write:WRITE,back:BACK,t:function(){return raf?performance.now()-t0:TOTAL},pause:function(){cancelAnimationFrame(raf);raf=0},seek:function(t){cancelAnimationFrame(raf);raf=0;frame(t)}};
+window.__pcSig={done:function(f){onSigDone=f},total:TOTAL,hold:HOLD,lift:LIFT,write:WRITE,back:BACK,t:function(){return raf?performance.now()-t0:TOTAL},pause:function(){cancelAnimationFrame(raf);raf=0},seek:function(t){cancelAnimationFrame(raf);raf=0;frame(t)}};
 if(!rm.matches)frame(0);
 /* on load the quill shows first (the frame before the writing), and the signing starts once the logo image is ready */
 (function(){var im=new Image(),on=false;function go(){if(on)return;on=true;write()}im.onload=go;im.onerror=go;im.src='chrisbowser/logo-nq.png';setTimeout(go,2000)})();
@@ -205,7 +207,7 @@ function type(){clearTimeout(timer);L[0].textContent='';L[1].textContent='';fit(
 function down(){unlock()}
 addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});addEventListener('touchstart',down,{passive:true});
 unlock();fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);if(rm.matches)type();else{var typed=false,sg=document.querySelector('.pc-sig');function once(){if(typed)return;typed=true;type()}
- onSigDone=function(){setTimeout(once,450)};setTimeout(once,9000)}
+ window.__pcSig.done(function(){setTimeout(once,450)});setTimeout(once,9000)}
 })();
 </script>
 </body></html>
