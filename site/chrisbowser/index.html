@@ -52,8 +52,8 @@ a{color:inherit}
 .pc-quill{position:absolute;left:calc(6.5cqw + 58cqw * .14667);top:6cqw;width:calc(58cqw * .05);aspect-ratio:60/190;pointer-events:none;opacity:0;transform-origin:42.5% 100%;
  transform:translate(var(--qx,0px),var(--qy,0px)) rotate(var(--qa,0deg)) scale(var(--qs,1));will-change:transform;
  background:linear-gradient(100deg,var(--gold2),var(--gold3) 50%,#B8862E);-webkit-mask:url(chrisbowser/quill.png) center/100% 100% no-repeat;mask:url(chrisbowser/quill.png) center/100% 100% no-repeat;filter:drop-shadow(0 .6cqw .8cqw rgba(0,0,0,.55)) drop-shadow(0 0 .8cqw rgba(243,220,138,.35))}
-.pc-name{position:absolute;left:8.2cqw;top:32.5cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
-.pc-role{position:absolute;left:8.2cqw;top:41cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
+.pc-name{position:absolute;left:8.2cqw;top:46.9cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
+.pc-role{position:absolute;left:8.2cqw;top:55.4cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
 .pc-photo{position:absolute;right:6.5cqw;bottom:6.5cqw;width:31cqw;aspect-ratio:1;border-radius:50%;padding:.7cqw;background:linear-gradient(135deg,var(--gold3),var(--gold1) 45%,var(--gold2) 70%,var(--gold4));box-shadow:0 0 3cqw rgba(201,162,74,.25),0 1.2cqw 3cqw rgba(0,0,0,.65);pointer-events:none}
 /* a small dark room behind him: a far glow that drifts one way, him a little nearer and turning the other way, so he seems to stand in front of the wall as the card turns */
 .pc-scene{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#2B2417 0%,#15110A 46%,#050505 100%);perspective:34cqw}
@@ -72,11 +72,12 @@ a{color:inherit}
 .pc-tap{position:absolute;right:8.2cqw;top:41cqw;width:28.2cqw;display:flex;align-items:center;justify-content:center;gap:1.2cqw;font:max(10.5px,2.7cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold3)}
 .pc-tap svg{width:4.2cqw;height:4.2cqw}
 .pc-url{position:absolute;right:6cqw;top:46.5cqw;width:32.6cqw;text-align:center;white-space:nowrap;font:max(10.5px,2.2cqw)/1 'Share Tech Mono',monospace;color:var(--muted)}
-/* the line, typed under the card on two lines, no box; the size follows the width so each line always fits */
+/* the line, typed under the card on three centred lines, no box; the size follows the width so the longest line always fits */
 .pc-type{position:relative;width:min(100%,520px);container-type:inline-size;display:flex;flex-direction:column;align-items:center;padding:26px 0 6px}
-.pc-line{width:100%;white-space:pre;text-align:left;font:400 min(18px,3.3cqw)/1.75 'Courier Prime','Share Tech Mono',monospace;color:#F2E2B0}
-/* two lines, each one stretched edge to edge by the script (font size from the longest line, spacing from the shorter one) so they fill the width cleanly */
-.pc-l{display:block;min-height:1.75em}
+.pc-line{width:100%;white-space:pre;text-align:center;font:400 min(18px,3.3cqw)/1.75 'Courier Prime','Share Tech Mono',monospace;color:#F2E2B0}
+/* three lines, centred: each line is given its full width up front by the script, so typing never shifts the letters already there */
+#pc-typed{display:flex;flex-direction:column;align-items:center}
+.pc-l{display:block;min-height:1.75em;text-align:left}
 .pc-cursor{display:inline-block;width:.55em;height:1.1em;margin-left:.1em;vertical-align:-.2em;background:var(--gold3);opacity:.9;box-shadow:0 0 .5em rgba(243,220,138,.55);animation:pc-blink 1s steps(1) infinite}
 @keyframes pc-blink{50%{opacity:0}}
 /* while the copy is being written the cursor stays solid and flashes on every key, then it goes back to blinking */
@@ -111,7 +112,7 @@ a{color:inherit}
 <div class="pc-body">
 <div class="pc-face pc-front">
 <div class="pc-sig" role="img" aria-label="ChrisBowserCopy"></div><div class="pc-ul" aria-hidden="true"></div><i class="pc-quill" aria-hidden="true"></i>
-<p class="pc-name">Chris Bowser</p><p class="pc-role">Copywriter | ChrisBowserCopy</p>
+<p class="pc-name">Chris Bowser</p><p class="pc-role">Copywriter</p>
 <div class="pc-photo"><div class="pc-scene"><div class="pc-wall"></div><img class="pc-subj" src="chrisbowser/chris-cutout.webp" alt="Chris Bowser" width="480" height="720"></div></div>
 <div class="pc-gloss"></div>
 </div>
@@ -119,12 +120,12 @@ a{color:inherit}
 <p class="pc-bname">Chris Bowser</p><p class="pc-brole">Copywriter | ChrisBowserCopy</p>
 <ul class="pc-rows"><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-mail"/></svg><a href="mailto:chrisbowsercopy@gmail.com">chrisbowsercopy@gmail.com</a></li><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-phone"/></svg><a href="tel:+447349889590">+44 7349 889590</a></li><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-linkedin"/></svg><a href="https://www.linkedin.com/in/chrisbowser" rel="noopener">linkedin.com/in/chrisbowser</a></li><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-home"/></svg><a href="https://www.chrisbowsercopy.com" rel="noopener">chrisbowsercopy.com</a></li></ul>
 <div class="pc-qrbox"><svg class="pc-qr" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code for vault-it.co/chrisbowser"><defs><linearGradient id="pc-qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3A0"/><stop offset=".42" stop-color="#C9A24A"/><stop offset=".72" stop-color="#EBCF7C"/><stop offset="1" stop-color="#BE8F36"/></linearGradient></defs><path d="M0 0h7v1h-7zM9 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM14 1h3v1h-3zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h4v1h-4zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h4v1h-4zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h1v1h-1zM13 7h2v1h-2zM16 7h3v1h-3zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h3v1h-3zM8 9h1v1h-1zM10 9h1v1h-1zM14 9h2v1h-2zM17 9h2v1h-2zM20 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM2 10h1v1h-1zM6 10h5v1h-5zM12 10h2v1h-2zM17 10h2v1h-2zM21 10h2v1h-2zM24 10h1v1h-1zM26 10h3v1h-3zM0 11h4v1h-4zM7 11h1v1h-1zM10 11h2v1h-2zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h2v1h-2zM24 11h1v1h-1zM27 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM6 12h2v1h-2zM11 12h1v1h-1zM16 12h2v1h-2zM19 12h2v1h-2zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h2v1h-2zM4 13h2v1h-2zM7 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h3v1h-3zM21 13h2v1h-2zM25 13h1v1h-1zM28 13h1v1h-1zM0 14h2v1h-2zM3 14h4v1h-4zM9 14h1v1h-1zM12 14h1v1h-1zM14 14h5v1h-5zM21 14h1v1h-1zM23 14h3v1h-3zM27 14h2v1h-2zM0 15h2v1h-2zM3 15h3v1h-3zM7 15h1v1h-1zM9 15h3v1h-3zM13 15h2v1h-2zM16 15h2v1h-2zM20 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM4 16h4v1h-4zM9 16h4v1h-4zM14 16h4v1h-4zM19 16h5v1h-5zM25 16h1v1h-1zM27 16h2v1h-2zM1 17h2v1h-2zM4 17h2v1h-2zM8 17h5v1h-5zM14 17h2v1h-2zM20 17h3v1h-3zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM16 18h2v1h-2zM23 18h2v1h-2zM27 18h2v1h-2zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM17 19h2v1h-2zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h3v1h-3zM8 20h3v1h-3zM12 20h1v1h-1zM16 20h2v1h-2zM20 20h5v1h-5zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM17 21h4v1h-4zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM16 22h2v1h-2zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h5v1h-5zM17 23h2v1h-2zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h3v1h-3zM12 24h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM11 25h1v1h-1zM13 25h2v1h-2zM16 25h5v1h-5zM23 25h2v1h-2zM26 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM17 26h3v1h-3zM21 26h1v1h-1zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h9v1h-9zM23 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM16 28h2v1h-2zM20 28h1v1h-1zM22 28h4v1h-4zM27 28h2v1h-2z" fill="url(#pc-qg)"/></svg></div>
-<p class="pc-tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5a5 5 0 0 1 0 7"/><path d="M10.5 6a8.5 8.5 0 0 1 0 12"/><path d="M14 3.5a12 12 0 0 1 0 17"/></svg>TAP OR SCAN</p><p class="pc-url">vault-it.co/chrisbowser</p>
+<p class="pc-tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5a5 5 0 0 1 0 7"/><path d="M10.5 6a8.5 8.5 0 0 1 0 12"/><path d="M14 3.5a12 12 0 0 1 0 17"/></svg>SCAN</p><p class="pc-url">vault-it.co/chrisbowser</p>
 <div class="pc-gloss"></div>
 </div>
 <div class="pc-edge pc-e-t"></div><div class="pc-edge pc-e-b"></div><div class="pc-edge pc-e-l"></div><div class="pc-edge pc-e-r"></div>
 </div></div>
-<div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"><span class="pc-l" id="pc-l1"><i class="pc-cursor" aria-hidden="true"></i></span><span class="pc-l" id="pc-l2"></span></span></p></div>
+<div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"><span class="pc-l" id="pc-l1"><i class="pc-cursor" aria-hidden="true"></i></span><span class="pc-l" id="pc-l2"></span><span class="pc-l" id="pc-l3"></span></span></p></div>
 <button type="button" class="pc-flip" id="pc-flip">FLIP CARD</button>
 <div class="pc-acts">
 <a class="pc-btn main" id="pc-save" href="chrisbowser/chris-bowser.vcf"><svg class="pc-ic" aria-hidden="true"><use href="#vi-user"/></svg>Save contact</a>
@@ -147,7 +148,7 @@ function say(){card.setAttribute('aria-label','Chris Bowser, ChrisBowserCopy bus
 var sig=document.querySelector('.pc-sig'),rm=matchMedia('(prefers-reduced-motion: reduce)');
 var ul=document.querySelector('.pc-ul'),quill=document.querySelector('.pc-quill'),raf=0,onSigDone=null;
 /* the signature: the quill sits in its place (first frame), lifts off, writes the logo left to right and drops back home. One timeline, seekable (tests use __pcSig). Units: logo pixels (1200 wide). */
-var HOLD=400,LIFT=700,WRITE=2300,HOP=350,UNDER=1500,BACK=850,TOTAL=HOLD+LIFT+WRITE+HOP+UNDER+BACK;
+var HOLD=400,LIFT=560,WRITE=1840,HOP=280,UNDER=1200,BACK=680,TOTAL=HOLD+LIFT+WRITE+HOP+UNDER+BACK;
 var NIB=[200,189],START=[0,150],END=[1170,300],PATH=[[0,150],[50,235],[110,215],[160,90],[205,200],[260,232],[330,228],[395,205],[450,115],[510,100],[570,235],[640,240],[720,225],[790,238],[860,205],[920,110],[985,95],[1040,238],[1090,232],[1130,215],[1170,300]];
 /* the underline's centre line, for the pen to follow it from its right hand end to its left tip */
 var ULP=[[155,397],[180,390],[220,377],[260,365],[300,353],[340,341],[380,329.5],[420,319],[460,309],[500,300],[540,291],[580,282.5],[620,275],[660,268],[700,263],[740,258],[780,253.5],[820,250.5],[860,248],[900,247],[940,247],[980,247.5],[1020,248],[1060,254.5]],UL_R=ULP[ULP.length-1],UL_L=ULP[0];
@@ -194,8 +195,8 @@ say();write();
 })();
 
 (function(){
-var TXT='Converting website traffic into paying\nsubscribers for FinTech, Tax & Compliance tools.',LN=TXT.split('\n');
-var out=document.getElementById('pc-typed'),L=[document.getElementById('pc-l1'),document.getElementById('pc-l2')],wrap=document.getElementById('pc-line'),cur=document.querySelector('.pc-cursor'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+var TXT='Converting website traffic\ninto paying subscribers for\nFinTech, Tax & Compliance tools.',LN=TXT.split('\n');
+var out=document.getElementById('pc-typed'),L=[document.getElementById('pc-l1'),document.getElementById('pc-l2'),document.getElementById('pc-l3')],wrap=document.getElementById('pc-line'),cur=document.querySelector('.pc-cursor'),rm=matchMedia('(prefers-reduced-motion: reduce)');
 var on=true,ac=null,timer=null;
 function ctx(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A){try{ac=new A()}catch(e){}}}return ac}
 function running(){return !!ac&&ac.state==='running'}
@@ -206,14 +207,14 @@ function tick(ch){if(!on||rm.matches||!running())return;var c=ac,n=Math.floor(c.
  var s=c.createBufferSource();s.buffer=b;var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=ch===' '?850:1700+Math.random()*1500;f.Q.value=1.1;
  var g=c.createGain();g.gain.value=ch===' '?.05:.035;s.connect(f);f.connect(g);g.connect(c.destination);s.start()}
 function hit(){cur.classList.remove('hit');void cur.offsetWidth;cur.classList.add('hit')}
-/* size the copy so the longest line spans the full width, then spread the shorter line with letter spacing to match */
+/* size the copy: 2 pt (2.67 px) bigger than before, shrinking only as far as the longest line needs on a narrow phone; each line gets its own width so the three sit centred */
 function fit(){var W=wrap.clientWidth;if(!W)return;var pr=document.createElement('span');pr.style.cssText='position:absolute;visibility:hidden;white-space:pre;font:400 100px/1 '+getComputedStyle(wrap).fontFamily;pr.textContent='MMMMMMMMMMMMMMMMMMMM';document.body.appendChild(pr);var adv=pr.getBoundingClientRect().width/20/100;document.body.removeChild(pr);
- var mx=Math.max(LN[0].length,LN[1].length),fs=Math.min(20,W/(mx*adv));wrap.style.fontSize=fs+'px';
- for(var k=0;k<2;k++){var n=LN[k].length;L[k].style.letterSpacing=n>1?Math.max(0,(W-n*adv*fs)/(n-1))+'px':'0'}}
-function type(){clearTimeout(timer);L[0].textContent='';L[1].textContent='';fit();
- if(rm.matches){L[0].textContent=LN[0];L[1].textContent=LN[1];L[1].appendChild(cur);return}
+ var mx=Math.max(LN[0].length,LN[1].length,LN[2].length),fs=Math.min(20.7,W/((mx+1)*adv));wrap.style.fontSize=fs+'px';
+ for(var k=0;k<3;k++){L[k].style.letterSpacing='0';L[k].style.width=(LN[k].length*adv*fs)+'px'}}
+function type(){clearTimeout(timer);L[0].textContent='';L[1].textContent='';L[2].textContent='';fit();
+ if(rm.matches){L[0].textContent=LN[0];L[1].textContent=LN[1];L[2].textContent=LN[2];L[2].appendChild(cur);return}
  var li=0,i=0;L[0].appendChild(cur);cur.classList.add('typing');
- (function step(){if(li>1||(li===1&&i>=LN[1].length)){cur.classList.remove('typing','hit');return}
+ (function step(){if(li>2||(li===2&&i>=LN[2].length)){cur.classList.remove('typing','hit');return}
   if(i>=LN[li].length){li++;i=0;L[li].appendChild(cur);timer=setTimeout(step,260);return}
   var ch=LN[li].charAt(i++);L[li].insertBefore(document.createTextNode(ch),cur);tick(ch);hit();
   timer=setTimeout(step,ch===','?240:(ch===' '?65:40+Math.random()*55))})()}

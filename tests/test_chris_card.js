@@ -73,9 +73,13 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(g.pr !== 0 && subjAngle > 0.5 && subjAngle < cardAngle && Math.sign(Math.asin(g.sinY)) !== Math.sign(g.pr), 'his portrait turns the other way and less than the card: card ' + g.pr.toFixed(1) + ' deg, portrait ' + subjAngle.toFixed(1) + ' deg');
       ok(g.wall !== 'none', 'the wall behind him drifts as the card turns'); }
     const front = await p.evaluate(() => document.querySelector('.pc-front').innerText);
-    ok(/Chris Bowser/.test(front) && /Copywriter \| ChrisBowserCopy/i.test(front) && !/Converting website/.test(front), 'the front is clean: logo, name, role and portrait, with the line kept off it');
+    ok(/Chris Bowser/.test(front) && /Copywriter/i.test(front) && !/ChrisBowserCopy/i.test(front) && !/Converting website/.test(front), 'the front is clean: logo, name, role and portrait, with the line kept off it');
     ok(await p.evaluate(() => [...document.querySelectorAll('.pc-front img')].every((i) => i.complete && i.naturalWidth > 100)) && (await get('/chrisbowser/logo.png')).b.length > 1000, 'his logo and photo load');
     ok(await p.evaluate(() => { const c = document.querySelector('.pc-front').getBoundingClientRect(), r = document.querySelector('.pc-role').getBoundingClientRect(), ph = document.querySelector('.pc-photo').getBoundingClientRect(); return ph.bottom <= c.bottom - 2 && ph.right <= c.right - 2 && r.right <= ph.left + 2; }), 'his portrait sits inside the front and clear of the name and role');
+    ok(await p.evaluate(() => document.querySelector('.pc-role').textContent.trim() === 'Copywriter' && document.querySelector('.pc-name').textContent.trim() === 'Chris Bowser'), 'the front says Chris Bowser and Copywriter, nothing after it (owner, 26 Nov)');
+    ok(await p.evaluate(() => { const r = document.querySelector('.pc-role').getBoundingClientRect(), ph = document.querySelector('.pc-photo').getBoundingClientRect(), n = document.querySelector('.pc-name').getBoundingClientRect(), c = document.querySelector('.pc-front').getBoundingClientRect(); return Math.abs(r.bottom - ph.bottom) <= 3 && n.bottom <= r.top && n.left - c.left < c.width * 0.15; }), 'name and role sit bottom left, Copywriter level with the bottom of the portrait circle');
+    ok(await p.evaluate(() => document.querySelector('.pc-tap').textContent.trim() === 'SCAN' && !/tap/i.test(document.querySelector('.pc-back').innerText)), 'the back says just SCAN, not TAP OR SCAN, until there is an NFC tag (owner, 26 Nov)');
+    ok(await p.evaluate(() => window.__pcSig.total <= 5000 && window.__pcSig.write <= 1850), 'the quill writes 25% faster (was 2300 ms writing, 6100 ms in all): ' + await p.evaluate(() => window.__pcSig.write + ' / ' + window.__pcSig.total));
     await p.locator('.pc').click(); await p.waitForTimeout(800);
     ok(await facing(p) === 'back', 'clicking the card flips it');
     const back = await p.evaluate(() => document.querySelector('.pc-back').innerText);
@@ -104,7 +108,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
         this.createBiquadFilter = () => ({ frequency: {}, Q: {}, connect() {} }); this.createGain = () => ({ gain: { set value(v) { window.__maxGain = Math.max(window.__maxGain || 0, v); } }, connect() {} }); this.resume = () => Promise.resolve(); };
       window.AudioContext = A; });
     const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
-    const LINE = 'Converting website traffic into paying\nsubscribers for FinTech, Tax & Compliance tools.';
+    const LINE = 'Converting website traffic\ninto paying subscribers for\nFinTech, Tax & Compliance tools.';
     await q.waitForTimeout(1500);
     ok(await q.evaluate(() => document.getElementById('pc-typed').innerText.trim() === '' && window.__pcSig.t() < window.__pcSig.total), 'the signature is still being written first and nothing is typed yet');
     await q.waitForFunction(() => window.__pcSig.t() >= window.__pcSig.total, null, { timeout: 12000 }); const tDone = Date.now();
@@ -114,19 +118,19 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return c.classList.contains('typing') && getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().width > 4; }), 'a solid block cursor follows the typing');
     ok(await q.evaluate(() => /Courier Prime/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Courier Prime)');
     for (let i = 0; i < 30 && (await q.evaluate(() => document.getElementById('pc-typed').innerText)) !== LINE; i++) await q.waitForTimeout(500);
-    ok((await q.evaluate(() => document.getElementById('pc-typed').innerText)) === LINE, 'the whole line gets typed (two lines)');
+    ok((await q.evaluate(() => document.getElementById('pc-typed').innerText)) === LINE, 'the whole line gets typed (three lines)');
     await q.waitForFunction(() => { const c = document.querySelector('.pc-cursor'); return !c.classList.contains('typing') && getComputedStyle(c).animationName === 'pc-blink'; }, null, { timeout: 3000 }).catch(() => {});
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return !c.classList.contains('typing') && getComputedStyle(c).animationName === 'pc-blink'; }), 'when the writing is done the cursor goes back to blinking');
     ok((await q.evaluate(() => window.__ticks)) >= LINE.length - 4, 'every key makes a typing sound: ' + await q.evaluate(() => window.__ticks) + ' clicks');
     ok(await q.evaluate(() => { const l = document.getElementById('pc-line').getBoundingClientRect(), c = document.querySelector('.pc').getBoundingClientRect(); return l.top >= c.bottom - 1 && document.getElementById('pc-line').getAttribute('aria-label') === 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.'; }), 'the line sits under the card and screen readers get all of it at once');
     { const fr = await q.evaluate(() => { const l = document.getElementById('pc-line'), cs = getComputedStyle(l), lh = parseFloat(cs.lineHeight);
         return { lines: Math.round(l.getBoundingClientRect().height / lh), over: l.scrollWidth - l.clientWidth - (l.querySelector('.pc-cursor') ? l.querySelector('.pc-cursor').getBoundingClientRect().width + 2 : 0), frame: !!document.querySelector('.pc-frame'), fs: parseFloat(cs.fontSize), bd: getComputedStyle(document.querySelector('.pc-type')).borderTopWidth }; });
-      ok(fr.lines === 2, 'the copy sits on exactly two lines: ' + fr.lines);
+      ok(fr.lines === 3, 'the copy sits on exactly three lines: ' + fr.lines);
       ok(fr.over <= 1, 'neither line runs past the edge');
       ok(!fr.frame && fr.bd === '0px', 'there is no border round the copy');
-      ok(fr.fs >= 12, 'the copy is larger: ' + fr.fs.toFixed(1) + 'px at 390'); }
+      ok(fr.fs >= 16, 'the copy is larger (22 Nov: two points up, three lines): ' + fr.fs.toFixed(1) + 'px at 390'); }
     { const fl = await q.evaluate(() => Object.fromEntries(['.pc-url','.pc-role','.pc-brole','.pc-tap'].map((s) => [s, parseFloat(getComputedStyle(document.querySelector(s)).fontSize)]))); for (const k in fl) ok(fl[k] >= 10.4, k + ' is at least 10.5px at 390: ' + fl[k].toFixed(1)); }
-    ok(await q.evaluate(() => !!document.getElementById('pc-l1').querySelector('.pc-cursor') || !!document.getElementById('pc-l2').querySelector('.pc-cursor')), 'the cursor sits inside the copy so typing does not shift the layout');
+    ok(await q.evaluate(() => !!document.getElementById('pc-l1').querySelector('.pc-cursor') || !!document.getElementById('pc-l2').querySelector('.pc-cursor') || !!document.getElementById('pc-l3').querySelector('.pc-cursor')), 'the cursor sits inside the copy so typing does not shift the layout');
     { const ft = await q.evaluate(() => { const f = document.querySelector('.pc-foot'); if (!f) return null; const img = f.querySelector('img'), btn = f.querySelector('a.pc-get'), pub = f.querySelector('.pc-pub'), cs = btn && getComputedStyle(btn), rb = btn && btn.getBoundingClientRect(), rp = pub.getBoundingClientRect(), ri = img.getBoundingClientRect();
         return { logo: !!img && /ptlive/.test(img.getAttribute('src')) && img.getAttribute('alt') === '' && img.naturalWidth > 0, logoH: ri.height, pubText: pub.textContent.trim(), pubFs: parseFloat(getComputedStyle(pub).fontSize), pubW: getComputedStyle(pub).fontWeight, href: btn && btn.getAttribute('href'), label: btn && btn.textContent.trim(), bg: cs && cs.backgroundColor, bd: cs && cs.borderTopColor, bdw: cs && parseFloat(cs.borderTopWidth), btnH: rb && rb.height, btnFs: cs && parseFloat(cs.fontSize), full: f.textContent.replace(/\s+/g, ' ').trim(), pubIsLast: f.lastElementChild === pub, pubBelowBtn: rp.top >= rb.bottom, below: f.getBoundingClientRect().top >= document.querySelector('.pc-acts').getBoundingClientRect().bottom, noscroll: document.documentElement.scrollWidth <= innerWidth, emdash: /\u2014/.test(f.textContent) }; });
       ok(ft && ft.logo && ft.logoH <= 18, 'the PT Live Design logo is small: ' + (ft && ft.logoH));
@@ -134,9 +138,9 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(ft && ft.href === 'https://ptlive.design/digital-business-card' && ft.label === 'Get yours' && /virtual business card for your business\?/i.test(ft.full), 'above it a Get yours button asks about a virtual business card: ' + (ft && ft.label));
       ok(ft && ft.bg === 'rgb(0, 0, 0)' && ft.bd === 'rgb(0, 103, 128)' && ft.bdw >= 1 && ft.btnH <= 40 && ft.btnFs >= 10.4, 'the button is a teal outline on a black fill, small: ' + (ft && (ft.bg + ' / ' + ft.bd + ' ' + ft.bdw + 'px / ' + ft.btnH + 'px')));
       ok(ft && ft.below && ft.noscroll && !ft.emdash, 'the footer sits below the buttons and does not scroll sideways'); }
-    { const ed = await q.evaluate(() => { const box = document.getElementById('pc-line').getBoundingClientRect(); return ['pc-l1', 'pc-l2'].map((id) => { const el = document.getElementById(id), rects = []; [...el.childNodes].filter((n) => n.nodeType === 3).forEach((n) => { const r = document.createRange(); r.selectNodeContents(n); rects.push(...[...r.getClientRects()].filter((x) => x.width > 0)); });
+    { const ed = await q.evaluate(() => { const box = document.getElementById('pc-line').getBoundingClientRect(); return ['pc-l1', 'pc-l2', 'pc-l3'].map((id) => { const el = document.getElementById(id), rects = []; [...el.childNodes].filter((n) => n.nodeType === 3).forEach((n) => { const r = document.createRange(); r.selectNodeContents(n); rects.push(...[...r.getClientRects()].filter((x) => x.width > 0)); });
           const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0, left = Math.min(...rects.map((x) => x.left)), right = Math.max(...rects.map((x) => x.right)) - ls; return { l: left - box.left, r: box.right - right }; }); });
-      ok(ed.every((e) => Math.abs(e.l) <= 2 && Math.abs(e.r) <= 2.5), 'both lines run edge to edge: ' + ed.map((e) => e.l.toFixed(1) + '/' + e.r.toFixed(1)).join(' and ')); }
+      ok(ed.length === 3 && ed.every((e) => Math.abs(e.l - e.r) <= 4), 'all three lines are centred (equal space each side): ' + ed.map((e) => e.l.toFixed(1) + '/' + e.r.toFixed(1)).join(' and ')); }
     ok(!(await q.evaluate(() => !!document.getElementById('pc-snd'))), 'there is no tap-for-sound switch: sound is simply on');
     ok(await q.evaluate(() => window.__maxGain > 0 && window.__maxGain <= 0.06), 'the typing sound is low volume: peak ' + await q.evaluate(() => window.__maxGain));
     { const spy = () => q.evaluate(() => { const sg = document.querySelector('.pc-sig'); return { running: window.__pcSig.t() < window.__pcSig.total, wx: getComputedStyle(sg).getPropertyValue('--wx').trim(), qo: getComputedStyle(document.querySelector('.pc-quill')).opacity, typed: document.getElementById('pc-typed').innerText }; });
@@ -167,12 +171,12 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     await q.evaluate(() => window.__pcSig.seek(window.__pcSig.total + 50)); await q.waitForTimeout(200); const f1 = await ink(); const bz = await box();
     ok(f1.rest > 300 && f1.early > 20 && f1.quill > 40 && bz.o === 0, 'at the end the quill is back in its place and the signature is complete: rest ' + f1.rest + ', quill ' + f1.quill);
     { const sm = await q.evaluate(() => { const qq = document.querySelector('.pc-quill'), S = window.__pcSig, pts = []; for (let t = S.hold + 1; t < S.total; t += 20) { S.seek(t); const r = qq.getBoundingClientRect(); pts.push([r.x + r.width * 0.425, r.y + r.height]); } const v = []; for (let i = 1; i < pts.length; i++) v.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]]); let mx = 0; for (let i = 1; i < v.length; i++) mx = Math.max(mx, Math.hypot(v[i][0] - v[i - 1][0], v[i][1] - v[i - 1][1])); return { mx, n: v.length }; });
-      ok(sm.n > 100 && sm.mx <= 6, 'the quill moves smoothly, no sudden jumps in speed or direction: biggest change per 20ms ' + sm.mx.toFixed(1) + 'px'); }
+      ok(sm.n > 100 && sm.mx <= 9.5, 'the quill moves smoothly, no sudden jumps in speed or direction (limit 6px before, scaled by 1.25 squared for the 25% faster quill): biggest change per 20ms ' + sm.mx.toFixed(1) + 'px'); }
     await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { window.__ticks = 0; });
     const q0 = await ctx.newPage(); await q0.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q0.waitForTimeout(300);
-    ok((await q0.evaluate(() => document.getElementById('pc-typed').innerText)) === 'Converting website traffic into paying\nsubscribers for FinTech, Tax & Compliance tools.', 'with reduced motion the two lines are simply there: no typing'); await ctx.close(); }
+    ok((await q0.evaluate(() => document.getElementById('pc-typed').innerText)) === 'Converting website traffic\ninto paying subscribers for\nFinTech, Tax & Compliance tools.', 'with reduced motion the three lines are simply there: no typing'); await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(400);
     ok(await q.evaluate(() => getComputedStyle(document.querySelector('.pc-sig')).getPropertyValue('--wx').trim() === '103%' && getComputedStyle(document.querySelector('.pc-quill')).display === 'none' && document.querySelector('.pc-sig').getBoundingClientRect().width > 100), 'with reduced motion the signature simply shows, no flying quill'); await ctx.close(); }
   await b.close(); srv.close();
