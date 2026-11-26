@@ -22,12 +22,13 @@ a{color:inherit}
 .pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#0A0804 0%,#030303 55%,#010101 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 0 1px rgba(201,162,74,.34) inset}
 .pc-front{transform:translateZ(.5cqw)}
 .pc-back{transform:rotateY(180deg) translateZ(.5cqw);
- /* round 25: brushed metallic gold, in layers: fine horizontal brushing, a grain of long streaks (an inline image, no file or host), a soft vertical sheen, and gold banded dark to bright like polished-then-brushed brass; the black type needs the darkest band to stay at 5.5 to 1 or better */
+ /* round 25: brushed metallic gold. The banded gold and a soft sheen live here; the brushing lines and streak grain (an inline image, no file or host) are in ::before, turned 35 degrees so the grain runs diagonally (owner, 26 Nov, round 26). The darkest band keeps black type at 5.5 to 1 or better */
+ background:linear-gradient(100deg,rgba(255,248,214,0) 14%,rgba(255,248,214,.34) 30%,rgba(255,248,214,0) 44%,rgba(255,240,180,.22) 66%,rgba(255,240,180,0) 82%),
+  linear-gradient(135deg,#C79A3C 0%,#EBCF7C 16%,#CFA64B 33%,#F4DE92 50%,#C9A24A 68%,#E3C265 84%,#C79A3C 100%)}
+.pc-back::before{content:"";position:absolute;inset:-45%;transform:rotate(-35deg);pointer-events:none;
  background:repeating-linear-gradient(0deg,rgba(255,244,200,.10) 0 1px,rgba(60,38,4,.07) 1px 2px,rgba(255,244,200,0) 2px 3px),
   repeating-linear-gradient(0deg,rgba(60,38,4,.06) 0 1px,rgba(255,244,200,0) 1px 4px,rgba(255,244,200,.07) 4px 5px),
-  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='240'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.003 .85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .02  0 0 0 .9 -.34'/></filter><rect width='360' height='240' filter='url(%23n)'/></svg>") 0 0/360px 240px,
-  linear-gradient(100deg,rgba(255,248,214,0) 14%,rgba(255,248,214,.34) 30%,rgba(255,248,214,0) 44%,rgba(255,240,180,.22) 66%,rgba(255,240,180,0) 82%),
-  linear-gradient(135deg,#C79A3C 0%,#EBCF7C 16%,#CFA64B 33%,#F4DE92 50%,#C9A24A 68%,#E3C265 84%,#C79A3C 100%)}
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='360' height='240'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.003 .85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .25  0 0 0 0 .16  0 0 0 0 .02  0 0 0 .9 -.34'/></filter><rect width='360' height='240' filter='url(%23n)'/></svg>") 0 0/360px 240px}
 .pc-edge{position:absolute;background:linear-gradient(#5C4A22,#1E1708)}
 .pc-e-t,.pc-e-b{left:4.2cqw;right:4.2cqw;height:1cqw}.pc-e-t{top:-.5cqw;transform:rotateX(90deg)}.pc-e-b{bottom:-.5cqw;transform:rotateX(90deg)}
 .pc-e-l,.pc-e-r{top:4.2cqw;bottom:4.2cqw;width:1cqw}.pc-e-l{left:-.5cqw;transform:rotateY(90deg)}.pc-e-r{right:-.5cqw;transform:rotateY(90deg)}
@@ -65,13 +66,13 @@ a{color:inherit}
 .pc-scene{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#0B0906 0%,#050403 46%,#010101 100%);perspective:34cqw}
 /* no light behind him any more (owner, 26 Nov, round 23): the wall keeps its slow drift but draws nothing */
 .pc-wall{position:absolute;inset:-14%;background:none;transform:translate3d(calc(var(--pr) * .09cqw),calc(var(--sv) * -.1cqw),0)}
-.pc-subj{position:absolute;left:-2.8%;top:-14%;width:116%;height:auto;display:block;transform:translate3d(calc(var(--pr) * -.05cqw),0,0) rotateY(calc(var(--pr) * -.3deg)) rotateX(calc(var(--sv) * .3deg));filter:brightness(.9) contrast(1.06) saturate(.92) drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.7))}
+.pc-subj{position:absolute;left:2.5%;top:-8.3%;width:104.4%;height:auto;display:block;transform:translate3d(calc(var(--pr) * -.05cqw),0,0) rotateY(calc(var(--pr) * -.3deg)) rotateX(calc(var(--sv) * .3deg));filter:brightness(.9) contrast(1.06) saturate(.92) drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.7))}
 .pc-scene::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,transparent 52%,rgba(0,0,0,.62) 100%);box-shadow:inset 0 0 4cqw rgba(0,0,0,.7)}
 /* back */
 .pc-bname{position:absolute;left:8.2cqw;top:8.2cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:#0A0A0A}
 .pc-brole{position:absolute;left:8.2cqw;top:16.4cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:#0A0A0A;text-transform:uppercase;white-space:nowrap}
-.pc-rows{list-style:none;position:absolute;left:8.2cqw;bottom:8.2cqw;display:flex;flex-direction:column;gap:2cqw;color:#0A0A0A;max-width:48.8cqw}   /* never closer than 4 QR modules to the code: on a very narrow phone the email wraps instead */
-.pc-rows li{display:flex;align-items:center;gap:1.8cqw;font:max(10.5px,2.8cqw)/1.15 'DM Sans',Arial,sans-serif;overflow-wrap:anywhere}
+.pc-rows{list-style:none;position:absolute;left:6.2cqw;bottom:8.2cqw;display:flex;flex-direction:column;gap:2cqw;color:#0A0A0A;max-width:50.8cqw;padding:2cqw;border:1px solid #0A0A0A;border-radius:2.2cqw}   /* never closer than 4 QR modules to the code: on a very narrow phone the email wraps instead */
+.pc-rows li{display:flex;align-items:center;gap:1.8cqw;font:500 max(10.5px,2.8cqw)/1.15 'DM Sans',Arial,sans-serif;overflow-wrap:anywhere}
 .pc-rows a{text-decoration:none;color:#0A0A0A}
 .pc-ic{width:4cqw;height:4cqw;flex:none;color:var(--gold2);--vi-sw:1.7}
 .pc-back .pc-ic{width:3.4cqw;height:3.4cqw;color:#0A0A0A}
@@ -227,9 +228,9 @@ function type(){clearTimeout(timer);L[0].textContent='';L[1].textContent='';L[2]
  if(rm.matches){L[0].textContent=LN[0];L[1].textContent=LN[1];L[2].textContent=LN[2];L[2].appendChild(cur);return}
  var li=0,i=0;L[0].appendChild(cur);cur.classList.add('typing');
  (function step(){if(li>2||(li===2&&i>=LN[2].length)){cur.classList.remove('typing','hit');return}
-  if(i>=LN[li].length){li++;i=0;L[li].appendChild(cur);timer=setTimeout(step,260);return}
+  if(i>=LN[li].length){li++;i=0;L[li].appendChild(cur);timer=setTimeout(step,208);return}
   var ch=LN[li].charAt(i++);L[li].insertBefore(document.createTextNode(ch),cur);tick(ch);hit();
-  timer=setTimeout(step,ch===','?240:(ch===' '?65:40+Math.random()*55))})()}
+  timer=setTimeout(step,ch===','?192:(ch===' '?52:32+Math.random()*44))})()}
 function down(){unlock()}
 addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});addEventListener('touchstart',down,{passive:true});
 unlock();fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);if(rm.matches)type();else{var typed=false,sg=document.querySelector('.pc-sig');function once(){if(typed)return;typed=true;type()}
