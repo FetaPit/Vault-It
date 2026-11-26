@@ -155,7 +155,7 @@ var PARTS=[
  {n:"Bearing housing",f:"Supports the shaft at the hot end.",k:"struct",dx:7.2,rl:0,an:[5.7,1.3,0]},
  {n:"Jet pipe",f:"Lets the gas out fast, which makes thrust.",k:"hot",dx:9.6,rl:0,an:[6.5,2.3,0]}
 ];
-var CULL=location.search.indexOf("cull=0")<0,SHAFT=8,SHX=[-1.2,7.4],PX=[];
+var CULL=location.search.indexOf("cull=0")<0,SHAFT=8,SHX=[-1.2,7.4],SHMID=0,PX=[],RMAX=6.5;
 
 /* ---- placeholder geometry, generated in code ---- */
 var FACES=[];
@@ -231,12 +231,14 @@ build();computePX();
 /* ---- gas path for the airflow overlay: [x, radius, azimuth weight, hot] ---- */
 var PATH=[[-8.4,1.3,1,0],[-4.9,1.1,1,0],[-3.6,1.2,1,0],[-3.6,3.6,1,0],[-3.0,4.3,.7,0],[-2.6,4.95,.3,0],[3.4,4.95,0,0],[3.2,3.25,0,0],[-1.2,3.3,0,0],[-1.3,3.0,0,1],[3.0,2.8,0,1],[3.9,1.8,0,1],[4.6,1.4,0,1],[5.8,1.0,0,1],[8.6,.55,0,1]];
 var SEGLEN=[],PLEN=0;
-(function(){for(var i=0;i<PATH.length-1;i++){var l=Math.hypot(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1]);SEGLEN.push(l);PLEN+=l}})();
+function pathInit(){SEGLEN=[];PLEN=0;for(var i=0;i<PATH.length-1;i++){var l=Math.hypot(PATH[i+1][0]-PATH[i][0],PATH[i+1][1]-PATH[i][1]);SEGLEN.push(l);PLEN+=l}}
+pathInit();
 function pathAt(t,az,jit,rj){
   var d=t*PLEN,i=0;while(i<SEGLEN.length-1&&d>SEGLEN[i]){d-=SEGLEN[i];i++}
   var f=clamp(d/SEGLEN[i],0,1),A=PATH[i],B=PATH[i+1];
   var x=A[0]+(B[0]-A[0])*f,r=A[1]+(B[1]-A[1])*f+rj,w=A[2]+(B[2]-A[2])*f;
-  return {p:P3(x,Math.max(.1,r),az+jit*w),hot:A[3]||B[3]};
+  var ao=(A[4]||0)+((B[4]||0)-(A[4]||0))*f;
+  return {p:P3(x,Math.max(.1,r),az+ao+jit*w),hot:A[3]&&B[3]};
 }
 var PARTICLES=[];(function(){for(var i=0;i<150;i++)PARTICLES.push({k:i%10,t:Math.random(),jit:(Math.random()-.5)*.6,rj:(Math.random()-.5)*.35,sp:.85+Math.random()*.3})})();
 
@@ -253,13 +255,16 @@ var COL={dark:{cold:[68,192,185],hot:[240,140,60],rotor:[232,197,106],shaft:[201
 
 function partOff(pi,x,ia,e){
   var p=PARTS[pi],dx=p.dx;
-  if(pi===SHAFT)dx=x<0?SHX[0]:SHX[1];
+  if(pi===SHAFT)dx=x<SHMID?SHX[0]:SHX[1];
   var rl=p.rl*e;
   return [dx*e,ia==null?0:rl*Math.cos(ia),ia==null?0:rl*Math.sin(ia)];
 }
 function computePX(){
   PX=PARTS.map(function(){return [1e9,-1e9]});
-  FACES.forEach(function(F){F.p.forEach(function(q){var r=PX[F.pi];if(q[0]<r[0])r[0]=q[0];if(q[0]>r[1])r[1]=q[0]})});
+  var PR=PARTS.map(function(){return 0});
+  FACES.forEach(function(F){F.p.forEach(function(q){var r=PX[F.pi];if(q[0]<r[0])r[0]=q[0];if(q[0]>r[1])r[1]=q[0];var d=Math.hypot(q[1],q[2]);if(d>PR[F.pi])PR[F.pi]=d})});
+  RMAX=0;PARTS.forEach(function(p,i){RMAX=Math.max(RMAX,PR[i]+(p.rl||0))});
+  if(PX[SHAFT])SHMID=(PX[SHAFT][0]+PX[SHAFT][1])/2;
 }
 function extent(e){
   var lo=1e9,hi=-1e9;
@@ -283,7 +288,7 @@ function render(ts,dt){
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);
   var e=ex,span=extent(e),mid=(span[0]+span[1])/2,len=span[1]-span[0]+3;
   var fx=Math.min(ch,cw*st.fit)/2/Math.tan(19*Math.PI/180);
-  st.dist=Math.max(len*fx/(cw*.92),13*fx/(ch*.8),20)*1.04;
+  st.dist=Math.max(len*fx/(cw*.92),(6.5+(RMAX-6.5)*e)*2*fx/(ch*.8),20)*(1.04+.22*e);
   P=new VE.Proj(st,{x:0,y:0,w:cw,h:ch});
   var pos=P.pos,fw=P.f,v0=pos[1],v1=pos[2],vl=Math.hypot(v0,v1)||1;v0/=vl;v1/=vl;
   var list=[],i,j,F,off,ghost,hidden;
@@ -349,7 +354,7 @@ function drawFlow(e,mid,day,dt){
 function drawCallouts(e,mid,th){
   var day=th==="light",narrow=cw<640,items=[],i;
   for(i=0;i<PARTS.length;i++){
-    var A=PARTS[i].an,pt=P3(A[0],A[1],A[2]),o=partOff(i,A[0],i>=3&&i<=5?0:null,e);
+    var A=PARTS[i].an,pt=P3(A[0],A[1],A[2]),o=partOff(i,A[0],PARTS[i].radial||(PARTS[i].radial==null&&i>=3&&i<=5)?0:null,e);
     var s=P.pt(pt[0]+o[0]-mid,pt[1]+o[1],pt[2]+o[2]);
     if(s[2]<=1.01)continue;items.push({i:i,x:s[0],y:s[1]});
   }
@@ -387,12 +392,13 @@ function kick(){dirty=true;if(vis&&!raf){last=0;raf=requestAnimationFrame(frame)
 /* ---- ui ---- */
 var list=doc.getElementById("partList"),info=doc.getElementById("info");
 function colourVar(k){return {cold:"var(--teal)",hot:"var(--orange)",rotor:"var(--gold)",shaft:"var(--brass)",struct:"var(--blue)"}[k]}
-PARTS.forEach(function(p,i){
+function buildList(){list.textContent="";PARTS.forEach(function(p,i){
   var li=doc.createElement("li"),b=doc.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");b.dataset.i=i;
   b.innerHTML='<span class="num">'+(i+1)+'</span><span class="chip" style="background:'+colourVar(p.k)+'"></span><span class="nm"></span>';
   b.querySelector(".nm").textContent=p.n;li.appendChild(b);list.appendChild(li);
   b.addEventListener("click",function(){select(sel===i?-1:i)});
-});
+})}
+buildList();
 function select(i){
   sel=i;
   Array.prototype.forEach.call(list.querySelectorAll("button"),function(b){b.setAttribute("aria-pressed",String(+b.dataset.i===i))});
@@ -440,7 +446,7 @@ function parseGLB(buf){
   json.scenes[0].nodes.forEach(function(ri){
     var root=json.nodes[ri],ex=root.extras;if(!ex)return;
     var pi=parts.length;
-    parts.push({n:ex.name,f:ex.fn,k:ex.group,dx:ex.explode.dx*S,rl:ex.explode.rl*S,an:[ex.anchor[0]*S,ex.anchor[1]*S,ex.anchor[2]*S],stretch:ex.stretch?[ex.stretch[0]*S,ex.stretch[1]*S]:null});
+    parts.push({n:ex.name,f:ex.fn,k:ex.group,dx:ex.explode.dx*S,rl:ex.explode.rl*S,an:[ex.anchor[0]*S,ex.anchor[1]*S,ex.anchor[2]*S],stretch:ex.stretch?[ex.stretch[0]*S,ex.stretch[1]*S]:null,radial:!!ex.radial});
     var inst=root.children?root.children.map(function(ci){return json.nodes[ci]}):[root];
     var mesh=json.meshes[(root.mesh!=null?root:inst[0]).mesh],pr=mesh.primitives[0];
     var pos=acc(pr.attributes.POSITION),idx=acc(pr.indices);
@@ -458,23 +464,24 @@ function parseGLB(buf){
       }
     });
   });
-  return {parts:parts,faces:faces};
+  return {parts:parts,faces:faces,flow:json.asset.extras&&json.asset.extras.flowPath};
 }
 function useModel(m,label){
   PARTS=m.parts;FACES.length=0;m.faces.forEach(function(f){FACES.push(f)});
-  var sh=PARTS[SHAFT].stretch;if(sh)SHX=sh;
+  PARTS.forEach(function(p,i){if(p.stretch){SHAFT=i;SHX=p.stretch}});
   computePX();
-  Array.prototype.forEach.call(list.querySelectorAll(".nm"),function(el,i){if(PARTS[i])el.textContent=PARTS[i].n});
+  if(m.flow){PATH=m.flow;pathInit()}
+  buildList();
   if(label)Object.keys(label).forEach(function(id){var el=doc.getElementById(id);if(el)el.textContent=label[id]});
   window.__whittle.faces=FACES.length;
   select(-1);
 }
 function loadModel(){
   if(!window.fetch||location.search.indexOf("model=placeholder")>=0)return;
-  var url=(cw<640||location.search.indexOf("lod=lite")>=0)?"source/model/whittle_w1_lite.glb":"source/model/whittle_w1.glb";
+  var url=location.search.indexOf("lod=full")>=0?"source/model/whittle_w1.glb":"source/model/whittle_w1_lite.glb";
   window.__whittle.modelUrl=url;
   fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){
-    useModel(parseGLB(b),{tagline:"INDEPENDENT SPEC PROJECT | v1 CODE-GENERATED REFERENCE MODEL",statusText:"v1: reference model generated in code (not hand-modelled), to be replaced by a hand-modelled glTF"});
+    useModel(parseGLB(b),{tagline:"INDEPENDENT SPEC PROJECT | v2 CODE-GENERATED MODEL FROM CC0 MUSEUM PHOTOS",statusText:"v2: model generated in code (not hand-modelled). Outer layout follows Smithsonian NASM photographs of the W.1X (CC0). Internals are schematic."});
     window.__whittle.model="glb";
   }).catch(function(){window.__whittle.model="placeholder"});
 }

@@ -7,7 +7,8 @@ in a portfolio it must be labelled as code-generated.
 
 Public facts used (Smithsonian NASM, W.1X): single-stage double-entry centrifugal
 compressor, 10 reverse-flow combustion chambers, single-stage axial turbine, overall
-length about 1.6 m. Layout and gas routing are schematic and simplified.
+161 x 122 x 112 cm. Outer layout follows the NASM CC0 photographs in ../ref/.
+Internals and gas routing are schematic and simplified.
 
 Units while building: 1 unit = 100 mm. Exported in metres. Axis along +X, intake at -X.
 Usage: python3 build_whittle.py [output_dir]
@@ -260,122 +261,158 @@ def disc_loop(xc, rs, ds, bore):
 
 
 # ------------------------------------------------------------------ parts
+# Layout follows the Smithsonian NASM CC0 photographs of the W.1X (source/ref/):
+# a wide flat compressor casing at the front with accessories on its face, ten large
+# combustion chambers in a ring behind it with domed rear ends and a burner in each dome,
+# swept elbows from the casing rim into the chamber fronts, and the jet pipe leaving
+# through the middle of the ring. Internals (impeller, turbine, ducts) are schematic.
+CAN_R = 4.3   # radius of the ring of chamber centre-lines
+FLOW = [  # x, r, azimuth spread, hot, azimuth offset
+    [-7.6, 3.2, 1, 0, 0], [-6.2, 1.6, 1, 0, 0], [-4.93, 1.0, 1, 0, 0], [-4.93, 2.6, 1, 0, 0],
+    [-4.93, 4.6, .6, 0, -.45], [-4.1, 4.75, .2, 0, -.45], [-3.3, 4.75, 0, 0, -.45], [-2.4, 4.5, 0, 0, -.1],
+    [-1.6, 4.3, 0, 0, 0], [-0.6, 5.25, 0, 0, 0], [6.8, 5.25, 0, 0, 0], [7.5, 4.3, 0, 1, 0], [6.5, 4.3, 0, 1, 0],
+    [-0.8, 4.2, 0, 1, 0], [-1.2, 3.5, 0, 1, 0], [-3.3, 3.35, 0, 1, 0], [-3.3, 2.1, 0, 1, 0], [-2.5, 2.1, 0, 1, 0],
+    [-1.8, 2.1, 0, 1, 0], [0.0, 1.9, 0, 1, 0], [6.6, 1.5, 0, 1, 0], [9.5, 1.3, 0, 1, 0]]
+
+
+def pol(x, r, az):
+    return (x, r * math.cos(az), r * math.sin(az))
+
+
 def build_parts(Q):
     def sg(n):
         return max(8, int(round(n * Q)))
 
-    parts = []
+    def nq(n, lo):
+        return max(lo, int(n * Q ** 0.5))
 
-    # 01 intake casing
+    parts = []
+    up = (0, CAN_R, 0)
+
+    # 01 front cover and accessories
     m = Mesh()
-    m.add_mesh(shell([(-8.0, 1.75), (-7.7, 2.05), (-7.2, 2.45), (-6.5, 3.05), (-5.8, 3.65), (-5.2, 4.1), (-5.0, 4.3)], 0.2, sg(56)))
-    m.add_mesh(lathe([(-5.2, 4.0), (-5.2, 4.7), (-5.05, 4.7), (-5.05, 4.0)], sg(56), closed=True))
-    parts.append(dict(name="Intake casing", fn="Guides air to both sides of the impeller.", group="cold", shell=True, mesh=m,
-                      dx=-6.0, rl=0.0, anchor=(-6.6, 3.3, 0.0)))
+    m.add_mesh(lathe([(-7.3, 0.0), (-7.3, 1.0), (-7.0, 1.35), (-5.9, 1.35), (-5.9, 0.0)], sg(28)))
+    m.add_mesh(place(lathe([(-8.0, 0.0), (-8.0, 0.5), (-7.8, 0.58), (-6.2, 0.58), (-6.2, 0.0)], sg(16)), shift=(0, -1.25, 0.95)))
+    m.add_mesh(place(lathe([(-7.7, 0.0), (-7.7, 0.42), (-6.2, 0.42), (-6.2, 0.0)], sg(14)), shift=(0, 1.3, -0.7)))
+    m.add_mesh(place(lathe([(-7.55, 0.0), (-7.55, 0.3), (-6.2, 0.3), (-6.2, 0.0)], sg(12)), shift=(0, 0.2, 1.55)))
+    parts.append(dict(name="Front cover and accessories", fn="Covers the front bearing and carries the starter and fuel pump drives.", group="struct",
+                      shell=False, mesh=m, dx=-6.4, rl=0.0, anchor=(-7.2, 1.45, 0.0)))
 
     # 02 compressor casing and diffuser
     m = Mesh()
-    m.add_mesh(shell([(-5.2, 4.0), (-5.1, 4.6), (-4.8, 4.75), (-2.9, 4.75), (-2.55, 4.6), (-2.4, 4.0)], 0.22, sg(56)))
-    for x in (-3.95, -3.35):
-        m.add_mesh(lathe([(x - 0.04, 3.7), (x - 0.04, 4.55), (x + 0.04, 4.55), (x + 0.04, 3.7)], sg(56), closed=True))
-    nv = max(12, int(24 * Q ** 0.5))
+    m.add_mesh(shell([(-5.75, 2.0), (-5.75, 4.9), (-5.6, 5.25), (-4.25, 5.25), (-4.1, 4.9), (-4.1, 2.0)], 0.18, sg(64)))
+    m.add_mesh(lathe([(-5.95, 1.95), (-5.95, 2.2), (-5.7, 2.2), (-5.7, 1.95)], sg(48), closed=True))
+    nr = nq(20, 10)
+    for k in range(nr):
+        a = (k + .5) / nr * TAU
+        m.add_mesh(plate_vane(a, np.linspace(2.2, 5.0, 3), lambda r: -6.02, lambda r: -5.82, 0.1, lambda r: 0.0))
+        m.add_mesh(plate_vane(a, np.linspace(2.2, 5.0, 3), lambda r: -4.03, lambda r: -3.86, 0.1, lambda r: 0.0))
+    nv = nq(20, 10)
     for k in range(nv):
         a = k / nv * TAU
-        m.add_mesh(plate_vane(a, np.linspace(3.75, 4.5, 4), lambda r: -3.91, lambda r: -3.39, 0.07, lambda r: 0.55 * (r - 3.75) / 0.75))
-    parts.append(dict(name="Compressor casing", fn="Holds the impeller and slows the air in the diffuser so its pressure rises.", group="struct", shell=True, mesh=m,
-                      dx=-3.6, rl=0.0, anchor=(-3.6, 4.85, 0.0)))
+        m.add_mesh(plate_vane(a, np.linspace(2.95, 4.7, 4), lambda r: -5.4, lambda r: -4.45, 0.07, lambda r: -0.5 * (r - 2.95) / 1.75))
+    parts.append(dict(name="Compressor casing", fn="Holds the impeller. Its diffuser slows the air so the pressure rises.", group="cold", shell=True, mesh=m,
+                      dx=-3.6, rl=0.0, anchor=(-4.9, 5.35, 0.0)))
 
     # 03 double-entry impeller
-    xc = -3.775
-    rs = [0.45, 0.7, 1.0, 1.6, 2.4, 3.2, 3.65]
-    ds = [0.5, 0.36, 0.25, 0.17, 0.13, 0.12, 0.12]
+    xc = -4.925
+    rs = [0.45, 0.7, 1.0, 1.5, 2.0, 2.6]
+    ds = [0.6, 0.45, 0.32, 0.2, 0.14, 0.1]
     m = Mesh()
     m.add_mesh(lathe(disc_loop(xc, rs, ds, 0.45), sg(64), closed=True))
     d_of = lambda r: float(np.interp(r, rs, ds))
-    nv = max(10, int(20 * Q ** 0.5))
+    nv = nq(20, 10)
     for k in range(nv):
         a = k / nv * TAU
-        h = lambda r: 0.6 * (1 - 0.6 * (r - 0.9) / 2.65)
-        phi = lambda r: 0.45 * ((r - 0.9) / 2.65) ** 1.5
-        rr = np.linspace(0.9, 3.55, 7)
-        m.add_mesh(plate_vane(a, rr, lambda r: xc - d_of(r) - h(r), lambda r: xc - d_of(r) + 0.01, 0.07, phi))
-        m.add_mesh(plate_vane(a, rr, lambda r: xc + d_of(r) - 0.01, lambda r: xc + d_of(r) + h(r), 0.07, phi))
+        h = lambda r: 0.45 * (1 - 0.55 * (r - 0.9) / 1.65)
+        phi = lambda r: -0.4 * ((r - 0.9) / 1.65) ** 1.5
+        rr = np.linspace(0.9, 2.55, 6)
+        m.add_mesh(plate_vane(a, rr, lambda r: xc - d_of(r) - h(r), lambda r: xc - d_of(r) + 0.01, 0.06, phi))
+        m.add_mesh(plate_vane(a, rr, lambda r: xc + d_of(r) - 0.01, lambda r: xc + d_of(r) + h(r), 0.06, phi))
     parts.append(dict(name="Double-entry impeller", fn="Spins air outward from both faces to raise its speed and pressure.", group="rotor", shell=False, mesh=m,
-                      dx=-1.2, rl=0.0, anchor=(-3.8, 3.7, 0.0)))
+                      dx=-1.6, rl=0.0, anchor=(-4.9, 2.65, 0.0)))
 
-    # 04 delivery pipes (10 instances, built at angle 0)
-    path = fillet_path([(-2.8, 4.4, 0), (-2.8, 5.15, 0), (3.3, 5.15, 0), (3.3, 3.58, 0)], 0.7, 10)
+    # 04 delivery elbows (10)
+    path = fillet_path([pol(-4.1, 4.75, -0.45), pol(-3.4, 4.75, -0.45), pol(-2.5, 4.4, -0.08), pol(-1.5, CAN_R, 0.0)], 0.6, 8)
     m = Mesh()
-    m.add_mesh(sweep(path, 0.27, sg(14)))
-    for x in (-2.8, 3.3):
-        pass
-    parts.append(dict(name="Delivery pipes (10)", fn="Carry compressed air to the combustion chambers.", group="cold", shell=False, mesh=m,
-                      dx=-0.4, rl=1.6, anchor=(0.5, 5.45, 0.0), instances=10))
+    m.add_mesh(sweep(path, 0.55, sg(16)))
+    parts.append(dict(name="Delivery elbows (10)", fn="Carry compressed air from the casing rim into the combustion chambers.", group="cold", shell=False, mesh=m,
+                      dx=-1.7, rl=2.5, anchor=(-3.0, 5.2, 0.0), instances=10))
 
-    # 05 combustion chambers (10 instances)
+    # 05 combustion chambers (10)
     m = Mesh()
-    outer = [(-1.55, 0.12), (-1.5, 0.3), (-1.38, 0.5), (-1.15, 0.62), (3.05, 0.62), (3.3, 0.55), (3.42, 0.35), (3.47, 0.12)]
-    m.add_mesh(shell(outer, 0.07, sg(22)))
-    m.add_mesh(shell([(-1.1, 0.34), (-0.9, 0.4), (2.8, 0.4), (3.0, 0.34)], 0.05, sg(18)))
-    m.add_mesh(lathe([(-1.62, 0.0), (-1.62, 0.2), (-1.5, 0.2), (-1.5, 0.0)], sg(14), closed=True))
-    parts.append(dict(name="Combustion chambers (10)", fn="Fuel burns in the air here. Public data lists ten reverse-flow chambers. The layout in this model is schematic.",
-                      group="hot", shell=True, mesh=m, dx=0.8, rl=1.2, anchor=(1.0, 3.66, 0.0), instances=10, axisR=3.0))
+    outer = [(-2.0, 0.55), (-1.6, 0.95), (-1.0, 1.2), (6.6, 1.2), (7.2, 1.05), (7.7, 0.7), (7.95, 0.32), (8.0, 0.14)]
+    m.add_mesh(shell(outer, 0.08, sg(28)))
+    for x in (2.2, 6.6):
+        m.add_mesh(lathe([(x - 0.07, 1.18), (x - 0.07, 1.34), (x + 0.07, 1.34), (x + 0.07, 1.18)], sg(28), closed=True))
+    m = place(m, shift=up)
+    parts.append(dict(name="Combustion chambers (10)", fn="Air runs back along the outside, turns at the domed end and burns with fuel on the way forward. That is the reverse flow.",
+                      group="hot", shell=True, mesh=m, dx=0.0, rl=2.5, anchor=(3.0, CAN_R + 1.3, 0.0), instances=10))
 
-    # 06 fuel burners (10 instances)
+    # 06 flame tubes and burners (10)
     m = Mesh()
-    m.add_mesh(lathe([(-2.15, 0.0), (-2.15, 0.1), (-1.95, 0.18), (-1.75, 0.18), (-1.75, 0.34), (-1.5, 0.34), (-1.5, 0.0)], sg(14), closed=True))
-    parts.append(dict(name="Fuel burners (10)", fn="Spray fuel into each chamber.", group="hot", shell=False, mesh=m,
-                      dx=-1.0, rl=1.2, anchor=(-1.9, 3.25, 0.0), instances=10, axisR=3.0))
+    m.add_mesh(shell([(-1.2, 0.5), (-0.8, 0.75), (6.2, 0.75), (6.9, 0.5)], 0.05, sg(20)))
+    m.add_mesh(lathe([(6.9, 0.0), (6.9, 0.14), (8.02, 0.14), (8.02, 0.3), (8.25, 0.3), (8.25, 0.12), (8.55, 0.12), (8.55, 0.0)], sg(14)))
+    m = place(m, shift=up)
+    parts.append(dict(name="Flame tubes and burners (10)", fn="The burner in each dome sprays fuel into the flame tube, where it burns.", group="hot", shell=False, mesh=m,
+                      dx=7.0, rl=2.5, anchor=(8.3, CAN_R + 0.35, 0.0), instances=10))
 
-    # 07 turbine nozzle ring
+    # 07 turbine inlet ducts (10)
+    path = fillet_path([(-1.0, 3.6, 0), (-3.3, 3.35, 0), (-3.3, 2.1, 0), (-2.75, 2.1, 0)], 0.5, 8)
     m = Mesh()
-    m.add_mesh(shell([(3.6, 3.35), (4.2, 3.35)], 0.1, sg(44)))
-    m.add_mesh(shell([(3.6, 1.05), (4.2, 1.0)], 0.1, sg(44)))
-    nv = max(14, int(30 * Q ** 0.5))
+    m.add_mesh(sweep(path, 0.42, sg(12)))
+    parts.append(dict(name="Turbine inlet ducts (10)", fn="Turn the hot gas inward and back toward the turbine.", group="hot", shell=False, mesh=m,
+                      dx=-0.2, rl=1.5, anchor=(-2.2, 3.9, 0.0), instances=10))
+
+    # 08 turbine nozzle ring
+    m = Mesh()
+    m.add_mesh(shell([(-2.75, 2.65), (-2.25, 2.65)], 0.1, sg(44)))
+    m.add_mesh(shell([(-2.75, 1.55), (-2.25, 1.5)], 0.1, sg(44)))
+    nv = nq(30, 14)
     for k in range(nv):
         a = k / nv * TAU
-        m.add_mesh(blade(a, np.linspace(1.1, 3.3, 4), lambda r: 3.9, lambda r: 0.55, lambda r: 0.1, lambda r: 0.55, 7))
+        m.add_mesh(blade(a, np.linspace(1.6, 2.6, 3), lambda r: -2.5, lambda r: 0.45, lambda r: 0.09, lambda r: 0.55, 7))
     parts.append(dict(name="Turbine nozzle ring", fn="Directs the hot gas onto the turbine blades.", group="hot", shell=True, mesh=m,
-                      dx=2.6, rl=0.0, anchor=(3.9, 3.45, 0.0)))
+                      dx=1.6, rl=0.0, anchor=(-2.5, 2.75, 0.0)))
 
-    # 08 turbine wheel
-    xc = 4.6
-    rs = [0.45, 0.7, 1.0, 1.6, 2.2]
-    ds = [0.45, 0.32, 0.22, 0.14, 0.1]
+    # 09 turbine wheel
+    xc = -1.8
+    rs = [0.45, 0.7, 1.0, 1.4, 1.75]
+    ds = [0.4, 0.3, 0.2, 0.13, 0.1]
     m = Mesh()
     m.add_mesh(lathe(disc_loop(xc, rs, ds, 0.45), sg(56), closed=True))
-    nb = max(20, int(52 * Q ** 0.5))
+    nb = nq(52, 20)
     for k in range(nb):
         a = k / nb * TAU
-        m.add_mesh(blade(a, np.linspace(2.15, 2.85, 4), lambda r: xc, lambda r: 0.42 - 0.08 * (r - 2.15) / 0.7, lambda r: 0.07,
-                         lambda r: 0.45 + 0.5 * (r - 2.15) / 0.7, 6))
+        m.add_mesh(blade(a, np.linspace(1.72, 2.58, 4), lambda r: xc, lambda r: 0.4 - 0.08 * (r - 1.72) / 0.86, lambda r: 0.07,
+                         lambda r: 0.45 + 0.5 * (r - 1.72) / 0.86, 6))
     parts.append(dict(name="Turbine wheel", fn="Takes energy from the gas to turn the shaft and the impeller.", group="rotor", shell=False, mesh=m,
-                      dx=4.4, rl=0.0, anchor=(4.6, 2.9, 0.0)))
+                      dx=3.6, rl=0.0, anchor=(-1.8, 2.6, 0.0)))
 
-    # 09 main shaft
+    # 10 main shaft
     m = Mesh()
-    m.add_mesh(lathe([(-5.25, 0.0), (-5.25, 0.4), (-4.6, 0.4), (-4.6, 0.5), (-2.7, 0.5), (-2.7, 0.45), (4.2, 0.45), (4.2, 0.55), (5.0, 0.55),
-                      (5.0, 0.45), (5.95, 0.45), (5.95, 0.0)], sg(28)))
+    m.add_mesh(lathe([(-6.5, 0.0), (-6.5, 0.35), (-5.6, 0.35), (-5.6, 0.45), (-1.45, 0.45), (-1.45, 0.0)], sg(28)))
     parts.append(dict(name="Main shaft", fn="Joins the turbine to the impeller.", group="shaft", shell=False, mesh=m,
-                      dx=0.0, rl=0.0, anchor=(-5.0, 0.5, 0.0), stretch=(-1.2, 7.4)))
+                      dx=0.0, rl=0.0, anchor=(-3.5, 0.45, 0.0), stretch=(-1.6, 3.6)))
 
-    # 10 bearing housing, struts and tail cone
+    # 11 bearing housing
     m = Mesh()
-    m.add_mesh(lathe([(5.0, 0.55), (5.0, 1.0), (5.25, 1.3), (6.0, 1.3), (6.2, 1.0), (6.2, 0.55)], sg(32), closed=True))
-    for k in range(4):
-        a = k / 4 * TAU + TAU / 8
-        m.add_mesh(plate_vane(a, np.linspace(1.3, 2.7, 3), lambda r: 5.35, lambda r: 5.85, 0.14, lambda r: 0.0))
-    m.add_mesh(lathe([(6.2, 0.0), (6.2, 1.0), (6.9, 0.95), (7.6, 0.5), (8.1, 0.15), (8.2, 0.0)], sg(32)))
-    parts.append(dict(name="Bearing housing", fn="Supports the shaft at the hot end.", group="struct", shell=False, mesh=m,
-                      dx=7.2, rl=0.0, anchor=(5.7, 1.4, 0.0)))
+    m.add_mesh(lathe([(-4.0, 0.5), (-4.0, 1.1), (-3.7, 1.4), (-3.2, 1.4), (-2.95, 1.1), (-2.95, 0.5)], sg(32), closed=True))
+    m.add_mesh(lathe([(-3.52, 1.38), (-3.52, 1.6), (-3.38, 1.6), (-3.38, 1.38)], sg(32), closed=True))
+    parts.append(dict(name="Bearing housing", fn="Supports the shaft between the compressor and the turbine.", group="struct", shell=False, mesh=m,
+                      dx=0.0, rl=0.0, anchor=(-3.45, 1.6, 0.0)))
 
-    # 11 jet pipe
+    # 12 jet pipe and exhaust cone
     m = Mesh()
-    m.add_mesh(shell([(5.0, 2.95), (5.5, 2.75), (6.5, 2.3), (7.3, 1.95), (8.0, 1.65)], 0.12, sg(48)))
-    m.add_mesh(lathe([(4.95, 2.85), (4.95, 3.3), (5.1, 3.3), (5.1, 2.85)], sg(48), closed=True))
-    m.add_mesh(lathe([(7.9, 1.55), (7.9, 1.75), (8.05, 1.75), (8.05, 1.55)], sg(48), closed=True))
-    parts.append(dict(name="Jet pipe", fn="Lets the gas out fast, which makes thrust.", group="hot", shell=True, mesh=m,
-                      dx=11.0, rl=0.0, anchor=(6.5, 2.45, 0.0)))
+    m.add_mesh(shell([(-1.35, 2.7), (-0.8, 2.62), (1.0, 2.38), (4.0, 2.12), (6.6, 1.95)], 0.1, sg(52)))
+    m.add_mesh(lathe([(-1.4, 2.62), (-1.4, 2.92), (-1.26, 2.92), (-1.26, 2.62)], sg(52), closed=True))
+    m.add_mesh(lathe([(6.5, 1.88), (6.5, 2.08), (6.64, 2.08), (6.64, 1.88)], sg(52), closed=True))
+    m.add_mesh(lathe([(-1.3, 0.0), (-1.3, 1.6), (-0.6, 1.56), (2.5, 1.0), (5.2, 0.35), (5.9, 0.0)], sg(36)))
+    for k in range(3):
+        a = k / 3 * TAU + TAU / 12
+        m.add_mesh(plate_vane(a, np.linspace(1.2, 2.3, 3), lambda r: 1.2, lambda r: 1.9, 0.1, lambda r: 0.0))
+    parts.append(dict(name="Jet pipe and exhaust cone", fn="Lets the gas out fast through the middle of the engine, which makes thrust.", group="hot", shell=True, mesh=m,
+                      dx=8.0, rl=0.0, anchor=(4.5, 2.2, 0.0)))
     return parts
 
 
@@ -447,7 +484,9 @@ def write_glb(path, parts, tag):
     gltf = {
         "asset": {"version": "2.0", "generator": "build_whittle.py",
                   "extras": {"note": "Generated procedurally in code. Not hand-modelled. Simplified educational model of the Whittle W.1, built from public specs. Independent spec project, not affiliated with RTX, Raytheon UK, the Royal Navy, the RAF or any museum.",
-                             "units": "m", "axis": "+X from intake to jet pipe", "lod": tag, "triangles": tri_total}},
+                             "units": "m", "axis": "+X from front cover to jet pipe", "lod": tag, "triangles": tri_total,
+                             "reference": "Proportions and layout follow Smithsonian NASM photographs of the Whittle W.1X (A19500082000), CC0.",
+                             "flowPath": FLOW}},
         "scene": 0, "scenes": [{"name": "Whittle W.1", "nodes": [p["_root"] for p in parts]}],
         "nodes": nodes, "meshes": meshes, "materials": mats, "accessors": accs, "bufferViews": views, "buffers": [{"byteLength": len(binary)}],
     }
