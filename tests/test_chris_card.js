@@ -105,7 +105,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     await q.waitForTimeout(2900); const part = await q.evaluate(() => document.getElementById('pc-typed').innerText);
     ok(part.length > 0 && part.length < LINE.length && LINE.startsWith(part), 'the line is typed live, not shown at once: "' + part + '"');
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return c.classList.contains('typing') && getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().width > 4; }), 'a solid block cursor follows the typing');
-    ok(await q.evaluate(() => /Cutive Mono/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Cutive Mono)');
+    ok(await q.evaluate(() => /Courier Prime/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Courier Prime)');
     for (let i = 0; i < 30 && (await q.evaluate(() => document.getElementById('pc-typed').innerText)) !== LINE; i++) await q.waitForTimeout(500);
     ok((await q.evaluate(() => document.getElementById('pc-typed').innerText)) === LINE, 'the whole line gets typed (two lines)');
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return !c.classList.contains('typing') && getComputedStyle(c).animationName === 'pc-blink'; }), 'when the writing is done the cursor goes back to blinking');
