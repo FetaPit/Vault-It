@@ -33,7 +33,7 @@ a{color:inherit}
  background-size:260% 100%,260% 100%,320% 140%;background-repeat:repeat-x;
  background-position:calc(60% - var(--sh) * .55%) 50%,calc(60% - var(--sh) * .55%) 50%,calc(50% + var(--sh) * .35%) calc(50% + var(--sv) * 1.4%)}
 /* a soft gold glow behind the card so it lifts off the page */
-.pc::before{content:"";position:absolute;inset:-3cqw;border-radius:8cqw;background:rgba(201,162,74,.24);filter:blur(16px);z-index:-1;pointer-events:none;transform:scale(var(--gw,1),var(--gh,1))}
+.pc::before{content:"";position:absolute;inset:-3cqw;border-radius:8cqw;background:rgba(201,162,74,.18);filter:blur(16px);z-index:-1;pointer-events:none;transform:scale(var(--gw,1),var(--gh,1))}
 /* front */
 .pc-sig{--wx:-3%;--qr:1;position:absolute;left:6.5cqw;top:6cqw;width:58cqw;aspect-ratio:1200/406;
  background:linear-gradient(105deg,rgba(255,250,225,0) 36%,rgba(255,250,225,.7) 49%,rgba(255,250,225,0) 62%),linear-gradient(100deg,var(--gold1) 0%,var(--gold2) 20%,var(--gold3) 38%,#B8862E 56%,#E9CB74 76%,var(--gold1) 100%);
@@ -83,9 +83,9 @@ a{color:inherit}
 .pc-acts .pc-btn:last-child:nth-child(odd){grid-column:1/-1}
 .pc-foot{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(100%,520px);margin-top:14px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
 .pc-more{font:12px/1.4 'DM Sans',Arial,sans-serif;color:var(--muted)}
-/* PT Live Design teal (#006780, the colour of its logo), kept small and quiet so Chris stays the focus */
-.pc-get{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 22px;border-radius:999px;background:#006780;color:#EAF7FA;font:600 12px/1 'DM Sans',Arial,sans-serif;letter-spacing:.04em;text-decoration:none;box-shadow:0 0 0 1px rgba(0,103,128,.5)}
-.pc-get:hover,.pc-get:focus-visible{background:#007A96;outline:2px solid rgba(160,222,236,.6);outline-offset:3px}
+/* PT Live Design teal (#006780, the colour of its logo) as a thin outline on black, small and quiet so Chris stays the focus */
+.pc-get{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 22px;border-radius:999px;background:#000;border:1.5px solid #006780;color:#7CC4D6;font:600 12px/1 'DM Sans',Arial,sans-serif;letter-spacing:.04em;text-decoration:none}
+.pc-get:hover,.pc-get:focus-visible{border-color:#1C93AF;color:#B5E4EE;outline:2px solid rgba(124,196,214,.5);outline-offset:3px}
 .pc-pub{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font:400 11px/1 'DM Sans',Arial,sans-serif;color:var(--muted);opacity:.85}
 .pc-pl{display:block;height:15px;width:auto}
 .pc-btn{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:12px 46px;border-radius:12px;border:1.5px solid transparent;
@@ -141,17 +141,20 @@ function say(){card.setAttribute('aria-label','Chris Bowser, ChrisBowserCopy bus
 var sig=document.querySelector('.pc-sig'),rm=matchMedia('(prefers-reduced-motion: reduce)');
 var quill=document.querySelector('.pc-quill'),raf=0,onSigDone=null;
 /* the signature: the quill sits in its place (first frame), lifts off, writes the logo left to right and drops back home. One timeline, seekable (tests use __pcSig). Units: logo pixels (1200 wide). */
-var HOLD=400,LIFT=500,WRITE=2600,BACK=750,TOTAL=HOLD+LIFT+WRITE+BACK;
-var NIB=[200,189],PATH=[[0,150],[40,250],[85,225],[120,60],[150,210],[200,230],[300,235],[370,220],[430,120],[470,80],[520,230],[560,250],[640,225],[760,240],[850,210],[900,100],[1000,70],[1010,250],[1060,235],[1110,215],[1170,300]];
-function ease(u){return u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2}
-function out3(u){return 1-Math.pow(1-u,3)}
-function pathY(x){for(var i=1;i<PATH.length;i++){if(x<=PATH[i][0]){var a=PATH[i-1],b=PATH[i],u=(x-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*(.5-.5*Math.cos(Math.PI*u))}}return PATH[PATH.length-1][1]}
-function frame(t){var k=sig.clientWidth/1200,x,y,a=0,sc=1,wx;
+var HOLD=400,LIFT=700,WRITE=2600,BACK=900,TOTAL=HOLD+LIFT+WRITE+BACK;
+var NIB=[200,189],START=[0,150],END=[1170,300],PATH=[[0,150],[50,235],[110,215],[160,90],[205,200],[260,232],[330,228],[395,205],[450,115],[510,100],[570,235],[640,240],[720,225],[790,238],[860,205],[920,110],[985,95],[1040,238],[1090,232],[1130,215],[1170,300]];
+function eio(u){return u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2}
+function trap(u){var a=.18,v=1/(1-a);return u<a?v*u*u/(2*a):u<1-a?v*(a/2+(u-a)):1-v*(1-u)*(1-u)/(2*a)}
+function bez(p0,c,p1,e){var m=1-e;return[m*m*p0[0]+2*m*e*c[0]+e*e*p1[0],m*m*p0[1]+2*m*e*c[1]+e*e*p1[1]]}
+/* the nib's height at a given x: a smooth curve (cubic Hermite) through the signature's hand-marked points, so the quill glides rather than jumps between them */
+function pathY(x){var n=PATH.length,i=1;while(i<n-1&&x>PATH[i][0])i++;var a=PATH[i-1],b=PATH[i],h=b[0]-a[0]||1,t=Math.max(0,Math.min(1,(x-a[0])/h)),
+ pa=PATH[i-2]||a,nb=PATH[i+1]||b,ma=(b[1]-pa[1])/((b[0]-pa[0])||1),mb=(nb[1]-a[1])/((nb[0]-a[0])||1),t2=t*t,t3=t2*t;
+ return(2*t3-3*t2+1)*a[1]+(t3-2*t2+t)*h*ma+(-2*t3+3*t2)*b[1]+(t3-t2)*h*mb}
+function frame(t){var k=sig.clientWidth/1200,x,y,a=0,sc=1,wx,p;
  if(t<HOLD){x=NIB[0];y=NIB[1];wx=-3}
- else if(t<HOLD+LIFT){var u=ease((t-HOLD)/LIFT);x=NIB[0]+(0-NIB[0])*u;y=NIB[1]+(PATH[0][1]-NIB[1])*u-70*Math.sin(Math.PI*u);a=30*u;sc=1+.18*Math.sin(Math.PI*u)+0;wx=-3}
- else if(t<HOLD+LIFT+WRITE){var u2=(t-HOLD-LIFT)/WRITE,e=ease(u2);x=1170*e;y=pathY(x)+3*Math.sin(u2*60);a=30+3*Math.sin(u2*18);sc=1;wx=(x+14)/12}
- else if(t<TOTAL){var u3=(t-HOLD-LIFT-WRITE)/BACK,e3=u3<1?ease(u3):1;x=1170+(NIB[0]-1170)*e3;y=PATH[PATH.length-1][1]+(NIB[1]-PATH[PATH.length-1][1])*e3-110*Math.sin(Math.PI*e3);a=30*(1-e3);sc=1+.22*Math.sin(Math.PI*e3);wx=103;
-   if(u3>.86){var d=(u3-.86)/.14;y-=14*Math.sin(Math.PI*d)*(1-d);}}
+ else if(t<HOLD+LIFT){var e=eio((t-HOLD)/LIFT);p=bez(NIB,[70,40],START,e);x=p[0];y=p[1];a=30*e;sc=1+.14*Math.sin(Math.PI*e);wx=-3}
+ else if(t<HOLD+LIFT+WRITE){var u=(t-HOLD-LIFT)/WRITE;x=END[0]*trap(u);y=pathY(x);a=30+2*Math.sin(u*14);wx=(x+14)/12}
+ else if(t<TOTAL){var d=(t-HOLD-LIFT-WRITE)/BACK,e3=eio(d);p=bez(END,[880,-30],NIB,e3);x=p[0];y=p[1]-8*Math.pow(Math.sin(Math.PI*d),2)*(1-d);a=30*(1-e3);sc=1+.16*Math.sin(Math.PI*e3);wx=103}
  else{x=NIB[0];y=NIB[1];wx=103}
  var home=t>=TOTAL;
  sig.style.setProperty('--wx',wx+'%');sig.style.setProperty('--qr',(t<HOLD||home)?1:0);
@@ -164,8 +167,8 @@ window.__pcSig={done:function(f){onSigDone=f},total:TOTAL,hold:HOLD,lift:LIFT,wr
 if(!rm.matches)frame(0);
 /* on load the quill shows first (the frame before the writing), and the signing starts once the logo image is ready */
 (function(){var im=new Image(),on=false;function go(){if(on)return;on=true;write()}im.onload=go;im.onerror=go;im.src='chrisbowser/logo-nq.png';setTimeout(go,2000)})();
-function settle(){var y=get('--ry'),t=Math.round(y/180)*180;set(t,4);say();if(side(t)==='front')setTimeout(write,350)}
-function flip(){var y=Math.round(get('--ry')/180)*180;body.classList.remove('drag');set(y+180,4);say();if(side(y+180)==='front')setTimeout(write,350)}
+function settle(){var y=get('--ry'),t=Math.round(y/180)*180;set(t,4);say();}
+function flip(){var y=Math.round(get('--ry')/180)*180;body.classList.remove('drag');set(y+180,4);say()}
 set(-12,4);
 setTimeout(function(){if(get('--ry')===-12)set(0,4)},700);
 var down=null,moved=false;
