@@ -45,15 +45,20 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     { const sub = await p.evaluate(() => { const g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, peak = Math.max(...[...g.matchAll(/rgba\(\d+, \d+, \d+, ([\d.]+)\)/g)].map((m) => parseFloat(m[1]))), gl = getComputedStyle(document.querySelector('.pc'), '::before').backgroundColor, ga = (gl.match(/rgba\(201, 162, 74, ([\d.]+)\)/) || [])[1];
         return { peak, ga: parseFloat(ga) }; });
       ok(sub.peak <= 0.3, 'the reflection is subtle: brightest layer alpha ' + sub.peak);
-      ok(sub.ga >= 0.35, 'the gold glow behind the card is clearly visible: alpha ' + sub.ga); }
+      ok(sub.ga >= 0.18 && sub.ga <= 0.3, 'the gold glow behind the card is visible but subtle: alpha ' + sub.ga); }
 
     // black theme, gold script signature, a draw-on animation and a shine that follows the card
     { const t = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')), s = document.querySelector('.pc-sig'), cs = getComputedStyle(s);
         const m = (c) => (c.match(/\d+/g) || []).map(Number); const bg = m(f.backgroundColor).slice(0, 3);
-        return { dark: getComputedStyle(document.documentElement).backgroundColor, grad: /gradient/.test(cs.backgroundImage), gold: /(201, 162, 74|#C9A24A)/i.test(cs.backgroundImage) || /rgb\(201, 162, 74\)/.test(cs.backgroundImage), mask: /logo\.png/.test(cs.webkitMaskImage || cs.maskImage), anim: cs.animationName, face: f.backgroundImage }; });
+        return { dark: getComputedStyle(document.documentElement).backgroundColor, grad: /gradient/.test(cs.backgroundImage), gold: /(201, 162, 74|#C9A24A)/i.test(cs.backgroundImage) || /rgb\(201, 162, 74\)/.test(cs.backgroundImage), mask: /logo-nq\.png/.test(cs.webkitMaskImage || cs.maskImage), anim: cs.animationName, face: f.backgroundImage }; });
       ok(t.grad && t.gold && t.mask, 'the signature is a gold gradient cut out by his logo: ' + JSON.stringify({ grad: t.grad, gold: t.gold, mask: t.mask }));
       ok(Math.max(...(t.dark.match(/\d+/g).slice(0, 3).map(Number))) < 30 && Math.max(...(t.face.match(/rgb\((\d+), (\d+), (\d+)\)/g) || ['rgb(255, 255, 255)']).flatMap((c) => c.match(/\d+/g).map(Number))) <= 20, 'the theme is black (page ' + t.dark + ', card ' + t.face.slice(0, 60) + ')');
-      ok(t.anim === 'pc-write', 'the signature writes itself on: ' + t.anim); }
+      ok(await p.evaluate(() => !!window.__pcSig && !!document.querySelector('.pc-front .pc-quill') && /quill\.png/.test(getComputedStyle(document.querySelector('.pc-quill')).webkitMaskImage || getComputedStyle(document.querySelector('.pc-quill')).maskImage)), 'a separate gold quill is there to write the signature'); }
+    // the glow follows the card as it turns: it is as wide as the card seen from the front, and narrows with it
+    { const g = await p.evaluate(() => new Promise((res) => { const card = document.querySelector('.pc'), body = card.querySelector('.pc-body'), out = []; document.getElementById('pc-flip').click(); const t0 = performance.now(); (function f() { const m = new DOMMatrix(getComputedStyle(card, '::before').transform), r = body.getBoundingClientRect().width / card.offsetWidth; out.push([r, m.a]); if (performance.now() - t0 < 750) requestAnimationFrame(f); else res(out); })(); }));
+      const minG = Math.min(...g.map((x) => x[1])), worst = Math.max(...g.map((x) => Math.abs(x[0] - x[1])));
+      ok(minG < 0.3 && worst < 0.12 && Math.abs(g[g.length - 1][1] - 1) < 0.1, 'the glow narrows to the card edge-on and back: min ' + minG.toFixed(2) + ', worst gap ' + worst.toFixed(2) + ', end ' + g[g.length - 1][1].toFixed(2));
+      await p.evaluate(() => document.getElementById('pc-flip').click()); await p.waitForTimeout(800); }
     { const bp = () => p.evaluate(() => getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundPosition + '|' + getComputedStyle(document.querySelector('.pc-sig')).backgroundPosition);
       const before = await bp(); const bb = await p.locator('.pc').boundingBox();
       await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width / 2 + 40, bb.y + bb.height / 2, { steps: 4 });
@@ -101,8 +106,8 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
     const LINE = 'Converting website traffic into paying\nsubscribers for FinTech, Tax & Compliance tools.';
     await q.waitForTimeout(1500);
-    ok(await q.evaluate(() => document.getElementById('pc-typed').innerText.trim() === '' && !document.querySelector('.pc-sig').getAnimations().every((x) => x.playState === 'finished')), 'the signature is still being written first and nothing is typed yet');
-    await q.waitForTimeout(2900); const part = await q.evaluate(() => document.getElementById('pc-typed').innerText);
+    ok(await q.evaluate(() => document.getElementById('pc-typed').innerText.trim() === '' && window.__pcSig.t() < window.__pcSig.total), 'the signature is still being written first and nothing is typed yet');
+    for (let i = 0; i < 40 && (await q.evaluate(() => document.getElementById('pc-typed').innerText)) === ''; i++) await q.waitForTimeout(200); await q.waitForTimeout(700); const part = await q.evaluate(() => document.getElementById('pc-typed').innerText);
     ok(part.length > 0 && part.length < LINE.length && LINE.startsWith(part), 'the line is typed live, not shown at once: "' + part + '"');
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return c.classList.contains('typing') && getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().width > 4; }), 'a solid block cursor follows the typing');
     ok(await q.evaluate(() => /Courier Prime/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Courier Prime)');
@@ -130,18 +135,26 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     ok(await q.evaluate(() => window.__maxGain > 0 && window.__maxGain <= 0.06), 'the typing sound is low volume: peak ' + await q.evaluate(() => window.__maxGain)); await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(150);
     const ink = async () => { const clip = await q.locator('.pc-sig').boundingBox(), buf = await q.screenshot({ clip }); return q.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height, lit = (x0, x1, y0, y1) => { let n = 0; for (let y = Math.floor(y0 * H); y < Math.floor(y1 * H); y++) for (let x = Math.floor(x0 * W); x < Math.floor(x1 * W); x++) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] > 330) n++; } return n; }; return { quill: lit(.145, .195, 0, .42), rest: lit(.3, 1, 0, 1), early: lit(0, .13, 0, 1) }; }, buf.toString('base64')); };
-    await q.evaluate(() => { const a = document.querySelector('.pc-sig').getAnimations()[0]; a.pause(); a.currentTime = 0; });
+    await q.evaluate(() => { window.__pcSig.pause(); window.__pcSig.seek(0); });
     const f0 = await ink();
     ok(f0.quill > 40 && f0.rest < 15 && f0.early < 15, 'first frame: the quill is there and the rest of the signature is not: quill ' + f0.quill + ', rest ' + f0.rest);
-    await q.evaluate(() => document.querySelector('.pc-sig').getAnimations()[0].finish()); await q.waitForTimeout(200); const f1 = await ink();
-    ok(f1.rest > 300 && f1.early > 20 && f1.quill > 40, 'then the signature is signed and the logo is complete: rest ' + f1.rest);
+    const box = () => q.evaluate(() => { const r = document.querySelector('.pc-quill').getBoundingClientRect(), o = parseFloat(getComputedStyle(document.querySelector('.pc-quill')).opacity); return { x: r.x, y: r.y, w: r.width, o }; });
+    const b0 = await box(); ok(b0.o === 0, 'first frame: only the quill at its place shows, the flying one is hidden');
+    const S = await q.evaluate(() => window.__pcSig); const T = await q.evaluate(() => ({ h: window.__pcSig.hold, l: window.__pcSig.lift, w: window.__pcSig.write }));
+    await q.evaluate((t) => window.__pcSig.seek(t), T.h + T.l * 0.5); const fl = await box(); const fl_ink = await ink();
+    ok(fl.o > 0.9 && Math.abs(fl.y - b0.y) > 6 && fl_ink.quill < 15, 'the quill lifts off its place: flying copy shows ' + fl.o + ', moved ' + Math.abs(fl.y - b0.y).toFixed(1) + 'px, the resting quill is gone ' + fl_ink.quill);
+    await q.evaluate((t) => window.__pcSig.seek(t), T.h + T.l + T.w * 0.5); const wr = await box(); const mid = await ink();
+    ok(wr.o > 0.9 && wr.x > b0.x + 40 && mid.rest > 100 && mid.rest < 900, 'it signs across the logo: quill x moved ' + (wr.x - b0.x).toFixed(0) + 'px, ink so far ' + mid.rest);
+    await q.evaluate((t) => window.__pcSig.seek(t), T.h + T.l + T.w + 10); const ret = await box(); ok(Math.abs(ret.x - b0.x) > 80, 'then it flies back: still travelling ' + Math.abs(ret.x - b0.x).toFixed(0) + 'px from home');
+    await q.evaluate(() => window.__pcSig.seek(window.__pcSig.total + 50)); await q.waitForTimeout(200); const f1 = await ink(); const bz = await box();
+    ok(f1.rest > 300 && f1.early > 20 && f1.quill > 40 && bz.o === 0, 'at the end the quill is back in its place and the signature is complete: rest ' + f1.rest + ', quill ' + f1.quill);
     await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { window.__ticks = 0; });
     const q0 = await ctx.newPage(); await q0.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q0.waitForTimeout(300);
     ok((await q0.evaluate(() => document.getElementById('pc-typed').innerText)) === 'Converting website traffic into paying\nsubscribers for FinTech, Tax & Compliance tools.', 'with reduced motion the two lines are simply there: no typing'); await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(400);
-    ok(await q.evaluate(() => getComputedStyle(document.querySelector('.pc-sig')).animationName === 'none' && document.querySelector('.pc-sig').getBoundingClientRect().width > 100), 'with reduced motion the signature simply shows, no writing animation'); await ctx.close(); }
+    ok(await q.evaluate(() => getComputedStyle(document.querySelector('.pc-sig')).getPropertyValue('--wx').trim() === '103%' && getComputedStyle(document.querySelector('.pc-quill')).display === 'none' && document.querySelector('.pc-sig').getBoundingClientRect().width > 100), 'with reduced motion the signature simply shows, no flying quill'); await ctx.close(); }
   await b.close(); srv.close();
   console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();
