@@ -79,6 +79,11 @@ a{color:inherit}
 .pc-flip{font:13px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--gold3);background:#100D06;border:1px solid var(--gold2);border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
 .pc-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:min(100%,520px)}
 .pc-acts .pc-btn:last-child:nth-child(odd){grid-column:1/-1}
+.pc-foot{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(100%,520px);margin-top:10px;padding-top:18px;border-top:1px solid var(--line);text-align:center}
+.pc-pub{display:flex;align-items:center;gap:8px;font:500 13px/1 'DM Sans',Arial,sans-serif;color:var(--muted)}
+.pc-pl{display:block;height:26px;width:auto}
+.pc-more{font:13px/1.5 'DM Sans',Arial,sans-serif;color:var(--muted)}
+.pc-more a{color:var(--gold3);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .pc-btn{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:12px 46px;border-radius:12px;border:1.5px solid transparent;
  background:linear-gradient(#0A0A0A,#0A0A0A) padding-box,linear-gradient(100deg,#7A5A1B 0%,#E9CB74 16%,#FFF3C4 28%,#B8862E 46%,#F3DC8A 64%,#8A6A1E 82%,#E9CB74 100%) border-box;background-size:100% 100%,320% 100%;background-position:0 0,0% 0;
  color:var(--ink);font:600 15px/1.25 'DM Sans',Arial,sans-serif;text-decoration:none;cursor:pointer;animation:pc-rim 5.5s ease-in-out infinite alternate}
@@ -118,6 +123,7 @@ a{color:inherit}
 <a class="pc-btn" href="mailto:chrisbowsercopy@gmail.com"><svg class="pc-ic" aria-hidden="true"><use href="#vi-mail"/></svg>Email Chris</a>
 <a class="pc-btn" href="https://www.chrisbowsercopy.com" rel="noopener"><svg class="pc-ic" aria-hidden="true"><use href="#vi-home"/></svg>Website</a>
 </div>
+<footer class="pc-foot"><p class="pc-pub">Published by <img class="pc-pl" src="chrisbowser/ptlive.png" alt="PT Live Design"></p><p class="pc-more">Would you like a virtual business card for your business? <a href="https://ptlive.design/digital-business-card" rel="noopener">Click here</a></p></footer>
 <script>
 (function(){
 var card=document.querySelector('.pc'),body=card.querySelector('.pc-body');
