@@ -1,0 +1,14 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Bowser;Chris;;;
+FN:Chris Bowser
+ORG:ChrisBowserCopy
+TITLE:Copywriter
+EMAIL;TYPE=WORK,INTERNET:chrisbowsercopy@gmail.com
+TEL;TYPE=CELL:+447349889590
+item1.URL:https://wa.me/447349889590
+item1.X-ABLabel:WhatsApp
+URL;TYPE=LinkedIn:https://www.linkedin.com/in/chrisbowser
+URL:https://www.chrisbowsercopy.com
+NOTE:Converting website traffic into paying subscribers for FinTech\, Tax & Compliance tools.
+END:VCARD

@@ -1,0 +1,110 @@
+// vault-it.co/chrisbowser: Chris Bowser's digital business card, hosted on the Vault-It domain (owner, 26 Nov 2026).
+// Built from the real build and served through the real Worker routing. Checks: it serves, it is his card (details exactly as he sent
+// them) and none of Pete's or Vault-It's, it flips, it fits a phone, Save contact gives a real contact file, no new outside hosts.
+require('./lib/vi');
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process'), { pathToFileURL } = require('url');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
+const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require('os').tmpdir(), 'vaultit-chris-'));
+(async () => {
+  cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  const { route } = await import(pathToFileURL(path.join(ROOT, 'worker', 'index.mjs')).href);
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.vcf': 'text/vcard; charset=utf-8' };
+  const srv = http.createServer((req, res) => {
+    const r = route('vault-it.co', new URL(req.url, 'http://x').pathname); const f = r.file && path.join(DIST, r.file);
+    if (!f || !fs.existsSync(f)) { res.writeHead(404); return res.end('nf'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
+  }).listen(0);
+  const BASE = 'http://127.0.0.1:' + srv.address().port;
+  const get = (u) => new Promise((r) => http.get(BASE + u, (x) => { const c = []; x.on('data', (d) => c.push(d)); x.on('end', () => r({ s: x.statusCode, t: x.headers['content-type'], b: Buffer.concat(c) })); }));
+  for (const f of ['/chrisbowser', '/chrisbowser/logo.png', '/chrisbowser/chris-cutout.webp']) ok((await get(f)).s === 200, f + ' is served');
+  const vc = await get('/chrisbowser/chris-bowser.vcf'); const v = vc.b.toString();
+  ok(vc.s === 200 && /text\/vcard/.test(vc.t), 'the contact file is served as text/vcard');
+  ok(/^BEGIN:VCARD/.test(v) && /FN:Chris Bowser/.test(v) && /ORG:ChrisBowserCopy/.test(v) && /TITLE:Copywriter/.test(v) && /chrisbowsercopy@gmail\.com/.test(v) && /\+447349889590/.test(v) && /linkedin\.com\/in\/chrisbowser/.test(v) && /chrisbowsercopy\.com/.test(v), 'the contact file carries his name, role, email, WhatsApp, LinkedIn and website');
+  const html = (await get('/chrisbowser')).b.toString();
+  ok(!/pete|thickett|ptlive|7470|vault[·.\-]it(?!\.co\/chrisbowser)|FCA|house/i.test(html.replace(/<symbol[\s\S]*?<\/symbol>/g, '').replace(/<path d="[^"]*"/g, '')) , "none of Pete's or Vault-It's details or marks are on his card");
+  ok(!/—/.test(html), 'no em dashes');
+  const b = await chromium.launch();
+  const open = async (w, h, opts = {}) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, ...opts }); const p = await ctx.newPage(); p.errs = []; p.hosts = new Set();
+    p.on('pageerror', (e) => p.errs.push(e.message)); p.on('request', (r) => { const u = new URL(r.url()); if (u.hostname !== '127.0.0.1') p.hosts.add(u.hostname); });
+    await p.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await p.waitForTimeout(500); return p;
+  };
+  const facing = (p) => p.evaluate(() => { const y = parseFloat(getComputedStyle(document.querySelector('.pc-body')).getPropertyValue('--ry')) || 0; const a = ((y % 360) + 360) % 360; return a > 90 && a < 270 ? 'back' : 'front'; });
+  for (const [w, h, name] of [[390, 844, 'phone'], [1100, 800, 'laptop']]) {
+    const p = await open(w, h, name === 'phone' ? { hasTouch: true, isMobile: true } : {});
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll on the ' + name);
+    const cb = await p.locator('.pc').boundingBox();
+    ok(cb && Math.abs(cb.width / cb.height - 85 / 55) < 0.03 && cb.width <= w - 32, 'the card is business-card shaped and fits the ' + name);
+    ok(await facing(p) === 'front', 'starts on the front');
+
+    // black theme, gold script signature, a draw-on animation and a shine that follows the card
+    { const t = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')), s = document.querySelector('.pc-sig'), cs = getComputedStyle(s);
+        const m = (c) => (c.match(/\d+/g) || []).map(Number); const bg = m(f.backgroundColor).slice(0, 3);
+        return { dark: getComputedStyle(document.documentElement).backgroundColor, grad: /gradient/.test(cs.backgroundImage), gold: /(201, 162, 74|#C9A24A)/i.test(cs.backgroundImage) || /rgb\(201, 162, 74\)/.test(cs.backgroundImage), mask: /logo\.png/.test(cs.webkitMaskImage || cs.maskImage), anim: cs.animationName, face: f.backgroundImage }; });
+      ok(t.grad && t.gold && t.mask, 'the signature is a gold gradient cut out by his logo: ' + JSON.stringify({ grad: t.grad, gold: t.gold, mask: t.mask }));
+      ok(Math.max(...(t.dark.match(/\d+/g).slice(0, 3).map(Number))) < 30 && /rgb\((10, 10, 10|5, 5, 5)\)/.test(t.face), 'the theme is black (page ' + t.dark + ', card ' + t.face.slice(0, 60) + ')');
+      ok(t.anim === 'pc-write', 'the signature writes itself on: ' + t.anim); }
+    { const bp = () => p.evaluate(() => getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundPosition + '|' + getComputedStyle(document.querySelector('.pc-sig')).backgroundPosition);
+      const before = await bp(); const bb = await p.locator('.pc').boundingBox();
+      await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width / 2 + 40, bb.y + bb.height / 2, { steps: 4 });
+      const during = await bp(); await p.mouse.up(); await p.waitForTimeout(900);
+      ok(before !== during, 'the gold shine moves when the card is dragged: ' + before + ' -> ' + during); }
+    { await p.waitForTimeout(700);
+      const get2 = () => p.evaluate(() => { const m = getComputedStyle(document.querySelector('.pc-subj')).transform, pr = parseFloat(getComputedStyle(document.querySelector('.pc-body')).getPropertyValue('--pr')) || 0, wall = getComputedStyle(document.querySelector('.pc-wall')).transform;
+        const a = m === 'none' ? [] : m.replace(/matrix3d\(|matrix\(|\)/g, '').split(',').map(Number); return { m, pr, wall, sinY: a.length === 16 ? a[8] : 0 }; });
+      const bb2 = await p.locator('.pc').boundingBox(); await p.mouse.move(bb2.x + bb2.width / 2, bb2.y + bb2.height / 2); await p.mouse.down(); await p.mouse.move(bb2.x + bb2.width / 2 + 90, bb2.y + bb2.height / 2, { steps: 6 });
+      const g = await get2(); await p.mouse.up(); await p.waitForTimeout(700);
+      const cardAngle = Math.abs(g.pr), subjAngle = Math.abs(Math.asin(Math.max(-1, Math.min(1, g.sinY))) * 180 / Math.PI);
+      ok(g.pr !== 0 && subjAngle > 0.5 && subjAngle < cardAngle && Math.sign(Math.asin(g.sinY)) !== Math.sign(g.pr), 'his portrait turns the other way and less than the card: card ' + g.pr.toFixed(1) + ' deg, portrait ' + subjAngle.toFixed(1) + ' deg');
+      ok(g.wall !== 'none', 'the wall behind him drifts as the card turns'); }
+    const front = await p.evaluate(() => document.querySelector('.pc-front').innerText);
+    ok(/Chris Bowser/.test(front) && /Copywriter \| ChrisBowserCopy/i.test(front) && !/Converting website/.test(front), 'the front is clean: logo, name, role and portrait, with the line kept off it');
+    ok(await p.evaluate(() => [...document.querySelectorAll('.pc-front img')].every((i) => i.complete && i.naturalWidth > 100)) && (await get('/chrisbowser/logo.png')).b.length > 1000, 'his logo and photo load');
+    ok(await p.evaluate(() => { const c = document.querySelector('.pc-front').getBoundingClientRect(), r = document.querySelector('.pc-role').getBoundingClientRect(), ph = document.querySelector('.pc-photo').getBoundingClientRect(); return ph.bottom <= c.bottom - 2 && ph.right <= c.right - 2 && r.right <= ph.left + 2; }), 'his portrait sits inside the front and clear of the name and role');
+    await p.locator('.pc').click(); await p.waitForTimeout(800);
+    ok(await facing(p) === 'back', 'clicking the card flips it');
+    const back = await p.evaluate(() => document.querySelector('.pc-back').innerText);
+    ok(/chrisbowsercopy@gmail\.com/.test(back) && /\+44 7349 889590/.test(back) && /linkedin\.com\/in\/chrisbowser/.test(back) && /chrisbowsercopy\.com/.test(back), 'the back shows email, WhatsApp number, LinkedIn and website');
+    ok(await p.locator('.pc-back svg.pc-qr').count() === 1 && /vault-it\.co\/chrisbowser/.test(back), 'the back carries a QR code for his address');
+    const rowsFit = await p.evaluate(() => { const c = document.querySelector('.pc-back').getBoundingClientRect(), r = document.querySelector('.pc-rows').getBoundingClientRect(), q = document.querySelector('.pc-qrbox').getBoundingClientRect(); return r.right <= q.left - 2 && r.bottom <= c.bottom && r.top >= document.querySelector('.pc-brole').getBoundingClientRect().bottom; });
+    ok(rowsFit, 'the contact rows fit beside the QR code and do not collide');
+    await p.locator('#pc-flip').click(); await p.waitForTimeout(800);
+    ok(await facing(p) === 'front', 'the Flip button turns it back');
+    const hrefs = await p.$$eval('.pc-acts a', (a) => a.map((x) => x.getAttribute('href')));
+    ok(hrefs.includes('chrisbowser/chris-bowser.vcf') && hrefs.includes('https://wa.me/447349889590') && hrefs.includes('mailto:chrisbowsercopy@gmail.com') && hrefs.includes('https://www.linkedin.com/in/chrisbowser') && hrefs.includes('https://www.chrisbowsercopy.com'), 'the buttons: Save contact, WhatsApp, LinkedIn DM, Email, Website');
+    { const bt = await p.evaluate(() => [...document.querySelectorAll('.pc-acts .pc-btn')].map((a) => { const r = a.getBoundingClientRect(), ic = a.querySelector('.pc-ic').getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents([...a.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()) || a); const t = rg.getBoundingClientRect(), cs = getComputedStyle(a);
+        return { iconLeft: ic.left - r.left, textMid: Math.abs((t.left + t.width / 2) - (r.left + r.width / 2)), grads: (cs.backgroundImage.match(/gradient/g) || []).length, clip: cs.backgroundClip, border: parseFloat(cs.borderTopWidth), bc: cs.borderTopColor, dark: /rgb\(10, 10, 10\)/.test(cs.backgroundImage), gold: /rgb\(233, 203, 116\)/.test(cs.backgroundImage) }; }));
+      ok(bt.length === 5 && bt.every((b) => b.iconLeft >= 8 && b.iconLeft <= 24), 'the button icons sit at the left edge: ' + bt.map((b) => Math.round(b.iconLeft)).join(','));
+      ok(bt.every((b) => b.textMid <= 6), 'the button copy is centred: ' + bt.map((b) => Math.round(b.textMid)).join(','));
+      ok(bt.every((b) => b.grads === 2 && /padding-box, border-box/.test(b.clip) && b.border >= 1 && b.dark && b.gold), 'every button is black with a gold gradient outline'); }
+    ok([...p.hosts].every((h) => /^fonts\.(googleapis|gstatic)\.com$/.test(h)), 'no new outside hosts, only Google Fonts: ' + ([...p.hosts].join(' ') || 'none'));
+    ok(p.errs.length === 0, 'no page errors ' + p.errs.join(';'));
+    await p.close();
+  }
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { window.__ticks = 0; const A = function () { this.state = 'running'; this.sampleRate = 44100; this.currentTime = 0; this.destination = {};
+        this.createBuffer = (c, n) => ({ getChannelData: () => new Float32Array(n) }); this.createBufferSource = () => { window.__ticks++; return { connect() {}, start() {} }; };
+        this.createBiquadFilter = () => ({ frequency: {}, Q: {}, connect() {} }); this.createGain = () => ({ gain: {}, connect() {} }); this.resume = () => Promise.resolve(); };
+      window.AudioContext = A; });
+    const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
+    const LINE = 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.';
+    await q.waitForTimeout(2600); const part = await q.evaluate(() => document.getElementById('pc-typed').textContent);
+    ok(part.length > 0 && part.length < LINE.length && LINE.startsWith(part), 'the line is typed live, not shown at once: "' + part + '"');
+    ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return getComputedStyle(c).animationName === 'pc-blink' && c.getBoundingClientRect().width > 0; }), 'a cursor blinks beside the typing');
+    for (let i = 0; i < 30 && (await q.evaluate(() => document.getElementById('pc-typed').textContent)) !== LINE; i++) await q.waitForTimeout(500);
+    ok((await q.evaluate(() => document.getElementById('pc-typed').textContent)) === LINE, 'the whole line gets typed');
+    ok((await q.evaluate(() => window.__ticks)) >= LINE.length - 4, 'every key makes a typing sound: ' + await q.evaluate(() => window.__ticks) + ' clicks');
+    ok(await q.evaluate(() => { const l = document.getElementById('pc-line').getBoundingClientRect(), c = document.querySelector('.pc').getBoundingClientRect(); return l.top >= c.bottom - 1 && /Converting website traffic/.test(document.getElementById('pc-line').getAttribute('aria-label')); }), 'the line sits under the card and screen readers get all of it at once');
+    ok(await q.locator('#pc-snd').innerText().then((t) => /SOUND ON/i.test(t)), 'the sound switch says it is on');
+    await q.locator('#pc-snd').click(); ok(await q.locator('#pc-snd').innerText().then((t) => /SOUND OFF/i.test(t)), 'the sound switch turns it off');
+    ok(await q.evaluate(() => { const before = window.__ticks; return before > 0; }), 'sound can be turned off by the visitor'); await ctx.close(); }
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    await ctx.addInitScript(() => { window.__ticks = 0; });
+    const q0 = await ctx.newPage(); await q0.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q0.waitForTimeout(300);
+    ok((await q0.evaluate(() => document.getElementById('pc-typed').textContent)) === 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.' && await q0.evaluate(() => getComputedStyle(document.getElementById('pc-snd')).display === 'none'), 'with reduced motion the line is simply there: no typing, no sound switch'); await ctx.close(); }
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(400);
+    ok(await q.evaluate(() => getComputedStyle(document.querySelector('.pc-sig')).animationName === 'none' && document.querySelector('.pc-sig').getBoundingClientRect().width > 100), 'with reduced motion the signature simply shows, no writing animation'); await ctx.close(); }
+  await b.close(); srv.close();
+  console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();

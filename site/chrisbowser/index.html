@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<title>Chris Bowser · ChrisBowserCopy</title>
+<meta name="description" content="Chris Bowser, copywriter at ChrisBowserCopy. Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Share+Tech+Mono&family=Syne:wght@700;800&display=swap">
+<style>
+:root{--bg:#070707;--card:#0A0A0A;--ink:#EFE8D6;--muted:#A99F86;--line:#3A3220;--gold1:#7A5A1B;--gold2:#C9A24A;--gold3:#F3DC8A;--gold4:#FFF3C4;--sh:-12;--sv:4;--pr:-12}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#1B160B 0%,#0D0B07 42%,#070707 100%);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:26px;padding:28px 16px 40px;overflow-x:hidden}
+a{color:inherit}
+.pc-hint{margin-bottom:8px;font:12px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.pc{container-type:inline-size;width:min(100%,520px);aspect-ratio:85/55;perspective:1100px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pc:active{cursor:grabbing}
+.pc-body{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-12deg));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.pc-body.drag{transition:none}
+.pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#1A150A 0%,var(--card) 55%,#050505 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 0 1px rgba(201,162,74,.28) inset}
+.pc-front{transform:translateZ(.5cqw)}
+.pc-back{transform:rotateY(180deg) translateZ(.5cqw)}
+.pc-edge{position:absolute;background:linear-gradient(#5C4A22,#1E1708)}
+.pc-e-t,.pc-e-b{left:4.2cqw;right:4.2cqw;height:1cqw}.pc-e-t{top:-.5cqw;transform:rotateX(90deg)}.pc-e-b{bottom:-.5cqw;transform:rotateX(90deg)}
+.pc-e-l,.pc-e-r{top:4.2cqw;bottom:4.2cqw;width:1cqw}.pc-e-l{left:-.5cqw;transform:rotateY(90deg)}.pc-e-r{right:-.5cqw;transform:rotateY(90deg)}
+/* the shine: a soft band of champagne light plus a faint iridescent film, both slide across the card as it is turned or dragged (--sh and --sv are the card's angles) */
+.pc-gloss{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
+ background:linear-gradient(112deg,transparent 34%,rgba(255,228,160,.09) 43%,rgba(255,246,215,.17) 50%,rgba(220,185,120,.08) 57%,transparent 66%),
+  linear-gradient(128deg,rgba(255,196,120,.10),rgba(255,150,190,.06) 28%,rgba(120,200,255,.06) 52%,rgba(255,214,120,.10) 76%,rgba(255,196,120,.10));
+ background-size:260% 100%,320% 140%;background-repeat:repeat-x;
+ background-position:calc(60% - var(--sh) * .55%) 50%,calc(50% + var(--sh) * .35%) calc(50% + var(--sv) * 1.4%)}
+/* front */
+.pc-sig{position:absolute;left:6.5cqw;top:6cqw;width:58cqw;aspect-ratio:1200/406;
+ background:linear-gradient(105deg,rgba(255,250,225,0) 36%,rgba(255,250,225,.7) 49%,rgba(255,250,225,0) 62%),linear-gradient(100deg,var(--gold1) 0%,var(--gold2) 20%,var(--gold3) 38%,#B8862E 56%,#E9CB74 76%,var(--gold1) 100%);
+ background-size:280% 100%,100% 100%;background-repeat:no-repeat;background-position:calc(62% - var(--sh) * .7%) 0,0 0;
+ -webkit-mask-image:url(chrisbowser/logo.png),linear-gradient(90deg,#000 0,#000 32%,transparent 35%);mask-image:url(chrisbowser/logo.png),linear-gradient(90deg,#000 0,#000 32%,transparent 35%);
+ -webkit-mask-size:100% 100%,300% 100%;mask-size:100% 100%,300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center,0% 0;mask-position:center,0% 0;
+ -webkit-mask-composite:source-in;mask-composite:intersect;filter:drop-shadow(0 0 .8cqw rgba(201,162,74,.28))}
+.pc-sig.go{animation:pc-write 2.6s cubic-bezier(.45,.05,.3,1) both}
+@keyframes pc-write{from{-webkit-mask-position:center,100% 0;mask-position:center,100% 0}to{-webkit-mask-position:center,0% 0;mask-position:center,0% 0}}
+.pc-name{position:absolute;left:8.2cqw;top:32.5cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
+.pc-role{position:absolute;left:8.2cqw;top:41cqw;font:2.8cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
+.pc-photo{position:absolute;right:6.5cqw;bottom:6.5cqw;width:31cqw;aspect-ratio:1;border-radius:50%;padding:.7cqw;background:linear-gradient(135deg,var(--gold3),var(--gold1) 45%,var(--gold2) 70%,var(--gold4));box-shadow:0 0 3cqw rgba(201,162,74,.25),0 1.2cqw 3cqw rgba(0,0,0,.65);pointer-events:none}
+/* a small dark room behind him: a far glow that drifts one way, him a little nearer and turning the other way, so he seems to stand in front of the wall as the card turns */
+.pc-scene{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#2B2417 0%,#15110A 46%,#050505 100%);perspective:34cqw}
+.pc-wall{position:absolute;inset:-14%;background:radial-gradient(circle at 74% 22%,rgba(233,203,116,.38) 0,transparent 36%),radial-gradient(circle at 16% 84%,rgba(122,90,27,.30) 0,transparent 42%);transform:translate3d(calc(var(--pr) * .09cqw),calc(var(--sv) * -.1cqw),0)}
+.pc-subj{position:absolute;left:-8%;top:-14%;width:116%;height:auto;display:block;transform:translate3d(calc(var(--pr) * -.05cqw),0,0) rotateY(calc(var(--pr) * -.3deg)) rotateX(calc(var(--sv) * .3deg));filter:brightness(.9) contrast(1.06) saturate(.92) drop-shadow(0 0 .5cqw rgba(243,220,138,.4)) drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.7))}
+.pc-scene::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,transparent 52%,rgba(0,0,0,.62) 100%);box-shadow:inset 0 0 4cqw rgba(0,0,0,.7)}
+/* back */
+.pc-bname{position:absolute;left:8.2cqw;top:8.2cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
+.pc-brole{position:absolute;left:8.2cqw;top:16.4cqw;font:2.8cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
+.pc-rows{list-style:none;position:absolute;left:8.2cqw;bottom:9cqw;display:flex;flex-direction:column;gap:2.4cqw}
+.pc-rows li{display:flex;align-items:center;gap:2.1cqw;font:3.25cqw/1 'DM Sans',Arial,sans-serif;white-space:nowrap}
+.pc-rows a{text-decoration:none}
+.pc-ic{width:4cqw;height:4cqw;flex:none;color:var(--gold2);--vi-sw:1.7}
+.pc-qrbox{position:absolute;right:8.2cqw;top:8.2cqw;width:28.2cqw;background:#F6F0DE;border:.4cqw solid var(--gold2);border-radius:2.4cqw;padding:2.2cqw}
+.pc-qr{display:block;width:100%;height:auto}
+.pc-tap{position:absolute;right:8.2cqw;top:41cqw;width:28.2cqw;display:flex;align-items:center;justify-content:center;gap:1.2cqw;font:2.7cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold3)}
+.pc-tap svg{width:4.2cqw;height:4.2cqw}
+.pc-url{position:absolute;right:6cqw;top:46.5cqw;width:32.6cqw;text-align:center;white-space:nowrap;font:2.2cqw/1 'Share Tech Mono',monospace;color:var(--muted)}
+/* the line, typed under the card */
+.pc-type{width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pc-line{width:100%;min-height:4.5em;text-align:center;font:500 18px/1.5 'DM Sans',Arial,sans-serif;color:var(--ink)}
+.pc-cursor{display:inline-block;width:.1em;height:1.15em;margin-left:.08em;vertical-align:-.2em;background:var(--gold3);box-shadow:0 0 .4em rgba(243,220,138,.6);animation:pc-blink 1s steps(1) infinite}
+@keyframes pc-blink{50%{opacity:0}}
+.pc-snd{font:11px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--muted);background:none;border:0;min-height:44px;padding:0 14px;cursor:pointer;text-transform:uppercase}
+.pc-snd:focus-visible{outline:2px solid var(--gold3);outline-offset:2px}
+/* actions */
+.pc-flip{font:13px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--gold3);background:#100D06;border:1px solid var(--gold2);border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
+.pc-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:min(100%,520px)}
+.pc-acts .pc-btn:last-child:nth-child(odd){grid-column:1/-1}
+.pc-btn{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:12px 46px;border-radius:12px;border:1.5px solid transparent;
+ background:linear-gradient(#0A0A0A,#0A0A0A) padding-box,linear-gradient(100deg,#7A5A1B 0%,#E9CB74 16%,#FFF3C4 28%,#B8862E 46%,#F3DC8A 64%,#8A6A1E 82%,#E9CB74 100%) border-box;background-size:100% 100%,320% 100%;background-position:0 0,0% 0;
+ color:var(--ink);font:600 15px/1.25 'DM Sans',Arial,sans-serif;text-decoration:none;cursor:pointer;animation:pc-rim 5.5s ease-in-out infinite alternate}
+.pc-btn:nth-child(2){animation-delay:-1.1s}.pc-btn:nth-child(3){animation-delay:-2.2s}.pc-btn:nth-child(4){animation-delay:-3.3s}.pc-btn:nth-child(5){animation-delay:-4.4s}
+@keyframes pc-rim{to{background-position:0 0,100% 0}}
+.pc-btn .pc-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;--vi-sw:1.5;color:var(--gold2)}
+.pc-btn.main{color:var(--gold4)}
+.pc-btn:hover{filter:brightness(1.15)}
+.pc-btn:focus-visible,.pc-flip:focus-visible,.pc:focus-visible{outline:2px solid var(--gold3);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.pc-body{transition:none}.pc-sig.go{animation:none}.pc-btn{animation:none}.pc-cursor{animation:none;opacity:0}.pc-snd{display:none}}
+</style></head><body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="vi-mail" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='3' y='5' width='18' height='14' rx='2'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 19l6.5-6M21 19l-6.5-6"/></g></symbol><symbol id="vi-linkedin" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='3.5' y='3.5' width='17' height='17' rx='3'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x='3.5' y='3.5' width='17' height='17' rx='3'/><path d='M8 10.500V16M8 7.800h.01M12 16v-5.500M12 13a2.5 2.5 0 0 1 5 0V16'/></g></symbol><symbol id="vi-home" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M5 10v11h14V10l-7-6z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M2.8 11.2L12 3.2l9.2 8'/><path d='M5 9.5V21h14V9.5'/><path d='M10 21v-6h4v6'/></g></symbol><symbol id="vi-user" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><circle cx='12' cy='8' r='4'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-5 8-5s6.5 1 8 5'/></g></symbol><symbol id="vi-keys" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><circle cx='8' cy='15' r='4'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx='8' cy='15' r='4'/><path d='M11 12l9-9M16 7l3 3M14 9l2 2'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="8" cy="15" r="1.4"/></g></symbol><symbol id="vi-cube" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/><polyline points='2,4.5 8,7.5 14,4.5'/><line x1='8' y1='7.5' x2='8' y2='14'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="11.3" r=".7"/><path d="M12 3.2v1.4"/></g></symbol><symbol id="vi-chat" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M4 20l1.3-4A8 8 0 1 1 8 18.700z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M4 20l1.3-4A8 8 0 1 1 8 18.700z'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></g></symbol><symbol id="vi-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></g></symbol></svg>
+<p class="pc-hint">Tap to flip · drag to turn</p>
+<div class="pc" tabindex="0" role="button">
+<div class="pc-body">
+<div class="pc-face pc-front">
+<div class="pc-sig go" role="img" aria-label="ChrisBowserCopy"></div>
+<p class="pc-name">Chris Bowser</p><p class="pc-role">Copywriter | ChrisBowserCopy</p>
+<div class="pc-photo"><div class="pc-scene"><div class="pc-wall"></div><img class="pc-subj" src="chrisbowser/chris-cutout.webp" alt="Chris Bowser" width="480" height="720"></div></div>
+<div class="pc-gloss"></div>
+</div>
+<div class="pc-face pc-back">
+<p class="pc-bname">Chris Bowser</p><p class="pc-brole">Copywriter | ChrisBowserCopy</p>
+<ul class="pc-rows"><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-mail"/></svg><a href="mailto:chrisbowsercopy@gmail.com">chrisbowsercopy@gmail.com</a></li><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-phone"/></svg><a href="tel:+447349889590">+44 7349 889590</a></li><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-linkedin"/></svg><a href="https://www.linkedin.com/in/chrisbowser" rel="noopener">linkedin.com/in/chrisbowser</a></li><li><svg class="pc-ic" aria-hidden="true"><use href="#vi-home"/></svg><a href="https://www.chrisbowsercopy.com" rel="noopener">chrisbowsercopy.com</a></li></ul>
+<div class="pc-qrbox"><svg class="pc-qr" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="QR code for vault-it.co/chrisbowser"><path d="M0 0h7v1h-7zM9 0h1v1h-1zM11 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM11 1h1v1h-1zM14 1h3v1h-3zM19 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h4v1h-4zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM9 3h1v1h-1zM12 3h4v1h-4zM18 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h1v1h-1zM17 4h3v1h-3zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM13 5h1v1h-1zM17 5h1v1h-1zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h1v1h-1zM13 7h2v1h-2zM16 7h3v1h-3zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h2v1h-2zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM27 8h1v1h-1zM1 9h3v1h-3zM8 9h1v1h-1zM10 9h1v1h-1zM14 9h2v1h-2zM17 9h2v1h-2zM20 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM2 10h1v1h-1zM6 10h5v1h-5zM12 10h2v1h-2zM17 10h2v1h-2zM21 10h2v1h-2zM24 10h1v1h-1zM26 10h3v1h-3zM0 11h4v1h-4zM7 11h1v1h-1zM10 11h2v1h-2zM15 11h1v1h-1zM17 11h2v1h-2zM20 11h2v1h-2zM24 11h1v1h-1zM27 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM6 12h2v1h-2zM11 12h1v1h-1zM16 12h2v1h-2zM19 12h2v1h-2zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h2v1h-2zM4 13h2v1h-2zM7 13h3v1h-3zM11 13h1v1h-1zM13 13h1v1h-1zM15 13h3v1h-3zM21 13h2v1h-2zM25 13h1v1h-1zM28 13h1v1h-1zM0 14h2v1h-2zM3 14h4v1h-4zM9 14h1v1h-1zM12 14h1v1h-1zM14 14h5v1h-5zM21 14h1v1h-1zM23 14h3v1h-3zM27 14h2v1h-2zM0 15h2v1h-2zM3 15h3v1h-3zM7 15h1v1h-1zM9 15h3v1h-3zM13 15h2v1h-2zM16 15h2v1h-2zM20 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM4 16h4v1h-4zM9 16h4v1h-4zM14 16h4v1h-4zM19 16h5v1h-5zM25 16h1v1h-1zM27 16h2v1h-2zM1 17h2v1h-2zM4 17h2v1h-2zM8 17h5v1h-5zM14 17h2v1h-2zM20 17h3v1h-3zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h1v1h-1zM16 18h2v1h-2zM23 18h2v1h-2zM27 18h2v1h-2zM1 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM12 19h1v1h-1zM15 19h1v1h-1zM17 19h2v1h-2zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h3v1h-3zM8 20h3v1h-3zM12 20h1v1h-1zM16 20h2v1h-2zM20 20h5v1h-5zM8 21h1v1h-1zM10 21h1v1h-1zM13 21h1v1h-1zM15 21h1v1h-1zM17 21h4v1h-4zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h1v1h-1zM16 22h2v1h-2zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM10 23h5v1h-5zM17 23h2v1h-2zM20 23h1v1h-1zM24 23h2v1h-2zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h3v1h-3zM12 24h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h5v1h-5zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM11 25h1v1h-1zM13 25h2v1h-2zM16 25h5v1h-5zM23 25h2v1h-2zM26 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM11 26h1v1h-1zM14 26h1v1h-1zM17 26h3v1h-3zM21 26h1v1h-1zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM12 27h9v1h-9zM23 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM16 28h2v1h-2zM20 28h1v1h-1zM22 28h4v1h-4zM27 28h2v1h-2z" fill="#0A0A0A"/></svg></div>
+<p class="pc-tap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 8.5a5 5 0 0 1 0 7"/><path d="M10.5 6a8.5 8.5 0 0 1 0 12"/><path d="M14 3.5a12 12 0 0 1 0 17"/></svg>TAP OR SCAN</p><p class="pc-url">vault-it.co/chrisbowser</p>
+<div class="pc-gloss"></div>
+</div>
+<div class="pc-edge pc-e-t"></div><div class="pc-edge pc-e-b"></div><div class="pc-edge pc-e-l"></div><div class="pc-edge pc-e-r"></div>
+</div></div>
+<div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"></span><i class="pc-cursor" aria-hidden="true"></i></p><button type="button" class="pc-snd" id="pc-snd">TAP FOR SOUND</button></div>
+<button type="button" class="pc-flip" id="pc-flip">FLIP CARD</button>
+<div class="pc-acts">
+<a class="pc-btn main" id="pc-save" href="chrisbowser/chris-bowser.vcf"><svg class="pc-ic" aria-hidden="true"><use href="#vi-user"/></svg>Save contact</a>
+<a class="pc-btn" id="pc-wa" href="https://wa.me/447349889590" rel="noopener"><svg class="pc-ic" aria-hidden="true"><use href="#vi-chat"/></svg>WhatsApp Chris</a>
+<a class="pc-btn" href="https://www.linkedin.com/in/chrisbowser" rel="noopener"><svg class="pc-ic" aria-hidden="true"><use href="#vi-linkedin"/></svg>LinkedIn DM Chris</a>
+<a class="pc-btn" href="mailto:chrisbowsercopy@gmail.com"><svg class="pc-ic" aria-hidden="true"><use href="#vi-mail"/></svg>Email Chris</a>
+<a class="pc-btn" href="https://www.chrisbowsercopy.com" rel="noopener"><svg class="pc-ic" aria-hidden="true"><use href="#vi-home"/></svg>Website</a>
+</div>
+<script>
+(function(){
+var card=document.querySelector('.pc'),body=card.querySelector('.pc-body');
+function get(k){return parseFloat(body.style.getPropertyValue(k))||0}
+function set(y,x){body.style.setProperty('--ry',y+'deg');body.style.setProperty('--sh',y);body.style.setProperty('--pr',((y+180)%360+360)%360-180);if(x!=null){body.style.setProperty('--rx',x+'deg');body.style.setProperty('--sv',x)}}
+function side(y){var a=((y%360)+360)%360;return a>90&&a<270?'back':'front'}
+function say(){card.setAttribute('aria-label','Chris Bowser, ChrisBowserCopy business card, showing the '+side(get('--ry'))+'. Tap or press Enter to flip.')}
+var sig=document.querySelector('.pc-sig'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+function write(){if(!sig||rm.matches)return;sig.classList.remove('go');void sig.offsetWidth;sig.classList.add('go')}
+function settle(){var y=get('--ry'),t=Math.round(y/180)*180;set(t,4);say();if(side(t)==='front')setTimeout(write,350)}
+function flip(){var y=Math.round(get('--ry')/180)*180;body.classList.remove('drag');set(y+180,4);say();if(side(y+180)==='front')setTimeout(write,350)}
+set(-12,4);
+setTimeout(function(){if(get('--ry')===-12)set(0,4)},700);
+var down=null,moved=false;
+card.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,ry:get('--ry'),rx:get('--rx'),id:e.pointerId};moved=false});
+window.addEventListener('pointermove',function(e){if(!down||e.pointerId!==down.id)return;var dx=e.clientX-down.x,dy=e.clientY-down.y;
+ if(!moved&&Math.abs(dx)<6&&Math.abs(dy)<6)return;if(!moved&&Math.abs(dy)>Math.abs(dx)*1.4&&e.pointerType!=='mouse'){down=null;return}
+ moved=true;body.classList.add('drag');set(down.ry+dx*0.6,Math.max(-18,Math.min(18,down.rx-dy*0.15)))});
+function up(e){if(!down||e.pointerId!==down.id)return;body.classList.remove('drag');if(moved)settle();else flip();down=null}
+window.addEventListener('pointerup',up);window.addEventListener('pointercancel',function(e){if(down&&moved){body.classList.remove('drag');settle()}down=null});
+card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+document.getElementById('pc-flip').addEventListener('click',flip);
+say();write();
+})();
+
+(function(){
+var TXT='Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.';
+var out=document.getElementById('pc-typed'),btn=document.getElementById('pc-snd'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+var on=true,ac=null,timer=null,lockedAtDown=true;
+function ctx(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A){try{ac=new A()}catch(e){}}}return ac}
+function running(){return !!ac&&ac.state==='running'}
+function unlock(){var c=ctx();if(c&&c.state==='suspended'){try{var r=c.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}}
+function label(){btn.textContent=!on?'SOUND OFF':(running()?'SOUND ON':'TAP FOR SOUND')}
+/* a soft key click made in the browser: a short burst of noise, filtered, a little different every time. Nothing is downloaded */
+function tick(ch){if(!on||rm.matches||!running())return;var c=ac,n=Math.floor(c.sampleRate*.03),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),i;
+ for(i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+ var s=c.createBufferSource();s.buffer=b;var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=ch===' '?850:1700+Math.random()*1500;f.Q.value=1.1;
+ var g=c.createGain();g.gain.value=ch===' '?.16:.11;s.connect(f);f.connect(g);g.connect(c.destination);s.start()}
+function type(){clearTimeout(timer);out.textContent='';var i=0;
+ if(rm.matches){out.textContent=TXT;return}
+ (function step(){if(i>=TXT.length)return;var ch=TXT.charAt(i++);out.textContent+=ch;tick(ch);
+  timer=setTimeout(step,ch===','?240:(ch===' '?65:40+Math.random()*55))})()}
+function down(){lockedAtDown=!running();unlock();setTimeout(label,150)}
+addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});
+btn.addEventListener('click',function(){if(on&&lockedAtDown){setTimeout(function(){label();type()},150);return}on=!on;if(on)unlock();label()});
+unlock();label();if(rm.matches)type();else setTimeout(type,1300);
+})();
+</script>
+</body></html>
