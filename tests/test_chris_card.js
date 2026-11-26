@@ -100,7 +100,9 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       window.AudioContext = A; });
     const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
     const LINE = 'Converting website traffic into paying\nsubscribers for FinTech, Tax & Compliance tools.';
-    await q.waitForTimeout(2600); const part = await q.evaluate(() => document.getElementById('pc-typed').innerText);
+    await q.waitForTimeout(1500);
+    ok(await q.evaluate(() => document.getElementById('pc-typed').innerText.trim() === '' && !document.querySelector('.pc-sig').getAnimations().every((x) => x.playState === 'finished')), 'the signature is still being written first and nothing is typed yet');
+    await q.waitForTimeout(2900); const part = await q.evaluate(() => document.getElementById('pc-typed').innerText);
     ok(part.length > 0 && part.length < LINE.length && LINE.startsWith(part), 'the line is typed live, not shown at once: "' + part + '"');
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return c.classList.contains('typing') && getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().width > 4; }), 'a solid block cursor follows the typing');
     ok(await q.evaluate(() => /Cutive Mono/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Cutive Mono)');
@@ -120,6 +122,14 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(ed.every((e) => Math.abs(e.l) <= 2 && Math.abs(e.r) <= 2.5), 'both lines run edge to edge: ' + ed.map((e) => e.l.toFixed(1) + '/' + e.r.toFixed(1)).join(' and ')); }
     ok(!(await q.evaluate(() => !!document.getElementById('pc-snd'))), 'there is no tap-for-sound switch: sound is simply on');
     ok(await q.evaluate(() => window.__maxGain > 0 && window.__maxGain <= 0.06), 'the typing sound is low volume: peak ' + await q.evaluate(() => window.__maxGain)); await ctx.close(); }
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(150);
+    const ink = async () => { const clip = await q.locator('.pc-sig').boundingBox(), buf = await q.screenshot({ clip }); return q.evaluate(async (b64) => { const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height, lit = (x0, x1, y0, y1) => { let n = 0; for (let y = Math.floor(y0 * H); y < Math.floor(y1 * H); y++) for (let x = Math.floor(x0 * W); x < Math.floor(x1 * W); x++) { const i = (y * W + x) * 4; if (d[i] + d[i + 1] + d[i + 2] > 330) n++; } return n; }; return { quill: lit(.145, .195, 0, .42), rest: lit(.3, 1, 0, 1), early: lit(0, .13, 0, 1) }; }, buf.toString('base64')); };
+    await q.evaluate(() => { const a = document.querySelector('.pc-sig').getAnimations()[0]; a.pause(); a.currentTime = 0; });
+    const f0 = await ink();
+    ok(f0.quill > 40 && f0.rest < 15 && f0.early < 15, 'first frame: the quill is there and the rest of the signature is not: quill ' + f0.quill + ', rest ' + f0.rest);
+    await q.evaluate(() => document.querySelector('.pc-sig').getAnimations()[0].finish()); await q.waitForTimeout(200); const f1 = await ink();
+    ok(f1.rest > 300 && f1.early > 20 && f1.quill > 40, 'then the signature is signed and the logo is complete: rest ' + f1.rest);
+    await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { window.__ticks = 0; });
     const q0 = await ctx.newPage(); await q0.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q0.waitForTimeout(300);

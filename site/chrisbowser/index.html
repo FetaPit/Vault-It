@@ -37,11 +37,12 @@ a{color:inherit}
 .pc-sig{position:absolute;left:6.5cqw;top:6cqw;width:58cqw;aspect-ratio:1200/406;
  background:linear-gradient(105deg,rgba(255,250,225,0) 36%,rgba(255,250,225,.7) 49%,rgba(255,250,225,0) 62%),linear-gradient(100deg,var(--gold1) 0%,var(--gold2) 20%,var(--gold3) 38%,#B8862E 56%,#E9CB74 76%,var(--gold1) 100%);
  background-size:280% 100%,100% 100%;background-repeat:no-repeat;background-position:calc(62% - var(--sh) * .7%) 0,0 0;
- -webkit-mask-image:url(chrisbowser/logo.png),linear-gradient(90deg,#000 0,#000 32%,transparent 35%);mask-image:url(chrisbowser/logo.png),linear-gradient(90deg,#000 0,#000 32%,transparent 35%);
- -webkit-mask-size:100% 100%,300% 100%;mask-size:100% 100%,300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center,0% 0;mask-position:center,0% 0;
- -webkit-mask-composite:source-in;mask-composite:intersect;filter:drop-shadow(0 0 .8cqw rgba(201,162,74,.28))}
-.pc-sig.go{animation:pc-write 2.6s cubic-bezier(.45,.05,.3,1) both}
-@keyframes pc-write{from{-webkit-mask-position:center,100% 0;mask-position:center,100% 0}to{-webkit-mask-position:center,0% 0;mask-position:center,0% 0}}
+ -webkit-mask-image:url(chrisbowser/logo.png),linear-gradient(90deg,#000 0,#000 32%,transparent 35%),linear-gradient(#000,#000);mask-image:url(chrisbowser/logo.png),linear-gradient(90deg,#000 0,#000 32%,transparent 35%),linear-gradient(#000,#000);
+ -webkit-mask-size:100% 100%,300% 100%,5.2% 44.5%;mask-size:100% 100%,300% 100%,5.2% 44.5%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center,100% 0,15.4% 0;mask-position:center,100% 0,15.4% 0;
+ /* the quill is always drawn (third layer), then the writing wipe signs the rest: logo AND (wipe OR quill) */
+ -webkit-mask-composite:source-in,source-over;mask-composite:intersect,add;filter:drop-shadow(0 0 .8cqw rgba(201,162,74,.28))}
+.pc-sig.go{animation:pc-write 2.6s cubic-bezier(.45,.05,.3,1) .4s both}
+@keyframes pc-write{from{-webkit-mask-position:center,100% 0,15.4% 0;mask-position:center,100% 0,15.4% 0}to{-webkit-mask-position:center,0% 0,15.4% 0;mask-position:center,0% 0,15.4% 0}}
 .pc-name{position:absolute;left:8.2cqw;top:32.5cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
 .pc-role{position:absolute;left:8.2cqw;top:41cqw;font:2.8cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
 .pc-photo{position:absolute;right:6.5cqw;bottom:6.5cqw;width:31cqw;aspect-ratio:1;border-radius:50%;padding:.7cqw;background:linear-gradient(135deg,var(--gold3),var(--gold1) 45%,var(--gold2) 70%,var(--gold4));box-shadow:0 0 3cqw rgba(201,162,74,.25),0 1.2cqw 3cqw rgba(0,0,0,.65);pointer-events:none}
@@ -86,14 +87,14 @@ a{color:inherit}
 .pc-btn.main{color:var(--gold4)}
 .pc-btn:hover{filter:brightness(1.15)}
 .pc-btn:focus-visible,.pc-flip:focus-visible,.pc:focus-visible{outline:2px solid var(--gold3);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.pc-body{transition:none}.pc-sig.go{animation:none}.pc-btn{animation:none}.pc-cursor{animation:none;opacity:0}.pc-cursor.typing.hit{animation:none}}
+@media (prefers-reduced-motion:reduce){.pc-body{transition:none}.pc-sig.go{animation:none}.pc-sig{-webkit-mask-position:center,0% 0,15.4% 0;mask-position:center,0% 0,15.4% 0}.pc-btn{animation:none}.pc-cursor{animation:none;opacity:0}.pc-cursor.typing.hit{animation:none}}
 </style></head><body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="vi-whatsapp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 0 0-7.55 13.3L3.2 20.8l4.4-1.15A8.8 8.8 0 1 0 12 3.2z"/><path d="M9.1 8.3c.35-.55.75-.65 1.05-.25l.85 1.3c.2.35.05.7-.25 1l-.4.4c.75 1.45 1.8 2.45 3.3 3.1l.5-.5c.3-.3.65-.35 1-.15l1.35.8c.4.25.35.7-.05 1.1-.85.95-2.1 1.15-3.55.6-2.45-.95-4.1-2.6-5-5-.4-1.1-.2-2.05.4-2.9z"/></g></symbol><symbol id="vi-mail" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='3' y='5' width='18' height='14' rx='2'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 19l6.5-6M21 19l-6.5-6"/></g></symbol><symbol id="vi-linkedin" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='3.5' y='3.5' width='17' height='17' rx='3'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x='3.5' y='3.5' width='17' height='17' rx='3'/><path d='M8 10.500V16M8 7.800h.01M12 16v-5.500M12 13a2.5 2.5 0 0 1 5 0V16'/></g></symbol><symbol id="vi-home" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M5 10v11h14V10l-7-6z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M2.8 11.2L12 3.2l9.2 8'/><path d='M5 9.5V21h14V9.5'/><path d='M10 21v-6h4v6'/></g></symbol><symbol id="vi-user" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><circle cx='12' cy='8' r='4'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-5 8-5s6.5 1 8 5'/></g></symbol><symbol id="vi-keys" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><circle cx='8' cy='15' r='4'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx='8' cy='15' r='4'/><path d='M11 12l9-9M16 7l3 3M14 9l2 2'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="8" cy="15" r="1.4"/></g></symbol><symbol id="vi-cube" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/><polyline points='2,4.5 8,7.5 14,4.5'/><line x1='8' y1='7.5' x2='8' y2='14'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="11.3" r=".7"/><path d="M12 3.2v1.4"/></g></symbol><symbol id="vi-chat" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M4 20l1.3-4A8 8 0 1 1 8 18.700z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M4 20l1.3-4A8 8 0 1 1 8 18.700z'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></g></symbol><symbol id="vi-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></g></symbol></svg>
 <p class="pc-hint">Tap to flip · drag to turn</p>
 <div class="pc" tabindex="0" role="button">
 <div class="pc-body">
 <div class="pc-face pc-front">
-<div class="pc-sig go" role="img" aria-label="ChrisBowserCopy"></div>
+<div class="pc-sig" role="img" aria-label="ChrisBowserCopy"></div>
 <p class="pc-name">Chris Bowser</p><p class="pc-role">Copywriter | ChrisBowserCopy</p>
 <div class="pc-photo"><div class="pc-scene"><div class="pc-wall"></div><img class="pc-subj" src="chrisbowser/chris-cutout.webp" alt="Chris Bowser" width="480" height="720"></div></div>
 <div class="pc-gloss"></div>
@@ -125,6 +126,8 @@ function side(y){var a=((y%360)+360)%360;return a>90&&a<270?'back':'front'}
 function say(){card.setAttribute('aria-label','Chris Bowser, ChrisBowserCopy business card, showing the '+side(get('--ry'))+'. Tap or press Enter to flip.')}
 var sig=document.querySelector('.pc-sig'),rm=matchMedia('(prefers-reduced-motion: reduce)');
 function write(){if(!sig||rm.matches)return;sig.classList.remove('go');void sig.offsetWidth;sig.classList.add('go')}
+/* on load the quill shows first (the frame before the writing), and the signing starts once the logo image is ready */
+(function(){var im=new Image(),on=false;function go(){if(on)return;on=true;write()}im.onload=go;im.onerror=go;im.src='chrisbowser/logo.png';setTimeout(go,2000)})();
 function settle(){var y=get('--ry'),t=Math.round(y/180)*180;set(t,4);say();if(side(t)==='front')setTimeout(write,350)}
 function flip(){var y=Math.round(get('--ry')/180)*180;body.classList.remove('drag');set(y+180,4);say();if(side(y+180)==='front')setTimeout(write,350)}
 set(-12,4);
@@ -167,7 +170,8 @@ function type(){clearTimeout(timer);L[0].textContent='';L[1].textContent='';fit(
   timer=setTimeout(step,ch===','?240:(ch===' '?65:40+Math.random()*55))})()}
 function down(){unlock()}
 addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});addEventListener('touchstart',down,{passive:true});
-unlock();fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);if(rm.matches)type();else setTimeout(type,1200);
+unlock();fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);if(rm.matches)type();else{var typed=false,sg=document.querySelector('.pc-sig');function once(){if(typed)return;typed=true;type()}
+ sg.addEventListener('animationend',function f(){sg.removeEventListener('animationend',f);setTimeout(once,450)});setTimeout(once,9000)}
 })();
 </script>
 </body></html>
