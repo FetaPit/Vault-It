@@ -64,7 +64,7 @@ function checkAchievements(){
       achState.unlocked.push(b.id);
       achState.xp=(achState.xp||0)+(b.xp||50);
       gained++;
-      var tb=document.getElementById('toast');if(window._viActed&&!(tb&&tb.classList.contains('show')))showToast('Badge unlocked: '+b.name+'. +'+b.xp+' XP');   // as wrSync: only after the user did something, never over a toast already showing; the badge and its XP still count
+      var tb=document.getElementById('toast');if(window._viActed&&!viWallOpen()&&!(tb&&tb.classList.contains('show')))showToast('Badge unlocked: '+b.name+'. +'+b.xp+' XP');   // as wrSync: only after the user did something, never over a toast already showing; the badge and its XP still count
     }
   });
   if(gained>0){saveAch();renderAchievements();}
@@ -157,7 +157,7 @@ function wrSync(S){
   var lv=wrLevel(after),tb=document.getElementById('toast');
   // XP and level toasts only follow something the user did, never on the House Builder tab, and never replace a toast already showing
   var onHouse=!!(document.getElementById('tab-house')&&document.getElementById('tab-house').classList.contains('active'));   // the House Builder has its own pop-ups and milestone toasts
-  if(!first&&!onHouse&&window._viActed&&!(tb&&tb.classList.contains('show'))&&typeof showToast==='function')showToast(lv.n>lv0?'Level up: Level '+lv.n+', '+lv.name+'. +'+(after-before)+' XP':'+'+(after-before)+' XP · '+gain[0]);
+  if(!first&&!onHouse&&window._viActed&&!viWallOpen()&&!(tb&&tb.classList.contains('show'))&&typeof showToast==='function')showToast(lv.n>lv0?'Level up: Level '+lv.n+', '+lv.name+'. +'+(after-before)+' XP':'+'+(after-before)+' XP · '+gain[0]);
   if(document.getElementById('tab-achievements')&&document.getElementById('tab-achievements').classList.contains('active'))setTimeout(renderAchievements,0);
   try{renderOvAch();}catch(e){}
 }

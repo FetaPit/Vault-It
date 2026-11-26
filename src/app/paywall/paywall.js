@@ -13,6 +13,10 @@ function isPioneer(){return localStorage.getItem('vi_pioneer')==='true';}
 // the wall. The only free period left is Stripe's: the card is taken at checkout and first charged on day 31.
 // viPaid(): this device's mirror of the server's record (viPaidApply in auth/sync.js), for labels and allowances. It opens nothing.
 function viPaid() { if (isPioneer() || isFounder()) return true; try { var u = JSON.parse(localStorage.getItem('vi_user') || 'null'); return !!(u && u.pro); } catch (e) { return false; } }
+// Paid or hand-set Pioneer, and Lifetime: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
+function viPaidChrome() { try { document.documentElement.classList.toggle('vi-paid', !!viPaid()); } catch (e) {} }
+// The card wall covers the app: XP, level and badge toasts wait outside it, so they never sit on a plan card (owner, 26 Nov 2026).
+function viWallOpen() { return document.documentElement.classList.contains('vi-walled'); }
 // Day 1 is the account's first day. Only the tester check-in questions and the feedback report use it (feedback/feedback.js).
 // It counts from the account's creation date (kept in vi_trial_t0, a local key from before the card wall, for loads before sign-in
 // completes), and never from before VI_DAY_EPOCH, so the check-ins of accounts older than that stay where they were.
