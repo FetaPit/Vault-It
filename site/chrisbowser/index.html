@@ -10,8 +10,8 @@
 <style>
 :root{--bg:#070707;--card:#0A0A0A;--ink:#EFE8D6;--muted:#A99F86;--line:#3A3220;--gold1:#7A5A1B;--gold2:#C9A24A;--gold3:#F3DC8A;--gold4:#FFF3C4;--sh:-12;--sv:4;--pr:-12}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg)}
-body{min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#1B160B 0%,#0D0B07 42%,#070707 100%);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:26px;padding:28px 16px 40px;overflow-x:hidden}
+html{background:var(--bg);overflow-x:clip}
+body{overflow-x:clip;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#1B160B 0%,#0D0B07 42%,#070707 100%);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:26px;padding:28px 16px 40px;overflow-x:hidden}
 a{color:inherit}
 .pc-hint{margin-bottom:8px;font:12px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 .pc{container-type:inline-size;width:min(100%,520px);aspect-ratio:85/55;perspective:1100px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -62,21 +62,15 @@ a{color:inherit}
 .pc-tap{position:absolute;right:8.2cqw;top:41cqw;width:28.2cqw;display:flex;align-items:center;justify-content:center;gap:1.2cqw;font:2.7cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold3)}
 .pc-tap svg{width:4.2cqw;height:4.2cqw}
 .pc-url{position:absolute;right:6cqw;top:46.5cqw;width:32.6cqw;text-align:center;white-space:nowrap;font:2.2cqw/1 'Share Tech Mono',monospace;color:var(--muted)}
-/* the line, typed under the card, boxed in by a gold line that draws itself (same gold gradient as the buttons' outlines) */
-.pc-type{position:relative;width:min(100%,520px);display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 26px 10px}
-.pc-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.pc-frame rect{fill:none;stroke:url(#pc-fg);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;x:.75px;y:.75px;width:calc(100% - 1.5px);height:calc(100% - 1.5px);rx:14px;ry:14px}
-.pc-frame.draw rect{stroke-dashoffset:1;animation:pc-draw 1.7s cubic-bezier(.5,.05,.25,1) .3s forwards}
-@keyframes pc-draw{to{stroke-dashoffset:0}}
-.pc-line{width:100%;min-height:6.6em;text-align:left;font:400 17.5px/1.6 'Cutive Mono','Share Tech Mono',monospace;letter-spacing:0;color:#F2E2B0}
+/* the line, typed under the card on two lines, no box; the size follows the width so each line always fits */
+.pc-type{position:relative;width:min(100%,520px);container-type:inline-size;display:flex;flex-direction:column;align-items:center;padding:26px 0 6px}
+.pc-line{width:100%;min-height:3.2em;white-space:pre;overflow:hidden;text-align:left;font:400 min(17.5px,3.05cqw)/1.6 'Cutive Mono','Share Tech Mono',monospace;letter-spacing:0;color:#F2E2B0}
 .pc-cursor{display:inline-block;width:.55em;height:1.1em;margin-left:.1em;vertical-align:-.2em;background:var(--gold3);opacity:.9;box-shadow:0 0 .5em rgba(243,220,138,.55);animation:pc-blink 1s steps(1) infinite}
 @keyframes pc-blink{50%{opacity:0}}
 /* while the copy is being written the cursor stays solid and flashes on every key, then it goes back to blinking */
 .pc-cursor.typing{animation:none;opacity:1}
 .pc-cursor.typing.hit{animation:pc-hit .16s ease-out}
 @keyframes pc-hit{from{background:#FFF8DC;box-shadow:0 0 1.1em 0 rgba(255,244,196,.95);transform:scaleY(1.12)}to{background:var(--gold3);box-shadow:0 0 .5em rgba(243,220,138,.55);transform:none}}
-.pc-snd{align-self:flex-end;font:11px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--muted);background:none;border:0;min-height:44px;padding:0 4px;cursor:pointer;text-transform:uppercase}
-.pc-snd:focus-visible{outline:2px solid var(--gold3);outline-offset:2px}
 /* actions */
 .pc-flip{font:13px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--gold3);background:#100D06;border:1px solid var(--gold2);border-radius:999px;padding:13px 22px;min-height:44px;cursor:pointer}
 .pc-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;width:min(100%,520px)}
@@ -90,7 +84,7 @@ a{color:inherit}
 .pc-btn.main{color:var(--gold4)}
 .pc-btn:hover{filter:brightness(1.15)}
 .pc-btn:focus-visible,.pc-flip:focus-visible,.pc:focus-visible{outline:2px solid var(--gold3);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.pc-body{transition:none}.pc-sig.go{animation:none}.pc-btn{animation:none}.pc-frame.draw rect{animation:none;stroke-dashoffset:0}.pc-cursor{animation:none;opacity:0}.pc-cursor.typing.hit{animation:none}.pc-snd{display:none}}
+@media (prefers-reduced-motion:reduce){.pc-body{transition:none}.pc-sig.go{animation:none}.pc-btn{animation:none}.pc-cursor{animation:none;opacity:0}.pc-cursor.typing.hit{animation:none}}
 </style></head><body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><symbol id="vi-whatsapp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2a8.8 8.8 0 0 0-7.55 13.3L3.2 20.8l4.4-1.15A8.8 8.8 0 1 0 12 3.2z"/><path d="M9.1 8.3c.35-.55.75-.65 1.05-.25l.85 1.3c.2.35.05.7-.25 1l-.4.4c.75 1.45 1.8 2.45 3.3 3.1l.5-.5c.3-.3.65-.35 1-.15l1.35.8c.4.25.35.7-.05 1.1-.85.95-2.1 1.15-3.55.6-2.45-.95-4.1-2.6-5-5-.4-1.1-.2-2.05.4-2.9z"/></g></symbol><symbol id="vi-mail" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='3' y='5' width='18' height='14' rx='2'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3 7l9 6 9-6'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 19l6.5-6M21 19l-6.5-6"/></g></symbol><symbol id="vi-linkedin" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='3.5' y='3.5' width='17' height='17' rx='3'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x='3.5' y='3.5' width='17' height='17' rx='3'/><path d='M8 10.500V16M8 7.800h.01M12 16v-5.500M12 13a2.5 2.5 0 0 1 5 0V16'/></g></symbol><symbol id="vi-home" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M5 10v11h14V10l-7-6z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M2.8 11.2L12 3.2l9.2 8'/><path d='M5 9.5V21h14V9.5'/><path d='M10 21v-6h4v6'/></g></symbol><symbol id="vi-user" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><circle cx='12' cy='8' r='4'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx='12' cy='8' r='4'/><path d='M4 20c1.5-4 5-5 8-5s6.5 1 8 5'/></g></symbol><symbol id="vi-keys" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><circle cx='8' cy='15' r='4'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx='8' cy='15' r='4'/><path d='M11 12l9-9M16 7l3 3M14 9l2 2'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="8" cy="15" r="1.4"/></g></symbol><symbol id="vi-cube" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/><polyline points='2,4.5 8,7.5 14,4.5'/><line x1='8' y1='7.5' x2='8' y2='14'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="11.3" r=".7"/><path d="M12 3.2v1.4"/></g></symbol><symbol id="vi-chat" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M4 20l1.3-4A8 8 0 1 1 8 18.700z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M4 20l1.3-4A8 8 0 1 1 8 18.700z'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/></g></symbol><symbol id="vi-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></g></symbol></svg>
 <p class="pc-hint">Tap to flip · drag to turn</p>
@@ -111,7 +105,7 @@ a{color:inherit}
 </div>
 <div class="pc-edge pc-e-t"></div><div class="pc-edge pc-e-b"></div><div class="pc-edge pc-e-l"></div><div class="pc-edge pc-e-r"></div>
 </div></div>
-<div class="pc-type"><svg class="pc-frame draw" aria-hidden="true"><defs><linearGradient id="pc-fg" x1="0" y1="0" x2="3.2" y2="0" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#7A5A1B"/><stop offset=".16" stop-color="#E9CB74"/><stop offset=".28" stop-color="#FFF3C4"/><stop offset=".46" stop-color="#B8862E"/><stop offset=".64" stop-color="#F3DC8A"/><stop offset=".82" stop-color="#8A6A1E"/><stop offset="1" stop-color="#E9CB74"/><animateTransform attributeName="gradientTransform" type="translate" values="0 0;-2.2 0;0 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur="11s" repeatCount="indefinite"/></linearGradient></defs><rect pathLength="1"/></svg><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"></span><i class="pc-cursor" aria-hidden="true"></i></p><button type="button" class="pc-snd" id="pc-snd">TAP FOR SOUND</button></div>
+<div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"></span><i class="pc-cursor" aria-hidden="true"></i></p></div>
 <button type="button" class="pc-flip" id="pc-flip">FLIP CARD</button>
 <div class="pc-acts">
 <a class="pc-btn main" id="pc-save" href="chrisbowser/chris-bowser.vcf"><svg class="pc-ic" aria-hidden="true"><use href="#vi-user"/></svg>Save contact</a>
@@ -146,28 +140,26 @@ say();write();
 })();
 
 (function(){
-var TXT='Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.';
-var out=document.getElementById('pc-typed'),cur=document.querySelector('.pc-cursor'),btn=document.getElementById('pc-snd'),rm=matchMedia('(prefers-reduced-motion: reduce)');
-var on=true,ac=null,timer=null,lockedAtDown=true;
+var TXT='Converting website traffic into paying subscribers\nfor FinTech, Tax & Compliance tools.';
+var out=document.getElementById('pc-typed'),cur=document.querySelector('.pc-cursor'),rm=matchMedia('(prefers-reduced-motion: reduce)');
+var on=true,ac=null,timer=null;
 function ctx(){if(!ac){var A=window.AudioContext||window.webkitAudioContext;if(A){try{ac=new A()}catch(e){}}}return ac}
 function running(){return !!ac&&ac.state==='running'}
 function unlock(){var c=ctx();if(c&&c.state==='suspended'){try{var r=c.resume();if(r&&r.catch)r.catch(function(){})}catch(e){}}}
-function label(){btn.textContent=!on?'SOUND OFF':(running()?'SOUND ON':'TAP FOR SOUND')}
 /* a soft key click made in the browser: a short burst of noise, filtered, a little different every time. Nothing is downloaded */
 function tick(ch){if(!on||rm.matches||!running())return;var c=ac,n=Math.floor(c.sampleRate*.03),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0),i;
  for(i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
  var s=c.createBufferSource();s.buffer=b;var f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=ch===' '?850:1700+Math.random()*1500;f.Q.value=1.1;
- var g=c.createGain();g.gain.value=ch===' '?.16:.11;s.connect(f);f.connect(g);g.connect(c.destination);s.start()}
+ var g=c.createGain();g.gain.value=ch===' '?.05:.035;s.connect(f);f.connect(g);g.connect(c.destination);s.start()}
 function hit(){cur.classList.remove('hit');void cur.offsetWidth;cur.classList.add('hit')}
 function type(){clearTimeout(timer);out.textContent='';var i=0;
  if(rm.matches){out.textContent=TXT;return}
  cur.classList.add('typing');
  (function step(){if(i>=TXT.length){cur.classList.remove('typing','hit');return}var ch=TXT.charAt(i++);out.textContent+=ch;tick(ch);hit();
   timer=setTimeout(step,ch===','?240:(ch===' '?65:40+Math.random()*55))})()}
-function down(){lockedAtDown=!running();unlock();setTimeout(label,150)}
-addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});
-btn.addEventListener('click',function(){if(on&&lockedAtDown){setTimeout(function(){label();type()},150);return}on=!on;if(on)unlock();label()});
-unlock();label();if(rm.matches){type();var an=document.querySelector('.pc-fg animateTransform')||document.querySelector('#pc-fg animateTransform');if(an&&an.parentNode)an.parentNode.removeChild(an)}else setTimeout(type,2000);
+function down(){unlock()}
+addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});addEventListener('touchstart',down,{passive:true});
+unlock();if(rm.matches)type();else setTimeout(type,1200);
 })();
 </script>
 </body></html>

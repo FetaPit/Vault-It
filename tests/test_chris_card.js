@@ -90,33 +90,33 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     await p.close();
   }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-    await ctx.addInitScript(() => { window.__ticks = 0; const A = function () { this.state = 'running'; this.sampleRate = 44100; this.currentTime = 0; this.destination = {};
+    await ctx.addInitScript(() => { window.__ticks = 0; window.__maxGain = 0; const A = function () { this.state = 'running'; this.sampleRate = 44100; this.currentTime = 0; this.destination = {};
         this.createBuffer = (c, n) => ({ getChannelData: () => new Float32Array(n) }); this.createBufferSource = () => { window.__ticks++; return { connect() {}, start() {} }; };
-        this.createBiquadFilter = () => ({ frequency: {}, Q: {}, connect() {} }); this.createGain = () => ({ gain: {}, connect() {} }); this.resume = () => Promise.resolve(); };
+        this.createBiquadFilter = () => ({ frequency: {}, Q: {}, connect() {} }); this.createGain = () => ({ gain: { set value(v) { window.__maxGain = Math.max(window.__maxGain || 0, v); } }, connect() {} }); this.resume = () => Promise.resolve(); };
       window.AudioContext = A; });
     const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
-    const LINE = 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.';
+    const LINE = 'Converting website traffic into paying subscribers\nfor FinTech, Tax & Compliance tools.';
     await q.waitForTimeout(2600); const part = await q.evaluate(() => document.getElementById('pc-typed').textContent);
     ok(part.length > 0 && part.length < LINE.length && LINE.startsWith(part), 'the line is typed live, not shown at once: "' + part + '"');
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return c.classList.contains('typing') && getComputedStyle(c).opacity === '1' && c.getBoundingClientRect().width > 4; }), 'a solid block cursor follows the typing');
     ok(await q.evaluate(() => /Cutive Mono/.test(getComputedStyle(document.getElementById('pc-line')).fontFamily)), 'the copy is set in a typewriter face (Cutive Mono)');
     for (let i = 0; i < 30 && (await q.evaluate(() => document.getElementById('pc-typed').textContent)) !== LINE; i++) await q.waitForTimeout(500);
-    ok((await q.evaluate(() => document.getElementById('pc-typed').textContent)) === LINE, 'the whole line gets typed');
+    ok((await q.evaluate(() => document.getElementById('pc-typed').textContent)) === LINE, 'the whole line gets typed (two lines)');
     ok(await q.evaluate(() => { const c = document.querySelector('.pc-cursor'); return !c.classList.contains('typing') && getComputedStyle(c).animationName === 'pc-blink'; }), 'when the writing is done the cursor goes back to blinking');
     ok((await q.evaluate(() => window.__ticks)) >= LINE.length - 4, 'every key makes a typing sound: ' + await q.evaluate(() => window.__ticks) + ' clicks');
-    ok(await q.evaluate(() => { const l = document.getElementById('pc-line').getBoundingClientRect(), c = document.querySelector('.pc').getBoundingClientRect(); return l.top >= c.bottom - 1 && /Converting website traffic/.test(document.getElementById('pc-line').getAttribute('aria-label')); }), 'the line sits under the card and screen readers get all of it at once');
-    { const fr = await q.evaluate(() => { const box = document.querySelector('.pc-type').getBoundingClientRect(), r = document.querySelector('.pc-frame rect'), cs = getComputedStyle(r), line = document.getElementById('pc-line').getBoundingClientRect(), card = document.querySelector('.pc').getBoundingClientRect();
-        return { w: box.width, h: box.height, off: cs.strokeDashoffset, stroke: cs.stroke, sw: parseFloat(cs.strokeWidth), pad: line.left - box.left, top: box.top - card.bottom, anim: cs.animationName, stops: document.querySelectorAll('#pc-fg stop').length }; });
-      ok(/url/.test(fr.stroke) && fr.stops >= 6 && fr.sw >= 1.5, 'the box is outlined in the same gold gradient as the buttons: ' + fr.stops + ' stops, ' + fr.sw + 'px');
-      ok(parseFloat(fr.off) === 0, 'the gold line has finished drawing round the box');
-      ok(fr.pad >= 20 && fr.h >= 150 && fr.top >= 8, 'the copy has room: ' + Math.round(fr.pad) + 'px side padding, box ' + Math.round(fr.w) + ' by ' + Math.round(fr.h)); }
-    ok(await q.locator('#pc-snd').innerText().then((t) => /SOUND ON/i.test(t)), 'the sound switch says it is on');
-    await q.locator('#pc-snd').click(); ok(await q.locator('#pc-snd').innerText().then((t) => /SOUND OFF/i.test(t)), 'the sound switch turns it off');
-    ok(await q.evaluate(() => { const before = window.__ticks; return before > 0; }), 'sound can be turned off by the visitor'); await ctx.close(); }
+    ok(await q.evaluate(() => { const l = document.getElementById('pc-line').getBoundingClientRect(), c = document.querySelector('.pc').getBoundingClientRect(); return l.top >= c.bottom - 1 && document.getElementById('pc-line').getAttribute('aria-label') === 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.'; }), 'the line sits under the card and screen readers get all of it at once');
+    { const fr = await q.evaluate(() => { const l = document.getElementById('pc-line'), cs = getComputedStyle(l), lh = parseFloat(cs.lineHeight);
+        return { lines: Math.round(l.getBoundingClientRect().height / lh), over: l.scrollWidth - l.clientWidth, frame: !!document.querySelector('.pc-frame'), fs: parseFloat(cs.fontSize), bd: getComputedStyle(document.querySelector('.pc-type')).borderTopWidth }; });
+      ok(fr.lines === 2, 'the copy sits on exactly two lines: ' + fr.lines);
+      ok(fr.over <= 1, 'neither line runs past the edge');
+      ok(!fr.frame && fr.bd === '0px', 'there is no border round the copy');
+      ok(fr.fs >= 10.5, 'the copy stays readable: ' + fr.fs.toFixed(1) + 'px'); }
+    ok(!(await q.evaluate(() => !!document.getElementById('pc-snd'))), 'there is no tap-for-sound switch: sound is simply on');
+    ok(await q.evaluate(() => window.__maxGain > 0 && window.__maxGain <= 0.06), 'the typing sound is low volume: peak ' + await q.evaluate(() => window.__maxGain)); await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { window.__ticks = 0; });
     const q0 = await ctx.newPage(); await q0.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q0.waitForTimeout(300);
-    ok((await q0.evaluate(() => document.getElementById('pc-typed').textContent)) === 'Converting website traffic into paying subscribers for FinTech, Tax & Compliance tools.' && await q0.evaluate(() => getComputedStyle(document.getElementById('pc-snd')).display === 'none'), 'with reduced motion the line is simply there: no typing, no sound switch'); await ctx.close(); }
+    ok((await q0.evaluate(() => document.getElementById('pc-typed').textContent)) === 'Converting website traffic into paying subscribers\nfor FinTech, Tax & Compliance tools.', 'with reduced motion the two lines are simply there: no typing'); await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(400);
     ok(await q.evaluate(() => getComputedStyle(document.querySelector('.pc-sig')).animationName === 'none' && document.querySelector('.pc-sig').getBoundingClientRect().width > 100), 'with reduced motion the signature simply shows, no writing animation'); await ctx.close(); }
   await b.close(); srv.close();
