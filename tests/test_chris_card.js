@@ -42,13 +42,17 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(nb.stops >= 3 && nb.maxChan <= 20, 'the card face is close to black: brightest base colour channel ' + nb.maxChan);
       ok(nb.gloss, 'a high-contrast gold reflection runs across it');
       ok(nb.glowBg && nb.z === '-1' && nb.blur, 'a soft gold glow sits behind the card'); }
+    { const sub = await p.evaluate(() => { const g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, peak = Math.max(...[...g.matchAll(/rgba\(\d+, \d+, \d+, ([\d.]+)\)/g)].map((m) => parseFloat(m[1]))), gl = getComputedStyle(document.querySelector('.pc'), '::before').backgroundImage, ga = (gl.match(/rgba\(233, 203, 116, ([\d.]+)\)/) || [])[1];
+        return { peak, ga: parseFloat(ga) }; });
+      ok(sub.peak <= 0.3, 'the reflection is subtle: brightest layer alpha ' + sub.peak);
+      ok(sub.ga >= 0.45, 'the gold glow behind the card is clearly visible: alpha ' + sub.ga); }
 
     // black theme, gold script signature, a draw-on animation and a shine that follows the card
     { const t = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')), s = document.querySelector('.pc-sig'), cs = getComputedStyle(s);
         const m = (c) => (c.match(/\d+/g) || []).map(Number); const bg = m(f.backgroundColor).slice(0, 3);
         return { dark: getComputedStyle(document.documentElement).backgroundColor, grad: /gradient/.test(cs.backgroundImage), gold: /(201, 162, 74|#C9A24A)/i.test(cs.backgroundImage) || /rgb\(201, 162, 74\)/.test(cs.backgroundImage), mask: /logo\.png/.test(cs.webkitMaskImage || cs.maskImage), anim: cs.animationName, face: f.backgroundImage }; });
       ok(t.grad && t.gold && t.mask, 'the signature is a gold gradient cut out by his logo: ' + JSON.stringify({ grad: t.grad, gold: t.gold, mask: t.mask }));
-      ok(Math.max(...(t.dark.match(/\d+/g).slice(0, 3).map(Number))) < 30 && /rgb\((10, 10, 10|5, 5, 5)\)/.test(t.face), 'the theme is black (page ' + t.dark + ', card ' + t.face.slice(0, 60) + ')');
+      ok(Math.max(...(t.dark.match(/\d+/g).slice(0, 3).map(Number))) < 30 && Math.max(...(t.face.match(/rgb\((\d+), (\d+), (\d+)\)/g) || ['rgb(255, 255, 255)']).flatMap((c) => c.match(/\d+/g).map(Number))) <= 20, 'the theme is black (page ' + t.dark + ', card ' + t.face.slice(0, 60) + ')');
       ok(t.anim === 'pc-write', 'the signature writes itself on: ' + t.anim); }
     { const bp = () => p.evaluate(() => getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundPosition + '|' + getComputedStyle(document.querySelector('.pc-sig')).backgroundPosition);
       const before = await bp(); const bb = await p.locator('.pc').boundingBox();

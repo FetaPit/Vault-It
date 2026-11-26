@@ -18,7 +18,7 @@ a{color:inherit}
 .pc:active{cursor:grabbing}
 .pc-body{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-12deg));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 .pc-body.drag{transition:none}
-.pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#0F0C06 0%,#050505 55%,#020202 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 4cqw rgba(201,162,74,.22),0 0 0 1px rgba(201,162,74,.34) inset}
+.pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#0A0804 0%,#030303 55%,#010101 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 0 1px rgba(201,162,74,.34) inset}
 .pc-front{transform:translateZ(.5cqw)}
 .pc-back{transform:rotateY(180deg) translateZ(.5cqw)}
 .pc-edge{position:absolute;background:linear-gradient(#5C4A22,#1E1708)}
@@ -26,13 +26,13 @@ a{color:inherit}
 .pc-e-l,.pc-e-r{top:4.2cqw;bottom:4.2cqw;width:1cqw}.pc-e-l{left:-.5cqw;transform:rotateY(90deg)}.pc-e-r{right:-.5cqw;transform:rotateY(90deg)}
 /* the shine: a soft band of champagne light plus a faint iridescent film, both slide across the card as it is turned or dragged (--sh and --sv are the card's angles) */
 .pc-gloss{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
- background:linear-gradient(112deg,transparent 26%,rgba(122,90,27,.10) 38%,rgba(201,162,74,.30) 46%,rgba(255,238,170,.58) 50.5%,rgba(201,162,74,.26) 55%,rgba(122,90,27,.08) 62%,transparent 72%),
-  linear-gradient(112deg,transparent 58%,rgba(255,226,150,.20) 60.5%,transparent 63.5%),
+ background:linear-gradient(112deg,transparent 26%,rgba(122,90,27,.04) 40%,rgba(201,162,74,.10) 46.5%,rgba(255,238,170,.22) 50.5%,rgba(201,162,74,.09) 54.5%,rgba(122,90,27,.03) 61%,transparent 72%),
+  linear-gradient(112deg,transparent 58%,rgba(255,226,150,.08) 60.5%,transparent 63.5%),
   linear-gradient(128deg,rgba(255,196,120,.07),rgba(255,150,190,.04) 28%,rgba(120,200,255,.04) 52%,rgba(255,214,120,.07) 76%,rgba(255,196,120,.07));
  background-size:260% 100%,260% 100%,320% 140%;background-repeat:repeat-x;
  background-position:calc(60% - var(--sh) * .55%) 50%,calc(60% - var(--sh) * .55%) 50%,calc(50% + var(--sh) * .35%) calc(50% + var(--sv) * 1.4%)}
 /* a soft gold glow behind the card so it lifts off the page */
-.pc::before{content:"";position:absolute;inset:-7% -5%;border-radius:9cqw;background:radial-gradient(closest-side,rgba(233,203,116,.30),rgba(201,162,74,.13) 58%,transparent 78%);filter:blur(16px);z-index:-1;pointer-events:none}
+.pc::before{content:"";position:absolute;inset:-26% -8%;border-radius:12cqw;background:radial-gradient(closest-side,rgba(233,203,116,.55),rgba(201,162,74,.30) 62%,transparent 86%);filter:blur(16px);z-index:-1;pointer-events:none}
 /* front */
 .pc-sig{position:absolute;left:6.5cqw;top:6cqw;width:58cqw;aspect-ratio:1200/406;
  background:linear-gradient(105deg,rgba(255,250,225,0) 36%,rgba(255,250,225,.7) 49%,rgba(255,250,225,0) 62%),linear-gradient(100deg,var(--gold1) 0%,var(--gold2) 20%,var(--gold3) 38%,#B8862E 56%,#E9CB74 76%,var(--gold1) 100%);
