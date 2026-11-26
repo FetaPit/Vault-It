@@ -12,6 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);overflow-x:clip}
 body{overflow-x:clip;min-height:100vh;min-height:100dvh;background:radial-gradient(ellipse at 50% 0%,#1B160B 0%,#0D0B07 42%,#070707 100%);color:var(--ink);font-family:'DM Sans',Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:26px;padding:28px 16px 40px;overflow-x:hidden}
+@media(max-width:360px){body{padding-inline:8px}}
 a{color:inherit}
 .pc-hint{margin-bottom:8px;font:12px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 .pc{container-type:inline-size;width:min(100%,520px);aspect-ratio:85/55;perspective:1100px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
@@ -32,7 +33,7 @@ a{color:inherit}
  background-size:260% 100%,260% 100%,320% 140%;background-repeat:repeat-x;
  background-position:calc(60% - var(--sh) * .55%) 50%,calc(60% - var(--sh) * .55%) 50%,calc(50% + var(--sh) * .35%) calc(50% + var(--sv) * 1.4%)}
 /* a soft gold glow behind the card so it lifts off the page */
-.pc::before{content:"";position:absolute;inset:-26% -8%;border-radius:12cqw;background:radial-gradient(closest-side,rgba(233,203,116,.55),rgba(201,162,74,.30) 62%,transparent 86%);filter:blur(16px);z-index:-1;pointer-events:none}
+.pc::before{content:"";position:absolute;inset:-3cqw;border-radius:8cqw;background:rgba(201,162,74,.38);filter:blur(14px);z-index:-1;pointer-events:none}
 /* front */
 .pc-sig{position:absolute;left:6.5cqw;top:6cqw;width:58cqw;aspect-ratio:1200/406;
  background:linear-gradient(105deg,rgba(255,250,225,0) 36%,rgba(255,250,225,.7) 49%,rgba(255,250,225,0) 62%),linear-gradient(100deg,var(--gold1) 0%,var(--gold2) 20%,var(--gold3) 38%,#B8862E 56%,#E9CB74 76%,var(--gold1) 100%);
@@ -44,7 +45,7 @@ a{color:inherit}
 .pc-sig.go{animation:pc-write 2.6s cubic-bezier(.45,.05,.3,1) .4s both}
 @keyframes pc-write{from{-webkit-mask-position:center,100% 0,15.4% 0;mask-position:center,100% 0,15.4% 0}to{-webkit-mask-position:center,0% 0,15.4% 0;mask-position:center,0% 0,15.4% 0}}
 .pc-name{position:absolute;left:8.2cqw;top:32.5cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
-.pc-role{position:absolute;left:8.2cqw;top:41cqw;font:2.8cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
+.pc-role{position:absolute;left:8.2cqw;top:41cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
 .pc-photo{position:absolute;right:6.5cqw;bottom:6.5cqw;width:31cqw;aspect-ratio:1;border-radius:50%;padding:.7cqw;background:linear-gradient(135deg,var(--gold3),var(--gold1) 45%,var(--gold2) 70%,var(--gold4));box-shadow:0 0 3cqw rgba(201,162,74,.25),0 1.2cqw 3cqw rgba(0,0,0,.65);pointer-events:none}
 /* a small dark room behind him: a far glow that drifts one way, him a little nearer and turning the other way, so he seems to stand in front of the wall as the card turns */
 .pc-scene{position:relative;width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#2B2417 0%,#15110A 46%,#050505 100%);perspective:34cqw}
@@ -53,16 +54,16 @@ a{color:inherit}
 .pc-scene::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,transparent 52%,rgba(0,0,0,.62) 100%);box-shadow:inset 0 0 4cqw rgba(0,0,0,.7)}
 /* back */
 .pc-bname{position:absolute;left:8.2cqw;top:8.2cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--ink)}
-.pc-brole{position:absolute;left:8.2cqw;top:16.4cqw;font:2.8cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
+.pc-brole{position:absolute;left:8.2cqw;top:16.4cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
 .pc-rows{list-style:none;position:absolute;left:8.2cqw;bottom:9cqw;display:flex;flex-direction:column;gap:2.4cqw}
 .pc-rows li{display:flex;align-items:center;gap:2.1cqw;font:3.25cqw/1 'DM Sans',Arial,sans-serif;white-space:nowrap}
 .pc-rows a{text-decoration:none}
 .pc-ic{width:4cqw;height:4cqw;flex:none;color:var(--gold2);--vi-sw:1.7}
 .pc-qrbox{position:absolute;right:8.2cqw;top:8.2cqw;width:28.2cqw;background:none;padding:1cqw;filter:drop-shadow(0 0 .7cqw rgba(201,162,74,.25))}
 .pc-qr{display:block;width:100%;height:auto}
-.pc-tap{position:absolute;right:8.2cqw;top:41cqw;width:28.2cqw;display:flex;align-items:center;justify-content:center;gap:1.2cqw;font:2.7cqw/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold3)}
+.pc-tap{position:absolute;right:8.2cqw;top:41cqw;width:28.2cqw;display:flex;align-items:center;justify-content:center;gap:1.2cqw;font:max(10.5px,2.7cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold3)}
 .pc-tap svg{width:4.2cqw;height:4.2cqw}
-.pc-url{position:absolute;right:6cqw;top:46.5cqw;width:32.6cqw;text-align:center;white-space:nowrap;font:2.2cqw/1 'Share Tech Mono',monospace;color:var(--muted)}
+.pc-url{position:absolute;right:6cqw;top:46.5cqw;width:32.6cqw;text-align:center;white-space:nowrap;font:max(10.5px,2.2cqw)/1 'Share Tech Mono',monospace;color:var(--muted)}
 /* the line, typed under the card on two lines, no box; the size follows the width so each line always fits */
 .pc-type{position:relative;width:min(100%,520px);container-type:inline-size;display:flex;flex-direction:column;align-items:center;padding:26px 0 6px}
 .pc-line{width:100%;white-space:pre;text-align:left;font:400 min(18px,3.3cqw)/1.75 'Cutive Mono','Share Tech Mono',monospace;color:#F2E2B0}
@@ -108,7 +109,7 @@ a{color:inherit}
 </div>
 <div class="pc-edge pc-e-t"></div><div class="pc-edge pc-e-b"></div><div class="pc-edge pc-e-l"></div><div class="pc-edge pc-e-r"></div>
 </div></div>
-<div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"><span class="pc-l" id="pc-l1"></span><span class="pc-l" id="pc-l2"></span></span><i class="pc-cursor" aria-hidden="true"></i></p></div>
+<div class="pc-type"><p class="pc-line" id="pc-line" aria-label="Converting website traffic into paying subscribers for FinTech, Tax &amp; Compliance tools."><span id="pc-typed" aria-hidden="true"><span class="pc-l" id="pc-l1"><i class="pc-cursor" aria-hidden="true"></i></span><span class="pc-l" id="pc-l2"></span></span></p></div>
 <button type="button" class="pc-flip" id="pc-flip">FLIP CARD</button>
 <div class="pc-acts">
 <a class="pc-btn main" id="pc-save" href="chrisbowser/chris-bowser.vcf"><svg class="pc-ic" aria-hidden="true"><use href="#vi-user"/></svg>Save contact</a>

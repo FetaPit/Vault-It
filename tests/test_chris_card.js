@@ -38,14 +38,14 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     ok(cb && Math.abs(cb.width / cb.height - 85 / 55) < 0.03 && cb.width <= w - 32, 'the card is business-card shaped and fits the ' + name);
     ok(await facing(p) === 'front', 'starts on the front');
     { const nb = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')).backgroundImage, nums = (f.match(/rgb\((\d+), (\d+), (\d+)\)/g) || []).map((c) => c.match(/\d+/g).slice(0, 3).map(Number)), g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, glow = getComputedStyle(document.querySelector('.pc'), '::before');
-        return { maxChan: Math.max(...nums.flat()), stops: nums.length, gloss: (g.match(/rgba\(255, 238, 170/g) || []).length > 0 && /rgba\(201, 162, 74/.test(g), glowBg: /radial-gradient/.test(glow.backgroundImage) && /233, 203, 116/.test(glow.backgroundImage), z: glow.zIndex, blur: /blur/.test(glow.filter) }; });
+        return { maxChan: Math.max(...nums.flat()), stops: nums.length, gloss: (g.match(/rgba\(255, 238, 170/g) || []).length > 0 && /rgba\(201, 162, 74/.test(g), glowBg: /rgba\(201, 162, 74/.test(glow.backgroundColor) && parseFloat(glow.left) < 0 && parseFloat(glow.right) < 0, z: glow.zIndex, blur: /blur/.test(glow.filter) }; });
       ok(nb.stops >= 3 && nb.maxChan <= 20, 'the card face is close to black: brightest base colour channel ' + nb.maxChan);
       ok(nb.gloss, 'a high-contrast gold reflection runs across it');
       ok(nb.glowBg && nb.z === '-1' && nb.blur, 'a soft gold glow sits behind the card'); }
-    { const sub = await p.evaluate(() => { const g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, peak = Math.max(...[...g.matchAll(/rgba\(\d+, \d+, \d+, ([\d.]+)\)/g)].map((m) => parseFloat(m[1]))), gl = getComputedStyle(document.querySelector('.pc'), '::before').backgroundImage, ga = (gl.match(/rgba\(233, 203, 116, ([\d.]+)\)/) || [])[1];
+    { const sub = await p.evaluate(() => { const g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, peak = Math.max(...[...g.matchAll(/rgba\(\d+, \d+, \d+, ([\d.]+)\)/g)].map((m) => parseFloat(m[1]))), gl = getComputedStyle(document.querySelector('.pc'), '::before').backgroundColor, ga = (gl.match(/rgba\(201, 162, 74, ([\d.]+)\)/) || [])[1];
         return { peak, ga: parseFloat(ga) }; });
       ok(sub.peak <= 0.3, 'the reflection is subtle: brightest layer alpha ' + sub.peak);
-      ok(sub.ga >= 0.45, 'the gold glow behind the card is clearly visible: alpha ' + sub.ga); }
+      ok(sub.ga >= 0.35, 'the gold glow behind the card is clearly visible: alpha ' + sub.ga); }
 
     // black theme, gold script signature, a draw-on animation and a shine that follows the card
     { const t = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')), s = document.querySelector('.pc-sig'), cs = getComputedStyle(s);
@@ -117,6 +117,8 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(fr.over <= 1, 'neither line runs past the edge');
       ok(!fr.frame && fr.bd === '0px', 'there is no border round the copy');
       ok(fr.fs >= 12, 'the copy is larger: ' + fr.fs.toFixed(1) + 'px at 390'); }
+    { const fl = await q.evaluate(() => Object.fromEntries(['.pc-url','.pc-role','.pc-brole','.pc-tap'].map((s) => [s, parseFloat(getComputedStyle(document.querySelector(s)).fontSize)]))); for (const k in fl) ok(fl[k] >= 10.4, k + ' is at least 10.5px at 390: ' + fl[k].toFixed(1)); }
+    ok(await q.evaluate(() => !!document.getElementById('pc-l1').querySelector('.pc-cursor') || !!document.getElementById('pc-l2').querySelector('.pc-cursor')), 'the cursor sits inside the copy so typing does not shift the layout');
     { const ed = await q.evaluate(() => { const box = document.getElementById('pc-line').getBoundingClientRect(); return ['pc-l1', 'pc-l2'].map((id) => { const el = document.getElementById(id), rects = []; [...el.childNodes].filter((n) => n.nodeType === 3).forEach((n) => { const r = document.createRange(); r.selectNodeContents(n); rects.push(...[...r.getClientRects()].filter((x) => x.width > 0)); });
           const ls = parseFloat(getComputedStyle(el).letterSpacing) || 0, left = Math.min(...rects.map((x) => x.left)), right = Math.max(...rects.map((x) => x.right)) - ls; return { l: left - box.left, r: box.right - right }; }); });
       ok(ed.every((e) => Math.abs(e.l) <= 2 && Math.abs(e.r) <= 2.5), 'both lines run edge to edge: ' + ed.map((e) => e.l.toFixed(1) + '/' + e.r.toFixed(1)).join(' and ')); }
