@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8">
+<title>Virtual business card enquiry · PT Live Design</title>
+<meta name="description" content="Ask PT Live Design about a virtual business card for your business. A short form that takes about a minute.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070707">
+<meta name="robots" content="index,follow">
+<meta name="vcard-endpoint" content="https://legpubblzgknxdtvsant.supabase.co/functions/v1/vcard-enquiry">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#070707;--ink:#E4EEF1;--muted:#9FB3BA;--line:#1D2E33;--teal:#006780;--teal2:#1C93AF;--lt:#7CC4D6;--lt2:#B5E4EE;--err:#FF9AA2}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);overflow-x:clip}
+body{position:relative;overflow-x:clip;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.5 'DM Sans',Arial,sans-serif;padding:28px 16px 40px;-webkit-text-size-adjust:100%}
+body::before{content:"";position:absolute;left:50%;top:-140px;width:min(720px,100%);height:420px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 40%,rgba(0,103,128,.30),rgba(0,103,128,0) 70%);pointer-events:none;animation:vc-fade 1.2s ease-out both}
+@keyframes vc-fade{from{opacity:0}to{opacity:1}}
+.vc{position:relative;width:min(100%,560px);margin:0 auto}
+.vc-mark{display:block;height:34px;width:auto;margin:0 0 22px}
+h1{font:600 26px/1.2 'DM Sans',Arial,sans-serif;color:var(--lt2);letter-spacing:-.01em}
+.vc-lead{margin:10px 0 26px;color:var(--muted);font-size:16px}
+form{display:flex;flex-direction:column;gap:18px}
+.vc-f{display:flex;flex-direction:column;gap:6px}
+label,legend{font:600 14px/1.3 'DM Sans',Arial,sans-serif;color:var(--lt)}
+.vc-opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input[type=url],input[type=tel],textarea{width:100%;min-height:46px;padding:11px 14px;border-radius:12px;background:#000;border:1.5px solid var(--teal);color:var(--ink);font:400 16px/1.4 'DM Sans',Arial,sans-serif;-webkit-appearance:none;appearance:none}
+textarea{min-height:104px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#74888F;opacity:1}
+input:hover,textarea:hover{border-color:var(--teal2)}
+input:focus-visible,textarea:focus-visible{outline:2px solid rgba(124,196,214,.5);outline-offset:3px;border-color:var(--teal2)}
+[aria-invalid=true]:focus-visible{outline-color:rgba(255,154,162,.5)}
+[aria-invalid=true]{border-color:var(--err)!important}
+.vc-help{font-size:13px;line-height:1.4;color:var(--muted)}
+.vc-err{font-size:14px;line-height:1.4;color:var(--err);min-height:0}
+.vc-err:empty{display:none}
+fieldset{border:0;min-width:0;display:flex;flex-direction:column;gap:2px}
+legend{margin-bottom:6px;padding:0}
+.vc-chk{display:flex;align-items:center;gap:12px;min-height:44px;padding:4px 0;cursor:pointer;font:400 15px/1.4 'DM Sans',Arial,sans-serif;color:var(--ink)}
+.vc-chk input{flex:none;width:22px;height:22px;margin:0;border-radius:6px;background:#000;border:1.5px solid var(--teal);cursor:pointer;-webkit-appearance:none;appearance:none;display:grid;place-content:center}
+.vc-chk input::after{content:"";width:11px;height:6px;border-left:2.5px solid var(--lt2);border-bottom:2.5px solid var(--lt2);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.vc-chk input:checked::after{opacity:1}
+.vc-chk input:checked{border-color:var(--teal2);background:#021A20}
+.vc-chk input:focus-visible{outline:2px solid rgba(124,196,214,.5);outline-offset:3px;border-color:var(--teal2)}
+.vc-consent{align-items:flex-start;font-size:14px;color:var(--muted);padding:8px 0}
+.vc-consent input{margin-top:2px}
+.vc-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
+.vc-go{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:46px;padding:0 30px;border-radius:999px;background:#000;border:1.5px solid var(--teal);color:var(--lt);font:600 15px/1 'DM Sans',Arial,sans-serif;letter-spacing:.04em;cursor:pointer;text-decoration:none}
+.vc-go:hover,.vc-go:focus-visible{border-color:var(--teal2);color:var(--lt2);outline:2px solid rgba(124,196,214,.5);outline-offset:3px}
+.vc-go[disabled]{opacity:.6;cursor:default}
+.vc-msg{margin-top:4px;padding:16px 18px;border-radius:12px;background:#000;border:1.5px solid var(--teal);color:var(--ink);font-size:16px;line-height:1.5}
+.vc-msg:focus{outline:2px solid rgba(124,196,214,.5);outline-offset:3px}
+.vc-msg a{color:var(--lt2);font-weight:600;overflow-wrap:anywhere}
+.vc-msg a:focus-visible{outline:2px solid rgba(124,196,214,.5);outline-offset:3px;border-radius:4px}
+#vc-error{border-color:var(--err)}
+.vc-msg[hidden],#vc-form[hidden]{display:none}
+.vc-foot{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}*{transition:none!important}}
+@media(max-width:360px){body{padding-inline:12px}h1{font-size:23px}}
+</style>
+</head><body>
+<main class="vc">
+<img class="vc-mark" src="data:image/png;base64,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" alt="PT Live Design" width="55" height="34">
+<h1 id="vc-title">Would you like a virtual business card for your business?</h1>
+<p class="vc-lead">Tell us a little about your business. It takes about a minute and goes to PT Live Design.</p>
+
+<form id="vc-form" novalidate aria-labelledby="vc-title">
+ <div class="vc-f"><label for="vc-name">Name</label>
+  <input id="vc-name" name="name" type="text" autocomplete="name" required aria-describedby="vc-name-e"><p class="vc-err" id="vc-name-e" aria-live="polite"></p></div>
+ <div class="vc-f"><label for="vc-email">Email</label>
+  <input id="vc-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="vc-email-e"><p class="vc-err" id="vc-email-e" aria-live="polite"></p></div>
+ <div class="vc-f"><label for="vc-business">Business name</label>
+  <input id="vc-business" name="business" type="text" autocomplete="organization" required aria-describedby="vc-business-e"><p class="vc-err" id="vc-business-e" aria-live="polite"></p></div>
+ <div class="vc-f"><label for="vc-website">Business website <span class="vc-opt">(optional)</span></label>
+  <input id="vc-website" name="website" type="url" inputmode="url" autocomplete="url" placeholder="yourbusiness.com" aria-describedby="vc-website-e"><p class="vc-err" id="vc-website-e" aria-live="polite"></p></div>
+ <div class="vc-f"><label for="vc-phone">Phone or WhatsApp <span class="vc-opt">(optional)</span></label>
+  <input id="vc-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="vc-phone-e"><p class="vc-err" id="vc-phone-e" aria-live="polite"></p></div>
+ <div class="vc-f"><label for="vc-purpose">What is the card for, and what should it include? <span class="vc-opt">(optional)</span></label>
+  <textarea id="vc-purpose" name="purpose" rows="4" aria-describedby="vc-purpose-h"></textarea>
+  <p class="vc-help" id="vc-purpose-h">For example links, WhatsApp, LinkedIn, phone or email.</p></div>
+ <fieldset><legend>Anything extra?</legend>
+  <label class="vc-chk" for="vc-x-animated"><input type="checkbox" id="vc-x-animated" name="extras" value="animated">Animated signature or logo</label>
+  <label class="vc-chk" for="vc-x-qr"><input type="checkbox" id="vc-x-qr" name="extras" value="qr">QR code</label>
+  <label class="vc-chk" for="vc-x-nfc"><input type="checkbox" id="vc-x-nfc" name="extras" value="nfc">NFC tag or physical card</label>
+  <label class="vc-chk" for="vc-x-savecontact"><input type="checkbox" id="vc-x-savecontact" name="extras" value="savecontact">Save contact button</label>
+  <label class="vc-chk" for="vc-x-booking"><input type="checkbox" id="vc-x-booking" name="extras" value="booking">Booking link</label>
+ </fieldset>
+ <div class="vc-f"><label for="vc-notes">Anything else you would like to tell us? <span class="vc-opt">(optional)</span></label>
+  <textarea id="vc-notes" name="notes" rows="3"></textarea></div>
+ <div class="vc-hp" aria-hidden="true"><label for="vc-hp">Leave this field empty</label><input id="vc-hp" name="company_site" type="text" tabindex="-1" autocomplete="off"></div>
+ <div class="vc-f">
+  <label class="vc-chk vc-consent" for="vc-consent"><input type="checkbox" id="vc-consent" name="consent" required aria-describedby="vc-consent-e"><span>I agree PT Live Design can use these details to reply to my enquiry.</span></label>
+  <p class="vc-err" id="vc-consent-e" aria-live="polite"></p></div>
+ <div id="vc-error" class="vc-msg" role="alert" tabindex="-1" hidden></div>
+ <button id="vc-submit" class="vc-go" type="submit">Send enquiry</button>
+</form>
+
+<div id="vc-done" class="vc-msg" role="status" tabindex="-1" hidden>Thank you, we have your enquiry. It goes to Pete at PT Live Design, who replies by email.</div>
+<p class="vc-foot">PT Live Design</p>
+</main>
+<script>
+(function(){
+ var $=function(id){return document.getElementById(id)};
+ var form=$('vc-form'),btn=$('vc-submit'),errBox=$('vc-error'),done=$('vc-done');
+ var metaEl=document.querySelector('meta[name="vcard-endpoint"]');
+ var endpoint=metaEl?(metaEl.getAttribute('content')||'').trim():'';
+ var MAIL='pete@ptlive.design',EXTRAS=['animated','qr','nfc','savecontact','booking'];
+ var LABEL={animated:'Animated signature or logo',qr:'QR code',nfc:'NFC tag or physical card',savecontact:'Save contact button',booking:'Booking link'};
+ var fields={name:'Please enter your name.',email:'Please enter your email address.',business:'Please enter your business name.'};
+
+ function val(id){return $(id).value.trim()}
+ function setErr(key,msg){
+  var inp=$(key==='consent'?'vc-consent':'vc-'+key),p=$('vc-'+key+'-e');
+  if(!p)return;p.textContent=msg||'';
+  if(msg)inp.setAttribute('aria-invalid','true');else inp.removeAttribute('aria-invalid');
+ }
+ function normaliseSite(v){
+  v=v.trim();if(!v)return '';
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(v))v='https://'+v;
+  return v;
+ }
+ function siteOk(v){
+  try{var u=new URL(v);return /^https?:$/.test(u.protocol)&&/^[^\s.]+(\.[^\s.]+)+$/.test(u.hostname)}catch(e){return false}
+ }
+ function validate(){
+  var first=null,ok=true;
+  function bad(key,msg){setErr(key,msg);if(!first)first=key==='consent'?'vc-consent':'vc-'+key;ok=false}
+  setErr('name',''); if(!val('vc-name'))bad('name',fields.name);
+  setErr('email','');
+  var em=val('vc-email');
+  if(!em)bad('email',fields.email);
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))bad('email','That email address does not look right. Please check it.');
+  setErr('business','');if(!val('vc-business'))bad('business',fields.business);
+  setErr('website','');
+  var w=normaliseSite(val('vc-website'));
+  if(w&&!siteOk(w))bad('website','That website address does not look right. For example yourbusiness.com.');
+  setErr('phone','');
+  var ph=val('vc-phone');
+  if(ph&&!/^[0-9+()\s.-]{6,}$/.test(ph))bad('phone','Please enter a phone number, for example +44 7700 900123.');
+  setErr('consent','');
+  if(!$('vc-consent').checked)bad('consent','Please tick the box so we can reply to you.');
+  if(first)$(first).focus();
+  return ok;
+ }
+ function checked(){return EXTRAS.filter(function(x){return $('vc-x-'+x).checked})}
+ function payload(){
+  return{name:val('vc-name'),email:val('vc-email'),business:val('vc-business'),website:normaliseSite(val('vc-website')),phone:val('vc-phone'),purpose:val('vc-purpose'),extras:checked(),notes:val('vc-notes'),consent:true,company_site:$('vc-hp').value,page:location.href,sent:Date.now()};
+ }
+ function mailto(p){
+  var L=['Name: '+p.name,'Email: '+p.email,'Business: '+p.business];
+  if(p.website)L.push('Website: '+p.website);
+  if(p.phone)L.push('Phone or WhatsApp: '+p.phone);
+  if(p.purpose)L.push('','What the card is for:',p.purpose);
+  if(p.extras.length)L.push('','Extras: '+p.extras.map(function(x){return LABEL[x]}).join(', '));
+  if(p.notes)L.push('','Notes:',p.notes);
+  var body=L.join('\n');
+  if(body.length>1500)body=body.slice(0,1500);
+  return 'mailto:'+MAIL+'?subject='+encodeURIComponent('Virtual business card enquiry')+'&body='+encodeURIComponent(body);
+ }
+ function showError(kind,p){
+  errBox.textContent='';
+  var a=document.createElement('a');a.id='vc-mailto';a.href=mailto(p);a.textContent=MAIL;
+  if(kind==='429'){
+   errBox.appendChild(document.createTextNode('Too many tries just now, please try again in a little while, or email '));
+   errBox.appendChild(a);errBox.appendChild(document.createTextNode('.'));
+  }else{
+   errBox.appendChild(document.createTextNode('That did not send. Please email your details to '));
+   errBox.appendChild(a);errBox.appendChild(document.createTextNode(' instead.'));
+  }
+  errBox.hidden=false;errBox.focus();
+ }
+ function idle(){btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent='Send enquiry'}
+ form.addEventListener('submit',function(e){
+  e.preventDefault();
+  errBox.hidden=true;
+  if(btn.disabled)return;
+  if(!validate())return;
+  var p=payload();
+  if(!endpoint||endpoint.toLowerCase()==='none'){showError('fail',p);return}
+  btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='Sending';
+  fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).then(function(r){
+   if(r.status===429){idle();showError('429',p);return}
+   if(!r.ok){idle();showError('fail',p);return}
+   return r.json().then(function(j){return j},function(){return null}).then(function(j){
+    if(j&&j.ok===true){form.hidden=true;done.hidden=false;done.focus()}
+    else{idle();showError('fail',p)}
+   });
+  }).catch(function(){idle();showError('fail',p)});
+ });
+ ['name','email','business','website','phone'].forEach(function(k){
+  $('vc-'+k).addEventListener('input',function(){if($('vc-'+k).getAttribute('aria-invalid'))setErr(k,'')});
+ });
+ $('vc-consent').addEventListener('change',function(){if($('vc-consent').checked)setErr('consent','')});
+})();
+</script>
+</body></html>

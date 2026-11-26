@@ -271,3 +271,11 @@ Until then the app answers from the FAQ list only, and unanswered questions stil
 but without the instant e-mail.
 
 Tests: `tests/test_help_server.js` (both functions, with stubs), `tests/test_help_centre.js` (the app).
+
+## vcard-enquiry
+
+The PT Live Design "virtual business card" enquiry form (`site/digital-business-card`, served at `vault-it.co/digital-business-card`). `POST { name, email, business, website?, phone?, purpose?, extras?, notes?, consent: true, company_site }` e-mails the answers to Pete through Resend (reply-to is the visitor) and stores nothing, so there is no migration. A filled `company_site` (honeypot) is thanked and dropped. Limits per IP and overall use `rate_hit` (migration 008): `VCARD_IP_PER_HOUR` (5), `VCARD_GLOBAL_PER_HOUR` (60); if the counter cannot be read the enquiry still goes through. A failed send is a 502, so the page shows the "email pete@ptlive.design instead" fallback rather than a false thanks.
+
+Settings: `RESEND_API_KEY`, `VCARD_TO` (default `pete@ptlive.design`, owner to confirm), `VCARD_FROM` (default `PT Live Design <hello@vault-it.co>`, must be on a domain verified in Resend). Not in the auto-deploy workflow on purpose: deploy only with the owner's yes, `supabase functions deploy vcard-enquiry --no-verify-jwt`.
+
+Tests: `tests/test_vcard_enquiry_server.js` (function), `tests/test_vcard_form.js` (page in a browser, endpoint stubbed).

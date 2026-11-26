@@ -26,7 +26,9 @@ const SITE = {
             // the card as a home-screen app: manifest, icons and the offline helper (served at /pete-sw.js so it can look after /pete)
             ['site/pete/manifest.webmanifest', 'pete/manifest.webmanifest'], ['site/pete/icon-192.png', 'pete/icon-192.png'], ['site/pete/icon-512.png', 'pete/icon-512.png'], ['site/pete/sw.js', 'pete-sw.js'],
             // a friend's digital business card on the Vault-It domain (owner, 26 Nov 2026): vault-it.co/chrisbowser
-            ['site/chrisbowser/index.html', 'chrisbowser.html'], ['site/chrisbowser/logo.png', 'chrisbowser/logo.png'], ['site/chrisbowser/ptlive.png', 'chrisbowser/ptlive.png'], ['site/chrisbowser/quill.png', 'chrisbowser/quill.png'], ['site/chrisbowser/logo-letters.png', 'chrisbowser/logo-letters.png'], ['site/chrisbowser/logo-underline.png', 'chrisbowser/logo-underline.png'], ['site/chrisbowser/chris-cutout.webp', 'chrisbowser/chris-cutout.webp'], ['site/chrisbowser/chris-bowser.vcf', 'chrisbowser/chris-bowser.vcf']],
+            ['site/chrisbowser/index.html', 'chrisbowser.html'], ['site/chrisbowser/logo.png', 'chrisbowser/logo.png'], ['site/chrisbowser/ptlive.png', 'chrisbowser/ptlive.png'], ['site/chrisbowser/quill.png', 'chrisbowser/quill.png'], ['site/chrisbowser/logo-letters.png', 'chrisbowser/logo-letters.png'], ['site/chrisbowser/logo-underline.png', 'chrisbowser/logo-underline.png'], ['site/chrisbowser/chris-cutout.webp', 'chrisbowser/chris-cutout.webp'], ['site/chrisbowser/chris-bowser.vcf', 'chrisbowser/chris-bowser.vcf'],
+            // PT Live Design virtual business card enquiry form, served at vault-it.co/digital-business-card (logo inlined, no asset paths)
+            ['site/digital-business-card/index.html', 'digital-business-card.html'], ['site/digital-business-card/index.html', 'digital-business-card/index.html']],
 };
 // the 3D model library (v0.9.1, E30): only what the app reads, same address as the app, so no outside host
 const MODELS = ['catalog.json', 'CREDITS.md'];
