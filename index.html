@@ -2190,24 +2190,8 @@ input:focus, textarea:focus, select:focus {
 </svg></div>
       </div>
       <!-- Wordmark -->
-      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;color:var(--tx);margin-bottom:4px">
+      <div style="font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;letter-spacing:-.02em;color:var(--tx);margin-bottom:0">
         VAULT<span style="color:var(--em)">·IT</span>
-      </div>
-      <!-- Tagline -->
-      <div style="font-family:'Share Tech Mono',monospace;font-size:.46rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(68,192,185,.45);margin-bottom:14px">TO VAULT · OWN IT · OUTRIGHT</div>
-      <!-- Pioneer badge -->
-      <div style="display:inline-flex;align-items:center;gap:7px;padding:6px 16px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.35);clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px))">
-        <span style="font-size:.85rem">◈</span>
-        <span style="font-family:'Syne',sans-serif;font-size:.52rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--go)">Vault-It Pioneer</span>
-      </div>
-    </div>
-    <!-- Pioneer congrats message -->
-    <div style="text-align:center;margin-bottom:16px">
-      <div style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:800;color:var(--tx);line-height:1.3;margin-bottom:6px">
-        Congrats on becoming<br>a Vault-It Pioneer.
-      </div>
-      <div style="font-family:'DM Sans',sans-serif;font-size:.6rem;color:var(--t2);line-height:1.6;max-width:340px;margin:0 auto">
-        You're among the first to vault. That means you're getting access before anyone else — and shaping what this becomes.
       </div>
     </div>
         <!-- Step indicator -->
@@ -2219,98 +2203,88 @@ input:focus, textarea:focus, select:focus {
 
     <!-- STEP 1: Identity + goal -->
     <div id="w-step-1">
-      <div class="welcome-h2">The road from debt<br>to owning your home outright.</div>
-      <div class="welcome-sub">No jargon. No sales. Just a plan — built for the average person, not the average investor.</div>
+      <div class="welcome-h2">Let's get you started.</div>
       <div class="welcome-field">
-        <label>First Name</label>
-        <input type="text" class="welcome-inp" id="w-name" placeholder="Your first name" autocomplete="given-name">
+        <label>First name</label>
+        <input type="text" class="welcome-inp" id="w-name" placeholder="First name" autocomplete="given-name">
       </div>
-      <div class="welcome-field">
-        <label>Email Address</label>
-        <input type="email" class="welcome-inp" id="w-email" placeholder="you@example.com" autocomplete="email">
-      </div>
-      <div class="welcome-question" style="margin-top:14px">What is your biggest financial challenge right now?</div>
+      <div class="welcome-question" style="margin-top:14px">Your biggest challenge?</div>
       <div class="welcome-opts" id="w-opts">
         <button class="welcome-opt" data-val="0" onclick="selectWelcomeOpt(this)">
           <span class="welcome-opt-icon">💳</span>
-          <span><b>Paying off debt</b> — I owe more than I am comfortable with</span>
+          <span><b>Paying off debt</b></span>
         </button>
         <button class="welcome-opt" data-val="1" onclick="selectWelcomeOpt(this)">
           <span class="welcome-opt-icon">◈</span>
-          <span><b>Building savings</b> — debt is fine, I need a financial buffer</span>
+          <span><b>Building savings</b></span>
         </button>
         <button class="welcome-opt" data-val="2" onclick="selectWelcomeOpt(this)">
           <span class="welcome-opt-icon">⌂</span>
-          <span><b>Saving a deposit</b> — I want to buy my first home</span>
+          <span><b>Saving a deposit</b></span>
         </button>
         <button class="welcome-opt" data-val="5" onclick="selectWelcomeOpt(this)">
           <span class="welcome-opt-icon">◉</span>
-          <span><b>Building wealth</b> — I own a home and want financial freedom</span>
+          <span><b>Building wealth</b></span>
         </button>
       </div>
-      <button class="welcome-cta" onclick="wStep1Next()" style="margin-top:14px">Continue →</button>
+      <button class="welcome-cta" onclick="wStep1Next()" style="margin-top:14px">Continue</button>
       <div style="text-align:center;margin-top:10px">
-        <button class="welcome-skip-link" onclick="skipWelcome()">Skip — explore the app first</button>
+        <button class="welcome-skip-link" onclick="skipWelcome()">Skip</button>
       </div>
     </div>
 
     <!-- STEP 2: Profile setup (new users) -->
     <div id="w-step-2" style="display:none">
-      <div class="welcome-h2" style="margin-bottom:4px">Set up your profile.</div>
-      <div class="welcome-sub">These numbers power your Journey Map from day one. You can update them any time.</div>
+      <div class="welcome-h2" style="margin-bottom:4px">Your numbers.</div>
+      <div class="welcome-sub">Edit anytime.</div>
       <div class="g-form">
         <div class="welcome-field" style="margin:0">
-          <label>Monthly Take-Home (£)</label>
+          <label>Monthly income (£)</label>
           <input type="number" class="welcome-inp" id="w-income" placeholder="e.g. 2200" min="0">
         </div>
         <div class="welcome-field" style="margin:0">
-          <label>Monthly Expenses (£)</label>
+          <label>Monthly expenses (£)</label>
           <input type="number" class="welcome-inp" id="w-expenses" placeholder="e.g. 1600" min="0">
         </div>
         <div class="welcome-field" style="margin:0">
-          <label>Total Debt (£)</label>
-          <input type="number" class="welcome-inp" id="w-debt" placeholder="0 if debt-free" min="0">
+          <label>Total debt (£)</label>
+          <input type="number" class="welcome-inp" id="w-debt" placeholder="0" min="0">
         </div>
         <div class="welcome-field" style="margin:0">
-          <label>Dream Home Target (£)</label>
+          <label>Home target (£)</label>
           <input type="number" class="welcome-inp" id="w-house" placeholder="e.g. 200000" min="0">
         </div>
       </div>
-      <div class="welcome-field">
-        <label>Phone <span style="color:var(--t3);font-weight:400">(optional · for account recovery)</span></label>
-        <input type="tel" class="welcome-inp" id="w-phone" placeholder="+44 7700 900000" autocomplete="tel">
-      </div>
-      <button class="welcome-cta" onclick="wStep2Submit()" style="margin-top:14px">Start Vaulting →</button>
+      <button class="welcome-cta" onclick="wStep2Submit()" style="margin-top:14px">Continue</button>
       <div style="text-align:center;margin-top:8px">
-        <button class="welcome-skip-link" onclick="wStep2Skip()">Skip profile — fill in later</button>
+        <button class="welcome-skip-link" onclick="wStep2Skip()">Skip</button>
       </div>
     </div>
 
     <!-- STEP 3: First milestone -->
     <div id="w-step-3" style="display:none">
-      <div class="welcome-h2" style="margin-bottom:4px">Your first milestone.</div>
-      <div class="welcome-sub">Pick the one thing you most want to achieve in the next 12 months.</div>
+      <div class="welcome-h2" style="margin-bottom:4px">Your first goal.</div>
       <div class="welcome-opts" id="w-ms-opts" style="margin-top:14px">
         <button class="welcome-opt" data-ms="debt" onclick="selectMsOpt(this)">
           <span class="welcome-opt-icon">✂️</span>
-          <span><b>Eliminate a debt</b> — clear the highest-interest cage first</span>
+          <span><b>Clear a debt</b></span>
         </button>
         <button class="welcome-opt" data-ms="ef" onclick="selectMsOpt(this)">
           <span class="welcome-opt-icon">🛡</span>
-          <span><b>Build emergency fund</b> — 3 months of expenses as a safety net</span>
+          <span><b>Emergency fund</b></span>
         </button>
         <button class="welcome-opt" data-ms="deposit" onclick="selectMsOpt(this)">
           <span class="welcome-opt-icon">🏠</span>
-          <span><b>Save for a deposit</b> — first step to owning outright</span>
+          <span><b>Save a deposit</b></span>
         </button>
         <button class="welcome-opt" data-ms="income" onclick="selectMsOpt(this)">
           <span class="welcome-opt-icon">🚀</span>
-          <span><b>Create a second income</b> — one stream changes everything</span>
+          <span><b>Second income</b></span>
         </button>
       </div>
-      <button class="welcome-cta" onclick="wStep3Submit()" style="margin-top:14px">Start Vaulting →</button>
+      <button class="welcome-cta" onclick="wStep3Submit()" style="margin-top:14px">Start</button>
       <div style="text-align:center;margin-top:8px">
-        <button class="welcome-skip-link" onclick="wStep3Skip()">Skip — I'll decide later</button>
+        <button class="welcome-skip-link" onclick="wStep3Skip()">Skip</button>
       </div>
     </div>
 
@@ -8818,6 +8792,7 @@ function jrnyMaxMortgage() {
 }
 
 function jrnyCalcStage() {
+  if (typeof journeyState === 'undefined' || !journeyState) return 0;
   var J = journeyState;
   if (J.stageOverride !== null && J.stageOverride !== undefined) return J.stageOverride;
   if (J.mortgageBalance === 0 && J.mortgageActive) return 6;
@@ -9577,15 +9552,9 @@ function selectWelcomeOpt(btn) {
 
 function submitWelcome() {
   var name  = (document.getElementById('w-name')  || {}).value || '';
-  var email = (document.getElementById('w-email') || {}).value || '';
-  if (!email || !email.includes('@')) {
-    var el = document.getElementById('w-email');
-    if (el) { el.style.borderColor = 'var(--re)'; el.focus(); }
-    showToast('Please enter a valid email address');
-    return;
-  }
+  var email = getSignupEmail();
   if (!_wSelectedVal) {
-    showToast('Tell us your biggest challenge to personalise your journey');
+    showToast('Pick your biggest challenge');
     return;
   }
   _vaultItUser = { name: name.trim(), email: email.trim(), goal: _wSelectedVal, joined: new Date().toISOString(), pro: false };
@@ -9677,25 +9646,38 @@ function selectWelcomeOpt(btn) {
   _wSelectedVal = btn.getAttribute('data-val');
 }
 
+// Email comes from sign-up (email or Google) — never asked again here
+function getSignupEmail() {
+  var u = null;
+  try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch(e) {}
+  if (u && u.email) return u.email;
+  try {
+    var q = new URLSearchParams(location.search);
+    var e = q.get('email') || q.get('prefilled_email');
+    if (e && e.indexOf('@') > 0) return e;
+  } catch(e2) {}
+  var a = window.VI_AUTH_USER;
+  return (a && a.email) || '';
+}
+function isOnboarded(u) { return !!(u && (u.onboarded || u.goal !== undefined)); }
+
 // Step 1 → Step 2
 function wStep1Next() {
   var name  = (document.getElementById('w-name')  || {}).value || '';
-  var email = (document.getElementById('w-email') || {}).value || '';
-  if (!email || !email.includes('@')) {
-    var el = document.getElementById('w-email');
-    if (el) el.style.borderColor = 'var(--re)';
-    showToast('Please enter a valid email address');
-    return;
-  }
+  var email = getSignupEmail();
   if (!_wSelectedVal) {
-    showToast('Pick your biggest challenge to personalise your Journey Map');
+    showToast('Pick your biggest challenge');
     return;
   }
   // Save partial
-  _vaultItUser = { name: name.trim(), email: email.trim(), goal: _wSelectedVal, joined: new Date().toISOString(), pro: false, logins: 1 };
+  var prev = {};
+  try { prev = JSON.parse(localStorage.getItem('vi_user') || '{}') || {}; } catch(e) {}
+  _vaultItUser = Object.assign({}, prev, { name: name.trim() || prev.name || '', email: email, goal: _wSelectedVal, onboarded: true, joined: prev.joined || new Date().toISOString(), pro: !!prev.pro, logins: prev.logins || 1 });
   try { localStorage.setItem('vi_user', JSON.stringify(_vaultItUser)); } catch(e) {}
-  captureEmailToList(email, name.trim(), parseInt(_wSelectedVal)||0);
-  captureEmailMailchimp(email, name.trim(), parseInt(_wSelectedVal)||0);
+  if (email) {
+    captureEmailToList(email, name.trim(), parseInt(_wSelectedVal)||0);
+    captureEmailMailchimp(email, name.trim(), parseInt(_wSelectedVal)||0);
+  }
   // Show step 2
   var s1 = document.getElementById('w-step-1');
   var s2 = document.getElementById('w-step-2');
@@ -9713,7 +9695,6 @@ function wStep2Submit() {
   var expenses = parseFloat(document.getElementById('w-expenses') && document.getElementById('w-expenses').value) || 0;
   var debt     = parseFloat(document.getElementById('w-debt')     && document.getElementById('w-debt').value)     || 0;
   var house    = parseFloat(document.getElementById('w-house')    && document.getElementById('w-house').value)    || 0;
-  var phone    = (document.getElementById('w-phone') || {}).value || '';
 
   // Persist profile into app state
   if (income > 0 && typeof ovState !== 'undefined') {
@@ -9736,7 +9717,6 @@ function wStep2Submit() {
 
   // Update user profile
   if (_vaultItUser) {
-    _vaultItUser.phone    = phone.trim();
     _vaultItUser.income   = income;
     _vaultItUser.expenses = expenses;
     _vaultItUser.house    = house;
@@ -9767,6 +9747,7 @@ function wStep2Submit() {
 
 // Step 2 skip — save what we have and enter app
 function wStep2Skip() {
+  markOnboarded();
   var ov=document.getElementById('welcome-overlay'); if(ov) ov.style.display='none';
   if (typeof journeyState !== 'undefined' && _wSelectedVal) {
     journeyState.stageOverride = parseInt(_wSelectedVal) || 0;
@@ -9775,7 +9756,7 @@ function wStep2Skip() {
   if (typeof saveState === 'function') saveState();
   applyPaywall();
   updateSidebar();
-  showToast('Welcome. Fill in your numbers anytime to unlock your Journey Map.');
+  showToast('Welcome.');
 }
 
 var _wMsSelected = null;
@@ -9791,19 +9772,30 @@ function wStep3Submit() {
     try { localStorage.setItem('vi_user', JSON.stringify(_vaultItUser)); } catch(e) {}
   }
   var msgs = { debt: 'debt cleared', ef: 'emergency fund built', deposit: 'deposit saved', income: 'second income launched' };
-  showToast('Welcome' + (_vaultItUser && _vaultItUser.name ? ', ' + _vaultItUser.name : '') + '. First milestone: ' + (msgs[_wMsSelected] || 'set') + '.');
+  showToast('Welcome' + (_vaultItUser && _vaultItUser.name ? ', ' + _vaultItUser.name : '') + '.');
   if (typeof saveState === 'function') saveState();
 }
 function wStep3Skip() {
   var ov = document.getElementById('welcome-overlay'); if (ov) ov.style.display = 'none';
-  showToast('Welcome. Your journey starts now.');
+  showToast('Welcome.');
   if (typeof saveState === 'function') saveState();
 }
 
 // Legacy (kept for backward compatibility)
 function submitWelcome() { wStep1Next(); }
 
+function markOnboarded() {
+  try {
+    var u = JSON.parse(localStorage.getItem('vi_user') || '{}') || {};
+    u.email = u.email || getSignupEmail();
+    u.onboarded = true;
+    u.joined = u.joined || new Date().toISOString();
+    localStorage.setItem('vi_user', JSON.stringify(u));
+    _vaultItUser = u;
+  } catch(e) {}
+}
 function skipWelcome() {
+  markOnboarded();
   var ov=document.getElementById('welcome-overlay'); if(ov) ov.style.display='none';
   applyPaywall();
 }
@@ -10140,15 +10132,17 @@ function initWelcome() {
   try {
     var overlay = document.getElementById('welcome-overlay');
     var user = JSON.parse(localStorage.getItem('vi_user') || 'null');
-    if (user && user.email) {
+    if (isOnboarded(user)) {
       // RETURNING USER — keep overlay hidden, fire pro offer
       _vaultItUser = user;
       if (overlay) overlay.style.display = 'none';
       applyPaywall();
       updateSidebar();
     } else {
-      // NEW USER — show welcome screen
+      // NEW USER — show welcome screen (email already known from sign-up)
       if (overlay) overlay.style.display = 'flex';
+      var nm = document.getElementById('w-name');
+      if (nm && user && user.name && !nm.value) nm.value = user.name.split(' ')[0];
     }
   } catch(e) {
     var overlay = document.getElementById('welcome-overlay');
