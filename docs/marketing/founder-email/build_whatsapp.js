@@ -22,8 +22,8 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 #g{position:absolute;inset:0;background-image:linear-gradient(#15302F66 1px,transparent 1px),linear-gradient(90deg,#15302F66 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
 #bar{position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#44C0B9,#007F7B)}
 .blk{position:absolute;left:0;width:${W}px;opacity:0}
-.ic{position:absolute;left:40px;display:block}.tx{position:absolute;left:128px}
-.av{width:56px;height:56px;left:44px;border-radius:50%;border:2px solid #1F4A47;box-sizing:border-box;top:0}
+.ic{position:absolute;left:40px;display:block}.tx{position:absolute;left:152px}
+.av{width:56px;height:56px;left:56px;border-radius:50%;border:2px solid #1F4A47;box-sizing:border-box;top:0}
 .nm{font-family:'Chakra Petch';font-weight:300;font-size:32px;line-height:56px}
 .lb{font-family:'Chakra Petch';font-weight:300;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
 .tt{font-family:'Chakra Petch';font-weight:700;font-size:36px;line-height:40px;margin:10px 0 6px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
@@ -32,13 +32,13 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 .sb{font-family:'DM Sans';font-size:20px;line-height:28px;color:#E8E8E8;white-space:nowrap}
 .cr{margin-top:8px;font-family:'DM Sans';font-size:16px;line-height:20px;color:#9AA0A6;white-space:nowrap}
 .hr{position:absolute;left:40px;width:560px;height:1px;background:#1F4A47}
-#svg svg{width:64px;height:64px;display:block}</style>
+#svg svg{width:88px;height:88px;display:block}</style>
 <div id="c"><div id="g"></div><div id="bar"></div>
 <div id="l1" class="blk" style="top:28px;height:56px"><img class="av ic" src="${photo}"><div class="tx nm">Pete Thickett</div></div>
 <div id="hr1" class="blk" style="top:100px;height:1px"><div class="hr"></div></div>
-<div id="l2" class="blk" style="top:124px;height:134px"><span class="ic" id="svg" style="top:18px">${icon}</span><div class="tx" style="top:0"><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb"><span style="color:#E8C56A">Unlock</span> your financial <span style="color:#44C0B9">freedom</span>.</div><div class="cr">Published by PT Live Design</div></div></div>
+<div id="l2" class="blk" style="top:124px;height:134px"><span class="ic" id="svg" style="top:16px">${icon}</span><div class="tx" style="top:0"><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb"><span style="color:#E8C56A">Unlock</span> your financial <span style="color:#44C0B9">freedom</span>.</div><div class="cr">Published by PT Live Design</div></div></div>
 <div id="hr2" class="blk" style="top:280px;height:1px"><div class="hr"></div></div>
-<div id="l3" class="blk" style="top:304px;height:106px"><img class="ic" src="${mark}" style="width:64px;top:36px"><div class="tx" style="top:0"><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div></div>
+<div id="l3" class="blk" style="top:304px;height:106px"><img class="ic" src="${mark}" style="width:88px;top:30px"><div class="tx" style="top:0"><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div></div>
 <script>
 const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
  return x=>{let t=x;for(let i=0;i<8;i++){const d=dX(t);if(Math.abs(d)<1e-6)break;t-=(X(t)-x)/d}let lo=0,hi=1;for(let i=0;i<30&&Math.abs(X(t)-x)>1e-6;i++){if(X(t)<x)lo=t;else hi=t;t=(lo+hi)/2}return Y(t)}};
