@@ -52,7 +52,7 @@ window.setFrame=(t)=>{const out=1-seg(t,5400,5800);
   await br.close();
   const mp4 = path.join(MEDIA, 'whatsapp-card.mp4'), gif = path.join(MEDIA, 'whatsapp-card.gif');
   cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%03d.png'), '-vf', 'scale=1280:720,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'main', '-crf', '20', '-movflags', '+faststart', '-an', mp4]);
-  cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%03d.png'), '-vf', 'scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=none', '-loop', '0', gif]);
+  cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%03d.png'), '-vf', 'scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none', '-loop', '0', gif]);
   for (const f of [mp4, gif]) console.log(path.basename(f), Math.round(fs.statSync(f).size / 1024) + ' KB');
   fs.rmSync(dir, { recursive: true, force: true });
 })().catch((e) => { console.error(e.message); process.exit(1); });

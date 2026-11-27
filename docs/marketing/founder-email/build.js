@@ -90,7 +90,7 @@ ${p.photo ? `<td valign="middle" style="padding:0 12px 0 0"><img src="${img('fou
 ${links(p.links)}
 </td></tr></table>`;
 }
-const footer = (who, img) => `<a href="https://vault-it.co" style="text-decoration:none;display:block"><img src="${img(who + '-footer.gif')}" width="${FW}" alt="${FOOTERS[who].alt}" style="display:block;border:0;outline:none;width:${FW}px;max-width:100%;height:auto;background:#080D14;color:#9AA0A6;font-family:${F_B};font-size:13px"></a>`;
+const footer = (who, img) => `<a href="https://vault-it.co" style="text-decoration:none;display:block"><img src="${img(who + '-footer-v2.gif')}" width="${FW}" alt="${FOOTERS[who].alt}" style="display:block;border:0;outline:none;width:${FW}px;max-width:100%;height:auto;background:#080D14;color:#9AA0A6;font-family:${F_B};font-size:13px"></a>`;
 const legal = `<p style="${SMALL}">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p>
 <p style="${SMALL}">Not regulated by the FCA. Not financial advice.</p>`;
 // Signatures: one compact strip, no taller than the footer graphic above it (owner, 4 Nov).
@@ -168,12 +168,12 @@ async function browser() {
       if (fonts.includes(false)) throw new Error('A font did not load (Syne, Chakra Petch): ' + fonts);
       const frames = [];
       for (let i = 0; i <= N; i++) { await b.evaluate(`setFrame(${i / N})`); frames.push(await b.shot(FW, H)); }
-      fs.writeFileSync(path.join(MEDIA, `${who}-footer.png`), frames[0]);
+      fs.writeFileSync(path.join(MEDIA, `${who}-footer-v2.png`), frames[0]);
       if (shots) fs.writeFileSync(path.join(sd, `${who}-footer-mid.png`), frames[Math.round(N * .55)]);
       const delay = frames.map((_, i) => i === 0 ? HOLD_MS : i === N ? 100 : FRAME_MS);   // ms; frame 0 is the long still
-      const out = path.join(MEDIA, `${who}-footer.gif`);
+      const out = path.join(MEDIA, `${who}-footer-v2.gif`);
       await sharp(frames, { join: { animated: true } }).gif({ delay, loop: 3, colours: 128, effort: 8, dither: 0, interFrameMaxError: 2 }).toFile(out);
-      console.log(`${who}-footer.gif`, Math.round(fs.statSync(out).size / 1024) + ' KB');
+      console.log(`${who}-footer-v2.gif`, Math.round(fs.statSync(out).size / 1024) + ' KB');
     }
     // the name in Chakra Petch as a small transparent 2x PNG, and the PT mark at 2x for the legal line
     await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
