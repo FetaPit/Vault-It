@@ -30,6 +30,7 @@ export function route(hostname, pathname) {
   // files it loads from /chrisbowser/ are served; every other path on this host is a 404, so none of the rest of the site shows up here.
   if (kind === 'chris') {
     if (pathname === '/') return { file: '/landing/chrisbowser.html', site: 'landing', prod: true };
+    if (pathname === '/favicon.ico') return { file: '/landing/chrisbowser/favicon.ico', site: 'landing', prod: true };   // the tab icon browsers ask for by default
     if (pathname === '/sw.js') return { file: '/landing/chrisbowser-sw.js', site: 'landing', prod: true };   // the offline helper, at the root so it covers the whole card
     if (/^\/chrisbowser\/[A-Za-z0-9._~\-]+$/.test(pathname)) return { file: '/landing' + pathname, site: 'landing', prod: true };
     return { notFound: true };
