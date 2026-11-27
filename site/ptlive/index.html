@@ -30,6 +30,9 @@ main{width:min(100%,620px);margin:0 auto}
 .sch .d{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1.6s) cubic-bezier(.4,0,.2,1) var(--s,0s) forwards}
 .sch .rg.d{stroke-dasharray:3 4;stroke-dashoffset:0;opacity:0;animation:fade .9s ease var(--s,0s) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
+.sch .ln{fill:var(--fc);fill-opacity:0}
+.sch .ln.d{animation:draw var(--t,1.6s) cubic-bezier(.4,0,.2,1) var(--s,0s) forwards,solid 1s ease calc(var(--s,0s) + var(--t,1.6s) + .2s) forwards}
+@keyframes solid{to{fill-opacity:1;stroke-opacity:0}}
 @keyframes fade{to{opacity:1}}
 h1{font-weight:200;font-size:clamp(1.55rem,6.4vw,2.5rem);letter-spacing:.34em;text-transform:uppercase;line-height:1.15;margin:10px 0 0 .34em;text-wrap:balance}
 h1 span{color:var(--pt-l);font-weight:300}
@@ -60,7 +63,7 @@ h1 span{color:var(--pt-l);font-weight:300}
 .pub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-weight:300;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pt-muted)}
 .pub img{height:22px;width:auto}
 footer{margin-top:34px;font-size:.72rem;letter-spacing:.14em;color:#6F7C82}
-@media (prefers-reduced-motion:reduce){.sch .d,.sch .rg.d{animation:none;stroke-dashoffset:0;opacity:1}.soon::after{animation:none}.mail{transition:none}}
+@media (prefers-reduced-motion:reduce){.sch .d,.sch .ln.d,.sch .rg.d{animation:none;stroke-dashoffset:0;opacity:1}.sch .ln{fill-opacity:1;stroke-opacity:0}.soon::after{animation:none}.mail{transition:none}}
 </style></head><body>
 <main>
 <svg class="sch" id="pt-draw" viewBox="-60 -30 411 240" role="img" aria-label="The PT Live Design logo, drawn as a white outline on a blueprint grid">
@@ -71,8 +74,8 @@ footer{margin-top:34px;font-size:.72rem;letter-spacing:.14em;color:#6F7C82}
 <path class="gd d" pathLength="1" style="--s:1.3s;--t:1.2s" d="M-60 90H351M145.5 -30V210"/>
 <path class="gd d" pathLength="1" style="--s:2.8s;--t:1.2s" d="M0 -12V-4M291 -12V-4M0 -8H291M0 192V184M291 192V184M0 188H291"/>
 </g>
-<path class="ln d" pathLength="1" style="--s:1.4s;--t:3s" d="M2 22 L26 47 L135 47 L142 49 L150 54 L155 60 L158 66 L159 78 L157 85 L154 90 L148 96 L141 100 L138 100 L137 101 L80 101 L80 179 L105 179 L105 127 L106 126 L139 126 L140 125 L144 125 L151 123 L166 114 L175 104 L180 95 L184 81 L184 68 L179 51 L174 43 L163 32 L152 26 L142 23 L137 23 L136 22Z"/>
-<path class="ln d" pathLength="1" style="--s:2.2s;--t:2.4s" d="M184 116 L174 126 L159 135 L159 179 L184 179Z M173 22 L182 30 L190 41 L193 47 L264 47 L289 22Z"/>
+<path class="ln d" pathLength="1" style="--s:1.4s;--t:3s;--fc:#fff" d="M2 22 L26 47 L135 47 L142 49 L150 54 L155 60 L158 66 L159 78 L157 85 L154 90 L148 96 L141 100 L138 100 L137 101 L80 101 L80 179 L105 179 L105 127 L106 126 L139 126 L140 125 L144 125 L151 123 L166 114 L175 104 L180 95 L184 81 L184 68 L179 51 L174 43 L163 32 L152 26 L142 23 L137 23 L136 22Z"/>
+<path class="ln d" pathLength="1" style="--s:2.2s;--t:2.4s;--fc:#006780" d="M184 116 L174 126 L159 135 L159 179 L184 179Z M173 22 L182 30 L190 41 L193 47 L264 47 L289 22Z"/>
 </svg>
 <h1>PT Live <span>Design</span></h1>
 <div class="rule" aria-hidden="true"></div>

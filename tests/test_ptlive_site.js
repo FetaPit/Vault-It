@@ -35,6 +35,9 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
 
     // the schematic, the Vault-It tile and its link (owner, 27 Nov 2026)
     await p.goto(BASE + '/', { waitUntil: 'load' }); await p.waitForTimeout(600);
+    await p.waitForTimeout(7500);   // the schematic has finished: the outline has become the solid logo
+    { const f = await p.evaluate(() => [...document.querySelectorAll('#pt-draw .ln')].map((e) => { const c = getComputedStyle(e); return c.fill + '|' + c.fillOpacity + '|' + c.strokeOpacity; }));
+      ok(f.length === 2 && f[0] === 'rgb(255, 255, 255)|1|0' && f[1] === 'rgb(0, 103, 128)|1|0', 'the drawn outline ends as the solid logo: white P, teal T (' + f.join(' ; ') + ')'); }
     const bv = await p.evaluate(() => { const g = (s) => document.querySelector(s), cs = (e, k) => e && getComputedStyle(e)[k], wm = g('#vi-tile .wm'), b = g('#vi-tile .btn'), red = g('.vi-neon-red'), gold = g('.vi-neon-gold');
       return { wmFont: cs(wm, 'fontFamily'), wmW: cs(wm, 'fontWeight'), itColor: cs(wm && wm.querySelector('b'), 'color'), dot: !!(wm && wm.querySelector('.dot')), lbl: (g('#vi-tile .lbl') || {}).textContent, btnFont: cs(b, 'fontFamily'), btnBg: cs(b, 'backgroundImage'), btnR: cs(b, 'borderRadius'), redT: red && red.dataset.t, goldT: gold && gold.dataset.t, tagFont: cs(g('#vi-tile .tag'), 'fontFamily'), body: cs(g('#vi-tile'), 'fontFamily'), teal: getComputedStyle(g('#vi-tile')).getPropertyValue('--teal'), svgText: document.querySelectorAll('#pt-draw text').length, oldBrand: !!g('.kick, .join, .frame'), oxInTile: /Oxanium/.test(cs(g('#vi-tile .wm'), 'fontFamily') + cs(g('#vi-tile .btn'), 'fontFamily') + cs(g('#vi-tile .tag'), 'fontFamily')) }; });
     ok(/Syne/.test(bv.wmFont) && bv.wmW === '800' && bv.dot && /68, 192, 185/.test(bv.itColor), 'tile wordmark is the brand one: Syne 800, brick, It in teal (' + bv.wmFont + ' ' + bv.wmW + ' ' + bv.itColor + ')');
