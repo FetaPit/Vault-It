@@ -30,6 +30,8 @@ if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks g
 const TEAL_DEEP = '#007F7B';   // brand --teal-deep (Pedro, 27 Nov: PT Live's own #006A80 is no longer used)
 const CHAKRA = 'file://' + path.join(ROOT, 'brand/fonts/chakra-petch/chakra-petch-700.woff2');
 const FACE = `@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${CHAKRA}) format('woff2')}`;
+const IMGS = {};   // picture file -> width in CSS px (set when they are drawn)
+const PT_BLUE = '#45B1D6';
 const NAMEIMG = {};   // name -> {file, w}: the name drawn as a small 2x PNG in Chakra Petch (mail clients do not load web fonts)
 // Only the P and T (brand/ptlive/pt-live-design-mark.png: the owner's logo with its construction grid taken out).
 const logoPath = arg('--ptl-logo') || path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png');
@@ -38,8 +40,7 @@ const logoExt = path.extname(logoPath).slice(1).toLowerCase(), logoMime = logoEx
 const b64img = (f, m) => `data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 const tagline = `<div class="tg"><div>Get out of the <span style="color:#FF4D63">red</span></div><div>and into your <span style="color:#F5DC4A">home.</span></div></div>`;
 const ALT = 'Vault-It. Get out of the red and into your home.';
-const MARK = b64img(path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png'), 'image/png');
-const FOOTERS = { 'founder': { kind: 'halves', w: 476, h: 80, alt: 'PT Live Design: brand, interactive and 3D design. Vault-It: debt, deposit, keys.' },
+const FOOTERS = {   // 'founder' has no image any more: its signature is live text and small pictures (Pedro, 27 Nov)
   'vault-it-founder': { kind: 'single', w: 360, h: 44, right: tagline, alt: ALT }, 'vault-it': { kind: 'single', w: 360, h: 44, right: tagline, alt: ALT } };
 const FRAME_JS = `<script>
 // cubic-bezier(.2,.8,.2,1), the brand book's transition on the tick ring
@@ -51,28 +52,7 @@ const ease = bez(.2, .8, .2, 1);
 window.setFrame = (t) => { document.getElementById('ticks').style.transition = 'none'; document.getElementById('ticks').style.transform = 'rotate(' + (60 * ease(t)) + 'deg)'; };
 </script>`;
 
-// Founder footer in the shape of the owner's LinkedIn banner (27 Nov): half PT Live Design, half Vault-It, a blueprint grid behind, a divider between.
-const PT_BLUE = '#45B1D6';
-const frameHalves = (f) => `<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400&family=Share+Tech+Mono&display=block" rel="stylesheet">
-<style>${FACE}
-html,body{margin:0;width:${f.w}px;height:${f.h}px;background:#080D14;overflow:hidden}
-#s{position:relative;width:${f.w}px;height:${f.h}px;display:flex;box-sizing:border-box}
-#s::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#15302F66 1px,transparent 1px),linear-gradient(90deg,#15302F66 1px,transparent 1px);background-size:22px 22px;background-position:-1px -1px;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
-#s>*{position:relative}
-.h{flex:0 0 258px;display:flex;align-items:center;gap:10px;padding:0 0 0 22px;box-sizing:border-box;overflow:hidden}.h+.dv+.h{flex:1;padding-left:20px}
-.dv{width:1px;margin:12px 0;background:#2D8882;opacity:.7}
-.ic{width:28px;height:28px;flex:none}.ic svg{width:100%;height:100%;display:block}.pm{height:26px;width:auto;flex:none;display:block}
-.lb{font-family:'Share Tech Mono';font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#44C0B9;white-space:nowrap;line-height:1}
-.tt{font-family:'Chakra Petch';font-weight:700;font-size:17px;line-height:1.15;color:#E8E8E8;white-space:nowrap;margin:5px 0 3px}.tt b{font-weight:inherit;color:${PT_BLUE}}
-.wm{font-family:'Syne';font-weight:800;font-size:20px;letter-spacing:-.02em;color:#E8E8E8;display:inline-flex;align-items:baseline;white-space:nowrap;margin:3px 0 3px;line-height:1.15}
-.wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)}
-.sb{font-family:'DM Sans';font-size:11px;line-height:1.2;color:#E8E8E8;white-space:nowrap}</style>
-<div id="s"><div class="h"><img class="pm" src="${MARK}"><div><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div>
-<div class="dv"></div>
-<div class="h"><span class="ic">${icon}</span><div><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb">Debt, deposit, keys.</div></div></div></div>
-${FRAME_JS}`;
-const frameHtml = (f) => f.kind === 'halves' ? frameHalves(f) : frameSingle(f);
+const frameHtml = (f) => frameSingle(f);
 
 const frameSingle = (f) => `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet">
@@ -140,9 +120,8 @@ function email(img) {
 <!-- Optional button: delete this row if the e-mail has no call to action -->
 <p style="margin:8px 0 24px"><a href="{{https://app.vault-it.co}}" style="${BTN}">{{Open Vault-It}}</a></p>
 <p style="${P};margin-bottom:18px">Thanks,</p>
-${signature('founder', img)}
+${founderBlock(img)}
 </td></tr>
-<tr><td style="padding:26px 0 0">${footer('founder', img)}</td></tr>
 <tr><td style="padding:18px 32px 26px;border-top:1px solid #15302F">
 <p style="${SMALL}"><span style="color:#E8E8E8">Get out of the red and into your home.</span></p>
 ${legal}
@@ -151,7 +130,34 @@ ${legal}
 }
 const SIG_FILES = { 'founder': 'founder-signature.html', 'vault-it-founder': 'vault-it-founder-signature.html', 'vault-it': 'hello-signature.html' };
 const SIG_FOR = { 'founder': 'ptlived@gmail.com and pete@ptlive.design', 'vault-it-founder': 'pete@vault-it.co', 'vault-it': 'hello@vault-it.co' };
+
+// ---------- founder signature in the layout of the owner's LinkedIn banner (Pedro's grid, 27 Nov) ----------
+// One text column (x116 in a 560 card): photo | name picture, then two blocks side by side (PT Live Design | Vault-It) split by one divider.
+// Inline styles and inline-block only (Gmail strips <style> and media queries): on a narrow phone the Vault-It block simply wraps under PT Live Design.
+const LABEL = `font-family:${F_M};font-size:10.5px;letter-spacing:.04em;line-height:12px;text-transform:uppercase;color:#44C0B9;white-space:nowrap`;
+const TAG = `font-family:${F_B};font-size:11.5px;line-height:16px;color:#E8E8E8;white-space:nowrap`;
+const pic = (img, f, w, h, alt, extra = '') => `<img src="${img(f)}" width="${w}" height="${h}" alt="${alt}" style="display:block;border:0;width:${w}px;height:${h}px;${extra}">`;
+function founderBlock(img) {
+  const I = IMGS, block = (label, file, alt, href, tag, extra) => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:3px 0 2px;text-decoration:none">${pic(img, file, I[file], 24, alt)}</a><div style="${TAG}">${tag}</div></div>`;
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
+<td valign="top" style="padding:0 16px 0 0"><img src="${img('founder-portrait.jpg')}" width="80" height="102" alt="Pete Thickett" style="display:block;border:1px solid #15302F;border-radius:10px;width:80px;height:102px"></td>
+<td valign="top" style="font-size:0"><p style="margin:0 0 8px;line-height:0">${pic(img, 'name-pete.png', I['name-pete.png'], 24, 'Pete Thickett')}</p>
+${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', 'width:219px;padding-right:14px;margin-bottom:6px')}${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', 'Debt, deposit, keys.', 'width:190px;padding-left:14px;border-left:1px solid #2D8882;margin-bottom:6px')}
+</td></tr></table>`;
+}
+const founderLegal = (img) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr><td valign="middle" style="padding:0 16px 0 0"><img src="${img('pt-mark.png')}" width="80" height="44" alt="PT Live Design" style="display:block;border:0;width:80px;height:44px"></td><td valign="middle"><p style="margin:0;font-size:10.5px;line-height:15px;color:#E8E8E8">${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p><p style="margin:0;font-size:10.5px;line-height:15px;color:#9AA0A6">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p></td></tr></table>`;
+function founderCardHtml(img) {
+  return `<table id="sig" role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #15302F;border-radius:14px;max-width:${W}px;width:100%;overflow:hidden">
+<tr><td style="padding:16px 20px 10px">${founderBlock(img)}</td></tr>
+<tr><td style="padding:8px 20px 9px;border-top:1px solid #15302F">${founderLegal(img)}</td></tr>
+</table>`;
+}
+
 function signatureOnly(who, img) {
+  if (who === 'founder') return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signature for ${SIG_FOR[who]}</title></head>
+<body style="margin:0;padding:16px;background:#080808;font-family:${F_B}">
+<!-- Signature for ${SIG_FOR[who]}. Open in a browser, select the whole card, copy, paste into the mail client's signature box. -->
+${founderCardHtml(img)}</body></html>`;
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signature for ${SIG_FOR[who]}</title></head>
 <body style="margin:0;padding:16px;background:#080808;font-family:${F_B}">
 <!-- Signature for ${SIG_FOR[who]}. Open in a browser, select the whole card, copy, paste into the mail client's signature box. -->
@@ -203,17 +209,22 @@ async function browser() {
       await sharp(frames, { join: { animated: true } }).gif({ delay, loop: 3, colours: 128, effort: 8, dither: 0, interFrameMaxError: 2 }).toFile(out);
       console.log(`${who}-footer-v2.gif`, Math.round(fs.statSync(out).size / 1024) + ' KB');
     }
-    // the name in Chakra Petch as a small transparent 2x PNG, and the PT mark at 2x for the legal line
+    // small transparent 2x pictures: the names, the PT Live Design title, the Vault-It wordmark (mail clients do not load web fonts)
     await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-    for (const [name, file] of [['Pete Thickett', 'name-pete.png'], ['The Vault-It team', 'name-vault-it-team.png']]) {
+    const PICS = [['name-pete.png', "700 18px/24px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/24px 'Chakra Petch'", 'The Vault-It team'],
+      ['title-pt-live-design.png', "700 20px/24px 'Chakra Petch'", `PT Live <b style="font-weight:inherit;color:${PT_BLUE}">Design</b>`],
+      ['wordmark-vault-it.png', "800 21px/24px 'Syne'", `Vault<i style="display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)"></i><b style="font-weight:inherit;color:#44C0B9">It</b>`]];
+    for (const [file, font, inner] of PICS) {
       const tmp = path.join(os.tmpdir(), file + '.html');
-      fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:700 18px/24px 'Chakra Petch';color:#E8E8E8;white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${name}</div>`);
-      await b.open(tmp, 300, 40); await b.evaluate("document.fonts.load(\"700 18px 'Chakra Petch'\").then(()=>true)");
+      fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:${font};color:#E8E8E8;white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${inner}</div>`);
+      await b.open(tmp, 400, 40); await b.evaluate("Promise.all([document.fonts.load(\"700 18px 'Chakra Petch'\"),document.fonts.load(\"800 21px Syne\")]).then(()=>true)");
       const w = Math.ceil(await b.evaluate("document.getElementById('n').getBoundingClientRect().width"));
-      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 24)); NAMEIMG[name] = { file, w };
+      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 24)); IMGS[file] = w;
     }
     await b.send('Emulation.setDefaultBackgroundColorOverride', {});
-    await sharp(path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png')).resize({ height: 24 }).png().toFile(path.join(MEDIA, 'pt-mark.png'));
+    NAMEIMG['Pete Thickett'] = { file: 'name-pete.png', w: IMGS['name-pete.png'] }; NAMEIMG['The Vault-It team'] = { file: 'name-vault-it-team.png', w: IMGS['name-vault-it-team.png'] };
+    await sharp(path.join(MEDIA, 'founder.jpg')).extract({ left: 26, top: 0, width: 188, height: 240 }).resize(160, 204).jpeg({ quality: 88 }).toFile(path.join(MEDIA, 'founder-portrait.jpg'));
+    await sharp(path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png')).resize({ height: 44 }).png().toFile(path.join(MEDIA, 'pt-mark.png'));
     const hosted = (f) => MEDIA_URL + f, local = (f) => '../email-media/public/' + f;
     fs.writeFileSync(path.join(OUT, 'founder-email.html'), email(hosted));
     fs.writeFileSync(path.join(OUT, 'founder-email-preview.html'), email(local));

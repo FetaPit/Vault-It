@@ -1,5 +1,5 @@
 // WhatsApp version of the founder footer (owner, 27 Nov 2026: "Make a whatsapp version").
-// A chat-shaped animated card in the shape of the owner's LinkedIn banner (half PT Live Design, half Vault-It), 640 x 400 shown (drawn at 2x; smallest text 20 px so it still reads at about 10 px on a phone), 5.8 s, silent, loops: photo, name and role, the Vault-It lockup with the
+// A chat-shaped animated card in the shape of the owner's LinkedIn banner (half PT Live Design, half Vault-It), 640 x 360 shown (drawn at 2x; smallest text 20 px so it still reads at about 10 px on a phone), 5.8 s, silent, loops: photo, name and role, the Vault-It lockup with the
 // brand book's "Turn the dial", the tagline (red and home in colour), the FCA line and the PT Live Design credit. Chakra Petch from brand/fonts, Syne only in the wordmark. All left aligned to one edge.
 // Output: ../email-media/public/whatsapp-card.mp4 (send this one) and whatsapp-card.gif. Links go in the caption, a video cannot carry them
 // (see whatsapp-caption.txt).
@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../../..'), MEDIA = path.resolve(__dirname, '../email-media/public');
-const W = 640, H = 400, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
+const W = 640, H = 360, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
 const b64 = (f, m) => `data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 const icon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-logo-mark-full.svg'), 'utf8').replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace('<g class="ticks" style="', '<g class="ticks" id="ticks" style="');
 if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks group to turn');
@@ -17,26 +17,26 @@ const html = `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400&family=Share+Tech+Mono&display=block" rel="stylesheet">
 <style>@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${chakra}) format('woff2')}
 html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden}
-#c{position:relative;width:${W}px;height:${H}px;box-sizing:border-box;padding:22px 0 0 28px;color:#E8E8E8;
- background-image:linear-gradient(#15302F66 1px,transparent 1px),linear-gradient(90deg,#15302F66 1px,transparent 1px);background-size:32px 32px}
+#c{position:relative;width:${W}px;height:${H}px;color:#E8E8E8}
+#g{position:absolute;inset:0;background-image:linear-gradient(#15302F66 1px,transparent 1px),linear-gradient(90deg,#15302F66 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
 #bar{position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#44C0B9,#007F7B)}
-.row{display:flex;align-items:center;gap:18px}.blk{opacity:0}
-.av{width:64px;height:64px;border-radius:50%;border:2px solid #15302F;display:block}
-.nm{font-family:'Chakra Petch';font-weight:700;font-size:34px;line-height:1.1}
-.half{display:flex;align-items:center;gap:18px}.half>img,.half>.ic{flex:none}.pm{height:54px;width:auto;display:block}.ic{width:56px;height:56px;margin-right:41px}.ic svg{width:100%;height:100%;display:block}
-.lb{font-family:'Share Tech Mono';font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:#44C0B9;line-height:1}
-.tt{font-family:'Chakra Petch';font-weight:700;font-size:34px;line-height:1.1;margin:5px 0 2px}.tt b{font-weight:inherit;color:#45B1D6}
-.wm{font-family:Syne;font-weight:800;font-size:40px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:1.1;margin:5px 0 2px}
+.blk{position:absolute;left:0;width:${W}px;opacity:0}
+.ic{position:absolute;left:32px;display:block}.tx{position:absolute;left:160px}
+.av{width:64px;height:64px;border-radius:50%;border:2px solid #15302F;box-sizing:border-box;top:0}
+.nm{font-family:'Chakra Petch';font-weight:700;font-size:32px;line-height:64px}
+.lb{font-family:'Share Tech Mono';font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
+.tt{font-family:'Chakra Petch';font-weight:700;font-size:30px;line-height:38px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
+.wm{font-family:Syne;font-weight:800;font-size:34px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:38px;white-space:nowrap}
 .wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:3px;margin:0 .07em;transform:translateY(-.06em)}
-.sb{font-family:'DM Sans';font-size:20px;line-height:1.2;color:#E8E8E8}
-#l2{margin-top:14px}#l3{margin-top:0}.hr{width:572px;height:1px;background:#2D8882;opacity:.7;margin:10px 0 10px}
-#l4{position:absolute;left:28px;bottom:12px;font-family:'DM Sans';font-size:20px;line-height:1.2;color:#E8E8E8}</style>
-<div id="c"><div id="bar"></div>
-<div id="l1" class="blk row"><img class="av" src="${photo}"><div class="nm">Pete Thickett</div></div>
-<div id="l2" class="blk half"><img class="pm" src="${mark}"><div><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div>
-<div id="hr" class="blk"><div class="hr"></div></div>
-<div id="l3" class="blk half"><span class="ic">${icon}</span><div><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb">Debt, deposit, keys.</div></div></div>
-<div id="l4" class="blk">Not regulated by the FCA. Not financial advice.</div></div>
+.sb{font-family:'DM Sans';font-size:20px;line-height:26px;white-space:nowrap}
+.hr{position:absolute;left:32px;width:576px;height:1px;background:#2D8882;opacity:.7}
+#svg svg{width:64px;height:64px;display:block}</style>
+<div id="c"><div id="g"></div><div id="bar"></div>
+<div id="l1" class="blk" style="top:28px;height:64px"><img class="av ic" src="${photo}"><div class="tx nm">Pete Thickett</div></div>
+<div id="l2" class="blk" style="top:106px;height:86px"><img class="ic" src="${mark}" style="width:80px;top:21px"><div class="tx" style="top:0"><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div>
+<div id="hr" class="blk" style="top:198px;height:1px"><div class="hr"></div></div>
+<div id="l3" class="blk" style="top:206px;height:86px"><span class="ic" id="svg" style="top:11px">${icon}</span><div class="tx" style="top:0"><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb">Debt, deposit, keys.</div></div></div>
+<div id="l4" class="blk" style="top:300px;height:60px"><div class="hr" style="top:0"></div><div style="position:absolute;left:32px;top:12px;font-family:'DM Sans';font-size:20px;line-height:26px">Not regulated by the FCA. Not financial advice.</div></div></div>
 <script>
 const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
  return x=>{let t=x;for(let i=0;i<8;i++){const d=dX(t);if(Math.abs(d)<1e-6)break;t-=(X(t)-x)/d}let lo=0,hi=1;for(let i=0;i<30&&Math.abs(X(t)-x)>1e-6;i++){if(X(t)<x)lo=t;else hi=t;t=(lo+hi)/2}return Y(t)}};
