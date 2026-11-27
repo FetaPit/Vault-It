@@ -3,15 +3,27 @@
 // any other host gets a 404. Static files come from the assets binding; this only chooses the folder, adds the security
 // headers and refuses anything but GET/HEAD. Nothing here reads cookies, bodies or user data.
 
-export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', chris: 'cbcopy.ptlive.design', ptlive: 'ptlive.design' };
+export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', ptlive: 'ptlive.design' };
 
-// Which kind of host is this? 'www' | 'root' | 'app' | 'chris' (Chris Bowser's card, owner 27 Nov 2026) | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
+// Wildcard hosting for cards (owner, 27 Nov 2026): any <label>.ptlive.design reaches this Worker, but only a label listed here is served;
+// every other label is a 404. Adding a label is the approval gate for a card going live: the owner's yes, then one line, then a deploy.
+// label -> the card's folder name in the built site (site/<folder>/ is published as landing/<folder>/ and landing/<folder>.html).
+export const CARDS = { cbcopy: 'chrisbowser' };
+const CARD_SUFFIX = '.ptlive.design';
+export function cardFolder(hostname) {
+  const h = hostname.toLowerCase().replace(/\.$/, '');
+  if (!h.endsWith(CARD_SUFFIX)) return null;
+  const label = h.slice(0, -CARD_SUFFIX.length);
+  return Object.prototype.hasOwnProperty.call(CARDS, label) ? CARDS[label] : null;
+}
+
+// Which kind of host is this? 'www' | 'root' | 'app' | 'card' (an approved <label>.ptlive.design, see CARDS) | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
 export function hostKind(hostname) {
   const h = hostname.toLowerCase().replace(/\.$/, '');                // 'app.vault-it.co.' is the same host
   if (h === HOSTS.www) return 'www';
   if (h === HOSTS.root) return 'root';
   if (h === HOSTS.app) return 'app';
-  if (h === HOSTS.chris) return 'chris';
+  if (cardFolder(h)) return 'card';
   if (h === HOSTS.ptlive) return 'ptlive';
   if (h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1') return 'preview';
   return null;
@@ -26,13 +38,14 @@ export function route(hostname, pathname) {
   if (kind === 'www') return { redirect: 'https://' + HOSTS.root };
   if (!/^\/[A-Za-z0-9._~\-\/]*$/.test(pathname) || pathname.includes('//') || pathname.split('/').some((s) => s === '.' || s === '..')) return { notFound: true };
 
-  // cbcopy.ptlive.design (owner, 27 Nov 2026): Chris Bowser's digital business card, on its own address. Only the card page and the
-  // files it loads from /chrisbowser/ are served; every other path on this host is a 404, so none of the rest of the site shows up here.
-  if (kind === 'chris') {
-    if (pathname === '/') return { file: '/landing/chrisbowser.html', site: 'landing', prod: true };
-    if (pathname === '/favicon.ico') return { file: '/landing/chrisbowser/favicon.ico', site: 'landing', prod: true };   // the tab icon browsers ask for by default
-    if (pathname === '/sw.js') return { file: '/landing/chrisbowser-sw.js', site: 'landing', prod: true };   // the offline helper, at the root so it covers the whole card
-    if (/^\/chrisbowser\/[A-Za-z0-9._~\-]+$/.test(pathname)) return { file: '/landing' + pathname, site: 'landing', prod: true };
+  // <label>.ptlive.design (owner, 27 Nov 2026): a client's digital business card on its own address (first: cbcopy, Chris Bowser). Only the card page and
+  // the files it loads from /<folder>/ are served; every other path on this host is a 404, so none of the rest of the site shows up here.
+  if (kind === 'card') {
+    const f = cardFolder(hostname);
+    if (pathname === '/') return { file: '/landing/' + f + '.html', site: 'landing', prod: true };
+    if (pathname === '/favicon.ico') return { file: '/landing/' + f + '/favicon.ico', site: 'landing', prod: true };   // the tab icon browsers ask for by default
+    if (pathname === '/sw.js') return { file: '/landing/' + f + '-sw.js', site: 'landing', prod: true };   // the offline helper, at the root so it covers the whole card
+    if (pathname.startsWith('/' + f + '/') && /^\/[A-Za-z0-9\-]+\/[A-Za-z0-9._~\-]+$/.test(pathname)) return { file: '/landing' + pathname, site: 'landing', prod: true };
     return { notFound: true };
   }
 
@@ -97,7 +110,7 @@ function withHeaders(res, { file, prod } = {}) {
     h.set('Content-Type', 'text/vcard; charset=utf-8');
     h.set('Content-Disposition', 'inline; filename="' + file.split('/').pop() + '"');
   }
-  if (file && (file.endsWith('.html') || file.endsWith('/version.json') || file.endsWith('/sw.js') || file.endsWith('/pete-sw.js') || file.endsWith('/chrisbowser-sw.js') || file.endsWith('.webmanifest'))) h.set('Cache-Control', file.endsWith('.json') ? 'no-store' : 'no-cache');   // the worker script and manifest must never be stale
+  if (file && (file.endsWith('.html') || file.endsWith('/version.json') || file.endsWith('/sw.js') || file.endsWith('/pete-sw.js') || file.endsWith('-sw.js') || file.endsWith('.webmanifest'))) h.set('Cache-Control', file.endsWith('.json') ? 'no-store' : 'no-cache');   // the worker script and manifest must never be stale
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
 
@@ -107,7 +120,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return withHeaders(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }), { prod: true });
 
     const kind = hostKind(url.hostname);
-    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'chris' || kind === 'ptlive')) {   // production is HTTPS only
+    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'card' || kind === 'ptlive')) {   // production is HTTPS only
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
     const r = route(url.hostname, url.pathname);

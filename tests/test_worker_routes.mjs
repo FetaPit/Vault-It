@@ -50,6 +50,14 @@ check('ptlive.design', '/digital-business-card/x', { notFound: true });
 check('ptlive.design', '/chrisbowser/logo.png', { notFound: true });
 check('ptlive.design', '/pete', { notFound: true });
 check('www.ptlive.design', '/digital-business-card', { notFound: true });
+// wildcard hosting (owner, 27 Nov 2026): only an approved label is a card; any other <label>.ptlive.design is a 404, and a card never serves another card's files
+check('newclient.ptlive.design', '/', { notFound: true });
+check('newclient.ptlive.design', '/chrisbowser/logo.png', { notFound: true });
+check('a.b.cbcopy.ptlive.design', '/', { notFound: true });
+check('cbcopy.ptlive.design', '/pete/logo.png', { notFound: true });
+check('cbcopy.ptlive.design', '/chrisbowser/', { notFound: true });
+check('constructor.ptlive.design', '/', { notFound: true });
+check('__proto__.ptlive.design', '/', { notFound: true });
 check('evilcbcopy.ptlive.design', '/', { notFound: true });
 check('example.com', '/', { notFound: true });
 check(pre, '/pitch/../app', { notFound: true });
