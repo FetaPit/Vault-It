@@ -1,5 +1,5 @@
 // WhatsApp version of the founder footer (owner, 27 Nov 2026: "Make a whatsapp version").
-// A chat-shaped animated card in the shape of the owner's LinkedIn banner (half PT Live Design, half Vault-It), 640 x 360 shown (drawn at 2x; smallest text 20 px so it still reads at about 10 px on a phone), 5.8 s, silent, loops: photo, name and role, the Vault-It lockup with the
+// A chat-shaped animated card in the shape of the owner's LinkedIn banner (half PT Live Design, half Vault-It), 640 x 344 shown (drawn at 2x; smallest text 20 px so it still reads at about 10 px on a phone), 5.8 s, silent, loops: photo, name and role, the Vault-It lockup with the
 // brand book's "Turn the dial", the tagline (red and home in colour), the FCA line and the PT Live Design credit. Chakra Petch from brand/fonts, Syne only in the wordmark. All left aligned to one edge.
 // Output: ../email-media/public/whatsapp-card.mp4 (send this one) and whatsapp-card.gif. Links go in the caption, a video cannot carry them
 // (see whatsapp-caption.txt).
@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../../..'), MEDIA = path.resolve(__dirname, '../email-media/public');
-const W = 640, H = 360, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
+const W = 640, H = 344, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
 const b64 = (f, m) => `data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 const icon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-logo-mark-full.svg'), 'utf8').replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace('<g class="ticks" style="', '<g class="ticks" id="ticks" style="');
 if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks group to turn');
@@ -37,7 +37,7 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 <div id="l2" class="blk" style="top:106px;height:86px"><img class="ic" src="${mark}" style="width:80px;top:21px"><div class="tx" style="top:0"><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div>
 <div id="hr" class="blk" style="top:198px;height:1px"><div class="hr"></div></div>
 <div id="l3" class="blk" style="top:206px;height:86px"><span class="ic" id="svg" style="top:11px">${icon}</span><div class="tx" style="top:0"><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb">Debt, deposit, keys.</div></div></div>
-<div id="l4" class="blk" style="top:300px;height:60px"><div class="hr" style="top:0"></div><div style="position:absolute;left:32px;top:12px;font-family:'DM Sans';font-size:20px;line-height:26px">Not regulated by the FCA. Not financial advice.</div></div></div>
+<div id="l4" class="blk" style="top:298px;height:28px"><img class="ic" src="${mark}" style="left:160px;width:38px;top:5px"><div style="position:absolute;left:208px;top:0;font-family:'DM Sans';font-size:19px;line-height:28px;color:#9AA0A6;white-space:nowrap">Published by PT Live Design</div></div></div>
 <script>
 const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
  return x=>{let t=x;for(let i=0;i<8;i++){const d=dX(t);if(Math.abs(d)<1e-6)break;t-=(X(t)-x)/d}let lo=0,hi=1;for(let i=0;i<30&&Math.abs(X(t)-x)>1e-6;i++){if(X(t)<x)lo=t;else hi=t;t=(lo+hi)/2}return Y(t)}};

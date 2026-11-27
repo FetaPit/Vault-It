@@ -138,18 +138,18 @@ const LABEL = `font-family:${F_M};font-size:10.5px;letter-spacing:.04em;line-hei
 const TAG = `font-family:${F_B};font-size:11.5px;line-height:16px;color:#E8E8E8;white-space:nowrap`;
 const pic = (img, f, w, h, alt, extra = '') => `<img src="${img(f)}" width="${w}" height="${h}" alt="${alt}" style="display:block;border:0;width:${w}px;height:${h}px;${extra}">`;
 function founderBlock(img) {
-  const I = IMGS, block = (label, file, alt, href, tag, extra) => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:3px 0 2px;text-decoration:none">${pic(img, file, I[file], 24, alt)}</a><div style="${TAG}">${tag}</div></div>`;
+  const I = IMGS, block = (label, file, alt, href, tag, extra, after = '') => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:3px 0 2px;text-decoration:none">${pic(img, file, I[file], 24, alt)}</a><div style="${TAG}">${tag}</div>${after}</div>`;
+  const credit = `<div style="margin:7px 0 0;font-family:${F_B};font-size:10.5px;line-height:12px;color:#9AA0A6;white-space:nowrap"><img src="${img('pt-mark.png')}" width="22" height="12" alt="" style="border:0;width:22px;height:12px;vertical-align:-2px;margin-right:6px">Published by PT Live Design</div>`;
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
 <td valign="top" style="padding:0 16px 0 0"><img src="${img('founder-portrait.jpg')}" width="80" height="102" alt="Pete Thickett" style="display:block;border:1px solid #15302F;border-radius:10px;width:80px;height:102px"></td>
 <td valign="top" style="font-size:0"><p style="margin:0 0 8px;line-height:0">${pic(img, 'name-pete.png', I['name-pete.png'], 24, 'Pete Thickett')}</p>
-${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', 'width:219px;padding-right:14px;margin-bottom:6px')}${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', 'Debt, deposit, keys.', 'width:190px;padding-left:14px;border-left:1px solid #2D8882;margin-bottom:6px')}
+${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', 'width:219px;padding-right:14px;margin-bottom:6px')}${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', 'Debt, deposit, keys.', 'width:190px;padding-left:14px;border-left:1px solid #2D8882;margin-bottom:6px', credit)}
 </td></tr></table>`;
 }
 const founderLegal = (img) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr><td valign="middle" style="padding:0 16px 0 0"><img src="${img('pt-mark.png')}" width="80" height="44" alt="PT Live Design" style="display:block;border:0;width:80px;height:44px"></td><td valign="middle"><p style="margin:0;font-size:10.5px;line-height:15px;color:#E8E8E8">${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p><p style="margin:0;font-size:10.5px;line-height:15px;color:#9AA0A6">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p></td></tr></table>`;
 function founderCardHtml(img) {
   return `<table id="sig" role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #15302F;border-radius:14px;max-width:${W}px;width:100%;overflow:hidden">
-<tr><td style="padding:16px 20px 10px">${founderBlock(img)}</td></tr>
-<tr><td style="padding:8px 20px 9px;border-top:1px solid #15302F">${founderLegal(img)}</td></tr>
+<tr><td style="padding:16px 20px 14px">${founderBlock(img)}</td></tr>
 </table>`;
 }
 
