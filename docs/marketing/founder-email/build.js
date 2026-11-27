@@ -141,7 +141,7 @@ function founderBlock(img) {
   const I = IMGS, block = (label, file, alt, href, tag, extra, after = '') => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:3px 0 2px;text-decoration:none">${pic(img, file, I[file], 24, alt)}</a><div style="${TAG}">${tag}</div>${after}</div>`;
   const credit = `<div style="margin:7px 0 0;font-family:${F_B};font-size:10.5px;line-height:12px;color:#9AA0A6;white-space:nowrap"><img src="${img('pt-mark.png')}" width="22" height="12" alt="" style="border:0;width:22px;height:12px;vertical-align:-2px;margin-right:6px">Published by PT Live Design</div>`;
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
-<td valign="top" style="padding:0 16px 0 0"><img src="${img('founder-portrait.jpg')}" width="80" height="102" alt="Pete Thickett" style="display:block;border:1px solid #15302F;border-radius:10px;width:80px;height:102px"></td>
+<td valign="top" style="padding:0 16px 0 0"><img src="${img('founder-portrait.jpg')}" width="62" height="79" alt="Pete Thickett" style="display:block;border:1px solid #15302F;border-radius:9px;width:62px;height:79px"></td>
 <td valign="top" style="font-size:0"><p style="margin:0 0 8px;line-height:0">${pic(img, 'name-pete.png', I['name-pete.png'], 24, 'Pete Thickett')}</p>
 ${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', 'width:219px;padding-right:14px;margin-bottom:6px')}${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', 'Debt, deposit, keys.', 'width:190px;padding-left:14px;border-left:1px solid #2D8882;margin-bottom:6px', credit)}
 </td></tr></table>`;
@@ -211,7 +211,7 @@ async function browser() {
     }
     // small transparent 2x pictures: the names, the PT Live Design title, the Vault-It wordmark (mail clients do not load web fonts)
     await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-    const PICS = [['name-pete.png', "300 21px/24px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/24px 'Chakra Petch'", 'The Vault-It team'],
+    const PICS = [['name-pete.png', "300 17px/24px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/24px 'Chakra Petch'", 'The Vault-It team'],
       ['title-pt-live-design.png', "700 20px/24px 'Chakra Petch'", `PT Live <b style="font-weight:inherit;color:${PT_BLUE}">Design</b>`],
       ['wordmark-vault-it.png', "800 21px/24px 'Syne'", `Vault<i style="display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)"></i><b style="font-weight:inherit;color:#44C0B9">It</b>`]];
     for (const [file, font, inner] of PICS) {

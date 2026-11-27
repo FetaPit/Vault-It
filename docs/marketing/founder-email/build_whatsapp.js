@@ -23,8 +23,8 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 #bar{position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#44C0B9,#007F7B)}
 .blk{position:absolute;left:0;width:${W}px;opacity:0}
 .ic{position:absolute;left:32px;display:block}.tx{position:absolute;left:160px}
-.av{width:64px;height:64px;border-radius:50%;border:2px solid #15302F;box-sizing:border-box;top:0}
-.nm{font-family:'Chakra Petch';font-weight:300;font-size:36px;line-height:64px}
+.av{width:50px;height:50px;border-radius:50%;border:2px solid #15302F;box-sizing:border-box;top:7px}
+.nm{font-family:'Chakra Petch';font-weight:300;font-size:28px;line-height:64px}
 .lb{font-family:'Share Tech Mono';font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
 .tt{font-family:'Chakra Petch';font-weight:700;font-size:30px;line-height:38px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
 .wm{font-family:Syne;font-weight:800;font-size:34px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:38px;white-space:nowrap}
