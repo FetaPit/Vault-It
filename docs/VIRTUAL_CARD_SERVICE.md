@@ -10,20 +10,24 @@ What the market sells (read 27 Nov 2026):
 
 What Chris's card has that none of those do: his own address (`cbcopy.ptlive.design`), a hand-signature drawn live along his real pen line, a 3D card that turns on both axes with a natural glow, a typewriter strapline with sound, a QR with his quill in the middle, one-tap Save contact, installable as an app that works offline, a matching favicon, and a lead form on the bottom that sells the next card. It is a piece of brand design, so it should be priced like one, with a small yearly fee for hosting and changes.
 
-## 2. What to charge (recommendation)
+## 2. What to charge (revised 27 Nov 2026, after the owner asked whether the first price matched the value)
+The first draft (£195 / £495 / £995) was anchored on template apps and NFC cards, which is the wrong comparison: those are products for people who want the cheapest card. This is a bespoke piece of brand design and front-end build. Price it against what it would cost to have people make it.
+
+**Replacement cost (assumption: my own breakdown of the work, to be checked against a real quote).** To get what Chris has from people you would need a designer, a motion designer and a front-end developer: brand and layout about 1 day, the signature tracing and animation about 2 days, the 3D card, back, QR, installable app, hosting and form about 2 days, testing and changes about 1 day. That is 5 to 6 days. At UK freelance day rates of about [£300 to £400 for web design](https://www.expertsure.com/uk/web-design/freelance-web-designer-costs/) (range £200 to £550) and about [£325 to £450 for motion design](https://yunojuno.com/freelancer-rates-job-role/animation) (one source £378, a 2026 ad £325, a secondhand report £400 to £450) that is roughly £1,800 to £2,700. For scale, [Whito's 2026 price file](https://whito.co.uk/research/website-design-costs-uk/) puts a plain one-page site at about £450 and a freelancer's five-page brochure site at £1,500 to £3,000. A card with no animation, no 3D, no installable app and no lead form is what £450 buys. Ours is well above that.
 
 | Tier | What you get | One-off | Yearly (hosting, address, small edits) |
 |---|---|---|---|
-| **Essential** | Their brand colours, photo, details, QR, Save contact, install as an app. Our template, no signature animation. | £195 | £60 |
-| **Signature** (what Chris got) | Everything above plus the animated signature along their own logo, 3D turn, typewriter, custom QR with their mark, favicon and icons, own subdomain, two rounds of changes. | £495 | £120 |
-| **Studio** | Signature plus bespoke animation or brand work, up to five team cards, an NFC tag or printed cards (hardware at cost plus 30%), a lead form of their own, three rounds of changes. | from £995 | £240 |
+| **Essential** | Their brand colours, photo, details, QR, Save contact, installable. Our template, no signature animation. | £295 | £96 |
+| **Signature** (what Chris got) | Everything above plus the animated signature along their own logo, 3D turn, typewriter, custom QR with their mark, favicon and icons, own subdomain, two rounds of changes. | **£995** (test £795 to £1,495) | £180 |
+| **Studio** | Signature plus bespoke animation or brand work, up to five team cards, an NFC tag or printed cards (hardware at cost plus 30%), a lead form of their own, three rounds of changes. | from £1,995 | £360 |
 
-- Extra card in a team: £150 set-up (£75 on Signature tier after the first), £60 a year.
-- Founding clients (first five, in return for a written case study they have approved): 50% off the one-off fee, labelled as a discount on our pages. No made-up testimonials; Chris's card is the reference once he says yes in writing.
-- Take 50% before work starts, 50% on sign-off. Annual fee at launch for year one, then on the anniversary.
-- Why these numbers: a template app costs a business about £45 to £65 a year *per person* for a look they share with everyone; £495 once for a card nobody else has is about eight years of that. Signature is the volume product: it is what the demo sells. Essential exists so "no" becomes "start small". Studio is where hardware and teams go.
-- Cost (*estimate*): hosting is effectively free (Cloudflare Worker, subdomain). The real cost is Claude working time and Pete's review. Chris's card took about 40 rounds and a lot of tokens because it was invented as it went. With the SOP and `tools/card-kit/` the target is 3 to 5 hours of Claude time and under an hour of Pete's time per Signature card. Even at a pessimistic £50 of Claude usage and one hour of Pete at £60 an hour, a £495 job leaves about £385, over 75%. Measure the first three real jobs and reset the price from the data.
-- To check before launch (not yet done): VAT treatment, a short service terms page and a privacy notice for the enquiry form (it collects names, emails and phone numbers; the page currently has only a consent tick), and Stripe payment links that match the prices.
+- Extra card in a team: £250 set-up, £96 a year.
+- **Founding clients** (first three): Signature at £495, in return for a written case study they have approved, shown as a founding discount. No invented testimonials; Chris's card is the reference once he says yes in writing.
+- Take 50% before work starts and 50% on sign-off. Year one's annual fee at launch.
+- **Do not price on Claude hours.** The client buys the finish and the result, and the first card is not the unit cost. But also do not claim hours that were not worked.
+- **Cost (estimate):** hosting is near zero. With the SOP and the card kit the target is 3 to 5 hours of Claude time and about an hour of Pete's time per Signature card. Even at £50 of usage and an hour of Pete at £60, a £995 job leaves roughly £885. The yearly fee covers support and small edits, which are real work.
+- **Test, do not guess:** quote £995 to the first three real prospects. If more than half say yes, raise it; if fewer than one in five, test £795. Keep Essential as the "start small" answer.
+- To check before launch (not yet done): VAT treatment, a short service terms page and a privacy notice for the enquiry form, and Stripe payment links that match the prices.
 
 ## 3. How the Claude automation would work
 **Principle: Claude does the typing, Pete keeps three gates.** Nothing reaches a client, takes a payment or goes live without Pete's yes.
