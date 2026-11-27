@@ -23,6 +23,7 @@ a{color:inherit}
 .pc-front{transform:translateZ(.5cqw)}
 .pc-back{transform:rotateY(180deg) translateZ(.5cqw)}   /* round 30: the reverse is the same black as the front; the top third carries his name and roles in gold, the lower two thirds are brushed gold */
 /* round 25 and 26: brushed metallic gold. The banded gold and a soft sheen are here; the brushing lines and streak grain (an inline image, no file or host) are in ::before, turned 35 degrees so the grain runs diagonally. The darkest band keeps black type at 5.5 to 1 or better */
+.pc-back .pc-gloss{top:33.333%}   /* the moving sheen stays off the black band so it is as dark as the front (owner, 27 Nov, round 31) */
 .pc-gold{position:absolute;left:0;right:0;top:33.333%;bottom:0;overflow:hidden;pointer-events:none;
  background:linear-gradient(100deg,rgba(255,248,214,0) 14%,rgba(255,248,214,.16) 30%,rgba(255,248,214,0) 44%,rgba(255,240,180,.10) 66%,rgba(255,240,180,0) 82%),
   linear-gradient(135deg,#C9A249 0%,#DBBC68 16%,#CDA851 33%,#DFC373 50%,#CAA650 68%,#D7B55D 84%,#C9A249 100%)}
@@ -70,13 +71,13 @@ a{color:inherit}
 .pc-subj{position:absolute;left:2.5%;top:-8.3%;width:104.4%;height:auto;display:block;transform:translate3d(calc(var(--pr) * -.05cqw),0,0) rotateY(calc(var(--pr) * -.3deg)) rotateX(calc(var(--sv) * .3deg));filter:brightness(.9) contrast(1.06) saturate(.92) drop-shadow(0 1.4cqw 1.6cqw rgba(0,0,0,.7))}
 .pc-scene::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,transparent 52%,rgba(0,0,0,.62) 100%);box-shadow:inset 0 0 4cqw rgba(0,0,0,.7)}
 /* back */
-.pc-bname{position:absolute;left:8.2cqw;top:8.2cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--gold3)}
-.pc-brole{position:absolute;left:8.2cqw;top:16.4cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
-.pc-rows{list-style:none;position:absolute;left:6.2cqw;bottom:6.25cqw;display:flex;flex-direction:column;justify-content:space-between;min-height:30.6cqw;gap:2cqw;color:#0A0A0A;max-width:50.8cqw;padding:2cqw;border:1px solid #0A0A0A;border-radius:2.2cqw}   /* never closer than 4 QR modules to the code: on a very narrow phone the email wraps instead */
+.pc-bname{position:absolute;left:8.2cqw;top:5.3cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:var(--gold3)}
+.pc-brole{position:absolute;left:8.2cqw;top:13.5cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:var(--gold2);text-transform:uppercase;white-space:nowrap}
+.pc-rows{list-style:none;position:absolute;left:8.2cqw;bottom:6.25cqw;display:flex;flex-direction:column;justify-content:space-between;min-height:30.6cqw;gap:2cqw;color:#0A0A0A;max-width:48.8cqw}   /* never closer than 4 QR modules to the code: on a very narrow phone the email wraps instead */
 .pc-rows li{display:flex;align-items:center;gap:1.8cqw;font:500 max(10.5px,2.8cqw)/1.15 'DM Sans',Arial,sans-serif;overflow-wrap:anywhere}
 .pc-rows a{text-decoration:none;color:#0A0A0A}
 .pc-ic{width:4cqw;height:4cqw;flex:none;color:var(--gold2);--vi-sw:1.7}
-.pc-back .pc-ic{width:3.4cqw;height:3.4cqw;color:#0A0A0A}
+.pc-back .pc-ic{width:4.6cqw;height:4.6cqw;color:#000;--vi-sw:2.1}
 .pc-qrbox{position:absolute;right:8.2cqw;bottom:6.25cqw;width:30.6cqw;background:none;padding:0}   /* 36cqw less 15% (owner, 26 Nov, round 24) */
 .pc-qr{display:block;width:100%;height:auto}
 /* the line, typed under the card on three centred lines, no box; the size follows the width so the longest line always fits */
@@ -230,9 +231,9 @@ function type(){clearTimeout(timer);L[0].textContent='';L[1].textContent='';L[2]
  if(rm.matches){L[0].textContent=LN[0];L[1].textContent=LN[1];L[2].textContent=LN[2];L[2].appendChild(cur);return}
  var li=0,i=0;L[0].appendChild(cur);cur.classList.add('typing');
  (function step(){if(li>2||(li===2&&i>=LN[2].length)){cur.classList.remove('typing','hit');return}
-  if(i>=LN[li].length){li++;i=0;L[li].appendChild(cur);timer=setTimeout(step,208);return}
+  if(i>=LN[li].length){li++;i=0;L[li].appendChild(cur);timer=setTimeout(step,181);return}
   var ch=LN[li].charAt(i++);L[li].insertBefore(document.createTextNode(ch),cur);tick(ch);hit();
-  timer=setTimeout(step,ch===','?192:(ch===' '?52:32+Math.random()*44))})()}
+  timer=setTimeout(step,ch===','?167:(ch===' '?45:28+Math.random()*38))})()}
 function down(){unlock()}
 addEventListener('pointerdown',down,{passive:true});addEventListener('keydown',down,{passive:true});addEventListener('touchstart',down,{passive:true});
 unlock();fit();addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);if(rm.matches)type();else{var typed=false,sg=document.querySelector('.pc-sig');function once(){if(typed)return;typed=true;type()}
