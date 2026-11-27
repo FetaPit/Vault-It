@@ -23,8 +23,8 @@ a{color:inherit}
 .pc-front{transform:translateZ(.5cqw)}
 .pc-back{transform:rotateY(180deg) translateZ(.5cqw);
  /* round 25: brushed metallic gold. The banded gold and a soft sheen live here; the brushing lines and streak grain (an inline image, no file or host) are in ::before, turned 35 degrees so the grain runs diagonally (owner, 26 Nov, round 26). The darkest band keeps black type at 5.5 to 1 or better */
- background:linear-gradient(100deg,rgba(255,248,214,0) 14%,rgba(255,248,214,.34) 30%,rgba(255,248,214,0) 44%,rgba(255,240,180,.22) 66%,rgba(255,240,180,0) 82%),
-  linear-gradient(135deg,#C79A3C 0%,#EBCF7C 16%,#CFA64B 33%,#F4DE92 50%,#C9A24A 68%,#E3C265 84%,#C79A3C 100%)}
+ background:linear-gradient(100deg,rgba(255,248,214,0) 14%,rgba(255,248,214,.16) 30%,rgba(255,248,214,0) 44%,rgba(255,240,180,.10) 66%,rgba(255,240,180,0) 82%),
+  linear-gradient(135deg,#C9A249 0%,#DBBC68 16%,#CDA851 33%,#DFC373 50%,#CAA650 68%,#D7B55D 84%,#C9A249 100%)}
 .pc-back::before{content:"";position:absolute;inset:-45%;transform:rotate(-35deg);pointer-events:none;
  background:repeating-linear-gradient(0deg,rgba(255,244,200,.10) 0 1px,rgba(60,38,4,.07) 1px 2px,rgba(255,244,200,0) 2px 3px),
   repeating-linear-gradient(0deg,rgba(60,38,4,.06) 0 1px,rgba(255,244,200,0) 1px 4px,rgba(255,244,200,.07) 4px 5px),
@@ -71,7 +71,7 @@ a{color:inherit}
 /* back */
 .pc-bname{position:absolute;left:8.2cqw;top:8.2cqw;font:700 6.1cqw/1.05 'Syne',Arial,sans-serif;color:#0A0A0A}
 .pc-brole{position:absolute;left:8.2cqw;top:16.4cqw;font:max(10.5px,2.8cqw)/1 'Share Tech Mono',monospace;letter-spacing:.1em;color:#0A0A0A;text-transform:uppercase;white-space:nowrap}
-.pc-rows{list-style:none;position:absolute;left:6.2cqw;bottom:8.2cqw;display:flex;flex-direction:column;gap:2cqw;color:#0A0A0A;max-width:50.8cqw;padding:2cqw;border:1px solid #0A0A0A;border-radius:2.2cqw}   /* never closer than 4 QR modules to the code: on a very narrow phone the email wraps instead */
+.pc-rows{list-style:none;position:absolute;left:6.2cqw;bottom:8.2cqw;display:flex;flex-direction:column;justify-content:space-between;min-height:30.6cqw;gap:2cqw;color:#0A0A0A;max-width:50.8cqw;padding:2cqw;border:1px solid #0A0A0A;border-radius:2.2cqw}   /* never closer than 4 QR modules to the code: on a very narrow phone the email wraps instead */
 .pc-rows li{display:flex;align-items:center;gap:1.8cqw;font:500 max(10.5px,2.8cqw)/1.15 'DM Sans',Arial,sans-serif;overflow-wrap:anywhere}
 .pc-rows a{text-decoration:none;color:#0A0A0A}
 .pc-ic{width:4cqw;height:4cqw;flex:none;color:var(--gold2);--vi-sw:1.7}
@@ -161,6 +161,8 @@ function say(){card.setAttribute('aria-label','Chris Bowser, ChrisBowserCopy bus
 var sig=document.querySelector('.pc-sig'),rm=matchMedia('(prefers-reduced-motion: reduce)');
 var ul=document.querySelector('.pc-ul'),quill=document.querySelector('.pc-quill'),raf=0,onSigDone=null;
 /* the signature: the quill sits in its place (first frame), lifts off, writes the logo left to right and drops back home. One timeline, seekable (tests use __pcSig). Units: logo pixels (1200 wide). */
+var FADE=70;   /* the flying quill fades in (and out) over about four frames, and the resting quill stays until it is fully there, so the hand-over never pops (owner, 26 Nov, round 27) */
+function sm(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
 var HOLD=400,LIFT=560,WRITE=1840,HOP=280,UNDER=1200,BACK=680,TOTAL=HOLD+LIFT+WRITE+HOP+UNDER+BACK;
 var NIB=[200,189],START=[0,150],END=[1170,300],PATH=[[0,150],[50,235],[110,215],[160,90],[205,200],[260,232],[330,228],[395,205],[450,115],[510,100],[570,235],[640,240],[720,225],[790,238],[860,205],[920,110],[985,95],[1040,238],[1090,232],[1130,215],[1170,300]];
 /* the underline's centre line, for the pen to follow it from its right hand end to its left tip */
@@ -181,9 +183,9 @@ function frame(t){var k=sig.clientWidth/1200,x,y,a=0,sc=1,wx,ux=103,p,c;
  else if(t<(c+=BACK)){var d=(t-c+BACK)/BACK,e3=eio(d);p=bez(UL_L,[95,260],NIB,e3);x=p[0];y=p[1]-8*Math.pow(Math.sin(Math.PI*d),2)*(1-d);a=30*(1-e3);sc=1+.16*Math.sin(Math.PI*e3);wx=103;ux=-3}
  else{x=NIB[0];y=NIB[1];wx=103;ux=-3}
  var home=t>=TOTAL;
- sig.style.setProperty('--wx',wx+'%');ul.style.setProperty('--ux',ux+'%');sig.style.setProperty('--qr',(t<HOLD||home)?1:0);
+ sig.style.setProperty('--wx',wx+'%');ul.style.setProperty('--ux',ux+'%');sig.style.setProperty('--qr',(t<HOLD+FADE||t>=TOTAL-FADE)?1:0);
  quill.style.setProperty('--qx',((x-NIB[0])*k).toFixed(2)+'px');quill.style.setProperty('--qy',((y-NIB[1])*k).toFixed(2)+'px');quill.style.setProperty('--qa',a.toFixed(2)+'deg');quill.style.setProperty('--qs',sc.toFixed(3));
- quill.style.opacity=(t>=HOLD&&!home)?1:0}
+ quill.style.opacity=home?0:sm(Math.min((t-HOLD)/FADE,(TOTAL-t)/FADE))}
 var t0=0;
 function run(now){var t=now-t0;if(t>=TOTAL){frame(TOTAL+1);raf=0;var f=onSigDone;onSigDone=null;if(f)f();return}frame(t);raf=requestAnimationFrame(run)}
 function write(){if(!sig||rm.matches)return;cancelAnimationFrame(raf);frame(0);t0=performance.now();raf=requestAnimationFrame(run)}
