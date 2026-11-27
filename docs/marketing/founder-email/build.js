@@ -141,12 +141,12 @@ function founderBlock(img) {
   // One scale: 8 px steps; name 22, titles 24/26, tagline 12/18, labels 10.5, credit 10.5. Pictures are 32 high. One rule colour (#1F4A47).
   const I = IMGS, GAP = 8, RULE = '#1F4A47';
   const unlock = `<span style="color:#E8C56A">Unlock</span> your financial <span style="color:#44C0B9">freedom</span>.`;
-  const block = (label, file, alt, href, tag, extra) => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;min-width:232px;width:50%;border-top:1px solid ${RULE};padding-top:${GAP * 2}px;margin-top:${GAP * 2}px;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:${GAP + 2}px 0 ${GAP - 2}px;text-decoration:none;line-height:0">${pic(img, file, I[file], 32, alt)}</a><div style="${TAG};font-size:12px;line-height:18px">${tag}</div></div>`;
+  const block = (label, file, alt, href, tag, extra) => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;min-width:232px;width:50%;border-top:1px solid ${RULE};padding-top:${GAP * 2}px;margin-top:${GAP * 2}px;${extra}"><div style="line-height:0">${pic(img, label.file, I[label.file], 14, label.alt)}</div><a href="${href}" style="display:block;margin:${GAP + 2}px 0 ${GAP - 2}px;text-decoration:none;line-height:0">${pic(img, file, I[file], 32, alt)}</a><div style="${TAG};font-size:12px;line-height:18px">${tag}</div></div>`;
   const credit = `<div style="border-top:1px solid ${RULE};margin-top:${GAP * 2}px;padding-top:12px;font-family:${F_B};font-size:10.5px;line-height:12px;color:#9AA0A6;white-space:nowrap"><img src="${img('pt-mark.png')}" width="22" height="12" alt="" style="border:0;width:22px;height:12px;vertical-align:-2px;margin-right:6px">Published by PT Live Design</div>`;
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
 <td valign="middle" style="padding:0 16px 0 0"><img src="${img('founder.jpg')}" width="56" height="56" alt="Pete Thickett" style="display:block;border:1px solid ${RULE};border-radius:50%;width:56px;height:56px"></td>
 <td valign="middle" style="line-height:0">${pic(img, 'name-pete.png', I['name-pete.png'], 32, 'Pete Thickett', 'color:#E8E8E8;font:300 22px/32px Arial,Helvetica,sans-serif')}</td></tr></table>
-<div style="font-size:0">${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', unlock, `padding-right:${GAP * 3}px`)}${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', '')}</div>
+<div style="font-size:0">${block({ file: 'label-founder-of.png', alt: 'Founder of' }, 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', unlock, `padding-right:${GAP * 3}px`)}${block({ file: 'label-creative-director.png', alt: 'Founder and Creative Director' }, 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', '')}</div>
 ${credit}`;
 }
 function founderCardHtml(img) {
@@ -215,13 +215,14 @@ async function browser() {
     await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
     const PICS = [['name-pete.png', "300 22px/32px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/32px 'Chakra Petch'", 'The Vault-It team'],
       ['title-pt-live-design.png', "700 24px/32px 'Chakra Petch'", `PT Live <b style="font-weight:inherit;color:${PT_BLUE}">Design</b>`],
+      ['label-founder-of.png', "300 11px/14px 'Chakra Petch'", 'FOUNDER OF', 14], ['label-creative-director.png', "300 11px/14px 'Chakra Petch'", 'FOUNDER &amp; CREATIVE DIRECTOR', 14],
       ['wordmark-vault-it.png', "800 26px/32px 'Syne'", `Vault<i style="display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)"></i><b style="font-weight:inherit;color:#44C0B9">It</b>`]];
-    for (const [file, font, inner] of PICS) {
+    for (const [file, font, inner, ch = 32] of PICS) {
       const tmp = path.join(os.tmpdir(), file + '.html');
-      fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:${font};color:#E8E8E8;white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${inner}</div>`);
+      fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:${font};color:${file.startsWith('label') ? '#44C0B9' : '#E8E8E8'};letter-spacing:${file.startsWith('label') ? '.1em' : 'normal'};white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${inner}</div>`);
       await b.open(tmp, 400, 40); await b.evaluate("Promise.all([document.fonts.load(\"700 18px 'Chakra Petch'\"),document.fonts.load(\"300 21px 'Chakra Petch'\"),document.fonts.load(\"800 26px Syne\")]).then(()=>true)");
       const w = Math.ceil(await b.evaluate("document.getElementById('n').getBoundingClientRect().width"));
-      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 32)); IMGS[file] = w;
+      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, ch)); IMGS[file] = w;
     }
     await b.send('Emulation.setDefaultBackgroundColorOverride', {});
     NAMEIMG['Pete Thickett'] = { file: 'name-pete.png', w: IMGS['name-pete.png'] }; NAMEIMG['The Vault-It team'] = { file: 'name-vault-it-team.png', w: IMGS['name-vault-it-team.png'] };

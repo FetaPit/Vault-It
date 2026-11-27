@@ -25,7 +25,7 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 .ic{position:absolute;left:40px;display:block}.tx{position:absolute;left:128px}
 .av{width:56px;height:56px;left:44px;border-radius:50%;border:2px solid #1F4A47;box-sizing:border-box;top:0}
 .nm{font-family:'Chakra Petch';font-weight:300;font-size:32px;line-height:56px}
-.lb{font-family:'Share Tech Mono';font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
+.lb{font-family:'Chakra Petch';font-weight:300;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
 .tt{font-family:'Chakra Petch';font-weight:700;font-size:36px;line-height:40px;margin:10px 0 6px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
 .wm{font-family:Syne;font-weight:800;font-size:42px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:40px;margin:10px 0 6px;white-space:nowrap}
 .wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:3px;margin:0 .07em;transform:translateY(-.06em)}
@@ -52,13 +52,13 @@ window.setFrame=(t)=>{const out=1-seg(t,5400,5800);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wa-')), file = path.join(dir, 'card.html'); fs.writeFileSync(file, html);
   const br = await chromium.launch({ args: process.env.NO_SANDBOX ? ['--no-sandbox'] : [] }), pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
   await pg.goto('file://' + file); await pg.evaluate('document.fonts.ready.then(()=>true)');
-  const ok = await pg.evaluate(`(async()=>{const f=["800 40px Syne","700 30px 'Chakra Petch'","300 36px 'Chakra Petch'","400 20px 'DM Sans'","20px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
+  const ok = await pg.evaluate(`(async()=>{const f=["800 40px Syne","300 17px 'Chakra Petch'","700 30px 'Chakra Petch'","300 36px 'Chakra Petch'","400 20px 'DM Sans'","20px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
   if (ok.includes(false)) throw new Error('A font did not load: ' + ok);
   for (let i = 0; i < N; i++) { await pg.evaluate(`setFrame(${i * 1000 / FPS})`); await pg.screenshot({ path: path.join(dir, `f${String(i).padStart(3, '0')}.png`) }); }
   await pg.evaluate('setFrame(4500)'); await pg.screenshot({ path: path.join(MEDIA, 'whatsapp-card.png') });   // the finished still
   await br.close();
   const mp4 = path.join(MEDIA, 'whatsapp-card.mp4'), gif = path.join(MEDIA, 'whatsapp-card.gif');
-  cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%03d.png'), '-vf', 'scale=1280:720,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'main', '-crf', '20', '-movflags', '+faststart', '-an', mp4]);
+  cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%03d.png'), '-vf', 'scale=1280:-2,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'main', '-crf', '20', '-movflags', '+faststart', '-an', mp4]);
   cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%03d.png'), '-vf', 'scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=none', '-loop', '0', gif]);
   for (const f of [mp4, gif]) console.log(path.basename(f), Math.round(fs.statSync(f).size / 1024) + ' KB');
   fs.rmSync(dir, { recursive: true, force: true });
