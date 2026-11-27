@@ -17,9 +17,20 @@ pts=' '.join(f'{ox+px*sc:.3f},{oy+py*sc:.3f}' for px,py in [(60,76),(88,76),(120
 rects.append(f'<polygon points="{pts}" fill="{TEAL}"/>')
 qr=f'<svg viewBox="0 0 {n} {n}" style="width:100%;height:100%;display:block" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'+''.join(rects)+'</svg>'
 mark=open('card/mark.svg').read().replace('class="ticks" style="','style="')
+
+def _hx(h): return [int(h[i:i+2],16) for i in (1,3,5)]
+def _flat(m):
+    tag=m.group(0); o=float(re.search(r'opacity="([^"]*)"',tag).group(1))
+    col=re.search(r'(?:fill|stroke)="(#[0-9A-Fa-f]{6})"',tag).group(1)
+    under='#44C0B9' if (col.upper() in ('#00181A','#9BEAE3')) else '#04141A'
+    c=''.join('%02X'%round(a*o+b*(1-o)) for a,b in zip(_hx(col),_hx(under)))
+    tag=tag.replace(col,'#'+c,1)
+    return re.sub(r'\s*opacity="[^"]*"','',tag)
+mark=re.sub(r'<[a-z]+ [^>]*opacity="[^"]*"[^>]*>',_flat,mark)
 def font(f,fam,w): return "@font-face{font-family:'%s';font-weight:%s;src:url(data:font/ttf;base64,%s)}"%(fam,w,base64.b64encode(open('card/fonts/'+f,'rb').read()).decode())
 fonts=font('f1.ttf','DM Sans',400)+font('f3.ttf','DM Sans',700)+font('f4.ttf','Share Tech Mono',400)+font('f5.ttf','Syne',800)+font('chakra700.ttf','Chakra Petch',700)
-house=base64.b64encode(open('card-bg.png','rb').read()).decode()
+house=base64.b64encode(open('bg-front.png','rb').read()).decode()
+bgb=base64.b64encode(open('bg-back.png','rb').read()).decode()
 bricks=''.join('<i></i>' for _ in range(7))
 html=f"""<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>Vault·It trial card</title>
 <style>{fonts}
@@ -27,9 +38,9 @@ html=f"""<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>Vault·I
 *{{box-sizing:border-box;margin:0;padding:0}}
 html,body{{width:91.6mm;background:#080808}}
 :root{{--bg:#080808;--text:#E8E8E8;--muted:#9AA0A6;--teal:#44C0B9;--teal-deep:#007F7B;--gold:#E8C56A;--red:#E05C5C}}
-.pg{{width:91.6mm;height:60mm;position:relative;overflow:hidden;page-break-after:always;background:radial-gradient(120% 90% at 50% 100%,#06242A 0%,#00131A 45%,#080808 100%);color:var(--text);font-family:'DM Sans',sans-serif}}
+.pg{{width:91.6mm;height:60mm;position:relative;overflow:hidden;page-break-after:always;background:#080808;color:var(--text);font-family:'DM Sans',sans-serif}}
 .pg:last-child{{page-break-after:auto}}
-.scan{{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(68,192,185,.05) 0 .12mm,transparent .12mm .42mm)}}
+.scan{{display:none}}
 .safe{{position:absolute;left:6mm;right:6mm;top:6mm;bottom:6mm}}
 .wm{{font-family:'Syne';font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:baseline;color:var(--text)}}
 .wm b{{font-weight:800;color:var(--teal)}}
@@ -41,7 +52,7 @@ html,body{{width:91.6mm;background:#080808}}
 .bricks i:nth-child(6){{background:var(--gold)}}
 .bricks i:nth-child(7){{opacity:.25;background:var(--teal)}}
 /* FRONT */
-.f .house{{position:absolute;left:0;top:0;width:100%;height:100%}}
+.house{{position:absolute;left:0;top:0;width:100%;height:100%}}
 .f .mk{{position:absolute;left:0;top:0;width:12mm;height:12mm}}
 .f .wm{{position:absolute;left:14.2mm;top:1.5mm;font-size:16.8pt;line-height:1}}
 .f .tag{{position:absolute;left:14.2mm;top:8.3mm;font-size:4.9pt;letter-spacing:.075em;text-transform:uppercase;color:var(--muted);white-space:nowrap}}
@@ -61,7 +72,7 @@ html,body{{width:91.6mm;background:#080808}}
 .b ol{{list-style:none;margin-top:2mm;font-size:6pt;line-height:1.35;color:var(--muted)}}
 .b ol li b{{font-family:'Share Tech Mono';font-weight:400;color:var(--teal);margin-right:1.2mm}}
 .b .plans{{position:absolute;left:0;right:0;bottom:5.2mm;display:flex;gap:2mm}}
-.b .plan{{flex:1;border:.22mm solid #15302F;background:rgba(10,26,28,.8);border-radius:1.6mm;padding:1.1mm 2mm;display:flex;justify-content:space-between;align-items:baseline}}
+.b .plan{{flex:1;border:.22mm solid #15302F;background:#0A1A1C;border-radius:1.6mm;padding:1.1mm 2mm;display:flex;justify-content:space-between;align-items:baseline}}
 .b .plan span{{font-size:6pt;font-weight:700}}
 .b .plan em{{font-style:normal;font-family:'Share Tech Mono';font-size:7pt;color:var(--gold)}}
 .b .plan small{{font-size:5pt;color:var(--muted);margin-left:.5mm}}
@@ -79,7 +90,7 @@ html,body{{width:91.6mm;background:#080808}}
  <div class="badge mono">30 days free</div>
  <div class="url mono">vault-it.co/trial</div>
 </div></section>
-<section class="pg b"><div class="scan"></div><div class="safe">
+<section class="pg b"><img class="house" alt="" src="data:image/png;base64,{bgb}"><div class="safe">
  <div class="l">
   <div class="k mono">Trial pass</div>
   <h2 class="hd">Redeem your<br><em>30 days free.</em></h2>
