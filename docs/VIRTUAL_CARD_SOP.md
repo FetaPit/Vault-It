@@ -14,6 +14,8 @@ One page on the client's own address, installable like an app, with:
 - a manifest, icons, an offline helper and a favicon, so it installs to the home screen and opens with no signal;
 - tests, screenshots, a QC pass, and a Cloudflare deployment on the client's subdomain.
 
+> **Automation:** phase 0 is now run by the `card-intake` skill and `brief-qc` agent (they write `cards/<slug>/brief.md`), and phases 1 to 7 by the `make-card` skill. The ladder, the owner's three gates and the safety rules are in `docs/CARD_PIPELINE.md`. The text below stays the detailed reference those skills point to.
+
 ## Phase 0: intake (owner, 15 minutes)
 1. Enquiry arrives (form email to `pete@ptlive.design`, subject `Card enquiry: <business> (<name>)`).
 2. Reply with the client questionnaire (below) and the quote. Take a deposit before building (see the service doc).

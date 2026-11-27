@@ -41,7 +41,7 @@ Direct owner time (**estimate**: dictating about 40 minutes, reading and judging
 | Tier | One-off | Yearly | Notes |
 |---|---|---|---|
 | Essential | £245 | £96 | template, no signature animation |
-| **Signature** | **£795** (test £695 to £995) | £150 | what Chris has |
+| **Signature** | **£795** (test £695 to £995) | £150 | what Chris has; the buttons (Save contact, WhatsApp, email, LinkedIn, website, booking link) are included in Signature and Studio |
 | Studio | from £1,495 | £300 | bespoke work, team cards, NFC or printed |
 
 - Founding clients (first three): Signature at £395, labelled, with an approved case study.

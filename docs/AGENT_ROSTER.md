@@ -15,6 +15,9 @@ Method for adding or changing agents: `.claude/skills/agent-methodology/SKILL.md
 | One B | `.claude/agents/one-b.md` | Subagent | Sonnet | run tests | Cross-device and sign-in tests |
 | fintech-dev (fintech software engineer) | `.claude/agents/fintech-dev.md` + skill `.claude/skills/fintech-engineering` | Subagent + standards skill | Opus, high | edit + run tests | Money logic, payments, auth, saved data and Supabase changes: failing test first, stages for rollout-qc. Any session can load the skill alone. Tested 3 Nov in review mode on `debtPayoffMonths` (known answer): found both planted-in-the-wild faults (payment below interest returns the 600-month cap; no rollover of freed minimums) plus string-concatenated extra and unchecked negatives, each with a reproducing input, and spotted the function is unused |
 | rollout-qc | `.claude/agents/rollout-qc.md` | Subagent | Sonnet, high | read-only | Gate: PASS writes the commit marker |
+| card-intake (virtual card brief) | `.claude/skills/card-intake` | Skill, main session | Sonnet | Gmail connector, Agent | Enquiry email to checked brief and a client reply draft. Never sends |
+| brief-qc | `.claude/agents/brief-qc.md` | Subagent | Sonnet, high | read-only | Gate: PASS writes `cards/<slug>/.brief-qc-pass` (hash of the brief) |
+| make-card (virtual card build) | `.claude/skills/make-card` | Skill, owner starts it | Sonnet (Haiku helpers) | all | Builds one card from a QC-passed brief by the SOP; stops at the preview |
 | Builders | per chunk | Cloud session | Sonnet (Opus for 3D, money, hard bugs) | all | One chunk, one branch |
 
 ## Flow of a round
