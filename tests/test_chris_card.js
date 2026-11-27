@@ -20,7 +20,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   for (const f of ['/chrisbowser', '/chrisbowser/logo.png', '/chrisbowser/chris-cutout.webp']) ok((await get(f)).s === 200, f + ' is served');
   const vc = await get('/chrisbowser/chris-bowser.vcf'); const v = vc.b.toString();
   ok(vc.s === 200 && /text\/vcard/.test(vc.t), 'the contact file is served as text/vcard');
-  ok(/^BEGIN:VCARD/.test(v) && /FN:Chris Bowser/.test(v) && /ORG:ChrisBowserCopy/.test(v) && /TITLE:Copywriter/.test(v) && /chrisbowsercopy@gmail\.com/.test(v) && /\+447349889590/.test(v) && /linkedin\.com\/in\/chrisbowser/.test(v) && /chrisbowsercopy\.com/.test(v), 'the contact file carries his name, role, email, WhatsApp, LinkedIn and website');
+  ok(/^BEGIN:VCARD/.test(v) && /FN:Chris Bowser/.test(v) && /ORG:ChrisBowserCopy/.test(v) && /TITLE:Founder \| Copywriter/.test(v) && /chrisbowsercopy@gmail\.com/.test(v) && /\+447349889590/.test(v) && /linkedin\.com\/in\/chrisbowser/.test(v) && /chrisbowsercopy\.com/.test(v), 'the contact file carries his name, role, email, WhatsApp, LinkedIn and website');
   const html = (await get('/chrisbowser')).b.toString();
   ok(!/pete|thickett|ptlive|7470|vault[·.\-]it(?!\.co\/chrisbowser)|FCA|house/i.test(html.replace(/<footer class="pc-foot">[\s\S]*?<\/footer>/, '').replace(/<symbol[\s\S]*?<\/symbol>/g, '').replace(/<path d="[^"]*"/g, '')) , "none of Pete's or Vault-It's details or marks are on his card (the owner-approved PT Live Design footer credit is the one exception)");
   ok(!/—/.test(html), 'no em dashes');
@@ -73,7 +73,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(g.pr !== 0 && subjAngle > 0.5 && subjAngle < cardAngle && Math.sign(Math.asin(g.sinY)) !== Math.sign(g.pr), 'his portrait turns the other way and less than the card: card ' + g.pr.toFixed(1) + ' deg, portrait ' + subjAngle.toFixed(1) + ' deg');
       ok(g.wall !== 'none', 'the wall behind him drifts as the card turns'); }
     const front = await p.evaluate(() => document.querySelector('.pc-front').innerText);
-    ok(/Chris Bowser/.test(front) && /Copywriter \| ChrisBowserCopy/i.test(front) && !/Converting website/.test(front), 'the front is clean: logo, name, role and portrait, with the line kept off it');
+    ok(/Chris Bowser/.test(front) && /Founder \| Copywriter/i.test(front) && !/Converting website/.test(front), 'the front is clean: logo, name, role and portrait, with the line kept off it');
     ok(await p.evaluate(() => [...document.querySelectorAll('.pc-front img')].every((i) => i.complete && i.naturalWidth > 100)) && (await get('/chrisbowser/logo.png')).b.length > 1000, 'his logo and photo load');
     ok(await p.evaluate(() => { const c = document.querySelector('.pc-front').getBoundingClientRect(), r = document.querySelector('.pc-role').getBoundingClientRect(), ph = document.querySelector('.pc-photo').getBoundingClientRect(); return ph.bottom <= c.bottom - 2 && ph.right <= c.right - 2 && r.right <= ph.left + 2; }), 'his portrait sits inside the front and clear of the name and role');
     await p.locator('.pc').click(); await p.waitForTimeout(800);
@@ -126,6 +126,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(!fr.frame && fr.bd === '0px', 'there is no border round the copy');
       ok(fr.fs >= 12, 'the copy is larger: ' + fr.fs.toFixed(1) + 'px at 390'); }
     { const fl = await q.evaluate(() => Object.fromEntries(['.pc-url','.pc-role','.pc-brole','.pc-tap'].map((s) => [s, parseFloat(getComputedStyle(document.querySelector(s)).fontSize)]))); for (const k in fl) ok(fl[k] >= 10.4, k + ' is at least 10.5px at 390: ' + fl[k].toFixed(1)); }
+    ok(await q.evaluate(() => ['.pc-role', '.pc-brole'].every((k) => document.querySelector(k).textContent.trim() === 'Founder | Copywriter')), 'both role lines read Founder | Copywriter');
     ok(await q.evaluate(() => { const t = document.querySelector('.pc-tap'); return t.textContent.trim() === 'SCAN' && !/tap/i.test(t.textContent); }), 'the card says SCAN, not tap, until there is an NFC tag');
     ok(await q.evaluate(() => !!document.getElementById('pc-l1').querySelector('.pc-cursor') || !!document.getElementById('pc-l2').querySelector('.pc-cursor')), 'the cursor sits inside the copy so typing does not shift the layout');
     { const ft = await q.evaluate(() => { const f = document.querySelector('.pc-foot'); if (!f) return null; const img = f.querySelector('img'), btn = f.querySelector('a.pc-get'), pub = f.querySelector('.pc-pub'), cs = btn && getComputedStyle(btn), rb = btn && btn.getBoundingClientRect(), rp = pub.getBoundingClientRect(), ri = img.getBoundingClientRect();
