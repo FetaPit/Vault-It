@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '../../..'), OUT = __dirname, MEDIA = path.
 const MEDIA_URL = 'https://media.vault-it.co/';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const CHROME = process.env.CHROME || path.join(os.homedir(), 'AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe');
-const W = 560, FW = 424, H = 48, SCALE = 2;   // W: the card; FW: the footer image, left aligned at its natural size so it shrinks less on a phone
+const W = 560, FW = 360, H = 44, SCALE = 2;   // W: the card; FW: the footer image, left aligned at its natural size so it shrinks less on a phone
 const TURN_MS = 900, FRAME_MS = 40, N = Math.round(TURN_MS / FRAME_MS);   // frames 0..N; frame N is the rest state again
 const HOLD_MS = 2400;
 
@@ -27,33 +27,28 @@ const icon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-logo-mark-full.svg'
   .replace('<g class="ticks" style="', '<g class="ticks" id="ticks" style="');
 if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks group to turn');
 // PT Live Design colours (owner's slide, 4 Nov): black and white with deep teal #006A80, bold wide capitals.
-const PTL_TEAL = '#006A80';
+const TEAL_DEEP = '#007F7B';   // brand --teal-deep (Pedro, 27 Nov: PT Live's own #006A80 is no longer used)
+const CHAKRA = 'file://' + path.join(ROOT, 'brand/fonts/chakra-petch/chakra-petch-700.woff2');
+const FACE = `@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${CHAKRA}) format('woff2')}`;
+const NAMEIMG = {};   // name -> {file, w}: the name drawn as a small 2x PNG in Chakra Petch (mail clients do not load web fonts)
 // Only the P and T (brand/ptlive/pt-live-design-mark.png: the owner's logo with its construction grid taken out).
 const logoPath = arg('--ptl-logo') || path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png');
 const logoExt = path.extname(logoPath).slice(1).toLowerCase(), logoMime = logoExt === 'svg' ? 'image/svg+xml' : 'image/' + (logoExt === 'jpg' ? 'jpeg' : logoExt);
 // Owner, 4 Nov: Vault-It leads; the PT mark small in the bottom right with "Published by PT Live Design" at 6 pt (8 px).
-const credit = `<div class="cr"><img src="data:${logoMime};base64,${fs.readFileSync(logoPath).toString('base64')}" alt=""><span>Published by PT Live Design</span></div>`;
-const tagline = (eyebrow, colour) => `<div class="tg"><div class="eb" style="color:${colour}">${eyebrow}</div><div class="tg1">Get out of the red</div><div class="tg2">and into your home.</div></div>`;
-const FOOTERS = {
-  'founder': { right: '', credit: true, alt: 'Vault-It, published by PT Live Design' },
-  'vault-it-founder': { right: tagline('From the founder', '#E8C56A'), alt: 'Vault-It. Get out of the red and into your home.' },
-  'vault-it': { right: tagline('The Vault-It team', '#44C0B9'), alt: 'Vault-It. Get out of the red and into your home.' },
-};
+const tagline = `<div class="tg"><div>Get out of the <span style="color:#FF4D63">red</span></div><div>and into your <span style="color:#F5DC4A">home.</span></div></div>`;
+const ALT = 'Vault-It. Get out of the red and into your home.';
+const FOOTERS = { 'founder': { right: tagline, alt: ALT }, 'vault-it-founder': { right: tagline, alt: ALT }, 'vault-it': { right: tagline, alt: ALT } };
 const frameHtml = (f) => `<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Lexend:wght@400;800&family=Share+Tech+Mono&display=block" rel="stylesheet">
-<style>html,body{margin:0;width:${FW}px;height:${H}px;background:#080D14;overflow:hidden}
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet">
+<style>${FACE}
+html,body{margin:0;width:${FW}px;height:${H}px;background:#080D14;overflow:hidden}
 #s{width:${FW}px;height:${H}px;display:flex;align-items:center;justify-content:flex-start;gap:14px;padding-left:22px;box-sizing:border-box}
-.vi{display:flex;align-items:center;gap:8px}.ic{width:34px;height:34px}.ic svg{width:100%;height:100%;display:block}
+.vi{display:flex;align-items:center;gap:8px}.ic{width:30px;height:30px}.ic svg{width:100%;height:100%;display:block}
 .wm{font-family:'Syne';font-weight:800;font-size:21px;letter-spacing:-.02em;color:#E8E8E8;display:inline-flex;align-items:baseline;white-space:nowrap}
 .wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)}
 .div{width:1px;height:26px;background:#15302F}
-.cr{display:flex;align-items:center;gap:5px;font-family:'Lexend';font-weight:400;font-size:9px;line-height:1;color:#9AA0A6;white-space:nowrap}
-.cr img{height:13px;width:auto;display:block}
-.tg{font-family:'Syne';font-weight:800;font-size:11px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
-.eb{font-family:'Share Tech Mono';font-weight:400;font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1px}
-.tg1{color:#E8E8E8}.tg2{color:#44C0B9}</style>
-<div id="s"><div class="vi"><span class="ic">${icon}</span><span class="wm">Vault<i class="dot"></i><b>It</b></span></div>
-${f.right ? '<div class="div"></div>' + f.right : ''}${f.credit ? '<div class="div"></div>' + credit : ''}</div>
+.tg{font-family:'Chakra Petch';font-weight:700;font-size:12px;line-height:1.2;white-space:nowrap;color:#E8E8E8}</style>
+<div id="s"><div class="vi"><span class="ic">${icon}</span><span class="wm">Vault<i class="dot"></i><b>It</b></span></div><div class="div"></div>${f.right}</div>
 <script>
 // cubic-bezier(.2,.8,.2,1), the brand book's transition on the tick ring
 const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -65,9 +60,9 @@ window.setFrame = (t) => { document.getElementById('ticks').style.transition = '
 </script>`;
 
 // ---------- e-mail pieces (same shell and inline styles as docs/marketing/build_emails.js) ----------
-const F_D = "'Syne','Helvetica Neue',Helvetica,Arial,sans-serif", F_B = "'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif", F_M = "'Share Tech Mono',Menlo,Consolas,'Courier New',monospace";
+const F_D = "'Chakra Petch','Helvetica Neue',Arial,sans-serif", F_B = "'DM Sans','Helvetica Neue',Helvetica,Arial,sans-serif", F_M = "'Share Tech Mono',Menlo,Consolas,'Courier New',monospace";
 const EYEBROW = `margin:0 0 8px;font-family:${F_M};font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#44C0B9`;
-const H1 = `margin:0 0 14px;font-family:${F_D};font-size:22px;font-weight:800;line-height:1.25;color:#E8E8E8`;
+const H1 = `margin:0 0 14px;font-family:${F_D};font-size:22px;font-weight:700;line-height:1.25;color:#E8E8E8`;
 const P = 'margin:0 0 16px;font-size:15px;line-height:1.6;color:#9AA0A6';
 const SMALL = 'margin:0 0 6px;font-size:12px;line-height:1.6;color:#9AA0A6';
 const BTN = `display:inline-block;background:#E8C56A;color:#1A1400;text-decoration:none;font-family:${F_D};font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:15px 24px;border-radius:12px`;
@@ -88,9 +83,9 @@ const PEOPLE = {
 function signature(who, img) {
   const p = PEOPLE[who];
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
-${p.photo ? `<td valign="middle" style="padding:0 12px 0 0"><img src="${img('founder.jpg')}" width="52" height="52" alt="Pete Thickett" style="display:block;border:0;width:52px;height:52px;border-radius:50%;border:2px solid #15302F"></td>` : ''}
+${p.photo ? `<td valign="middle" style="padding:0 12px 0 0"><img src="${img('founder.jpg')}" width="48" height="48" alt="Pete Thickett" style="display:block;border:0;width:48px;height:48px;border-radius:50%;border:2px solid #15302F"></td>` : ''}
 <td valign="middle" style="font-family:${F_B}">
-<p style="margin:0 0 2px;font-family:${F_D};font-size:16px;font-weight:800;line-height:1.2;color:#E8E8E8">${p.name}</p>
+<p style="margin:0 0 1px;line-height:0"><img src="${img(NAMEIMG[p.name].file)}" width="${NAMEIMG[p.name].w}" height="24" alt="${p.name}" style="display:block;border:0;height:24px;width:${NAMEIMG[p.name].w}px;font:700 17px/24px Arial,Helvetica,sans-serif;color:#E8E8E8"></p>
 <p style="margin:0 0 3px;font-size:12px;line-height:1.35;color:#9AA0A6">${p.role}</p>
 ${links(p.links)}
 </td></tr></table>`;
@@ -99,15 +94,15 @@ const footer = (who, img) => `<a href="https://vault-it.co" style="text-decorati
 const legal = `<p style="${SMALL}">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p>
 <p style="${SMALL}">Not regulated by the FCA. Not financial advice.</p>`;
 // Signatures: one compact strip, no taller than the footer graphic above it (owner, 4 Nov).
-const legalStrip = `<p style="margin:0;font-size:9px;line-height:1.4;color:#9AA0A6">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ. ${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p>`;
+const legalStrip = (img) => `<p style="margin:0 0 2px;font-size:10.5px;line-height:1.45;color:#E8E8E8">${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p><p style="margin:0;font-size:10.5px;line-height:1.45;color:#9AA0A6"><img src="${img('pt-mark.png')}" height="12" alt="" style="border:0;height:12px;width:auto;vertical-align:-2px;margin-right:5px">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p>`;
 function email(img) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{{Subject line}}</title></head>
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><style>@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${MEDIA_URL}chakra-petch-700.woff2) format('woff2')}</style><title>{{Subject line}}</title></head>
 <body style="margin:0;padding:0;background:#080808;color:#E8E8E8;font-family:${F_B}">
 <!-- Founder template. Replace every {{...}}. For a one-to-one e-mail delete the unsubscribe line; for a list send keep it and give it your provider's unsubscribe link. -->
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#080808">{{Preview text, about 90 characters}}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#080808;padding:36px 16px"><tr><td align="center">
 <table role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #15302F;border-radius:18px;max-width:${W}px;width:100%;overflow:hidden">
-<tr><td style="height:3px;line-height:3px;font-size:0;background:#44C0B9;background-image:linear-gradient(90deg,#44C0B9,${PTL_TEAL})">&nbsp;</td></tr>
+<tr><td style="height:3px;line-height:3px;font-size:0;background:#44C0B9;background-image:linear-gradient(90deg,#44C0B9,${TEAL_DEEP})">&nbsp;</td></tr>
 <tr><td style="padding:30px 32px 6px">
 <p style="${EYEBROW}">From the founder</p>
 <h1 style="${H1}">{{Headline}}</h1>
@@ -135,7 +130,7 @@ function signatureOnly(who, img) {
 <table id="sig" role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #15302F;border-radius:14px;max-width:${W}px;width:100%;overflow:hidden">
 <tr><td style="padding:14px 22px 10px">${signature(who, img)}</td></tr>
 <tr><td style="padding:0">${footer(who, img)}</td></tr>
-<tr><td style="padding:6px 22px 7px;border-top:1px solid #15302F">${legalStrip}</td></tr>
+<tr><td style="padding:6px 22px 7px;border-top:1px solid #15302F">${legalStrip(img)}</td></tr>
 </table></body></html>`;
 }
 
@@ -169,8 +164,8 @@ async function browser() {
     for (const [who, f] of Object.entries(FOOTERS)) {
       const tmp = path.join(os.tmpdir(), `footer-${who}.html`); fs.writeFileSync(tmp, frameHtml(f));
       await b.open(tmp, FW, H);
-      const fonts = await b.evaluate(`(async()=>{const f=["800 34px Syne","400 9px Lexend","12px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
-      if (fonts.includes(false)) throw new Error('A font did not load (Syne, Lexend, Share Tech Mono): ' + fonts);
+      const fonts = await b.evaluate(`(async()=>{const f=["800 34px Syne","700 12px 'Chakra Petch'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
+      if (fonts.includes(false)) throw new Error('A font did not load (Syne, Chakra Petch): ' + fonts);
       const frames = [];
       for (let i = 0; i <= N; i++) { await b.evaluate(`setFrame(${i / N})`); frames.push(await b.shot(FW, H)); }
       fs.writeFileSync(path.join(MEDIA, `${who}-footer.png`), frames[0]);
@@ -180,6 +175,17 @@ async function browser() {
       await sharp(frames, { join: { animated: true } }).gif({ delay, loop: 3, colours: 128, effort: 8, dither: 0, interFrameMaxError: 2 }).toFile(out);
       console.log(`${who}-footer.gif`, Math.round(fs.statSync(out).size / 1024) + ' KB');
     }
+    // the name in Chakra Petch as a small transparent 2x PNG, and the PT mark at 2x for the legal line
+    await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+    for (const [name, file] of [['Pete Thickett', 'name-pete.png'], ['The Vault-It team', 'name-vault-it-team.png']]) {
+      const tmp = path.join(os.tmpdir(), file + '.html');
+      fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:700 18px/24px 'Chakra Petch';color:#E8E8E8;white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${name}</div>`);
+      await b.open(tmp, 300, 40); await b.evaluate("document.fonts.load(\"700 18px 'Chakra Petch'\").then(()=>true)");
+      const w = Math.ceil(await b.evaluate("document.getElementById('n').getBoundingClientRect().width"));
+      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 24)); NAMEIMG[name] = { file, w };
+    }
+    await b.send('Emulation.setDefaultBackgroundColorOverride', {});
+    await sharp(path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png')).resize({ height: 24 }).png().toFile(path.join(MEDIA, 'pt-mark.png'));
     const hosted = (f) => MEDIA_URL + f, local = (f) => '../email-media/public/' + f;
     fs.writeFileSync(path.join(OUT, 'founder-email.html'), email(hosted));
     fs.writeFileSync(path.join(OUT, 'founder-email-preview.html'), email(local));
