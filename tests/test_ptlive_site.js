@@ -22,7 +22,8 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   const BASE = 'http://127.0.0.1:' + srv.address().port;
   const b = await chromium.launch();
   for (const [w, h] of [[390, 844], [1100, 800]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); const bad = []; p.on('requestfailed', (r) => bad.push(r.url())); p.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+    const ctx = await b.newContext({ viewport: { width: w, height: h } }), p = await ctx.newPage(); const bad = []; const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;   // the card's own web fonts: CI keeps outside hosts unreachable, so they may fail there
+    p.on('requestfailed', (r) => { if (!FONTS.test(r.url())) bad.push(r.url()); }); p.on('response', (r) => { if (r.status() >= 400 && !FONTS.test(r.url())) bad.push(r.status() + ' ' + r.url()); });
     for (const u of ['/', '/digital-business-card', '/chrisbowsercopy']) {
       await p.goto(BASE + u, { waitUntil: 'load' }); await p.waitForTimeout(300);
       ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), u + ' at ' + w + 'px does not scroll sideways');
