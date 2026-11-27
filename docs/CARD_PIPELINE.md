@@ -6,7 +6,7 @@ Written 27 Nov 2026. How an enquiry becomes a card with the owner touching it th
 | Piece | Kind | Job |
 |---|---|---|
 | Enquiry form `ptlive.design/digital-business-card` and Supabase function `vcard-enquiry` | live | Emails the enquiry to `pete@ptlive.design` (subject `Card enquiry: <business> (<name>)`) |
-| `card-triage` scheduled task | scheduled task (**not created yet**: the harness refused the call; the owner adds it or allows `create_trigger`, prompt below) | Hourly, 07:17 to 21:17 UK: starts a fresh session that runs `card-intake` and stops at once if there is nothing new |
+| `card-triage` scheduled task | scheduled task (**created 27 Nov 2026, paused**: trig_01PRh6Qso9TeKZFqYqKepnmB, hourly 07:17 to 21:17 UK, fresh session each run, push notification. It stores no Gmail connector, so it cannot read enquiries yet: the owner opens it in the claude.ai routines page, adds the Gmail connector and switches it on; prompt below) | Hourly, 07:17 to 21:17 UK: starts a fresh session that runs `card-intake` and stops at once if there is nothing new |
 | `card-intake` | skill | Reads the enquiry (Gmail connector), writes `cards/<slug>/brief.md`, gets Pedro's design direction, gets `brief-qc`, drafts the client reply and quote, labels the thread, notifies the owner |
 | `pedro` | existing agent | Writes brief sections 4 to 6: design direction, acceptance list, open questions |
 | `brief-qc` | new agent | Independent PASS, FIX or ASK on the brief against the enquiry; PASS writes `cards/<slug>/.brief-qc-pass` (sha256 of the brief) |
