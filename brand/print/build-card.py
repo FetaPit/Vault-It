@@ -1,11 +1,21 @@
 import segno, io, re, base64
 URL="https://vault-it.co/trial"
-q=segno.make(URL,error='q',micro=False,boost_error=False)
-buf=io.BytesIO(); q.save(buf,kind='svg',scale=1,border=0,dark='#44C0B9',light=None,xmldecl=False,svgns=True,nl=False)
-qr=buf.getvalue().decode()
-n=q.symbol_size(border=0)[0]
-qr=re.sub(r' (width|height)="[^"]*"','',qr,count=2)
-qr=qr.replace('<svg ',f'<svg viewBox="0 0 {n} {n}" style="width:100%;height:100%;display:block" shape-rendering="crispEdges" ',1)
+q=segno.make(URL,error='h',micro=False,boost_error=False)
+M=[list(r) for r in q.matrix]; n=len(M)
+TEAL='#44C0B9'; GOLD='#E8C56A'
+def eye(x,y): return (x<7 and y<7) or (x>=n-7 and y<7) or (x<7 and y>=n-7)
+c0=(n-9)//2   # clear 9x9 centre for the V
+rects=[]
+for y in range(n):
+    for x in range(n):
+        if not M[y][x]: continue
+        if c0<=x<c0+9 and c0<=y<c0+9: continue
+        col=GOLD if eye(x,y) else TEAL
+        rects.append(f'<rect x="{x}" y="{y}" width="1.02" height="1.02" fill="{col}"/>')
+sc=7.0/120; ox=n/2-60*sc; oy=n/2-123*sc
+pts=' '.join(f'{ox+px*sc:.3f},{oy+py*sc:.3f}' for px,py in [(60,76),(88,76),(120,126.2),(152,76),(180,76),(120,170)])
+rects.append(f'<polygon points="{pts}" fill="{TEAL}"/>')
+qr=f'<svg viewBox="0 0 {n} {n}" style="width:100%;height:100%;display:block" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'+''.join(rects)+'</svg>'
 mark=open('card/mark.svg').read().replace('class="ticks" style="','style="')
 def font(f,fam,w): return "@font-face{font-family:'%s';font-weight:%s;src:url(data:font/ttf;base64,%s)}"%(fam,w,base64.b64encode(open('card/fonts/'+f,'rb').read()).decode())
 fonts=font('f1.ttf','DM Sans',400)+font('f3.ttf','DM Sans',700)+font('f4.ttf','Share Tech Mono',400)+font('f5.ttf','Syne',800)+font('chakra700.ttf','Chakra Petch',700)
