@@ -195,6 +195,20 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     ok((await q0.evaluate(() => document.getElementById('pc-typed').innerText)) === 'Converting website traffic into\npaying subscribers for FinTech,\nTax & Compliance tools.', 'with reduced motion the three lines are simply there: no typing'); await ctx.close(); }
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }); const q = await ctx.newPage(); await q.goto(BASE + '/chrisbowser', { waitUntil: 'load' }); await q.waitForTimeout(400);
     ok(await q.evaluate(() => getComputedStyle(document.querySelector('.pc-sig')).getPropertyValue('--wx').trim() === '103%' && getComputedStyle(document.querySelector('.pc-quill')).display === 'none' && document.querySelector('.pc-sig').getBoundingClientRect().width > 100), 'with reduced motion the signature simply shows, no flying quill'); await ctx.close(); }
+  // the letters layer is one continuous script (round 28): where the underline crosses the C of Copy the strokes were cut out of the letters, so the writing left blanks; they now belong to the letters and the underline goes over them afterwards
+  { const cx = await b.newContext({ viewport: { width: 390, height: 844 } }); const q4 = await cx.newPage(); await q4.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
+    const g = await q4.evaluate(async (base) => { const load = (n) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = base + '/chrisbowser/' + n; });
+      const px = async (n) => { const i = await load(n), c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); return { d: x.getImageData(0, 0, c.width, c.height).data, w: c.width }; };
+      const [lt, ul, qu, fl] = await Promise.all([px('logo-letters.png'), px('logo-underline.png'), px('quill.png'), px('logo.png')]);
+      const al = (o, x, y) => o.d[(Math.round(y) * o.w + Math.round(x)) * 4 + 3];
+      const cross = [[877, 247], [881, 250], [1008, 249], [1004, 251], [1012, 247]];   // on the two strokes that cross the underline
+      const lettersHave = cross.map(([x, y]) => al(lt, x, y)), ulHave = cross.map(([x, y]) => al(ul, x, y));
+      let union = 0, full = 0, both = 0; for (let y = 0; y < 406; y++) for (let x = 0; x < 1200; x++) { const a = al(lt, x, y) > 128, b = al(ul, x, y) > 128, f = al(fl, x, y) > 128; if (a && b) both++; if (f) full++; if (a || b) union++; }
+      return { lettersHave, ulHave, union, full, both }; }, BASE);
+    ok(g.lettersHave.every((a) => a > 128), 'the letters layer has the C strokes where the underline crosses them (alpha ' + g.lettersHave.join(',') + '), so the writing leaves no blank (round 28)');
+    ok(g.ulHave.every((a) => a < 32), 'those pixels are no longer in the underline layer, so nothing is drawn twice (round 28)');
+    ok(g.both === 0 && g.union >= g.full - 5600 && g.union <= g.full, 'the two layers still partition the logo exactly: no overlap, and letters plus underline plus the quill make the whole signature (round 28): ' + g.union + ' of ' + g.full); await cx.close(); }
+
   // the entry of the signature (round 27): the quill fades in over a few frames and the resting quill only goes once it is fully there; nothing pops, nothing jumps
   { const cx = await b.newContext({ viewport: { width: 390, height: 844 } }); const q3 = await cx.newPage(); await q3.goto(BASE + '/chrisbowser', { waitUntil: 'load' });
     const en = await q3.evaluate(() => { const S = window.__pcSig, qq = document.querySelector('.pc-quill'), sg = document.querySelector('.pc-sig'); S.pause(); const rows = []; for (let t = S.hold - 48; t <= S.hold + 320; t += 16) { S.seek(t); const r = qq.getBoundingClientRect(); rows.push({ t, o: parseFloat(getComputedStyle(qq).opacity), rest: parseFloat(getComputedStyle(sg).getPropertyValue('--qr')), x: r.x, y: r.y }); } return rows; });
