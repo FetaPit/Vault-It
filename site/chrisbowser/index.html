@@ -15,7 +15,7 @@ body{overflow-x:clip;min-height:100vh;min-height:100dvh;background:radial-gradie
 @media(max-width:360px){body{padding-inline:8px}}
 a{color:inherit}
 .pc-hint{margin-bottom:8px;font:12px/1 'Share Tech Mono',monospace;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
-.pc{container-type:inline-size;width:min(100%,520px);aspect-ratio:85/55;perspective:1100px;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.pc{container-type:inline-size;width:min(100%,520px);aspect-ratio:85/55;perspective:1100px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .pc:active{cursor:grabbing}
 .pc-body{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-12deg));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 .pc-body.drag{transition:none}
@@ -145,7 +145,7 @@ var card=document.querySelector('.pc'),body=card.querySelector('.pc-body');
 var gRaf=0,gLast='',gStill=0;function glow(){gRaf=0;var r=body.getBoundingClientRect(),w=card.offsetWidth||1,h=card.offsetHeight||1,gw=Math.max(.02,Math.min(1,r.width/w)),gh=Math.max(.02,Math.min(1,r.height/h)),key=gw.toFixed(3)+'/'+gh.toFixed(3);card.style.setProperty('--gw',gw.toFixed(3));card.style.setProperty('--gh',gh.toFixed(3));if(key===gLast){if(++gStill>20)return}else{gStill=0;gLast=key}gRaf=requestAnimationFrame(glow)}
 function kick(){gStill=0;if(!gRaf)gRaf=requestAnimationFrame(glow)}addEventListener('resize',kick);
 function get(k){return parseFloat(body.style.getPropertyValue(k))||0}
-function set(y,x){kick();body.style.setProperty('--ry',y+'deg');body.style.setProperty('--sh',y);body.style.setProperty('--pr',((y+180)%360+360)%360-180);if(x!=null){body.style.setProperty('--rx',x+'deg');body.style.setProperty('--sv',x)}if(window.__pcSigRedraw)window.__pcSigRedraw()}
+function set(y,x){kick();body.style.setProperty('--ry',y+'deg');body.style.setProperty('--sh',y);body.style.setProperty('--pr',((y+180)%360+360)%360-180);if(x!=null){body.style.setProperty('--rx',x+'deg');body.style.setProperty('--sv',(57.3*Math.sin(x*Math.PI/180)).toFixed(2))}if(window.__pcSigRedraw)window.__pcSigRedraw()}
 function side(y){var a=((y%360)+360)%360;return a>90&&a<270?'back':'front'}
 function say(){card.setAttribute('aria-label','Chris Bowser, ChrisBowserCopy business card, showing the '+side(get('--ry'))+'. Tap or press Enter to flip.')}
 var sig=document.querySelector('.pc-sig'),rm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -211,15 +211,15 @@ function got(){if(++loaded>=3)start()}
 [[LET,'logo-letters.png'],[UND,'logo-underline.png'],[QUI,'quill.png']].forEach(function(p){p[0].onload=got;p[0].onerror=got;p[0].src='chrisbowser/'+p[1]});
 setTimeout(start,2500);addEventListener('resize',function(){size();if(ready&&raf===0&&last)paint(last)});
 
-function settle(){var y=get('--ry'),t=Math.round(y/180)*180;set(t,4);say();}
-function flip(){var y=Math.round(get('--ry')/180)*180;body.classList.remove('drag');set(y+180,4);say()}
+/* the card turns on both axes; on release it eases to the nearest upright face: a whole turn of 180 degrees on the vertical axis (front or back), a whole turn of 360 on the horizontal one, so it is never left tilted or upside down */
+function settle(){var y=get('--ry'),x=get('--rx'),t=Math.round(y/180)*180,u=Math.round((x-4)/360)*360+4;set(t,u);say();}
+function flip(){var y=Math.round(get('--ry')/180)*180;body.classList.remove('drag');set(y+180,Math.round((get('--rx')-4)/360)*360+4);say()}
 set(-12,4);
 setTimeout(function(){if(get('--ry')===-12)set(0,4)},700);
 var down=null,moved=false;
 card.addEventListener('pointerdown',function(e){down={x:e.clientX,y:e.clientY,ry:get('--ry'),rx:get('--rx'),id:e.pointerId};moved=false});
 window.addEventListener('pointermove',function(e){if(!down||e.pointerId!==down.id)return;var dx=e.clientX-down.x,dy=e.clientY-down.y;
- if(!moved&&Math.abs(dx)<6&&Math.abs(dy)<6)return;if(!moved&&Math.abs(dy)>Math.abs(dx)*1.4&&e.pointerType!=='mouse'){down=null;return}
- moved=true;body.classList.add('drag');set(down.ry+dx*0.6,Math.max(-18,Math.min(18,down.rx-dy*0.15)))});
+ if(!moved&&Math.abs(dx)<6&&Math.abs(dy)<6)return; moved=true;body.classList.add('drag');set(down.ry+dx*0.6,down.rx-dy*0.6)});
 function up(e){if(!down||e.pointerId!==down.id)return;body.classList.remove('drag');if(moved)settle();else flip();down=null}
 window.addEventListener('pointerup',up);window.addEventListener('pointercancel',function(e){if(down&&moved){body.classList.remove('drag');settle()}down=null});
 card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});

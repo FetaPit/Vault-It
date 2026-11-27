@@ -64,6 +64,22 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width / 2 + 40, bb.y + bb.height / 2, { steps: 4 });
       const during = await bp(); await p.mouse.up(); await p.waitForTimeout(900);
       ok(before !== during, 'the gold shine moves when the card is dragged: ' + before + ' -> ' + during); }
+    /* round 33: the card turns on both axes with a drag, and eases back to the nearest upright face on release */
+    { const rot = () => p.evaluate(() => { const b = document.querySelector('.pc-body'); return { rx: parseFloat(b.style.getPropertyValue('--rx')), ry: parseFloat(b.style.getPropertyValue('--ry')) }; });
+      const bb = await p.locator('.pc').boundingBox(), cx = bb.x + bb.width / 2, cy = bb.y + bb.height / 2; await p.waitForTimeout(700);
+      await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy + 150, { steps: 8 }); const d1 = await rot();
+      ok(Math.abs(d1.rx) > 40, 'dragging straight down turns the card over its horizontal axis well past the old 18 degree tilt: rx ' + d1.rx.toFixed(0));
+      await p.mouse.up(); await p.waitForTimeout(900); const r1 = await rot(); const up1 = (v, m) => Math.abs(((v % m) + m + m / 2) % m - m / 2);
+      ok(up1(r1.rx - 4, 360) < 1 && up1(r1.ry, 180) < 1, 'on release it eases back to an upright face: rx ' + r1.rx.toFixed(1) + ', ry ' + r1.ry.toFixed(1));
+      await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx, cy - 330, { steps: 12 }); const d2 = await rot();
+      ok(Math.abs(d2.rx - r1.rx) > 150, 'a long drag goes more than half way over: rx ' + d2.rx.toFixed(0));
+      await p.mouse.up(); await p.waitForTimeout(900); const r2 = await rot();
+      ok(up1(r2.rx - 4, 360) < 1 && up1(r2.ry, 180) < 1, 'past half way it carries on over to the next upright face, never left tilted or upside down: rx ' + r2.rx.toFixed(1) + ', ry ' + r2.ry.toFixed(1));
+      await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + 90, cy + 90, { steps: 8 }); const d3 = await rot();
+      ok(Math.abs(d3.rx - r2.rx) > 20 && Math.abs(d3.ry - r2.ry) > 20, 'a diagonal drag turns both axes at once: rx ' + d3.rx.toFixed(0) + ', ry ' + d3.ry.toFixed(0));
+      await p.mouse.up(); await p.waitForTimeout(900); const r3 = await rot(); ok(up1(r3.rx - 4, 360) < 1 && up1(r3.ry, 180) < 1, 'and settles upright again: ' + r3.rx.toFixed(1) + ', ' + r3.ry.toFixed(1));
+      ok(await p.evaluate(() => getComputedStyle(document.querySelector('.pc')).touchAction === 'none'), 'on a phone a finger drag on the card turns it both ways (the page scrolls from outside the card)');
+      await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(900); await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(900); }
     { await p.waitForTimeout(700);
       const get2 = () => p.evaluate(() => { const m = getComputedStyle(document.querySelector('.pc-subj')).transform, pr = parseFloat(getComputedStyle(document.querySelector('.pc-body')).getPropertyValue('--pr')) || 0, wall = getComputedStyle(document.querySelector('.pc-wall')).transform;
         const a = m === 'none' ? [] : m.replace(/matrix3d\(|matrix\(|\)/g, '').split(',').map(Number); return { m, pr, wall, sinY: a.length === 16 ? a[8] : 0 }; });
