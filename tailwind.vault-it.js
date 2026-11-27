@@ -26,7 +26,8 @@ module.exports = {
         "yellow": "#F5DC4A"
 },
       fontFamily: {
-        display: ['Syne', 'Arial', 'sans-serif'],
+        display: ['"DM Sans"', 'Arial', 'sans-serif'],
+        wordmark: ['Syne', 'Arial', 'sans-serif'], // wordmark only
         body: ['"DM Sans"', 'Arial', 'sans-serif'],
         mono: ['"Share Tech Mono"', 'monospace']
       },

@@ -10,6 +10,6 @@ A new brand is being applied. Design files are in `brand/`. Open `brand/vault-it
 - The new house builder and net worth scene ship behind flags (`?house=new`, `?nw=new`, or `localStorage` `vi-flag-house` and `vi-flag-nw`). The current builder stays the default until the owner says otherwise.
 - Do not change how deposits, prices, house types, levels or saved data work. Brick value comes from the app's own price and deposit: `depositTarget * 0.77 / bricksTotal`.
 - Do not touch Supabase, secrets, migrations or the edge functions.
-- No new outside hosts. Fonts: Syne, DM Sans, Share Tech Mono only.
+- No new outside hosts. Fonts: DM Sans, Share Tech Mono, and Syne for the wordmark only (`--font-wordmark`, `.wm`). Headlines, buttons and tabs are DM Sans 700. Run `bash brand-check.sh` before committing brand work.
 - British English, sentence case, **no em dashes**. Keep "Not regulated by the FCA. Not financial advice." visible. Respect `prefers-reduced-motion`. Pages must never scroll sideways.
 - Tagline: **Get out of the red and into your home.** Name is written Vault·It with a brick separator, never a hyphen.

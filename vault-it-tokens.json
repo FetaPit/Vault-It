@@ -90,7 +90,8 @@
     }
   },
   "font": {
-    "display": "Syne",
+    "display": "DM Sans",
+    "wordmark": "Syne (wordmark only)",
     "body": "DM Sans",
     "mono": "Share Tech Mono"
   },

@@ -48,7 +48,7 @@ These were read from the live repo, so use them instead of guessing.
 
 - **No new framework or build step** unless the repo already has one. The app looks like a single large HTML file with inline CSS and JS (the saved page was about 570 KB). Confirm in Step 0 and keep the same architecture.
 - **No new dependencies.** The engine uses plain WebGL and canvas 2D. Do not introduce three.js.
-- **Fonts stay:** Syne (display), DM Sans (body), Share Tech Mono (numbers, labels). Remove unused fonts (see 5.2).
+- **Fonts:** DM Sans (headlines, navigation, buttons, body), Share Tech Mono (numbers, labels). **Syne is the wordmark only**, via `--font-wordmark` and `.wm`. `--font-display` now means DM Sans 700. Never set a headline, tagline or offer in Syne, on screen or in print. Remove unused fonts (see 5.2).
 - **British English, sentence case**, no em dashes in any copy.
 - **Compliance line stays visible:** "Not regulated by the FCA. Not financial advice."
 - **Never break existing user data or saved state.** This is a visual and behavioural refresh.
@@ -131,7 +131,7 @@ Accepted when: no inline hand-drawn icon remains where a pack icon exists, every
 
 This is the main navigation. The dot before each icon is removed: the icon now carries the tab colour.
 
-Anatomy of a tab: icon (18px) + label (Syne 600, 12px, +0.14em tracking, uppercase) + optional badge. Underline 2px in the tab colour. Active tab: label becomes `--text`, underline and soft shadow in the tab colour, icon breathes on the 2.8 second beat (`tabglow` keyframes). In Daylight the icon glow animation is off, underline stays.
+Anatomy of a tab: icon (18px) + label (DM Sans 600, 12px, +0.14em tracking, uppercase) + optional badge. Underline 2px in the tab colour. Active tab: label becomes `--text`, underline and soft shadow in the tab colour, icon breathes on the 2.8 second beat (`tabglow` keyframes). In Daylight the icon glow animation is off, underline stays.
 
 | Tab | Icon id | Colour token | Dark | Daylight |
 | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ Accepted when: every screen is usable in Daylight with no invisible text, no neo
 
 ### Phase 8: Logo and wordmark
 
-- Wordmark: Syne 800. "Vault" in `--text`, then a small brick, then "It" in `--teal`. The brick sits on the baseline (`translateY(-.06em)`), `.3em` wide, `.17em` tall, radius 2px. It is a separator, never a hyphen. The app currently writes "Vault-It" with a hyphen and uses two colourways. Standardise on the brick.
+- Wordmark: Syne 800 (the only use of Syne). "Vault" in `--text`, then a small brick, then "It" in `--teal`. The brick sits on the baseline (`translateY(-.06em)`), `.3em` wide, `.17em` tall, radius 2px. It is a separator, never a hyphen. The app currently writes "Vault-It" with a hyphen and uses two colourways. Standardise on the brick.
 - Mark: use the SVG files. Full (96px and up), Mid (40 to 96px), Micro (under 40px, also the favicon and PWA icon). Clear space is a quarter of the icon height. Use the Daylight variants on light surfaces for the header only; elsewhere the built in dark disc works on any background.
 - Update `<title>`, `og:title`, and the hero H1 to the new tagline: **Get out of the red and into your home.** The current site hero still says "From debt to owning your home outright".
 

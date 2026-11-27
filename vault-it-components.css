@@ -1,7 +1,7 @@
 /* Vault·It component rules extracted from the brand book. Requires vault-it-tokens.css.
  * Menu bar, 3D stage, rail, status line, pop, pills, stats, icon tiles, built-state glow, tracker view toggle. */
 [data-theme="light"] .stage3d::after{opacity:.7}
-.wm{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:baseline;color:var(--text)}
+.wm{font-family:var(--font-wordmark);font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:baseline;color:var(--text)}
 .wm b{font-weight:inherit;color:var(--teal);text-shadow:var(--tglow)}
 .wm .dot{display:inline-block;width:.3em;height:.17em;background:var(--teal);border-radius:2px;margin:0 .07em;transform:translateY(-.06em);box-shadow:var(--dglow)}
 .ic{display:inline-block;line-height:0;flex:none}
@@ -24,7 +24,7 @@
 .vi-stat span{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:6px}
 .vi-kpi{background:var(--surf2);border:1px solid var(--line);border-radius:var(--r-tile);padding:16px;min-width:200px;flex:1;color:var(--text)}
 .vi-kpi .lbl{display:flex;align-items:center;gap:8px;color:var(--teal)}
-.vi-kpi .n{font-family:var(--font-display);font-size:34px;font-weight:800;margin:6px 0 2px;color:var(--text);font-variant-numeric:tabular-nums}
+.vi-kpi .n{font-family:var(--font-display);font-size:34px;font-weight:700;margin:6px 0 2px;color:var(--text);font-variant-numeric:tabular-nums}
 .vi-kpi .n.red{color:var(--red)}.vi-kpi small{color:var(--muted);font-family:var(--font-mono);font-size:13px}
 .vi-pills{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .vi-pill{font-family:var(--font-mono);font-size:14px;letter-spacing:.06em;padding:8px 16px;border-radius:var(--r-pill);border:1.5px solid var(--gold);color:var(--gold);background:var(--pillbg)}
@@ -50,10 +50,10 @@
 .vi-tabs a.on{color:var(--gold);border-bottom-color:var(--gold)}
 .vi-toast{border:1px solid var(--teal);background:var(--toastbg);color:var(--teal);font-family:var(--font-mono);padding:14px 18px;border-radius:12px;box-shadow:0 0 22px rgba(68,192,185,.25)}
 .vi-price{background:var(--surf2);border:1px solid var(--gold);border-radius:var(--r-card);padding:24px;max-width:340px;width:100%;color:var(--text);box-shadow:0 0 28px rgba(232,197,106,.12)}
-.vi-price .p{font-family:var(--font-display);font-size:44px;font-weight:800;color:var(--gold)}
+.vi-price .p{font-family:var(--font-display);font-size:44px;font-weight:700;color:var(--gold)}
 .vi-price .p small{font-size:16px;font-weight:600;color:var(--muted)}
 .vi-price ul{padding-left:20px;margin:14px 0 20px;color:var(--muted)}
-.vi-usp{display:inline-block;background:var(--goldf);color:var(--on-gold);font:800 10px var(--font-display);letter-spacing:.14em;padding:3px 8px;border-radius:6px}
+.vi-usp{display:inline-block;background:var(--goldf);color:var(--on-gold);font:700 10px var(--font-display);letter-spacing:.14em;padding:3px 8px;border-radius:6px}
 .tab{font:700 12px var(--font-display);letter-spacing:.12em;text-transform:uppercase;padding:10px 14px;border-radius:var(--r-pill);border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:40px;box-shadow:inset 0 0 0 1.5px var(--line2)}
 .tab[aria-pressed="true"]{background:var(--goldf);color:var(--on-gold);box-shadow:none}
 .stage3d{position:relative;margin-top:22px;border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--stage-bg);box-shadow:var(--glow)}
@@ -104,7 +104,7 @@
 .vi-tabs a.on{color:var(--text);border-bottom-color:var(--tc,var(--gold));box-shadow:0 8px 14px -12px var(--tc,var(--gold))}
 .vi-tabs a.on .ic{animation:tabglow var(--pulse) ease-in-out infinite}
 @keyframes tabglow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 6px var(--tc,var(--teal)))}}
-.vi-pro{display:inline-block;border:1px solid var(--brass);color:var(--brass);font:800 9px var(--font-display);letter-spacing:.14em;padding:2px 6px;border-radius:6px}
+.vi-pro{display:inline-block;border:1px solid var(--brass);color:var(--brass);font:700 9px var(--font-display);letter-spacing:.14em;padding:2px 6px;border-radius:6px}
 .vi-subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;width:100%}
 .vi-sub{display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:12px;border:1px solid var(--line2);background:var(--surf2);color:var(--muted);font:600 12px var(--font-display);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;min-height:44px}
 .vi-sub .ic{width:18px;height:18px;color:var(--tc)}
