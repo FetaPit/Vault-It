@@ -9,7 +9,7 @@ qr=qr.replace('<svg ',f'<svg viewBox="0 0 {n} {n}" style="width:100%;height:100%
 mark=open('card/mark.svg').read().replace('class="ticks" style="','style="')
 def font(f,fam,w): return "@font-face{font-family:'%s';font-weight:%s;src:url(data:font/ttf;base64,%s)}"%(fam,w,base64.b64encode(open('card/fonts/'+f,'rb').read()).decode())
 fonts=font('f1.ttf','DM Sans',400)+font('f3.ttf','DM Sans',700)+font('f4.ttf','Share Tech Mono',400)+font('f5.ttf','Syne',800)+font('chakra700.ttf','Chakra Petch',700)
-house=base64.b64encode(open('house-fade.png','rb').read()).decode()
+house=base64.b64encode(open('card-bg.png','rb').read()).decode()
 bricks=''.join('<i></i>' for _ in range(7))
 html=f"""<!doctype html><html lang="en-GB"><meta charset="utf-8"><title>Vault·It trial card</title>
 <style>{fonts}
@@ -31,7 +31,7 @@ html,body{{width:91.6mm;background:#080808}}
 .bricks i:nth-child(6){{background:var(--gold)}}
 .bricks i:nth-child(7){{opacity:.25;background:var(--teal)}}
 /* FRONT */
-.f .house{{position:absolute;right:-1mm;top:9mm;height:49mm;width:auto;}}
+.f .house{{position:absolute;left:0;top:0;width:100%;height:100%}}
 .f .mk{{position:absolute;left:0;top:0;width:12mm;height:12mm}}
 .f .wm{{position:absolute;left:14.2mm;top:.4mm;font-size:21pt;line-height:1}}
 .f .tag{{position:absolute;left:14.2mm;top:9.8mm;font-size:5.9pt;letter-spacing:.075em;text-transform:uppercase;color:var(--muted);white-space:nowrap}}
@@ -68,7 +68,6 @@ html,body{{width:91.6mm;background:#080808}}
  <div class="sub">Every pound saved builds your future.</div>
  <div class="badge mono">30 days free</div>
  <div class="url mono">vault-it.co/trial</div>
- <div class="bricks">{bricks}</div>
 </div></section>
 <section class="pg b"><div class="scan"></div><div class="safe">
  <div class="l">
