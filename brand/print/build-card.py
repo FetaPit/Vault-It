@@ -43,10 +43,10 @@ html,body{{width:91.6mm;background:#080808}}
 /* FRONT */
 .f .house{{position:absolute;left:0;top:0;width:100%;height:100%}}
 .f .mk{{position:absolute;left:0;top:0;width:12mm;height:12mm}}
-.f .wm{{position:absolute;left:14.2mm;top:.4mm;font-size:21pt;line-height:1}}
-.f .tag{{position:absolute;left:14.2mm;top:9.8mm;font-size:5.9pt;letter-spacing:.075em;text-transform:uppercase;color:var(--muted);white-space:nowrap}}
+.f .wm{{position:absolute;left:14.2mm;top:1.5mm;font-size:16.8pt;line-height:1}}
+.f .tag{{position:absolute;left:14.2mm;top:8.3mm;font-size:4.9pt;letter-spacing:.075em;text-transform:uppercase;color:var(--muted);white-space:nowrap}}
 .f h1{{position:absolute;left:0;top:17mm;width:43mm;font-size:11pt;line-height:1.2;letter-spacing:.005em}}
-.f h1 .r{{color:var(--red)}} .f h1 .g{{color:var(--gold)}}
+.f h1 .t{{color:var(--teal)}} .f h1 .r{{color:var(--red)}} .f h1 .g{{color:var(--gold)}}
 .f .sub{{position:absolute;left:0;top:28.4mm;font-size:6.2pt;color:var(--muted)}}
 .f .url{{position:absolute;left:0;bottom:4.6mm;font-size:6.4pt;color:var(--teal);letter-spacing:.06em}}
 .f .badge{{position:absolute;left:0;bottom:9.2mm;border:.25mm solid var(--gold);color:var(--gold);border-radius:99mm;padding:.8mm 2.4mm;font-size:6pt;letter-spacing:.1em;text-transform:uppercase}}
@@ -74,7 +74,7 @@ html,body{{width:91.6mm;background:#080808}}
  <div class="mk">{mark}</div>
  <div class="wm">Vault<span class="dot"></span><b>It</b></div>
  <div class="tag mono">Finance you can see and build</div>
- <h1 class="hd">Get out of the <span class="r">red</span> and into your <span class="g">home.</span></h1>
+ <h1 class="hd"><span class="t">Get out</span> of the <span class="r">red</span> and <span class="t">into</span> your <span class="g">home.</span></h1>
  <div class="sub">Every pound saved builds your future.</div>
  <div class="badge mono">30 days free</div>
  <div class="url mono">vault-it.co/trial</div>
