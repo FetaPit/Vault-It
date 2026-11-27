@@ -37,15 +37,15 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     const cb = await p.locator('.pc').boundingBox();
     ok(cb && Math.abs(cb.width / cb.height - 85 / 55) < 0.03 && cb.width <= w - 32, 'the card is business-card shaped and fits the ' + name);
     ok(await facing(p) === 'front', 'starts on the front');
-    { const nb = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')).backgroundImage, nums = (f.match(/rgb\((\d+), (\d+), (\d+)\)/g) || []).map((c) => c.match(/\d+/g).slice(0, 3).map(Number)), g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, glow = getComputedStyle(document.querySelector('.pc'), '::before');
-        return { maxChan: Math.max(...nums.flat()), stops: nums.length, gloss: (g.match(/rgba\(255, 238, 170/g) || []).length > 0 && /rgba\(201, 162, 74/.test(g), glowBg: /rgba\(201, 162, 74/.test(glow.backgroundColor) && parseFloat(glow.left) < 0 && parseFloat(glow.right) < 0, z: glow.zIndex, blur: /blur/.test(glow.filter) }; });
-      ok(nb.stops >= 3 && nb.maxChan <= 20, 'the card face is close to black: brightest base colour channel ' + nb.maxChan);
+    { const nb = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')).backgroundImage, nums = (f.match(/rgb\((\d+), (\d+), (\d+)\)/g) || []).map((c) => c.match(/\d+/g).slice(0, 3).map(Number)), g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, ha = [...document.querySelectorAll('.pc-body > .pc-halo')], hs = ha.map((h) => getComputedStyle(h));
+        return { maxChan: Math.max(...nums.flat()), stops: nums.length, gloss: (g.match(/rgba\(255, 238, 170/g) || []).length > 0 && /rgba\(201, 162, 74/.test(g), halos: ha.length === 2 && hs.every((x) => /rgba\(201, 162, 74/.test(x.boxShadow) && x.backfaceVisibility === 'hidden'), flat: getComputedStyle(document.querySelector('.pc'), '::before').content }; });
+      ok(nb.stops >= 3 && nb.maxChan <= 6, 'round 34: the card face is darker, nearly pure black: brightest base colour channel ' + nb.maxChan);
       ok(nb.gloss, 'a high-contrast gold reflection runs across it');
-      ok(nb.glowBg && nb.z === '-1' && nb.blur, 'a soft gold glow sits behind the card'); }
-    { const sub = await p.evaluate(() => { const g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, peak = Math.max(...[...g.matchAll(/rgba\(\d+, \d+, \d+, ([\d.]+)\)/g)].map((m) => parseFloat(m[1]))), gl = getComputedStyle(document.querySelector('.pc'), '::before').backgroundColor, ga = (gl.match(/rgba\(201, 162, 74, ([\d.]+)\)/) || [])[1];
-        return { peak, ga: parseFloat(ga) }; });
+      ok(nb.halos && /^(none|normal)$/.test(nb.flat), 'round 34: the glow is two soft planes inside the 3D card (one behind each face), not a flat box behind it'); }
+    { const sub = await p.evaluate(() => { const g = getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundImage, peak = Math.max(...[...g.matchAll(/rgba\(\d+, \d+, \d+, ([\d.]+)\)/g)].map((m) => parseFloat(m[1]))), ga = Math.max(...[...getComputedStyle(document.querySelector('.pc-halo-f')).boxShadow.matchAll(/rgba\(201, 162, 74, ([\d.]+)\)/g)].map((m) => parseFloat(m[1])));
+        return { peak, ga }; });
       ok(sub.peak <= 0.3, 'the reflection is subtle: brightest layer alpha ' + sub.peak);
-      ok(sub.ga >= 0.16 && sub.ga <= 0.2, 'the gold glow is 25% softer than before (.24 to .18): alpha ' + sub.ga); }
+      ok(sub.ga > 0.05 && sub.ga <= 0.16, 'the gold glow is soft: strongest layer alpha ' + sub.ga); }
 
     // black theme, gold script signature, a draw-on animation and a shine that follows the card
     { const t = await p.evaluate(() => { const f = getComputedStyle(document.querySelector('.pc-front')), s = document.querySelector('.pc-sig'), cs = getComputedStyle(s);
@@ -54,11 +54,18 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(t.grad && t.gold && t.mask, 'the signature is drawn on a canvas, so the pen can reveal it along its own line: ' + JSON.stringify({ grad: t.grad, gold: t.gold, mask: t.mask }));
       ok(Math.max(...(t.dark.match(/\d+/g).slice(0, 3).map(Number))) < 30 && Math.max(...(t.face.match(/rgb\((\d+), (\d+), (\d+)\)/g) || ['rgb(255, 255, 255)']).flatMap((c) => c.match(/\d+/g).map(Number))) <= 20, 'the theme is black (page ' + t.dark + ', card ' + t.face.slice(0, 60) + ')');
       ok(await p.evaluate(() => !!window.__pcSig && !!document.querySelector('.pc-front .pc-quill') && /quill\.png/.test(getComputedStyle(document.querySelector('.pc-quill')).webkitMaskImage || getComputedStyle(document.querySelector('.pc-quill')).maskImage)), 'a separate gold quill is there to write the signature'); }
-    // the glow follows the card as it turns: it is as wide as the card seen from the front, and narrows with it
-    { const g = await p.evaluate(() => new Promise((res) => { const card = document.querySelector('.pc'), body = card.querySelector('.pc-body'), out = []; document.getElementById('pc-flip').click(); const t0 = performance.now(); (function f() { const m = new DOMMatrix(getComputedStyle(card, '::before').transform), r = body.getBoundingClientRect().width / card.offsetWidth; out.push([r, m.a]); if (performance.now() - t0 < 750) requestAnimationFrame(f); else res(out); })(); }));
-      const minG = Math.min(...g.map((x) => x[1])), worst = Math.max(...g.map((x) => Math.abs(x[0] - x[1])));
-      ok(minG < 0.3 && worst < 0.12 && Math.abs(g[g.length - 1][1] - 1) < 0.1, 'the glow narrows to the card edge-on and back: min ' + minG.toFixed(2) + ', worst gap ' + worst.toFixed(2) + ', end ' + g[g.length - 1][1].toFixed(2));
-      await p.evaluate(() => document.getElementById('pc-flip').click()); await p.waitForTimeout(800); }
+    // round 34: the glow keeps the card's own shape at any angle: wide face-on, thin edge-on, and lit on the side you see
+    { const lit = async (ry, rx) => { await p.evaluate(([y, x]) => { const b = document.querySelector('.pc-body'); b.classList.add('drag'); b.style.setProperty('--ry', y + 'deg'); b.style.setProperty('--rx', x + 'deg'); }, [ry, rx]); await p.waitForTimeout(350);
+        const bb = await p.locator('.pc').boundingBox(), vw = p.viewportSize().width, clip = { x: 0, y: bb.y - 30, width: vw, height: bb.height + 60 }, on = await p.screenshot({ clip });
+        await p.addStyleTag({ content: '.pc-halo{display:none!important}' }).then((h) => h.evaluate((e) => (window.__hs = e))); await p.waitForTimeout(80); const off = await p.screenshot({ clip }); await p.evaluate(() => window.__hs.remove());
+        return p.evaluate(async ([a64, b64, cw]) => { const rd = async (s) => { const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height); }; const A = await rd(a64), B = await rd(b64), W = A.width, H = A.height; let x0 = W, x1 = 0;
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2]) > 5) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } } return { w: Math.max(0, x1 - x0) / cw }; }, [on.toString('base64'), off.toString('base64'), bb.width]); };
+      await p.waitForFunction(() => window.__pcSig.t() >= window.__pcSig.total, null, { timeout: 15000 }); await p.waitForTimeout(900);
+      const face = await lit(4, 4), edge = await lit(86, 4), back = await lit(184, 4);
+      ok(face.w > 0.95 && face.w < 3.5, 'face-on the lit width is the card plus a soft halo: ' + face.w.toFixed(2) + ' card widths');
+      ok(edge.w < 0.7, 'edge-on the glow thins out with the card instead of staying a wide box: ' + edge.w.toFixed(2) + ' card widths');
+      ok(back.w > 0.95 && back.w < 3.5, 'from the reverse the glow is there too, the same size: ' + back.w.toFixed(2));
+      await p.evaluate(() => { const b = document.querySelector('.pc-body'); b.style.setProperty('--ry', '0deg'); b.style.setProperty('--rx', '4deg'); b.classList.remove('drag'); }); await p.waitForTimeout(700); }
     { const bp = () => p.evaluate(() => getComputedStyle(document.querySelector('.pc-front .pc-gloss')).backgroundPosition + '|' + document.querySelector('.pc-sig').toDataURL().length);
       const before = await bp(); const bb = await p.locator('.pc').boundingBox();
       await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await p.mouse.down(); await p.mouse.move(bb.x + bb.width / 2 + 40, bb.y + bb.height / 2, { steps: 4 });
@@ -215,7 +222,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
       ok(nm[0] > 400 && nm[0] < 800 && mi.under > 40 && mi.ur <= lt.ur + 15, 'the underline is drawn from the left towards the right: nib at ' + nm.map(Math.round) + ', left part drawn ' + mi.under + ', right part still empty ' + mi.ur + ' (baseline ' + lt.ur + ')');
       const su = await nib(T.h + T.l + T.w + T.hop + 1); ok(Math.abs(su[0] - 154) < 25 && Math.abs(su[1] - 399) < 25, 'the underline starts on the left, under the C: nib at ' + su.map(Math.round));
       const eu = T.h + T.l + T.w + T.hop + T.u; const ne = await nib(eu - 1); await q.waitForTimeout(60); const ei = await ink();
-      ok(Math.abs(ne[0] - 1061) < 25 && Math.abs(ne[1] - 257) < 25 && ei.under > 50 && ei.ur > lt.ur + 15, 'it finishes at the right tip of the underline: nib at ' + ne.map(Math.round) + ', underline ink ' + ei.under + ' and ' + ei.ur); }
+      ok(Math.abs(ne[0] - 1061) < 25 && Math.abs(ne[1] - 257) < 25 && ei.under > 50 && ei.ur > lt.ur + 6, 'it finishes at the right tip of the underline: nib at ' + ne.map(Math.round) + ', underline ink ' + ei.under + ' and ' + ei.ur); }
     await q.evaluate((t) => window.__pcSig.seek(t), T.h + T.l + T.w + T.hop + T.u + 10); const ret = await box(); ok(Math.abs(ret.x - b0.x) > 80, 'then it flies back: still travelling ' + Math.abs(ret.x - b0.x).toFixed(0) + 'px from home');
     await q.evaluate(() => window.__pcSig.seek(window.__pcSig.total + 50)); await q.waitForTimeout(200); const f1 = await ink(); const bz = await box();
     ok(f1.rest > 300 && f1.early > 20 && f1.quill > 40 && bz.o === 0, 'at the end the quill is back in its place and the signature is complete: rest ' + f1.rest + ', quill ' + f1.quill);

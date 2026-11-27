@@ -19,7 +19,7 @@ a{color:inherit}
 .pc:active{cursor:grabbing}
 .pc-body{position:relative;width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(var(--rx,4deg)) rotateY(var(--ry,-12deg));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 .pc-body.drag{transition:none}
-.pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#0A0804 0%,#030303 55%,#010101 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 0 1px rgba(201,162,74,.34) inset}
+.pc-face{position:absolute;inset:0;border-radius:4.2cqw;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:radial-gradient(ellipse at 80% 115%,#050402 0%,#010101 55%,#000 100%);box-shadow:0 2cqw 6cqw rgba(0,0,0,.7),0 0 0 1px rgba(201,162,74,.34) inset}
 .pc-front{transform:translateZ(.5cqw)}
 .pc-back{transform:rotateY(180deg) translateZ(.5cqw)}   /* round 30: the reverse is the same black as the front; the top third carries his name and roles in gold, the lower two thirds are brushed gold */
 /* round 25 and 26: brushed metallic gold. The banded gold and a soft sheen are here; the brushing lines and streak grain (an inline image, no file or host) are in ::before, turned 35 degrees so the grain runs diagonally. The darkest band keeps black type at 5.5 to 1 or better */
@@ -36,13 +36,15 @@ a{color:inherit}
 .pc-e-l,.pc-e-r{top:4.2cqw;bottom:4.2cqw;width:1cqw}.pc-e-l{left:-.5cqw;transform:rotateY(90deg)}.pc-e-r{right:-.5cqw;transform:rotateY(90deg)}
 /* the shine: a soft band of champagne light plus a faint iridescent film, both slide across the card as it is turned or dragged (--sh and --sv are the card's angles) */
 .pc-gloss{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;
- background:linear-gradient(112deg,transparent 26%,rgba(122,90,27,.04) 40%,rgba(201,162,74,.10) 46.5%,rgba(255,238,170,.22) 50.5%,rgba(201,162,74,.09) 54.5%,rgba(122,90,27,.03) 61%,transparent 72%),
-  linear-gradient(112deg,transparent 58%,rgba(255,226,150,.08) 60.5%,transparent 63.5%),
-  linear-gradient(128deg,rgba(255,196,120,.07),rgba(255,150,190,.04) 28%,rgba(120,200,255,.04) 52%,rgba(255,214,120,.07) 76%,rgba(255,196,120,.07));
+ background:linear-gradient(112deg,transparent 26%,rgba(122,90,27,.03) 40%,rgba(201,162,74,.07) 46.5%,rgba(255,238,170,.16) 50.5%,rgba(201,162,74,.06) 54.5%,rgba(122,90,27,.02) 61%,transparent 72%),
+  linear-gradient(112deg,transparent 58%,rgba(255,226,150,.05) 60.5%,transparent 63.5%),
+  linear-gradient(128deg,rgba(255,196,120,.04),rgba(255,150,190,.025) 28%,rgba(120,200,255,.025) 52%,rgba(255,214,120,.04) 76%,rgba(255,196,120,.04));
  background-size:260% 100%,260% 100%,320% 140%;background-repeat:repeat-x;
  background-position:calc(60% - var(--sh) * .55%) 50%,calc(60% - var(--sh) * .55%) 50%,calc(50% + var(--sh) * .35%) calc(50% + var(--sv) * 1.4%)}
-/* a soft gold glow behind the card so it lifts off the page */
-.pc::before{content:"";position:absolute;inset:-3cqw;border-radius:8cqw;background:rgba(201,162,74,.18);filter:blur(16px);z-index:-1;pointer-events:none;transform:scale(var(--gw,1),var(--gh,1))}
+/* the outer glow: two soft planes that live inside the 3D card, one just behind each face, each seen only from its own side. They turn, tilt and thin out with the card, so the light always has the card's own shape and is never a flat box. Nothing is scripted */
+.pc-halo{position:absolute;inset:0;border-radius:4.2cqw;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 8cqw 1cqw rgba(201,162,74,.13),0 0 2.6cqw rgba(201,162,74,.09)}
+.pc-halo-f{transform:translateZ(-.8cqw)}
+.pc-halo-b{transform:rotateY(180deg) translateZ(-.8cqw)}
 /* front */
 .pc-sig{position:absolute;left:6.5cqw;top:6cqw;width:63.8cqw;aspect-ratio:1200/406;pointer-events:none;display:block;filter:drop-shadow(0 0 .8cqw rgba(201,162,74,.28))}
 /* the signature is a canvas: the script reveals the writing along the real pen line (letters first, then the underline left to right) and paints it in the brushed gold */
@@ -113,6 +115,7 @@ a{color:inherit}
 <p class="pc-hint">Tap to flip · drag to turn</p>
 <div class="pc" tabindex="0" role="button">
 <div class="pc-body">
+<i class="pc-halo pc-halo-f" aria-hidden="true"></i><i class="pc-halo pc-halo-b" aria-hidden="true"></i>
 <div class="pc-face pc-front">
 <canvas class="pc-sig" id="pc-sigc" width="1200" height="406" role="img" aria-label="ChrisBowserCopy"></canvas><i class="pc-quill" aria-hidden="true"></i>
 <p class="pc-name">Chris Bowser</p><p class="pc-role">Founder | Copywriter</p>
@@ -141,9 +144,7 @@ a{color:inherit}
 <script>
 (function(){
 var card=document.querySelector('.pc'),body=card.querySelector('.pc-body');
-/* the glow behind the card follows the card as it turns: as wide as the card seen from the front, narrower as it turns edge-on */
-var gRaf=0,gLast='',gStill=0;function glow(){gRaf=0;var r=body.getBoundingClientRect(),w=card.offsetWidth||1,h=card.offsetHeight||1,gw=Math.max(.02,Math.min(1,r.width/w)),gh=Math.max(.02,Math.min(1,r.height/h)),key=gw.toFixed(3)+'/'+gh.toFixed(3);card.style.setProperty('--gw',gw.toFixed(3));card.style.setProperty('--gh',gh.toFixed(3));if(key===gLast){if(++gStill>20)return}else{gStill=0;gLast=key}gRaf=requestAnimationFrame(glow)}
-function kick(){gStill=0;if(!gRaf)gRaf=requestAnimationFrame(glow)}addEventListener('resize',kick);
+function kick(){}
 function get(k){return parseFloat(body.style.getPropertyValue(k))||0}
 function set(y,x){kick();body.style.setProperty('--ry',y+'deg');body.style.setProperty('--sh',y);body.style.setProperty('--pr',((y+180)%360+360)%360-180);if(x!=null){body.style.setProperty('--rx',x+'deg');body.style.setProperty('--sv',(57.3*Math.sin(x*Math.PI/180)).toFixed(2))}if(window.__pcSigRedraw)window.__pcSigRedraw()}
 function side(y){var a=((y%360)+360)%360;return a>90&&a<270?'back':'front'}
