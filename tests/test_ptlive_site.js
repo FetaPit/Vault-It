@@ -30,7 +30,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     }
     await p.goto(BASE + '/', { waitUntil: 'load' });
     const t = await p.evaluate(() => ({ img: document.querySelector('img.mark').naturalWidth, h1: document.querySelector('h1').textContent, mail: document.querySelector('a.mail').getAttribute('href'), txt: document.body.innerText }));
-    ok(t.img > 100 && t.h1 === 'PT Live Design' && t.mail === 'mailto:pete@ptlive.design' && /being built/.test(t.txt), 'home at ' + w + 'px: PT mark loads, name, "being built", mailto pete@ptlive.design');
+    ok(t.img > 100 && t.h1 === 'PT Live Design' && t.mail === 'mailto:pete@ptlive.design' && /being built/.test(t.txt) && /future-focused creative product design studio based in Lincoln/.test(t.txt), 'home at ' + w + 'px: PT mark loads, name, "being built", mailto pete@ptlive.design');
     ok(!/—|testimonial|client|£|\$|from \d/i.test(t.txt), 'home has no em dash, clients, prices or invented claims');
     await p.goto(BASE + '/digital-business-card', { waitUntil: 'load' });
     ok(await p.evaluate(() => !document.querySelector('form') && /coming soon/.test(document.body.innerText)), 'the form slot is a holding page with no form (the form comes from v09x/vcard-form)');
