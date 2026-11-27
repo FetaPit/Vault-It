@@ -25,7 +25,7 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 .ic{position:absolute;left:40px;display:block}.tx{position:absolute;left:152px}
 .avw{position:absolute;left:40px;top:0;width:88px;height:88px;border-radius:50%;overflow:hidden;border:2px solid #1F4A47;box-sizing:border-box}.avw img{width:100%;height:100%;object-fit:cover;display:block}.avw::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.7) 30%,rgba(0,0,0,.28) 60%,rgba(0,0,0,0) 85%)}
 .nm{font-family:'Chakra Petch';font-weight:300;font-size:32px;line-height:88px}
-.lb{font-family:'Chakra Petch';font-weight:300;font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
+.lb{font-family:'Chakra Petch';font-weight:300;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
 .tt{font-family:'Chakra Petch';font-weight:700;font-size:36px;line-height:40px;margin:10px 0 6px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
 .wm{font-family:Syne;font-weight:800;font-size:42px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:40px;margin:10px 0 6px;white-space:nowrap}
 .wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:3px;margin:0 .07em;transform:translateY(-.06em)}
