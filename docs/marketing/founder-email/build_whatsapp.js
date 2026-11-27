@@ -11,11 +11,12 @@ const W = 640, H = 360, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
 const b64 = (f, m) => `data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 const icon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-logo-mark-full.svg'), 'utf8').replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace('<g class="ticks" style="', '<g class="ticks" id="ticks" style="');
 if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks group to turn');
+const chakra300 = b64(path.join(ROOT, 'brand/fonts/chakra-petch/chakra-petch-300.woff2'), 'font/woff2');
 const chakra = b64(path.join(ROOT, 'brand/fonts/chakra-petch/chakra-petch-700.woff2'), 'font/woff2');
 const photo = b64(path.join(MEDIA, 'founder.jpg'), 'image/jpeg'), mark = b64(path.join(ROOT, 'brand/ptlive/pt-live-design-mark.png'), 'image/png');
 const html = `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400&family=Share+Tech+Mono&display=block" rel="stylesheet">
-<style>@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${chakra}) format('woff2')}
+<style>@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${chakra}) format('woff2')}@font-face{font-family:'Chakra Petch';font-weight:300;src:url(${chakra300}) format('woff2')}
 html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden}
 #c{position:relative;width:${W}px;height:${H}px;color:#E8E8E8}
 #g{position:absolute;inset:0;background-image:linear-gradient(#15302F66 1px,transparent 1px),linear-gradient(90deg,#15302F66 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
@@ -23,7 +24,7 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 .blk{position:absolute;left:0;width:${W}px;opacity:0}
 .ic{position:absolute;left:32px;display:block}.tx{position:absolute;left:160px}
 .av{width:64px;height:64px;border-radius:50%;border:2px solid #15302F;box-sizing:border-box;top:0}
-.nm{font-family:'Chakra Petch';font-weight:700;font-size:32px;line-height:64px}
+.nm{font-family:'Chakra Petch';font-weight:300;font-size:36px;line-height:64px}
 .lb{font-family:'Share Tech Mono';font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
 .tt{font-family:'Chakra Petch';font-weight:700;font-size:30px;line-height:38px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
 .wm{font-family:Syne;font-weight:800;font-size:34px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:38px;white-space:nowrap}
@@ -50,7 +51,7 @@ window.setFrame=(t)=>{const out=1-seg(t,5400,5800);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wa-')), file = path.join(dir, 'card.html'); fs.writeFileSync(file, html);
   const br = await chromium.launch({ args: process.env.NO_SANDBOX ? ['--no-sandbox'] : [] }), pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
   await pg.goto('file://' + file); await pg.evaluate('document.fonts.ready.then(()=>true)');
-  const ok = await pg.evaluate(`(async()=>{const f=["800 40px Syne","700 30px 'Chakra Petch'","400 20px 'DM Sans'","20px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
+  const ok = await pg.evaluate(`(async()=>{const f=["800 40px Syne","700 30px 'Chakra Petch'","300 36px 'Chakra Petch'","400 20px 'DM Sans'","20px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
   if (ok.includes(false)) throw new Error('A font did not load: ' + ok);
   for (let i = 0; i < N; i++) { await pg.evaluate(`setFrame(${i * 1000 / FPS})`); await pg.screenshot({ path: path.join(dir, `f${String(i).padStart(3, '0')}.png`) }); }
   await pg.evaluate('setFrame(4500)'); await pg.screenshot({ path: path.join(MEDIA, 'whatsapp-card.png') });   // the finished still

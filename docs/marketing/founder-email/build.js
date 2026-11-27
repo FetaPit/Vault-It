@@ -29,7 +29,7 @@ if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks g
 // PT Live Design colours (owner's slide, 4 Nov): black and white with deep teal #006A80, bold wide capitals.
 const TEAL_DEEP = '#007F7B';   // brand --teal-deep (Pedro, 27 Nov: PT Live's own #006A80 is no longer used)
 const CHAKRA = 'file://' + path.join(ROOT, 'brand/fonts/chakra-petch/chakra-petch-700.woff2');
-const FACE = `@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${CHAKRA}) format('woff2')}`;
+const FACE = `@font-face{font-family:'Chakra Petch';font-weight:700;src:url(${CHAKRA}) format('woff2')}@font-face{font-family:'Chakra Petch';font-weight:300;src:url(${CHAKRA.replace('-700', '-300')}) format('woff2')}`;
 const IMGS = {};   // picture file -> width in CSS px (set when they are drawn)
 const PT_BLUE = '#45B1D6';
 const NAMEIMG = {};   // name -> {file, w}: the name drawn as a small 2x PNG in Chakra Petch (mail clients do not load web fonts)
@@ -211,13 +211,13 @@ async function browser() {
     }
     // small transparent 2x pictures: the names, the PT Live Design title, the Vault-It wordmark (mail clients do not load web fonts)
     await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-    const PICS = [['name-pete.png', "700 18px/24px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/24px 'Chakra Petch'", 'The Vault-It team'],
+    const PICS = [['name-pete.png', "300 21px/24px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/24px 'Chakra Petch'", 'The Vault-It team'],
       ['title-pt-live-design.png', "700 20px/24px 'Chakra Petch'", `PT Live <b style="font-weight:inherit;color:${PT_BLUE}">Design</b>`],
       ['wordmark-vault-it.png', "800 21px/24px 'Syne'", `Vault<i style="display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)"></i><b style="font-weight:inherit;color:#44C0B9">It</b>`]];
     for (const [file, font, inner] of PICS) {
       const tmp = path.join(os.tmpdir(), file + '.html');
       fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:${font};color:#E8E8E8;white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${inner}</div>`);
-      await b.open(tmp, 400, 40); await b.evaluate("Promise.all([document.fonts.load(\"700 18px 'Chakra Petch'\"),document.fonts.load(\"800 21px Syne\")]).then(()=>true)");
+      await b.open(tmp, 400, 40); await b.evaluate("Promise.all([document.fonts.load(\"700 18px 'Chakra Petch'\"),document.fonts.load(\"300 21px 'Chakra Petch'\"),document.fonts.load(\"800 21px Syne\")]).then(()=>true)");
       const w = Math.ceil(await b.evaluate("document.getElementById('n').getBoundingClientRect().width"));
       fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 24)); IMGS[file] = w;
     }
