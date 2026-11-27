@@ -26,7 +26,7 @@ Choose the tier from the extras and the purpose using `docs/VIRTUAL_CARD_SERVICE
 
 ## 4. Design direction (Pedro)
 Run the `pedro` agent with this brief to him (he returns text; he does not write files):
-- Input: the enquiry, `cards/<slug>/brief.md` sections 1 to 3, `docs/VIRTUAL_CARD_SOP.md` phases 2 to 6 (house style and what a finished card is), and the finished example `site/chrisbowser/`. Never the whole of `index.html` pages: use `grep -n` to pick lines.
+- Input: `docs/CARD_DESIGN_GUIDE.md` (house defaults; the brief states only where this client differs), the enquiry, `cards/<slug>/brief.md` sections 1 to 3, `docs/VIRTUAL_CARD_SOP.md` phases 2 to 6 (house style and what a finished card is), and the finished example `site/chrisbowser/`. Never the whole of `index.html` pages: use `grep -n` to pick lines.
 - Ask for brief section 4 only: numbered design direction, each line marked PROPOSED unless it is the client's own words; section 5, the acceptance list (each line says how it is checked); and section 6, at most five batched questions. He must not invent client facts, copy or claims, and must flag a logo that may not suit the animated signature.
 - Paste his text into the brief. Keep his wording; fix only formatting.
 

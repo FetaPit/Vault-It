@@ -2,6 +2,8 @@
 
 Written 27 Nov 2026 from building Chris Bowser's card (`site/chrisbowser/`, live at `cbcopy.ptlive.design`) and the PT Live Design enquiry form (`ptlive.design/digital-business-card`). It records what was made, in what order, with which tools, and every trap hit on the way, so the next card takes hours of review time instead of 40 rounds of changes. Commercial side and automation: `docs/VIRTUAL_CARD_SERVICE.md`.
 
+**Creative direction:** the house style and defaults are in `docs/CARD_DESIGN_GUIDE.md`; the round-by-round record of how Chris's card was refined (and which rounds a first pass can save) is `docs/CARD_DESIGN_JOURNAL.md`. Read the guide before Phase 2 and again before review.
+
 **Rules that never change** (owner's standing rules, `CLAUDE.md`): every ask goes in `docs/QUEUE.md` first; failing test before the change; named tests plus screenshots; the independent `rollout-qc` agent must PASS before any commit; nothing goes to production, a client or a shared service without the owner's yes; no invented facts, testimonials or figures; British English, sentence case, no em dashes; never clear data on a user's device.
 
 ## What a finished card is (the deliverable)

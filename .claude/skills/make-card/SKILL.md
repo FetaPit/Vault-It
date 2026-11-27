@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 Job: $ARGUMENTS
 
-This skill builds one card. It deploys nothing and sends nothing. Everything not scripted yet follows `docs/VIRTUAL_CARD_SOP.md`; read only the phase you are on (`grep -n '^## Phase' docs/VIRTUAL_CARD_SOP.md`, then `sed -n`), not the whole file. Sonnet; Haiku (`scout`, `grunt`) for searches and mechanical edits; Opus only if a signature variant needs real design. One fresh session per job. `/compact` at 35%.
+This skill builds one card. It deploys nothing and sends nothing. Read `docs/CARD_DESIGN_GUIDE.md` first (house style, motion, QR, the checklist). Everything not scripted yet follows `docs/VIRTUAL_CARD_SOP.md`; read only the phase you are on (`grep -n '^## Phase' docs/VIRTUAL_CARD_SOP.md`, then `sed -n`), not the whole file. Sonnet; Haiku (`scout`, `grunt`) for searches and mechanical edits; Opus only if a signature variant needs real design. One fresh session per job. `/compact` at 35%.
 
 ## 0. Gates (stop and say which one fails)
 1. `cards/<slug>/.brief-qc-pass` exists and equals `sha256sum cards/<slug>/brief.md`. If not: run the `card-intake` skill's QC step again. Never build from an unchecked or changed brief.
