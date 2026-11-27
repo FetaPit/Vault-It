@@ -89,6 +89,13 @@ const ENDPOINT = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/vcard-en
     ok(await p.locator('#vc-done').isVisible() && !(await p.locator('#vc-form').isVisible()), 'the thank-you replaces the form');
     ok(/Thank you/.test(await p.locator('#vc-done').innerText()) && !/\b(hours?|days?|weeks?|within)\b/i.test(await p.locator('#vc-done').innerText()), 'it thanks them and promises no timing');
     ok(await p.evaluate(() => document.activeElement && document.activeElement.closest('#vc-done') !== null), 'focus moves to the thank-you for screen readers');
+    // round 40: more on brand: the PT Live logo top right, a faint grid and schematic drawing behind, and the footer of the Vault-It site without the Vault-It name
+    { const br = await p.evaluate(() => { const lg = document.querySelector('.vc-head .vc-mark').getBoundingClientRect(), bg = document.querySelector('.vc-bg'), cs = getComputedStyle(bg), vis = [...bg.querySelectorAll('svg')].find((x) => getComputedStyle(x).display !== 'none'), ft = document.querySelector('footer.vc-foot'), card = document.querySelector('.vc').getBoundingClientRect();
+        return { right: lg.right, top: lg.top, vw: innerWidth, alt: document.querySelector('.vc-mark').alt, pos: cs.position, pe: cs.pointerEvents, grid: (cs.backgroundImage.match(/linear-gradient/g) || []).length, shapes: vis ? vis.querySelectorAll('path,rect,circle,text').length : 0, op: vis ? parseFloat(getComputedStyle(vis).opacity) : 1, foot: ft ? ft.innerText : '', all: document.body.innerText, cardRight: card.right }; });
+      ok(br.alt === 'PT Live Design' && br.top < 70 && br.vw - br.right < 44 && br.right > br.cardRight - 1, 'the PT Live logo is at the top right: right gap ' + (br.vw - br.right).toFixed(0) + 'px, top ' + br.top.toFixed(0));
+      ok(br.pos === 'fixed' && br.pe === 'none' && br.grid >= 4 && br.shapes >= 15 && br.op <= 0.3, 'a faint grid and schematic line drawing sit behind the page (fixed, no clicks, ' + br.grid + ' grid layers, ' + br.shapes + ' drawn shapes, opacity ' + br.op + ')');
+      ok(/Published by PT Live Design/.test(br.foot) && /Lincoln LN5 7EQ/.test(br.foot) && /pete@ptlive\.design/.test(br.foot) && /© 2026 PT Live Design\. All rights reserved\./.test(br.foot), 'the footer says who publishes it, the address, the contact and the 2026 copyright');
+      ok(!/vault/i.test(br.all), 'no Vault-It name anywhere on the page'); }
     ok([...p.hosts].every((h) => /fonts\.(googleapis|gstatic)\.com|legpubblzgknxdtvsant\.supabase\.co/.test(h)), 'only Google Fonts and the one endpoint are contacted ' + [...p.hosts].join(','));
     await p.context().close(); }
 
