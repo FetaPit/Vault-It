@@ -29,7 +29,11 @@ const SITE = {
             // a friend's digital business card on the Vault-It domain (owner, 26 Nov 2026): vault-it.co/chrisbowser
             ['site/chrisbowser/index.html', 'chrisbowser.html'], ['site/chrisbowser/logo.png', 'chrisbowser/logo.png'], ['site/chrisbowser/ptlive.png', 'chrisbowser/ptlive.png'], ['site/chrisbowser/quill.png', 'chrisbowser/quill.png'], ['site/chrisbowser/logo-letters.png', 'chrisbowser/logo-letters.png'], ['site/chrisbowser/logo-underline.png', 'chrisbowser/logo-underline.png'], ['site/chrisbowser/chris-cutout.webp', 'chrisbowser/chris-cutout.webp'], ['site/chrisbowser/chris-bowser.vcf', 'chrisbowser/chris-bowser.vcf']],
   // PT Live Design (27 Nov 2026): the card's own files are copied under /chrisbowsercopy/; its page is derived below (ptliveCard)
-  ptlive:  [['site/ptlive/index.html', 'index.html'], ['site/ptlive/digital-business-card.html', 'digital-business-card.html'],
+  ptlive:  [['site/ptlive/index.html', 'index.html'], ['site/brand-hero.js', 'brand-hero.js'],   // the Vault-It tile runs the very same 3D engine file as vault-it.co
+            ['site/ptlive/fonts/oxanium-latin-200-normal.woff2', 'fonts/oxanium-latin-200-normal.woff2'], ['site/ptlive/fonts/oxanium-latin-300-normal.woff2', 'fonts/oxanium-latin-300-normal.woff2'], ['site/ptlive/fonts/oxanium-latin-400-normal.woff2', 'fonts/oxanium-latin-400-normal.woff2'], ['site/ptlive/fonts/OFL-Oxanium.txt', 'fonts/OFL-Oxanium.txt'],
+            ['brand/fonts/chakra-petch/chakra-petch-700.woff2', 'fonts/chakra-petch-700.woff2'], ['brand/fonts/chakra-petch/OFL.txt', 'fonts/OFL-Chakra-Petch.txt'],   // the Vault-It tile's brand fonts (docs/BRAND_QUICKREF.md)
+            ['site/ptlive/fonts/syne-latin-800-normal.woff2', 'fonts/syne-latin-800-normal.woff2'], ['site/ptlive/fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-400-normal.woff2'], ['site/ptlive/fonts/share-tech-mono-latin-400-normal.woff2', 'fonts/share-tech-mono-latin-400-normal.woff2'],
+            ['site/ptlive/fonts/OFL-Syne.txt', 'fonts/OFL-Syne.txt'], ['site/ptlive/fonts/OFL-DM-Sans.txt', 'fonts/OFL-DM-Sans.txt'], ['site/ptlive/fonts/OFL-Share-Tech-Mono.txt', 'fonts/OFL-Share-Tech-Mono.txt'], ['site/ptlive/digital-business-card.html', 'digital-business-card.html'],
             ['site/chrisbowser/logo.png', 'chrisbowsercopy/logo.png'], ['site/chrisbowser/ptlive.png', 'chrisbowsercopy/ptlive.png'], ['site/chrisbowser/quill.png', 'chrisbowsercopy/quill.png'],
             ['site/chrisbowser/logo-letters.png', 'chrisbowsercopy/logo-letters.png'], ['site/chrisbowser/logo-underline.png', 'chrisbowsercopy/logo-underline.png'],
             ['site/chrisbowser/chris-cutout.webp', 'chrisbowsercopy/chris-cutout.webp'], ['site/chrisbowser/chris-bowser.vcf', 'chrisbowsercopy/chris-bowser.vcf']],
@@ -72,6 +76,14 @@ for (const [site, files] of Object.entries(SITE)) {
     const md = path.join(ROOT, 'models'); fs.mkdirSync(path.join(dir, 'models'), { recursive: true });
     for (const f of MODELS) fs.copyFileSync(path.join(md, f), path.join(dir, 'models', f));
     for (const sub of ['glb', 'thumb']) fs.cpSync(path.join(md, sub), path.join(dir, 'models', sub), { recursive: true });
+  }
+  if (site === 'ptlive') {   // the Vault-It tile takes its tokens and tagline neon straight from brand/ (never retyped), scoped to the tile
+    const tok = fs.readFileSync(path.join(ROOT, 'brand/vault-it-tokens.css'), 'utf8').match(/:root,\[data-theme="dark"\]\{[\s\S]*?\n\}/);
+    if (!tok) { console.error('build_site: brand token block not found'); process.exit(1); }
+    const neon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-tagline-neon.css'), 'utf8');
+    const ix = path.join(dir, 'index.html'), html = fs.readFileSync(ix, 'utf8');
+    if (!html.includes('/*VI_TOKENS*/') || !html.includes('/*VI_NEON*/')) { console.error('build_site: site/ptlive/index.html lost its brand markers'); process.exit(1); }
+    fs.writeFileSync(ix, html.replace('/*VI_TOKENS*/', () => tok[0].replace(':root,[data-theme="dark"]', '#vi-tile')).replace('/*VI_NEON*/', () => neon));
   }
   if (site === 'ptlive') fs.writeFileSync(path.join(dir, 'chrisbowsercopy.html'), ptliveCard(fs.readFileSync(path.join(ROOT, 'site/chrisbowser/index.html'), 'utf8')));
   if (site === 'landing') {   // vault-it.co/privacy and /terms: the app's own Privacy notice and Beta terms as public pages (tools/build_legal.js)

@@ -1,35 +1,111 @@
 <!doctype html>
 <!-- PT Live Design placeholder home (27 Nov 2026). Deliberately small: replace this whole file when the real site is built.
-     Served at https://ptlive.design/ from dist/ptlive/index.html (tools/build_site.js). No outside hosts, no scripts. -->
+     Served at https://ptlive.design/ from dist/ptlive/index.html (tools/build_site.js).
+     The Vault-It tile runs brand-hero.js, the very file vault-it.co uses (copied at build, so the two cannot drift).
+     Fonts are self-hosted (Oxanium, SIL OFL, fonts/). No outside hosts. -->
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PT Live Design</title>
-<meta name="description" content="PT Live Design is a future-focused creative product design studio based in Lincoln. The full site is being built.">
+<meta name="description" content="PT Live Design is a future-focused creative product design studio based in Lincoln. Schematics being drawn.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="chrisbowsercopy/ptlive.png">
 <style>
-:root{--teal:#006780;--teal-l:#4FB3CC;--text:#E8EEF0;--muted:#9AA7AD}
+@font-face{font-family:"Oxanium";font-weight:200;font-style:normal;font-display:swap;src:url(fonts/oxanium-latin-200-normal.woff2) format("woff2")}
+@font-face{font-family:"Oxanium";font-weight:300;font-style:normal;font-display:swap;src:url(fonts/oxanium-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Oxanium";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/oxanium-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Chakra Petch";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/chakra-petch-700.woff2) format("woff2")}
+@font-face{font-family:"Syne";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/syne-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"DM Sans";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Share Tech Mono";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/share-tech-mono-latin-400-normal.woff2) format("woff2")}
+:root{--pt:#006780;--pt-l:#4FB3CC;--pt-text:#E8EEF0;--pt-muted:#9AA7AD;--pt-line:rgba(79,179,204,.35);--pt-f:"Oxanium","Eurostile","Bahnschrift","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#000}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:max(24px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));text-align:center;color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(ellipse 70% 50% at 50% 38%,rgba(0,103,128,.28) 0%,rgba(0,103,128,0) 70%),#000;overflow-x:hidden}
-main{width:min(100%,520px)}
-.mark{display:block;width:min(62vw,240px);height:auto;margin:0 auto 28px;filter:drop-shadow(0 0 22px rgba(0,103,128,.55))}
-h1{font-size:clamp(1.6rem,6vw,2.25rem);font-weight:600;letter-spacing:.01em;line-height:1.15}
-h1 span{color:var(--teal-l)}
-.rule{width:56px;height:2px;margin:18px auto;background:var(--teal);border-radius:2px;box-shadow:0 0 12px rgba(0,103,128,.8)}
-.what{color:var(--muted)}
-.soon{margin-top:20px;font-size:.95rem;color:var(--text)}
-.mail{display:inline-block;margin-top:24px;padding:12px 22px;border:1px solid var(--teal);border-radius:999px;color:var(--text);text-decoration:none;font-weight:500;min-height:44px;transition:background .2s,box-shadow .2s}
-.mail:hover,.mail:focus-visible{background:rgba(0,103,128,.3);box-shadow:0 0 18px rgba(0,103,128,.55);outline:none}
-footer{margin-top:40px;font-size:.8rem;color:#6F7C82}
-@media (prefers-reduced-motion:reduce){.mail{transition:none}}
+body{min-height:100vh;min-height:100dvh;padding:max(28px,env(safe-area-inset-top)) 16px max(28px,env(safe-area-inset-bottom));color:var(--pt-text);font:300 16px/1.6 var(--pt-f);background:radial-gradient(ellipse 70% 38% at 50% 14%,rgba(0,103,128,.30) 0%,rgba(0,103,128,0) 70%),#000;overflow-x:hidden;text-align:center}
+main{width:min(100%,620px);margin:0 auto}
+.sch{display:block;width:min(100%,520px);height:auto;margin:0 auto 6px;overflow:visible}
+.sch .gr{stroke:var(--pt-l);stroke-opacity:.16;stroke-width:.6;fill:none;vector-effect:non-scaling-stroke}
+.sch .rg{stroke:var(--pt-l);stroke-opacity:.30;stroke-width:.7;fill:none;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.sch .gd{stroke:var(--pt-l);stroke-opacity:.45;stroke-width:.7;fill:none;vector-effect:non-scaling-stroke}
+.sch .ln{stroke:#fff;stroke-width:1.5;fill:none;stroke-linejoin:miter;stroke-linecap:square;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px rgba(79,179,204,.65))}
+/* the schematic draws itself: guides first, then the logo outline */
+.sch .d{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--t,1.6s) cubic-bezier(.4,0,.2,1) var(--s,0s) forwards}
+.sch .rg.d{stroke-dasharray:3 4;stroke-dashoffset:0;opacity:0;animation:fade .9s ease var(--s,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+h1{font-weight:200;font-size:clamp(1.55rem,6.4vw,2.5rem);letter-spacing:.34em;text-transform:uppercase;line-height:1.15;margin:10px 0 0 .34em;text-wrap:balance}
+h1 span{color:var(--pt-l);font-weight:300}
+.rule{width:72px;height:1px;margin:18px auto;background:linear-gradient(90deg,transparent,var(--pt-l),transparent)}
+.what{font-weight:300;color:var(--pt-muted);letter-spacing:.04em}
+.soon{margin-top:18px;font-weight:400;font-size:.8rem;letter-spacing:.28em;text-transform:uppercase;color:var(--pt-text)}
+.soon::after{content:"";display:inline-block;width:.55em;height:1em;margin-left:.5em;vertical-align:-.12em;background:var(--pt-l);animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mail{display:inline-block;margin-top:22px;padding:11px 24px;min-height:44px;border:1px solid var(--pt-line);color:var(--pt-text);text-decoration:none;font-weight:400;letter-spacing:.14em;font-size:.88rem;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);background:rgba(0,103,128,.12);transition:background .2s}
+.mail:hover,.mail:focus-visible{background:rgba(0,103,128,.38);outline:none}
+/* the Vault-It tile: Vault-It brand tokens, tagline neon and fonts, injected from brand/ at build (tools/build_site.js); see docs/BRAND_QUICKREF.md */
+/*VI_TOKENS*/
+/*VI_NEON*/
+.tile{margin:44px auto 0;text-align:left;position:relative;padding:18px;border:1px solid var(--line2);border-radius:var(--r-card);background:var(--bg);color:var(--text);font:400 16px/1.6 var(--font-body)}
+.tile .lbl{display:block;font-family:var(--font-mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:12px}
+.tile .stage3d{position:relative;border:1px solid var(--line2);border-radius:var(--r-card);overflow:hidden;background:var(--stage-bg);box-shadow:var(--glow)}
+.tile .stage3d canvas{display:block;width:100%;aspect-ratio:16/10;cursor:grab;touch-action:pan-y;outline-offset:-3px}
+@media(max-width:640px){.tile .stage3d canvas{aspect-ratio:4/3}}
+.tile .stage3d::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none}
+.tile .wm{font-family:"Syne","Helvetica Neue",Arial,sans-serif;font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:baseline;color:var(--text);font-size:28px;margin-top:18px;line-height:1.2}
+.tile .wm b{font-weight:inherit;color:var(--teal);text-shadow:var(--tglow)}
+.tile .wm .dot{display:inline-block;width:.3em;height:.17em;background:var(--teal);border-radius:2px;margin:0 .07em;transform:translateY(-.06em);box-shadow:var(--dglow)}
+.tile .tag{font-family:var(--font-head);font-weight:700;font-size:clamp(1.2rem,4.6vw,1.6rem);line-height:1.25;margin-top:6px;color:var(--text)}
+.tile .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 13px/1 var(--font-head);letter-spacing:.14em;text-transform:uppercase;border:0;border-radius:10px;padding:15px 22px;min-height:48px;text-decoration:none;white-space:nowrap;margin-top:16px;background:linear-gradient(135deg,var(--btn1),var(--btn2));color:#fff;box-shadow:var(--bshadow);transition:transform var(--t-fast) var(--ease),filter var(--t-fast)}
+.tile .btn:hover{filter:brightness(1.12)}
+.tile .btn:active{transform:translateY(1px)}
+.tile .fca{margin-top:14px;font-size:13px;color:var(--muted)}
+.pub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px;font-weight:300;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pt-muted)}
+.pub img{height:22px;width:auto}
+footer{margin-top:34px;font-size:.72rem;letter-spacing:.14em;color:#6F7C82}
+@media (prefers-reduced-motion:reduce){.sch .d,.sch .rg.d{animation:none;stroke-dashoffset:0;opacity:1}.soon::after{animation:none}.mail{transition:none}}
 </style></head><body>
 <main>
-<img class="mark" src="chrisbowsercopy/ptlive.png" alt="PT Live Design" width="291" height="180">
+<svg class="sch" id="pt-draw" viewBox="-60 -30 411 240" role="img" aria-label="The PT Live Design logo, drawn as a white outline on a blueprint grid">
+<g aria-hidden="true">
+<path class="gr d" pathLength="1" style="--s:0s;--t:1.4s" d="M-60 0H351M-60 40H351M-60 80H351M-60 120H351M-60 160H351M-60 200H351"/>
+<path class="gr d" pathLength="1" style="--s:.2s;--t:1.4s" d="M-40 -30V210M0 -30V210M40 -30V210M80 -30V210M120 -30V210M160 -30V210M200 -30V210M240 -30V210M280 -30V210M320 -30V210"/>
+<circle class="rg d" style="--s:.8s" cx="145.5" cy="90" r="52"/><circle class="rg d" style="--s:1s" cx="145.5" cy="90" r="82"/><circle class="rg d" style="--s:1.2s" cx="145.5" cy="90" r="112"/>
+<path class="gd d" pathLength="1" style="--s:1.3s;--t:1.2s" d="M-60 90H351M145.5 -30V210"/>
+<path class="gd d" pathLength="1" style="--s:2.8s;--t:1.2s" d="M0 -12V-4M291 -12V-4M0 -8H291M0 192V184M291 192V184M0 188H291"/>
+</g>
+<path class="ln d" pathLength="1" style="--s:1.4s;--t:3s" d="M2 22 L26 47 L135 47 L142 49 L150 54 L155 60 L158 66 L159 78 L157 85 L154 90 L148 96 L141 100 L138 100 L137 101 L80 101 L80 179 L105 179 L105 127 L106 126 L139 126 L140 125 L144 125 L151 123 L166 114 L175 104 L180 95 L184 81 L184 68 L179 51 L174 43 L163 32 L152 26 L142 23 L137 23 L136 22Z"/>
+<path class="ln d" pathLength="1" style="--s:2.2s;--t:2.4s" d="M184 116 L174 126 L159 135 L159 179 L184 179Z M173 22 L182 30 L190 41 L193 47 L264 47 L289 22Z"/>
+</svg>
 <h1>PT Live <span>Design</span></h1>
 <div class="rule" aria-hidden="true"></div>
 <p class="what">A future-focused creative product design studio based in Lincoln.</p>
-<p class="soon">The full site is being built. For now, say hello.</p>
+<p class="soon">Schematics being drawn</p>
 <a class="mail" href="mailto:pete@ptlive.design">pete@ptlive.design</a>
+
+<section class="tile" id="vi-tile" aria-labelledby="vi-t">
+<span class="lbl">Private beta · 30 days free · Built in the UK</span>
+<div class="stage3d">
+<canvas id="vi-canvas" tabindex="0" role="img" aria-label="A 3D hologram of a Victorian terrace that builds brick by brick as you save. Drag to orbit, arrow keys to rotate."></canvas>
+</div>
+<div><span class="wm" id="vi-t" role="img" aria-label="Vault-It">Vault<i class="dot"></i><b>It</b></span></div>
+<p class="tag">Get out of the <span class="vi-neon vi-neon-red" data-t="red">red</span> and into your <span class="vi-neon vi-neon-gold" data-t="home">home</span>.</p>
+<a class="btn" href="https://vault-it.co/" rel="noopener">Join the Vault-It beta</a>
+<p class="fca">Not regulated by the FCA. Not financial advice.</p>
+</section>
+<p class="pub"><img src="chrisbowsercopy/ptlive.png" alt="" aria-hidden="true"><span>Published by PT Live Design</span></p>
 </main>
 <footer>&copy; PT Live Design</footer>
+<script src="brand-hero.js"></script>
+<script>
+(function () {
+  var VB = window.ViBrand, cv = document.getElementById('vi-canvas');
+  if (!VB || !cv) return;
+  var ctl = VB.makeStage(cv, { theme: 'dark' });
+  if (VB.reduce) { ctl.setTarget(.62, true); return; }   // reduced motion: a part-built house, standing still
+  var p = 0, hold = 0;
+  setInterval(function () {   // the house builds over about 12 seconds, rests, then starts again
+    if (hold > 0) { if (--hold === 0) { p = 0; ctl.setTarget(0, true); } return; }
+    p = Math.min(1, p + .0085); ctl.setTarget(p);
+    if (p >= 1) hold = 45;
+  }, 100);
+})();
+</script>
 </body></html>

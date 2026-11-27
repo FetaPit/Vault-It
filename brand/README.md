@@ -1,3 +1,5 @@
+> Short rules and where each lives: `docs/BRAND_QUICKREF.md`.
+
 # Vault-It brand package
 
 Open `vault-it-brand-book.html` in a browser first. It is the visual and behavioural reference for everything else.
