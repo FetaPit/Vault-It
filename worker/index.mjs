@@ -1,9 +1,9 @@
-// One Worker, two sites: app.vault-it.co → dist/app, vault-it.co → dist/landing (www redirects to the bare domain; plain http redirects to https).
+// One Worker, three sites (ptlive.design → dist/ptlive, added 27 Nov 2026, www redirects to the bare domain): app.vault-it.co → dist/app, vault-it.co → dist/landing (www redirects to the bare domain; plain http redirects to https).
 // workers.dev preview links (Cloudflare makes one per branch) and localhost serve the app, and the landing page under /landing/;
 // any other host gets a 404. Static files come from the assets binding; this only chooses the folder, adds the security
 // headers and refuses anything but GET/HEAD. Nothing here reads cookies, bodies or user data.
 
-export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co' };
+export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', ptlive: 'ptlive.design', ptliveWww: 'www.ptlive.design' };
 
 // Which kind of host is this? 'www' | 'root' | 'app' | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
 export function hostKind(hostname) {
@@ -11,6 +11,8 @@ export function hostKind(hostname) {
   if (h === HOSTS.www) return 'www';
   if (h === HOSTS.root) return 'root';
   if (h === HOSTS.app) return 'app';
+  if (h === HOSTS.ptlive) return 'ptlive';                             // ptlive.design: PT Live Design's studio site (27 Nov 2026)
+  if (h === HOSTS.ptliveWww) return 'ptlivewww';
   if (h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1') return 'preview';
   return null;
 }
@@ -22,6 +24,7 @@ export function route(hostname, pathname) {
   const kind = hostKind(hostname);
   if (!kind) return { notFound: true };
   if (kind === 'www') return { redirect: 'https://' + HOSTS.root };
+  if (kind === 'ptlivewww') return { redirect: 'https://' + HOSTS.ptlive };
   if (!/^\/[A-Za-z0-9._~\-\/]*$/.test(pathname) || pathname.includes('//') || pathname.split('/').some((s) => s === '.' || s === '..')) return { notFound: true };
 
   // vault-it.co/demo-a (owner, 8 Nov 2026): the live demo link. Sends the visitor into the app with the Alex Morgan sample loaded
@@ -31,9 +34,12 @@ export function route(hostname, pathname) {
   if (kind === 'app' && /^\/demo-a\/?$/.test(pathname)) return { demo: '/?demo=alex', site: 'app' };
 
   let site, rest = pathname;
-  if (kind === 'root') site = 'landing';
+  if (kind === 'ptlive') { site = 'ptlive'; if (pathname.length > 1 && pathname.endsWith('/')) rest = pathname.slice(0, -1); }   // /chrisbowsercopy/ is the same page (its files use absolute paths)
+  else if (kind === 'root') site = 'landing';
   else if (kind === 'app') site = 'app';
   else if (pathname === '/landing' || pathname.startsWith('/landing/')) { site = 'landing'; rest = pathname.slice('/landing'.length) || '/'; }   // previews: landing under /landing/
+  else if (pathname === '/ptlive' || pathname.startsWith('/ptlive/')) { site = 'ptlive'; rest = pathname.slice('/ptlive'.length) || '/'; }   // previews: the ptlive home under /ptlive/
+  else if (/^\/(chrisbowsercopy|digital-business-card)(\/|$)/.test(pathname)) { site = 'ptlive'; if (pathname.endsWith('/')) rest = pathname.slice(0, -1); }   // previews: the card and the form slot at the root, as on ptlive.design, so the card's absolute paths work
   else if (/^\/pitch(-|\/)/i.test(pathname)) site = 'landing';   // previews: the pitch deck, its presenter and /pitch/ assets at the root, as on vault-it.co, so the presenter's popup and the deck's asset paths work
   else site = 'app';
   if (rest.endsWith('/')) rest += 'index.html';
@@ -88,7 +94,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return withHeaders(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }), { prod: true });
 
     const kind = hostKind(url.hostname);
-    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app')) {   // production is HTTPS only
+    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'ptlive' || kind === 'ptlivewww')) {   // production is HTTPS only
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
     const r = route(url.hostname, url.pathname);

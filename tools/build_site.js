@@ -1,5 +1,6 @@
 // Build the publishable site into dist/ — only the files a browser needs, never tests, docs, function code or notes.
 //   dist/app      → https://app.vault-it.co   the app (index.html is self-contained) + the data-recovery page
+//   dist/ptlive   → https://ptlive.design    PT Live Design: placeholder home, Chris Bowser's card at /chrisbowsercopy (built from site/chrisbowser, see ptliveCard), /digital-business-card slot
 //   dist/landing  → https://vault-it.co       the sign-up page (served at / and /sign-up) + its confirm / thanks / unsubscribe pages
 //                                              + /privacy and /terms, built from the app's own notice text (tools/build_legal.js)
 // Run: node tools/build_site.js            (Cloudflare Workers Builds: build command `npm run build:site`)
@@ -27,10 +28,33 @@ const SITE = {
             ['site/pete/manifest.webmanifest', 'pete/manifest.webmanifest'], ['site/pete/icon-192.png', 'pete/icon-192.png'], ['site/pete/icon-512.png', 'pete/icon-512.png'], ['site/pete/sw.js', 'pete-sw.js'],
             // a friend's digital business card on the Vault-It domain (owner, 26 Nov 2026): vault-it.co/chrisbowser
             ['site/chrisbowser/index.html', 'chrisbowser.html'], ['site/chrisbowser/logo.png', 'chrisbowser/logo.png'], ['site/chrisbowser/ptlive.png', 'chrisbowser/ptlive.png'], ['site/chrisbowser/quill.png', 'chrisbowser/quill.png'], ['site/chrisbowser/logo-letters.png', 'chrisbowser/logo-letters.png'], ['site/chrisbowser/logo-underline.png', 'chrisbowser/logo-underline.png'], ['site/chrisbowser/chris-cutout.webp', 'chrisbowser/chris-cutout.webp'], ['site/chrisbowser/chris-bowser.vcf', 'chrisbowser/chris-bowser.vcf']],
+  // PT Live Design (27 Nov 2026): the card's own files are copied under /chrisbowsercopy/; its page is derived below (ptliveCard)
+  ptlive:  [['site/ptlive/index.html', 'index.html'], ['site/brand-hero.js', 'brand-hero.js'],   // the Vault-It tile runs the very same 3D engine file as vault-it.co
+            ['site/ptlive/fonts/oxanium-latin-200-normal.woff2', 'fonts/oxanium-latin-200-normal.woff2'], ['site/ptlive/fonts/oxanium-latin-300-normal.woff2', 'fonts/oxanium-latin-300-normal.woff2'], ['site/ptlive/fonts/oxanium-latin-400-normal.woff2', 'fonts/oxanium-latin-400-normal.woff2'], ['site/ptlive/fonts/OFL-Oxanium.txt', 'fonts/OFL-Oxanium.txt'],
+            ['brand/fonts/chakra-petch/chakra-petch-700.woff2', 'fonts/chakra-petch-700.woff2'], ['brand/fonts/chakra-petch/OFL.txt', 'fonts/OFL-Chakra-Petch.txt'],   // the Vault-It tile's brand fonts (docs/BRAND_QUICKREF.md)
+            ['site/ptlive/fonts/syne-latin-800-normal.woff2', 'fonts/syne-latin-800-normal.woff2'], ['site/ptlive/fonts/dm-sans-latin-400-normal.woff2', 'fonts/dm-sans-latin-400-normal.woff2'], ['site/ptlive/fonts/share-tech-mono-latin-400-normal.woff2', 'fonts/share-tech-mono-latin-400-normal.woff2'],
+            ['site/ptlive/fonts/OFL-Syne.txt', 'fonts/OFL-Syne.txt'], ['site/ptlive/fonts/OFL-DM-Sans.txt', 'fonts/OFL-DM-Sans.txt'], ['site/ptlive/fonts/OFL-Share-Tech-Mono.txt', 'fonts/OFL-Share-Tech-Mono.txt'], ['site/ptlive/digital-business-card.html', 'digital-business-card.html'],
+            ['site/chrisbowser/logo.png', 'chrisbowsercopy/logo.png'], ['site/chrisbowser/ptlive.png', 'chrisbowsercopy/ptlive.png'], ['site/chrisbowser/quill.png', 'chrisbowsercopy/quill.png'],
+            ['site/chrisbowser/logo-letters.png', 'chrisbowsercopy/logo-letters.png'], ['site/chrisbowser/logo-underline.png', 'chrisbowsercopy/logo-underline.png'],
+            ['site/chrisbowser/chris-cutout.webp', 'chrisbowsercopy/chris-cutout.webp'], ['site/chrisbowser/chris-bowser.vcf', 'chrisbowsercopy/chris-bowser.vcf']],
 };
+// the same card for ptlive.design: one source (site/chrisbowser/index.html), substituted at build time so the two cannot drift.
+// Its files move to the absolute /chrisbowsercopy/ folder, and the printed address and QR code say https://ptlive.design/chrisbowsercopy.
+// The QR path comes from tools/make_card_qr.py (which also checks it decodes); tests/test_ptlive_site.js decodes it again.
+const PTLIVE_CARD_URL = 'https://ptlive.design/chrisbowsercopy';
+function ptliveCard(html) {
+  const qr = fs.readFileSync(path.join(ROOT, 'site/chrisbowser/qr-ptlive.path'), 'utf8').trim();
+  let n = 0; const sub = (re, to) => { html = html.replace(re, (...a) => { n++; return typeof to === 'function' ? to(...a) : to.replace(/\$(\d)/g, (_, i) => a[+i]); }); };
+  sub(/(?<![\w.@\/-])chrisbowser\//g, '/chrisbowsercopy/');                                       // asset paths: src, href, url(), script strings
+  sub(/(class="pc-qr"[^>]*aria-label=")QR code for vault-it\.co\/chrisbowser(")/, '$1QR code for ptlive.design/chrisbowsercopy$2');
+  sub(/(class="pc-qr"[\s\S]*?<path d=")[^"]*(")/, (m, a, b) => a + qr + b);
+  sub(/vault-it\.co\/chrisbowser(?![\w])/g, 'ptlive.design/chrisbowsercopy');                        // the printed address under the QR
+  if (/vault-it\.co/.test(html.replace(/https:\/\/ptlive\.design/g, ''))) throw new Error('build_site: the ptlive card still mentions vault-it.co');
+  return html;
+}
 // the 3D model library (v0.9.1, E30): only what the app reads, same address as the app, so no outside host
 const MODELS = ['catalog.json', 'CREDITS.md'];
-const ROBOTS = { app: 'User-agent: *\nDisallow: /\n', landing: 'User-agent: *\nAllow: /\n' };
+const ROBOTS = { app: 'User-agent: *\nDisallow: /\n', landing: 'User-agent: *\nAllow: /\n', ptlive: 'User-agent: *\nAllow: /\n' };
 
 function sha() {
   if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA;
@@ -53,12 +77,21 @@ for (const [site, files] of Object.entries(SITE)) {
     for (const f of MODELS) fs.copyFileSync(path.join(md, f), path.join(dir, 'models', f));
     for (const sub of ['glb', 'thumb']) fs.cpSync(path.join(md, sub), path.join(dir, 'models', sub), { recursive: true });
   }
+  if (site === 'ptlive') {   // the Vault-It tile takes its tokens and tagline neon straight from brand/ (never retyped), scoped to the tile
+    const tok = fs.readFileSync(path.join(ROOT, 'brand/vault-it-tokens.css'), 'utf8').match(/:root,\[data-theme="dark"\]\{[\s\S]*?\n\}/);
+    if (!tok) { console.error('build_site: brand token block not found'); process.exit(1); }
+    const neon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-tagline-neon.css'), 'utf8');
+    const ix = path.join(dir, 'index.html'), html = fs.readFileSync(ix, 'utf8');
+    if (!html.includes('/*VI_TOKENS*/') || !html.includes('/*VI_NEON*/')) { console.error('build_site: site/ptlive/index.html lost its brand markers'); process.exit(1); }
+    fs.writeFileSync(ix, html.replace('/*VI_TOKENS*/', () => tok[0].replace(':root,[data-theme="dark"]', '#vi-tile')).replace('/*VI_NEON*/', () => neon));
+  }
+  if (site === 'ptlive') fs.writeFileSync(path.join(dir, 'chrisbowsercopy.html'), ptliveCard(fs.readFileSync(path.join(ROOT, 'site/chrisbowser/index.html'), 'utf8')));
   if (site === 'landing') {   // vault-it.co/privacy and /terms: the app's own Privacy notice and Beta terms as public pages (tools/build_legal.js)
     const pages = require('./build_legal').legalPages(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
     for (const [f, html] of Object.entries(pages)) fs.writeFileSync(path.join(dir, f), html);
   }
   fs.writeFileSync(path.join(dir, 'robots.txt'), ROBOTS[site]);
-  fs.writeFileSync(path.join(dir, '404.html'), '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Vault-It</title><body style="margin:0;background:#04090f;color:#9bb0bd;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center"><div><div style="font-size:2rem;color:#44c0b9;margin-bottom:8px">404</div>That page does not exist. <a style="color:#44c0b9" href="/">Back to Vault-It</a></div>');
+  fs.writeFileSync(path.join(dir, '404.html'), '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · ' + (site === 'ptlive' ? 'PT Live Design' : 'Vault-It') + '</title><body style="margin:0;background:#04090f;color:#9bb0bd;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center"><div><div style="font-size:2rem;color:#44c0b9;margin-bottom:8px">404</div>That page does not exist. <a style="color:#44c0b9" href="/">Back to ' + (site === 'ptlive' ? 'PT Live Design' : 'Vault-It') + '</a></div>');
 }
 fs.writeFileSync(path.join(OUT, 'app', 'version.json'), JSON.stringify({ sha: sha(), built: new Date().toISOString() }) + '\n');
 // the service worker's cache is named after the commit, so a release never serves a stale shell

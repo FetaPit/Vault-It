@@ -21,5 +21,10 @@
     { "pattern": "app.vault-it.co", "custom_domain": true },
     { "pattern": "vault-it.co", "custom_domain": true },
     { "pattern": "www.vault-it.co", "custom_domain": true }
+    // ptlive.design: the Worker and dist/ptlive are ready (27 Nov 2026) but these two routes are deliberately NOT active yet. A custom domain
+    // on a zone that is not Active on Cloudflare makes `wrangler deploy` fail, which would block every vault-it.co release.
+    // Add them (and the comma after the line above) only at runbook step 'routes', after the nameservers have moved (docs/PTLIVE_CUTOVER.md):
+    //   { "pattern": "ptlive.design", "custom_domain": true },
+    //   { "pattern": "www.ptlive.design", "custom_domain": true }
   ]
 }

@@ -24,3 +24,15 @@ Goal: the `vault-it` Worker also serves **ptlive.design**: a branded placeholder
 ## Open
 - Screenshot of the Squarespace DNS records (step 1) and the owner's yes for step 3.
 - Where the form's emailed submissions go (assumed `pete@ptlive.design`).
+
+## What is built (27 Nov 2026, branch `v09x/ptlive-site`, nothing deployed)
+- **Worker** (`worker/index.mjs`): host kind `ptlive` (ptlive.design; `www.ptlive.design` redirects to the bare domain, plain http redirects to https), same security headers and raw-path allowlist as the other hosts, serves `dist/ptlive`. Previews (workers.dev, localhost) serve `/chrisbowsercopy`, `/digital-business-card` at the root and the home under `/ptlive/`.
+- **Build** (`tools/build_site.js`): `dist/ptlive` = placeholder home (`site/ptlive/index.html`), the form slot (`site/ptlive/digital-business-card.html`) and Chris's card.
+- **Chris's card at `/chrisbowsercopy`**: one source, `site/chrisbowser/index.html`. The ptlive page is derived at build time (`ptliveCard`): asset paths become `/chrisbowsercopy/...`, the printed address and the QR say `https://ptlive.design/chrisbowsercopy`, "Get yours" goes to `https://ptlive.design/digital-business-card`. `vault-it.co/chrisbowser` is unchanged. The QR path is `site/chrisbowser/qr-ptlive.path`, made by `python3 tools/make_card_qr.py <url> <out>` (needs `pip install qrcode opencv-python-headless`; it refuses to write unless OpenCV decodes it back to the address). The tests decode it again.
+- **Tests**: `test_worker_routes`, `test_ptlive_worker`, `test_ptlive_site`, `test_chris_card_ptlive` (the whole card suite against the ptlive build), `test_chris_card` (vault-it.co, with a QR decode check added), `test_site` (updated file lists).
+- **Routes are not active in `wrangler.jsonc`**: they are there as a comment. A custom domain on a zone that is not Active on Cloudflare makes `wrangler deploy` fail, and that would block every vault-it.co release.
+
+## What is left
+1. Owner: the runbook above (records first, then nameservers). Then un-comment the two `ptlive.design` routes in `wrangler.jsonc`, and release from the laptop. Check `https://ptlive.design/chrisbowsercopy`, scan the QR on the back.
+2. `/digital-business-card` is a holding page. When `v09x/vcard-form` is merged, replace `site/ptlive/digital-business-card.html` with the form page (the file has a SLOT comment) and add any extra files to the `ptlive` list in `tools/build_site.js`. The form's backend is not part of this branch.
+3. Placeholder home: replace `site/ptlive/index.html` when the real site is designed. Contact is `pete@ptlive.design`. Print the card's new QR only after the domain is live.

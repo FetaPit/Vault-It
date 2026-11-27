@@ -27,5 +27,28 @@ check('app.vault-it.co', '/', { file: '/app/index.html', site: 'app', prod: true
 check('app.vault-it.co', '/pitch-Eligent', { file: '/app/pitch-Eligent.html', site: 'app', prod: true });
 check('example.com', '/', { notFound: true });
 check(pre, '/pitch/../app', { notFound: true });
+// ptlive.design (27 Nov 2026): the studio site, Chris Bowser's card at /chrisbowsercopy, the card form slot at /digital-business-card.
+check('ptlive.design', '/', { file: '/ptlive/index.html', site: 'ptlive', prod: true });
+check('ptlive.design', '/chrisbowsercopy', { file: '/ptlive/chrisbowsercopy.html', site: 'ptlive', prod: true });
+check('ptlive.design', '/chrisbowsercopy/', { file: '/ptlive/chrisbowsercopy.html', site: 'ptlive', prod: true });
+check('ptlive.design', '/chrisbowsercopy/logo.png', { file: '/ptlive/chrisbowsercopy/logo.png', site: 'ptlive', prod: true });
+check('ptlive.design', '/chrisbowsercopy/chris-bowser.vcf', { file: '/ptlive/chrisbowsercopy/chris-bowser.vcf', site: 'ptlive', prod: true });
+check('ptlive.design', '/digital-business-card', { file: '/ptlive/digital-business-card.html', site: 'ptlive', prod: true });
+check('PTLive.Design.', '/', { file: '/ptlive/index.html', site: 'ptlive', prod: true });
+check('ptlive.design', '/version.json', { notFound: true });
+check('ptlive.design', '/chrisbowsercopy/../x', { notFound: true });
+check('ptlive.design', '/chrisbowsercopy/%2e%2e/x', { notFound: true });
+check('ptlive.design', '/a\\b', { notFound: true });
+const wr = route('www.ptlive.design', '/chrisbowsercopy');
+if (wr.redirect !== 'https://ptlive.design') { fails++; console.log('FAIL www.ptlive.design redirect', JSON.stringify(wr)); } else console.log('ok   www.ptlive.design redirects to the bare domain');
+// vault-it.co keeps its own copy of the card
+check('vault-it.co', '/chrisbowser', { file: '/landing/chrisbowser.html', site: 'landing', prod: true });
+check('app.vault-it.co', '/chrisbowsercopy', { file: '/app/chrisbowsercopy.html', site: 'app', prod: true });
+// previews: the three ptlive pages at the root (the card's own paths) and the home under /ptlive/
+check(pre, '/chrisbowsercopy', { file: '/ptlive/chrisbowsercopy.html', site: 'ptlive', prod: false });
+check(pre, '/chrisbowsercopy/qr.png', { file: '/ptlive/chrisbowsercopy/qr.png', site: 'ptlive', prod: false });
+check(pre, '/chrisbowsercopy/', { file: '/ptlive/chrisbowsercopy.html', site: 'ptlive', prod: false });
+check(pre, '/digital-business-card', { file: '/ptlive/digital-business-card.html', site: 'ptlive', prod: false });
+check(pre, '/ptlive/', { file: '/ptlive/index.html', site: 'ptlive', prod: false });
 console.log(fails ? `FAILURES ${fails}` : 'ALL PASSED');
 process.exit(fails ? 1 : 0);
