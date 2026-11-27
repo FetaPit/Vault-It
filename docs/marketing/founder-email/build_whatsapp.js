@@ -1,5 +1,5 @@
 // WhatsApp version of the founder footer (owner, 27 Nov 2026: "Make a whatsapp version").
-// A chat-shaped animated card in the shape of the owner's LinkedIn banner (half PT Live Design, half Vault-It), 640 x 352 shown (drawn at 2x; smallest text 20 px so it still reads at about 10 px on a phone), 5.8 s, silent, loops: photo, name and role, the Vault-It lockup with the
+// A chat-shaped animated card in the shape of the owner's LinkedIn banner (half PT Live Design, half Vault-It), 640 x 442 shown (drawn at 2x; smallest text 20 px so it still reads at about 10 px on a phone), 5.8 s, silent, loops: photo, name and role, the Vault-It lockup with the
 // brand book's "Turn the dial", the tagline (red and home in colour), the FCA line and the PT Live Design credit. Chakra Petch from brand/fonts, Syne only in the wordmark. All left aligned to one edge.
 // Output: ../email-media/public/whatsapp-card.mp4 (send this one) and whatsapp-card.gif. Links go in the caption, a video cannot carry them
 // (see whatsapp-caption.txt).
@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../../..'), MEDIA = path.resolve(__dirname, '../email-media/public');
-const W = 640, H = 352, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
+const W = 640, H = 442, FPS = 20, MS = 5800, N = Math.round(MS / 1000 * FPS);
 const b64 = (f, m) => `data:${m};base64,${fs.readFileSync(f).toString('base64')}`;
 const icon = fs.readFileSync(path.join(ROOT, 'brand/vault-it-logo-mark-full.svg'), 'utf8').replace(/<metadata>[\s\S]*?<\/metadata>/, '').replace('<g class="ticks" style="', '<g class="ticks" id="ticks" style="');
 if (!icon.includes('id="ticks"')) throw new Error('The full dial has no .ticks group to turn');
@@ -22,29 +22,31 @@ html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden
 #g{position:absolute;inset:0;background-image:linear-gradient(#15302F66 1px,transparent 1px),linear-gradient(90deg,#15302F66 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent 100%);mask-image:linear-gradient(90deg,#000 55%,transparent 100%)}
 #bar{position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#44C0B9,#007F7B)}
 .blk{position:absolute;left:0;width:${W}px;opacity:0}
-.ic{position:absolute;left:32px;display:block}.tx{position:absolute;left:160px}
-.av{width:50px;height:50px;border-radius:50%;border:2px solid #15302F;box-sizing:border-box;top:7px}
-.nm{font-family:'Chakra Petch';font-weight:300;font-size:28px;line-height:64px}
-.lb{font-family:'Share Tech Mono';font-size:19px;letter-spacing:.05em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
-.tt{font-family:'Chakra Petch';font-weight:700;font-size:30px;line-height:38px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
-.wm{font-family:Syne;font-weight:800;font-size:34px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:38px;white-space:nowrap}
+.ic{position:absolute;left:40px;display:block}.tx{position:absolute;left:128px}
+.av{width:56px;height:56px;left:44px;border-radius:50%;border:2px solid #1F4A47;box-sizing:border-box;top:0}
+.nm{font-family:'Chakra Petch';font-weight:300;font-size:32px;line-height:56px}
+.lb{font-family:'Share Tech Mono';font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:#44C0B9;line-height:22px;white-space:nowrap}
+.tt{font-family:'Chakra Petch';font-weight:700;font-size:36px;line-height:40px;margin:10px 0 6px;white-space:nowrap}.tt b{font-weight:inherit;color:#45B1D6}
+.wm{font-family:Syne;font-weight:800;font-size:42px;letter-spacing:-.02em;display:inline-flex;align-items:baseline;line-height:40px;margin:10px 0 6px;white-space:nowrap}
 .wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:3px;margin:0 .07em;transform:translateY(-.06em)}
-.sb{font-family:'DM Sans';font-size:20px;line-height:26px;white-space:nowrap}
-.hr{position:absolute;left:32px;width:576px;height:1px;background:#2D8882;opacity:.7}
+.sb{font-family:'DM Sans';font-size:20px;line-height:28px;color:#E8E8E8;white-space:nowrap}
+.cr{margin-top:8px;font-family:'DM Sans';font-size:16px;line-height:20px;color:#9AA0A6;white-space:nowrap}
+.hr{position:absolute;left:40px;width:560px;height:1px;background:#1F4A47}
 #svg svg{width:64px;height:64px;display:block}</style>
 <div id="c"><div id="g"></div><div id="bar"></div>
-<div id="l1" class="blk" style="top:28px;height:64px"><img class="av ic" src="${photo}"><div class="tx nm">Pete Thickett</div></div>
-<div id="l2" class="blk" style="top:106px;height:114px"><span class="ic" id="svg" style="top:11px">${icon}</span><div class="tx" style="top:0"><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb">Debt, deposit, keys.</div></div><img class="ic" src="${mark}" style="left:160px;width:38px;top:94px"><div style="position:absolute;left:208px;top:88px;font-family:'DM Sans';font-size:19px;line-height:28px;color:#9AA0A6;white-space:nowrap">Published by PT Live Design</div></div>
-<div id="hr" class="blk" style="top:228px;height:1px"><div class="hr"></div></div>
-<div id="l3" class="blk" style="top:238px;height:86px"><img class="ic" src="${mark}" style="width:80px;top:21px"><div class="tx" style="top:0"><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div></div>
+<div id="l1" class="blk" style="top:28px;height:56px"><img class="av ic" src="${photo}"><div class="tx nm">Pete Thickett</div></div>
+<div id="hr1" class="blk" style="top:100px;height:1px"><div class="hr"></div></div>
+<div id="l2" class="blk" style="top:124px;height:134px"><span class="ic" id="svg" style="top:18px">${icon}</span><div class="tx" style="top:0"><div class="lb">Founder of</div><div class="wm">Vault<i class="dot"></i><b>It</b></div><div class="sb"><span style="color:#E8C56A">Unlock</span> your financial <span style="color:#44C0B9">freedom</span>.</div><div class="cr">Published by PT Live Design</div></div></div>
+<div id="hr2" class="blk" style="top:280px;height:1px"><div class="hr"></div></div>
+<div id="l3" class="blk" style="top:304px;height:106px"><img class="ic" src="${mark}" style="width:64px;top:36px"><div class="tx" style="top:0"><div class="lb">Founder &amp; Creative Director</div><div class="tt">PT Live <b>Design</b></div><div class="sb">Brand, interactive and 3D design.</div></div></div></div>
 <script>
 const bez=(x1,y1,x2,y2)=>{const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;const X=t=>((ax*t+bx)*t+cx)*t,Y=t=>((ay*t+by)*t+cy)*t,dX=t=>(3*ax*t+2*bx)*t+cx;
  return x=>{let t=x;for(let i=0;i<8;i++){const d=dX(t);if(Math.abs(d)<1e-6)break;t-=(X(t)-x)/d}let lo=0,hi=1;for(let i=0;i<30&&Math.abs(X(t)-x)>1e-6;i++){if(X(t)<x)lo=t;else hi=t;t=(lo+hi)/2}return Y(t)}};
 const ease=bez(.2,.8,.2,1),clamp=x=>Math.max(0,Math.min(1,x)),seg=(t,a,b)=>clamp((t-a)/(b-a));
-const IN=[['l1',0,500],['l2',450,1000],['hr',900,1200],['l3',1300,1850]];
+const IN=[['l1',0,500],['hr1',400,700],['l2',600,1150],['hr2',1100,1400],['l3',1400,1950]];
 window.setFrame=(t)=>{const out=1-seg(t,5400,5800);
  for(const [id,a,b] of IN){const p=ease(seg(t,a,b)),e=document.getElementById(id);e.style.opacity=p*out;e.style.transform='translateY('+(10*(1-p))+'px)'}
- const turn=(t0)=>60*ease(seg(t,t0,t0+900));document.getElementById('ticks').style.transition='none';document.getElementById('ticks').style.transform='rotate('+(turn(1100)+turn(3600))+'deg)'};
+ const turn=(t0)=>60*ease(seg(t,t0,t0+900));document.getElementById('ticks').style.transition='none';document.getElementById('ticks').style.transform='rotate('+(turn(1250)+turn(3700))+'deg)'};
 </script>`;
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wa-')), file = path.join(dir, 'card.html'); fs.writeFileSync(file, html);

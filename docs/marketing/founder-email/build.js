@@ -138,18 +138,20 @@ const LABEL = `font-family:${F_M};font-size:10.5px;letter-spacing:.04em;line-hei
 const TAG = `font-family:${F_B};font-size:11.5px;line-height:16px;color:#E8E8E8;white-space:nowrap`;
 const pic = (img, f, w, h, alt, extra = '') => `<img src="${img(f)}" width="${w}" height="${h}" alt="${alt}" style="display:block;border:0;width:${w}px;height:${h}px;${extra}">`;
 function founderBlock(img) {
-  const I = IMGS, block = (label, file, alt, href, tag, extra, after = '') => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:3px 0 2px;text-decoration:none">${pic(img, file, I[file], 24, alt)}</a><div style="${TAG}">${tag}</div>${after}</div>`;
-  const credit = `<div style="margin:7px 0 0;font-family:${F_B};font-size:10.5px;line-height:12px;color:#9AA0A6;white-space:nowrap"><img src="${img('pt-mark.png')}" width="22" height="12" alt="" style="border:0;width:22px;height:12px;vertical-align:-2px;margin-right:6px">Published by PT Live Design</div>`;
+  // One scale: 8 px steps; name 22, titles 24/26, tagline 12/18, labels 10.5, credit 10.5. Pictures are 32 high. One rule colour (#1F4A47).
+  const I = IMGS, GAP = 8, RULE = '#1F4A47';
+  const unlock = `<span style="color:#E8C56A">Unlock</span> your financial <span style="color:#44C0B9">freedom</span>.`;
+  const block = (label, file, alt, href, tag, extra) => `<div style="display:inline-block;vertical-align:top;box-sizing:border-box;min-width:232px;width:50%;border-top:1px solid ${RULE};padding-top:${GAP * 2}px;margin-top:${GAP * 2}px;${extra}"><div style="${LABEL}">${label}</div><a href="${href}" style="display:block;margin:${GAP + 2}px 0 ${GAP - 2}px;text-decoration:none;line-height:0">${pic(img, file, I[file], 32, alt)}</a><div style="${TAG};font-size:12px;line-height:18px">${tag}</div></div>`;
+  const credit = `<div style="border-top:1px solid ${RULE};margin-top:${GAP * 2}px;padding-top:12px;font-family:${F_B};font-size:10.5px;line-height:12px;color:#9AA0A6;white-space:nowrap"><img src="${img('pt-mark.png')}" width="22" height="12" alt="" style="border:0;width:22px;height:12px;vertical-align:-2px;margin-right:6px">Published by PT Live Design</div>`;
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
-<td valign="top" style="padding:0 16px 0 0"><img src="${img('founder-portrait.jpg')}" width="62" height="79" alt="Pete Thickett" style="display:block;border:1px solid #15302F;border-radius:9px;width:62px;height:79px"></td>
-<td valign="top" style="font-size:0"><p style="margin:0 0 8px;line-height:0">${pic(img, 'name-pete.png', I['name-pete.png'], 24, 'Pete Thickett')}</p>
-${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', 'Debt, deposit, keys.', 'width:204px;padding-right:14px;margin-bottom:6px', credit)}${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', 'width:205px;padding-left:14px;border-left:1px solid #2D8882;margin-bottom:6px')}
-</td></tr></table>`;
+<td valign="middle" style="padding:0 16px 0 0"><img src="${img('founder.jpg')}" width="56" height="56" alt="Pete Thickett" style="display:block;border:1px solid ${RULE};border-radius:50%;width:56px;height:56px"></td>
+<td valign="middle" style="line-height:0">${pic(img, 'name-pete.png', I['name-pete.png'], 32, 'Pete Thickett', 'color:#E8E8E8;font:300 22px/32px Arial,Helvetica,sans-serif')}</td></tr></table>
+<div style="font-size:0">${block('Founder of', 'wordmark-vault-it.png', 'Vault-It', 'https://vault-it.co', unlock, `padding-right:${GAP * 3}px`)}${block('Founder &amp; Creative Director', 'title-pt-live-design.png', 'PT Live Design', 'https://ptlive.design', 'Brand, interactive and 3D design.', '')}</div>
+${credit}`;
 }
-const founderLegal = (img) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr><td valign="middle" style="padding:0 16px 0 0"><img src="${img('pt-mark.png')}" width="80" height="44" alt="PT Live Design" style="display:block;border:0;width:80px;height:44px"></td><td valign="middle"><p style="margin:0;font-size:10.5px;line-height:15px;color:#E8E8E8">${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p><p style="margin:0;font-size:10.5px;line-height:15px;color:#9AA0A6">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p></td></tr></table>`;
 function founderCardHtml(img) {
-  return `<table id="sig" role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #15302F;border-radius:14px;max-width:${W}px;width:100%;overflow:hidden">
-<tr><td style="padding:16px 20px 14px">${founderBlock(img)}</td></tr>
+  return `<table id="sig" role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #1F4A47;border-radius:14px;max-width:${W}px;width:100%;overflow:hidden;-webkit-text-size-adjust:100%">
+<tr><td style="padding:24px 24px 18px">${founderBlock(img)}</td></tr>
 </table>`;
 }
 
@@ -211,15 +213,15 @@ async function browser() {
     }
     // small transparent 2x pictures: the names, the PT Live Design title, the Vault-It wordmark (mail clients do not load web fonts)
     await b.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-    const PICS = [['name-pete.png', "300 17px/24px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/24px 'Chakra Petch'", 'The Vault-It team'],
-      ['title-pt-live-design.png', "700 20px/24px 'Chakra Petch'", `PT Live <b style="font-weight:inherit;color:${PT_BLUE}">Design</b>`],
-      ['wordmark-vault-it.png', "800 21px/24px 'Syne'", `Vault<i style="display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)"></i><b style="font-weight:inherit;color:#44C0B9">It</b>`]];
+    const PICS = [['name-pete.png', "300 22px/32px 'Chakra Petch'", 'Pete Thickett'], ['name-vault-it-team.png', "700 18px/32px 'Chakra Petch'", 'The Vault-It team'],
+      ['title-pt-live-design.png', "700 24px/32px 'Chakra Petch'", `PT Live <b style="font-weight:inherit;color:${PT_BLUE}">Design</b>`],
+      ['wordmark-vault-it.png', "800 26px/32px 'Syne'", `Vault<i style="display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)"></i><b style="font-weight:inherit;color:#44C0B9">It</b>`]];
     for (const [file, font, inner] of PICS) {
       const tmp = path.join(os.tmpdir(), file + '.html');
       fs.writeFileSync(tmp, `<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&display=block" rel="stylesheet"><style>${FACE}html,body{margin:0;background:transparent}#n{display:inline-block;font:${font};color:#E8E8E8;white-space:nowrap;padding:0 2px 0 0}</style><div id="n">${inner}</div>`);
-      await b.open(tmp, 400, 40); await b.evaluate("Promise.all([document.fonts.load(\"700 18px 'Chakra Petch'\"),document.fonts.load(\"300 21px 'Chakra Petch'\"),document.fonts.load(\"800 21px Syne\")]).then(()=>true)");
+      await b.open(tmp, 400, 40); await b.evaluate("Promise.all([document.fonts.load(\"700 18px 'Chakra Petch'\"),document.fonts.load(\"300 21px 'Chakra Petch'\"),document.fonts.load(\"800 26px Syne\")]).then(()=>true)");
       const w = Math.ceil(await b.evaluate("document.getElementById('n').getBoundingClientRect().width"));
-      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 24)); IMGS[file] = w;
+      fs.writeFileSync(path.join(MEDIA, file), await b.shot(w, 32)); IMGS[file] = w;
     }
     await b.send('Emulation.setDefaultBackgroundColorOverride', {});
     NAMEIMG['Pete Thickett'] = { file: 'name-pete.png', w: IMGS['name-pete.png'] }; NAMEIMG['The Vault-It team'] = { file: 'name-vault-it-team.png', w: IMGS['name-vault-it-team.png'] };
