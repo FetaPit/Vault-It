@@ -3,14 +3,15 @@
 // any other host gets a 404. Static files come from the assets binding; this only chooses the folder, adds the security
 // headers and refuses anything but GET/HEAD. Nothing here reads cookies, bodies or user data.
 
-export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co' };
+export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', chris: 'cbcopy.ptlive.design' };
 
-// Which kind of host is this? 'www' | 'root' | 'app' | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
+// Which kind of host is this? 'www' | 'root' | 'app' | 'chris' (Chris Bowser's card, owner 27 Nov 2026) | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
 export function hostKind(hostname) {
   const h = hostname.toLowerCase().replace(/\.$/, '');                // 'app.vault-it.co.' is the same host
   if (h === HOSTS.www) return 'www';
   if (h === HOSTS.root) return 'root';
   if (h === HOSTS.app) return 'app';
+  if (h === HOSTS.chris) return 'chris';
   if (h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1') return 'preview';
   return null;
 }
@@ -23,6 +24,14 @@ export function route(hostname, pathname) {
   if (!kind) return { notFound: true };
   if (kind === 'www') return { redirect: 'https://' + HOSTS.root };
   if (!/^\/[A-Za-z0-9._~\-\/]*$/.test(pathname) || pathname.includes('//') || pathname.split('/').some((s) => s === '.' || s === '..')) return { notFound: true };
+
+  // cbcopy.ptlive.design (owner, 27 Nov 2026): Chris Bowser's digital business card, on its own address. Only the card page and the
+  // files it loads from /chrisbowser/ are served; every other path on this host is a 404, so none of the rest of the site shows up here.
+  if (kind === 'chris') {
+    if (pathname === '/') return { file: '/landing/chrisbowser.html', site: 'landing', prod: true };
+    if (/^\/chrisbowser\/[A-Za-z0-9._~\-]+$/.test(pathname)) return { file: '/landing' + pathname, site: 'landing', prod: true };
+    return { notFound: true };
+  }
 
   // vault-it.co/demo-a (owner, 8 Nov 2026): the live demo link. Sends the visitor into the app with the Alex Morgan sample loaded
   // (the app reads ?demo=alex). On a preview host the app is on the same host, so it goes there instead of production.
@@ -88,7 +97,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return withHeaders(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }), { prod: true });
 
     const kind = hostKind(url.hostname);
-    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app')) {   // production is HTTPS only
+    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'chris')) {   // production is HTTPS only
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
     const r = route(url.hostname, url.pathname);

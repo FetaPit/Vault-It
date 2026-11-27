@@ -25,6 +25,18 @@ check('vault-it.co', '/pitch-Eligent', { file: '/landing/pitch-Eligent.html', si
 check('vault-it.co', '/', { file: '/landing/index.html', site: 'landing', prod: true });
 check('app.vault-it.co', '/', { file: '/app/index.html', site: 'app', prod: true });
 check('app.vault-it.co', '/pitch-Eligent', { file: '/app/pitch-Eligent.html', site: 'app', prod: true });
+// cbcopy.ptlive.design (owner, 27 Nov 2026): Chris Bowser's card on its own address; only the card and its own files are served
+check('cbcopy.ptlive.design', '/', { file: '/landing/chrisbowser.html', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/chrisbowser/logo.png', { file: '/landing/chrisbowser/logo.png', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/chrisbowser/chris-bowser.vcf', { file: '/landing/chrisbowser/chris-bowser.vcf', site: 'landing', prod: true });
+check('CBCOPY.PTLIVE.DESIGN.', '/', { file: '/landing/chrisbowser.html', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/pitch-Eligent', { notFound: true });
+check('cbcopy.ptlive.design', '/pete', { notFound: true });
+check('cbcopy.ptlive.design', '/index.html', { notFound: true });
+check('cbcopy.ptlive.design', '/chrisbowser/../pete', { notFound: true });
+check('cbcopy.ptlive.design', '/digital-business-card', { notFound: true });
+check('ptlive.design', '/', { notFound: true });
+check('evilcbcopy.ptlive.design', '/', { notFound: true });
 check('example.com', '/', { notFound: true });
 check(pre, '/pitch/../app', { notFound: true });
 console.log(fails ? `FAILURES ${fails}` : 'ALL PASSED');
