@@ -3,7 +3,7 @@
 // any other host gets a 404. Static files come from the assets binding; this only chooses the folder, adds the security
 // headers and refuses anything but GET/HEAD. Nothing here reads cookies, bodies or user data.
 
-export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', chris: 'cbcopy.ptlive.design' };
+export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', chris: 'cbcopy.ptlive.design', ptlive: 'ptlive.design' };
 
 // Which kind of host is this? 'www' | 'root' | 'app' | 'chris' (Chris Bowser's card, owner 27 Nov 2026) | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
 export function hostKind(hostname) {
@@ -12,6 +12,7 @@ export function hostKind(hostname) {
   if (h === HOSTS.root) return 'root';
   if (h === HOSTS.app) return 'app';
   if (h === HOSTS.chris) return 'chris';
+  if (h === HOSTS.ptlive) return 'ptlive';
   if (h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1') return 'preview';
   return null;
 }
@@ -30,6 +31,13 @@ export function route(hostname, pathname) {
   if (kind === 'chris') {
     if (pathname === '/') return { file: '/landing/chrisbowser.html', site: 'landing', prod: true };
     if (/^\/chrisbowser\/[A-Za-z0-9._~\-]+$/.test(pathname)) return { file: '/landing' + pathname, site: 'landing', prod: true };
+    return { notFound: true };
+  }
+
+  // ptlive.design/digital-business-card (owner, 27 Nov 2026): the virtual business card enquiry form. A Cloudflare route sends only this one path
+  // to the Worker; the rest of ptlive.design stays with the existing site, and here every other path is a 404.
+  if (kind === 'ptlive') {
+    if (pathname === '/digital-business-card' || pathname === '/digital-business-card/') return { file: '/landing/digital-business-card/index.html', site: 'landing', prod: true };
     return { notFound: true };
   }
 
@@ -97,7 +105,7 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return withHeaders(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }), { prod: true });
 
     const kind = hostKind(url.hostname);
-    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'chris')) {   // production is HTTPS only
+    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'chris' || kind === 'ptlive')) {   // production is HTTPS only
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
     const r = route(url.hostname, url.pathname);
