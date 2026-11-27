@@ -29,6 +29,25 @@ The first draft (£195 / £495 / £995) was anchored on template apps and NFC ca
 - **Test, do not guess:** quote £995 to the first three real prospects. If more than half say yes, raise it; if fewer than one in five, test £795. Keep Essential as the "start small" answer.
 - To check before launch (not yet done): VAT treatment, a short service terms page and a privacy notice for the enquiry form, and Stripe payment links that match the prices.
 
+## 2b. The owner's real time on Chris's card, and what it does to the price
+Measured from the session record (26 Nov 22:32 to 27 Nov 04:13, UK time): 5 h 41 min of wall-clock time, 78 messages from the owner (about 34,000 characters, mostly dictated), roughly 45 of them design changes to the card (rounds 20 to 39), about 10 on the form, hosting and install, the rest approvals, questions and pricing. Most of the clock time was Claude working while the owner did other things.
+
+Direct owner time (**estimate**: dictating about 40 minutes, reading and judging about 35 screenshot sets at 2 to 3 minutes each, phone checks about 30 minutes, decisions and admin the rest): **about 2.5 to 3 hours**, of which perhaps 2 hours was design steering that a settled house style removes next time. So the first card cost about 3 hours of owner time and 5.7 hours of clock time. That is the cost of inventing the method, not the cost of the next one.
+
+**What an AI-aware buyer changes.** Buyers know AI can help. Three things still hold: they cannot easily get this finish without a designer who has the method; they are paying for a result delivered on time, hosted, installable, with changes and support; and agencies who do not use AI would still quote about £1,800 to £2,700 for the same work. But "an agency price" is the wrong ceiling when the buyer thinks it was cheap to make. A fair position is a price clearly under an agency, well above a template app, based on the outcome and not the hours. Applying a 55 to 65% discount to the £1,800 to £2,700 replacement cost gives about £700 to £1,100.
+
+**Revised recommendation (replaces the table above):**
+
+| Tier | One-off | Yearly | Notes |
+|---|---|---|---|
+| Essential | £245 | £96 | template, no signature animation |
+| **Signature** | **£795** (test £695 to £995) | £150 | what Chris has |
+| Studio | from £1,495 | £300 | bespoke work, team cards, NFC or printed |
+
+- Founding clients (first three): Signature at £395, labelled, with an approved case study.
+- Owner time per card falls from 3 hours to about 1 hour (section 3b), so £795 for an hour of review is the economics that matters, not the hours the first one took. If a buyer asks "is this AI?", say yes and say what the fee covers: design decisions, a tested build, hosting, support and changes.
+- Do not claim hours that were not worked; do not hide the AI. Both help trust.
+
 ## 3. How the Claude automation would work
 **Principle: Claude does the typing, Pete keeps three gates.** Nothing reaches a client, takes a payment or goes live without Pete's yes.
 
@@ -58,6 +77,29 @@ Two ways, best first:
 6. **Payment**: Stripe payment links per tier, invoice and receipt drafts (Stripe connector is available).
 7. **A `card-builder` agent file** that wraps the SOP so a session can be started with one line. `.claude/agents/`, written with the agent-methodology skill.
 8. **Status board**: one line per job in Venture Control (queue file does this already).
+
+### 3b. Forecast: how much of the owner's time each automation removes
+Owner touches per card, in minutes of direct time (**forecast, not measured**; re-measure on each real job).
+
+| Stage | Owner minutes per new card | What changes | Card rounds |
+|---|---|---|---|
+| Chris (as done) | about 150 to 180 | the method was invented as we went | about 40 |
+| **Now, with the SOP and card kit** | about 60 to 75 | house style settled: fonts, gold, 3D, glow, typing, QR style, install, favicon, footer need no decisions. You review the quote draft (10), say go (2), review preview (20), send changes (10), final check (10), send handover (5), admin (8). | 5 to 8 |
+| **Level 2** (generator, one-click checks, hosting by folder, Stripe) | about 35 to 40 | a single brief file builds the card; one review page holds every screenshot, QR scan result and test result instead of twenty images; payment starts the build; hosting is a folder not a deployment | 2 to 4 |
+| **Level 3** (after about 10 cards, with signature variants and a track record) | about 15 to 20 | approve the preview and the handover with a tap or a one-word email reply; Claude handles routine changes against the SOP; you only see exceptions | 1 to 2 |
+| Floor | about 10 | below this you would be letting it launch without a look; not recommended until the QC pass rate and client satisfaction are proven | |
+
+Build order by owner minutes saved per day of work:
+1. **Lock the defaults** (done: the SOP and kit). Removes about 90 minutes of design steering.
+2. **One review page**: Claude generates a single private page per job with screenshots at 390 and 1100 px, the QR decoded, the signature frames, the install check and the test results. Saves about 15 to 20 minutes per card. (About half a day.)
+3. **Card generator** from one brief file and the client's assets. Removes copy and edit mistakes and about 3 rounds. (About a day.)
+4. **Hosting by folder** (one Worker, wildcard domain): no per-client deployment. (About half a day; needs your yes for the wildcard.)
+5. **Gmail triage and drafts**: enquiry to questionnaire and quote draft, assets read from replies. Saves about 15 minutes. (About a day.)
+6. **Stripe payment starts the build** and the invoice drafts itself. (About half a day.)
+7. **Signature variants** for logos that are not script. This is what stops the exceptions. (Two or three design variants, supervised.)
+8. **Approval by one-word reply** read through the Gmail connector. Saves about 10 minutes. (A few hours, last, once you trust the pipeline.)
+
+Realistic timeline: a second card with the SOP in hand (this week) tells us the true "now" number. Steps 2 to 6 are about four days of Claude time, so Level 2 could be running within two to three weeks of starting. Level 3 depends on volume (ten cards), not on building.
 
 ### Honest limits
 - Quality judgment stays human for the first handful: the signature tracing, photo cut-out and "does this feel right" need Pete's eye. Expect it to become hands-off for design review only after three or four cards.
