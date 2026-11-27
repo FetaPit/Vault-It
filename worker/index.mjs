@@ -30,6 +30,7 @@ export function route(hostname, pathname) {
   // files it loads from /chrisbowser/ are served; every other path on this host is a 404, so none of the rest of the site shows up here.
   if (kind === 'chris') {
     if (pathname === '/') return { file: '/landing/chrisbowser.html', site: 'landing', prod: true };
+    if (pathname === '/sw.js') return { file: '/landing/chrisbowser-sw.js', site: 'landing', prod: true };   // the offline helper, at the root so it covers the whole card
     if (/^\/chrisbowser\/[A-Za-z0-9._~\-]+$/.test(pathname)) return { file: '/landing' + pathname, site: 'landing', prod: true };
     return { notFound: true };
   }
@@ -95,7 +96,7 @@ function withHeaders(res, { file, prod } = {}) {
     h.set('Content-Type', 'text/vcard; charset=utf-8');
     h.set('Content-Disposition', 'inline; filename="' + file.split('/').pop() + '"');
   }
-  if (file && (file.endsWith('.html') || file.endsWith('/version.json') || file.endsWith('/sw.js') || file.endsWith('/pete-sw.js') || file.endsWith('.webmanifest'))) h.set('Cache-Control', file.endsWith('.json') ? 'no-store' : 'no-cache');   // the worker script and manifest must never be stale
+  if (file && (file.endsWith('.html') || file.endsWith('/version.json') || file.endsWith('/sw.js') || file.endsWith('/pete-sw.js') || file.endsWith('/chrisbowser-sw.js') || file.endsWith('.webmanifest'))) h.set('Cache-Control', file.endsWith('.json') ? 'no-store' : 'no-cache');   // the worker script and manifest must never be stale
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
 

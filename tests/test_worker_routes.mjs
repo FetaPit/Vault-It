@@ -30,6 +30,10 @@ check('cbcopy.ptlive.design', '/', { file: '/landing/chrisbowser.html', site: 'l
 check('cbcopy.ptlive.design', '/chrisbowser/logo.png', { file: '/landing/chrisbowser/logo.png', site: 'landing', prod: true });
 check('cbcopy.ptlive.design', '/chrisbowser/chris-bowser.vcf', { file: '/landing/chrisbowser/chris-bowser.vcf', site: 'landing', prod: true });
 check('CBCOPY.PTLIVE.DESIGN.', '/', { file: '/landing/chrisbowser.html', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/sw.js', { file: '/landing/chrisbowser-sw.js', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/chrisbowser/manifest.webmanifest', { file: '/landing/chrisbowser/manifest.webmanifest', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/chrisbowser/icon-512.png', { file: '/landing/chrisbowser/icon-512.png', site: 'landing', prod: true });
+check('cbcopy.ptlive.design', '/sw.js/x', { notFound: true });
 check('cbcopy.ptlive.design', '/pitch-Eligent', { notFound: true });
 check('cbcopy.ptlive.design', '/pete', { notFound: true });
 check('cbcopy.ptlive.design', '/index.html', { notFound: true });
