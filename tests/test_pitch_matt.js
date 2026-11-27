@@ -1,0 +1,103 @@
+// vault-it.co/pitch-Matt: the eight-slide investor deck for Matt Black, in the current brand (owner, 27 Nov 2026), read alone, so a bit more text per slide.
+// Served through the real Worker routing from the real build. Checks: eight slides in the 19 Nov story order, the brand fonts (Chakra Petch 700 headings,
+// Chakra Petch Figures on numbers 18 px and up, Syne on the wordmark only), nothing under 24 px on the slide canvas, no em dashes, the tagline fills,
+// the FCA line on every slide, no old off-brand red, a growth chart that plots revenue, and a phone portrait view that reflows and stays readable.
+require('./lib/vi');
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process'), { pathToFileURL } = require('url');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
+const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require('os').tmpdir(), 'vaultit-pitch-matt-'));
+const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
+
+(async () => {
+  cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  const L = (f) => path.join(DIST, 'landing', f);
+  ok(fs.existsSync(L('pitch-Matt.html')) && fs.existsSync(L('pitch-matt.html')), 'the build publishes pitch-Matt.html and its lower-case alias');
+  ok(['chakra-petch-700.woff2', 'chakra-petch-figures-700.woff2'].every((f) => fs.existsSync(L('pitch/fonts/' + f))), 'the brand fonts are self-hosted with the deck');
+  ok(fs.existsSync(L('pitch/Vault-It-investor-deck-Nov-2026.pdf')), 'the PDF copy is published');
+  if (fails) { console.log('FAILURES ' + fails); process.exit(1); }
+  const { route } = await import(pathToFileURL(path.join(ROOT, 'worker', 'index.mjs')).href);
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
+  const misses = [];
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x'); const r = route('vault-it.co', u.pathname);
+    const f = r.file && path.join(DIST, r.file);
+    if (!f || !fs.existsSync(f)) { misses.push(u.pathname); res.writeHead(404); return res.end('nf'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
+  }).listen(0);
+  const BASE = 'http://127.0.0.1:' + srv.address().port;
+  const b = await chromium.launch();
+  const open = async (w, h, touch) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch });
+    const page = await ctx.newPage(); page.errs = []; page.on('pageerror', (e) => page.errs.push(e.message));
+    await page.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400); return page;
+  };
+  const html = fs.readFileSync(SRC, 'utf8');
+
+  // desktop: the 1920 x 1080 canvas
+  let p = await open(1280, 800);
+  ok((await p.locator('.frame').count()) === 8, 'exactly eight slides');
+  { const ids = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => s.id));
+    ok(ids.join() === 'cover,sam,scale,solution,whopays,growth,proof,ask', 'the 19 Nov story, in order: ' + ids); }
+  ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+  { const each = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].filter((s) => !/NOT REGULATED BY THE FCA\. NOT FINANCIAL ADVICE\./i.test(s.innerText)).map((s) => s.id));
+    ok(each.length === 0, 'every slide carries the FCA line: ' + each); }
+  ok(!/—/.test(html), 'no em dashes');
+  ok(!/#E05C5C/i.test(html), 'the old off-brand red is gone');
+  ok(!/<script[^>]+src=|<link[^>]+href="https?:\/\/(?!fonts\.(googleapis|gstatic)\.com)/i.test(html), 'no new outside hosts (only the fonts host the other decks use)');
+  { const f = await p.evaluate(() => ({
+      h: [...document.querySelectorAll('section h1,section h2,section h3')].filter((e) => !e.classList.contains('wm')).map((e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '') + ' ' + getComputedStyle(e).fontWeight),
+      wm: [...document.querySelectorAll('.wm')].map((e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '')),
+      body: getComputedStyle(document.querySelector('section p.lead')).fontFamily.split(',')[0].replace(/["']/g, ''),
+      chakra: document.fonts.check('700 40px "Chakra Petch"'), figs: document.fonts.check('700 40px "Chakra Petch Figures"'),
+      numsBad: [...document.querySelectorAll('.fig')].filter((e) => getComputedStyle(e).fontFamily.replace(/["']/g, '').indexOf('Chakra Petch Figures') !== 0 || getComputedStyle(e).fontWeight !== '700' || /glow|shadow/.test(getComputedStyle(e).textShadow === 'none' ? '' : 'shadow')).map((e) => e.textContent.trim()),
+      nFig: document.querySelectorAll('.fig').length }));
+    ok(f.h.length >= 8 && f.h.every((x) => x === 'Chakra Petch 700'), 'headlines are Chakra Petch 700: ' + [...new Set(f.h)]);
+    ok(f.wm.length >= 2 && f.wm.every((x) => x === 'Syne'), 'Syne only on the wordmark: ' + f.wm);
+    ok(f.body === 'DM Sans', 'body text is DM Sans: ' + f.body);
+    ok(f.chakra && f.figs, 'both Chakra Petch faces load');
+    ok(f.nFig >= 20 && f.numsBad.length === 0, 'numbers use Chakra Petch Figures 700, no glow (' + f.nFig + '): ' + f.numsBad); }
+  { const small = await p.evaluate(() => { const out = [];
+      document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (own && parseFloat(getComputedStyle(e).fontSize) < 24) out.push(e.textContent.trim().slice(0, 30) + ' ' + getComputedStyle(e).fontSize); }); return out; });
+    ok(small.length === 0, 'no slide text under 24 px: ' + small.slice(0, 5)); }
+  { const t = await p.evaluate(() => document.getElementById('cover').innerHTML);
+    ok(/color:#C8202A[^>]*>red<|class="t-red"[^>]*>red</.test(t) && /t-your|color:#44C0B9[^>]*>your</.test(t) && /t-home|color:#E8C56A[^>]*>home</.test(t), 'the tagline fills: red dark red, your teal, home gold');
+    const w = await p.evaluate(() => { const e = document.querySelector('#cover .wm'); return e ? e.querySelector('span') && getComputedStyle(e.querySelector('span')).color : ''; });
+    ok(w === 'rgb(68, 192, 185)', 'the wordmark: -It is teal: ' + w); }
+  { const sam = await p.evaluate(() => document.getElementById('scale').innerText);
+    ok(/Sam/.test(sam) && /August 2035/.test(sam) && /9\.7/.test(sam), 'slide 3 ties its sum to Sam: ' + /Sam/.test(sam));
+    ok(/Why now/i.test(sam) && /2029/.test(sam), 'slide 3 says why now'); }
+  { const g = await p.evaluate(() => ({ bars: [...document.querySelectorAll('#growth [data-rev]')].map((e) => e.dataset.rev + ':' + Math.round(e.getBoundingClientRect().height)),
+      txt: document.getElementById('growth').innerText }));
+    ok(g.bars.length === 6, 'the growth chart plots revenue: six bars, base and best for three years: ' + g.bars);
+    const h = Object.fromEntries(g.bars.map((x) => x.split(':'))); ok(+h['best-3'] > +h['base-3'] && +h['base-3'] > +h['base-2'] && +h['base-2'] > +h['base-1'], 'bar heights follow the revenue');
+    ok(/118,270/.test(g.txt) && /429,814/.test(g.txt) && /55,068/.test(g.txt) && /6,160/.test(g.txt), 'the v3 plan figures are on the chart'); }
+  { const ask = await p.evaluate(() => document.getElementById('ask').innerText);
+    ok(/£250,000/.test(ask) && /ordinary shares/i.test(ask) && /valuation to be agreed/i.test(ask) && /SEIS/.test(ask) && /No terms are agreed yet/.test(ask), 'the ask: plain equity, SEIS as the UK co-investor angle, no invented terms');
+    ok(/63%/.test(ask) && /10%/.test(ask) && /9%/.test(ask) && /5%/.test(ask) && /13%/.test(ask), 'use of funds 63/10/9/5/13'); }
+  { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
+    ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
+    ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /3D House Builder/.test(pr) && /Equity/i.test(pr), 'slide 7 shows the progress points'); }
+  ok(!/audit (complete|done|passed)/i.test(html), 'the HexaTown audit is not claimed as done');
+  await p.context().close();
+
+  // phone portrait: reflowed, readable, no sideways scroll
+  p = await open(390, 844, true);
+  { const m = await p.evaluate(() => { const bad = [];
+      document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (own && parseFloat(getComputedStyle(e).fontSize) < 14) bad.push(e.textContent.trim().slice(0, 24) + ' ' + getComputedStyle(e).fontSize); });
+      const body = [...document.querySelectorAll('section p.lead, section p.txt')].map((e) => parseFloat(getComputedStyle(e).fontSize));
+      return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, bad, minBody: Math.min(...body), n: body.length,
+        wide: [...document.querySelectorAll('.frame > section')].filter((s) => s.getBoundingClientRect().width > 392).map((s) => s.id) }; });
+    ok(m.sw <= m.cw, 'phone portrait: no sideways scroll (' + m.sw + ' vs ' + m.cw + ')');
+    ok(m.wide.length === 0, 'phone portrait: slides reflow to the screen width: ' + m.wide);
+    ok(m.bad.length === 0, 'phone portrait: nothing under 14 px: ' + m.bad.slice(0, 5));
+    ok(m.n > 8 && m.minBody >= 16, 'phone portrait: body text is 16 px or more (' + m.minBody + ')'); }
+  ok(p.errs.length === 0, 'no page errors on the phone: ' + p.errs.join(' | '));
+  await p.context().close();
+
+  ok(misses.length === 0, 'every file the deck asks for is served: ' + misses);
+  await b.close(); srv.close();
+  console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();
