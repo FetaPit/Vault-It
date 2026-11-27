@@ -1,5 +1,5 @@
 // E-mail kit for Pete Thickett: founder of PT Live Design and Vault-It. Draft only: nothing here sends anything.
-// Three footers (animated GIF, 560 x 80 shown, drawn at 2x) and the signature that goes with each:
+// Three footers (animated GIF, 560 x 48 shown, drawn at 2x; everything left aligned to the same 22 px edge as the photo and the legal line, owner 27 Nov) and the signature that goes with each:
 //   founder           both brands, for ptlived@gmail.com and pete@ptlive.design       -> founder-signature.html
 //   vault-it-founder  Vault-It, "From the founder", for pete@vault-it.co              -> vault-it-founder-signature.html
 //   vault-it          Vault-It, "The Vault-It team", for hello@vault-it.co            -> hello-signature.html
@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '../../..'), OUT = __dirname, MEDIA = path.
 const MEDIA_URL = 'https://media.vault-it.co/';
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const CHROME = process.env.CHROME || path.join(os.homedir(), 'AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe');
-const W = 560, H = 80, SCALE = 2;
+const W = 560, FW = 424, H = 48, SCALE = 2;   // W: the card; FW: the footer image, left aligned at its natural size so it shrinks less on a phone
 const TURN_MS = 900, FRAME_MS = 40, N = Math.round(TURN_MS / FRAME_MS);   // frames 0..N; frame N is the rest state again
 const HOLD_MS = 2400;
 
@@ -41,19 +41,19 @@ const FOOTERS = {
 };
 const frameHtml = (f) => `<!doctype html><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Lexend:wght@400;800&family=Share+Tech+Mono&display=block" rel="stylesheet">
-<style>html,body{margin:0;width:${W}px;height:${H}px;background:#080D14;overflow:hidden}
-#s{width:${W}px;height:${H}px;display:flex;align-items:center;justify-content:center;gap:22px}
-.vi{display:flex;align-items:center;gap:10px}.ic{width:58px;height:58px}.ic svg{width:100%;height:100%;display:block}
-.wm{font-family:'Syne';font-weight:800;font-size:30px;letter-spacing:-.02em;color:#E8E8E8;display:inline-flex;align-items:baseline;white-space:nowrap}
+<style>html,body{margin:0;width:${FW}px;height:${H}px;background:#080D14;overflow:hidden}
+#s{width:${FW}px;height:${H}px;display:flex;align-items:center;justify-content:flex-start;gap:14px;padding-left:22px;box-sizing:border-box}
+.vi{display:flex;align-items:center;gap:8px}.ic{width:34px;height:34px}.ic svg{width:100%;height:100%;display:block}
+.wm{font-family:'Syne';font-weight:800;font-size:21px;letter-spacing:-.02em;color:#E8E8E8;display:inline-flex;align-items:baseline;white-space:nowrap}
 .wm b{font-weight:inherit;color:#44C0B9}.wm .dot{display:inline-block;width:.3em;height:.17em;background:#44C0B9;border-radius:2px;margin:0 .07em;transform:translateY(-.06em)}
-.div{width:1px;height:52px;background:#15302F}
-#s{position:relative}.cr{position:absolute;right:12px;bottom:7px;display:flex;align-items:center;gap:5px;font-family:'Lexend';font-weight:400;font-size:8px;line-height:1;color:#9AA0A6;white-space:nowrap}
-.cr img{height:11px;width:auto;display:block}
-.tg{font-family:'Syne';font-weight:800;font-size:15px;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
-.eb{font-family:'Share Tech Mono';font-weight:400;font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}
+.div{width:1px;height:26px;background:#15302F}
+.cr{display:flex;align-items:center;gap:5px;font-family:'Lexend';font-weight:400;font-size:9px;line-height:1;color:#9AA0A6;white-space:nowrap}
+.cr img{height:13px;width:auto;display:block}
+.tg{font-family:'Syne';font-weight:800;font-size:11px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+.eb{font-family:'Share Tech Mono';font-weight:400;font-size:7.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1px}
 .tg1{color:#E8E8E8}.tg2{color:#44C0B9}</style>
 <div id="s"><div class="vi"><span class="ic">${icon}</span><span class="wm">Vault<i class="dot"></i><b>It</b></span></div>
-${f.right ? '<div class="div"></div>' + f.right : ''}${f.credit ? credit : ''}</div>
+${f.right ? '<div class="div"></div>' + f.right : ''}${f.credit ? '<div class="div"></div>' + credit : ''}</div>
 <script>
 // cubic-bezier(.2,.8,.2,1), the brand book's transition on the tick ring
 const bez = (x1, y1, x2, y2) => { const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
@@ -88,18 +88,18 @@ const PEOPLE = {
 function signature(who, img) {
   const p = PEOPLE[who];
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0"><tr>
-${p.photo ? `<td valign="middle" style="padding:0 14px 0 0"><img src="${img('founder.jpg')}" width="64" height="64" alt="Pete Thickett" style="display:block;border:0;width:64px;height:64px;border-radius:50%;border:2px solid #15302F"></td>` : ''}
+${p.photo ? `<td valign="middle" style="padding:0 12px 0 0"><img src="${img('founder.jpg')}" width="52" height="52" alt="Pete Thickett" style="display:block;border:0;width:52px;height:52px;border-radius:50%;border:2px solid #15302F"></td>` : ''}
 <td valign="middle" style="font-family:${F_B}">
-<p style="margin:0 0 2px;font-family:${F_D};font-size:17px;font-weight:800;color:#E8E8E8">${p.name}</p>
-<p style="margin:0 0 6px;font-size:13px;line-height:1.4;color:#9AA0A6">${p.role}</p>
+<p style="margin:0 0 2px;font-family:${F_D};font-size:16px;font-weight:800;line-height:1.2;color:#E8E8E8">${p.name}</p>
+<p style="margin:0 0 3px;font-size:12px;line-height:1.35;color:#9AA0A6">${p.role}</p>
 ${links(p.links)}
 </td></tr></table>`;
 }
-const footer = (who, img) => `<a href="https://vault-it.co" style="text-decoration:none;display:block"><img src="${img(who + '-footer.gif')}" width="${W}" alt="${FOOTERS[who].alt}" style="display:block;border:0;outline:none;width:100%;max-width:${W}px;height:auto;background:#080D14;color:#9AA0A6;font-family:${F_B};font-size:13px"></a>`;
+const footer = (who, img) => `<a href="https://vault-it.co" style="text-decoration:none;display:block"><img src="${img(who + '-footer.gif')}" width="${FW}" alt="${FOOTERS[who].alt}" style="display:block;border:0;outline:none;width:${FW}px;max-width:100%;height:auto;background:#080D14;color:#9AA0A6;font-family:${F_B};font-size:13px"></a>`;
 const legal = `<p style="${SMALL}">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ.</p>
 <p style="${SMALL}">Not regulated by the FCA. Not financial advice.</p>`;
 // Signatures: one compact strip, no taller than the footer graphic above it (owner, 4 Nov).
-const legalStrip = `<p style="margin:0;font-size:10px;line-height:1.45;color:#9AA0A6">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ. ${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p>`;
+const legalStrip = `<p style="margin:0;font-size:9px;line-height:1.4;color:#9AA0A6">Vault-It is run by PT Live Design, A57, 11 St Mary&#39;s Street, Lincoln LN5 7EQ. ${nw('Not regulated by the FCA.')} ${nw('Not financial advice.')}</p>`;
 function email(img) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{{Subject line}}</title></head>
 <body style="margin:0;padding:0;background:#080808;color:#E8E8E8;font-family:${F_B}">
@@ -133,16 +133,16 @@ function signatureOnly(who, img) {
 <body style="margin:0;padding:16px;background:#080808;font-family:${F_B}">
 <!-- Signature for ${SIG_FOR[who]}. Open in a browser, select the whole card, copy, paste into the mail client's signature box. -->
 <table id="sig" role="presentation" width="${W}" cellpadding="0" cellspacing="0" style="background:#080D14;border:1px solid #15302F;border-radius:14px;max-width:${W}px;width:100%;overflow:hidden">
-<tr><td style="padding:20px 22px 16px">${signature(who, img)}</td></tr>
+<tr><td style="padding:14px 22px 10px">${signature(who, img)}</td></tr>
 <tr><td style="padding:0">${footer(who, img)}</td></tr>
-<tr><td style="padding:8px 22px 9px;border-top:1px solid #15302F">${legalStrip}</td></tr>
+<tr><td style="padding:6px 22px 7px;border-top:1px solid #15302F">${legalStrip}</td></tr>
 </table></body></html>`;
 }
 
 // ---------- Chromium over the DevTools protocol (no Playwright module needed) ----------
 async function browser() {
   const port = 9400 + Math.floor(Math.random() * 400), ud = fs.mkdtempSync(path.join(os.tmpdir(), 'founder-email-'));
-  const ch = cp.spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + ud, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+  const ch = cp.spawn(CHROME, ['--headless=new', '--remote-debugging-port=' + port, '--user-data-dir=' + ud, '--no-first-run', '--hide-scrollbars', ...(process.env.NO_SANDBOX ? ['--no-sandbox'] : []), 'about:blank'], { stdio: 'ignore' });
   let page;
   for (let i = 0; i < 60 && !page; i++) { try { page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(x => x.type === 'page'); } catch {} if (!page) await new Promise(r => setTimeout(r, 250)); }
   if (!page) throw new Error('Chromium did not start: ' + CHROME);
@@ -168,11 +168,11 @@ async function browser() {
   try {
     for (const [who, f] of Object.entries(FOOTERS)) {
       const tmp = path.join(os.tmpdir(), `footer-${who}.html`); fs.writeFileSync(tmp, frameHtml(f));
-      await b.open(tmp, W, H);
-      const fonts = await b.evaluate(`(async()=>{const f=["800 34px Syne","400 8px Lexend","12px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
+      await b.open(tmp, FW, H);
+      const fonts = await b.evaluate(`(async()=>{const f=["800 34px Syne","400 9px Lexend","12px 'Share Tech Mono'"];await Promise.all(f.map(x=>document.fonts.load(x)));return f.map(x=>document.fonts.check(x))})()`);
       if (fonts.includes(false)) throw new Error('A font did not load (Syne, Lexend, Share Tech Mono): ' + fonts);
       const frames = [];
-      for (let i = 0; i <= N; i++) { await b.evaluate(`setFrame(${i / N})`); frames.push(await b.shot(W, H)); }
+      for (let i = 0; i <= N; i++) { await b.evaluate(`setFrame(${i / N})`); frames.push(await b.shot(FW, H)); }
       fs.writeFileSync(path.join(MEDIA, `${who}-footer.png`), frames[0]);
       if (shots) fs.writeFileSync(path.join(sd, `${who}-footer-mid.png`), frames[Math.round(N * .55)]);
       const delay = frames.map((_, i) => i === 0 ? HOLD_MS : i === N ? 100 : FRAME_MS);   // ms; frame 0 is the long still
