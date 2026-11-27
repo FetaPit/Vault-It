@@ -1,0 +1,21 @@
+{
+  // Cloudflare Workers project "cbcopy": Chris Bowser's digital business card at cbcopy.ptlive.design (owner, 27 Nov 2026).
+  // Same Worker code and built site as vault-it (the Worker serves only the card and its files on this host); deployed by Workers Builds from
+  // branch v09x/vcard-form with: build `npm run build:site`, deploy `npx wrangler deploy -c wrangler.cbcopy.jsonc`.
+  // The custom domain cbcopy.ptlive.design is attached to this Worker in the Cloudflare dashboard (zone ptlive.design, same account), not here,
+  // so a deploy never touches DNS. No workers.dev link and no preview links: nothing but the custom domain serves it.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cbcopy",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-10-26",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  },
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false }
+}
