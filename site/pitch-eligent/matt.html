@@ -45,9 +45,9 @@ section h2{font-size:var(--h2)}section h3{font-size:var(--h3);line-height:1.18}
 .base i{background:var(--teal)}.base .fig{color:var(--teal)}.best i{background:var(--gold)}
 .ph{display:none}.yrs{display:flex;flex-direction:row;gap:48px;padding:10px 12px 0}.yrs>div{flex:1;display:flex;flex-direction:column;gap:4px}.yrs h3{font-size:34px}
 .key{display:flex;flex-direction:row;gap:36px;align-items:center;font-size:var(--txt);color:var(--mut)}.key span{display:flex;flex-direction:row;gap:12px;align-items:center}.key i{width:26px;height:26px;border-radius:6px;display:block}
-.tile{flex:1;border:1px solid var(--line);border-radius:18px;padding:18px 26px;background:rgba(6,36,42,.4);display:flex;flex-direction:column;gap:6px}.tile .fig{font-size:76px}.tile span{font-size:var(--txt);color:var(--mut);line-height:1.25}
+.big2{font-size:72px}.tile{flex:1;border:1px solid var(--line);border-radius:18px;padding:22px 32px;background:rgba(6,36,42,.4);display:flex;flex-direction:column;gap:6px}.tile .fig{font-size:76px}.tile span{font-size:var(--txt);color:var(--mut);line-height:1.25}
 .pg{display:grid;grid-template-columns:1fr 1fr;gap:26px 44px}.pg .pt{gap:4px}.pg h3{font-size:36px}.pg p{font-size:28px;line-height:1.3;color:var(--mut)}
-.fund{display:flex;flex-direction:row;align-items:baseline;gap:22px;padding:7px 0;border-bottom:1px solid var(--line)}.fund .fig{font-size:44px;width:112px;flex:none}.fund b:not(.fig){font:700 30px 'Chakra Petch',Arial,sans-serif;flex:1}.fund em{font-style:normal;font-family:'Chakra Petch Figures','Chakra Petch',sans-serif;font-weight:700;font-size:30px;color:var(--mut);flex:none}
+.fund{display:flex;flex-direction:row;align-items:baseline;gap:22px;padding:7px 0;border-bottom:1px solid var(--line)}.fund .fig{font-size:48px;width:128px;flex:none}.bar{display:flex;flex-direction:row;height:30px;border-radius:8px;overflow:hidden;gap:4px}.bar i{display:block;height:100%}.fund b:not(.fig){font:700 32px 'Chakra Petch',Arial,sans-serif;flex:1}.fund em{font-style:normal;font-family:'Chakra Petch Figures','Chakra Petch',sans-serif;font-weight:700;font-size:34px;color:var(--mut);flex:none}
 .ms{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px}.ms span{font:24px 'Share Tech Mono',monospace;color:var(--mut)}.ms b{font-weight:400;color:var(--gold)}
 footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monospace;color:#8FB7B4;display:flex;flex-direction:column;gap:10px;align-items:center}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -69,6 +69,7 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
  .ms span{font-size:14px}.pt{padding-left:16px}
  .vid{position:static!important;width:100%!important;height:auto!important;aspect-ratio:4/3;border-radius:12px;order:-1}.fade{display:none}
  .cover-logo{width:150px!important;height:150px!important}
+ .big2{font-size:40px!important}
  .ph{display:inline!important;font-style:normal;font-weight:700}h3.ph{display:block!important;margin-top:6px}
  .frame>section{flex-direction:column!important;align-items:stretch!important}
  section h2{font-size:var(--h2)!important}section h3{font-size:var(--h3)!important}.fw{width:auto!important}
@@ -81,16 +82,18 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <header><b>Vault<span>-It</span> · Investor deck for Matt Black</b><a href="pitch/Vault-It-investor-deck-Nov-2026.pdf" download>DOWNLOAD THE PDF</a></header>
 <main>
 
-<div class="frame"><section id="cover" style="background:radial-gradient(ellipse at 75% 100%,#06242A 0%,#00131A 45%,#080808 100%);flex-direction:row;align-items:center;gap:80px;padding-bottom:160px">
-<div style="flex:1;display:flex;flex-direction:column;gap:34px;min-width:0">
+<div class="frame"><section id="cover" style="background:#080808;flex-direction:row;align-items:center;gap:80px;padding-bottom:160px">
+<video class="vid" src="pitch/house-build.mp4" poster="pitch/house-poster.jpg" aria-label="The Vault-It 3D engine building a Victorian terrace brick by brick" autoplay muted loop playsinline style="position:absolute;left:1000px;top:0;width:920px;height:1080px;object-fit:cover"></video>
+<div class="fade" style="position:absolute;left:960px;top:0;width:300px;height:1080px;background:linear-gradient(90deg,#080808 0%,rgba(8,8,8,0) 100%)"></div>
+<div class="fw" style="width:900px;flex:none;display:flex;flex-direction:column;gap:30px;min-width:0;position:relative;z-index:1">
 <p class="k">INVESTOR DECK · PREPARED FOR MATT BLACK · NOVEMBER 2026</p>
 <h1 class="wm" style="font-size:var(--h1);white-space:nowrap">Vault<span>-It</span></h1>
 <h2 style="font-size:56px">Get out of the <span class="t-red">red</span> and into <span class="t-your">your</span> <span class="t-home">home</span>.</h2>
 <p class="lead" style="max-width:980px">Vault-It gives renters in debt one date for owning a home, and shows what brings it closer.</p>
-<p class="txt">A UK personal-finance app, live today and built by one founder. We are raising £250,000 in ordinary shares to reach our first paid partner pilots.</p>
+<div class="pt g"><p class="fig" style="font-size:var(--fig-xl)">£250,000</p><p class="k" style="color:var(--gold)">IN ORDINARY SHARES · CLOSING MARCH 2027</p></div>
+<p class="txt">A UK personal-finance app, live today, built by one founder.</p>
 <p class="txt" style="color:var(--ink)">Pete Thickett, Founder · vault-it.co</p>
 </div>
-<img class="cover-logo" src="pitch/logo-full.png" alt="Vault-It mark: a teal V inside a vault dial" style="width:520px;height:520px;object-fit:contain;flex:none">
 <p class="foot">VAULT-IT, PUBLISHED BY PT LIVE DESIGN · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
 
@@ -102,14 +105,15 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <div class="row"><p>Sam, 34, rents</p><p class="fig">owes £16,874</p></div>
 <div class="row"><p>Take-home pay a month</p><p class="fig">£2,300</p></div>
 <div class="row"><p>Rent, bills and food</p><p class="fig">£1,850</p></div>
+<div class="row"><p>Minimum debt payments</p><p class="fig">£384</p></div>
 <div class="row"><p>Left after minimum payments</p><p class="fig">£66 a month</p></div>
 </div>
 <p class="txt">Sam is an example built from published UK averages, not a real customer. Sam has no idea when a deposit and a mortgage are within reach.</p>
 </div>
-<div class="fw" style="width:780px;flex:none;display:flex;flex-direction:column;gap:22px">
+<div class="fw" style="width:780px;flex:none;display:flex;flex-direction:column;gap:22px;align-self:stretch">
 <p class="k" style="color:var(--gold)">SAM, RUN THROUGH VAULT-IT</p>
-<div class="card hot sam-card"><p class="txt">Minimum payments only</p><p class="txt">Debt-free <b class="fig" style="font-size:36px;color:var(--teal)">August 2031</b></p><p class="txt">Keys in hand</p><p class="fig big">August 2035</p></div>
-<div class="card gold sam-card"><p class="txt">£50 a month more</p><p class="txt">Keys in hand</p><p class="fig big">August 2034</p><p class="txt" style="color:var(--ink)">A year sooner, for £50 a month. It is the first date anyone has given Sam.</p></div>
+<div class="card hot sam-card" style="flex:1"><p class="txt">Minimum payments only</p><p class="txt">Debt-free <b class="fig" style="font-size:30px;color:var(--mut)">August 2031</b></p><p class="txt">Keys in hand</p><p class="fig big">August 2035</p></div>
+<div class="card gold sam-card" style="flex:1"><p class="txt">£50 a month more</p><p class="fig" style="font-size:var(--fig-xl);color:var(--gold)">1 year sooner</p><p class="txt">Keys in hand</p><p class="fig big">August 2034</p><p class="txt" style="color:var(--ink)">A date Sam can act on, for £50 a month.</p></div>
 </div>
 <p class="foot">EXAMPLE BUILT FROM PUBLISHED AVERAGES (STEPCHANGE, 2025) · DATES FROM THE VAULT-IT ENGINE, RUN 7 NOV 2026 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
@@ -122,28 +126,27 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <div class="cols">
 <div class="card grow"><p class="fig" style="font-size:var(--fig-xl)">8.4m</p><p class="txt" style="color:var(--ink)">UK adults need debt advice</p><p class="src">MaPS (Money and Pensions Service), March 2026</p></div>
 <div class="card grow"><p class="fig" style="font-size:var(--fig-xl)">2.7m</p><p class="txt" style="color:var(--ink)">renting households in England expect to buy</p><p class="src">English Housing Survey 2024-25</p></div>
-<div class="card gold grow" style="flex:1.25"><p class="fig" style="font-size:var(--fig-xl)">9.7 <span style="font-size:.5em">years</span></p><p class="txt" style="color:var(--ink)">the typical case: the median debt (£9,999) cleared and the median deposit (£36,500) saved, at £400 a month</p><p class="src">Our sum, before interest</p></div>
+<div class="card gold grow" style="flex:1.25"><p class="fig" style="font-size:var(--fig-xl)">9.7</p><p class="txt" style="color:var(--ink)">years for the typical case: the median debt (£9,999) cleared and the median deposit (£36,500) saved, at £400 a month</p><p class="src">Our sum, before interest</p></div>
 </div>
+<div class="pt g"><p class="lead"><b style="color:var(--gold)">Sam's sum.</b> Sam's keys date, August 2035, is 8 years and 9 months from the November 2026 run. Sam is close to the typical case, not an outlier.</p></div>
 <div class="pt g"><p class="lead"><b style="color:var(--gold)">Why now.</b> From April 2029 a First Time Buyer ISA (a UK tax-free savings account) replaces the Lifetime ISA for new savers (UK Budget, October 2026), so UK renters are about to re-plan.</p></div>
-<div class="pt g"><p class="lead"><b style="color:var(--gold)">Sam's sum.</b> Sam's keys date, August 2035, is 8 years and 9 months away from the November 2026 run. The typical case takes 9.7. Sam is not unlucky, Sam is typical.</p></div>
-<div class="pt r"><p class="txt" style="color:var(--ink)">Moneybox and Tembo start once you have money. Budgeting apps show the past. Nobody starts below zero and gives a date.</p></div>
-<p class="foot">DEPOSIT FIGURE: ENGLISH HOUSING SURVEY 2024-25 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+<p class="foot">DEPOSIT FIGURE: ENGLISH HOUSING SURVEY 2024-25 · TO OUR KNOWLEDGE, SAVINGS APPS SUCH AS MONEYBOX AND TEMBO START ONCE YOU HAVE MONEY · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
 
 <div class="frame"><section id="solution" style="background:#080808">
-<video class="vid" src="pitch/house-build.mp4" poster="pitch/house-still.jpg" aria-label="The Vault-It 3D engine building a Victorian terrace brick by brick in teal hologram bricks, with a gold row marker showing the percentage of deposit saved" autoplay muted loop playsinline style="position:absolute;left:900px;top:0;width:1020px;height:1080px;object-fit:cover"></video>
+<video class="vid" src="pitch/house-build.mp4" poster="pitch/house-poster.jpg" aria-label="The Vault-It 3D engine building a Victorian terrace brick by brick in teal hologram bricks, with a gold row marker showing the percentage of deposit saved" autoplay muted loop playsinline style="position:absolute;left:900px;top:0;width:1020px;height:1080px;object-fit:cover"></video>
 <div class="fade" style="position:absolute;left:860px;top:0;width:300px;height:1080px;background:linear-gradient(90deg,#080808 0%,rgba(8,8,8,0) 100%)"></div>
 <div class="fw" style="width:760px;display:flex;flex-direction:column;gap:18px">
 <p class="k">THE SOLUTION</p>
 <h2 style="font-size:60px">One live date. A home built brick by brick.</h2>
 </div>
 <div class="fw" style="width:760px;display:flex;flex-direction:column;gap:20px">
-<div class="pt r"><h3>Starts below zero</h3><p class="txt">Debt is stage 0, a starting line and not a failure screen.</p></div>
-<div class="pt g"><h3>One forward date</h3><p class="txt">The keys date moves with every payment and every number you change.</p></div>
-<div class="pt"><h3>Level 1: your deposit</h3><p class="txt">Every pound saved lays a brick in a to-scale 3D house, drawn in the Vault-It brand.</p></div>
-<div class="pt"><h3>Level 2: equity and mortgage mode</h3><p class="txt">Once you own it, the share you have paid off fills in real colour as the mortgage comes down. Level 3 and your own design are Pro.</p></div>
+<div class="pt r"><h3>Starts below zero</h3><p class="txt">Debt is stage 0, a starting line.</p></div>
+<div class="pt g"><h3>One forward date</h3><p class="txt">The keys date moves with every payment.</p></div>
+<div class="pt"><h3>Level 1: your deposit</h3><p class="txt">Every pound saved lays a brick in a to-scale 3D house.</p></div>
+<div class="pt"><h3>Level 2: equity and mortgage mode</h3><p class="txt">The share you own fills in real colour as the mortgage comes down.</p></div>
 </div>
-<p class="foot">NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+<p class="foot">LEVEL 3 AND YOUR OWN DESIGN COME WITH PRO · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
 
 <div class="frame"><section id="whopays" style="background:#080D14">
@@ -153,18 +156,18 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 </div>
 <p class="lead">Subscriptions alone will not carry this. The money is with the firms that gain a ready buyer, who arrives with consent and the figures filled in.</p>
 <div class="cols">
-<div class="card grow" style="gap:16px"><p class="k">MORTGAGE BROKER</p><p class="txt">Earns £738 to £936 on a first-time buyer mortgage and pays £18 to £40 for a cold lead today.</p><p class="lead" style="color:var(--gold);margin-top:auto;font-weight:700">Pays us £185 to £234 per completed mortgage</p></div>
-<div class="card grow" style="gap:16px"><p class="k">BUILDING SOCIETY</p><p class="src" style="margin-top:-8px">a UK customer-owned lender</p><p class="txt">Selling direct saves the £738 to £936 broker fee.</p><p class="lead" style="color:var(--gold);margin-top:auto;font-weight:700">£10,000 to £25,000 set&#8209;up, then £1 to £3 per active user a month</p></div>
-<div class="card grow" style="gap:16px"><p class="k">DEBT ADVICE, SPONSORED</p><p class="txt">Creditors already fund debt advice.</p><p class="lead" style="color:var(--gold);margin-top:auto;font-weight:700">About £1 per active user a month, paid by the sponsor</p></div>
+<div class="card grow" style="gap:14px"><p class="k">MORTGAGE BROKER</p><p class="txt">Earns £738 to £936 on a first-time buyer mortgage and pays £18 to £40 for a cold lead today.</p><p class="fig" style="font-size:52px;margin-top:auto">£185 to £234</p><p class="txt" style="color:var(--ink)">per completed mortgage, paid to us</p></div>
+<div class="card grow" style="gap:14px"><p class="k">BUILDING SOCIETY</p><p class="src" style="margin-top:-6px">a UK customer-owned lender</p><p class="txt">Selling direct saves the £738 to £936 broker fee.</p><p class="fig" style="font-size:52px;margin-top:auto">£10,000 to £25,000</p><p class="txt" style="color:var(--ink)">set&#8209;up, then £1 to £3 per active user a month</p></div>
+<div class="card grow" style="gap:14px"><p class="k">DEBT ADVICE, SPONSORED</p><p class="txt">Creditors already fund debt advice.</p><p class="fig" style="font-size:52px;margin-top:auto">About £1</p><p class="txt" style="color:var(--ink)">per active user a month, paid by the sponsor</p></div>
 </div>
-<div class="pt r"><p class="lead">No partner has been approached yet. Every partner price here is an assumption that the first three pilots test.</p></div>
+<div class="pt r"><p class="k" style="color:var(--gold)">ASSUMPTIONS, NOT CONTRACTS</p><p class="lead">No partner has been approached yet. Every partner price here is an assumption that the first three pilots test.</p></div>
 <p class="foot">MORTGAGE STRATEGY, FEB 2026 · LURVO, APR 2026 · STEPCHANGE ANNUAL REPORT 2025 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
 
 <div class="frame"><section id="growth" style="background:#0A1A1C;padding-top:64px;gap:20px">
 <div style="display:flex;flex-direction:column;gap:12px">
 <p class="k">GROWTH · REVENUE, CONSUMERS AND PARTNERS TOGETHER</p>
-<h2 style="font-size:56px">Three pilots are the difference between these two cases.</h2>
+<h2 style="font-size:56px">The best case assumes the first pilots convert.</h2>
 </div>
 <div class="cols" style="gap:56px;align-items:flex-start">
 <div class="grow" style="display:flex;flex-direction:column;gap:12px">
@@ -180,13 +183,13 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <div><h3>Year 3</h3><p class="txt">580 subscribers, 4,500 partner-funded users, 75% of revenue from partners</p></div>
 </div>
 </div>
-<div class="card hot fw" style="width:560px;flex:none;gap:18px">
-<p class="lead" style="font-weight:700">£250,000 lasts at least 32 months in the base case.</p>
-<p class="txt"><b>Base case:</b> it does not break even. Year 3 is £118,270 of revenue against £149,822 of costs, assuming 600 sign-ups a month by the end of year 1 and 4% of them paying.</p>
-<p class="txt"><b>Best case:</b> cash never falls below £108,281 and year 3 makes a profit of £257,058.</p>
+<div class="card hot fw" style="width:560px;flex:none;gap:12px">
+<p class="fig big2">32 months</p><p class="txt" style="color:var(--ink)">of runway from £250,000 in the base case</p>
+<p class="fig big2" style="margin-top:10px">£429,814</p><p class="txt" style="color:var(--ink)">year 3 revenue in the best case, with a profit of £257,058 and cash never below £108,281</p>
+<p class="txt" style="margin-top:8px"><b>Base case:</b> year 3 is £118,270 of revenue against £149,822 of costs. It does not break even.</p>
 </div>
 </div>
-<p class="foot">MODEL OUTPUTS, NOT TRADING DATA (BUSINESS PLAN V3, BASE CASE REVISED 19 NOV 2026) · YEAR 1 IS DEC 2026 TO NOV 2027 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+<p class="foot">MODEL OUTPUTS, NOT TRADING DATA (BUSINESS PLAN V3, BASE CASE REVISED 19 NOV 2026) · ASSUMES 600 SIGN-UPS A MONTH BY THE END OF YEAR 1 AND 4% PAYING · YEAR 1 IS DEC 2026 TO NOV 2027 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
 
 <div class="frame"><section id="proof" style="background:#080D14;padding-top:64px;gap:22px">
@@ -198,7 +201,7 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <div class="tile"><b class="fig">16</b><span>accounts</span></div>
 <div class="tile"><b class="fig">13</b><span>with their own figures saved</span></div>
 <div class="tile"><b class="fig">11</b><span>on the waiting list</span></div>
-<div class="tile"><b style="font:700 44px/1.7 'Chakra Petch',Arial,sans-serif;color:var(--gold)">Pre-revenue</b><span>demo open at <span style="white-space:nowrap">vault&#8209;it.co/demo&#8209;a</span></span></div>
+<div class="tile"><b style="font:700 44px/1.7 'Chakra Petch',Arial,sans-serif;color:var(--gold)">Try it now</b><span style="white-space:nowrap">vault&#8209;it.co/demo&#8209;a</span></div>
 </div>
 <p class="k" style="color:var(--gold)">SINCE 19 NOVEMBER</p>
 <div class="pg">
@@ -207,7 +210,7 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <div class="pt"><h3>Equity and mortgage mode</h3><p>Level 2 shows the share you own as the mortgage is paid down.</p></div>
 <div class="pt"><h3>Security and trust</h3><p>HexaTown audit in progress (NDA signed). Trust centre in development.</p></div>
 <div class="pt"><h3>Marketing and mentoring</h3><p>Fintech copywriter Chris Bowser on retainer for the campaign. Application to Barclays Eagle Labs, mentored by Business Lincolnshire.</p></div>
-<div class="pt"><h3>Live release and plans</h3><p>Production release 25 November, with a Stripe customer portal for plans. ISO 27001 certification proposal received 27 November.</p></div>
+<div class="pt"><h3>Live release and ISO 27001</h3><p>Production release 25 November. ISO 27001 certification proposal received 27 November.</p></div>
 </div>
 <p class="foot">COUNTS FROM THE VAULT-IT DATABASE, READ 27 NOV 2026 (ACCOUNTS, PEOPLE WITH SAVED DATA, WAITING LIST) · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
@@ -219,6 +222,7 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 </div>
 <div class="cols" style="gap:56px;align-items:flex-start">
 <div class="grow" style="display:flex;flex-direction:column;gap:16px">
+<div class="bar" role="img" aria-label="Use of funds: 63% people, 10% marketing and partner sales, 9% security, 5% regulatory and legal, 13% running costs and contingency"><i style="width:63%;background:var(--teal)"></i><i style="width:10%;background:var(--gold)"></i><i style="width:9%;background:#8FB7B4"></i><i style="width:5%;background:var(--red)"></i><i style="width:13%;background:#2A5552"></i></div>
 <div>
 <div class="fund"><b class="fig">63%</b><b>People</b><em>£158,000</em></div>
 <div class="fund"><b class="fig">10%</b><b>Marketing and partner sales</b><em>£25,000</em></div>
@@ -226,7 +230,8 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <div class="fund"><b class="fig">5%</b><b>Regulatory and legal</b><em>£12,000</em></div>
 <div class="fund"><b class="fig">13%</b><b>Running costs and contingency</b><em>£33,000</em></div>
 </div>
-<p class="lead" style="font-weight:700;font-size:30px">It buys at least 32 months in the base case and three paid pilots by September 2028.</p>
+<p class="lead" style="font-weight:700;font-size:34px">It buys at least 32 months in the base case. Target: three paid pilots by September 2028.</p>
+<p class="txt" style="font-size:28px;color:var(--ink)"><b style="color:var(--gold)">From Matt:</b> capital, and founder-to-founder advice.</p>
 <p class="txt" style="font-size:28px">£250,000 in ordinary shares at a valuation to be agreed with the lead investor. UK co-investors may be able to claim SEIS relief: we intend to apply for advance assurance once the company is registered. No terms are agreed yet.</p>
 <p class="ms"><span><b>MAR 2027</b> round closes</span><span><b>JUL 2027</b> first broker pilot</span><span><b>DEC 2027</b> first building society pilot</span><span><b>DEC 2028</b> seed, £1m to £1.5m</span></p>
 </div>
@@ -235,12 +240,12 @@ footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monos
 <h3 style="font-size:40px">A mortgage broker, a building society or a debt charity.</h3>
 <p class="k" style="margin-top:6px">SEE IT NOW</p>
 <p class="lead" style="font-family:'Share Tech Mono','Courier New',monospace;color:var(--gold);font-size:34px"><a href="https://vault-it.co/demo-a" style="color:inherit">vault-it.co/demo-a</a></p>
-<p class="k" style="letter-spacing:1px;color:var(--ink)">Pete Thickett, Founder · vault-it.co</p>
+<p class="k" style="letter-spacing:1px;color:var(--ink)">Pete Thickett · hello@vault-it.co</p>
 <p class="wm ask-wm" style="font-size:44px;margin-top:6px">Vault<span>-It</span></p>
 <p class="lead tag" style="font-family:'Chakra Petch',Arial,sans-serif;font-weight:700;font-size:30px;line-height:1.2">Get out of the <span class="t-red">red</span> and into <span class="t-your">your</span> <span class="t-home">home</span>.</p>
 </div>
 </div>
-<p class="foot">SUBJECT TO SEIS ADVANCE ASSURANCE FOR UK INVESTORS · FORECAST IS ILLUSTRATIVE, NOT A PROMISE · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+<p class="foot">SUBJECT TO SEIS ADVANCE ASSURANCE FOR UK INVESTORS · PERCENTAGES ROUNDED · NOT AN OFFER OF SECURITIES · FORECAST IS ILLUSTRATIVE, NOT A PROMISE · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
 </section></div>
 
 </main>

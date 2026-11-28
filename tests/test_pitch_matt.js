@@ -79,6 +79,10 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
     ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
     ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /3D House Builder/.test(pr) && /Equity/i.test(pr), 'slide 7 shows the progress points'); }
+  { const sam = await p.evaluate(() => document.getElementById('sam').innerText);
+    ok(/£2,300/.test(sam) && /£1,850/.test(sam) && /Minimum debt payments\s*£384/.test(sam) && /£66 a month/.test(sam) && 2300 - 1850 - 384 === 66, "Sam's sums close: 2,300 - 1,850 - 384 = 66");
+    const ask = await p.evaluate(() => document.getElementById('ask').innerText);
+    ok(/hello@vault-it\.co/.test(ask) && /From Matt:\s*capital, and founder-to-founder advice/.test(ask), 'the ask slide gives a contact address and says what we want from Matt'); }
   ok(!/audit (complete|done|passed)/i.test(html), 'the HexaTown audit is not claimed as done');
   await p.context().close();
 
@@ -94,6 +98,8 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(m.wide.length === 0, 'phone portrait: slides reflow to the screen width: ' + m.wide);
     ok(m.bad.length === 0, 'phone portrait: nothing under 14 px: ' + m.bad.slice(0, 5));
     ok(m.n > 8 && m.minBody >= 16, 'phone portrait: body text is 16 px or more (' + m.minBody + ')'); }
+  { const clip = await p.evaluate(() => [...document.querySelectorAll('#growth .fig, #ask .fig, #cover .fig, #scale .fig, #proof .fig')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent.trim()));
+    ok(clip.length === 0, 'phone portrait: no figure is clipped: ' + clip); }
   ok(p.errs.length === 0, 'no page errors on the phone: ' + p.errs.join(' | '));
   await p.context().close();
 
