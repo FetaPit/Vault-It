@@ -3,19 +3,16 @@ URL="https://vault-it.co/trial"
 q=segno.make(URL,error='h',micro=False,boost_error=False)
 M=[list(r) for r in q.matrix]; n=len(M)
 TEAL='#44C0B9'; GOLD='#E8C56A'
+def inner(x,y): return any(ox+2<=x<=ox+4 and oy+2<=y<=oy+4 for ox,oy in ((0,0),(n-7,0),(0,n-7)))
 def eye(x,y): return (x<7 and y<7) or (x>=n-7 and y<7) or (x<7 and y>=n-7)
-c0=(n-9)//2   # clear 9x9 centre for the V
+c0=(n-11)//2   # clear 11x11 centre for the logo disc
 rects=[]
 for y in range(n):
     for x in range(n):
         if not M[y][x]: continue
-        if c0<=x<c0+9 and c0<=y<c0+9: continue
-        col=GOLD if eye(x,y) else TEAL
+        if c0<=x<c0+11 and c0<=y<c0+11: continue
+        col=TEAL if inner(x,y) or not eye(x,y) else GOLD
         rects.append(f'<rect x="{x}" y="{y}" width="1.02" height="1.02" fill="{col}"/>')
-sc=7.0/120; ox=n/2-60*sc; oy=n/2-123*sc
-pts=' '.join(f'{ox+px*sc:.3f},{oy+py*sc:.3f}' for px,py in [(60,76),(88,76),(120,126.2),(152,76),(180,76),(120,170)])
-rects.append(f'<polygon points="{pts}" fill="{TEAL}"/>')
-qr=f'<svg viewBox="0 0 {n} {n}" style="width:100%;height:100%;display:block" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">'+''.join(rects)+'</svg>'
 mark=open('card/mark.svg').read().replace('class="ticks" style="','style="')
 
 def _hx(h): return [int(h[i:i+2],16) for i in (1,3,5)]
@@ -27,6 +24,9 @@ def _flat(m):
     tag=tag.replace(col,'#'+c,1)
     return re.sub(r'\s*opacity="[^"]*"','',tag)
 mark=re.sub(r'<[a-z]+ [^>]*opacity="[^"]*"[^>]*>',_flat,mark)
+d=11*0.94; ox=n/2-d/2; oy=n/2-d/2
+inner_mark=mark.replace('<svg ',f'<svg x="{ox:.3f}" y="{oy:.3f}" width="{d:.3f}" height="{d:.3f}" ',1)
+qr=f'<svg viewBox="0 0 {n} {n}" style="width:100%;height:100%;display:block" shape-rendering="geometricPrecision" xmlns="http://www.w3.org/2000/svg">'+''.join(rects)+inner_mark+'</svg>'
 def font(f,fam,w): return "@font-face{font-family:'%s';font-weight:%s;src:url(data:font/ttf;base64,%s)}"%(fam,w,base64.b64encode(open('card/fonts/'+f,'rb').read()).decode())
 fonts=font('f1.ttf','DM Sans',400)+font('f3.ttf','DM Sans',700)+font('f4.ttf','Share Tech Mono',400)+font('f5.ttf','Syne',800)+font('chakra700.ttf','Chakra Petch',700)
 house=base64.b64encode(open('bg-front.png','rb').read()).decode()
