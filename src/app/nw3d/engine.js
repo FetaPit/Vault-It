@@ -11,10 +11,17 @@ function rgba(c,a){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+a.toFix
 function ease3(t){return 1-Math.pow(1-t,3)}
 /* a column's block colour as a label colour: the colour itself, mixed toward white in 10% steps only until it reaches 4.5:1 on the dark label plate (#080808); never darkened (Pedro's v0.8 spec D) */
 var LABC={};
-function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgba(PAL.gold,.95);var k=col.join(","),h=LABC[k];if(h)return h;
+function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgba(PAL.gold,.95);var k=col.join(","),h=LABC[k];if(PAL.plateOn)return labColD(col);if(h)return h;
   var lum=function(v){var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])},t=0,o=col;
   while(t<.95){o=col.map(function(v){return Math.round(v+(255-v)*t)});if((lum(o)+.05)/(lum([8,8,8])+.05)>=4.5)break;t+=.1}
   return LABC[k]=rgba(o,.95)}
+/* v0.96 Daylight: the name on its paper plate is the column's colour, darkened toward the ink (#0B1F22) in 10% steps only until it reads at
+   4.5:1 on the plate at its darkest (the plate over black: PAL_D.plateOn); never lightened. Solid, so the figure behind does not show through. */
+var LABD={};
+function labColD(col){var k=col.join(","),h=LABD[k];if(h)return h;
+  var lum=function(v){var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])},t=0,o=col,ink=[11,31,34],bg=PAL_D.plateOn;
+  while(t<.95){o=col.map(function(v,i){return Math.round(v+(ink[i]-v)*t)});if((lum(bg)+.05)/(lum(o)+.05)>=4.5)break;t+=.1}
+  return LABD[k]="rgb("+o.join(",")+")"}
 /* build/intro timings, ms (owner, 2 Nov: all 3D build animations were too fast, slowed by 100%: every duration doubled) */
 var NW_D={drop:1400,flash:2000,leave:1800,dropStep:120,subStep:80,stack:1400,stackStep:90,pileMs:1800,goMs:1700,spread:4200,cellStep:140,land:1000};
 var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
@@ -22,8 +29,13 @@ var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]
 var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
 /* v0.96 Daylight (owner, 29 Nov 2026, "Golden hour lite"): the net worth scenes stand in the house builder's golden hour light. Only the ground
    (cream pad, soft teal grid, a deeper gold line) and the words drawn straight on the sky (month names, TODAY) change, to ink that reads at 4.5:1
-   on it; the blocks, their colours, the label plates, the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css). */
-var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11]};
+   on it; the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css).
+   v0.96 colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the same
+   shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
+   (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
+   (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[29,107,110],debt:[176,48,60],inc:[142,120,38],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
+  plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
 var PAL=PAL_N;
 function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
 function Proj(st,rect){
@@ -255,8 +267,8 @@ function makeNW(cv,o){
       var placed=lines.box=lines.box||[],tw=c.measureText(L.c.short).width,isz=Math.round(lf*1.3),w=tw+isz+4,r=null;L.q[0]=clamp(L.q[0],w/2+4,cw-w/2-(L.q[1]>ch*.45?54:4));   /* clear of the zoom buttons */L.q[1]=Math.min(L.q[1],ch-14-3*(lf+3));   /* full names (owner, 31 Oct): up to three staggered lines, never off the stage, never over another name */
       var rows=[0,1,2,-1,-2,3];for(var j=0;j<rows.length&&r===null;j++){var yy=L.q[1]+rows[j]*(lf+3),x0=L.q[0]-w/2-3,x1=L.q[0]+w/2+3;if(yy>lf+2&&!placed.some(function(B){return Math.abs(B.y-yy)<lf+2&&x0<B.x1&&x1>B.x0}))r=rows[j]}   /* the icon makes a name wider: when its own three rows are taken it may sit above its column instead (R2) */
       if(r===null)return;placed.push({x0:L.q[0]-w/2-3,x1:L.q[0]+w/2+3,y:L.q[1]+r*(lf+3)});
-      var ly=L.q[1]+r*(lf+3);c.fillStyle="rgba(8,8,8,.72)";c.fillRect(L.q[0]-w/2-3,ly-lf*1.05,w+6,lf*1.5);   /* the income flow's label plate: transparent black behind the name (owner, 31 Oct) */
-      var lc=labCol(L.c);if(hover===L.c.key)lc='#fff';c.fillStyle=lc;var im=icoImg(nwIcon(L.c.key),lc,isz*2,S.kick);if(im)c.drawImage(im,L.q[0]-w/2,ly-lf*1.05+(lf*1.5-isz)/2,isz,isz);c.textAlign="left";   /* each name in its own column's colour (owner, 2 Nov), lightened only as far as the dark label plate needs to read */c.fillText(L.c.short,L.q[0]-w/2+isz+4,ly)})}
+      var ly=L.q[1]+r*(lf+3);c.fillStyle=PAL.plate||"rgba(8,8,8,.72)";c.fillRect(L.q[0]-w/2-3,ly-lf*1.05,w+6,lf*1.5);if(PAL.plateLine){c.strokeStyle=PAL.plateLine;c.lineWidth=1;c.strokeRect(L.q[0]-w/2-2.5,ly-lf*1.05+.5,w+5,lf*1.5-1)}   /* the income flow's label plate: transparent black behind the name (owner, 31 Oct) */
+      var lc=labCol(L.c);if(hover===L.c.key)lc=PAL.hoverInk||'#fff';c.fillStyle=lc;var im=icoImg(nwIcon(L.c.key),lc,isz*2,S.kick);if(im)c.drawImage(im,L.q[0]-w/2,ly-lf*1.05+(lf*1.5-isz)/2,isz,isz);c.textAlign="left";   /* each name in its own column's colour (owner, 2 Nov), lightened only as far as the dark label plate needs to read */c.fillText(L.c.short,L.q[0]-w/2+isz+4,ly)})}
     if(narrow){items.forEach(function(g){if(g.dir>0)paint(g)});names(true);names(false)}   /* phones: names on top of the blocks, so none hides behind a column */
     else{names(true);items.forEach(function(g){if(g.dir>0)paint(g)});names(false)}
     var l1=debt<=0&&net>=0?"OUT OF THE RED":red?"IN THE RED":"NET WORTH";
@@ -320,9 +332,9 @@ function makeTracker(cv,o){
       if(q.f>.03&&q.s<9){var hh=SM*q.f;items.push({x:xc+(q.s%3-1)*3.45,z:zc+(Math.floor(q.s/3)-1)*3.45,w:SM,d:SM,h:hh,y:dir>0?base:base+SM-hh,col:col,ghost:ghost,i:idx})}
     }
     for(i=0;i<N;i++){if(!shown(i))continue;var x=(i-mid)*sp,fc=i>TODAY,e=CO(ts,i);
-      if(sel.nw)stack(x,Ln.nw,Math.abs(D.nw[i])*e,D.nw[i]<0?-1:1,PAL.teal,fc,i);
-      if(sel.debt)stack(x,Ln.debt,(D.debt[i]||0)*e,-1,PAL.red,fc,i);
-      if(sel.inc&&!fc)stack(x,Ln.inc,(D.inc[i]||0)*e,1,PAL.gold,fc,i)}
+      if(sel.nw)stack(x,Ln.nw,Math.abs(D.nw[i])*e,D.nw[i]<0?-1:1,PAL.nw||PAL.teal,fc,i);
+      if(sel.debt)stack(x,Ln.debt,(D.debt[i]||0)*e,-1,PAL.debt||PAL.red,fc,i);
+      if(sel.inc&&!fc)stack(x,Ln.inc,(D.inc[i]||0)*e,1,PAL.inc||PAL.gold,fc,i)}
     items.forEach(function(g){g.dz=Math.hypot(P.pos[0]-g.x,P.pos[1]-(g.y+g.h/2),P.pos[2]-g.z)});items.sort(function(p,q){return q.dz-p.dz});
     var half=(cnt*sp)/2+6;
     function box(g){var hl=g.i===hover,col=hl?mix(g.col,PAL.flash,.55):g.col;

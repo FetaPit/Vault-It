@@ -619,11 +619,66 @@ function bdUpdateBadge(){
   b.title=show?(s.st==='under'?cfMoney(s.left)+' still unassigned':'Over-assigned by '+cfMoney(-s.left)):'';
   b.style.background=s.st==='over'?'var(--red)':'var(--amber)';
 }
+// ── The Budget mortgage entry (owner, 29 Nov 2026: "a new entry in budget tab for mortage with edplainerer and the house buikder will
+// automatically follow the budget applied to mortgage set in the budget. Prompting to allocate money for overpayments which would be manual").
+// The entry is the Budget line flagged mtg (added from this card; additive, synced in pos_ov1 and in the export). Older saves have no flag:
+// then a Rent / Mortgage line named "mortgage" is used, never one named as an overpayment, insurance, protection, cover, fee, broker or advice. The House Builder Level 2 schedule takes the total
+// as its monthly payment (hbL2Inputs, hbL2Schedule). Money set aside for overpayments is its own line (mtgOver) and is never counted as the
+// payment: overpayments only reach the house when they are logged with "Overpay the mortgage". Nothing here moves money.
+function bdIsMtgOver(r){return !!r&&(r.mtgOver===true||(!r.mtg&&/overpay/i.test(r.name||'')&&/mortgage/i.test(r.name||'')));}
+function bdMortgageLines(){
+  var L=(ovState.expenses||[]).filter(function(r){return r&&typeof r==='object';}),f=L.filter(function(r){return r.mtg===true;});
+  return f.length?f:L.filter(function(r){return !bdIsMtgOver(r)&&bdCatOf('exp',r)==='housing'&&/mortgage/i.test(r.name||'')&&!/insur|protect|cover|fee|broker|advi[cs]e/i.test(r.name||'');});
+}
+function bdSumPos(L){var t=0;L.forEach(function(r){var a=+r.amount;if(isFinite(a)&&a>0)t+=a;});return Math.round(t*100)/100;}   // pence, rounded once
+function bdMortgagePay(){return bdSumPos(bdMortgageLines());}
+function bdMortgageOverLines(){return (ovState.expenses||[]).filter(bdIsMtgOver);}
+function bdMortgageOverPay(){return bdSumPos(bdMortgageOverLines());}
+function bdMortgageShown(){return typeof state!=='undefined'&&!!state&&state.houseMode==='purchased';}   // Level 2: the House Builder uses it
+function bdRenderMortgage(){
+  var host=document.getElementById('bd-mtg-host');if(!host)return;
+  if(!bdMortgageShown()){host.innerHTML='';return;}
+  var L=bdMortgageLines(),pay=bdMortgagePay(),rate=window.VI_CURRENCY_RATE||1,over=bdMortgageOverPay(),left=bdState().left;
+  var val=L.length===1&&pay>0?String(Math.round(pay*rate*100)/100):'';
+  var h='<div class="ov-chart-card bd-mtg" id="bd-mtg"><div class="bd-mtg-hd"><span class="bd-mtg-ic">'+bdIcon('house',22,'var(--coral)')+'</span><b>Mortgage</b><span class="bd-mtg-sub">· per month</span>'+(pay>0?'<span class="bd-mtg-sum">'+cfMoney(pay)+'</span>':'')+'</div>'
+    +'<p class="bd-mtg-ex">Your monthly mortgage payment. The House Builder uses it to show how much of your home you own.</p>';
+  if(L.length>1)h+='<p class="bd-mtg-note">From '+L.length+' Budget lines. Edit them in Rent / Mortgage below.</p>';
+  else h+='<div class="bd-mtg-row"><label class="bd-mtg-lbl" for="bd-mtg-amt">Monthly payment</label><input type="number" id="bd-mtg-amt" class="al-inp" min="0" step="0.01" inputmode="decimal" placeholder="£/mo" value="'+cfEsc(val)+'" onkeydown="if(event.key===\'Enter\')bdSaveMortgage()"><button type="button" class="btn-add-data" id="bd-mtg-save" onclick="bdSaveMortgage()">'+(L.length?'Save':'Add mortgage')+'</button></div>';
+  if(pay>0){
+    h+=over>0?'<p class="bd-mtg-note">Set aside for overpayments: <b>'+cfMoney(over)+'</b> a month. Log each one in the House Builder when you pay; it is not added for you.</p>'
+      :'<p class="bd-mtg-note">'+(left>=0.5?'Want to pay it off sooner? ':'')+'You can set money aside for overpayments here. Log each one in the House Builder when you pay; it is not added for you.</p>'
+        +'<div class="bd-mtg-row"><label class="bd-mtg-lbl" for="bd-mtg-over">For overpayments</label><input type="number" id="bd-mtg-over" class="al-inp" min="0" step="0.01" inputmode="decimal" placeholder="£/mo" onkeydown="if(event.key===\'Enter\')bdSaveMortgageOver()"><button type="button" class="btn-add-data" id="bd-mtg-over-save" onclick="bdSaveMortgageOver()">Set aside</button></div>';
+  }
+  host.innerHTML=h+'</div>';
+}
+function bdAfterMortgage(){saveState();renderCashflow();updateKPIs();try{if(typeof updateUI==='function')updateUI();}catch(e){}}   // the House Builder follows straight away
+function bdSaveMortgage(){if(viBlockEdit())return;
+  var el=document.getElementById('bd-mtg-amt'),a=parseFloat(el&&el.value),rate=window.VI_CURRENCY_RATE||1;
+  if(!(isFinite(a)&&a>0)){showToast('Enter your monthly mortgage payment');return;}
+  var L=bdMortgageLines(),g=Math.round(a/rate*100)/100;
+  if(L.length>1)return;
+  if(L.length===1){L[0].amount=g;L[0].mtg=true;}   // an older "Mortgage" line becomes the entry (additive flag), never a second line
+  else{if(!ovState.expenses)ovState.expenses=[];ovState.expenses.push({id:Date.now(),name:'Mortgage',amount:g,category:'necessity',type:'ce',cat:'housing',mtg:true});}
+  bdAfterMortgage();showToast('Mortgage '+cfMoney(g)+' a month. The House Builder follows it.');
+}
+function bdSaveMortgageOver(){if(viBlockEdit())return;
+  var el=document.getElementById('bd-mtg-over'),a=parseFloat(el&&el.value),rate=window.VI_CURRENCY_RATE||1;
+  if(!(isFinite(a)&&a>0)){showToast('Enter how much a month to set aside');return;}
+  if(!ovState.expenses)ovState.expenses=[];
+  ovState.expenses.push({id:Date.now(),name:'Mortgage overpayments',amount:Math.round(a/rate*100)/100,category:'discretionary',type:'cn',cat:'housing',mtgOver:true});
+  bdAfterMortgage();showToast('Set aside '+cfMoney(a/rate)+' a month. Log each overpayment in the House Builder when you pay.');
+}
+// from the House Builder: open the Budget at the mortgage entry (nothing is changed)
+function bdOpenMortgage(){
+  try{showTab('budget');}catch(e){}
+  setTimeout(function(){var c=document.getElementById('bd-mtg');if(!c)return;try{c.scrollIntoView({block:'center',behavior:'auto'});}catch(e){c.scrollIntoView();}
+    var f=document.getElementById('bd-mtg-over')||document.getElementById('bd-mtg-amt');if(f)try{f.focus({preventScroll:true});}catch(e){}},80);
+}
 function cfLegendHTML(){
   return CF_GROUP_ORDER.map(function(t){return '<span title="'+cfEsc(CF_GROUPS[t].ex)+'" style="--c:'+CF_GROUPS[t].tx+'"><s>'+bdGroupIcon(t,22)+'</s>'+CF_GROUPS[t].short+'</span>';}).join('');
 }
 function bdRender(){
-  bdRenderZero();bdRenderLists();bdRenderPickers();bdRenderNew();renderCashflowCategories();
+  bdRenderZero();bdRenderLists();bdRenderPickers();bdRenderNew();renderCashflowCategories();try{bdRenderMortgage();}catch(e){}
   var nd=document.getElementById('bd-nudge');
   if(nd){
     var exp=ovState.expenses||[],ri=(ovState.income||[]).find(function(r){return r._onboarding;}),re=exp.find(function(r){return r._onboarding;});

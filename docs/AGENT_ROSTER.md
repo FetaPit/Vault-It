@@ -20,5 +20,8 @@ Method for adding or changing agents: `.claude/skills/agent-methodology/SKILL.md
 ## Flow of a round
 Owner dictates, Chief of Staff queues it, Pedro writes the brief, David splits it into chunks and models, builders build in parallel on their own branches, Pedro reviews, rollout-qc gates each commit, David merges one at a time and reads CI, the owner signs off on the phone and moves production.
 
+## Changes and checks
+- 29 Nov 2026: Pedro, Pete T, `ship-item`, `marketing-strategist` and `email-newsletter-lead` now read `docs/research/page_practices.md` for marketing pages (six checked rules and a "do not take" list, from a review of a vendor guide on software websites). Check: Pedro, given a brief with three tester quotes, "Trusted by 500+ UK savers", a security badge and a jargon headline, flagged all four and passed the two sound edits (confirmation wording beside the e-mail field; the button on the first screen at 390 px).
+
 ## Not yet connected
 Slack, a meeting-capture tool and a Notion command centre are proposed in the 2 Nov research session, not built. Until then the queue file is the single list.

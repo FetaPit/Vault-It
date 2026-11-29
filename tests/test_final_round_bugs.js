@@ -19,12 +19,12 @@ async function open(b, w, type, errs) {
   const b = await chromium.launch(); const errs = [];
   // a) caption follows the selected type, even while the viewer still holds the previous house
   { const { ctx, p } = await open(b, 884, 'apartment', errs);
-    ok(await p.evaluate(() => /Residential tower/.test(document.getElementById('hb3d-cap').textContent)), 'a: apartment selected shows the tower caption');
+    ok(await p.evaluate(() => !/Residential tower|Victorian|floor \d+ of/.test(document.getElementById('hb3d-cap').textContent) && /Residential tower/.test(document.querySelector('#house-scene .hbt-chip-txt b').textContent + ' ' + (HB3D.viewer.model.name || ''))), 'a: apartment selected: no caption over the scene (owner, 29 Nov 2026); the tower is named by the House type chip / model');
     const r = await p.evaluate(() => { state.houseType = 'terraced'; state.target = state.prices.terraced; HB3DAPP.want = hbSceneMode(); hb3dPlaceOverlays(); return document.getElementById('hb3d-cap').textContent; });
     ok(!/Residential tower|floor \d+ of|lighter/.test(r), 'a: terraced selected while the viewer still holds the tower: caption does not name the tower (' + r.slice(0, 50) + ')');
     await p.evaluate(() => { updateUI(); }); await p.waitForTimeout(2500);
     const r2 = await p.evaluate(() => document.getElementById('hb3d-cap').textContent);
-    ok(/Victorian mid-terrace/.test(r2) && !/tower/i.test(r2), 'a: once the terraced house is drawn the caption names it (' + r2.slice(0, 40) + ')');
+    ok(!/Victorian|tower/i.test(r2), 'a: once the terraced house is drawn there is still no house name over the scene (' + r2.slice(0, 40) + ')');
     await ctx.close(); }
   // b) Level 1 never sticks on "Counting bricks…" / "… OF … UK BRICKS": when the model lands after the HUD's own retries ran out, the HUD still updates
   { const { ctx, p } = await open(b, 390, 'terraced', errs);

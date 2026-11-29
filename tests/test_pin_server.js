@@ -10,7 +10,15 @@ const users={'jwt-alice':{id:'u-alice',email:'Alice@Example.com',last_sign_in_at
   'jwt-carol':{id:'u-carol',email:'carol@example.com',last_sign_in_at:NOW()},'jwt-dave':{id:'u-dave',email:'dave@example.com',last_sign_in_at:OLD()}};
 const rate={}; let rateDown=false; const erased=[], deleted=[]; let eraseFails=false, deleteFails=false;
 const rowsByEmail=e=>Object.values(db.pins).find(r=>r.email===e);
-globalThis.__createClient=()=>({
+// the "models" bucket (migration 021): object names <user id>/<kind>-<item id>/<sha>.<ext>; list() answers one folder level, as the Storage API does
+const objs=new Set(); let storeFails=false, noBucket=false; const storeCalls=[];
+const storage={from:(bk)=>({
+  list:async(prefix,o)=>{storeCalls.push('list:'+bk+':'+prefix);if(noBucket)return {data:null,error:{message:'Bucket not found'}};if(storeFails)return {data:null,error:{message:'storage down'}};
+    const seen=new Map();for(const n of objs){if(!n.startsWith(prefix+'/'))continue;const rest=n.slice(prefix.length+1),i=rest.indexOf('/');
+      if(i<0)seen.set(rest,{name:rest,id:'f-'+rest});else if(!seen.has(rest.slice(0,i)))seen.set(rest.slice(0,i),{name:rest.slice(0,i),id:null});}
+    const all=[...seen.values()],off=(o&&o.offset)||0,lim=(o&&o.limit)||100;return {data:all.slice(off,off+lim),error:null};},
+  remove:async(paths)=>{storeCalls.push('remove:'+bk+':'+paths.length);if(storeFails)return {data:null,error:{message:'storage down'}};paths.forEach(x=>objs.delete(x));return {data:[],error:null};}})};
+globalThis.__createClient=()=>({storage,
   auth:{getUser:async jwt=>users[jwt]?{data:{user:users[jwt]},error:null}:{data:{user:null},error:{message:'bad'}},
         admin:{generateLink:async({email})=>{otpCalls++;return {data:{properties:{email_otp:'654321'}},error:null};},
                deleteUser:async id=>{if(deleteFails)return {error:{message:'gotrue down'}};deleted.push(id);return {error:null};}}},
@@ -110,7 +118,10 @@ const call=async(body,jwt,ip)=>{const t=Date.now();const r=await globalThis.__h(
   r=await call({action:'login',email:'alice@example.com',pin:'482915'}); ok(r.s===429&&!r.b.token,'…and the lock applies to sign-in too (shared counter)');
   r=await call({action:'delete',pin:'482915'},'jwt-alice'); ok(r.s===429&&!erased.length,'the correct PIN is refused while locked');
   db.pins['u-alice'].locked_until=Date.now()-1;
+  ['u-alice/wi-11/'+'a'.repeat(64)+'.glb','u-alice/li-21/'+'b'.repeat(64)+'.stl','u-alice/stray.glb','u-bob/wi-1/'+'c'.repeat(64)+'.glb','u-alice2/wi-1/x.glb'].forEach(x=>objs.add(x));
   r=await call({action:'delete',pin:'482915',email:'bob@example.com'},'jwt-alice'); ok(r.s===200&&r.b.ok===true,'correct PIN → account deleted');
+  ok(![...objs].some(x=>x.startsWith('u-alice/'))&&objs.has('u-bob/wi-1/'+'c'.repeat(64)+'.glb')&&objs.has('u-alice2/wi-1/x.glb'),"deleting the account removes all of the user's own 3D files (bucket models, every item folder) and nobody else's: "+[...objs].join(' '));
+  ok(storeCalls.every(c=>/^(list|remove):models:/.test(c))&&storeCalls.some(c=>c==='list:models:u-alice'),'…through the Storage API, bucket models, starting at the user\'s own folder');
   ok(erased.length===2&&erased.every(e=>e.p_user==='u-alice'&&e.p_email==='alice@example.com'),'data erased for the SIGNED-IN user (their e-mail, lower-case) — an e-mail in the request body is ignored; erased again after the login is removed (sweep)');
   ok(deleted.join()==='u-alice','auth user deleted after the data');
   ok(!db.pins['u-alice']&&!!db.pins['u-bob'],"another user's PIN/data is untouched");
@@ -124,6 +135,13 @@ const call=async(body,jwt,ip)=>{const t=Date.now();const r=await globalThis.__h(
   users['jwt-gina']={id:'u-gina',email:'gina@example.com',last_sign_in_at:NOW()}; deleteFails=true; const eBefore=erased.length;
   r=await call({action:'delete'},'jwt-gina'); ok(r.s===500&&r.b.error==='partial'&&erased.length===eBefore+1&&!deleted.includes('u-gina'),'login removal fails after the data was erased → reported as "partial" (retry is safe)'); deleteFails=false;
   r=await call({action:'delete'},'jwt-gina'); ok(r.s===200&&deleted.includes('u-gina'),'…and a retry completes the deletion');
+  // the 3D files cannot be removed (storage down): nothing else is erased and the login stays, so a retry finishes the job
+  users['jwt-hal']={id:'u-hal',email:'hal@example.com',last_sign_in_at:NOW()}; objs.add('u-hal/wi-1/'+'d'.repeat(64)+'.glb'); storeFails=true; const eH=erased.length;
+  r=await call({action:'delete'},'jwt-hal'); ok(r.s===500&&r.b.error==='server'&&erased.length===eH&&!deleted.includes('u-hal')&&objs.size>0,'if the 3D files cannot be removed, nothing is erased and the login is kept (retry is safe)'); storeFails=false;
+  r=await call({action:'delete'},'jwt-hal'); ok(r.s===200&&deleted.includes('u-hal')&&![...objs].some(x=>x.startsWith('u-hal/')),'…and a retry removes the files and the account');
+  // a server without migration 021 (no bucket): deletion works as before
+  users['jwt-ivy']={id:'u-ivy',email:'ivy@example.com',last_sign_in_at:NOW()}; noBucket=true;
+  r=await call({action:'delete'},'jwt-ivy'); ok(r.s===200&&deleted.includes('u-ivy'),'no "models" bucket yet (021 not applied): the account is still deleted'); noBucket=false;
   const DIP='203.0.113.50'; users['jwt-f']={id:'u-f',email:'f@example.com',last_sign_in_at:OLD()}; const dl=[]; for(let i=0;i<5;i++)dl.push((await call({action:'delete'},'jwt-f',DIP)).s);
   ok(dl.join()==='403,403,403,429,429','delete attempts are limited per IP: '+dl.join());
 

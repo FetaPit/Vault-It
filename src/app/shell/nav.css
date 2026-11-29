@@ -208,6 +208,8 @@ html.vi-paid #vi-back-us-btn{display:none!important}
 #vt-spot.none{width:0!important;height:0!important;left:50%!important;top:40%!important;border-color:transparent}
 #vt-card{position:fixed;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid rgb(var(--teal-rgb) / .45);border-radius:12px;padding:14px 14px 12px;box-shadow:0 14px 44px rgba(0,0,0,.5);font-family:var(--font-body);color:var(--text);transition:top .28s var(--ease,ease),left .28s var(--ease,ease)}
 #vt-card:focus{outline:none}
+/* the "changes are only on this device" banner (z 10002) sits under the tour while it is open, so it never covers the card */
+body:has(#vi-tour.on) #sync-banner{z-index:9540!important}
 .vt-step{font-family:var(--font-mono);font-size:max(.62rem,var(--vi-fs-2));color:var(--teal);letter-spacing:.12em;margin-bottom:4px}
 .vt-title{font-family:var(--font-display);font-weight:800;font-size:.95rem;margin:0 0 6px}
 .vt-body{font-size:max(.8rem,var(--vi-fs-3));line-height:1.55;color:var(--muted);margin:0 0 12px}

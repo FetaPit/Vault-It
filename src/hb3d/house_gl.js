@@ -31,9 +31,12 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   // late-afternoon light: a warm cream sky with a low gold sun (CSS, src/app/shell/daylight.css), a light ground pad, a long soft shadow,
   // a gentle haze on the far side and warmer teal bricks. In Night dl() is null and every draw below is today's, value for value.
   // pal: the brick uniforms; env: the 2D ground layer (pad, grid, shadow, lines). hbStill() (the still picture) reads the same values.
+  // v0.96 colour tune (owner, 29 Nov: "make the house shading a bit lighter"): the shaded side lifted (shMin .62 -> .74), a softer teal bevel
+  // (edge and edgeK), the brick and tile a step lighter in the same teal, so the house reads lighter on the cream sky. Level 2's real colours
+  // stay solid and the unpaid share stays a faint hologram, so the paid line is as clear as before.
   var DAY = { name: 'golden',
-    pal: { brick: [0.344, 0.755, 0.688], trim: [0.62, 0.86, 0.78], tile: [0.2, 0.55, 0.6], frame: [1.0, 0.97, 0.9], glass: [0.55, 0.72, 0.72], glassLit: [0.98, 0.8, 0.45],
-      door: [0.1, 0.3, 0.28], edge: [0.13, 0.2, 0.16], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.62, edgeK: 0.4, front: 0.96, back: 0.05 },
+    pal: { brick: [0.4, 0.79, 0.73], trim: [0.66, 0.88, 0.81], tile: [0.29, 0.62, 0.66], frame: [1.0, 0.97, 0.9], glass: [0.6, 0.76, 0.76], glassLit: [0.98, 0.8, 0.45],
+      door: [0.14, 0.36, 0.34], edge: [0.22, 0.38, 0.35], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.74, edgeK: 0.3, front: 0.96, back: 0.05 },
     env: { pad: [255, 246, 221, 0.85], grid: [0, 127, 123, 0.12], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
   function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
   H.DAYLIGHT = DAY;

@@ -4,7 +4,7 @@
 //   { action: 'set',    pin, current? }    → { ok }            (JWT + re-authentication, see below)
 //   { action: 'remove', current? }         → { ok }            (JWT + re-authentication, see below)
 //   { action: 'login',  email, pin }       → { ok, token }  |  { error: 'invalid'|'locked'|'rate_limited', ... }
-//   { action: 'delete', pin? }             → { ok }            (needs the user's own session JWT; erases the account)
+//   { action: 'delete', pin? }             → { ok }            (needs the user's own session JWT; erases the account and its 3D files)
 //
 // A successful login returns a one-time email OTP which the client exchanges for a real Supabase
 // session with auth.verifyOtp({ email, token, type: 'email' }). The OTP is only ever released
@@ -120,6 +120,37 @@ async function handle(req: Request): Promise<Response> {
   const tooMany = (wait: number) => new Response(JSON.stringify({ error: 'rate_limited', retryAfter: wait }),
     { status: 429, headers: { ...CORS, 'Content-Type': 'application/json', 'Retry-After': String(wait) } })
 
+  // Remove every 3D file in the account's own folder of the private "models" bucket (migration 021): <user id>/<wi|li>-<item id>/<sha-256>.<ext>.
+  // Supabase refuses SQL deletes on storage tables, so this goes through the Storage API with the service key. No bucket yet (021 not applied): nothing to remove.
+  // true = the folder is empty now; false = it could not be listed or emptied (the caller stops, and a retry is safe).
+  const wipeModels = async (uid: string): Promise<boolean> => {
+    try {
+      const b = admin.storage.from('models'), paths: string[] = [], PAGE = 1000
+      const list = async (prefix: string) => {
+        const out: { name: string; id: string | null }[] = []
+        for (let off = 0; ; off += PAGE) {
+          const { data, error } = await b.list(prefix, { limit: PAGE, offset: off })
+          if (error) throw error
+          out.push(...(data ?? [])); if (!data || data.length < PAGE) return out
+        }
+      }
+      let top: { name: string; id: string | null }[]
+      try { top = await list(uid) } catch (e) {
+        if (/bucket not found/i.test(String((e as Error)?.message ?? e))) return true
+        throw e
+      }
+      for (const d of top) {
+        if (d.id) { paths.push(`${uid}/${d.name}`); continue }   // a file straight in the folder
+        for (const f of await list(`${uid}/${d.name}`)) if (f.id) paths.push(`${uid}/${d.name}/${f.name}`)
+      }
+      for (let i = 0; i < paths.length; i += 100) {
+        const { error } = await b.remove(paths.slice(i, i + 100))
+        if (error) throw error
+      }
+      return true
+    } catch (e) { console.error('model files removal failed:', String((e as Error)?.message ?? e)); return false }
+  }
+
   // ── who is calling (for set / remove / delete) ──
   const userFromJwt = async () => {
     const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
@@ -225,6 +256,8 @@ async function handle(req: Request): Promise<Response> {
       if (!freshLogin(user)) return json({ error: 'recent_login' }, 403)
     }
 
+    // the user's own 3D files first (bucket "models", migration 021): if they cannot be removed nothing else is erased, so a retry finishes the job
+    if (!(await wipeModels(user.id))) return json({ error: 'server' }, 500)
     const { error: eraseErr } = await admin.rpc('erase_user_data', { p_user: user.id, p_email: mail })
     if (eraseErr) { console.error('erase_user_data failed:', eraseErr.message); return json({ error: 'server' }, 500) }
     const { error: delErr } = await admin.auth.admin.deleteUser(user.id)
@@ -233,6 +266,7 @@ async function handle(req: Request): Promise<Response> {
     // belt and braces: sweep again in case anything re-archived while the login was being removed (idempotent)
     const { error: sweepErr } = await admin.rpc('erase_user_data', { p_user: user.id, p_email: mail })
     if (sweepErr) console.error('post-delete sweep failed:', sweepErr.message)
+    if (!(await wipeModels(user.id))) console.error('post-delete model sweep failed')   // an upload still in flight with the old sign-in
     return json({ ok: true })
   }
 

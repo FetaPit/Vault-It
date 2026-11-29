@@ -333,19 +333,33 @@ function hbAnswerEarlier(yes){var o=document.getElementById('hbo-ov'),anchor=o&&
 function hbL2Sims(){var c=hbcRead();return{c:c,base:hbSimulate(c.base),scn:hbSimulate(c.scn)};}
 // which basis the Level 2 house uses, in one plain line, then the working (owner, 29 Nov 2026)
 function hbL2BasisHtml(N){
-  var fm=function(ym){return ym?hbFmtDate(ym+'-01'):'';},io=N.repayment==='interest-only',t,w='';
+  var fm=function(ym){return ym?hbFmtDate(ym+'-01'):'';},io=N.repayment==='interest-only',t,w='',bp=N.budPay>0?N.budPay:0;
+  var nextW=function(){return bp?(N.capital<0?'Next payment '+hbMoneyP(bp)+': '+hbMoney(N.interest)+' interest, so '+hbMoney(-N.capital)+' is added to what you owe.':'Next payment '+hbMoneyP(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.')
+    :'Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.';};
   if(N.mode==='real'){t='<b>Real schedule</b> · '+N.rate+'% '+(io?'interest only':N.repayment==='part'?'part and part':'repayment')+', '+fm(N.anchor)+' to '+fm(N.end)+'. ';
-    t+=io?'Interest-only payments do not pay off the loan, so your share stays at your deposit plus any capital you pay.':'Early payments are mostly interest, so your share of the house grows slowly at first.';
-    if(N.interest!=null)w='Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan. '+N.k+' of '+N.n+' payments made.';}
+    t+=bp?'':io?'Interest-only payments do not pay off the loan, so your share stays at your deposit plus any capital you pay.':'Early payments are mostly interest, so your share of the house grows slowly at first.';
+    if(N.interest!=null)w=nextW()+' '+N.k+' of '+N.n+' payments made.';}
   else if(N.mode==='estimate'){t='<b>Estimate</b> · equal steps from '+fm(N.anchor)+' to '+fm(N.end)+(io?', interest only, so your share stays at your deposit plus any capital you pay':'')+'. Add your interest rate to follow your real schedule: early payments are mostly interest, so your share grows slowly at first.';}
   else if(N.mode==='manual'){t='<b>Your statement figures</b> · '+hbMoney((state.mortgage&&state.mortgage.adv&&state.mortgage.adv.bal)||0)+' owed in '+fm(N.anchor)+(N.how==='schedule'?', then '+N.rate+'% to '+fm(N.end):N.how==='equal'?', then equal steps to '+fm(N.end)+' (an estimate: add your rate)':' (add your rate and years left to carry it forward)')+(N.over>0?', overpaying '+hbMoney(N.over)+' a month':'')+'.';
-    if(N.interest!=null)w='Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.';}
+    if(N.interest!=null)w=nextW();}
   else t='<b>Your typed balance</b> · the house uses the balance you typed. Add when your mortgage started and the amount borrowed to follow your real schedule.';
+  // the Budget mortgage (owner, 29 Nov 2026): which payment the schedule uses, said plainly, and what it does to the balance
+  if(bp&&N.how==='schedule'){t=t.replace(/\s+$/,'')+' From your Budget: '+hbMoneyP(bp)+' a month.';
+    if(N.short)t+=' <span class="hb-basis-warn">Your payment does not cover the interest.</span> At '+hbMoneyP(bp)+' a month the interest is about '+hbMoney(N.bal*N.rate/1200)+', so what you owe grows each month and the mortgage is never paid off at this payment.';
+    else if(N.flat)t+=' <span class="hb-basis-warn">Your payment only covers the interest</span>, so what you owe stays the same and the mortgage is never paid off at this payment.';
+    else if(N.notCleared)t+=' <span class="hb-basis-warn">At this payment the mortgage is not paid off by '+fm(N.end)+'.</span>';
+    else t+=' Early payments are mostly interest, so your share of the house grows slowly at first.';}
+  else if(bp)t=t.replace(/\s+$/,'')+' Your Budget has '+hbMoneyP(bp)+' a month for your mortgage: '+(N.mode==='typed'?'add when your mortgage started and the amount borrowed':'add your interest rate')+' so your house follows it.';
   // the logged overpayments the schedule counts, and any earlier ones left out (QC, 29 Nov 2026)
   if(N.mode!=='typed'){var lo=N.lumpN>0?N.lumpN+' logged overpayment'+(N.lumpN===1?'':'s')+' ('+hbMoneyP(N.lumpSum)+') counted':'No overpayments logged',sk=N.skip||{};
     if(sk.n>0)lo+='. '+sk.n+' earlier logged payment'+(sk.n===1?'':'s')+' ('+hbMoneyP(sk.sum)+') left out: your repayments already count '+(sk.n===1?'it':'them');
     w+=(w?' ':'')+lo+'.';}
-  return '<div class="hb-basis">'+t+(w?'<span class="hb-basis-w">'+w+'</span>':'')+'<span class="hb-basis-w">Interest worked monthly. Illustrative only. Not regulated by the FCA. Not financial advice.</span></div>';
+  // overpayments stay manual (owner, 29 Nov 2026): what the Budget sets aside is never added for them; a prompt when money is unassigned
+  var op=0,u=0;try{op=typeof bdMortgageOverPay==='function'?bdMortgageOverPay():0;u=Math.round(hbBudget().unassigned);}catch(e){}
+  var od='';
+  if(op>0&&N.bal>0)od+='You set aside '+hbMoneyP(op)+' a month for overpayments in your Budget. Log each one here when you pay. ';
+  if(u>0&&N.bal>0)od+='Want to pay it off sooner? Set money aside for overpayments in your Budget and log them here when you pay. <a href="#" class="hb-mtg-link" onclick="bdOpenMortgage();return false">Open your Budget</a>';
+  return '<div class="hb-basis">'+t+(w?'<span class="hb-basis-w">'+w+'</span>':'')+(od?'<span class="hb-basis-o">'+od+'</span>':'')+'<span class="hb-basis-w">Interest worked monthly. Illustrative only. Not regulated by the FCA. Not financial advice.</span></div>';
 }
 function hbRenderL2(el){
   var N=hbL2Now(),bal=N.bal,eq=N.equity,eqp=N.own*100;   // one balance for the house, the bar, the tiles and the sentence below (hbL2Schedule)
@@ -356,7 +370,7 @@ function hbRenderL2(el){
     // the capital overpaid so far (cBal - bal) paid at once, so the regular payment is unchanged and the term shortens (keep the payment).
     var D=Math.max(0,N.cBal-bal);if(D>0.005)dl=[{month:1,amount:D}];
     var ov={loan:N.cBal,termMonths:Math.max(1,N.n-N.k),start:hbAddMonths(new Date(N.anchor+'-01T00:00:00Z'),N.k).toISOString().slice(0,10),repayment:N.repayment,ioAmount:Math.min(N.io,N.cBal),
-      products:[{months:null,type:'fixed',rate:N.rate}],interestMode:'monthly',outcome:'term',fees:{arrangement:0,addToLoan:false,other:0}};
+      products:[{months:null,type:'fixed',rate:N.rate}],interestMode:'monthly',outcome:'term',fees:{arrangement:0,addToLoan:false,other:0},fixedPay:N.budPay||0};   // the Budget payment, when set, runs on from today too
     var so=S2.c.scn.over||{};
     S2.c.base=Object.assign({},S2.c.base,ov,{over:{monthly:N.over,stepUpPct:0,lumps:dl,roundUp:false}});   // the path they are on: the what-ifs below compare with it
     S2.c.scn=Object.assign({},S2.c.scn,ov,{over:Object.assign({},so,{monthly:(+so.monthly||0)+N.over,lumps:dl.concat(so.lumps||[])})});

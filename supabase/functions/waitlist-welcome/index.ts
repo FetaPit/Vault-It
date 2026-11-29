@@ -7,8 +7,8 @@
 // Deploy with --no-verify-jwt (the landing page calls it with the public key).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
-const RESEND_API_KEY       = Deno.env.get('RESEND_API_KEY') ?? ''
 const SUPABASE_URL         = Deno.env.get('SUPABASE_URL') ?? ''
 const SUPABASE_SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 const WELCOME_FROM         = Deno.env.get('WELCOME_FROM') ?? 'Vault-It <hello@vault-it.co>'
@@ -121,17 +121,9 @@ Deno.serve(async (req: Request) => {
   if (insErr && insErr.code !== '23505') { console.error('waitlist insert failed:', insErr.message); return json({ error: 'server' }, 500) }
 
   let emailed = false
-  if (RESEND_API_KEY) {
-    try {
-      const r = await fetch('https://api.resend.com/emails', {
-        method: 'POST', headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from: WELCOME_FROM, to: [email], reply_to: REPLY_TO, subject: "You're in: your Vault-It beta link", html: welcomeHtml(), text: welcomeText() }),
-        signal: AbortSignal.timeout(8000),
-      })
-      emailed = r.ok
-      if (!r.ok) console.error('Resend error:', await r.json().catch(() => ({})))
-    } catch (e) { console.error('Resend failed:', e) }
-  } else console.error('RESEND_API_KEY not set: welcome e-mail skipped')
+  if (mailConfigured()) {
+    emailed = (await sendMail({ from: WELCOME_FROM, to: [email], replyTo: REPLY_TO, subject: "You're in: your Vault-It beta link", html: welcomeHtml(), text: welcomeText() }, 8000)).ok
+  } else console.error('mail key not set: welcome e-mail skipped')
 
   return json({ ok: true, emailed })
 })

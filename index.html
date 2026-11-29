@@ -7335,9 +7335,12 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   // late-afternoon light: a warm cream sky with a low gold sun (CSS, src/app/shell/daylight.css), a light ground pad, a long soft shadow,
   // a gentle haze on the far side and warmer teal bricks. In Night dl() is null and every draw below is today's, value for value.
   // pal: the brick uniforms; env: the 2D ground layer (pad, grid, shadow, lines). hbStill() (the still picture) reads the same values.
+  // v0.96 colour tune (owner, 29 Nov: "make the house shading a bit lighter"): the shaded side lifted (shMin .62 -> .74), a softer teal bevel
+  // (edge and edgeK), the brick and tile a step lighter in the same teal, so the house reads lighter on the cream sky. Level 2's real colours
+  // stay solid and the unpaid share stays a faint hologram, so the paid line is as clear as before.
   var DAY = { name: 'golden',
-    pal: { brick: [0.344, 0.755, 0.688], trim: [0.62, 0.86, 0.78], tile: [0.2, 0.55, 0.6], frame: [1.0, 0.97, 0.9], glass: [0.55, 0.72, 0.72], glassLit: [0.98, 0.8, 0.45],
-      door: [0.1, 0.3, 0.28], edge: [0.13, 0.2, 0.16], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.62, edgeK: 0.4, front: 0.96, back: 0.05 },
+    pal: { brick: [0.4, 0.79, 0.73], trim: [0.66, 0.88, 0.81], tile: [0.29, 0.62, 0.66], frame: [1.0, 0.97, 0.9], glass: [0.6, 0.76, 0.76], glassLit: [0.98, 0.8, 0.45],
+      door: [0.14, 0.36, 0.34], edge: [0.22, 0.38, 0.35], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.74, edgeK: 0.3, front: 0.96, back: 0.05 },
     env: { pad: [255, 246, 221, 0.85], grid: [0, 127, 123, 0.12], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
   function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
   H.DAYLIGHT = DAY;
@@ -11198,6 +11201,9 @@ html[data-theme="light"] .cf-chip rect{fill-opacity:1}   /* solid black in Dayli
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
 @media (max-width:699px){.hb-levels{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-18px -4px 12px;padding:2px 12px 4px}.hb-levels::-webkit-scrollbar{display:none}.hb-lv{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}}
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
+/* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
+html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}
+html[data-theme="light"] .hb-undo .hb-undo-btn:hover{background:rgba(24,85,80,.08)!important;color:#0B1F22!important}
 .hb-xp{height:8px;border-radius:99px;background:rgb(var(--ink-rgb) / .07);overflow:hidden;margin:8px 0 6px}
 .hb-xp>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--brass));transition:width .5s}
 .hb-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
@@ -11420,6 +11426,10 @@ html[data-theme="light"] .cf-chip rect{fill-opacity:1}   /* solid black in Dayli
 .stk-bar .b{flex:1;height:7px;background:rgb(var(--ink-rgb) / .06);border-radius:4px;overflow:hidden}
 .stk-bar .b div{height:100%;border-radius:4px}
 .stk-bar .p{width:46px;text-align:right;font-family:'Share Tech Mono',monospace;color:var(--t2)}
+/* the Budget mortgage in the basis box (owner, 29 Nov 2026): the payment warning and the overpayment prompt (hbL2BasisHtml) */
+.hb-basis .hb-basis-warn{color:var(--amber);font-weight:600}
+.hb-basis-o{display:block;margin-top:4px;color:var(--t2)}
+.hb-basis .hb-mtg-link{color:var(--teal);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 /* ── Budget tab ── */
 .tab-btn[onclick*="budget"].active{color:var(--blue)!important;border-bottom-color:var(--blue)!important;text-shadow:0 0 12px rgb(var(--blue-rgb) / .55)}
 .tab-btn[onclick*="budget"]::before{background:var(--blue)}
@@ -11840,6 +11850,8 @@ html.vi-paid #vi-back-us-btn{display:none!important}
 #vt-spot.none{width:0!important;height:0!important;left:50%!important;top:40%!important;border-color:transparent}
 #vt-card{position:fixed;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid rgb(var(--teal-rgb) / .45);border-radius:12px;padding:14px 14px 12px;box-shadow:0 14px 44px rgba(0,0,0,.5);font-family:var(--font-body);color:var(--text);transition:top .28s var(--ease,ease),left .28s var(--ease,ease)}
 #vt-card:focus{outline:none}
+/* the "changes are only on this device" banner (z 10002) sits under the tour while it is open, so it never covers the card */
+body:has(#vi-tour.on) #sync-banner{z-index:9540!important}
 .vt-step{font-family:var(--font-mono);font-size:max(.62rem,var(--vi-fs-2));color:var(--teal);letter-spacing:.12em;margin-bottom:4px}
 .vt-title{font-family:var(--font-display);font-weight:800;font-size:.95rem;margin:0 0 6px}
 .vt-body{font-size:max(.8rem,var(--vi-fs-3));line-height:1.55;color:var(--muted);margin:0 0 12px}
@@ -12099,12 +12111,12 @@ html[data-theme="light"] #house-scene{color-scheme:light;--text:#0B1F22;--muted:
   --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--stat:#1E4A48;--stext:none;--dglow:none;--popglow:none;--scan:none;
   --dl-sky:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);
   background:var(--dl-sky)}
-html[data-theme="light"] #house-scene.hb-brand .hud-bar{border-color:rgba(24,85,80,.22);box-shadow:0 8px 22px -14px rgba(0,90,88,.45)}
-html[data-theme="light"] #house-scene.hb-brand .hud-btn{color:#185550}
-html[data-theme="light"] #house-scene.hb-brand .hud-btn::before{border-color:rgba(24,85,80,.22)}
-html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
-html[data-theme="light"] #house-scene.hb-brand #hb3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
-html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty{display:none}
+html[data-theme="light"] #house-scene.hb-brand .hud-bar,html[data-theme="light"] .i3d-stage .hud-bar{border-color:rgba(24,85,80,.22);box-shadow:0 8px 22px -14px rgba(0,90,88,.45)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn,html[data-theme="light"] .i3d-stage .hud-btn{color:#185550}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn::before,html[data-theme="light"] .i3d-stage .hud-btn::before{border-color:rgba(24,85,80,.22)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html[data-theme="light"] .i3d-stage .hud-btn:hover::before,html[data-theme="light"] .i3d-stage .hud-btn:focus-visible::before,html[data-theme="light"] .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap,html[data-theme="light"] .i3d-stage .i3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty,html[data-theme="light"] .i3d-stage .i3d-cap:empty{display:none}
 html[data-theme="light"] #house-scene .hbt-chip-txt small,html[data-theme="light"] #house-scene .hbt-chip-txt b{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
 html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}
 html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
@@ -12121,6 +12133,22 @@ html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-sta
 html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
 html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
 html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible{outline-color:#185550}
+/* v0.96 colour tune (owner, 29 Nov 2026: "change the colours of the networth 3d builder and networth over time catogories so they are more
+   distinct and complimentary to the daylight mode. Keep the catagory colours within the same shade like red, for debt etc. But tweak the
+   valhes so it looks classier and more clear"): Daylight category colours, each in its Night hue family, deeper and calmer, every pair at least
+   12 apart (CIEDE2000) and each at least 3:1 on the golden hour sky and on paper. Read by Net worth in 3D (nw3d/app.js), its progress blocks
+   (nw3d/engine.js PAL_D, the same values) and Net worth over time (overview.js drawChart and its legend). Night has none of these. */
+html[data-theme="light"]{--nwc-cash-rgb:74 138 62;--nwc-bizcash-rgb:176 82 46;--nwc-deposit-rgb:29 107 110;--nwc-stocks-rgb:30 100 70;--nwc-metals-rgb:142 120 38;
+  --nwc-crypto-rgb:58 126 156;--nwc-inv-rgb:110 86 160;--nwc-debt-rgb:176 48 60;--nwc-debt2-rgb:122 31 43;--nwc-liabval-rgb:176 108 20;--nwc-owed-rgb:47 90 158;
+  --nwc-other-rgb:106 108 110;--nwc-nw-rgb:29 107 110;--nwc-inc-rgb:142 120 38;--nwc-nw:#1D6B6E;--nwc-debt:#B0303C;--nwc-inc:#8E7826}
+/* the Liabilities and Wealth inventory viewers (the full viewer and the tile's live view) stand in the House Builder's golden hour light in
+   Daylight (owner: "the same style as the house builder viewport"); item-3d.js I3D_ENV.day draws the ground to match. The saved still pictures
+   on the tiles keep the stage they were drawn with. */
+html[data-theme="light"] .inv-stage.i3d-stage,html[data-theme="light"] .wi-img-area .i3d-live{--scan:none;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--dglow:none;
+  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);background-color:#F6EFDD}
+html[data-theme="light"] .i3d-stage .i3d-cap{text-shadow:none}
+html[data-theme="light"] .i3d-stage .inv-empty{color:#3A5052}
+html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,251,250,.92);color:#0B1F22;border:1px solid rgba(24,85,80,.18)}
 </style>
 <style>
 /* ══ WEALTH ROADMAP: tokens and levelling (owner, 3 Nov 2026; brief docs/creative/wealth-roadmap/BRIEF.md) ══
@@ -13411,9 +13439,9 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         </div>
       </div>
       <div class="ov-legend">
-        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--em)"></div>Net Worth</div>
-        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--re)"></div>Total Debt</div>
-        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--gold)"></div>Income</div>
+        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--nwc-nw,var(--em))"></div>Net Worth</div>
+        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--nwc-debt,var(--re))"></div>Total Debt</div>
+        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--nwc-inc,var(--gold))"></div>Income</div>
         <div class="ov-legend-item"><div class="ov-legend-dot" style="background:none;width:16px;height:2px;border-top:2px dashed rgb(var(--teal-rgb) / .5)"></div>Forecast</div>
       </div>
     </div>
@@ -13574,6 +13602,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
     </div>
     <div class="ov-chart-card" style="margin-bottom:14px"><div id="bd-zero"></div></div>
     <div id="bd-nudge"></div>
+    <div id="bd-mtg-host"></div>
     <div class="cf-legend" id="bd-legend"></div>
     <!-- owner, 31 Oct: the income flow sits at the top, straight above the income | spending split, so the dashed divider runs on from it -->
     <div class="ov-chart-card bd-sankey-card" style="margin:4px 0 0">
@@ -13723,12 +13752,13 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
           <button class="hud-btn" id="hud-full" onclick="toggleExpand()" title="Full screen" aria-label="Full screen"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button>
         </div>
       </div>
-      <!-- Lay the bricks sits right under the viewport so the laying is seen (owner, 30 Oct 2026) -->
+      <!-- the controls hint sits directly under the viewport, outside the scene (owner, 29 Nov 2026) -->
+      <div class="vp-key"><span>DRAG · orbit</span> <span>RIGHT-DRAG / 2 FINGERS · pan</span> <span>SCROLL / PINCH · zoom</span></div>
+      <!-- Lay the bricks sits under the controls hint so the laying is seen (owner, 30 Oct 2026) -->
       <div class="hb-lay" id="hb-lay" role="group" aria-label="Lay the bricks">
         <div class="hb-lay-row"><label for="savingsInput" id="hb-add-amt" class="vi-sr">Amount to add to your deposit</label><div class="iw"><span class="sym">£</span><input type="number" id="savingsInput" inputmode="decimal" placeholder="2,000" min="0" step="100" aria-label="Amount to add to your deposit"></div><button class="btn-add" id="btnAdd"><svg class="vi-ic" aria-hidden="true"><use href="#vi-brick-wall"/></svg> Lay the bricks</button></div>
         <div class="hb-brick-line" id="hb-brick-line" aria-live="polite"></div>
       </div>
-      <div class="vp-key">☝ DRAG TO PAN &nbsp;·&nbsp; ✌ DRAG TO ORBIT &nbsp;·&nbsp; ⊕ SCROLL / PINCH TO ZOOM</div>
       <div class="scene-cap" id="sceneCap" style="display:none"></div>
       <!-- House Purchased CTA — shown when deposit goal reached -->
       <div id="house-purchased-banner" style="display:none;text-align:center;padding:16px 20px;background:linear-gradient(135deg,rgb(var(--brass-rgb) / .12),rgb(var(--teal-rgb) / .06));border:1px solid rgb(var(--brass-rgb) / .3);border-radius:10px;margin-top:12px">
@@ -15970,6 +16000,19 @@ svg.cf-hov .cf-ln.cf-on{fill-opacity:.62}
 html.cf-big-open,html.cf-big-open body{overflow:hidden}
 @media (min-width:900px){.cf-big{padding:2vh 1.5vw}}
 @media (prefers-reduced-motion:reduce){.cf-big,.cf-big *,.cf-nd,.cf-ln{animation:none!important;transition:none!important}}
+/* The Budget mortgage entry (owner, 29 Nov 2026): the payment the House Builder Level 2 follows (bdRenderMortgage) */
+.bd-mtg{margin:0 0 14px;padding:14px 16px}
+.bd-mtg-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Chakra Petch',sans-serif;font-size:max(.7rem,var(--vi-fs-3));color:var(--tx)}
+.bd-mtg-hd b{font-weight:700}
+.bd-mtg-ic{display:inline-flex}
+.bd-mtg-sub{color:var(--t3);font-family:'DM Sans',sans-serif;font-size:max(.55rem,var(--vi-fs-1))}
+.bd-mtg-sum{margin-left:auto;font-family:'Share Tech Mono',monospace;color:var(--coral)}
+.bd-mtg-ex,.bd-mtg-note{margin:6px 0 0;font-size:max(.55rem,var(--vi-fs-1));line-height:1.5;color:var(--t2)}
+.bd-mtg-note{color:var(--t3)}
+.bd-mtg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bd-mtg-lbl{font-size:max(.55rem,var(--vi-fs-1));color:var(--t2);min-width:8.5em}
+.bd-mtg-row input{flex:1 1 120px;min-width:0;max-width:200px}
+@media (pointer:coarse){.bd-mtg-row input,.bd-mtg-row .btn-add-data{min-height:44px}}
 /* ═══ House Builder 3D (Three.js) ═══ */
 #house-scene>canvas.hb3d-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;z-index:0;cursor:grab}
 #house-scene>canvas.hb3d-canvas:active{cursor:grabbing}
@@ -16119,6 +16162,15 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 #hb3d-plotlabel span{display:block;font:400 11px 'Share Tech Mono',monospace;letter-spacing:.08em;color:rgba(232,240,239,.55);margin-top:6px}
 #hb3d-cap{position:absolute;left:34px;bottom:10px;right:72px;color:#a9c0c7;font-size:10.5px;letter-spacing:.05em;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){#hb3d-cap{font-size:max(9px,var(--vi-fs-1));right:56px;left:26px}#hb3d-upglabel{left:26px;font-size:11px}}
+/* v0.96 (owner, 29 Nov 2026): a taller House Builder viewport, with the controls hint directly under it (the hint is its own line under the scene, outside it).
+   Before: 58vh (min 340 px) below 900 px and 75vh (min 440 px) above, so 522 px at 390x900 and 675 px at 1100x900. Now phone 66svh (420 to 620 px), desktop the window less 200 px (520 to 880 px), so the scene, its hint and the sticky header and footer fit one screen (700 px at 900 px high).
+   Level 1, Level 2 and the still all share #house-scene; the expanded (full screen) card keeps its own sizing. */
+@media(max-width:899px){#houseSceneCard:not(.expanded) #house-scene{height:66vh!important;height:66svh!important;min-height:420px!important;max-height:620px}}
+@media(min-width:900px){#houseSceneCard:not(.expanded) #house-scene{height:calc(100vh - 200px)!important;height:calc(100svh - 200px)!important;min-height:520px!important;max-height:880px}}
+#houseSceneCard>.vp-key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
+#houseSceneCard>.vp-key span{white-space:nowrap}
+#house-scene[data-engine="still"]~.vp-key{display:none!important}
+#houseSceneCard:not(.expanded)>.vp-key{padding:8px 10px 2px;font-size:max(11px,var(--vi-fs-1));line-height:1.5;letter-spacing:.08em}
 /* ── pop-ups can always be left: scrolls inside the screen, close button stays in view ── */
 .paywall-overlay{align-items:flex-start!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .paywall-card{margin:auto;max-height:none}
@@ -16152,6 +16204,7 @@ function showTab(id){
   if(id==='budget'){renderCashflow();}
   try{viNavReveal();}catch(e){}
   if(id==='house')setTimeout(redraw,30);
+  if(id==='house')setTimeout(function(){try{if(window.viMtgTourMaybe)viMtgTourMaybe();}catch(e){}},900);   // the Budget mortgage tour, once (help.js)
   if(id==='assets'){setTimeout(()=>{renderAlTab();var on=document.querySelector('#assets-page .subtab-panel.active');if(on&&on.id==='assets-cash')renderCashISO();else renderMetalsISO();},30);}
   if(id==='debt'){renderDebtTab();setTimeout(function(){drawDebtHistogram();drawDebtDonut();},80);}
   if(id==='biz'){renderBizTab();updateProGate();}
@@ -16632,6 +16685,11 @@ function viFcNote(f, ahead) {
   }
   var tx = document.getElementById('nw-fc-txt'); (tx || el).textContent = t; el.hidden = !t;
 }
+/* v0.96 Daylight colour tune (owner, 29 Nov 2026: the net worth over time categories "more distinct and complimentary to the daylight mode"):
+   in Daylight the series take the net worth category colours (--nwc-* in shell/daylight.css, the same as Net worth in 3D); Night has no
+   --nwc-* tokens, so it reads the brand tokens exactly as before. */
+function nwcCss(k,tok){var v=viLight()?getComputedStyle(document.documentElement).getPropertyValue('--nwc-'+k).trim():'';return v||viCss(tok);}
+function nwcRgba(k,tok,a){var v=viLight()?getComputedStyle(document.documentElement).getPropertyValue('--nwc-'+k+'-rgb').trim():'';return v?'rgb('+v+' / '+a+')':viRgba(tok,a);}
 function drawChart() {
   var canvas = document.getElementById('nwChart');
   if (!canvas) return;
@@ -16902,10 +16960,10 @@ function drawChart() {
   var showIncome = !chartState||!chartState.metrics||chartState.metrics.income;
   var showNW     = !chartState||!chartState.metrics||chartState.metrics.nw;
 
-  if (showDebt)   drawLine(ptCoords('debt'),  viRgba('red',.4), 1.5, viRgba('red',.04));
-  if (showDebt)   drawLine(ptCoords('debt'),  viCss('red'), 2);
-  if (showIncome) drawLine(ptCoords('income'),viCss('gold'), 1.8, viRgba('gold',.05));
-  if (showNW)     drawLine(ptCoords('nw'),    viCss('teal'), 2.5, viRgba('teal',.07));
+  if (showDebt)   drawLine(ptCoords('debt'),  nwcRgba('debt','red',.4), 1.5, nwcRgba('debt','red',.04));
+  if (showDebt)   drawLine(ptCoords('debt'),  nwcCss('debt','red'), 2);
+  if (showIncome) drawLine(ptCoords('income'),nwcCss('inc','gold'), 1.8, nwcRgba('inc','gold',.05));
+  if (showNW)     drawLine(ptCoords('nw'),    nwcCss('nw','teal'), 2.5, nwcRgba('nw','teal',.07));
 
   // ── Forecast (dashed): from the Budget, see viForecast ──
   viFcNote(fc, PROJ_MO);
@@ -16925,12 +16983,12 @@ function drawChart() {
 
     ctx.save(); ctx.setLineDash([6,4]); ctx.globalAlpha=0.65; ctx.lineWidth=1.5;
     if (showNW) {
-      ctx.strokeStyle=viRgba('teal',.6); ctx.beginPath();
+      ctx.strokeStyle=nwcRgba('nw','teal',.6); ctx.beginPath();
       projPts_nw.forEach(function(pt,i){i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     }
     if (showDebt) {
-      ctx.strokeStyle=viRgba('red',.6); ctx.beginPath();
+      ctx.strokeStyle=nwcRgba('debt','red',.6); ctx.beginPath();
       projPts_dt.forEach(function(pt,i){i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     }
@@ -16941,7 +16999,7 @@ function drawChart() {
   if (showNW) {
     points.forEach(function(p,i){
       ctx.beginPath(); ctx.arc(xp(i), yp(p.nw), 4, 0, Math.PI*2);
-      ctx.fillStyle=viCss('teal'); ctx.fill();
+      ctx.fillStyle=nwcCss('nw','teal'); ctx.fill();
       ctx.strokeStyle='rgba(8,8,8,0.8)'; ctx.lineWidth=1.5; ctx.stroke();
     });
   }
@@ -17164,7 +17222,7 @@ function hbStill(){
   for(i=-5;i<=5;i++){var a=(day?0.12:0.3)*(1-Math.abs(i)/6.5); g.strokeStyle=(day?'rgba(0,127,123,':'rgba(68,192,185,')+a.toFixed(3)+')';
     var A=PX(cx+i*sp,0,cz-E),Bq=PX(cx+i*sp,0,cz+E),Cq=PX(cx-E,0,cz+i*sp),D=PX(cx+E,0,cz+i*sp); g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(Bq[0],Bq[1]); g.moveTo(Cq[0],Cq[1]); g.lineTo(D[0],D[1]); g.stroke();}
   // the laid parts, as lit boxes (top and the two faces towards the camera), far to near
-  var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln];
+  var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln]; var shm=DY&&DY.pal.shMin||0.5;   // Daylight: the 3D's lighter shading (DAYLIGHT.pal.shMin); Night 0.5 as before
   var col=function(part){ if(part==='brick')return B.brick; if(part==='roof')return B.tile; if(part==='glass')return sm.mode==='complete'?B.glassLit:B.glass; if(part==='door')return sm.mode==='complete'?B.flash:B.door; if(part==='frame')return B.frame; if(part==='gold')return B.flash; return B.trim; };
   var items=[];
   m.batches.forEach(function(b,bi){
@@ -17191,7 +17249,7 @@ function hbStill(){
         for(var f=0;f<6;f++){
           var nl=face[f], nx=M[0]*nl[0]+M[1]*nl[1]+M[2]*nl[2], ny=M[3]*nl[0]+M[4]*nl[1]+M[5]*nl[2], nz=M[6]*nl[0]+M[7]*nl[1]+M[8]*nl[2];
           if(nx*Vx+ny*Vy+nz*Vz<=0.02)continue;
-          var sh=0.5+0.5*Math.max(0,nx*Ld[0]+ny*Ld[1]+nz*Ld[2]);
+          var sh=shm+(1-shm)*Math.max(0,nx*Ld[0]+ny*Ld[1]+nz*Ld[2]);
           var key=Math.round(c[0]*sh*63)+','+Math.round(c[1]*sh*63)+','+Math.round(c[2]*sh*63)+','+it[10];
           var pth=paths[key]; if(!pth){pth=paths[key]=new Path2D();order.push(key);}
           var u=nl[1]?[1,0,0]:(nl[0]?[0,1,0]:[1,0,0]), w=nl[1]?[0,0,1]:(nl[0]?[0,0,1]:[0,1,0]);
@@ -17663,7 +17721,9 @@ function hbL2Earlier(anchorYm,from){var n=0,sum=0;if(!from||!hbYmOk(anchorYm))re
 function hbL2Inputs(){
   var m=state.mortgage||{},pu=state.purchase||{},c=state.calc||{},end=null,ent=String(m.termFrom||m.entered||''),from=hbOverFrom(m);
   if(+m.termYears>0&&/^\d{4}-\d{2}/.test(ent)){var e=new Date(Date.UTC(+ent.slice(0,4),+ent.slice(5,7)-1+Math.round(+m.termYears*12),1));end=e.getUTCFullYear()+'-'+String(e.getUTCMonth()+1).padStart(2,'0');}
-  return{typedBal:+state.mortgageBalance||0,borrowed:m.borrowed,start:m.start,end:end,rate:m.rate,repayment:c.repay,ioAmount:c.io,adv:m.adv,
+  // budPay: the Budget's mortgage entry, £ a month (bdMortgagePay, budget.js); the schedule uses it instead of the annuity when it is set
+  var bp=0;try{bp=typeof bdMortgagePay==='function'?bdMortgagePay():0;}catch(e){bp=0;}
+  return{typedBal:+state.mortgageBalance||0,borrowed:m.borrowed,start:m.start,end:end,rate:m.rate,repayment:c.repay,ioAmount:c.io,adv:m.adv,budPay:bp>0?bp:null,
     overFrom:from,lumps:(state.payments||[]).filter(function(x){return hbPayCounts(x,from);}).map(function(x){return{ym:hbPayYm(x&&x.date),amount:x&&x.amount};}),value:+state.valuation||+pu.price||+state.target||0};
 }
 var _hbL2Memo={k:null,v:null};
@@ -18041,19 +18101,33 @@ function hbAnswerEarlier(yes){var o=document.getElementById('hbo-ov'),anchor=o&&
 function hbL2Sims(){var c=hbcRead();return{c:c,base:hbSimulate(c.base),scn:hbSimulate(c.scn)};}
 // which basis the Level 2 house uses, in one plain line, then the working (owner, 29 Nov 2026)
 function hbL2BasisHtml(N){
-  var fm=function(ym){return ym?hbFmtDate(ym+'-01'):'';},io=N.repayment==='interest-only',t,w='';
+  var fm=function(ym){return ym?hbFmtDate(ym+'-01'):'';},io=N.repayment==='interest-only',t,w='',bp=N.budPay>0?N.budPay:0;
+  var nextW=function(){return bp?(N.capital<0?'Next payment '+hbMoneyP(bp)+': '+hbMoney(N.interest)+' interest, so '+hbMoney(-N.capital)+' is added to what you owe.':'Next payment '+hbMoneyP(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.')
+    :'Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.';};
   if(N.mode==='real'){t='<b>Real schedule</b> · '+N.rate+'% '+(io?'interest only':N.repayment==='part'?'part and part':'repayment')+', '+fm(N.anchor)+' to '+fm(N.end)+'. ';
-    t+=io?'Interest-only payments do not pay off the loan, so your share stays at your deposit plus any capital you pay.':'Early payments are mostly interest, so your share of the house grows slowly at first.';
-    if(N.interest!=null)w='Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan. '+N.k+' of '+N.n+' payments made.';}
+    t+=bp?'':io?'Interest-only payments do not pay off the loan, so your share stays at your deposit plus any capital you pay.':'Early payments are mostly interest, so your share of the house grows slowly at first.';
+    if(N.interest!=null)w=nextW()+' '+N.k+' of '+N.n+' payments made.';}
   else if(N.mode==='estimate'){t='<b>Estimate</b> · equal steps from '+fm(N.anchor)+' to '+fm(N.end)+(io?', interest only, so your share stays at your deposit plus any capital you pay':'')+'. Add your interest rate to follow your real schedule: early payments are mostly interest, so your share grows slowly at first.';}
   else if(N.mode==='manual'){t='<b>Your statement figures</b> · '+hbMoney((state.mortgage&&state.mortgage.adv&&state.mortgage.adv.bal)||0)+' owed in '+fm(N.anchor)+(N.how==='schedule'?', then '+N.rate+'% to '+fm(N.end):N.how==='equal'?', then equal steps to '+fm(N.end)+' (an estimate: add your rate)':' (add your rate and years left to carry it forward)')+(N.over>0?', overpaying '+hbMoney(N.over)+' a month':'')+'.';
-    if(N.interest!=null)w='Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.';}
+    if(N.interest!=null)w=nextW();}
   else t='<b>Your typed balance</b> · the house uses the balance you typed. Add when your mortgage started and the amount borrowed to follow your real schedule.';
+  // the Budget mortgage (owner, 29 Nov 2026): which payment the schedule uses, said plainly, and what it does to the balance
+  if(bp&&N.how==='schedule'){t=t.replace(/\s+$/,'')+' From your Budget: '+hbMoneyP(bp)+' a month.';
+    if(N.short)t+=' <span class="hb-basis-warn">Your payment does not cover the interest.</span> At '+hbMoneyP(bp)+' a month the interest is about '+hbMoney(N.bal*N.rate/1200)+', so what you owe grows each month and the mortgage is never paid off at this payment.';
+    else if(N.flat)t+=' <span class="hb-basis-warn">Your payment only covers the interest</span>, so what you owe stays the same and the mortgage is never paid off at this payment.';
+    else if(N.notCleared)t+=' <span class="hb-basis-warn">At this payment the mortgage is not paid off by '+fm(N.end)+'.</span>';
+    else t+=' Early payments are mostly interest, so your share of the house grows slowly at first.';}
+  else if(bp)t=t.replace(/\s+$/,'')+' Your Budget has '+hbMoneyP(bp)+' a month for your mortgage: '+(N.mode==='typed'?'add when your mortgage started and the amount borrowed':'add your interest rate')+' so your house follows it.';
   // the logged overpayments the schedule counts, and any earlier ones left out (QC, 29 Nov 2026)
   if(N.mode!=='typed'){var lo=N.lumpN>0?N.lumpN+' logged overpayment'+(N.lumpN===1?'':'s')+' ('+hbMoneyP(N.lumpSum)+') counted':'No overpayments logged',sk=N.skip||{};
     if(sk.n>0)lo+='. '+sk.n+' earlier logged payment'+(sk.n===1?'':'s')+' ('+hbMoneyP(sk.sum)+') left out: your repayments already count '+(sk.n===1?'it':'them');
     w+=(w?' ':'')+lo+'.';}
-  return '<div class="hb-basis">'+t+(w?'<span class="hb-basis-w">'+w+'</span>':'')+'<span class="hb-basis-w">Interest worked monthly. Illustrative only. Not regulated by the FCA. Not financial advice.</span></div>';
+  // overpayments stay manual (owner, 29 Nov 2026): what the Budget sets aside is never added for them; a prompt when money is unassigned
+  var op=0,u=0;try{op=typeof bdMortgageOverPay==='function'?bdMortgageOverPay():0;u=Math.round(hbBudget().unassigned);}catch(e){}
+  var od='';
+  if(op>0&&N.bal>0)od+='You set aside '+hbMoneyP(op)+' a month for overpayments in your Budget. Log each one here when you pay. ';
+  if(u>0&&N.bal>0)od+='Want to pay it off sooner? Set money aside for overpayments in your Budget and log them here when you pay. <a href="#" class="hb-mtg-link" onclick="bdOpenMortgage();return false">Open your Budget</a>';
+  return '<div class="hb-basis">'+t+(w?'<span class="hb-basis-w">'+w+'</span>':'')+(od?'<span class="hb-basis-o">'+od+'</span>':'')+'<span class="hb-basis-w">Interest worked monthly. Illustrative only. Not regulated by the FCA. Not financial advice.</span></div>';
 }
 function hbRenderL2(el){
   var N=hbL2Now(),bal=N.bal,eq=N.equity,eqp=N.own*100;   // one balance for the house, the bar, the tiles and the sentence below (hbL2Schedule)
@@ -18064,7 +18138,7 @@ function hbRenderL2(el){
     // the capital overpaid so far (cBal - bal) paid at once, so the regular payment is unchanged and the term shortens (keep the payment).
     var D=Math.max(0,N.cBal-bal);if(D>0.005)dl=[{month:1,amount:D}];
     var ov={loan:N.cBal,termMonths:Math.max(1,N.n-N.k),start:hbAddMonths(new Date(N.anchor+'-01T00:00:00Z'),N.k).toISOString().slice(0,10),repayment:N.repayment,ioAmount:Math.min(N.io,N.cBal),
-      products:[{months:null,type:'fixed',rate:N.rate}],interestMode:'monthly',outcome:'term',fees:{arrangement:0,addToLoan:false,other:0}};
+      products:[{months:null,type:'fixed',rate:N.rate}],interestMode:'monthly',outcome:'term',fees:{arrangement:0,addToLoan:false,other:0},fixedPay:N.budPay||0};   // the Budget payment, when set, runs on from today too
     var so=S2.c.scn.over||{};
     S2.c.base=Object.assign({},S2.c.base,ov,{over:{monthly:N.over,stepUpPct:0,lumps:dl,roundUp:false}});   // the path they are on: the what-ifs below compare with it
     S2.c.scn=Object.assign({},S2.c.scn,ov,{over:Object.assign({},so,{monthly:(+so.monthly||0)+N.over,lumps:dl.concat(so.lumps||[])})});
@@ -18120,7 +18194,8 @@ function hbNormalise(o){
     allowance:{pct:hbNum(o.allowance&&o.allowance.pct,10),basis:(o.allowance&&o.allowance.basis)||'anniversary',enforce:o.allowance?o.allowance.enforce!==false:false,cap:!!(o.allowance&&o.allowance.cap)},
     erc:(o.erc||[]).map(hbNum),
     fees:{arrangement:Math.max(0,hbNum(o.fees&&o.fees.arrangement)),addToLoan:!!(o.fees&&o.fees.addToLoan),other:Math.max(0,hbNum(o.fees&&o.fees.other))},
-    valuation:hbNum(o.valuation),growthPct:hbNum(o.growthPct)
+    valuation:hbNum(o.valuation),growthPct:hbNum(o.growthPct),
+    fixedPay:isFinite(hbNum(o.fixedPay))&&hbNum(o.fixedPay)>0?hbNum(o.fixedPay):0   // a set monthly payment (the Budget mortgage, hbL2Schedule) instead of the annuity
   };
   return n;
 }
@@ -18172,12 +18247,16 @@ function hbSimulate(opts){
     else if(o.interestMode==='annual')interest=Math.max(0,annualBal-offEff)*r/12;   // annual rest: interest runs on the balance at the start of the year; payments only count from the next charge date
     else {var yd=(new Date(Date.UTC(date.getUTCFullYear(),11,31))-new Date(Date.UTC(date.getUTCFullYear()-1,11,31)))/864e5;interest=Math.max(0,B-offEff)*r*days/yd;}
     // contractual payment
-    var pay;
-    if(o.repayment==='interest-only')pay=interest;
+    var pay,shortM=0;
+    if(o.fixedPay>0)pay=o.fixedPay;   // a set payment: the same every month, whatever the repayment type; nothing forces it to clear at the end of the term
+    else if(o.repayment==='interest-only')pay=interest;
     else pay=payRep+(Bio>0?Bio*r/12:0);
-    var final=false,clearAmt=(o.repayment==='repayment')?B:Brep;   // part-and-part: only the repayment slice is cleared
-    if(o.repayment!=='interest-only'&&(pay>=clearAmt+interest-0.005||m===term)){pay=clearAmt+interest;final=true;}
+    var final=false,clearAmt=(o.repayment==='repayment'||o.fixedPay>0)?B:Brep;   // part-and-part: only the repayment slice is cleared
+    if(o.fixedPay>0){if(pay>=clearAmt+interest-0.005){pay=clearAmt+interest;final=true;}}
+    else if(o.repayment!=='interest-only'&&(pay>=clearAmt+interest-0.005||m===term)){pay=clearAmt+interest;final=true;}
     var principal=Math.max(0,pay-interest);
+    // a set payment below the interest (negative amortisation): the unpaid interest is still owed, so it is added to the balance
+    if(o.fixedPay>0&&pay<interest){shortM=interest-pay;if(Bio>0&&Brep<=0)Bio+=shortM;else Brep+=shortM;}
     var pRep=Math.min(principal,Brep);Brep-=pRep;var pIo=Math.min(principal-pRep,Bio);Bio-=pIo;
     // reference path (no overpayments) for term mode
     if(o.outcome==='term'&&Bref>0){var refInt=Bref*r/12;Bref=Math.max(0,Bref-Math.max(0,hbPmt(Bref+0,r/12,term-m+1)-refInt));}
@@ -18191,7 +18270,7 @@ function hbSimulate(opts){
     var close=Math.max(0,Brep+Bio);if(close<0.005){Brep=0;Bio=0;close=0;}
     out.totalInterest+=interest;out.totalPaid+=pay+overM+lumpM+ercM;out.ercTotal+=ercM;
     if(m===1)out.payment0=pay;
-    out.schedule.push({m:m,date:date.toISOString().slice(0,10),open:B+lumpM,interest:interest,principal:pRep+pIo,pay:pay,overpay:overM+lumpM,erc:ercM,close:close,rate:r*100,offset:off});
+    out.schedule.push({m:m,date:date.toISOString().slice(0,10),open:B+lumpM,interest:interest,principal:pRep+pIo-shortM,pay:pay,overpay:overM+lumpM,erc:ercM,close:close,rate:r*100,offset:off});
     if(close<=0)break;
   }
   var rem=Brep+Bio;if(rem>0.005){out.balloon=rem;out.warnings.push(o.repayment==='repayment'?'Balance not cleared by the end of the term.':'Interest-only: £'+Math.round(rem).toLocaleString('en-GB')+' is still owed at the end of the term and must be repaid from another source.');}
@@ -18225,12 +18304,20 @@ function hbCompare(base,scn){
 // = £163,747.66; it clears in 275 payments, 25 months sooner.
 // Equity = value - balance, the true figure (owner, 29 Nov 2026: "Show the true figure"): no deposit floor, and below zero it is negative
 // equity. It can never be above the value because the balance is never below zero. own (the house fill) is never below 0.
+// The Budget mortgage (owner, 29 Nov 2026: "the house buikder will automatically follow the budget applied to mortgage set in the budget"):
+// m.budPay (£ a month, from the Budget's mortgage entry) replaces the annuity payment on the schedule (real and statement modes; with no rate
+// the payment cannot be split into interest and capital, so the equal-step estimate stays). Each month: interest = balance x rate / 12,
+// capital = payment - interest. Worked case: £200,000 at 4.5%, £1,200 a month: month 1 £750.00 interest, £450.00 capital, £199,550.00 owed;
+// £194,487.22 after 12, £169,784.50 after 60, clear in 263 payments. Below the interest the unpaid interest is still owed, so the balance
+// grows (£700 a month: £200,050.00 after one, out.short) and the basis box says so; exactly the interest keeps it flat (out.flat). A payment
+// that does not clear the loan by the end of the term leaves the rest owed (out.notCleared). No Budget amount (0, empty, NaN): the annuity, as before.
 function hbYmOk(s){return typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);}
 function hbYmDiff(a,b){return(+b.slice(0,4)-(+a.slice(0,4)))*12+(+b.slice(5,7)-(+a.slice(5,7)));}   // months from a to b
 function hbL2Schedule(m,nowYM){
   m=m||{};var f=function(v){v=parseFloat(v);return isFinite(v)?v:NaN;};
   var rate=m.rate==null||m.rate===''||!isFinite(f(m.rate))||f(m.rate)<0?null:f(m.rate),rep=m.repayment==='interest-only'||m.repayment==='part'?m.repayment:'repayment';
-  var a=m.adv||{},out={mode:'typed',how:'held',k:0,n:0,anchor:null,end:hbYmOk(m.end)?m.end:null,rate:rate,repayment:rep,over:0,pay:null,interest:null,capital:null,io:0,lumpN:0,lumpSum:0};
+  var bp=f(m.budPay);bp=isFinite(bp)&&bp>0?bp:null;
+  var a=m.adv||{},out={budPay:bp,short:false,flat:false,notCleared:false,mode:'typed',how:'held',k:0,n:0,anchor:null,end:hbYmOk(m.end)?m.end:null,rate:rate,repayment:rep,over:0,pay:null,interest:null,capital:null,io:0,lumpN:0,lumpSum:0};
   var aBal=NaN;
   if(a.on&&isFinite(f(a.bal))&&f(a.bal)>=0&&hbYmOk(a.at)){out.mode='manual';out.anchor=a.at;aBal=f(a.bal);out.over=Math.max(0,f(a.over)||0);}
   else if(hbYmOk(m.start)&&f(m.borrowed)>0&&out.end&&hbYmDiff(m.start,out.end)>=1){out.mode=rate!=null?'real':'estimate';out.anchor=m.start;aBal=f(m.borrowed);}
@@ -18244,7 +18331,7 @@ function hbL2Schedule(m,nowYM){
     if(out.n>=1&&rate!=null){
       out.how='schedule';
       // A: the path actually taken (logged payments this month go in at the start of the next payment month); C: the contract, no overpayments
-      var sc={loan:aBal,termMonths:out.n,start:out.anchor+'-01',repayment:rep,ioAmount:io,products:[{months:null,type:'fixed',rate:rate}],interestMode:'monthly'};
+      var sc={loan:aBal,termMonths:out.n,start:out.anchor+'-01',repayment:rep,ioAmount:io,products:[{months:null,type:'fixed',rate:rate}],interestMode:'monthly',fixedPay:bp||0};
       var sim=hbSimulate(Object.assign({},sc,{over:{monthly:out.over,lumps:after>0?inSim.concat([{month:out.k+1,amount:after}]):inSim}})),con=hbSimulate(sc);
       var S=sim.schedule,C=con.schedule,at=function(R,k){return k<=0||!R.length?aBal:R[Math.min(k,R.length)-1].close;},paidInt=function(R,k){for(var t=0,i=0;i<Math.min(k,R.length);i++)t+=R[i].interest;return t;};
       bal=Math.max(0,at(S,out.k)-after);
@@ -18252,6 +18339,7 @@ function hbL2Schedule(m,nowYM){
       out.intSaved=paidInt(C,out.k)-paidInt(S,out.k);   // interest already avoided by the overpayments
       out.months=sim.months;out.shaved=Math.max(0,con.months-sim.months);out.intSavedAll=con.totalInterest-sim.totalInterest;   // with no more overpayments
       var nx=S[out.k];if(nx&&bal>0){out.pay=nx.pay;out.interest=nx.interest;out.capital=nx.principal;}
+      if(bp&&bal>0){var mi=bal*rate/1200;out.short=bp<mi-0.005;out.flat=!out.short&&bp<mi+0.005;out.notCleared=sim.balloon>0.005||out.k>=out.n;}
     }else if(out.n>=1){   // no rate: the repayment part comes down in equal steps from the start to the end
       out.how='equal';var kk=Math.min(out.k,out.n);
       bal=Math.max(0,io+(aBal-io)*(1-kk/out.n)-out.over*kk-all);
@@ -18857,15 +18945,12 @@ function hb3dPlaceOverlays() {
   }
   var cap = document.getElementById('hb3d-cap');
   if (cap) {
-    var m = v.model, p = sm.mode === 'build' ? v.p : (sm.mode === 'site' ? 0 : 1), st = bri ? HB3D.brandStats(m, p) : m.stats(p);
-    var name = (m.name || '').replace(/^./, function (c) { return c.toUpperCase(); });
-    var what = m.focus ? (sm.mode === 'build' ? 'your floor · ' + st.stage + ' · ' : 'your floor · ') : (sm.mode === 'build' ? st.stage + ' · ' : '');
-    var bInf0 = bri && v.brandInfo ? v.brandInfo() : null;
-    if (bInf0 && (sm.mode === 'equity' || sm.mode === 'complete')) st = { bricksLaid: bInf0.colour, bricksTotal: bInf0.colourTotal, tilesTotal: 0, tilesLaid: 0 };   // Level 2: the bricks in full colour are yours
-    var capStale = !!HB3DAPP.key && HB3DAPP.key.split('|')[0] !== (sm.type === 'custom' ? 'custom' : hb3dType(sm.type));   // the viewer still holds the previous house: never name it under the new selection
-    var capT = (sm.mode === 'site' || capStale) ? '' : (name + ' · ' + what + st.bricksLaid.toLocaleString('en-GB') + ' / ' + st.bricksTotal.toLocaleString('en-GB') + (sm.mode === 'equity' || sm.mode === 'complete' ? ' bricks and tiles yours' : ' bricks') + (st.tilesTotal && !bri ? ' · ' + st.tilesLaid.toLocaleString('en-GB') + ' tiles' : '')
-      + (bri && sm.mode === 'build' ? ' · ' + (window.VI_CURRENCY_SYMBOL || '£') + (HB3D.brandBrickValue(depositTarget(), st.bricksTotal) * (window.VI_CURRENCY_RATE || 1)).toFixed(2) + ' a brick' : ''));
-    var bInf = bri && v.brandInfo ? v.brandInfo() : null; if (capT && bInf && (bInf.reduced || bInf.lite)) capT += bInf.reduced ? ' · animations off: reduced motion is on in your device settings' : ' · lighter animation for this device';
+    // v0.96 (owner, 29 Nov 2026: "remove Victorian mid-terrace row 47 out of 154 ... we already have that elsewhere"): no house type, row or brick count
+    // over the scene any more. The type is the House type chip, the row is the gold ROW tag, the bricks are the BRICK # pill and the stats under the viewport.
+    // Only the honest device note stays (why the animation is off or lighter), as the caption's one line.
+    var m = v.model, p = sm.mode === 'build' ? v.p : (sm.mode === 'site' ? 0 : 1);
+    var bInf = bri && v.brandInfo ? v.brandInfo() : null, capT = '';
+    if (sm.mode !== 'site' && bInf && (bInf.reduced || bInf.lite)) capT = bInf.reduced ? 'Animations off: reduced motion is on in your device settings' : 'Lighter animation for this device';
     hbTxt(cap, capT);
     hbAttr(v.renderer.domElement, 'aria-label', '3D model: ' + (m.name || 'house') + (sm.mode === 'equity' ? ', mortgage ' + Math.round(sm.eq * 100) + '% paid' : sm.mode === 'build' ? ', ' + Math.round(p * 100) + '% built' : ''));
   }
@@ -18993,7 +19078,7 @@ function hb3dRedraw() {
       _orbitMode = true;
       var ob = document.getElementById('hud-orbit-toggle'), oi = document.getElementById('hud-orbit-icon');
       if (ob) ob.classList.add('orbit-active'); if (oi) oi.textContent = '⟳';
-      var key = document.querySelector('#houseSceneCard .vp-key'); if (key) key.textContent = 'DRAG · orbit   ·   RIGHT-DRAG / 2 FINGERS · pan   ·   SCROLL / PINCH · zoom';
+      var key = document.querySelector('#houseSceneCard .vp-key'); if (key) key.innerHTML = '<span>DRAG · orbit</span> <span>RIGHT-DRAG / 2 FINGERS · pan</span> <span>SCROLL / PINCH · zoom</span>';   // three groups that wrap whole, never in the middle of one (v0.96)
     }
     v.start();
     var brandOn = true;   // the brand build is the only house builder (Levels 1 and 2)
@@ -20560,6 +20645,7 @@ async function _hydrateFromSupabase(uid) {
     _reloadAllState();
     _syncReady = true;
     _flushDirty();
+    try { if (typeof i3dCloudSoon === 'function') i3dCloudSoon(); } catch (e) {}   // model sync: the user's own 3D files on this device that are not in the account yet go up, in the background (assets/item-3d.js)
     return rows.length > 0;
   } catch(e) { _hydrating = false; return false; }
 }
@@ -21865,6 +21951,7 @@ function resetVaultData() {if(viBlockEdit())return;
   if (!confirm('RESET FINANCIAL DATA\n\nThis clears your current:\n• Assets & liabilities\n• Debts\n• Cashflow history\n• Business data\n• Achievements & XP\n\nYour profile, plan, and API keys are kept.\n\nEarlier versions stay in Version history & restore for up to 180 days. To remove everything for good, delete your account in Settings.\n\nContinue?')) return;
   var dataKeys = ['pos_al1','pos_debt1','pos_ov1','pos_biz1','pos_ach1','pos4','pos_house','ht3','pos_journey','vi_jrny_events','vi_nw_history','vi_debt','vi_ov'];
   // clear the account's cloud copy too — otherwise signing in brings the old figures straight back
+  try { if (typeof i3dCloudDropAll === 'function') i3dCloudDropAll(); } catch (e) {}   // and the items' 3D files kept with the account (model sync; noted first, so the reload below cannot lose them)
   _resetCloudKeys(dataKeys).then(function(cloudOk) {
     dataKeys.forEach(function(k) { localStorage.removeItem(k); });
     try { var d = _lsJSON('vi_dirty', []).filter(function(k) { return dataKeys.indexOf(k) < 0; }); _lsOrig.call(localStorage, 'vi_dirty', JSON.stringify(d)); } catch (e) {}
@@ -22617,11 +22704,66 @@ function bdUpdateBadge(){
   b.title=show?(s.st==='under'?cfMoney(s.left)+' still unassigned':'Over-assigned by '+cfMoney(-s.left)):'';
   b.style.background=s.st==='over'?'var(--red)':'var(--amber)';
 }
+// ── The Budget mortgage entry (owner, 29 Nov 2026: "a new entry in budget tab for mortage with edplainerer and the house buikder will
+// automatically follow the budget applied to mortgage set in the budget. Prompting to allocate money for overpayments which would be manual").
+// The entry is the Budget line flagged mtg (added from this card; additive, synced in pos_ov1 and in the export). Older saves have no flag:
+// then a Rent / Mortgage line named "mortgage" is used, never one named as an overpayment, insurance, protection, cover, fee, broker or advice. The House Builder Level 2 schedule takes the total
+// as its monthly payment (hbL2Inputs, hbL2Schedule). Money set aside for overpayments is its own line (mtgOver) and is never counted as the
+// payment: overpayments only reach the house when they are logged with "Overpay the mortgage". Nothing here moves money.
+function bdIsMtgOver(r){return !!r&&(r.mtgOver===true||(!r.mtg&&/overpay/i.test(r.name||'')&&/mortgage/i.test(r.name||'')));}
+function bdMortgageLines(){
+  var L=(ovState.expenses||[]).filter(function(r){return r&&typeof r==='object';}),f=L.filter(function(r){return r.mtg===true;});
+  return f.length?f:L.filter(function(r){return !bdIsMtgOver(r)&&bdCatOf('exp',r)==='housing'&&/mortgage/i.test(r.name||'')&&!/insur|protect|cover|fee|broker|advi[cs]e/i.test(r.name||'');});
+}
+function bdSumPos(L){var t=0;L.forEach(function(r){var a=+r.amount;if(isFinite(a)&&a>0)t+=a;});return Math.round(t*100)/100;}   // pence, rounded once
+function bdMortgagePay(){return bdSumPos(bdMortgageLines());}
+function bdMortgageOverLines(){return (ovState.expenses||[]).filter(bdIsMtgOver);}
+function bdMortgageOverPay(){return bdSumPos(bdMortgageOverLines());}
+function bdMortgageShown(){return typeof state!=='undefined'&&!!state&&state.houseMode==='purchased';}   // Level 2: the House Builder uses it
+function bdRenderMortgage(){
+  var host=document.getElementById('bd-mtg-host');if(!host)return;
+  if(!bdMortgageShown()){host.innerHTML='';return;}
+  var L=bdMortgageLines(),pay=bdMortgagePay(),rate=window.VI_CURRENCY_RATE||1,over=bdMortgageOverPay(),left=bdState().left;
+  var val=L.length===1&&pay>0?String(Math.round(pay*rate*100)/100):'';
+  var h='<div class="ov-chart-card bd-mtg" id="bd-mtg"><div class="bd-mtg-hd"><span class="bd-mtg-ic">'+bdIcon('house',22,'var(--coral)')+'</span><b>Mortgage</b><span class="bd-mtg-sub">· per month</span>'+(pay>0?'<span class="bd-mtg-sum">'+cfMoney(pay)+'</span>':'')+'</div>'
+    +'<p class="bd-mtg-ex">Your monthly mortgage payment. The House Builder uses it to show how much of your home you own.</p>';
+  if(L.length>1)h+='<p class="bd-mtg-note">From '+L.length+' Budget lines. Edit them in Rent / Mortgage below.</p>';
+  else h+='<div class="bd-mtg-row"><label class="bd-mtg-lbl" for="bd-mtg-amt">Monthly payment</label><input type="number" id="bd-mtg-amt" class="al-inp" min="0" step="0.01" inputmode="decimal" placeholder="£/mo" value="'+cfEsc(val)+'" onkeydown="if(event.key===\'Enter\')bdSaveMortgage()"><button type="button" class="btn-add-data" id="bd-mtg-save" onclick="bdSaveMortgage()">'+(L.length?'Save':'Add mortgage')+'</button></div>';
+  if(pay>0){
+    h+=over>0?'<p class="bd-mtg-note">Set aside for overpayments: <b>'+cfMoney(over)+'</b> a month. Log each one in the House Builder when you pay; it is not added for you.</p>'
+      :'<p class="bd-mtg-note">'+(left>=0.5?'Want to pay it off sooner? ':'')+'You can set money aside for overpayments here. Log each one in the House Builder when you pay; it is not added for you.</p>'
+        +'<div class="bd-mtg-row"><label class="bd-mtg-lbl" for="bd-mtg-over">For overpayments</label><input type="number" id="bd-mtg-over" class="al-inp" min="0" step="0.01" inputmode="decimal" placeholder="£/mo" onkeydown="if(event.key===\'Enter\')bdSaveMortgageOver()"><button type="button" class="btn-add-data" id="bd-mtg-over-save" onclick="bdSaveMortgageOver()">Set aside</button></div>';
+  }
+  host.innerHTML=h+'</div>';
+}
+function bdAfterMortgage(){saveState();renderCashflow();updateKPIs();try{if(typeof updateUI==='function')updateUI();}catch(e){}}   // the House Builder follows straight away
+function bdSaveMortgage(){if(viBlockEdit())return;
+  var el=document.getElementById('bd-mtg-amt'),a=parseFloat(el&&el.value),rate=window.VI_CURRENCY_RATE||1;
+  if(!(isFinite(a)&&a>0)){showToast('Enter your monthly mortgage payment');return;}
+  var L=bdMortgageLines(),g=Math.round(a/rate*100)/100;
+  if(L.length>1)return;
+  if(L.length===1){L[0].amount=g;L[0].mtg=true;}   // an older "Mortgage" line becomes the entry (additive flag), never a second line
+  else{if(!ovState.expenses)ovState.expenses=[];ovState.expenses.push({id:Date.now(),name:'Mortgage',amount:g,category:'necessity',type:'ce',cat:'housing',mtg:true});}
+  bdAfterMortgage();showToast('Mortgage '+cfMoney(g)+' a month. The House Builder follows it.');
+}
+function bdSaveMortgageOver(){if(viBlockEdit())return;
+  var el=document.getElementById('bd-mtg-over'),a=parseFloat(el&&el.value),rate=window.VI_CURRENCY_RATE||1;
+  if(!(isFinite(a)&&a>0)){showToast('Enter how much a month to set aside');return;}
+  if(!ovState.expenses)ovState.expenses=[];
+  ovState.expenses.push({id:Date.now(),name:'Mortgage overpayments',amount:Math.round(a/rate*100)/100,category:'discretionary',type:'cn',cat:'housing',mtgOver:true});
+  bdAfterMortgage();showToast('Set aside '+cfMoney(a/rate)+' a month. Log each overpayment in the House Builder when you pay.');
+}
+// from the House Builder: open the Budget at the mortgage entry (nothing is changed)
+function bdOpenMortgage(){
+  try{showTab('budget');}catch(e){}
+  setTimeout(function(){var c=document.getElementById('bd-mtg');if(!c)return;try{c.scrollIntoView({block:'center',behavior:'auto'});}catch(e){c.scrollIntoView();}
+    var f=document.getElementById('bd-mtg-over')||document.getElementById('bd-mtg-amt');if(f)try{f.focus({preventScroll:true});}catch(e){}},80);
+}
 function cfLegendHTML(){
   return CF_GROUP_ORDER.map(function(t){return '<span title="'+cfEsc(CF_GROUPS[t].ex)+'" style="--c:'+CF_GROUPS[t].tx+'"><s>'+bdGroupIcon(t,22)+'</s>'+CF_GROUPS[t].short+'</span>';}).join('');
 }
 function bdRender(){
-  bdRenderZero();bdRenderLists();bdRenderPickers();bdRenderNew();renderCashflowCategories();
+  bdRenderZero();bdRenderLists();bdRenderPickers();bdRenderNew();renderCashflowCategories();try{bdRenderMortgage();}catch(e){}
   var nd=document.getElementById('bd-nudge');
   if(nd){
     var exp=ovState.expenses||[],ri=(ovState.income||[]).find(function(r){return r._onboarding;}),re=exp.find(function(r){return r._onboarding;});
@@ -25228,7 +25370,7 @@ function addOtherAsset(){if(viBlockEdit())return;
   document.getElementById('oa-name').value='';document.getElementById('oa-val').value='';
   saveAL();renderAlTab();updateKPIs();
 }
-function delOtherAsset(id){if(viBlockEdit())return;alState.otherAssets=alState.otherAssets.filter(function(a){return a.id!==id;});try{if(_invOpen===id)invCloseViewer();invDel(id);i3dDel('wi',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
+function delOtherAsset(id){if(viBlockEdit())return;try{i3dCloudDrop((i3dItem('wi',id)||{}).model);}catch(e){}alState.otherAssets=alState.otherAssets.filter(function(a){return a.id!==id;});try{if(_invOpen===id)invCloseViewer();invDel(id);i3dDel('wi',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
 
 // ═══════════════════════════════════════════════════════════════
 // WEALTH INVENTORY — multi-photo 3D viewer (photo turntable)
@@ -25723,14 +25865,15 @@ function invZoom(d){if(_invSpin)_invSpin.setZoom(_invSpin.zoom+d);}
 // ITEM 3D MODELS (wealth inventory and liabilities)
 // One viewer for both: Night stage in both modes, orbit / rotate / zoom, neutral white light so every model
 // shows its own colours and textures (owner, 31 Oct: the green tint is gone).
-// The .glb file stays on this device (IndexedDB, next to the photos); the item keeps only a small preview
-// picture and where the model came from (plus the credit line for CC-BY models).
+// The 3D file is kept on this device (IndexedDB, next to the photos); the item keeps a small preview picture and where the model came
+// from (plus the credit line for CC-BY models). v0.96 model sync: a file the user uploads (up to 25 MB) is also kept in the account's
+// private folder in our own Supabase storage, so it opens on every device they sign in on (see "Model sync" at the end of this file).
 // Library models (v0.9.1, E30): the 3D button opens a search over our own catalogue, models/catalog.json, bundled with the app
 // and served from the same address (no outside host). A .glb is fetched only when someone picks or opens it; the service
 // worker never caches models/. The old Poly Pizza live search is gone; items saved with it ('pp') open from our copy.
 // ═══════════════════════════════════════════════════════════════
 var I3D_BASE='models/';   // our own library, served with the app (same origin)
-var I3D_SETS=[['all','All'],['top100','Top 100'],['cars','Cars'],['instruments','Instruments'],['collectibles','Collectibles']];
+var I3D_SETS=[['all','All'],['top100','Top 100'],['assets','Home'],['cars','Cars'],['vehicles','Vehicles'],['technology','Technology'],['instruments','Instruments'],['collectibles','Collectibles'],['liabilities','Liabilities']];   // one chip per set in models/catalog.json (packs, 29 Nov 2026)
 var _i3dCat=null,_i3dCatP=null,_i3dQ={set:'all'};
 // the catalogue (a few hundred small records), fetched when the picker opens
 function i3dCatalog(){
@@ -25774,8 +25917,8 @@ function i3dHintHtml(m){
 }
 function i3dItem(kind,id){return ((kind==='li'?alState.liabilities:alState.otherAssets)||[]).find(function(x){return x.id===id;});}
 function i3dKey(kind,id){return 'm:'+kind+':'+id;}
-function i3dPut(kind,id,buf,fmt){i3dCacheDrop(i3dKey(kind,id),true);return invTx('readwrite',function(s){return s.put({glb:buf,fmt:fmt||'glb',updated:Date.now()},i3dKey(kind,id));});}   // the bytes stay under `glb` (old records); `fmt` says which format they are
-function i3dGetRec(kind,id){return invTx('readonly',function(s){return s.get(i3dKey(kind,id));}).then(function(v){return v&&v.glb?{buf:v.glb,fmt:v.fmt||'glb'}:null;});}
+function i3dPut(kind,id,buf,fmt,h){i3dCacheDrop(i3dKey(kind,id),true);var v={glb:buf,fmt:fmt||'glb',updated:Date.now()};if(h)v.h=h;return invTx('readwrite',function(s){return s.put(v,i3dKey(kind,id));});}   // the bytes stay under `glb` (old records); `fmt` says which format they are; `h` its SHA-256 when known (model sync)
+function i3dGetRec(kind,id){return invTx('readonly',function(s){return s.get(i3dKey(kind,id));}).then(function(v){return v&&v.glb?{buf:v.glb,fmt:v.fmt||'glb',h:v.h||''}:null;});}
 function i3dGetBuf(kind,id){return i3dGetRec(kind,id).then(function(r){return r&&r.buf;});}
 function i3dDel(kind,id){i3dCacheDrop(i3dKey(kind,id),true);try{return invTx('readwrite',function(s){return s.delete(i3dKey(kind,id));});}catch(e){return Promise.resolve();}}
 // fetch a library model from our own copy (same origin); a web page or an error is never mistaken for a model
@@ -25941,6 +26084,11 @@ function i3dStage(sc,still){
    ground plane"). Colours come from the stage's own tokens (--teal-rgb, --gold-rgb), so a change to those reaches both viewers. The still
    pictures on the tiles keep the stage they were drawn with (i3dStage), so nothing saved is redrawn. The model keeps white light only. */
 var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0.14,0.75],ping:{ms:2800,grow:0.625,a:0.5,band:0.025}};   // the House Builder's numbers (house_gl.js VP._draw, brand.js)
+/* v0.96 Daylight colour tune: in Daylight the ground is the House Builder's golden hour one (house_gl.js DAYLIGHT.env): a cream pad instead of
+   the teal glow, the soft deep teal grid (alpha .12, fading from the middle), the deep teal footprint and the deeper gold ping, drawn over the
+   golden hour sky (shell/daylight.css). Additive light vanishes on a light sky, so in Daylight they blend normally. Night is unchanged. */
+I3D_ENV.day={pad:[255,246,221],glow:[0.85,0.595],grid:[0,127,123],gridA:0.12,line:[0,107,103],gold:[184,134,46]};
+function i3dDayEnv(){try{return document.documentElement.getAttribute('data-theme')==='light'?I3D_ENV.day:null;}catch(e){return null;}}
 function i3dStageLive(sc){
   sc.background=null;sc.fog=null;
   sc.add(new THREE.HemisphereLight(0xffffff,0x404040,0.9));
@@ -25955,16 +26103,18 @@ var _i3dMq=null;
 function i3dReduced(){try{if(!_i3dMq)_i3dMq=matchMedia('(prefers-reduced-motion: reduce)');return (document.body&&document.body.classList.contains('reduced-motion'))||_i3dMq.matches;}catch(e){return false;}}
 // the House Builder's ground under one model: glow, grid, footprint and ping; returns the group (its own geometry and materials)
 function i3dEnv(host,bb){
-  var E=I3D_ENV,TEAL=i3dTok(host,'--teal-rgb',[68/255,192/255,185/255]),GOLD=i3dTok(host,'--gold-rgb',[232/255,197/255,106/255]),tc=new THREE.Color(TEAL[0],TEAL[1],TEAL[2]);
+  var E=I3D_ENV,DY=i3dDayEnv(),u=function(c){return [c[0]/255,c[1]/255,c[2]/255];};
+  var TEAL=DY?u(DY.line):i3dTok(host,'--teal-rgb',[68/255,192/255,185/255]),GOLD=DY?u(DY.gold):i3dTok(host,'--gold-rgb',[232/255,197/255,106/255]),tc=new THREE.Color(TEAL[0],TEAL[1],TEAL[2]);
+  var GLOW=DY?u(DY.pad):TEAL,GW=DY?DY.glow:E.glow,GRID=DY?u(DY.grid):TEAL;
   var x0=bb.min.x,x1=bb.max.x,z0=bb.min.z,z1=bb.max.z,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,big=Math.max(w,d,1.6),grp=new THREE.Group();grp.name='i3d-env';
-  var gl=new THREE.Mesh(new THREE.PlaneBufferGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{uC:{value:tc}},
+  var gl=new THREE.Mesh(new THREE.PlaneBufferGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{uC:{value:DY?new THREE.Color(GLOW[0],GLOW[1],GLOW[2]):tc}},
     vertexShader:'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader:'uniform vec3 uC; varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; float a = d < 0.6 ? mix('+E.glow[0].toFixed(3)+', '+E.glow[1].toFixed(3)+', d / 0.6) : mix('+E.glow[1].toFixed(3)+', 0.0, clamp((d - 0.6) / 0.4, 0.0, 1.0)); gl_FragColor = vec4(uC * a, a); }'}));
+    fragmentShader:'uniform vec3 uC; varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; float a = d < 0.6 ? mix('+GW[0].toFixed(3)+', '+GW[1].toFixed(3)+', d / 0.6) : mix('+GW[1].toFixed(3)+', 0.0, clamp((d - 0.6) / 0.4, 0.0, 1.0)); gl_FragColor = vec4(uC * a, a); }'}));
   var gr=E.glowR*big*2;gl.scale.set(gr,gr,1);gl.rotation.x=-Math.PI/2;gl.position.set(cx,0.002,cz);gl.renderOrder=0;grp.add(gl);
   var ext=big*E.gridE,sp=ext/5,gp=[],gc=[];
-  for(var i=-5;i<=5;i++){var a=E.grid*E.gridK*(1-Math.abs(i)/6.5);gp.push(cx+i*sp,0.003,cz-ext,cx+i*sp,0.003,cz+ext,cx-ext,0.003,cz+i*sp,cx+ext,0.003,cz+i*sp);for(var q=0;q<4;q++)gc.push(TEAL[0]*a,TEAL[1]*a,TEAL[2]*a);}
-  var gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
-  var grid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));grid.renderOrder=1;grp.add(grid);
+  for(var i=-5;i<=5;i++){var a=(DY?DY.gridA:E.grid*E.gridK)*(1-Math.abs(i)/6.5);gp.push(cx+i*sp,0.003,cz-ext,cx+i*sp,0.003,cz+ext,cx-ext,0.003,cz+i*sp,cx+ext,0.003,cz+i*sp);for(var q=0;q<4;q++){if(DY)gc.push(GRID[0],GRID[1],GRID[2],a);else gc.push(TEAL[0]*a,TEAL[1]*a,TEAL[2]*a);}}
+  var gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,DY?4:3));
+  var grid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:DY?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));grid.renderOrder=1;grp.add(grid);
   var rect=function(hw,hd,y){return [cx-hw,y,cz-hd,cx+hw,y,cz-hd,cx+hw,y,cz-hd,cx+hw,y,cz+hd,cx+hw,y,cz+hd,cx-hw,y,cz+hd,cx-hw,y,cz+hd,cx-hw,y,cz-hd];};
   var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(rect(w/2,d/2,0.006),3));
   var foot=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:tc,transparent:true,opacity:E.foot[1],depthWrite:false,toneMapped:false}));foot.renderOrder=2;grp.add(foot);
@@ -25972,13 +26122,14 @@ function i3dEnv(host,bb){
   ff.rotation.x=-Math.PI/2;ff.position.set(cx,0.004,cz);ff.renderOrder=2;foot.add(ff);foot.name='footprint';
   // the ping: a flat gold band (a fixed width, so it reads on a phone where a GL line is one faint pixel) whose rectangle grows from the footprint
   var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24),3).setUsage(THREE.DynamicDrawUsage));pg.setIndex([0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]);
-  var ping=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:new THREE.Color(GOLD[0],GOLD[1],GOLD[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  var ping=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:new THREE.Color(GOLD[0],GOLD[1],GOLD[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:DY?THREE.NormalBlending:THREE.AdditiveBlending}));
   ping.position.set(cx,0.008,cz);ping.renderOrder=3;ping.frustumCulled=false;ping.name='ping';grp.add(ping);
   ping.userData.set=function(hw,hd){var A=pg.attributes.position.array,t=E.ping.band*big/2,o=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]],n=[[-hw+t,-hd+t],[hw-t,-hd+t],[hw-t,hd-t],[-hw+t,hd-t]];
     for(var k=0;k<4;k++){A[k*3]=o[k][0];A[k*3+1]=0;A[k*3+2]=o[k][1];A[12+k*3]=n[k][0];A[12+k*3+1]=0;A[12+k*3+2]=n[k][1];}pg.attributes.position.needsUpdate=true;};
   // one frame of the ping (house_gl: every 2.8 s it grows 75 courses on a house of 120, alpha (1 - ping) x .5); reduced motion: none
   grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
-  var th=tc.getHex();[gl,grid,foot].forEach(function(o){o.userData.i3dEnv=th;});   // the teal parts of the stage (the model is lit white only)
+  var th=tc.getHex();(DY?[grid,foot]:[gl,grid,foot]).forEach(function(o){o.userData.i3dEnv=o===grid&&DY?new THREE.Color(GRID[0],GRID[1],GRID[2]).getHex():th;});   // the teal parts of the stage (the model is lit white only); Daylight's pad is cream
+  grp.userData.day=!!DY;
   grp.userData.ping=ping;grp.userData.foot=foot;
   return grp;
 }
@@ -26065,13 +26216,18 @@ async function i3dSave(kind,id,buf,meta){
   var fmt=(meta&&meta.fmt)||'glb';
   var obj=await i3dParse(buf.slice(0),fmt,kind);
   i3dMsg('Saving it on this device…');await tick();
-  await i3dPut(kind,id,buf,fmt);
+  var h='';if(meta&&meta.src==='file'){try{h=await i3dSha(buf);}catch(e){}}   // model sync: the file's own fingerprint, kept with it
+  await i3dPut(kind,id,buf,fmt,h);
   i3dStyle(obj);await tick();
+  var old=it.model;
   it.model=Object.assign({},meta,{fmt:fmt,thumb:i3dThumb(obj),tv:3,at:Date.now()});
-  saveAL();renderAlTab();_i3dReady={kind:kind,id:id,obj:obj};return it.model;
+  saveAL();renderAlTab();_i3dReady={kind:kind,id:id,obj:obj};
+  i3dCloudDrop(old);   // the replaced file's copy in the account goes (queued before the new upload, so the same file uploaded again is not lost)
+  if(it.model.src==='file'&&!(it.model.cloud&&it.model.cloud.big))i3dCloudQueue(kind,id);
+  return it.model;
 }
 var _i3dView=null,_i3dBusy=false,_i3dReady=null;   // _i3dReady: the model just saved, already read, so the viewer does not read it twice
-function i3dClose(){var o=document.getElementById('i3d-modal');if(o)o.remove();document.body.classList.remove('i3d-open');if(_i3dView){_i3dView.dispose();_i3dView=null;}}
+function i3dClose(){_i3dOpenKey='';var o=document.getElementById('i3d-modal');if(o)o.remove();document.body.classList.remove('i3d-open');if(_i3dView){_i3dView.dispose();_i3dView=null;}}
 function i3dMsg(t,bad){var e=document.getElementById('i3d-msg');if(e){e.textContent=t||'';e.className='i3d-msg'+(bad?' bad':'');}}
 function i3dShell(title,sub){
   i3dClose();
@@ -26091,6 +26247,9 @@ async function i3dObj(kind,id,m,live){
   var ver=i3dVer(kind,id),rec=await i3dGetRec(kind,id),buf=rec&&rec.buf,fmt=(rec&&rec.fmt)||m.fmt||'glb';
   if(live&&live())return null;
   if(!buf&&(m.src==='lib'||m.src==='pp')){var lf=await i3dFileOf(m);if(lf){buf=await i3dFetchLib(lf);await i3dPut(kind,id,buf,'glb');ver=i3dVer(kind,id);fmt='glb';}}
+  /* model sync: the user's own file, from their account, when this device does not have it, or has the one it replaced on another device
+     (the item's fingerprint says which file it is now). A download that fails leaves what is here as it is. */
+  if(m.src==='file'&&m.cloud&&m.cloud.p&&m.cloud.h&&(!buf||(await i3dRecSha(kind,id,rec))!==m.cloud.h)){var got=await i3dCloudFetch(kind,id,m);if(got){buf=got.buf;fmt=got.fmt;ver=i3dVer(kind,id);}}
   if(!buf)return null;
   obj=await i3dParse(buf.slice(0),fmt,kind);i3dCachePut(kind,id,obj,ver);return obj;
 }
@@ -26106,6 +26265,17 @@ async function i3dStandin(kind,it){
   return null;
 }
 var I3D_ELSEWHERE='Your 3D file is on the device you added it on. Open Vault-It there, or choose a model here.';
+/* why this device cannot show the item's own file (model sync): the note in the stage says so plainly */
+function i3dWhyNote(kind,id,m){
+  var c=m&&m.cloud,why=_i3dWhy[kind+':'+id]||'';
+  if(c&&c.big)return 'This model is over 25 MB, so it stays on the device you added it on. Open Vault-It there, or choose a model here.';
+  if(!(c&&c.p))return I3D_ELSEWHERE+(m&&m.src==='file'?' Signed in there, it is copied to your account so it opens here too.':'');
+  if(why==='out')return 'Your 3D file is saved with your account. Sign in to see it here, or open Vault-It on the device you added it on.';
+  if(why==='gone')return 'Your 3D file is no longer in your account. It may still be on the device you added it on.';
+  if(why==='bad')return 'The copy in your account did not match your file, so it was not used. Open Vault-It on the device you added it on.';
+  if(why==='off'||why==='fail')return 'Could not fetch your 3D file from your account'+(why==='off'?' (you are offline)':'')+'. Try again later, or open Vault-It on the device you added it on.';
+  return I3D_ELSEWHERE;
+}
 function i3dCap(t){var st=document.getElementById('i3d-stage');if(!st)return;var c=st.querySelector('.i3d-cap');if(!t){if(c)c.remove();return;}
   if(!c){c=document.createElement('div');c.className='i3d-cap';c.setAttribute('role','status');st.appendChild(c);}c.textContent=t;}
 function i3dAutoUi(on){var b=document.getElementById('i3d-auto');if(!b)return;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('orbit-active',!!on);
@@ -26115,7 +26285,7 @@ async function i3dOpen(kind,id){
   i3dLiveStop();
   var it=i3dItem(kind,id);if(!it||!it.model)return i3dPick(kind,id);
   var m=it.model,val=kind==='li'?(typeof depreciatedValue==='function'?depreciatedValue(it):it.value):it.value;
-  var body=i3dShell(it.name,'£'+Math.round(val||0).toLocaleString('en-GB')+' · 3D model'+(m.src==='lib'||m.src==='pp'?' from the Vault-It library':' (your file)'));
+  var body=i3dShell(it.name,'£'+Math.round(val||0).toLocaleString('en-GB')+' · 3D model'+(m.src==='lib'||m.src==='pp'?' from the Vault-It library':' (your file)'));_i3dOpenKey=kind+':'+id;
   /* v0.96: the House Builder's camera pill (zoom out, zoom in, orbit, reset; the hb-brand .hud-bar and .hud-btn rules) bottom centre */
   body.innerHTML='<div class="inv-stage i3d-stage" id="i3d-stage"><div class="inv-empty" id="i3d-wait">Loading the model…</div>'
     +'<div class="hud-bar i3d-hud" role="toolbar" aria-label="Camera"><button class="hud-btn" onclick="_i3dView&&_i3dView.zoom(1.25)" title="Zoom out" aria-label="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button><button class="hud-btn" onclick="_i3dView&&_i3dView.zoom(0.8)" title="Zoom in" aria-label="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button><button class="hud-btn hud-toggle" id="i3d-auto" aria-pressed="false" onclick="i3dAuto()" title="Turn the model" aria-label="Turn the model"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg></button><button class="hud-btn" onclick="_i3dView&&_i3dView.reset()" title="Reset view" aria-label="Reset view"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-reset"/></svg></button></div></div>'
@@ -26129,18 +26299,18 @@ async function i3dOpen(kind,id){
     if(obj)i3dCachePut(kind,id,obj,i3dVer(kind,id));
     else{if(m.src==='lib'||m.src==='pp')i3dMsg('Loading the model from the library…');obj=await i3dObj(kind,id,m);i3dMsg('');}
     if(!document.getElementById('i3d-stage'))return;
-    if(obj){show(obj,{label:'3D model of '+it.name});return;}
+    if(obj){show(obj,{label:'3D model of '+it.name});if(m.cloud&&m.cloud.big)i3dCap(I3D_BIG_NOTE);i3dSyncUi(kind,id);return;}
     /* the item's own file is on another device (owner, 29 Nov 2026: the expanded viewport was blank). Never an empty stage: the item's photo,
        else a library stand-in for its kind, else the saved picture of the model, each with a note inside the stage saying where the file is */
     var st=document.getElementById('i3d-stage'),pic=function(src,alt,why){var w=document.getElementById('i3d-wait');w&&w.remove();var bar=st.querySelector('.hud-bar');if(bar)bar.hidden=true;
-      var im=document.createElement('img');im.className='inv-prev';im.src=src;im.alt=alt;st.insertBefore(im,st.firstChild);i3dCap(why+' '+I3D_ELSEWHERE);};
+      var im=document.createElement('img');im.className='inv-prev';im.src=src;im.alt=alt;st.insertBefore(im,st.firstChild);i3dCap(why+' '+i3dWhyNote(kind,id,m));};
     if(it.image)return pic(it.image,it.name,'This is the item\'s photo.');
     var sd=await i3dStandin(kind,it),sm=sd&&sd.m,sobj=null;
     if(sm){try{i3dMsg('Loading a stand-in from the library…');sobj=await i3dParse(await i3dFetchLib(sm.file),'glb',kind);i3dMsg('');}catch(e){sobj=null;i3dMsg('');}}
     if(!document.getElementById('i3d-stage'))return;
-    if(sobj&&show(sobj,{label:'Stand-in 3D model for '+it.name})){_i3dView.standin=true;i3dCap('Stand-in from the Vault-It library: '+sd.label+'. '+I3D_ELSEWHERE);return;}
+    if(sobj&&show(sobj,{label:'Stand-in 3D model for '+it.name})){_i3dView.standin=true;i3dCap('Stand-in from the Vault-It library: '+sd.label+'. '+i3dWhyNote(kind,id,m));return;}
     if(m.thumb)return pic(m.thumb,'Saved picture of the 3D model of '+it.name,'This is the saved picture of your model.');
-    var w0=document.getElementById('i3d-wait');w0&&w0.remove();var b0=st.querySelector('.hud-bar');if(b0)b0.hidden=true;i3dCap(I3D_ELSEWHERE);
+    var w0=document.getElementById('i3d-wait');w0&&w0.remove();var b0=st.querySelector('.hud-bar');if(b0)b0.hidden=true;i3dCap(i3dWhyNote(kind,id,m));
   }catch(e){var w2=document.getElementById('i3d-wait');if(w2)w2.remove();i3dMsg(e.message||String(e),true);
     var st2=document.getElementById('i3d-stage');if(st2&&m.thumb&&!st2.querySelector('canvas,img')){var im2=document.createElement('img');im2.className='inv-prev';im2.src=m.thumb;im2.alt='Saved picture of the 3D model of '+it.name;st2.insertBefore(im2,st2.firstChild);var b2=st2.querySelector('.hud-bar');if(b2)b2.hidden=true;}}   // never an empty stage
 }
@@ -26158,7 +26328,7 @@ function i3dPick(kind,id){
     +'<div class="i3d-lib" id="i3d-lib"><div class="inv-hint">Loading the library…</div></div>'
     +'<div class="inv-hint">Free models, bundled with Vault-It. Some are a close match, not the exact make and model, and say so. <button type="button" class="i3d-link" data-credits onclick="i3dCredits('+K+')">3D model credits</button></div>'
     +'<label class="i3d-up dep-btn">Upload a 3D file (.glb, .gltf, .stl, .obj, .fbx, .3mf)<input type="file" accept="'+I3D_ACCEPT+'" style="display:none" onchange="i3dUpload(\''+kind+'\','+id+',this)"></label>'
-    +'<div class="inv-hint">The file stays on this device; only a small preview picture is saved with the item. Photos still work as before.</div>'
+    +'<div class="inv-hint">'+(i3dCloudCopy()?'Signed in, a file up to 25 MB is also saved privately with your account, so it opens on every device you sign in on. A bigger file stays on this device.':'The file stays on this device; only a small preview picture is saved with the item.')+' Photos still work as before.</div>'
     +(it.model?'<div class="i3d-row"><button class="dep-btn" onclick="i3dOpen(\''+kind+'\','+id+')">View current model</button><button class="dep-btn" onclick="i3dRemove(\''+kind+'\','+id+')">Remove model</button></div>':'')
     +'</div>';
   i3dCatalog().then(function(){i3dFilter();},function(e){var g=document.getElementById('i3d-lib');if(g)g.innerHTML='<div class="i3d-msg bad">'+cfEsc(e.message)+'</div>';});
@@ -26203,9 +26373,10 @@ function i3dUpload(kind,id,input){
   var f=input.files&&input.files[0];if(!f)return;
   var ext=i3dExt(f.name);input.value='';
   if(!I3D_EXT[ext]){i3dMsg('That file type is not supported. Use .glb, .gltf, .stl, .obj, .fbx or .3mf.',true);return;}
-  if(f.size>25*1048576){i3dMsg('That file is over 25 MB. Try a smaller file.',true);return;}
+  if(f.size>I3D_DEVICE_MAX){i3dMsg('That file is over 100 MB, too big to open here. Try a smaller file.',true);return;}
+  var big=f.size>I3D_CLOUD_MAX;   // over 25 MB: kept on this device only, and the item says so on every device (owner, 29 Nov 2026)
   i3dMsg('Reading '+f.name+'…');
-  f.arrayBuffer().then(function(buf){return i3dSave(kind,id,buf,{src:'file',fmt:ext,t:f.name.replace(/\.[a-z0-9]+$/i,'')});})
+  f.arrayBuffer().then(function(buf){var meta={src:'file',fmt:ext,t:f.name.replace(/\.[a-z0-9]+$/i,'')};if(big)meta.cloud={big:1,n:f.size};return i3dSave(kind,id,buf,meta);})
     .then(function(){i3dOpen(kind,id);},function(e){i3dMsg(e.message||String(e),true);});
 }
 function i3dPickLib(kind,id,cid){
@@ -26214,7 +26385,7 @@ function i3dPickLib(kind,id,cid){
   i3dFetchLib(m.file).then(function(buf){return i3dSave(kind,id,buf,i3dMeta(m));})
     .then(function(){_i3dBusy=false;i3dOpen(kind,id);},function(e){_i3dBusy=false;i3dMsg(e.message||String(e),true);});
 }
-function i3dRemove(kind,id){var it=i3dItem(kind,id);if(!it)return;delete it.model;i3dDel(kind,id);i3dClose();saveAL();renderAlTab();}
+function i3dRemove(kind,id){var it=i3dItem(kind,id);if(!it)return;var m=it.model;delete it.model;i3dDel(kind,id);i3dCloudDrop(m);i3dClose();saveAL();renderAlTab();}
 // tile markup shared by both lists
 /* the tile's badge: on a touch screen, until the first live view this session, it invites the tap (Pedro's round 2); then plain "3D" */
 /* v0.96 (owner, 29 Nov 2026: "The tap to turn 3D rotation orbit button doesn't work"): the pill was a label the tap went through to the
@@ -26326,6 +26497,140 @@ function i3dWarm(){
 }
 (function(){var _rat=window.renderAlTab;if(typeof _rat==='function')window.renderAlTab=renderAlTab=function(){i3dLiveStop();var r=_rat.apply(this,arguments);try{setTimeout(i3dRefreshThumbs,400);setTimeout(i3dWarm,600)}catch(e){}return r};})();
 
+/* ═══ Model sync (v0.96; owner, 29 Nov 2026: "If a user uploads a 3d model it needs to be accessible on all logins and devices"; "25 MB per model",
+   bigger files stay on that device with a note). A 3D file the user uploads (src 'file', up to 25 MB) is copied, while they are signed in, to their
+   own folder in the private "models" bucket of our Supabase project (EU, Frankfurt; migration 021: only their own sign-in can read, add, replace or
+   delete under <account id>/): models/<account id>/<wi|li>-<item id>/<SHA-256 of the file>.<ext>. The item's metadata, which syncs as before, gains
+   model.cloud = {p: that path, h: the SHA-256, n: bytes}. A device that has the metadata but not the file (or still has the file it replaced) fetches it
+   with the user's own sign-in, checks the SHA-256, keeps it in this browser's IndexedDB and draws it. Over 25 MB: model.cloud = {big: 1, n} and the file
+   stays where it was added, with a note. Files added before this build, or while signed out, upload once on a later signed-in open (in the background,
+   one at a time, retried with back-off; an interrupted upload is simply sent again next time). Removing a model (or its item) deletes the account's copy.
+   Library models are never uploaded (our own copy is fetched as before). Nothing is sent in the sample (demo), signed out, or after the account is
+   deleted. A local file is never deleted by any of this: a download only fills a gap, or replaces a file the user replaced on another device. ═══ */
+var I3D_CLOUD_MAX=25*1048576,I3D_DEVICE_MAX=100*1048576,I3D_BUCKET='models';   // 25 MB: the bucket's own limit (021). 100 MB: the most this device opens
+var I3D_MIME={glb:'model/gltf-binary',gltf:'model/gltf+json',stl:'model/stl',obj:'model/obj','3mf':'model/3mf',fbx:'application/octet-stream'};   // fbx has no registered type
+var I3D_BIG_NOTE='This model is over 25 MB, so it stays on this device.';
+var _i3dWhy={},_i3dUpSt={},_i3dDownP={},_i3dQ2=[],_i3dQBusy=false,_i3dScanT=0,_i3dOpenKey='';
+function i3dUid(){return (typeof _supaUser!=='undefined'&&_supaUser&&_supaUser.id)?String(_supaUser.id):'';}
+function i3dDemo(){try{return localStorage.getItem('vi_demo_mode')==='true';}catch(e){return true;}}
+function i3dCloudOn(){return !!i3dUid()&&!window._viDeleted&&!i3dDemo();}
+function i3dCloudCopy(){return !i3dDemo();}   // the pick panel's wording: the sample never uploads
+function i3dSha(buf){
+  if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest))return Promise.reject(new Error('no SHA-256 here'));
+  return crypto.subtle.digest('SHA-256',buf).then(function(d){var a=new Uint8Array(d),s='';for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s;});
+}
+// this device's copy's fingerprint; a record saved before model sync is fingerprinted once and the answer kept with it (the file itself is not changed)
+async function i3dRecSha(kind,id,rec){
+  if(!rec||!rec.buf)return '';if(rec.h)return rec.h;
+  var h='';try{h=await i3dSha(rec.buf);}catch(e){return '';}
+  try{await invTx('readwrite',function(s){return s.put({glb:rec.buf,fmt:rec.fmt||'glb',h:h,updated:Date.now()},i3dKey(kind,id));});rec.h=h;}catch(e){}
+  return h;
+}
+function i3dPathOf(kind,id,h,fmt){return i3dUid()+'/'+kind+'-'+String(id).replace(/[^A-Za-z0-9_-]/g,'')+'/'+h+'.'+(I3D_MIME[fmt]?fmt:'glb');}
+function i3dOwnPath(p){var u=i3dUid();return !!u&&typeof p==='string'&&p.indexOf(u+'/')===0&&!/\.\.|\/\//.test(p);}
+// one storage call: supabase-js (it carries the sign-in) unless it is missing or stalled, then the Storage API directly with the saved sign-in
+function i3dStore(){return (typeof _supaClient!=='undefined'&&_supaClient&&_supaClient.storage&&!(typeof _sjsStalled!=='undefined'&&_sjsStalled))?_supaClient.storage.from(I3D_BUCKET):null;}
+function i3dErr(e,gone){var x=new Error(String((e&&(e.message||e.error||e.code))||e||'storage error'));if(gone||/not.?found|404/i.test(x.message+' '+(e&&e.statusCode||'')))x.gone=true;return x;}
+async function i3dRest(method,path,body,headers,ms){
+  var tok=await _freshAccessToken();if(!tok)throw i3dErr('not signed in');
+  var go=function(tk){var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},ms||120000);
+    return fetch(_SUPA_URL+'/storage/v1/'+path,{method:method,signal:ctl.signal,headers:Object.assign({apikey:_SUPA_KEY,authorization:'Bearer '+tk},headers||{}),body:body}).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});};
+  var r=await go(tok);if(r.status===401){var nt=await _directRefresh();if(nt)r=await go(nt);}
+  if(r.status===404||r.status===400&&/not.?found/i.test(await r.clone().text().catch(function(){return '';})))throw i3dErr('not found',true);
+  if(!r.ok)throw i3dErr('server said '+r.status);
+  return r;
+}
+async function i3dCloudPut(path,buf,fmt){
+  var type=I3D_MIME[fmt]||'application/octet-stream',S=i3dStore();
+  if(S){var r=await _withTimeout(S.upload(path,new Blob([buf],{type:type}),{upsert:true,contentType:type,cacheControl:'3600'}).then(function(x){return x;},function(e){return {error:e};}),180000,null);
+    if(!r)throw i3dErr('upload timed out');if(r.error)throw i3dErr(r.error);return true;}
+  await i3dRest('POST','object/'+I3D_BUCKET+'/'+path,new Blob([buf],{type:type}),{'content-type':type,'x-upsert':'true','cache-control':'max-age=3600'},180000);return true;
+}
+async function i3dCloudGetBuf(path){
+  var S=i3dStore();
+  if(S){var r=await _withTimeout(S.download(path).then(function(x){return x;},function(e){return {error:e};}),120000,null);
+    if(!r)throw i3dErr('download timed out');if(r.error||!r.data)throw i3dErr(r.error||'empty');return await r.data.arrayBuffer();}
+  return await (await i3dRest('GET','object/authenticated/'+I3D_BUCKET+'/'+path)).arrayBuffer();
+}
+async function i3dCloudRm(paths){
+  var S=i3dStore();
+  if(S){var r=await _withTimeout(S.remove(paths).then(function(x){return x;},function(e){return {error:e};}),30000,null);if(!r)throw i3dErr('remove timed out');if(r.error)throw i3dErr(r.error);return true;}
+  await i3dRest('DELETE','object/'+I3D_BUCKET,JSON.stringify({prefixes:paths}),{'content-type':'application/json'},30000);return true;
+}
+// retried with back-off; offline waits for the connection when asked to (the background uploads), else gives up at once (the viewer)
+function i3dWait(ms,online){return new Promise(function(res){setTimeout(function(){if(!online||navigator.onLine!==false)return res();var f=function(){window.removeEventListener('online',f);res();};window.addEventListener('online',f);},ms);});}
+async function i3dRetry(fn,waits,online){for(var i=0;;i++){try{return await fn();}catch(e){if(e&&e.gone||i>=waits.length||(!online&&navigator.onLine===false))throw e;await i3dWait(waits[i],online);}}}
+// the quiet status under the viewer, for the item that is open
+function i3dSyncUi(kind,id){
+  if(_i3dOpenKey!==kind+':'+id)return;var st=_i3dUpSt[kind+':'+id];
+  if(st==='up')i3dMsg('Saving a copy to your account…');
+  else if(st==='done'){i3dMsg('Saved to your account: it opens on your other devices too.');setTimeout(function(){if(_i3dUpSt[kind+':'+id]==='done'&&_i3dOpenKey===kind+':'+id){i3dMsg('');}},4000);}
+  else if(st==='fail')i3dMsg('Could not save a copy to your account yet. It is safe on this device, and Vault-It tries again next time.');
+}
+// one job at a time, in order (a replaced file's copy is removed before the new one goes up), with a pause between jobs
+function i3dCloudQueue(kind,id){if(!i3dCloudOn())return;if(!_i3dQ2.some(function(j){return j.op==='up'&&j.kind===kind&&j.id===id;}))_i3dQ2.push({op:'up',kind:kind,id:id});i3dPump();}
+// a removed model's copy: noted on the device first (so a reload, sign-out or lost connection cannot forget it), then deleted
+function i3dCloudDrop(m){var p=m&&m.cloud&&m.cloud.p;if(!p||window._viDeleted||i3dDemo())return;i3dGoneKeep(p,true);if(!i3dCloudOn()||!i3dOwnPath(p))return;_i3dQ2.push({op:'rm',paths:[p]});i3dPump();}
+function i3dCloudDropAll(){if(typeof alState==='undefined')return;[].concat(alState.otherAssets||[],alState.liabilities||[]).forEach(function(it){if(it&&it.model)i3dCloudDrop(it.model);});}   // Reset financial data clears the items, so their copies go too
+function i3dLivePaths(){var o={};if(typeof alState!=='undefined')[].concat(alState.otherAssets||[],alState.liabilities||[]).forEach(function(it){var c=it&&it.model&&it.model.cloud;if(c&&c.p)o[c.p]=1;});return o;}
+function i3dGoneList(){try{var v=JSON.parse(localStorage.getItem('vi_i3d_gone')||'[]');return Array.isArray(v)?v.filter(function(x){return typeof x==='string';}):[];}catch(e){return [];}}
+function i3dGoneKeep(p,on){try{var l=i3dGoneList().filter(function(x){return x!==p;});if(on)l.push(p);l=l.slice(-200);if(l.length)localStorage.setItem('vi_i3d_gone',JSON.stringify(l));else localStorage.removeItem('vi_i3d_gone');}catch(e){}}   // copies still to delete (signed out or offline when removed); never user data
+async function i3dPump(){
+  if(_i3dQBusy)return;_i3dQBusy=true;
+  try{while(_i3dQ2.length){var j=_i3dQ2.shift();
+    if(!i3dCloudOn()){[j].concat(_i3dQ2.splice(0)).forEach(function(x){if(x.op==='rm'&&!window._viDeleted)x.paths.forEach(function(p){i3dGoneKeep(p,true);});});break;}   // signed out meanwhile: deletions wait for the next sign-in
+    try{if(j.op==='rm'){var own=j.paths.filter(i3dOwnPath);if(own.length){try{await i3dRetry(function(){return i3dCloudRm(own);},[2000,8000],true);own.forEach(function(p){i3dGoneKeep(p,false);});}catch(e){if(!e.gone)own.forEach(function(p){i3dGoneKeep(p,true);});else own.forEach(function(p){i3dGoneKeep(p,false);});}}}
+      else await i3dCloudUpOne(j.kind,j.id);}catch(e){}
+    await new Promise(function(r){setTimeout(r,j.op==='up'?1200:200);});}   // throttled: the page stays free between files
+  }finally{_i3dQBusy=false;}
+}
+async function i3dCloudUpOne(kind,id){
+  var it=i3dItem(kind,id),m=it&&it.model,key=kind+':'+id;
+  if(!m||m.src!=='file'||(m.cloud&&(m.cloud.p||m.cloud.big)))return;   // not the user's own file, copied already, or too big to copy
+  var rec=await i3dGetRec(kind,id);if(!rec||!rec.buf)return;   // the file is on another device
+  var n=rec.buf.byteLength,at=m.at;
+  if(n>I3D_CLOUD_MAX){m.cloud={big:1,n:n};saveAL();return;}
+  var h=await i3dRecSha(kind,id,rec);if(!h)return;
+  var path=i3dPathOf(kind,id,h,rec.fmt);
+  _i3dUpSt[key]='up';i3dSyncUi(kind,id);
+  try{await i3dRetry(function(){if(!i3dCloudOn())throw i3dErr('signed out',true);return i3dCloudPut(path,rec.buf,rec.fmt);},[2000,8000,30000],true);}
+  catch(e){_i3dUpSt[key]='fail';i3dSyncUi(kind,id);return;}
+  it=i3dItem(kind,id);
+  if(!it||!it.model||it.model.at!==at||it.model.src!=='file'){_i3dUpSt[key]='';try{await i3dCloudRm([path]);}catch(e){i3dGoneKeep(path,true);}return;}   // removed or replaced while it went up: the copy goes (a new file has its own job, after this one)
+  it.model.cloud={p:path,h:h,n:n};i3dGoneKeep(path,false);saveAL();   // the item's metadata carries the path, and syncs as before (a copy of the same file noted for deletion earlier is wanted again)
+  _i3dUpSt[key]='done';i3dSyncUi(kind,id);
+}
+// the item's own file from the account, for the shared loader (i3dObj); null with a reason (i3dWhyNote) when it cannot be had here
+function i3dCloudFetch(kind,id,m){
+  var key=kind+':'+id;if(_i3dDownP[key])return _i3dDownP[key];
+  var p=(async function(){
+    var c=m.cloud,why=function(w){_i3dWhy[key]=w;return null;};
+    if(!i3dCloudOn())return why('out');if(!i3dOwnPath(c.p))return why('acct');if(navigator.onLine===false)return why('off');
+    if(_i3dOpenKey===key)i3dMsg('Fetching your model from your account…');
+    var buf;try{buf=await i3dRetry(function(){return i3dCloudGetBuf(c.p);},[1500,4000],false);}catch(e){return why(e&&e.gone?'gone':(navigator.onLine===false?'off':'fail'));}
+    finally{if(_i3dOpenKey===key)i3dMsg('');}
+    var h='';try{h=await i3dSha(buf);}catch(e){}
+    if(!h||h!==c.h||buf.byteLength>I3D_CLOUD_MAX)return why('bad');
+    var cur=i3dItem(kind,id);if(!cur||!cur.model||!cur.model.cloud||cur.model.cloud.p!==c.p)return why('');   // the item changed meanwhile
+    var fmt=(m.fmt&&I3D_MIME[m.fmt])?m.fmt:(i3dExt(c.p)||'glb');
+    await i3dPut(kind,id,buf,fmt,h);delete _i3dWhy[key];
+    return {buf:buf,fmt:fmt};
+  })();
+  _i3dDownP[key]=p;p.then(function(){delete _i3dDownP[key];},function(){delete _i3dDownP[key];});return p;
+}
+/* once the account has been read on this page (sync.js calls this after the cloud copy is in): copies still to delete go, and the user's own
+   files that are on this device but not in the account yet go up, one at a time, in an idle moment. Never in the sample or signed out. */
+function i3dCloudSoon(){
+  if(_i3dScanT)return;
+  _i3dScanT=setTimeout(function(){var go=function(){_i3dScanT=0;i3dCloudScan();};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:8000});else go();},3000);
+}
+function i3dCloudScan(){
+  if(!i3dCloudOn()||typeof alState==='undefined')return;
+  var live=i3dLivePaths(),gone=i3dGoneList().filter(function(p){if(live[p]){i3dGoneKeep(p,false);return false;}return i3dOwnPath(p);});if(gone.length){_i3dQ2.push({op:'rm',paths:gone});}   // never a copy an item still uses
+  [['wi',alState.otherAssets],['li',alState.liabilities]].forEach(function(g){(g[1]||[]).forEach(function(it){var m=it&&it.model;
+    if(m&&m.src==='file'&&!(m.cloud&&(m.cloud.p||m.cloud.big)))_i3dQ2.push({op:'up',kind:g[0],id:it.id});});});
+  i3dPump();
+}
 function wiSearch(id){
   var a=(alState.otherAssets||[]).find(function(x){return x.id===id;});
   if(!a)return;
@@ -26587,7 +26892,7 @@ function addLiability(){if(viBlockEdit())return;
   var lir=document.getElementById('li-run');if(lir)lir.value='';
   saveAL();renderAlTab();updateKPIs();
 }
-function delLiability(id){if(viBlockEdit())return;alState.liabilities=alState.liabilities.filter(function(l){return l.id!==id;});try{i3dDel('li',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
+function delLiability(id){if(viBlockEdit())return;try{i3dCloudDrop((i3dItem('li',id)||{}).model);}catch(e){}alState.liabilities=alState.liabilities.filter(function(l){return l.id!==id;});try{i3dDel('li',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
 
 // ═══════════════════════════════════════════════════════════════
 // DEBT TRACKER JS
@@ -32432,7 +32737,9 @@ function showLegalModal(title, body) {
   document.body.appendChild(modal);
 }
 var VI_LEGAL_DATE = '13 November 2026';
-var VI_PRIVACY_DATE = '29 November 2026';   // the privacy notice gained the set-up answers and the founder directory (migration 018) and the Lifetime member number (migration 020)
+var VI_PRIVACY_DATE = '29 November 2026';   // the privacy notice gained the set-up answers and the founder directory (migration 018), the Lifetime member number (migration 020) and 3D models stored with the account (migration 021)
+// Which company delivers our e-mail: 'resend' or 'lettermint'. Must match the MAIL_PROVIDER secret on Supabase (docs/LETTERMINT.md); the privacy notice names only this one.
+var VI_MAIL_PROVIDER = 'resend';
 function _lh(t) { return '<p style="color:var(--em);font-weight:700;margin:14px 0 3px">' + t + '</p>'; }
 function showPrivacy() {
   showLegalModal('Privacy notice', [
@@ -32446,6 +32753,7 @@ function showPrivacy() {
       + '<li><strong>Founder directory</strong>: only if you switch it on in the Network tab: your first name, your saving or spending archetype and your level are stored in our database and shown to other signed-in members who open the directory. Never your email address or any figure. Switch it off and the card is deleted.</li>'
       + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or a Lifetime licence, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. For a Lifetime licence, also your member number (the order in which you paid), which appears on your profile card. If you joined with the free trial link from our printed QR code, which link it was and when your trial started and ends. We never see or store your card details.</li>'
       + '<li><strong>The figures you enter</strong>: income, spending, assets, debts, house plans and net-worth history, and anything else you add: notes, small item photos, and the names and contact details of clients or leads if you use that tab (only add other people’s details if you have a good reason to). This is financial information. We use it only to show you your dashboard, roadmap and House Builder and to keep your devices in step. We do not use it for anything else, and we do not sell it. Full-size photos stay on your device.</li>'
+      + '<li><strong>Your 3D models</strong>: a 3D file you upload for an item, up to 25 MB, is stored with your account in our own Supabase storage (EU, Frankfurt), in a private folder only your own sign-in can open, so it appears on every device you sign in on. It is deleted when you delete your account, and when you remove or replace the model, remove the item or reset your financial data (if you are signed out at the time, the next time you open Vault-It signed in on that device). A bigger file stays on the device you added it on; one added while you are signed out is copied the next time you open Vault-It signed in on that device. Models from the Vault-It library are not stored with your account.</li>'
       + '<li><strong>Your PIN</strong>: on our server only as a salted, peppered one-way hash; we cannot read it. Your browser keeps just a marker that a PIN is set, not the PIN or anything derived from it.</li>'
       + '<li><strong>Security records</strong>: sign-in times, IP addresses and failed-attempt counters, and short-lived hashed counters that block abuse. We keep these because it is in our legitimate interest, and yours, to keep accounts safe.</li>'
       + '<li><strong>Saved versions</strong>: earlier copies of your data, including anything you reset or delete, so you can restore a version if something goes wrong. They clear automatically after about 180 days.</li>'
@@ -32453,19 +32761,19 @@ function showPrivacy() {
     '<p>Our lawful bases are: providing the service you asked for (contract), our legitimate interest in security and preventing abuse, and, for optional features that send something to another company (like reading a screenshot), your choice to use them. You can stop using a feature, or withdraw that choice, at any time.</p>',
     _lh('Who else handles it'),
     '<p>These companies process data for us, only to run Vault-It:</p>',
-    '<ul style="margin:0 0 0 16px;padding:0"><li><strong>Supabase</strong>: database and sign-in, hosted in the EU (Frankfurt), and the server functions, which run on Supabase’s network and may run outside the EU.</li>'
+    '<ul style="margin:0 0 0 16px;padding:0"><li><strong>Supabase</strong>: database, file storage for your 3D models, and sign-in, hosted in the EU (Frankfurt), and the server functions, which run on Supabase’s network and may run outside the EU.</li>'
       + '<li><strong>Google</strong>: only if you choose <strong>Continue with Google</strong>. Google confirms it is you and sends Supabase your name, email address and the web address of your Google profile picture, which Supabase keeps with your account. The app uses your name and email address; it does not load the picture. We never see your Google password, and ask Google for nothing else in your account.</li>'
       + '<li><strong>Stripe</strong>: takes payments for Vaulter and Pioneer (each monthly or yearly) and the Lifetime licence. When you pay, Stripe receives your email address, your card details and your Vault-It account reference, and sends our server a signed record of the payment (the plan, and when it renews or ends).</li>'
-      + '<li><strong>Resend</strong>: delivers your sign-in emails (your email address and the code), the beta-list emails and the trial reminder emails. If it is unavailable, Supabase’s own mailer is used for sign-in emails instead.</li>'
+      + '<li><strong>' + (VI_MAIL_PROVIDER === 'lettermint' ? 'Lettermint' : 'Resend') + '</strong>: delivers your sign-in emails (your email address and the code), the beta-list emails and the trial reminder emails. If it is unavailable, Supabase’s own mailer is used for sign-in emails instead.</li>'
       + '<li><strong>Cloudflare</strong>: serves the app’s web pages and our domain’s DNS, and runs the “are you human” check (Turnstile) when you ask for a sign-in code or join the beta list. It sees your IP address. <strong>GitHub Pages</strong> serves the older address in the same way.</li>'
       + '<li><strong>jsDelivr and Google Fonts</strong>: deliver code libraries and fonts to your browser, and see your IP address.</li></ul>',
     '<p>Some screens fetch things straight from your browser, so the company sees your IP address: <strong>Google</strong> (small bank, provider, company and ticker logos; it is told the website of each bank, card, investment provider or company you add), <strong>ExchangeRate-API</strong> (exchange rates, each time you open the app), <strong>CoinGecko</strong> and <strong>metals.live</strong> (live prices, only if you use Live Prices; CoinGecko learns which coins you hold), and <strong>Openverse</strong> (run by WordPress.org; only if you use photo search, which sends your search words).</p>',
-    '<p>Only if you use these features: <strong>Anthropic (Claude)</strong> reads the feedback you send (your words, your rating, the screen you were on and your last few taps; never your figures) to sort it for us; answers questions you ask the in-app help guide when it has no ready answer (your question with amounts removed and the guide\u2019s own text; never your figures); and receives the whole screenshot you upload to read your holdings (so crop out names and account numbers first) and may keep it for a limited period under its own terms; Vault-It does not store it. <strong>Yahoo Finance</strong> supplies share prices via our server (ticker symbols and search words are sent, never your name or email). <strong>Discogs</strong> supplies asking prices for records when you tap Search second-hand prices on a wealth item: the item words you can edit, its kind and its condition are sent via our server (never your name, email or figures; item names can be personal, so keep them general if you prefer), and we keep only the resulting numbers, not the listings. We may switch on <strong>eBay</strong>, <strong>Reverb</strong> and <strong>PriceCharting</strong> for the same search once their approval is in, in the same way. The \u201cSearch eBay sold items\u201d and \u201cSearch Discogs\u201d links open those sites in a new tab with the item words in the address. <strong>Meshy</strong> creates 3D house designs from text you type (sent via our server, along with your Meshy key, which we do not store). The free 3D models you can pick for a wealth or liability item come from a library bundled with Vault-It itself, served from this same address: a model is downloaded only when you pick or open one, no outside service is contacted, and CC-BY models are credited in the item and in the 3D model credits panel. 3D files you upload stay on your device; only a small preview picture is saved with the item. <strong>Stripe</strong> handles payment when you choose a plan; we never see your card. The Manage plan link in Settings, Your plan, opens Stripe’s own page at <strong>billing.stripe.com</strong> in a new tab, where you enter your email and a code from Stripe to cancel, update your card or see your invoices. It is a plain link: the app sends nothing to that address and the link carries nothing from your account. <strong>Alpha Vantage</strong> and <strong>metals-api.com</strong> are contacted from your browser, with a key, only if an earlier version of the app saved one on this device. The bank, broker and exchange connections in Settings are locked for a future release: they connect to nothing and never ask for your details. Settings also holds owner-only connections (Claude, Meshy); they do nothing unless someone enters keys for them.</p>',
+    '<p>Only if you use these features: <strong>Anthropic (Claude)</strong> reads the feedback you send (your words, your rating, the screen you were on and your last few taps; never your figures) to sort it for us; answers questions you ask the in-app help guide when it has no ready answer (your question with amounts removed and the guide\u2019s own text; never your figures); and receives the whole screenshot you upload to read your holdings (so crop out names and account numbers first) and may keep it for a limited period under its own terms; Vault-It does not store it. <strong>Yahoo Finance</strong> supplies share prices via our server (ticker symbols and search words are sent, never your name or email). <strong>Discogs</strong> supplies asking prices for records when you tap Search second-hand prices on a wealth item: the item words you can edit, its kind and its condition are sent via our server (never your name, email or figures; item names can be personal, so keep them general if you prefer), and we keep only the resulting numbers, not the listings. We may switch on <strong>eBay</strong>, <strong>Reverb</strong> and <strong>PriceCharting</strong> for the same search once their approval is in, in the same way. The \u201cSearch eBay sold items\u201d and \u201cSearch Discogs\u201d links open those sites in a new tab with the item words in the address. <strong>Meshy</strong> creates 3D house designs from text you type (sent via our server, along with your Meshy key, which we do not store). The free 3D models you can pick for a wealth or liability item come from a library bundled with Vault-It itself, served from this same address: a model is downloaded only when you pick or open one, no outside service is contacted, and CC-BY models are credited in the item and in the 3D model credits panel. When you are signed in, a 3D file you upload (up to 25 MB) is saved privately in your own folder on Supabase (EU) so it opens on your other devices; bigger files stay on your device, and a file added while you are signed out stays there until you next open Vault-It signed in, when it is copied too. A small preview picture is saved with the item. <strong>Stripe</strong> handles payment when you choose a plan; we never see your card. The Manage plan link in Settings, Your plan, opens Stripe’s own page at <strong>billing.stripe.com</strong> in a new tab, where you enter your email and a code from Stripe to cancel, update your card or see your invoices. It is a plain link: the app sends nothing to that address and the link carries nothing from your account. <strong>Alpha Vantage</strong> and <strong>metals-api.com</strong> are contacted from your browser, with a key, only if an earlier version of the app saved one on this device. The bank, broker and exchange connections in Settings are locked for a future release: they connect to nothing and never ask for your details. Settings also holds owner-only connections (Claude, Meshy); they do nothing unless someone enters keys for them.</p>',
     '<p>Some of these companies are in the United States. Where data goes outside the UK it relies on the safeguards those companies provide, such as approved contract terms. Our website and app contain no advertising trackers, pixels or third-party analytics. During the beta the app records how it is used (screens opened, features used, errors and how long a visit lasts, never your figures or what you type) in our own database, to improve it; you can switch this off in Settings (Share usage). Feedback you send from the app is stored by us with the screen you were on, your last few taps and, unless you untick it, a picture of that screen with every figure hidden. If we advertise on social media, the link only carries a campaign tag, which we store with your beta-list sign-up.</p>',
     _lh('How it is protected, and what that does not mean'),
     '<p>Your data is encrypted in transit (HTTPS) and at rest by our database provider, and database rules stop one user reading another’s data. Sign-in is by emailed code or your Google account, and an optional PIN with lock-outs against guessing. <strong>It is not end-to-end encrypted</strong>: the person running Vault-It has technical access to the database for support and security. We do not look at individual accounts unless you ask us to help, or we are investigating abuse or a security problem.</p>',
     _lh('On your device'),
-    '<p>The app keeps your data and settings in your browser’s storage so it works quickly and offline. This is essential to how it works and is not used to track you. API keys you type in stay in this browser (sent only to the service they belong to), and photos and 3D designs you add stay in this browser only.</p>',
+    '<p>The app keeps your data and settings in your browser’s storage so it works quickly and offline. This is essential to how it works and is not used to track you. API keys you type in stay in this browser (sent only to the service they belong to), and photos you add stay in this browser only (3D files are explained under Your 3D models).</p>',
     _lh('How long we keep it'),
     '<p>Until you delete your account, or we end the beta (we will email you first so you can download your data, and then remove remaining accounts). In <strong>Settings → Danger Zone → Delete my account</strong> you can erase your account, data, saved versions and PIN straight away, along with the copy on the device you use. Other devices where you have used Vault-It keep their local copy until you clear it there. Our email and hosting providers keep short-lived backups and delivery or access logs (which include your email address and IP address) and these clear out within days.</p>',
     _lh('Your rights'),
@@ -32505,7 +32813,7 @@ function viMovedBanner(host) {
   if (document.getElementById('moved-banner')) return true;
   var b = document.createElement('div'); b.id = 'moved-banner';
   b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:10003;background:var(--panel);border-bottom:1px solid var(--teal);color:#cfeeee;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap';
-  b.innerHTML = '<span style="flex:1;min-width:220px">📦 Vault-It has moved to <strong>app.vault-it.co</strong>. Back up here first (Settings → Cloud sync → Upload everything), then sign in at the new address. Your account data comes with you. Photos and any 3D design you uploaded stay on this device, so tap Settings → Download my data first.</span>'
+  b.innerHTML = '<span style="flex:1;min-width:220px">📦 Vault-It has moved to <strong>app.vault-it.co</strong>. Back up here first (Settings → Cloud sync → Upload everything), then sign in at the new address. Your account data comes with you. Photos, and any 3D file over 25 MB or not yet copied to your account, stay on this device, so tap Settings → Download my data first.</span>'
     + '<a class="btn-add-data" href="https://app.vault-it.co/" style="text-decoration:none">Open new address</a>'
     + '<span style="cursor:pointer;padding:4px" aria-label="Dismiss" onclick="try{sessionStorage.setItem(\'vi_moved_dismissed\',\'1\')}catch(e){}document.getElementById(\'moved-banner\').remove()"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></span>';
   document.body.appendChild(b); return true;
@@ -33668,10 +33976,17 @@ function rgba(c,a){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+a.toFix
 function ease3(t){return 1-Math.pow(1-t,3)}
 /* a column's block colour as a label colour: the colour itself, mixed toward white in 10% steps only until it reaches 4.5:1 on the dark label plate (#080808); never darkened (Pedro's v0.8 spec D) */
 var LABC={};
-function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgba(PAL.gold,.95);var k=col.join(","),h=LABC[k];if(h)return h;
+function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgba(PAL.gold,.95);var k=col.join(","),h=LABC[k];if(PAL.plateOn)return labColD(col);if(h)return h;
   var lum=function(v){var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])},t=0,o=col;
   while(t<.95){o=col.map(function(v){return Math.round(v+(255-v)*t)});if((lum(o)+.05)/(lum([8,8,8])+.05)>=4.5)break;t+=.1}
   return LABC[k]=rgba(o,.95)}
+/* v0.96 Daylight: the name on its paper plate is the column's colour, darkened toward the ink (#0B1F22) in 10% steps only until it reads at
+   4.5:1 on the plate at its darkest (the plate over black: PAL_D.plateOn); never lightened. Solid, so the figure behind does not show through. */
+var LABD={};
+function labColD(col){var k=col.join(","),h=LABD[k];if(h)return h;
+  var lum=function(v){var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])},t=0,o=col,ink=[11,31,34],bg=PAL_D.plateOn;
+  while(t<.95){o=col.map(function(v,i){return Math.round(v+(ink[i]-v)*t)});if((lum(bg)+.05)/(lum(o)+.05)>=4.5)break;t+=.1}
+  return LABD[k]="rgb("+o.join(",")+")"}
 /* build/intro timings, ms (owner, 2 Nov: all 3D build animations were too fast, slowed by 100%: every duration doubled) */
 var NW_D={drop:1400,flash:2000,leave:1800,dropStep:120,subStep:80,stack:1400,stackStep:90,pileMs:1800,goMs:1700,spread:4200,cellStep:140,land:1000};
 var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
@@ -33679,8 +33994,13 @@ var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]
 var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
 /* v0.96 Daylight (owner, 29 Nov 2026, "Golden hour lite"): the net worth scenes stand in the house builder's golden hour light. Only the ground
    (cream pad, soft teal grid, a deeper gold line) and the words drawn straight on the sky (month names, TODAY) change, to ink that reads at 4.5:1
-   on it; the blocks, their colours, the label plates, the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css). */
-var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11]};
+   on it; the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css).
+   v0.96 colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the same
+   shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
+   (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
+   (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[29,107,110],debt:[176,48,60],inc:[142,120,38],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
+  plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
 var PAL=PAL_N;
 function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
 function Proj(st,rect){
@@ -33912,8 +34232,8 @@ function makeNW(cv,o){
       var placed=lines.box=lines.box||[],tw=c.measureText(L.c.short).width,isz=Math.round(lf*1.3),w=tw+isz+4,r=null;L.q[0]=clamp(L.q[0],w/2+4,cw-w/2-(L.q[1]>ch*.45?54:4));   /* clear of the zoom buttons */L.q[1]=Math.min(L.q[1],ch-14-3*(lf+3));   /* full names (owner, 31 Oct): up to three staggered lines, never off the stage, never over another name */
       var rows=[0,1,2,-1,-2,3];for(var j=0;j<rows.length&&r===null;j++){var yy=L.q[1]+rows[j]*(lf+3),x0=L.q[0]-w/2-3,x1=L.q[0]+w/2+3;if(yy>lf+2&&!placed.some(function(B){return Math.abs(B.y-yy)<lf+2&&x0<B.x1&&x1>B.x0}))r=rows[j]}   /* the icon makes a name wider: when its own three rows are taken it may sit above its column instead (R2) */
       if(r===null)return;placed.push({x0:L.q[0]-w/2-3,x1:L.q[0]+w/2+3,y:L.q[1]+r*(lf+3)});
-      var ly=L.q[1]+r*(lf+3);c.fillStyle="rgba(8,8,8,.72)";c.fillRect(L.q[0]-w/2-3,ly-lf*1.05,w+6,lf*1.5);   /* the income flow's label plate: transparent black behind the name (owner, 31 Oct) */
-      var lc=labCol(L.c);if(hover===L.c.key)lc='#fff';c.fillStyle=lc;var im=icoImg(nwIcon(L.c.key),lc,isz*2,S.kick);if(im)c.drawImage(im,L.q[0]-w/2,ly-lf*1.05+(lf*1.5-isz)/2,isz,isz);c.textAlign="left";   /* each name in its own column's colour (owner, 2 Nov), lightened only as far as the dark label plate needs to read */c.fillText(L.c.short,L.q[0]-w/2+isz+4,ly)})}
+      var ly=L.q[1]+r*(lf+3);c.fillStyle=PAL.plate||"rgba(8,8,8,.72)";c.fillRect(L.q[0]-w/2-3,ly-lf*1.05,w+6,lf*1.5);if(PAL.plateLine){c.strokeStyle=PAL.plateLine;c.lineWidth=1;c.strokeRect(L.q[0]-w/2-2.5,ly-lf*1.05+.5,w+5,lf*1.5-1)}   /* the income flow's label plate: transparent black behind the name (owner, 31 Oct) */
+      var lc=labCol(L.c);if(hover===L.c.key)lc=PAL.hoverInk||'#fff';c.fillStyle=lc;var im=icoImg(nwIcon(L.c.key),lc,isz*2,S.kick);if(im)c.drawImage(im,L.q[0]-w/2,ly-lf*1.05+(lf*1.5-isz)/2,isz,isz);c.textAlign="left";   /* each name in its own column's colour (owner, 2 Nov), lightened only as far as the dark label plate needs to read */c.fillText(L.c.short,L.q[0]-w/2+isz+4,ly)})}
     if(narrow){items.forEach(function(g){if(g.dir>0)paint(g)});names(true);names(false)}   /* phones: names on top of the blocks, so none hides behind a column */
     else{names(true);items.forEach(function(g){if(g.dir>0)paint(g)});names(false)}
     var l1=debt<=0&&net>=0?"OUT OF THE RED":red?"IN THE RED":"NET WORTH";
@@ -33977,9 +34297,9 @@ function makeTracker(cv,o){
       if(q.f>.03&&q.s<9){var hh=SM*q.f;items.push({x:xc+(q.s%3-1)*3.45,z:zc+(Math.floor(q.s/3)-1)*3.45,w:SM,d:SM,h:hh,y:dir>0?base:base+SM-hh,col:col,ghost:ghost,i:idx})}
     }
     for(i=0;i<N;i++){if(!shown(i))continue;var x=(i-mid)*sp,fc=i>TODAY,e=CO(ts,i);
-      if(sel.nw)stack(x,Ln.nw,Math.abs(D.nw[i])*e,D.nw[i]<0?-1:1,PAL.teal,fc,i);
-      if(sel.debt)stack(x,Ln.debt,(D.debt[i]||0)*e,-1,PAL.red,fc,i);
-      if(sel.inc&&!fc)stack(x,Ln.inc,(D.inc[i]||0)*e,1,PAL.gold,fc,i)}
+      if(sel.nw)stack(x,Ln.nw,Math.abs(D.nw[i])*e,D.nw[i]<0?-1:1,PAL.nw||PAL.teal,fc,i);
+      if(sel.debt)stack(x,Ln.debt,(D.debt[i]||0)*e,-1,PAL.debt||PAL.red,fc,i);
+      if(sel.inc&&!fc)stack(x,Ln.inc,(D.inc[i]||0)*e,1,PAL.inc||PAL.gold,fc,i)}
     items.forEach(function(g){g.dz=Math.hypot(P.pos[0]-g.x,P.pos[1]-(g.y+g.h/2),P.pos[2]-g.z)});items.sort(function(p,q){return q.dz-p.dz});
     var half=(cnt*sp)/2+6;
     function box(g){var hl=g.i===hover,col=hl?mix(g.col,PAL.flash,.55):g.col;
@@ -34197,6 +34517,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function n(f){try{var v=f();return isFinite(v)?+v:0;}catch(e){return 0;}}
 /* colours: the Night values of the colour-code tokens, read from the stage (3D viewports stay Night in both themes) */
 function tok(el,name){var cs=getComputedStyle(el),v=cs.getPropertyValue('--'+name+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):(parseCol(cs.getPropertyValue('--'+name))||[128,128,128])}
+/* v0.96 Daylight colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the
+   same shade like red, for debt"): a category's Daylight colour (--nwc-<key>-rgb, shell/daylight.css); Night has none, so it is the token above */
+function cat(el,key,name){var v=getComputedStyle(el).getPropertyValue('--nwc-'+key+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):tok(el,name)}
 function parseCol(s){s=String(s||'').trim();var m=s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){var h=m[1];if(h.length===3)h=h.replace(/./g,'$&$&');return [0,2,4].map(function(k){return parseInt(h.substr(k,2),16)})}
   m=s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);return m?[+m[1],+m[2],+m[3]]:null}
 
@@ -34254,16 +34577,16 @@ function sceneData(){
   function add(key,name,short,col,v,dir){cols.push({key:key,name:name,short:short,col:col,v:Math.max(0,v)*r,dir:dir})}
   var L=window.VI_LABELS||{};   /* the dashboard's own names on the floor (owner, 31 Oct) */
   var bizC=n(function(){return typeof alTotalBizCash==='function'?alTotalBizCash():0});
-  add('cash',L.cash,L.cash,tok(st,'green'),n(alTotalCash)-bizC,1);
-  if(bizC>0)add('bizcash','Business accounts','Business',tok(st,'orange'),bizC,1);
-  add('deposit',L.deposit,L.deposit,tok(st,'teal'),n(function(){return state?state.saved:0}),1);
-  add('stocks',L.stocks,L.stocks,tok(st,'green2'),n(alTotalStocks),1);
-  add('metals',L.metals,L.metals,tok(st,'gold'),n(alTotalMetals),1);
-  add('crypto',L.crypto,L.crypto,tok(st,'teal'),n(alTotalCrypto),1);
-  add('inv',L.inv,L.inv,tok(st,'purple'),n(alTotalOther),1);
+  add('cash',L.cash,L.cash,cat(st,'cash','green'),n(alTotalCash)-bizC,1);
+  if(bizC>0)add('bizcash','Business accounts','Business',cat(st,'bizcash','orange'),bizC,1);
+  add('deposit',L.deposit,L.deposit,cat(st,'deposit','teal'),n(function(){return state?state.saved:0}),1);
+  add('stocks',L.stocks,L.stocks,cat(st,'stocks','green2'),n(alTotalStocks),1);
+  add('metals',L.metals,L.metals,cat(st,'metals','gold'),n(alTotalMetals),1);
+  add('crypto',L.crypto,L.crypto,cat(st,'crypto','teal'),n(alTotalCrypto),1);
+  add('inv',L.inv,L.inv,cat(st,'inv','purple'),n(alTotalOther),1);
   var debts=((typeof debtState!=='undefined'&&debtState.debts)||[]).filter(function(d){return d.balance>0}).sort(function(a,b){return (b.balance-a.balance)||((+a.id||0)-(+b.id||0))});
   var ramp={};try{ramp=debtChartRamp(debts)||{}}catch(e){}
-  var red=tok(st,'red'),pan=tok(st,'panel'),groups={},order=[];
+  var red=cat(st,'debt','red'),pan=cat(st,'debt2','panel'),groups={},order=[];   /* Daylight: the debts shade from the debt red to a deeper wine (--nwc-debt2), never toward the paper, so each still stands out */
   debts.forEach(function(d){
     var m=ramp[d.id]||{},col=m.brand?parseCol(m.c1):null;
     if(!col){var k=m.k!=null?m.k:1;col=red.map(function(c,j){return Math.round(pan[j]+(c-pan[j])*(.45+.55*k))})}
@@ -34273,9 +34596,9 @@ function sceneData(){
   order.sort(function(a,b){return groups[b].v-groups[a].v}).forEach(function(kind){var g=groups[kind],one=g.segs.length===1;
     add('debt:'+kind,one?g.segs[0].name:DEBT_KINDS[kind][0],DEBT_KINDS[kind][1],g.segs[0].col,g.v,-1);cols[cols.length-1].segs=one?null:g.segs});
   /* the debt columns stand right after the inventory cubes (owner, 31 Oct: the cards alongside the wealth inventory); the rest follow */
-  add('liabval','Liabilities, value',L.liab,tok(st,'amber'),n(alLiabAssetTotal),1);
-  add('owed',L.owed,L.owed,tok(st,'blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
-  add('other','Other assets','Other assets',tok(st,'muted'),n(totalAssets),1);
+  add('liabval','Liabilities, value',L.liab,cat(st,'liabval','amber'),n(alLiabAssetTotal),1);
+  add('owed',L.owed,L.owed,cat(st,'owed','blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
+  add('other','Other assets','Other assets',cat(st,'other','muted'),n(totalAssets),1);
   add('debtov','Debts added on the Overview','DEBTS',red,n(totalDebts),-1);
   /* Liabilities (a car) stand above the line as owned; their running costs are spending, not a debt, so no block hangs below for them (owner, 29 Nov 2026) */
   var net=n(computeNetWorth)*r,debtNow=(n(debtTotal)+n(totalDebts))*r;
@@ -34306,7 +34629,7 @@ function refreshHero(){
 var trkLast='';
 /* the progress key names its three colours (owner, 31 Oct): net worth, debt, monthly income, then the block sizes */
 function trkKey(s){var st=document.getElementById('nw3d-hero-stage'),out='';
-  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','gold','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(tok(st,x[1]),1,1,1,7)+x[2]+'</span>'});
+  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','gold','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(cat(st,x[0],x[1]),1,1,1,7)+x[2]+'</span>'});
   return out+keyHtml(s.unit,true)}
 var trk=E.makeTracker(trkCv,{fps:30,fmt:full,onChange:function(s){
   tkey.innerHTML=trkKey(s);
@@ -34775,6 +35098,15 @@ var STEPS=[
   {id:'settings',sel:'#sidebar-toggle',optional:true,title:'Quick view and Settings',body:'Open this side panel for your key numbers. Settings is at the bottom of it: your plan, data, sign-in PIN and a button to replay this tour.'},
   {id:'help',sel:'#vi-help-btn',title:'Help is always here',body:'Tap ? to ask a question, browse the FAQs or replay this tour. That is it. Over to you.'}
 ];
+// The Budget mortgage tour (owner, 29 Nov 2026: "this should be explained in a new tour prompting a new entry in budget tab for mortage with
+// edplainerer and the house buikder will automatically follow the budget applied to mortgage set in the budget. Prompting to allocate money
+// for overpayments which would be manual"). Once per device (vi_tour_mtg), for a Level 2 user whose Budget has no mortgage entry, when the
+// House Builder opens; only after the first-run tour has been offered, so it never stacks on it. Close or Esc skips it; Finish puts the
+// cursor in the Budget mortgage amount. Nothing is entered or moved for them.
+var MTG_STEPS=[
+  {id:'mtg-house',tab:'house',sel:'#tab-house .hb-basis',title:'Your house can follow your Budget',body:'Add your monthly mortgage payment to your Budget and this follows it. Overpayments are never added for you: log each one here by hand when you pay.'},
+  {id:'mtg-budget',tab:'budget',sel:'#bd-mtg',title:'Add your mortgage here',body:'Your monthly mortgage payment. The House Builder uses it to show how much of your home you own. Tap Finish and type it in.'}
+];
 var TOUR_TABS=[['overview','Overview','Net worth, roadmap'],['budget','Budget','Income and spending'],['house','House builder','Your deposit in 3D'],['assets','Assets and liabilities','What you own and owe'],['debt','Debt tracker','Avalanche or snowball']];
 
 // ── knowledge base, also the FAQ list. a: trusted HTML. k: extra search words. act: buttons {l, show:step} or {l, fn:name}.
@@ -34842,7 +35174,7 @@ function start(steps,opts){
   opts=opts||{};var list=(steps||STEPS).filter(function(s){return !s.when||s.when()});if(!list.length)return;
   closeHelp(true);
   try{if(typeof _sidebarOpen!=='undefined'&&_sidebarOpen&&typeof toggleSidebar==='function')toggleSidebar()}catch(e){}
-  VT.active=true;VT.steps=list;VT.i=0;VT.afterHelp=!!opts.afterHelp;VT.full=!steps;
+  VT.active=true;VT.steps=list;VT.i=0;VT.afterHelp=!!opts.afterHelp;VT.full=!steps;VT.onEnd=typeof opts.onEnd==='function'?opts.onEnd:null;
   var root=document.getElementById('vi-tour');root.classList.add('on');root.setAttribute('aria-hidden','false');
   document.addEventListener('keydown',key,true);window.addEventListener('resize',queue);window.addEventListener('scroll',queue,true);
   show(0);
@@ -34855,6 +35187,25 @@ function end(skipped){
   if(VT.full){LS('vi_tour_done',skipped?'skipped':'done');try{showTab('overview');window.scrollTo(0,0)}catch(e){}}
   if(VT.full&&!skipped){try{showToast('Tour done. Tap ? any time for help.')}catch(e){}}
   if(VT.afterHelp)setTimeout(function(){openHelp()},150);else{var b=document.getElementById('vi-help-btn');if(b&&visible(b))try{b.focus({preventScroll:true})}catch(e){}}
+  var oe=VT.onEnd;VT.onEnd=null;if(oe)try{oe(!!skipped)}catch(e){}
+}
+function mtgTourDue(){
+  try{
+    if(VT.active||LS('vi_tour_mtg')||!LS('vi_tour_done')||LS('vi_demo_mode')==='true')return false;
+    if(typeof state==='undefined'||!state||state.houseMode!=='purchased')return false;
+    if(typeof bdMortgageLines!=='function'||bdMortgageLines().length)return false;
+    if(!visible(document.querySelector('#tab-house .hb-basis')))return false;
+    var busy=document.querySelectorAll('.hbc-ov,#welcome-overlay,#login-overlay,#pro-offer-modal,#tester-welcome,#vi-help.open');
+    for(var i=0;i<busy.length;i++)if(visible(busy[i])&&!busy[i].classList.contains('hidden'))return false;
+    return true;
+  }catch(e){return false}
+}
+function mtgTour(force){
+  if(!force&&!mtgTourDue())return false;
+  LS('vi_tour_mtg','offered');
+  start(MTG_STEPS,{onEnd:function(skipped){LS('vi_tour_mtg',skipped?'skipped':'done');if(skipped)return;
+    setTimeout(function(){var f=document.getElementById('bd-mtg-amt');if(f&&visible(f))try{f.focus({preventScroll:true})}catch(e){}},60)}});
+  return true;
 }
 function key(e){
   if(!VT.active)return;
@@ -35061,6 +35412,7 @@ function init(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!VT.active&&panel.classList.contains('open'))closeHelp()});
 }
 window.viTourStart=function(){start(null)};
+window.viMtgTourMaybe=function(){return mtgTour(false)};
 window.viTourReplay=replay;
 window.viAfterWelcome=afterWelcome;
 window.viHelpToggle=function(){var p=document.getElementById('vi-help');if(p&&p.classList.contains('open'))closeHelp();else openHelp()};
