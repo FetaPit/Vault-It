@@ -117,10 +117,10 @@ PY
 if [ "$MODE" = "--uninstall" ]; then
   settings uninstall
   claude_md ""
-  for f in "$CLAUDE_DIR"/agents/{scout,grunt,architect}.md "$CLAUDE_DIR"/skills/{caveman,handoff}/SKILL.md; do
+  for f in "$CLAUDE_DIR"/agents/{scout,grunt,architect,exec-assistant}.md "$CLAUDE_DIR"/skills/{caveman,handoff,exec-assistant}/SKILL.md; do
     [ -f "$f" ] && grep -qF "$MARK" "$f" && rm "$f"
   done
-  rmdir "$CLAUDE_DIR"/skills/{caveman,handoff} 2>/dev/null || true
+  rmdir "$CLAUDE_DIR"/skills/{caveman,handoff,exec-assistant} 2>/dev/null || true
   rm -rf "$KIT"
   echo "claude-kit removed. Settings backup is next to settings.json."
   exit 0
