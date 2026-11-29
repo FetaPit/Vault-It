@@ -29,15 +29,26 @@ const seed = eval('(' + src.slice(src.indexOf('const seed = (o) =>') + 'const se
       return { minpx: Math.min(...cols.map(c => minpx[c.short]).filter(Boolean)), cols: cols.map(c => ({ short: c.short, col: c.col, fill: last[c.short] || null })) };
     });
     const T = w + 'px ' + theme + ': ';
-    const rgb = (s) => (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+    const rgb = (s) => /^#[0-9a-f]{6}$/i.test(String(s)) ? [1, 3, 5].map(i => parseInt(String(s).slice(i, i + 2), 16)) : (String(s).match(/[\d.]+/g) || []).slice(0, 3).map(Number);   // canvas reports opaque colours as #rrggbb
     const lum = (c) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
     const contrast = (a, bb) => { const A = lum(a), B = lum(bb); return (Math.max(A, B) + .05) / (Math.min(A, B) + .05); };
     ok(r.cols.length >= 4 && r.cols.every(c => c.fill), T + 'every column has a label drawn (' + r.cols.map(c => c.short).join(', ') + ')');
-    // the label colour is the column colour, mixed toward white in 10% steps (one amount t) in 10% steps
-    const tint = (c) => { const L = rgb(c.fill); let best = 1e9; for (let t = 0; t <= .95; t += .1) { const m = c.col.map(v => v + (255 - v) * t); best = Math.min(best, Math.max(...m.map((v, i) => Math.abs(v - L[i])))); } return best; };
-    const bad = r.cols.filter(c => c.fill && tint(c) > 8);
-    ok(bad.length === 0, T + 'each label is its own column\'s colour, lightened only (' + (bad.map(c => c.short + ' ' + c.fill + ' vs ' + c.col).join('; ') || 'all match') + ')');
-    ok(r.cols.every(c => !c.fill || contrast(rgb(c.fill), [8, 8, 8]) >= 4.5), T + 'every label reads on the dark label plate (AA 4.5:1)');
+    if (theme === 'dark') {
+      // Night: the label colour is the column colour, mixed toward white in 10% steps (one amount t)
+      const tint = (c) => { const L = rgb(c.fill); let best = 1e9; for (let t = 0; t <= .95; t += .1) { const m = c.col.map(v => v + (255 - v) * t); best = Math.min(best, Math.max(...m.map((v, i) => Math.abs(v - L[i])))); } return best; };
+      const bad = r.cols.filter(c => c.fill && tint(c) > 8);
+      ok(bad.length === 0, T + 'each label is its own column\'s colour, lightened only (' + (bad.map(c => c.short + ' ' + c.fill + ' vs ' + c.col).join('; ') || 'all match') + ')');
+      ok(r.cols.every(c => !c.fill || contrast(rgb(c.fill), [8, 8, 8]) >= 4.5), T + 'every label reads on the dark label plate (AA 4.5:1)');
+    } else {
+      // Daylight (9b61cd1, labColD in nw3d/engine.js): names sit on paper plates (white at 90%, darkest case [223,226,225]); each label is its
+      // column's colour mixed toward the ink [11,31,34] in 10% steps only until 4.5:1 on the plate, never lightened
+      const ink = [11, 31, 34], plate = [223, 226, 225];
+      const dev = (c) => { const L = rgb(c.fill); let best = 1e9; for (let t = 0; t <= .95; t += .1) { const m = c.col.map((v, i) => v + (ink[i] - v) * t); best = Math.min(best, Math.max(...m.map((v, i) => Math.abs(v - L[i])))); } return best; };
+      const bad = r.cols.filter(c => c.fill && dev(c) > 8);
+      ok(bad.length === 0, T + 'each label is its own column\'s colour, darkened only toward the ink (' + (bad.map(c => c.short + ' ' + c.fill + ' vs ' + c.col).join('; ') || 'all match') + ')');
+      ok(r.cols.every(c => !c.fill || lum(rgb(c.fill)) <= lum(c.col) + 1e-3), T + 'no label is lighter than its column colour');
+      ok(r.cols.every(c => !c.fill || contrast(rgb(c.fill), plate) >= 4.5), T + 'every label reads on the paper plate (AA 4.5:1)');
+    }
     ok(r.minpx >= 10, T + 'label text is at least 10 px (' + r.minpx + ')');
     ok(new Set(r.cols.map(c => c.fill)).size >= 3, T + 'the labels are not all one colour');
     await ctx.close();

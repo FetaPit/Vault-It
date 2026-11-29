@@ -55,7 +55,13 @@ const seed=()=>{if(localStorage.getItem('pos_debt1'))return;localStorage.setItem
   // ---- viewport
   await p.evaluate(()=>showTab('house')); await p.waitForTimeout(900);
   const vp=await p.evaluate(()=>({h:document.getElementById('house-scene').getBoundingClientRect().height,vh:innerHeight}));
-  ok(Math.abs(vp.h-0.75*vp.vh)<4,'house viewport is 75% of the screen height ('+Math.round(vp.h)+' of '+vp.vh+')');
+  // e3780ba: phone 66svh clamped 420-620; desktop window less 200px clamped 520-880 (700 at 900px high)
+  const vw=await p.evaluate(()=>innerWidth);
+  const want=vw<900?Math.min(620,Math.max(420,0.66*vp.vh)):Math.min(880,Math.max(520,vp.vh-200));
+  const oldRule=Math.min(0.75*vp.vh,vw<900?620:880);
+  ok(Math.abs(vp.h-want)<4,'house viewport follows the new rule ('+Math.round(vp.h)+' of '+vp.vh+', want '+Math.round(want)+')');
+  if(vp.vh===900&&vw>=900)ok(Math.abs(vp.h-700)<4,'house viewport is 700px at 900px high ('+Math.round(vp.h)+')');
+  ok(vp.h>=oldRule-4,'house viewport is at least as tall as the old 75% rule ('+Math.round(vp.h)+' vs '+Math.round(oldRule)+')');
   await p.evaluate(()=>showTab('assets')); await p.waitForTimeout(700);
   const vm=await p.evaluate(()=>{const s=[...document.querySelectorAll('#tab-assets .scene')].find(e=>e.offsetParent);return s?s.getBoundingClientRect().height:0;});
   ok(Math.abs(vm-0.75*900)<4,'metals viewport likewise ('+Math.round(vm)+'px)');
