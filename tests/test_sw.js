@@ -43,6 +43,7 @@ const srv = http.createServer((req, res) => {
   const r1 = await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); if (!r) return null; await navigator.serviceWorker.ready; const ks = await caches.keys(); const c = await caches.open(ks[0]); const keys = (await c.keys()).map(k => new URL(k.url).pathname); return { scope: r.scope, caches: ks, keys }; });
   ok(r1 && r1.caches.length === 1 && r1.caches[0] === 'vault-it-' + ver, 'worker registered with the versioned cache: ' + (r1 && r1.caches.join(',')));
   ok(r1 && r1.keys.includes('/index.html') && r1.keys.includes('/manifest.webmanifest') && !r1.keys.includes('/version.json'), 'shell cached, version.json not: ' + (r1 && r1.keys.join(' ')));
+  ok(r1 && r1.keys.includes('/vendor/supabase-js-2.50.0.js'), 'v0.96: supabase-js (our own copy) is in the shell cache, so a return visit loads it with no network');
   const mr = await page.evaluate(async () => { const r = await fetch('./manifest.webmanifest'); return { status: r.status, type: r.headers.get('content-type') }; });
   ok(mr.status === 200 && /manifest\+json|json/.test(mr.type), 'manifest downloads as JSON');
   // offline: the shell still opens

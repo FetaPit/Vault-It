@@ -30,8 +30,14 @@ scriptUrls.delete(base);
 ok(scriptUrls.size >= 10, 'found the outside scripts (' + scriptUrls.size + ')');
 for (const u of scriptUrls) ok(/^sha384-[A-Za-z0-9+/]{64}$/.test(SRI[u] || ''), 'integrity hash for ' + u.replace('https://cdn.jsdelivr.net/npm/', ''));
 ok(!/supabase\.min\.js/.test(html), 'Supabase loads the published file (supabase.js), not a minified copy jsDelivr generates on the fly (its hash could change)');
-const supaTag = /<script[^>]+supabase-js@[^>]+>/.exec(html);
-ok(!!supaTag && /integrity="sha384-/.test(supaTag[0]) && /crossorigin="anonymous"/.test(supaTag[0]), 'the Supabase script tag carries integrity and crossorigin');
+// v0.96 ("Checking your plan" near immediate, owner 29 Nov 2026): supabase-js is our own copy of the exact npm file, served from the app's address.
+// The tag still pins the hash of the published file (the one jsDelivr served), so a changed copy cannot run either.
+const SUPA_NPM = 'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi';   // @supabase/supabase-js@2.50.0 dist/umd/supabase.js
+const supaTag = /<script src="\.\/vendor\/supabase-js-2\.50\.0\.js"[^>]*>/.exec(html);
+ok(!!supaTag && supaTag[0].includes('integrity="' + SUPA_NPM + '"') && /crossorigin="anonymous"/.test(supaTag[0]), 'the Supabase script tag loads our own copy and pins the published file\'s hash');
+{ const crypto = await import('crypto'); const own = 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(new URL('../vendor/supabase-js-2.50.0.js', import.meta.url))).digest('base64');
+  ok(own === SUPA_NPM, 'vendor/supabase-js-2.50.0.js is byte for byte the published npm file (' + own.slice(0, 20) + '…)'); }
+ok(!/cdn\.jsdelivr\.net\/npm\/@supabase/.test(html), 'nothing loads supabase-js from jsDelivr any more');
 const loaders = (html.match(/createElement\('script'\)/g) || []).length;
 const withSri = (html.match(/viSriSet\(/g) || []).length;
 ok(loaders > 0 && withSri >= loaders - 1, 'every script loader sets the hash (' + withSri + ' of ' + loaders + '; Turnstile excepted)');
@@ -40,13 +46,14 @@ if (process.argv.includes('--verify')) {   // re-hash from the npm registry (jsD
   const { execSync } = await import('child_process'); const crypto = await import('crypto'); const os = await import('os'); const path = await import('path');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'sri-'));
   const pk = {};
-  for (const u of Object.keys(SRI)) {
+  const VERIFY = Object.assign({}, SRI, { 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js': SUPA_NPM });   // and our own copy's pinned hash
+  for (const u of Object.keys(VERIFY)) {
     const mm = /^https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^@/]+)@([^/]+)\/(.+)$/.exec(u); if (!mm) { ok(false, 'odd URL ' + u); continue; }
     const key = mm[1] + '@' + mm[2];
     if (!pk[key]) { const t = execSync('npm pack -q ' + key, { cwd: tmp }).toString().trim().split('\n').pop(); const d = path.join(tmp, key.replace(/[@/]/g, '_')); fs.mkdirSync(d); execSync('tar -xzf ' + JSON.stringify(path.join(tmp, t)) + ' -C ' + JSON.stringify(d)); pk[key] = path.join(d, 'package'); }
     const f = path.join(pk[key], mm[3]);
     const h = fs.existsSync(f) ? 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(f)).digest('base64') : 'missing';
-    ok(h === SRI[u], 'hash matches the published file: ' + key + '/' + mm[3]);
+    ok(h === VERIFY[u], 'hash matches the published file: ' + key + '/' + mm[3]);
   }
 }
 

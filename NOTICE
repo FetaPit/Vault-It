@@ -6,6 +6,7 @@ authors and are used under their own licences.
 Used by the app (loaded from a CDN, or embedded)
 - three.js r128 (core, OrbitControls, GLTFLoader), MIT. https://threejs.org
 - Supabase JavaScript client (supabase-js 2.50.0), MIT. https://github.com/supabase/supabase-js
+  Served from the app's own address since v0.96: vendor/supabase-js-2.50.0.js (the published npm file, unchanged) with its licence.
 - ethers 6.13.5, MIT. https://github.com/ethers-io/ethers.js
 - html2canvas 1.4.1, MIT. https://html2canvas.hertzen.com
 - EmailJS browser SDK 4, MIT. https://github.com/emailjs-com/emailjs-sdk
