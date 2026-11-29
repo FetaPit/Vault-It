@@ -509,6 +509,7 @@ function _initSupabase() {
           try { if(typeof renderDebtTab==='function') renderDebtTab(); } catch(e) {}
           try { if(typeof renderAlTab==='function') renderAlTab(); } catch(e) {}
           try { if(typeof renderPioneerCard==='function') renderPioneerCard(); } catch(e) {}
+          try { if(typeof drawChart==='function') drawChart(); } catch(e) {}   // the chart, and with it the Net worth in 3D scene (nw3d/app.js wraps drawChart): its first paint was drawn before the restore (tester journey 'lee', 29 Nov 2026)
         }, 150);
         showToast('Vault restored ✓');
       } else {
@@ -827,6 +828,7 @@ async function _initSupabaseSession() {
       try { if(typeof renderDebtTab==='function') renderDebtTab(); } catch(e) {}
       try { if(typeof renderAlTab==='function') renderAlTab(); } catch(e) {}
       try { if(typeof renderPioneerCard==='function') renderPioneerCard(); } catch(e) {}
+      try { if(typeof drawChart==='function') drawChart(); } catch(e) {}   // the chart, and with it the Net worth in 3D scene (nw3d/app.js wraps drawChart): its first paint was drawn before the restore (tester journey 'lee', 29 Nov 2026)
     }
     setTimeout(function () { try { viPinOfferMaybe(false); } catch (e) {} }, 2500);   // the PIN, offered on a later visit
   } catch(e) {}

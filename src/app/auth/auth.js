@@ -593,6 +593,7 @@ async function _afterVerified(user, email) {
       try { if(typeof renderCashflow==='function') renderCashflow(); } catch(e) {}
       try { if(typeof renderDebtTab==='function') renderDebtTab(); } catch(e) {}
       try { if(typeof renderAlTab==='function') renderAlTab(); } catch(e) {}
+      try { if(typeof drawChart==='function') drawChart(); } catch(e) {}   // the chart, and with it the Net worth in 3D scene (nw3d/app.js wraps drawChart): its first paint was drawn before the restore (tester journey 'lee', 29 Nov 2026)
     }, 150);
     showToast('Vault restored ✓');
   } else {
