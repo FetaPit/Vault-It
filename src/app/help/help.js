@@ -26,6 +26,15 @@ var STEPS=[
   {id:'settings',sel:'#sidebar-toggle',optional:true,title:'Quick view and Settings',body:'Open this side panel for your key numbers. Settings is at the bottom of it: your plan, data, sign-in PIN and a button to replay this tour.'},
   {id:'help',sel:'#vi-help-btn',title:'Help is always here',body:'Tap ? to ask a question, browse the FAQs or replay this tour. That is it. Over to you.'}
 ];
+// The Budget mortgage tour (owner, 29 Nov 2026: "this should be explained in a new tour prompting a new entry in budget tab for mortage with
+// edplainerer and the house buikder will automatically follow the budget applied to mortgage set in the budget. Prompting to allocate money
+// for overpayments which would be manual"). Once per device (vi_tour_mtg), for a Level 2 user whose Budget has no mortgage entry, when the
+// House Builder opens; only after the first-run tour has been offered, so it never stacks on it. Close or Esc skips it; Finish puts the
+// cursor in the Budget mortgage amount. Nothing is entered or moved for them.
+var MTG_STEPS=[
+  {id:'mtg-house',tab:'house',sel:'#tab-house .hb-basis',title:'Your house can follow your Budget',body:'Add your monthly mortgage payment to your Budget and this follows it. Overpayments are never added for you: log each one here by hand when you pay.'},
+  {id:'mtg-budget',tab:'budget',sel:'#bd-mtg',title:'Add your mortgage here',body:'Your monthly mortgage payment. The House Builder uses it to show how much of your home you own. Tap Finish and type it in.'}
+];
 var TOUR_TABS=[['overview','Overview','Net worth, roadmap'],['budget','Budget','Income and spending'],['house','House builder','Your deposit in 3D'],['assets','Assets and liabilities','What you own and owe'],['debt','Debt tracker','Avalanche or snowball']];
 
 // ── knowledge base, also the FAQ list. a: trusted HTML. k: extra search words. act: buttons {l, show:step} or {l, fn:name}.
@@ -93,7 +102,7 @@ function start(steps,opts){
   opts=opts||{};var list=(steps||STEPS).filter(function(s){return !s.when||s.when()});if(!list.length)return;
   closeHelp(true);
   try{if(typeof _sidebarOpen!=='undefined'&&_sidebarOpen&&typeof toggleSidebar==='function')toggleSidebar()}catch(e){}
-  VT.active=true;VT.steps=list;VT.i=0;VT.afterHelp=!!opts.afterHelp;VT.full=!steps;
+  VT.active=true;VT.steps=list;VT.i=0;VT.afterHelp=!!opts.afterHelp;VT.full=!steps;VT.onEnd=typeof opts.onEnd==='function'?opts.onEnd:null;
   var root=document.getElementById('vi-tour');root.classList.add('on');root.setAttribute('aria-hidden','false');
   document.addEventListener('keydown',key,true);window.addEventListener('resize',queue);window.addEventListener('scroll',queue,true);
   show(0);
@@ -106,6 +115,25 @@ function end(skipped){
   if(VT.full){LS('vi_tour_done',skipped?'skipped':'done');try{showTab('overview');window.scrollTo(0,0)}catch(e){}}
   if(VT.full&&!skipped){try{showToast('Tour done. Tap ? any time for help.')}catch(e){}}
   if(VT.afterHelp)setTimeout(function(){openHelp()},150);else{var b=document.getElementById('vi-help-btn');if(b&&visible(b))try{b.focus({preventScroll:true})}catch(e){}}
+  var oe=VT.onEnd;VT.onEnd=null;if(oe)try{oe(!!skipped)}catch(e){}
+}
+function mtgTourDue(){
+  try{
+    if(VT.active||LS('vi_tour_mtg')||!LS('vi_tour_done')||LS('vi_demo_mode')==='true')return false;
+    if(typeof state==='undefined'||!state||state.houseMode!=='purchased')return false;
+    if(typeof bdMortgageLines!=='function'||bdMortgageLines().length)return false;
+    if(!visible(document.querySelector('#tab-house .hb-basis')))return false;
+    var busy=document.querySelectorAll('.hbc-ov,#welcome-overlay,#login-overlay,#pro-offer-modal,#tester-welcome,#vi-help.open');
+    for(var i=0;i<busy.length;i++)if(visible(busy[i])&&!busy[i].classList.contains('hidden'))return false;
+    return true;
+  }catch(e){return false}
+}
+function mtgTour(force){
+  if(!force&&!mtgTourDue())return false;
+  LS('vi_tour_mtg','offered');
+  start(MTG_STEPS,{onEnd:function(skipped){LS('vi_tour_mtg',skipped?'skipped':'done');if(skipped)return;
+    setTimeout(function(){var f=document.getElementById('bd-mtg-amt');if(f&&visible(f))try{f.focus({preventScroll:true})}catch(e){}},60)}});
+  return true;
 }
 function key(e){
   if(!VT.active)return;
@@ -312,6 +340,7 @@ function init(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!VT.active&&panel.classList.contains('open'))closeHelp()});
 }
 window.viTourStart=function(){start(null)};
+window.viMtgTourMaybe=function(){return mtgTour(false)};
 window.viTourReplay=replay;
 window.viAfterWelcome=afterWelcome;
 window.viHelpToggle=function(){var p=document.getElementById('vi-help');if(p&&p.classList.contains('open'))closeHelp();else openHelp()};

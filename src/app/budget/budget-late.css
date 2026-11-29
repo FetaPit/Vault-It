@@ -140,3 +140,16 @@ svg.cf-hov .cf-ln.cf-on{fill-opacity:.62}
 html.cf-big-open,html.cf-big-open body{overflow:hidden}
 @media (min-width:900px){.cf-big{padding:2vh 1.5vw}}
 @media (prefers-reduced-motion:reduce){.cf-big,.cf-big *,.cf-nd,.cf-ln{animation:none!important;transition:none!important}}
+/* The Budget mortgage entry (owner, 29 Nov 2026): the payment the House Builder Level 2 follows (bdRenderMortgage) */
+.bd-mtg{margin:0 0 14px;padding:14px 16px}
+.bd-mtg-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Chakra Petch',sans-serif;font-size:max(.7rem,var(--vi-fs-3));color:var(--tx)}
+.bd-mtg-hd b{font-weight:700}
+.bd-mtg-ic{display:inline-flex}
+.bd-mtg-sub{color:var(--t3);font-family:'DM Sans',sans-serif;font-size:max(.55rem,var(--vi-fs-1))}
+.bd-mtg-sum{margin-left:auto;font-family:'Share Tech Mono',monospace;color:var(--coral)}
+.bd-mtg-ex,.bd-mtg-note{margin:6px 0 0;font-size:max(.55rem,var(--vi-fs-1));line-height:1.5;color:var(--t2)}
+.bd-mtg-note{color:var(--t3)}
+.bd-mtg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bd-mtg-lbl{font-size:max(.55rem,var(--vi-fs-1));color:var(--t2);min-width:8.5em}
+.bd-mtg-row input{flex:1 1 120px;min-width:0;max-width:200px}
+@media (pointer:coarse){.bd-mtg-row input,.bd-mtg-row .btn-add-data{min-height:44px}}
