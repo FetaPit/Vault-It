@@ -65,7 +65,7 @@ Inside OpenCode, `/connect` adds a provider and `/models` picks the model. Keys 
    source ~/.bashrc
    ```
 3. Our `opencode.json` already defines the provider: base URL `https://api.scaleway.ai/v1` (confirmed on several Scaleway pages, OpenAI compatible), key read from `SCW_SECRET_KEY`.
-4. Model ids: the config lists `gemma-4-26b-a4b-it`, an id used in Scaleway's own examples. Check the catalogue for current ids and add the ones you want to the `models` block: scaleway.com/en/docs/managed-inference/reference-content/model-catalog. **UNCONFIRMED** which are current.
+4. Model ids: the config lists `gpt-oss-120b` (default for `eu-scout`, about EUR 0.15 in and 0.60 out per million tokens), `mistral-small-3.2-24b-instruct-2506` (cheapest, about 0.15 / 0.35) and `gemma-4-26b-a4b-it`. Prices and ids come from Session C's search snippets (`docs/plans/infra-options.md` on `claude/infra-options`); the first 1M tokens are reported free. All **UNCONFIRMED**: check Scaleway's model catalogue (scaleway.com/en/docs/managed-inference/reference-content/model-catalog) and fix the `models` block if an id has changed.
 5. Scaleway also documents an OpenCode integration ([integrating Generative APIs with popular tools](https://www.scaleway.com/en/docs/generative-apis/reference-content/integrating-generative-apis-with-popular-tools/)). Read it once; I could not open it.
 6. EU data residency and the data processing terms: **UNCONFIRMED**. Session C is researching this; run the `privacy-legal` plugin over Scaleway's DPA before putting anything sensitive through it. Until then, treat it as "no real user data".
 7. Cost: pay per token, no minimum seen in the search results (**UNCONFIRMED**). Set a billing alert in the Scaleway console before the first run.
