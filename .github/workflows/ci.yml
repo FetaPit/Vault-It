@@ -51,7 +51,8 @@ jobs:
     name: Browser tests (${{ matrix.shard }})
     # pinned (8 Nov 2026): ubuntu-latest is moving to Ubuntu 26, where playwright install --with-deps fails before any test runs
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    # 55 (29 Nov 2026): shard 1 now runs 26 to 40 min with the v0.96 3D tests and the 992-model library sweep; at fa18eff it printed ALL PASSED 30 s after the old 40 min limit cancelled it
+    timeout-minutes: 55
     strategy:
       fail-fast: false
       matrix:
