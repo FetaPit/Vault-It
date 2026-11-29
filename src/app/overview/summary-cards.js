@@ -20,7 +20,8 @@ function renderSummaryCards(){
       {l:VI_LABELS.metals,v:alTotalMetals(),c:'var(--gold)',i:'metals'},
       {l:VI_LABELS.inv,v:alTotalOther(),c:'var(--purple)',i:'inv'},
       {l:VI_LABELS.crypto,v:alTotalCrypto(),c:'var(--teal)',i:'crypto'},
-      {l:VI_LABELS.owed,v:(typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0),c:'var(--blue)',i:'cash'}
+      {l:VI_LABELS.owed,v:(typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0),c:'var(--blue)',i:'cash'},
+      {l:VI_LABELS.liab,v:alLiabAssetTotal(),c:'var(--amber)',i:'warn'}   // owned: the total above includes it, so the rows add up to it
     ];
     var aRows=rows.filter(function(r){return r.v>0;}), aMax=ovScaleMax(aRows.map(function(r){return r.v;}));
     aEl.innerHTML='<div class="ov-sum-total" style="color:var(--teal)">'+gbpFmt(ta)+'</div>'
@@ -39,7 +40,7 @@ function renderSummaryCards(){
   }
   var lEl=document.getElementById('ov-liab-summary');
   if(lEl){
-    var tl=alTotalLiab();
+    var tl=(alState.liabilities||[]).length;
     lEl.innerHTML='<div class="ov-sum-total" style="color:var(--amber)">'+gbpFmt(alLiabAssetTotal())+'</div>'
       +'<div class="ov-sum-empty" style="margin:-6px 0 10px">'+alLiabCostLine()+'</div>'
       +(alState.liabilities.length?(function(){

@@ -49,9 +49,10 @@ function renderAlTab(){
           +'<div class="wi-info">'
           +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px">'
           +'<div class="wi-title" style="font-size:max(.55rem,var(--vi-fs-1))">'+l.name+'</div>'
-          +'<div style="font-family:\'Share Tech Mono\',monospace;font-size:max(.52rem,var(--vi-fs-1));color:var(--re);font-weight:700;text-align:right;flex-shrink:0">'+gbpFmt(dv)+'</div>'
+          +'<div class="li-val" title="Value today, counts towards net worth" style="font-family:\'Share Tech Mono\',monospace;font-size:max(.52rem,var(--vi-fs-1));color:var(--amber);font-weight:700;text-align:right;flex-shrink:0">'+gbpFmt(dv)+'</div>'
           +'</div>'
-          +(l.runningCost>0?'<div class="wi-sub">'+gbpFmt(l.runningCost)+'/mo</div>':'')
+          +'<div class="wi-sub li-kind">Loses value, has running costs, earns no income</div>'
+          +(l.runningCost>0?'<div class="wi-sub">'+gbpFmt(l.runningCost)+'/mo running costs</div>':'')
           +i3dItemCredit(l)
           +(l.depRate>0?'<div class="wi-sub" style="color:var(--re)">↓'+l.depRate+'%/yr</div>':'')
           +(l.est&&l.est.v>0?'<div class="wi-sub" style="font-size:max(.55rem,var(--vi-fs-1))">'+(l.est.srcs&&l.est.srcs.length?'Estimate from '+cfEsc(l.est.srcs.join(', '))+': '+cfEsc(wiMoney(l.est.lo))+' to '+cfEsc(wiMoney(l.est.hi))+', '+cfEsc(l.est.cond||'good')+' condition':'Value set from a second-hand estimate, '+cfEsc(wiMoney(l.est.v)))+'</div>':'')
