@@ -651,6 +651,7 @@ async function _hydrateFromSupabase(uid) {
     _reloadAllState();
     _syncReady = true;
     _flushDirty();
+    try { if (typeof i3dCloudSoon === 'function') i3dCloudSoon(); } catch (e) {}   // model sync: the user's own 3D files on this device that are not in the account yet go up, in the background (assets/item-3d.js)
     return rows.length > 0;
   } catch(e) { _hydrating = false; return false; }
 }

@@ -1,6 +1,6 @@
 // v0.9.1 E29: inventory items take .glb, single-file .gltf, .stl, .obj, .fbx and .3mf (one file per item).
 // Each previews and survives a reload; an old record that only has `glb` still opens; STL is tinted with the item's colour;
-// a file over 25 MB or a wrong type shows a one-line error; no host outside the jsDelivr three@0.128.0 path is used.
+// a file over 100 MB (the most a device opens; v0.96 model sync: 25 MB to 100 MB stay on the device, tests/test_v096_model_sync.js) or a wrong type shows a one-line error; no host outside the jsDelivr three@0.128.0 path is used.
 // Run: node tests/test_v091_inventory_files.js
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -192,9 +192,10 @@ const probe = p => p.evaluate(() => { const V = _i3dView; if (!V || !V.obj) retu
       await p.keyboard.press('Escape');
     }
     // oversize and wrong type: one-line error, nothing saved
-    for (const [nm, buf, re] of [['huge.stl', Buffer.alloc(26 * 1048576), /over 25 MB/], ['notes.pdf', Buffer.from('%PDF-1.4'), /not supported|\.glb/], ['photo.jpg', Buffer.from([255, 216, 255]), /not supported|\.glb/]]) {
+    const HUGE = require('path').join(require('os').tmpdir(), 'vi-huge-' + process.pid + '.stl'); require('fs').writeFileSync(HUGE, ''); require('fs').truncateSync(HUGE, 101 * 1048576); process.on('exit', () => { try { require('fs').unlinkSync(HUGE); } catch (e) {} });   // sparse: 101 MB on paper (Playwright takes a buffer up to 50 MB only)
+    for (const [nm, buf, re] of [['huge.stl', HUGE, /over 100 MB/], ['notes.pdf', Buffer.from('%PDF-1.4'), /not supported|\.glb/], ['photo.jpg', Buffer.from([255, 216, 255]), /not supported|\.glb/]]) {
       await p.evaluate(() => { const it = i3dItem('wi', 14); delete it.model; i3dDel('wi', 14); i3dPick('wi', 14); });
-      await p.setInputFiles('#i3d-modal input[type=file]', { name: nm, mimeType: 'application/octet-stream', buffer: buf });
+      await p.setInputFiles('#i3d-modal input[type=file]', typeof buf === 'string' ? buf : { name: nm, mimeType: 'application/octet-stream', buffer: buf });
       await p.waitForTimeout(500);
       const m = await p.evaluate(() => { const e = document.getElementById('i3d-msg'); return { t: e.textContent, bad: /bad/.test(e.className) }; });
       ok(m.bad && re.test(m.t) && !/\n/.test(m.t), theme + ': ' + nm + ' shows a one-line error (' + m.t + ')');

@@ -3,6 +3,7 @@ function resetVaultData() {if(viBlockEdit())return;
   if (!confirm('RESET FINANCIAL DATA\n\nThis clears your current:\n• Assets & liabilities\n• Debts\n• Cashflow history\n• Business data\n• Achievements & XP\n\nYour profile, plan, and API keys are kept.\n\nEarlier versions stay in Version history & restore for up to 180 days. To remove everything for good, delete your account in Settings.\n\nContinue?')) return;
   var dataKeys = ['pos_al1','pos_debt1','pos_ov1','pos_biz1','pos_ach1','pos4','pos_house','ht3','pos_journey','vi_jrny_events','vi_nw_history','vi_debt','vi_ov'];
   // clear the account's cloud copy too — otherwise signing in brings the old figures straight back
+  try { if (typeof i3dCloudDropAll === 'function') i3dCloudDropAll(); } catch (e) {}   // and the items' 3D files kept with the account (model sync; noted first, so the reload below cannot lose them)
   _resetCloudKeys(dataKeys).then(function(cloudOk) {
     dataKeys.forEach(function(k) { localStorage.removeItem(k); });
     try { var d = _lsJSON('vi_dirty', []).filter(function(k) { return dataKeys.indexOf(k) < 0; }); _lsOrig.call(localStorage, 'vi_dirty', JSON.stringify(d)); } catch (e) {}
