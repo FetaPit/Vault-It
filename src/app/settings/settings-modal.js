@@ -27,7 +27,7 @@ function showSettings(){
   if(em){var u={};try{u=JSON.parse(localStorage.getItem('vi_user')||'{}')||{};}catch(e){}em.textContent=u.email||'This device only (not signed in)';}
   // owner and developer tools: only when the owner flag is set on this device (?owner=1 once; ?owner=0 clears it)
   var own=viOwner(),ot=document.getElementById('set-owner-tools');if(ot)ot.hidden=!own;
-  if(own){[['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-notion-token','notion_token'],['set-founding-link','vi_founding_link'],['set-nft-contract','vi_nft_contract']].forEach(function(x){var el=document.getElementById(x[0]);if(el)el.value=localStorage.getItem(x[1])||'';});}
+  if(own){[['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-founding-link','vi_founding_link'],['set-nft-contract','vi_nft_contract']].forEach(function(x){var el=document.getElementById(x[0]);if(el)el.value=localStorage.getItem(x[1])||'';});}
   _refreshPioneerSettingsUI();
   try{viCheckinPaint();}catch(e){}
   document.getElementById('settings-modal').style.display='flex';
@@ -52,7 +52,7 @@ function viSetCheckinDay(d){
 function viSetPhone(v){var u=_viUserRead();if(!u)return;u.phone=String(v||'').trim();_viUserWrite(u);}
 function viOwner(){try{var q=new URLSearchParams(location.search).get('owner');if(q==='1')localStorage.setItem('vi-owner','1');else if(q==='0')localStorage.removeItem('vi-owner');return localStorage.getItem('vi-owner')==='1';}catch(e){return false;}}
 function saveSettings(){   // owner and developer tools only; the user-facing settings save as you tap them
-  [['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-notion-token','notion_token']].forEach(function(x){var el=document.getElementById(x[0]),v=el&&el.value?el.value.trim():'';if(v)localStorage.setItem(x[1],v);});
+  [['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key']].forEach(function(x){var el=document.getElementById(x[0]),v=el&&el.value?el.value.trim():'';if(v)localStorage.setItem(x[1],v);});
   var fl=(document.getElementById('set-founding-link')||{}).value||'';
   var nc=(document.getElementById('set-nft-contract')||{}).value||'';
   if(fl){localStorage.setItem('vi_founding_link',fl.trim());VI_FOUNDING_LINK=fl.trim();}

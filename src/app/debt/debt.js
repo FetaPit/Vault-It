@@ -43,34 +43,4 @@ function removeOnboardingDebt(){if(viBlockEdit())return;
   showDebtForm();
 }
 function deleteDebt(id){if(viBlockEdit())return;debtState.debts=debtState.debts.filter(function(d){return d.id!==id;});saveDebtState();renderDebtTab();updateKPIs();}
-var CC_LOGOS={
-  'amex':'https://logo.clearbit.com/americanexpress.com',
-  'american express':'https://logo.clearbit.com/americanexpress.com',
-  'visa':'https://logo.clearbit.com/visa.com',
-  'mastercard':'https://logo.clearbit.com/mastercard.com',
-  'barclaycard':'https://logo.clearbit.com/barclaycard.co.uk',
-  'monzo':'https://logo.clearbit.com/monzo.com',
-  'starling':'https://logo.clearbit.com/starlingbank.com',
-  'hsbc':'https://logo.clearbit.com/hsbc.co.uk',
-  'lloyds':'https://logo.clearbit.com/lloyds.com',
-  'halifax':'https://logo.clearbit.com/halifax.co.uk',
-  'natwest':'https://logo.clearbit.com/natwest.com',
-  'santander':'https://logo.clearbit.com/santander.co.uk',
-  'capital one':'https://logo.clearbit.com/capitalone.com',
-  'aqua':'https://logo.clearbit.com/aquacard.co.uk',
-  'vanquis':'https://logo.clearbit.com/vanquis.com',
-  'tesco':'https://logo.clearbit.com/tesco.com',
-  'john lewis':'https://logo.clearbit.com/johnlewis.com',
-  'virgin':'https://logo.clearbit.com/virginmoney.com',
-  'klarna':'https://logo.clearbit.com/klarna.com',
-  'clearpay':'https://logo.clearbit.com/clearpay.com',
-  'paypal':'https://logo.clearbit.com/paypal.com',
-  'creation':'https://logo.clearbit.com/creation.co.uk',
-  'nationwide':'https://logo.clearbit.com/nationwide.co.uk',
-  'marksandspencer':'https://logo.clearbit.com/marksandspencer.com'
-};
-function getCreditCardLogo(name){
-  var n=(name||'').toLowerCase();
-  for(var k in CC_LOGOS){if(n.indexOf(k)!==-1)return CC_LOGOS[k];}
-  return null;
-}
+// (29 Nov 2026) The unused Clearbit card-logo table is gone: it would have told Clearbit which banks and lenders a person uses.

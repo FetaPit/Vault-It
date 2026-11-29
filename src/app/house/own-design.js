@@ -23,7 +23,7 @@ function _hbGltfLoader() {
   var G = window.THREE && (THREE.GLTFLoader || window.GLTFLoader);
   if (G) return Promise.resolve(G);
   return new Promise(function (res, rej) {
-    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; viSriSet(sc, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
     sc.onload = function () { var G2 = THREE.GLTFLoader || window.GLTFLoader; G2 ? res(G2) : rej(new Error('3D file reader unavailable')); };
     sc.onerror = function () { rej(new Error('Could not load the 3D file reader. Check your connection')); };
     document.head.appendChild(sc);

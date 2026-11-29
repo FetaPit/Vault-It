@@ -47,7 +47,7 @@ function _loadEthers() {
   return new Promise(function(resolve, reject) {
     if (window.ethers) { resolve(window.ethers); return; }
     var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js'; viSriSet(s, s.src);
     s.onload = function() { resolve(window.ethers); };
     s.onerror = function() { reject(new Error('ethers.js failed to load')); };
     document.head.appendChild(s);
@@ -167,66 +167,13 @@ function _renderNetworkToggle(on) {
   if (msg) msg.textContent = on ? 'Your profile is visible to fellow founders on the Vault Network.' : 'Network opt-in is off. Your profile is private.';
 }
 
-function _syncNetworkOptIn(on) {
-  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}'); } catch(e) {}
-  if (!u.email) return;
-  var token = localStorage.getItem('notion_token') || '';
-  if (!token) return;
-  var dbId = localStorage.getItem('vi_notion_db_id') || '';
-  if (!dbId) return;
-  var pageId = localStorage.getItem('vi_notion_page_id') || '';
-  if (!pageId) return;
-  var body = { properties: { 'Network Opt-In': { checkbox: on } } };
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/pages/' + pageId), {
-    method: 'PATCH',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' },
-    body: JSON.stringify(body)
-  }).catch(function() {});
-}
+function _syncNetworkOptIn(on) { /* off (29 Nov 2026): it wrote to Notion through a public CORS proxy; see syncToNotion */ }
 
 // ── Community profile grid ────────────────────────────────────
-function loadCommunityProfiles() {
+function loadCommunityProfiles() {   // the founder grid read Notion through a public CORS proxy; off since 29 Nov 2026 (security)
   var grid = document.getElementById('nw-community-grid');
   if (!grid) return;
-  var token = localStorage.getItem('notion_token') || '';
-  var dbId = localStorage.getItem('vi_notion_db_id') || '';
-  if (!token || !dbId) {
-    grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Connect Notion in Settings → Connections to see the live grid.</div>';
-    return;
-  }
-  grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Loading founders…</div>';
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/databases/' + dbId + '/query'), {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' },
-    body: JSON.stringify({ filter: { property: 'Network Opt-In', checkbox: { equals: true } }, page_size: 33 })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(data) {
-    var pages = (data.results || []);
-    if (!pages.length) {
-      grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">No founders have opted in yet. Be the first!</div>';
-      return;
-    }
-    var html = '<div class="nw-profile-grid">';
-    pages.forEach(function(p, i) {
-      var props = p.properties || {};
-      var nameArr = (props['Name'] && props['Name'].title) || [];
-      var name = nameArr.length ? (nameArr[0].plain_text || 'Pioneer') : 'Pioneer';
-      var initials = name.split(' ').slice(0,2).map(function(w){return w[0]||'';}).join('').toUpperCase() || '?';
-      var numProp = props['Adoption Number'];
-      var num = numProp ? (numProp.number || (i+1)) : (i+1);
-      html += '<div class="nw-profile-chip" onclick="openNetworkProfile(\'' + name.replace(/'/g,'') + '\',' + num + ')">'
-        + '<div class="nw-pc-avatar">' + initials + '</div>'
-        + '<div class="nw-pc-name">' + name + '</div>'
-        + '<div class="nw-pc-num">#' + num + '</div>'
-        + '</div>';
-    });
-    html += '</div>';
-    grid.innerHTML = html;
-  })
-  .catch(function() {
-    grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Could not load profiles. Check your Notion token in Settings.</div>';
-  });
+  grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">The founder directory is coming soon.</div>';
 }
 
 function openNetworkProfile(name, num) {

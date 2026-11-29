@@ -79,7 +79,7 @@ var I3D_EXT={glb:1,gltf:1,stl:1,obj:1,fbx:1,'3mf':1};
 var I3D_ACCEPT='.glb,.gltf,.stl,.obj,.fbx,.3mf,model/gltf-binary,model/gltf+json,model/stl,model/obj,model/3mf';
 var I3D_LD={stl:'STLLoader',obj:'OBJLoader',fbx:'FBXLoader','3mf':'3MFLoader'},I3D_LDP={};
 function i3dExt(name){var m=/\.([a-z0-9]+)$/i.exec(name||'');return m?m[1].toLowerCase():'';}
-function i3dScript(src,ready){return new Promise(function(res,rej){if(ready())return res();var sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error('Could not load the 3D file reader. Check the connection and try again.'));};document.head.appendChild(sc);});}
+function i3dScript(src,ready){return new Promise(function(res,rej){if(ready())return res();var sc=document.createElement('script');sc.src=src;viSriSet(sc,src);sc.onload=res;sc.onerror=function(){rej(new Error('Could not load the 3D file reader. Check the connection and try again.'));};document.head.appendChild(sc);});}
 function i3dLoader(fmt){
   if(fmt==='glb'||fmt==='gltf')return _hbGltfLoader();
   var nm=I3D_LD[fmt];if(!nm)return Promise.reject(new Error('That file type is not supported.'));

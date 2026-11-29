@@ -224,55 +224,6 @@ function syncProfileToList(user) {
   syncToNotion(user, 'Profile Form');
 }
 
-var _NOTION_DB = '5521f7f5b75b4c588227240b97008c5f';
-function syncToNotion(user, source) {
-  var token = localStorage.getItem('notion_token') || '';
-  if (!token || !user || !user.email) return;
-  var goalMap = ['Debt Free', 'Build Savings', 'House Deposit', 'Wealth Building'];
-  var props = {
-    'Name':              { title: [{ text: { content: user.name || 'Unknown' } }] },
-    'Email':             { email: user.email },
-    'Profession':        { rich_text: [{ text: { content: user.job || '' } }] },
-    'Dream Profession':  { rich_text: [{ text: { content: user.dream || '' } }] },
-    'Source':            { select: { name: source || 'Profile Form' } },
-    'Status':            { select: { name: 'New' } },
-    'Joined':            { date: { start: (user.joined || new Date().toISOString()).split('T')[0] } }
-  };
-  if (user.saveArch)  props['Saving Archetype']  = { select: { name: user.saveArch } };
-  if (user.spendArch) props['Spending Archetype'] = { select: { name: user.spendArch } };
-  var goalIdx = parseInt(user.goal) || 0;
-  if (goalMap[goalIdx]) props['Goal'] = { select: { name: goalMap[goalIdx] } };
-  // Route through CORS proxy since Notion API blocks direct browser requests
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/pages'), {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer ' + token,
-      'Content-Type':  'application/json',
-      'Notion-Version': '2022-06-28'
-    },
-    body: JSON.stringify({ parent: { database_id: _NOTION_DB }, properties: props })
-  }).then(function(r) {
-    if (r.ok) {
-      return r.json().then(function(data) {
-        showToast('Pioneer synced to Notion ✓');
-        // Extract auto-assigned Pioneer ID and store it on the user profile
-        try {
-          var pid = data && data.properties && data.properties['Pioneer ID'];
-          var num = pid && (pid.unique_id || pid.number);
-          var pioneerNum = num && (num.number !== undefined ? num.number : num);
-          if (pioneerNum) {
-            localStorage.setItem('vi_pioneer_num', String(pioneerNum));
-            var stored = JSON.parse(localStorage.getItem('vi_user') || '{}');
-            stored.pioneerNum = pioneerNum;
-            localStorage.setItem('vi_user', JSON.stringify(stored));
-            _vaultItUser = stored;
-            renderPioneerCard();
-          }
-        } catch(pe) {}
-      });
-    } else {
-      r.text().then(function(t){ console.warn('[Vault-It] Notion sync failed:',r.status,t); showToast('Notion sync failed ('+r.status+'). Check Settings'); });
-    }
-  }).catch(function(e){ console.warn('[Vault-It] Notion fetch error:',e.message); showToast('Notion sync error. Check your connection'); });
-}
-
+// Notion sync is off (29 Nov 2026, security): the Notion API cannot be called from a browser, and routing the owner's token
+// through a public CORS proxy sent it to a third party. If it comes back it will be a server function.
+function syncToNotion(user, source) { /* off */ }

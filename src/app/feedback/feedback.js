@@ -5,7 +5,7 @@
  * During the beta it also keeps a light activity log (screens opened, features used, errors, session length) in our own
  * database; Settings > Share usage turns it off. The server function sorts feedback with Claude and emails the owner. */
 (function(){
-var TRAIL=[],ERRS=[],EVQ=[],SES=null,SES_T0=Date.now(),TAB='overview',TAB_T0=Date.now(),KEY_ACT='vi-fb-activity',FN='tester-feedback',H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+var TRAIL=[],ERRS=[],EVQ=[],SES=null,SES_T0=Date.now(),TAB='overview',TAB_T0=Date.now(),KEY_ACT='vi-fb-activity',FN='tester-feedback',H2C='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
 var shot=null,shotBusy=null,rating=null,moment=null,returnTo=null;
 function now(){return new Date().toISOString()}
 /* labels in the trail: a button's id or short visible text, with every figure removed */
@@ -56,7 +56,7 @@ setInterval(function(){flush(false)},60000);
 document.addEventListener('visibilitychange',function(){if(document.hidden){rec('session_end',null,Date.now()-SES_T0);flush(true)}else{SES_T0=Date.now();rec('session_start')}});
 /* ---- the picture of the screen, every figure hidden before it leaves the device ---- */
 function loadH2C(){if(window.html2canvas)return Promise.resolve(window.html2canvas);
-  return new Promise(function(res,rej){var s=document.createElement('script');s.src=H2C;s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s);setTimeout(function(){rej(new Error('timeout'))},8000)})}
+  return new Promise(function(res,rej){var s=document.createElement('script');s.src=H2C;viSriSet(s,H2C);s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s);setTimeout(function(){rej(new Error('timeout'))},8000)})}
 /* html2canvas 1.4.1 cannot read CSS color-mix() (owner, 19 Nov 2026: the picture failed on Overview and Budget). In the copy only, never in the app,
  * each color-mix(...) becomes a plain translucent grey, so the library can parse every rule. The picture is for finding bugs and is pixelated and masked anyway. */
 function plainMix(t){var o='',i=0,k;while((k=t.indexOf('color-mix(',i))>=0){o+=t.slice(i,k);var d=0,j=k+9;for(;j<t.length;j++){if(t[j]==='(')d++;else if(t[j]===')'){d--;if(!d)break}}o+='rgba(136,153,170,.3)';i=j+1}return o+t.slice(i)}

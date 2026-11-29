@@ -123,8 +123,8 @@ const seed = (o) => {
     ok(S.claude === 'sk-ant-saved' && S.cg === 'CG-saved', 'saved keys are kept, not wiped');
     await p.context().close();
     const q = await open({ theme: 'dark', w: 1100, owner: true }); await showS(q);
-    const V = await q.evaluate(() => { const vis = i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }; return { sec: vis('set-owner-tools'), notion: vis('set-notion-token'), claude: vis('set-claude-key'), val: (document.getElementById('set-claude-key') || {}).value }; });
-    ok(V.sec && V.notion && V.claude && V.val === 'sk-ant-saved', 'owner flag shows the owner section with the saved key');
+    const V = await q.evaluate(() => { const vis = i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }; return { sec: vis('set-owner-tools'), claude: vis('set-claude-key'), val: (document.getElementById('set-claude-key') || {}).value }; });
+    ok(V.sec && V.claude && V.val === 'sk-ant-saved', 'owner flag shows the owner section with the saved key (the Notion field is gone since 29 Nov 2026)');
     await q.context().close();
   }
 

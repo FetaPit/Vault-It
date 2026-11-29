@@ -493,27 +493,6 @@ async function _sendOTP(email) {
   }
 }
 
-function _tryEmailJSOTP(email, code) {
-  var svcId  = localStorage.getItem('emailjs_service_id') || '';
-  var tplId  = localStorage.getItem('emailjs_template_id') || '';
-  var pubKey = localStorage.getItem('emailjs_public_key') || '';
-  if (!svcId || !tplId || !pubKey) return; // not configured — code shown on screen
-  if (typeof emailjs === 'undefined') {
-    var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
-    s.onload = function() {
-      emailjs.init(pubKey);
-      emailjs.send(svcId, tplId, { to_email: email, otp_code: code, app_name: 'Vault-It' })
-        .then(function() { showToast('Code emailed to ' + email + ' ✓'); })
-        .catch(function() { /* screen code is the fallback */ });
-    };
-    document.head.appendChild(s);
-  } else {
-    emailjs.send(svcId, tplId, { to_email: email, otp_code: code, app_name: 'Vault-It' })
-      .catch(function() {});
-  }
-}
-
 // Everything that happens once a Supabase session exists (e-mail code OR e-mail + PIN)
 // Everything this device keeps for a person (data, settings, keys, photos, saved designs). Sign-in tokens (sb-…) can be kept.
 function _wipeDeviceData(keepAuth) {

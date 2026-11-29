@@ -55,7 +55,7 @@ const step = page => page.evaluate(() => document.querySelector('.auth-step.acti
   // every outside company the app or its server functions talk to must be in the notice (so a new one cannot slip in silently)
   const fsx = require('fs'), lg = legal;
   const hostsOf = (txt) => [...new Set([...txt.matchAll(/https?:\/\/([A-Za-z0-9.-]+\.[a-z]{2,})/g)].map(m => m[1]))];
-  const COVERED = { 'logo.clearbit.com': /Clearbit/, 'www.google.com': /Google/, 'cdn.jsdelivr.net': /jsDelivr/, 'cdnjs.cloudflare.com': /cdnjs/, 'open.er-api.com': /ExchangeRate-API/, 'api.coingecko.com': /CoinGecko/,
+  const COVERED = { 'www.google.com': /Google/, 'cdn.jsdelivr.net': /jsDelivr/, 'open.er-api.com': /ExchangeRate-API/, 'api.coingecko.com': /CoinGecko/,
     'api.metals.live': /metals\.live/, 'fonts.googleapis.com': /Google Fonts/, 'api.anthropic.com': /Anthropic/, 'www.alphavantage.co': /Alpha Vantage/, 'metals-api.com': /metals-api\.com/, 'buy.stripe.com': /Stripe/, 'legpubblzgknxdtvsant.supabase.co': /Supabase/, 'fetapit.github.io': /GitHub/,
     'api.resend.com': /Resend/, 'query1.finance.yahoo.com': /Yahoo/, 'query2.finance.yahoo.com': /Yahoo/, 'api.meshy.ai': /Meshy/, 'api.openverse.org': /Openverse/, 'esm.sh': /Supabase/, 'challenges.cloudflare.com': /Turnstile/,
     'api.discogs.com': /Discogs/, 'www.discogs.com': /Discogs/, 'api.ebay.com': /eBay/, 'www.ebay.co.uk': /eBay/, 'api.reverb.com': /Reverb/, 'www.pricecharting.com': /PriceCharting/ };

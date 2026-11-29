@@ -228,6 +228,24 @@ html,body{overflow-x:clip}
 .footer-version{display:none}
 </style>
 <script>
+// Integrity hashes for every outside script (29 Nov 2026, security): the browser refuses a file whose bytes differ, so a
+// tampered copy on the CDN cannot run here. Hashes are of the published npm files, which jsDelivr serves byte for byte
+// (re-check with: node tests/test_security_quick_wins.mjs --verify). Turnstile is the one exception: Cloudflare serves it
+// unversioned and does not support SRI for it.
+var VI_SRI = {
+  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js': 'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js': 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js': 'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js': 'sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js': 'sha384-z5TPRpmZ+60mv8LqyHeCA0HTTbGjLyhJPjpEb4c4mgqrdWC1zM5Sn5pSRmknOjK8',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js': 'sha384-QF8EmP6pyNE+i7WmcltzC4ddzFVKDxfn5WD5gXyKTSE4SCw0R25TI+q0LUlnf7tq',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js': 'sha384-UWFC8mrevmKCZhKbJ/8/dqLrRAvHArRwJCKjwruJuXyhsebGMFsIK5zrn+R9r+fT',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js': 'sha384-2p/UEtsvNhL+wOAYuEC0nPIxmadBIxZnUrgBcwTle8Ur/abmFqGeiNvkFDHGocOM',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/3MFLoader.js': 'sha384-Qf3iW6qbvjv2SYq9fcW25m3HbcU4WOSbvQGkrr4V7LWFhtgBewCtl3w7IMdY8o6o',
+  'https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js': 'sha384-NRAZj94DQk3dgtsOZzVYHbYVV1DFkF5QhL5RRxF0ILZLi6OQ7CsMlun748D42JbO',
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js': 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'
+};
+function viSriSet(el, url) { var h = VI_SRI[url]; if (h) { el.integrity = h; el.crossOrigin = 'anonymous'; } return el; }
 // three.js r128 (about 1 MB of script) is fetched on first need, not with the page: the house tab, the 3D cash and metals stages
 // and a 3D item ask for it with viThree(cb); the first paint no longer waits for it. Once the page has loaded and sits idle it is
 // fetched in the background anyway (unless the browser asks to save data), so the house tab opens without a wait.
@@ -258,7 +276,7 @@ function viThree(cb, fail) {   // cb runs once THREE, GLTFLoader and OrbitContro
   VI_THREE.state = 1;
   (function next(i) {
     if (i >= VI_THREE.urls.length) return viThreeReady();
-    var sc = document.createElement('script'); sc.src = VI_THREE.urls[i]; sc.async = false; sc.setAttribute('data-vi', 'three');
+    var sc = document.createElement('script'); sc.src = VI_THREE.urls[i]; viSriSet(sc, VI_THREE.urls[i]); sc.async = false; sc.setAttribute('data-vi', 'three');
     sc.onload = function () { next(i + 1); };
     sc.onerror = function () { console.warn('[Vault-It] 3D engine download failed', VI_THREE.urls[i]); viThreeFailed(); };
     document.head.appendChild(sc);
@@ -11080,7 +11098,7 @@ html.vi-scene-on[data-ah="welcome"] #welcome-overlay{background:rgb(var(--panel-
 .auth-pin-key:active{background:rgb(var(--teal-rgb) / .15);transform:scale(.96)}
 .auth-pin-key.del{color:var(--em);font-size:max(.6rem,var(--vi-fs-2))}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
 <style id="vi-v3-css">
 /* ── Cash flow v3 ── */
 .cf-legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 6px;font-family:'Share Tech Mono',monospace;font-size:max(.5rem,var(--vi-fs-1));color:var(--t2)}
@@ -14516,8 +14534,6 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       <div class="set-owner-test"><button class="set-btn" type="button" onclick="testApiKey('claude')">Test</button><span id="test-claude-result" class="settings-hint"></span></div>
       <label class="ov-kpi-lbl" for="set-meshy-key">Meshy AI key</label>
       <input type="password" id="set-meshy-key" class="al-inp" placeholder="msy_..." style="width:100%;margin:4px 0 10px">
-      <label class="ov-kpi-lbl" for="set-notion-token">Notion integration token</label>
-      <input type="password" id="set-notion-token" class="al-inp" placeholder="ntn_..." style="width:100%;margin:4px 0 10px">
       <label class="ov-kpi-lbl" for="set-founding-link">Founding Licence Stripe link</label>
       <input type="text" id="set-founding-link" class="al-inp" placeholder="https://buy.stripe.com/..." style="width:100%;margin:4px 0 10px">
       <label class="ov-kpi-lbl" for="set-nft-contract">Pioneer NFT contract address (Shibarium)</label>
@@ -18301,7 +18317,7 @@ function _hbGltfLoader() {
   var G = window.THREE && (THREE.GLTFLoader || window.GLTFLoader);
   if (G) return Promise.resolve(G);
   return new Promise(function (res, rej) {
-    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; viSriSet(sc, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
     sc.onload = function () { var G2 = THREE.GLTFLoader || window.GLTFLoader; G2 ? res(G2) : rej(new Error('3D file reader unavailable')); };
     sc.onerror = function () { rej(new Error('Could not load the 3D file reader. Check your connection')); };
     document.head.appendChild(sc);
@@ -20760,27 +20776,6 @@ async function _sendOTP(email) {
     _authErr('Connection error (' + (e && e.message ? e.message : 'unknown') + '). Check your signal and try again.');
   } finally {
     if (btn) { btn.textContent = 'Continue →'; btn.disabled = false; }
-  }
-}
-
-function _tryEmailJSOTP(email, code) {
-  var svcId  = localStorage.getItem('emailjs_service_id') || '';
-  var tplId  = localStorage.getItem('emailjs_template_id') || '';
-  var pubKey = localStorage.getItem('emailjs_public_key') || '';
-  if (!svcId || !tplId || !pubKey) return; // not configured — code shown on screen
-  if (typeof emailjs === 'undefined') {
-    var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
-    s.onload = function() {
-      emailjs.init(pubKey);
-      emailjs.send(svcId, tplId, { to_email: email, otp_code: code, app_name: 'Vault-It' })
-        .then(function() { showToast('Code emailed to ' + email + ' ✓'); })
-        .catch(function() { /* screen code is the fallback */ });
-    };
-    document.head.appendChild(s);
-  } else {
-    emailjs.send(svcId, tplId, { to_email: email, otp_code: code, app_name: 'Vault-It' })
-      .catch(function() {});
   }
 }
 
@@ -25116,7 +25111,7 @@ var I3D_EXT={glb:1,gltf:1,stl:1,obj:1,fbx:1,'3mf':1};
 var I3D_ACCEPT='.glb,.gltf,.stl,.obj,.fbx,.3mf,model/gltf-binary,model/gltf+json,model/stl,model/obj,model/3mf';
 var I3D_LD={stl:'STLLoader',obj:'OBJLoader',fbx:'FBXLoader','3mf':'3MFLoader'},I3D_LDP={};
 function i3dExt(name){var m=/\.([a-z0-9]+)$/i.exec(name||'');return m?m[1].toLowerCase():'';}
-function i3dScript(src,ready){return new Promise(function(res,rej){if(ready())return res();var sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=function(){rej(new Error('Could not load the 3D file reader. Check the connection and try again.'));};document.head.appendChild(sc);});}
+function i3dScript(src,ready){return new Promise(function(res,rej){if(ready())return res();var sc=document.createElement('script');sc.src=src;viSriSet(sc,src);sc.onload=res;sc.onerror=function(){rej(new Error('Could not load the 3D file reader. Check the connection and try again.'));};document.head.appendChild(sc);});}
 function i3dLoader(fmt){
   if(fmt==='glb'||fmt==='gltf')return _hbGltfLoader();
   var nm=I3D_LD[fmt];if(!nm)return Promise.reject(new Error('That file type is not supported.'));
@@ -25842,37 +25837,7 @@ function removeOnboardingDebt(){if(viBlockEdit())return;
   showDebtForm();
 }
 function deleteDebt(id){if(viBlockEdit())return;debtState.debts=debtState.debts.filter(function(d){return d.id!==id;});saveDebtState();renderDebtTab();updateKPIs();}
-var CC_LOGOS={
-  'amex':'https://logo.clearbit.com/americanexpress.com',
-  'american express':'https://logo.clearbit.com/americanexpress.com',
-  'visa':'https://logo.clearbit.com/visa.com',
-  'mastercard':'https://logo.clearbit.com/mastercard.com',
-  'barclaycard':'https://logo.clearbit.com/barclaycard.co.uk',
-  'monzo':'https://logo.clearbit.com/monzo.com',
-  'starling':'https://logo.clearbit.com/starlingbank.com',
-  'hsbc':'https://logo.clearbit.com/hsbc.co.uk',
-  'lloyds':'https://logo.clearbit.com/lloyds.com',
-  'halifax':'https://logo.clearbit.com/halifax.co.uk',
-  'natwest':'https://logo.clearbit.com/natwest.com',
-  'santander':'https://logo.clearbit.com/santander.co.uk',
-  'capital one':'https://logo.clearbit.com/capitalone.com',
-  'aqua':'https://logo.clearbit.com/aquacard.co.uk',
-  'vanquis':'https://logo.clearbit.com/vanquis.com',
-  'tesco':'https://logo.clearbit.com/tesco.com',
-  'john lewis':'https://logo.clearbit.com/johnlewis.com',
-  'virgin':'https://logo.clearbit.com/virginmoney.com',
-  'klarna':'https://logo.clearbit.com/klarna.com',
-  'clearpay':'https://logo.clearbit.com/clearpay.com',
-  'paypal':'https://logo.clearbit.com/paypal.com',
-  'creation':'https://logo.clearbit.com/creation.co.uk',
-  'nationwide':'https://logo.clearbit.com/nationwide.co.uk',
-  'marksandspencer':'https://logo.clearbit.com/marksandspencer.com'
-};
-function getCreditCardLogo(name){
-  var n=(name||'').toLowerCase();
-  for(var k in CC_LOGOS){if(n.indexOf(k)!==-1)return CC_LOGOS[k];}
-  return null;
-}
+// (29 Nov 2026) The unused Clearbit card-logo table is gone: it would have told Clearbit which banks and lenders a person uses.
 // ═══════════════════════════════════════════════════════════════
 // 3D CREDIT CARDS — real ID-1 proportions (85.60 × 53.98 mm, 0.76 mm thick, 3.18 mm corner radius).
 // The issuer is read from the card's name (and an optional issuer/network the user sets); the card gets that issuer's
@@ -27431,7 +27396,7 @@ function _loadEthers() {
   return new Promise(function(resolve, reject) {
     if (window.ethers) { resolve(window.ethers); return; }
     var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js'; viSriSet(s, s.src);
     s.onload = function() { resolve(window.ethers); };
     s.onerror = function() { reject(new Error('ethers.js failed to load')); };
     document.head.appendChild(s);
@@ -27551,66 +27516,13 @@ function _renderNetworkToggle(on) {
   if (msg) msg.textContent = on ? 'Your profile is visible to fellow founders on the Vault Network.' : 'Network opt-in is off. Your profile is private.';
 }
 
-function _syncNetworkOptIn(on) {
-  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}'); } catch(e) {}
-  if (!u.email) return;
-  var token = localStorage.getItem('notion_token') || '';
-  if (!token) return;
-  var dbId = localStorage.getItem('vi_notion_db_id') || '';
-  if (!dbId) return;
-  var pageId = localStorage.getItem('vi_notion_page_id') || '';
-  if (!pageId) return;
-  var body = { properties: { 'Network Opt-In': { checkbox: on } } };
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/pages/' + pageId), {
-    method: 'PATCH',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' },
-    body: JSON.stringify(body)
-  }).catch(function() {});
-}
+function _syncNetworkOptIn(on) { /* off (29 Nov 2026): it wrote to Notion through a public CORS proxy; see syncToNotion */ }
 
 // ── Community profile grid ────────────────────────────────────
-function loadCommunityProfiles() {
+function loadCommunityProfiles() {   // the founder grid read Notion through a public CORS proxy; off since 29 Nov 2026 (security)
   var grid = document.getElementById('nw-community-grid');
   if (!grid) return;
-  var token = localStorage.getItem('notion_token') || '';
-  var dbId = localStorage.getItem('vi_notion_db_id') || '';
-  if (!token || !dbId) {
-    grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Connect Notion in Settings → Connections to see the live grid.</div>';
-    return;
-  }
-  grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Loading founders…</div>';
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/databases/' + dbId + '/query'), {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' },
-    body: JSON.stringify({ filter: { property: 'Network Opt-In', checkbox: { equals: true } }, page_size: 33 })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(data) {
-    var pages = (data.results || []);
-    if (!pages.length) {
-      grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">No founders have opted in yet. Be the first!</div>';
-      return;
-    }
-    var html = '<div class="nw-profile-grid">';
-    pages.forEach(function(p, i) {
-      var props = p.properties || {};
-      var nameArr = (props['Name'] && props['Name'].title) || [];
-      var name = nameArr.length ? (nameArr[0].plain_text || 'Pioneer') : 'Pioneer';
-      var initials = name.split(' ').slice(0,2).map(function(w){return w[0]||'';}).join('').toUpperCase() || '?';
-      var numProp = props['Adoption Number'];
-      var num = numProp ? (numProp.number || (i+1)) : (i+1);
-      html += '<div class="nw-profile-chip" onclick="openNetworkProfile(\'' + name.replace(/'/g,'') + '\',' + num + ')">'
-        + '<div class="nw-pc-avatar">' + initials + '</div>'
-        + '<div class="nw-pc-name">' + name + '</div>'
-        + '<div class="nw-pc-num">#' + num + '</div>'
-        + '</div>';
-    });
-    html += '</div>';
-    grid.innerHTML = html;
-  })
-  .catch(function() {
-    grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Could not load profiles. Check your Notion token in Settings.</div>';
-  });
+  grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">The founder directory is coming soon.</div>';
 }
 
 function openNetworkProfile(name, num) {
@@ -27720,7 +27632,7 @@ function showSettings(){
   if(em){var u={};try{u=JSON.parse(localStorage.getItem('vi_user')||'{}')||{};}catch(e){}em.textContent=u.email||'This device only (not signed in)';}
   // owner and developer tools: only when the owner flag is set on this device (?owner=1 once; ?owner=0 clears it)
   var own=viOwner(),ot=document.getElementById('set-owner-tools');if(ot)ot.hidden=!own;
-  if(own){[['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-notion-token','notion_token'],['set-founding-link','vi_founding_link'],['set-nft-contract','vi_nft_contract']].forEach(function(x){var el=document.getElementById(x[0]);if(el)el.value=localStorage.getItem(x[1])||'';});}
+  if(own){[['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-founding-link','vi_founding_link'],['set-nft-contract','vi_nft_contract']].forEach(function(x){var el=document.getElementById(x[0]);if(el)el.value=localStorage.getItem(x[1])||'';});}
   _refreshPioneerSettingsUI();
   try{viCheckinPaint();}catch(e){}
   document.getElementById('settings-modal').style.display='flex';
@@ -27745,7 +27657,7 @@ function viSetCheckinDay(d){
 function viSetPhone(v){var u=_viUserRead();if(!u)return;u.phone=String(v||'').trim();_viUserWrite(u);}
 function viOwner(){try{var q=new URLSearchParams(location.search).get('owner');if(q==='1')localStorage.setItem('vi-owner','1');else if(q==='0')localStorage.removeItem('vi-owner');return localStorage.getItem('vi-owner')==='1';}catch(e){return false;}}
 function saveSettings(){   // owner and developer tools only; the user-facing settings save as you tap them
-  [['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-notion-token','notion_token']].forEach(function(x){var el=document.getElementById(x[0]),v=el&&el.value?el.value.trim():'';if(v)localStorage.setItem(x[1],v);});
+  [['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key']].forEach(function(x){var el=document.getElementById(x[0]),v=el&&el.value?el.value.trim():'';if(v)localStorage.setItem(x[1],v);});
   var fl=(document.getElementById('set-founding-link')||{}).value||'';
   var nc=(document.getElementById('set-nft-contract')||{}).value||'';
   if(fl){localStorage.setItem('vi_founding_link',fl.trim());VI_FOUNDING_LINK=fl.trim();}
@@ -31202,58 +31114,9 @@ function syncProfileToList(user) {
   syncToNotion(user, 'Profile Form');
 }
 
-var _NOTION_DB = '5521f7f5b75b4c588227240b97008c5f';
-function syncToNotion(user, source) {
-  var token = localStorage.getItem('notion_token') || '';
-  if (!token || !user || !user.email) return;
-  var goalMap = ['Debt Free', 'Build Savings', 'House Deposit', 'Wealth Building'];
-  var props = {
-    'Name':              { title: [{ text: { content: user.name || 'Unknown' } }] },
-    'Email':             { email: user.email },
-    'Profession':        { rich_text: [{ text: { content: user.job || '' } }] },
-    'Dream Profession':  { rich_text: [{ text: { content: user.dream || '' } }] },
-    'Source':            { select: { name: source || 'Profile Form' } },
-    'Status':            { select: { name: 'New' } },
-    'Joined':            { date: { start: (user.joined || new Date().toISOString()).split('T')[0] } }
-  };
-  if (user.saveArch)  props['Saving Archetype']  = { select: { name: user.saveArch } };
-  if (user.spendArch) props['Spending Archetype'] = { select: { name: user.spendArch } };
-  var goalIdx = parseInt(user.goal) || 0;
-  if (goalMap[goalIdx]) props['Goal'] = { select: { name: goalMap[goalIdx] } };
-  // Route through CORS proxy since Notion API blocks direct browser requests
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/pages'), {
-    method: 'POST',
-    headers: {
-      'Authorization': 'Bearer ' + token,
-      'Content-Type':  'application/json',
-      'Notion-Version': '2022-06-28'
-    },
-    body: JSON.stringify({ parent: { database_id: _NOTION_DB }, properties: props })
-  }).then(function(r) {
-    if (r.ok) {
-      return r.json().then(function(data) {
-        showToast('Pioneer synced to Notion ✓');
-        // Extract auto-assigned Pioneer ID and store it on the user profile
-        try {
-          var pid = data && data.properties && data.properties['Pioneer ID'];
-          var num = pid && (pid.unique_id || pid.number);
-          var pioneerNum = num && (num.number !== undefined ? num.number : num);
-          if (pioneerNum) {
-            localStorage.setItem('vi_pioneer_num', String(pioneerNum));
-            var stored = JSON.parse(localStorage.getItem('vi_user') || '{}');
-            stored.pioneerNum = pioneerNum;
-            localStorage.setItem('vi_user', JSON.stringify(stored));
-            _vaultItUser = stored;
-            renderPioneerCard();
-          }
-        } catch(pe) {}
-      });
-    } else {
-      r.text().then(function(t){ console.warn('[Vault-It] Notion sync failed:',r.status,t); showToast('Notion sync failed ('+r.status+'). Check Settings'); });
-    }
-  }).catch(function(e){ console.warn('[Vault-It] Notion fetch error:',e.message); showToast('Notion sync error. Check your connection'); });
-}
-
+// Notion sync is off (29 Nov 2026, security): the Notion API cannot be called from a browser, and routing the owner's token
+// through a public CORS proxy sent it to a third party. If it comes back it will be a server function.
+function syncToNotion(user, source) { /* off */ }
 // ── TASK 5: PRIVACY + TERMS ─────────────────────────────────────
 function showLegalModal(title, body) {
   var existing = document.getElementById('legal-modal');
@@ -31288,9 +31151,9 @@ function showPrivacy() {
       + '<li><strong>Stripe</strong>: takes payments for Vaulter and Pioneer (each monthly or yearly) and the Lifetime licence. When you pay, Stripe receives your email address, your card details and your Vault-It account reference, and sends our server a signed record of the payment (the plan, and when it renews or ends).</li>'
       + '<li><strong>Resend</strong>: delivers your sign-in emails (your email address and the code) and the beta-list emails. If it is unavailable, Supabase’s own mailer is used for sign-in emails instead.</li>'
       + '<li><strong>Cloudflare</strong>: serves the app’s web pages and our domain’s DNS, and runs the “are you human” check (Turnstile) when you ask for a sign-in code or join the beta list. It sees your IP address. <strong>GitHub Pages</strong> serves the older address in the same way.</li>'
-      + '<li><strong>jsDelivr, cdnjs (Cloudflare) and Google Fonts</strong>: deliver code libraries and fonts to your browser, and see your IP address.</li></ul>',
-    '<p>Some screens fetch things straight from your browser, so the company sees your IP address: <strong>Google</strong> (small bank, provider, company and ticker logos; it is told the website of each bank, card, investment provider or company you add), <strong>Clearbit</strong> (logos for well-known card providers), <strong>ExchangeRate-API</strong> (exchange rates, each time you open the app), <strong>CoinGecko</strong> and <strong>metals.live</strong> (live prices, only if you use Live Prices; CoinGecko learns which coins you hold), and <strong>Openverse</strong> (run by WordPress.org; only if you use photo search, which sends your search words).</p>',
-    '<p>Only if you use these features: <strong>Anthropic (Claude)</strong> reads the feedback you send (your words, your rating, the screen you were on and your last few taps; never your figures) to sort it for us; answers questions you ask the in-app help guide when it has no ready answer (your question with amounts removed and the guide\u2019s own text; never your figures); and receives the whole screenshot you upload to read your holdings (so crop out names and account numbers first) and may keep it for a limited period under its own terms; Vault-It does not store it. <strong>Yahoo Finance</strong> supplies share prices via our server (ticker symbols and search words are sent, never your name or email). <strong>Discogs</strong> supplies asking prices for records when you tap Search second-hand prices on a wealth item: the item words you can edit, its kind and its condition are sent via our server (never your name, email or figures; item names can be personal, so keep them general if you prefer), and we keep only the resulting numbers, not the listings. We may switch on <strong>eBay</strong>, <strong>Reverb</strong> and <strong>PriceCharting</strong> for the same search once their approval is in, in the same way. The \u201cSearch eBay sold items\u201d and \u201cSearch Discogs\u201d links open those sites in a new tab with the item words in the address. <strong>Meshy</strong> creates 3D house designs from text you type (sent via our server, along with your Meshy key, which we do not store). The free 3D models you can pick for a wealth or liability item come from a library bundled with Vault-It itself, served from this same address: a model is downloaded only when you pick or open one, no outside service is contacted, and CC-BY models are credited in the item and in the 3D model credits panel. 3D files you upload stay on your device; only a small preview picture is saved with the item. <strong>Stripe</strong> handles payment when you choose a plan; we never see your card. <strong>Alpha Vantage</strong> and <strong>metals-api.com</strong> are contacted from your browser, with a key, only if an earlier version of the app saved one on this device. The bank, broker and exchange connections in Settings are locked for a future release: they connect to nothing and never ask for your details. Settings also holds owner-only connections (Notion, Claude, Meshy); they do nothing unless someone enters keys for them.</p>',
+      + '<li><strong>jsDelivr and Google Fonts</strong>: deliver code libraries and fonts to your browser, and see your IP address.</li></ul>',
+    '<p>Some screens fetch things straight from your browser, so the company sees your IP address: <strong>Google</strong> (small bank, provider, company and ticker logos; it is told the website of each bank, card, investment provider or company you add), <strong>ExchangeRate-API</strong> (exchange rates, each time you open the app), <strong>CoinGecko</strong> and <strong>metals.live</strong> (live prices, only if you use Live Prices; CoinGecko learns which coins you hold), and <strong>Openverse</strong> (run by WordPress.org; only if you use photo search, which sends your search words).</p>',
+    '<p>Only if you use these features: <strong>Anthropic (Claude)</strong> reads the feedback you send (your words, your rating, the screen you were on and your last few taps; never your figures) to sort it for us; answers questions you ask the in-app help guide when it has no ready answer (your question with amounts removed and the guide\u2019s own text; never your figures); and receives the whole screenshot you upload to read your holdings (so crop out names and account numbers first) and may keep it for a limited period under its own terms; Vault-It does not store it. <strong>Yahoo Finance</strong> supplies share prices via our server (ticker symbols and search words are sent, never your name or email). <strong>Discogs</strong> supplies asking prices for records when you tap Search second-hand prices on a wealth item: the item words you can edit, its kind and its condition are sent via our server (never your name, email or figures; item names can be personal, so keep them general if you prefer), and we keep only the resulting numbers, not the listings. We may switch on <strong>eBay</strong>, <strong>Reverb</strong> and <strong>PriceCharting</strong> for the same search once their approval is in, in the same way. The \u201cSearch eBay sold items\u201d and \u201cSearch Discogs\u201d links open those sites in a new tab with the item words in the address. <strong>Meshy</strong> creates 3D house designs from text you type (sent via our server, along with your Meshy key, which we do not store). The free 3D models you can pick for a wealth or liability item come from a library bundled with Vault-It itself, served from this same address: a model is downloaded only when you pick or open one, no outside service is contacted, and CC-BY models are credited in the item and in the 3D model credits panel. 3D files you upload stay on your device; only a small preview picture is saved with the item. <strong>Stripe</strong> handles payment when you choose a plan; we never see your card. <strong>Alpha Vantage</strong> and <strong>metals-api.com</strong> are contacted from your browser, with a key, only if an earlier version of the app saved one on this device. The bank, broker and exchange connections in Settings are locked for a future release: they connect to nothing and never ask for your details. Settings also holds owner-only connections (Claude, Meshy); they do nothing unless someone enters keys for them.</p>',
     '<p>Some of these companies are in the United States. Where data goes outside the UK it relies on the safeguards those companies provide, such as approved contract terms. Our website and app contain no advertising trackers, pixels or third-party analytics. During the beta the app records how it is used (screens opened, features used, errors and how long a visit lasts, never your figures or what you type) in our own database, to improve it; you can switch this off in Settings (Share usage). Feedback you send from the app is stored by us with the screen you were on, your last few taps and, unless you untick it, a picture of that screen with every figure hidden. If we advertise on social media, the link only carries a campaign tag, which we store with your beta-list sign-up.</p>',
     _lh('How it is protected, and what that does not mean'),
     '<p>Your data is encrypted in transit (HTTPS) and at rest by our database provider, and database rules stop one user reading another’s data. Sign-in is by emailed code or your Google account, and an optional PIN with lock-outs against guessing. <strong>It is not end-to-end encrypted</strong>: the person running Vault-It has technical access to the database for support and security. We do not look at individual accounts unless you ask us to help, or we are investigating abuse or a security problem.</p>',
@@ -33248,7 +33111,7 @@ window.bd3d={iconFor:ViNW3D.cfIcon,show:show,engine:function(){return eng},dashE
  * During the beta it also keeps a light activity log (screens opened, features used, errors, session length) in our own
  * database; Settings > Share usage turns it off. The server function sorts feedback with Claude and emails the owner. */
 (function(){
-var TRAIL=[],ERRS=[],EVQ=[],SES=null,SES_T0=Date.now(),TAB='overview',TAB_T0=Date.now(),KEY_ACT='vi-fb-activity',FN='tester-feedback',H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+var TRAIL=[],ERRS=[],EVQ=[],SES=null,SES_T0=Date.now(),TAB='overview',TAB_T0=Date.now(),KEY_ACT='vi-fb-activity',FN='tester-feedback',H2C='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
 var shot=null,shotBusy=null,rating=null,moment=null,returnTo=null;
 function now(){return new Date().toISOString()}
 /* labels in the trail: a button's id or short visible text, with every figure removed */
@@ -33299,7 +33162,7 @@ setInterval(function(){flush(false)},60000);
 document.addEventListener('visibilitychange',function(){if(document.hidden){rec('session_end',null,Date.now()-SES_T0);flush(true)}else{SES_T0=Date.now();rec('session_start')}});
 /* ---- the picture of the screen, every figure hidden before it leaves the device ---- */
 function loadH2C(){if(window.html2canvas)return Promise.resolve(window.html2canvas);
-  return new Promise(function(res,rej){var s=document.createElement('script');s.src=H2C;s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s);setTimeout(function(){rej(new Error('timeout'))},8000)})}
+  return new Promise(function(res,rej){var s=document.createElement('script');s.src=H2C;viSriSet(s,H2C);s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s);setTimeout(function(){rej(new Error('timeout'))},8000)})}
 /* html2canvas 1.4.1 cannot read CSS color-mix() (owner, 19 Nov 2026: the picture failed on Overview and Budget). In the copy only, never in the app,
  * each color-mix(...) becomes a plain translucent grey, so the library can parse every rule. The picture is for finding bugs and is pixelated and masked anyway. */
 function plainMix(t){var o='',i=0,k;while((k=t.indexOf('color-mix(',i))>=0){o+=t.slice(i,k);var d=0,j=k+9;for(;j<t.length;j++){if(t[j]==='(')d++;else if(t[j]===')'){d--;if(!d)break}}o+='rgba(136,153,170,.3)';i=j+1}return o+t.slice(i)}

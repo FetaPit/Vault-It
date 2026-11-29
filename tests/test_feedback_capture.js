@@ -1,6 +1,6 @@
 // Feedback picture and button (owner, 19 Nov 2026 phone check): the picture failed on Overview and Budget (html2canvas cannot read
 // CSS color-mix()), the Feedback sheet lagged, and the button could be covered. Uses the REAL html2canvas (node_modules/html2canvas,
-// or H2C_FILE=/path/html2canvas.min.js); the page's cdnjs request is answered from that file. Without it the test prints SKIP and checks nothing (add it as a devDependency to switch it on in CI).
+// or H2C_FILE=/path/html2canvas.min.js); the page's jsDelivr request (integrity checked, so the file must be the published 1.4.1) is answered from that file. Without it the test prints SKIP and checks nothing (add it as a devDependency to switch it on in CI).
 // Run: node tests/test_feedback_capture.js
 require('./lib/vi');
 const fs = require('fs'), path = require('path');
@@ -16,7 +16,7 @@ const h2cFile = cands.find(f => fs.existsSync(f));
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(w + ' ' + e.message));
     const sent = [];
     await ctx.route(/\/functions\/v1\/tester-feedback/, r => { sent.push(JSON.parse(r.request().postData() || '{}')); r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true,"id":1}' }); });
-    await ctx.route(/html2canvas/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: src }));
+    await ctx.route(/html2canvas/, r => r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: src }));
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1|localhost|.*html2canvas|.*\/functions\/v1\/tester-feedback)/, r => r.abort());
     await p.addInitScript(t => { localStorage.setItem('vi_theme', t); localStorage.setItem('vi_declined_demo', 'true');
       localStorage.setItem('vi_session', JSON.stringify({ email: 't@t.com', expiry: Date.now() + 1e10 }));

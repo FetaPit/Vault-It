@@ -120,4 +120,4 @@ html.vi-scene-on[data-ah="welcome"] #welcome-overlay{background:rgb(var(--panel-
 .auth-pin-key:active{background:rgb(var(--teal-rgb) / .15);transform:scale(.96)}
 .auth-pin-key.del{color:var(--em);font-size:max(.6rem,var(--vi-fs-2))}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>

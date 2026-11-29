@@ -101,7 +101,9 @@ node tests/test_kpi_phone_18.js       # phone Overview KPI values are 18 px or m
 node tests/test_footer.js             # footer: approved disclaimer, Privacy notice / Beta terms links in the app and landing footers, type floors, --footer-h tracks the fixed footer
 node tests/test_landing_brand.js       # landing: Chakra Petch headlines and buttons, Chakra Petch Figures for figures, Syne wordmark only, solid-red tagline, Daylight tokens, 3D stage stays Night, prices unchanged
 node tests/test_v08_chrome.js         # v0.8 chrome: Message the Dev last on Overview and gone from every other tab (v0.9.1), Feedback fixed bottom right, footer collapses to the FCA strip (full on scroll up / page end), compact category pills (below Cash flow), synced scroll rails above and below the flow charts
-node tests/test_csp_report_only.mjs   # Worker: Content-Security-Policy-Report-Only lists every outside host the app calls; enforced CSP unchanged
+node tests/test_csp_enforced.mjs   # Worker: the enforced Content-Security-Policy lists every outside host the app calls, and no other
+node tests/test_security_quick_wins.mjs   # No Clearbit, corsproxy, Notion or EmailJS calls; every outside script has an integrity hash (--verify re-hashes from npm); security.txt; the privacy notice matches
+node tests/test_csp_browser.js   # Every tab with the Worker's enforced Content-Security-Policy: no violations at 390 and 1280 px
 node tests/test_mobile_nav.js       # phones: tab bar fixed to the bottom of the screen, seven tabs at 44px, header one row, footer in flow; Connections out of the menu bar and into Settings at every width
 node tests/test_nw3d.js            # net worth in 3D (on by default): flag off unchanged, 3D | Graph toggle, same numbers in both views, debts grouped by kind (cards stacked in one column, each in its own colour), zoom buttons / ctrl+wheel / reset (VI_APP=file:///… to test another copy)
 node tests/test_email_brand.js   # every e-mail the functions send: brand lockup (Vault, brick, teal It), Night colours, Syne, tagline, FCA line
