@@ -9,7 +9,7 @@
 .nw3d-hero-in .nw3d-sub,.nw3d-card .nw3d-sub{display:block;font:400 max(.6rem,var(--vi-fs-2))/1.45 var(--font-body);color:var(--muted);margin-top:6px;max-width:60ch}
 .nw3d-stage{position:relative;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background-color:#080808;background-image:var(--stage-bg)}
 .nw3d-stage::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none}
-#house-scene.hb-brand::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none;z-index:1}
+#house-scene.hb-brand::after,.inv-stage.i3d-stage::after,.wi-img-area .i3d-live::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none;z-index:1}
 /* 6.8 gamified feedback on the brand build: "+£5 · +4 bricks" floats up, the stage border flashes gold */
 #house-scene .pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 #house-scene .pop{position:absolute;left:50%;bottom:22%;font-family:var(--font-mono);color:var(--gold);font-size:clamp(18px,3vw,28px);text-shadow:var(--popglow);animation:hb-popup 1250ms var(--ease) forwards;white-space:nowrap}
