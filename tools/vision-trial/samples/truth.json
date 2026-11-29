@@ -1,0 +1,219 @@
+[
+  {
+    "id": "dark-pie",
+    "images": [
+      "dark-pie.png"
+    ],
+    "portfolio": "Fully Future Focused",
+    "platform": "Pie app A",
+    "accountValue": 1298.43,
+    "currency": "GBP",
+    "holdings": [
+      {
+        "name": "Figma",
+        "ticker": "FIG",
+        "value": 277.79,
+        "shares": null,
+        "pl": -6.08,
+        "weightPct": 21.39
+      },
+      {
+        "name": "Take-Two Interactive",
+        "ticker": "TTWO",
+        "value": 452.1,
+        "shares": null,
+        "pl": 31.55,
+        "weightPct": 34.82
+      },
+      {
+        "name": "Nvidia",
+        "ticker": "NVDA",
+        "value": 301.12,
+        "shares": null,
+        "pl": 12.4,
+        "weightPct": 23.19
+      },
+      {
+        "name": "Palantir Technologies",
+        "ticker": "PLTR",
+        "value": 160.9,
+        "shares": null,
+        "pl": -2.26,
+        "weightPct": 12.39
+      },
+      {
+        "name": "Shopify",
+        "ticker": "SHOP",
+        "value": 106.52,
+        "shares": null,
+        "pl": 0.88,
+        "weightPct": 8.2
+      }
+    ]
+  },
+  {
+    "id": "light-shares",
+    "images": [
+      "light-shares.png"
+    ],
+    "portfolio": "Stocks ISA",
+    "platform": "Broker B",
+    "accountValue": 14250.07,
+    "currency": "GBP",
+    "holdings": [
+      {
+        "name": "Vanguard FTSE All-World UCITS ETF",
+        "ticker": "VWRL.L",
+        "value": 6120.5,
+        "shares": 55.2314,
+        "pl": 842.17,
+        "weightPct": null
+      },
+      {
+        "name": "iShares Core S&P 500",
+        "ticker": "CSP1.L",
+        "value": 4310,
+        "shares": 9.85,
+        "pl": 1204.9,
+        "weightPct": null
+      },
+      {
+        "name": "Legal & General Group",
+        "ticker": "LGEN.L",
+        "value": 1684.33,
+        "shares": 700,
+        "pl": -118.67,
+        "weightPct": null
+      },
+      {
+        "name": "Tesco",
+        "ticker": "TSCO.L",
+        "value": 1423,
+        "shares": 400,
+        "pl": 96.4,
+        "weightPct": null
+      },
+      {
+        "name": "Rolls-Royce Holdings",
+        "ticker": "RR.L",
+        "value": 712.24,
+        "shares": 91,
+        "pl": 288.1,
+        "weightPct": null
+      }
+    ]
+  },
+  {
+    "id": "dark-thousands",
+    "images": [
+      "dark-thousands.png"
+    ],
+    "portfolio": "Growth portfolio",
+    "platform": "Broker C",
+    "accountValue": 128904.5,
+    "currency": "GBP",
+    "holdings": [
+      {
+        "name": "Microsoft",
+        "ticker": "MSFT",
+        "value": 42110.88,
+        "shares": null,
+        "pl": 9120,
+        "weightPct": 32.67
+      },
+      {
+        "name": "Apple",
+        "ticker": "AAPL",
+        "value": 30001.05,
+        "shares": null,
+        "pl": -1500.5,
+        "weightPct": 23.27
+      },
+      {
+        "name": "Amazon",
+        "ticker": "AMZN",
+        "value": 21500,
+        "shares": null,
+        "pl": 4010.99,
+        "weightPct": 16.68
+      },
+      {
+        "name": "Alphabet Class A",
+        "ticker": "GOOGL",
+        "value": 19888.77,
+        "shares": null,
+        "pl": 2200,
+        "weightPct": 15.43
+      },
+      {
+        "name": "Broadcom",
+        "ticker": "AVGO",
+        "value": 15403.8,
+        "shares": null,
+        "pl": -321.45,
+        "weightPct": 11.95
+      }
+    ]
+  },
+  {
+    "id": "scrolled-pair",
+    "images": [
+      "scrolled-pair-1.png",
+      "scrolled-pair-2.png"
+    ],
+    "portfolio": "Dividend list",
+    "platform": "Pie app A",
+    "accountValue": 3025.9,
+    "currency": "GBP",
+    "holdings": [
+      {
+        "name": "Unilever",
+        "ticker": "ULVR.L",
+        "value": 612.4,
+        "shares": null,
+        "pl": 22.1,
+        "weightPct": null
+      },
+      {
+        "name": "BP",
+        "ticker": "BP.L",
+        "value": 488.75,
+        "shares": null,
+        "pl": -14.3,
+        "weightPct": null
+      },
+      {
+        "name": "Shell",
+        "ticker": "SHEL.L",
+        "value": 540,
+        "shares": null,
+        "pl": 40,
+        "weightPct": null
+      },
+      {
+        "name": "National Grid",
+        "ticker": "NG.L",
+        "value": 433.3,
+        "shares": null,
+        "pl": -3.05,
+        "weightPct": null
+      },
+      {
+        "name": "GSK",
+        "ticker": "GSK.L",
+        "value": 501.45,
+        "shares": null,
+        "pl": 18.9,
+        "weightPct": null
+      },
+      {
+        "name": "Diageo",
+        "ticker": "DGE.L",
+        "value": 450,
+        "shares": null,
+        "pl": -60,
+        "weightPct": null
+      }
+    ]
+  }
+]

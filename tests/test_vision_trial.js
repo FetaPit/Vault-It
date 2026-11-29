@@ -1,0 +1,37 @@
+// Offline checks for tools/vision-trial: scoring is penny-exact, the prompt comes from the live function, both provider adapters parse replies. No network.
+const fs=require('fs'),path=require('path'); let fails=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL:',m);} else console.log('ok  :',m); };
+const T=path.join(__dirname,'../tools/vision-trial'), {scoreSample,aggregate}=require(T+'/score'), {TOOL,PROMPT}=require(T+'/prompt'), P=require(T+'/providers');
+const truth=JSON.parse(fs.readFileSync(T+'/samples/truth.json','utf8'));
+const src=fs.readFileSync(path.join(__dirname,'../supabase/functions/portfolio-vision/index.ts'),'utf8');
+ok(TOOL.name==='report_holdings'&&TOOL.input_schema.required[0]==='holdings'&&/Call the report_holdings tool exactly once/.test(PROMPT),'prompt and schema are read from the production function');
+ok(src.includes(PROMPT.slice(0,25))&&src.includes('Call the report_holdings tool exactly once'),'prompt text is the production text');
+const t=truth[0], perfect={portfolio:t.portfolio,accountValue:t.accountValue,holdings:t.holdings.map(h=>({...h}))};
+ok(scoreSample(t,perfect).exact,'perfect reply scores exact');
+let bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[0].value+=0.01; let s=scoreSample(t,bad);
+ok(!s.exact&&s.figuresWrong===1,'one penny out is a wrong figure');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[0].value=277.7900000001; ok(scoreSample(t,bad).exact,'float noise below a penny is not an error');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[0].shares=3; s=scoreSample(t,bad); ok(s.fabricated===1&&!s.exact,'an invented share count is flagged');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings.push({...bad.holdings[1]}); s=scoreSample(t,bad); ok(s.duplicates===1&&!s.exact,'a duplicated row is flagged');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings.push({name:'Cut Off Co',value:1}); s=scoreSample(t,bad); ok(s.extras===1&&!s.exact,'an extra (half-visible) row is flagged');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[0].ticker='WRONG'; s=scoreSample(t,bad); ok(s.tickersWrong===1,'a wrong ticker is counted apart from a missing one');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[1].ticker=null; s=scoreSample(t,bad); ok(s.tickersRight===t.holdings.filter(h=>h.ticker).length-1&&s.tickersWrong===0,'a null ticker is missing, not wrong');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[1].name='Take-Two Interact…'.replace('…',''); ok(scoreSample(t,bad).matched===t.holdings.length,'a truncated name still matches its row');
+s=scoreSample(t,{holdings:[{name:'x',value:'1'}]}); ok(!s.schemaValid&&!s.exact,'string number fails the schema'); ok(!scoreSample(t,null).schemaValid,'no reply fails the schema');
+bad=JSON.parse(JSON.stringify(perfect)); bad.holdings[0].value+=1; const a=aggregate([scoreSample(t,perfect),scoreSample(t,bad)]); ok(a.runs===2&&a.exactSamplePct===50,'aggregate percentages');
+for(const x of truth) for(const f of x.images) ok(fs.existsSync(T+'/samples/'+f),'sample image exists: '+f);
+ok(truth.every(x=>x.holdings.length>=5),'every sample has several holdings');
+(async()=>{
+  let seen; const fa=async(u,o)=>{seen={u,b:JSON.parse(o.body),h:o.headers}; return new Response(JSON.stringify({content:[{type:'tool_use',input:perfect}],usage:{input_tokens:1200,output_tokens:300}}));};
+  const img=[{media_type:'image/png',data:'QUJD'}];
+  let r=await P.anthropic({key:'k',fetchImpl:fa}).ask(img,PROMPT,TOOL);
+  ok(r.result.holdings.length===t.holdings.length&&r.inTokens===1200&&seen.b.tool_choice===undefined&&seen.b.tools[0].name==='report_holdings','anthropic adapter: tool reply parsed, request matches production shape');
+  const fs2=async(u,o)=>{seen={u,b:JSON.parse(o.body),h:o.headers}; return new Response(JSON.stringify({choices:[{message:{tool_calls:[{function:{arguments:JSON.stringify(perfect)}}]}}],usage:{prompt_tokens:900,completion_tokens:250}}));};
+  r=await P.scaleway({key:'k',fetchImpl:fs2}).ask(img,PROMPT,TOOL);
+  ok(r.result.holdings.length===t.holdings.length&&r.outTokens===250&&seen.u.endsWith('/chat/completions')&&seen.b.messages[0].content[0].image_url.url.startsWith('data:image/png;base64,')&&seen.h.authorization==='Bearer k','scaleway adapter: OpenAI-style request, tool call parsed');
+  const fs3=async()=>new Response(JSON.stringify({choices:[{message:{content:'Sure:\n'+JSON.stringify(perfect)}}]}));
+  r=await P.scaleway({key:'k',fetchImpl:fs3}).ask(img,PROMPT,TOOL); ok(r.result&&r.result.holdings.length>0,'scaleway adapter: JSON-in-text fallback');
+  r=await P.scaleway({key:'k',fetchImpl:async()=>new Response('{}',{status:500})}).ask(img,PROMPT,TOOL); ok(r.error==='http 500'&&!r.result,'provider error is reported, not thrown');
+  ok(!P.anthropic({key:''}).configured&&!P.scaleway({key:''}).configured,'no key means not configured (skipped)');
+  const code=fs.readdirSync(T).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(T+'/'+f,'utf8')).join('\n'); ok(!/(sk-ant-|scw-)[A-Za-z0-9]/.test(code),'no key-shaped strings in the harness');
+  console.log(fails?'FAILURES '+fails:'ALL PASSED');
+})();

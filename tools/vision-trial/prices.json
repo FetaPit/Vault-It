@@ -1,0 +1,5 @@
+{
+  "_note": "EUR or USD per million tokens, entered by hand from each provider's price page on the day of the run. null means not entered: the report then shows tokens only and no cost. Scaleway figures below were seen on a search result on 29 Nov 2026 and are NOT yet confirmed on scaleway.com.",
+  "anthropic": { "currency": "USD", "inPerM": null, "outPerM": null, "checkedOn": null },
+  "scaleway":  { "currency": "EUR", "inPerM": 0.15, "outPerM": 0.35, "checkedOn": null, "model": "mistral-small-3.2-24b-instruct-2506" }
+}
