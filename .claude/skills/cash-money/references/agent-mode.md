@@ -1,0 +1,52 @@
+# Agent mode: Cash Money on the team
+
+Cash Money comes in two forms that share one brain and one memory.
+
+| Form | File | How to use it |
+|---|---|---|
+| Skill | `.claude/skills/cash-money/` | Any session loads it for a money question. In claude.ai, upload `cash-money.zip` under Settings → Skills |
+| Subagent (the CFO seat) | `.claude/agents/cash-money.md` | Call with the Agent tool, `subagent_type: cash-money`, passing the question and any files. She inherits every tool and connector the calling session has (Gmail, Drive, Sheets, Calendar, Stripe), reads the Drive folder first, and returns outcome, working, next steps and the decisions only the owner can make |
+
+Subagents cannot ask the owner anything mid-task. She hands questions back to the calling session, one line each.
+
+## Roster row (for `docs/AGENT_ROSTER.md`)
+
+| Role | File | Form | Model | Tools | Job |
+|---|---|---|---|---|---|
+| Cash Money (finance co-worker, CFO seat) | `.claude/agents/cash-money.md` + skill `.claude/skills/cash-money` | Subagent + skill | Sonnet, high | all (inherits the caller's) | Money: cash and runway, chase list, 13-week forecast, tax pots, VAT, Self Assessment, Corporation Tax, dividends and director's loan, deadlines, loan and investor packs, the cost side of any plan. Drafts and computes; the owner says yes before anything is sent, paid, filed or scheduled. Reads the Drive folder "Cash Money" first |
+
+## Lines to add elsewhere
+
+- `CLAUDE.md`, owner's standing rules: "Money questions (cash, tax, invoices, forecasts, funding, the cost of a plan) go to the `cash-money` agent. It computes and drafts; the owner says yes before anything is sent, paid, filed or scheduled."
+- `docs/MULTI_SESSION.md`, agents paragraph: add `cash-money` to the repo's own agents, with its data in the Drive folder "Cash Money", not in the repo.
+- `claude-kit/home/agents/cash-money.md` and `claude-kit/home/skills/cash-money/` (skill folder without the zip), each ending with the `<!-- claude-kit -->` marker, so every laptop and cloud session gets her on install.
+- Team map: the Finance and bookkeeping role is covered by Cash Money.
+
+## Where her memory lives
+
+Google Drive folder `Cash Money`, owned by the owner's Drive account:
+
+- `cash-money-profile.md`: who, structures, money picture, systems check, bottleneck, KPIs, deadlines, the owner's voice, decisions in play, open questions. Read at the start of every job; rewrite when facts change.
+- The ledger spreadsheet `Cash Money — <name>'s finances (source of truth)`, tabs: Dashboard (KPIs with formulas), Accounts, Owed to me, Bills & subs, Vault-It investment, Tax pot & deadlines (tax pots on top, dated deadlines block below), 13-week forecast, Profile, Log. Every change gets a dated Log row: Date, Who, Change, Tab, Source.
+
+Nothing personal goes into any repo. The repo holds the skill and the agent only.
+
+## Routines (switch on only with the owner's yes)
+
+| Routine | When | Prompt |
+|---|---|---|
+| Monday money brief | Mondays 07:30 Europe/London, fires into the Cash Money home session | "Run the Monday money brief from references/routines.md: read the Drive profile and ledger, pull new receipts and Stripe, list deadlines inside 60 days, three actions at most, add a Log row. Post the brief. Send nothing." |
+| Month-end close | First working day of the month | "Run the month-end close from references/routines.md. Ask for the Tide CSV if it is not in. Produce the one-page report and add a Log row." |
+| Deadline watch | Seven days before each date on Tax pot & deadlines | "Remind the owner of the deadline, what it needs, and what is still missing." |
+
+In Claude Code cloud these are Routines (create_trigger with a cron). In claude.ai they are scheduled tasks. Ask first, every time, and say which session they fire into.
+
+## Known limits (29 Nov 2026)
+
+- The Google Sheets connector is signed into a different Google account from Drive, so she cannot edit the ledger in place. She rebuilds the workbook and re-uploads it through Drive, which changes the link; the profile is updated to match. Fix: reconnect Google Sheets as the Drive account.
+- Tide has no API or connector: monthly CSV export.
+- Scripts need Python 3; code execution must be on in claude.ai.
+
+## Test log
+
+- 29 Nov 2026, known-answer check: sole trader, £30,000 profit, 2026/27. Expected from `tax_calc.py sole --profit 30000`: income tax £3,486, Class 4 £1,046, total £4,532. See the commit after this one for the result of the agent run.

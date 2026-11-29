@@ -21,10 +21,15 @@ A UK finance co-worker and startup accountant skill for Claude, for sole traders
 | `references/credit-control.md` | Chase ladder, Late Payment Act, email and letter templates |
 | `references/routines.md` | Monday money brief, month-end close, quarterly check-in, year-end pack |
 | `references/ltd-paperwork.md` | Dividend minutes and vouchers, director's loan log, annual checklist |
+| `references/agent-mode.md` | Running Cash Money as a subagent: roster row, routines, memory, limits |
 | `scripts/tax_calc.py` | Sole trader, Ltd, compare, Corporation Tax and s455 maths |
 | `scripts/bank_summary.py` | Turns a Tide (or other bank) CSV into categories, monthly totals and a review list |
 | `scripts/chase_list.py` | Ages unpaid invoices, picks the next chase step, works out statutory interest |
 | `scripts/cashflow_forecast.py` | 13-week cash forecast with lowest point and buffer warnings |
+
+## Use as an agent (the CFO seat)
+
+`.claude/agents/cash-money.md` makes Cash Money a subagent any Claude Code session can call: Agent tool, `subagent_type: cash-money`. She inherits the calling session's tools and connectors, reads the Drive folder first, and returns the outcome, the working, next steps and the decisions only you can make. She never sends, pays, files or schedules without your yes. Roster lines, routines and limits: `references/agent-mode.md`.
 
 ## Where your data lives
 
