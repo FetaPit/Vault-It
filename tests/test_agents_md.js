@@ -19,7 +19,8 @@ if (fs.existsSync(cfgPath)) {
     ok(true, 'opencode.json is valid JSON');
     ok(!/(sk-[A-Za-z0-9_-]{16,}|scw-[A-Za-z0-9-]{8,}|[A-Za-z0-9]{32,})/.test(raw.replace(/https?:\/\/\S+/g, '')), 'opencode.json holds no key-like strings');
     ok(!/"apiKey"\s*:\s*"(?!\{env:)/.test(raw), 'any apiKey value reads from {env:NAME}');
-    ok(typeof cfg.model === 'string' && /sonnet/i.test(cfg.model), 'default model is Sonnet class');
+    ok(typeof cfg.model === 'string' && /^scaleway\//.test(cfg.model), 'default model is a Scaleway model');
+    ok(!/anthropic|claude/i.test(raw), 'no Claude or Anthropic in opencode.json (owner: no Claude in OpenCode)');
     const hosts = (raw.match(/https?:\/\/[^"\s]+/g) || []).map(u => new URL(u).hostname);
     ok(hosts.every(h => ['localhost', '127.0.0.1', 'api.scaleway.ai', 'opencode.ai'].includes(h)), 'opencode.json only names allowed hosts: ' + hosts.join(', '));
   }

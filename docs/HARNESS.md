@@ -9,7 +9,7 @@ For Pete's Windows Asus laptop. Written 29 Nov 2026 by Session A. Items marked *
 | Lane | Tool | Use it for | Never for |
 | --- | --- | --- | --- |
 | Main | Claude Code (Cursor extension, CLI, or a cloud session) | All app code, releases, anything that must pass the QC gate | n/a |
-| Second | OpenCode (terminal) on Claude, Scaleway or Ollama | Read-only research, summaries, docs drafts, offline work, cheap triage | App code commits, deploys, Supabase, secrets, money or deposit logic |
+| Second | OpenCode (terminal) on Scaleway (online) or Ollama (offline). **No Claude in OpenCode** (owner, 29 Nov) | Read-only research, summaries, docs drafts, offline work, cheap triage | App code commits, deploys, Supabase, secrets, money or deposit logic |
 
 Both lanes read one rulebook. `CLAUDE.md` is the source; `AGENTS.md` is generated from it (section 7).
 
@@ -22,7 +22,7 @@ Owner asked to look into "Open Rig" before choosing. It is **OpenRig** ([github.
 | What it is | Editor with its own AI agent; also hosts the Claude Code extension | Terminal coding agent, any model | Orchestrator over Claude Code, Codex and Pi sessions |
 | Cost | Hobby free; Pro about $20 a month (third-party blogs, **UNCONFIRMED**: cursor.com not reachable from the cloud session) | Free software; you pay the model provider | Free, Apache-2.0 |
 | Windows | Native | Native via npm (Ollama's own docs use `npm install -g opencode-ai`) | **WSL2 only; native Windows and Git Bash are not supported** (README) |
-| Models | Cursor's own plans; BYO key and custom base URL **UNCONFIRMED** | Claude (API key), Scaleway, Ollama, any OpenAI-compatible | Whatever Claude Code, Codex and Pi use. README does not mention local or Scaleway models |
+| Models | Cursor's own plans; BYO key and custom base URL **UNCONFIRMED** | Scaleway, Ollama, any OpenAI-compatible (our config: Scaleway and Ollama only) | Whatever Claude Code, Codex and Pi use. README does not mention local or Scaleway models |
 | Runs our `.claude` hooks | Only inside the Claude Code extension | No | Yes in its Claude Code seats, but it writes `.claude/settings.local.json` and `~/.claude.json` and the README warns there is no complete rollback |
 | Maturity | Established | Active, V1 and V2 config both supported | Pre-1.0 (v0.x), about 9k stars, 207 open issues, "under active development" |
 | Good for us | Comfortable editor, Claude Code panel, our hooks | The cheap read-only lane on Scaleway or local models | Later, if we run many agents on the VPS |
@@ -70,19 +70,15 @@ Config shape: OpenCode's docs now show a V2 format (`providers`, `agents`, an ar
 
 Inside OpenCode, `/connect` adds a provider and `/models` picks the model. Keys are stored by OpenCode in your user folder, never in the repo. Never paste a key into chat or a file in the repo.
 
-### 3a. Claude (subscription: NOT ALLOWED in OpenCode; use an API key)
-Owner asked to use the Claude subscription in OpenCode "if the app way is allowed". Checked 29 Nov 2026 against Anthropic's page, [Claude Code legal and compliance](https://code.claude.com/docs/en/legal-and-compliance), "Authentication and credential use":
-- "OAuth authentication is intended exclusively for purchasers of Claude Free, Pro, Max, Ultra" and Team and Enterprise.
-- "Anthropic does not permit third-party developers to offer Claude.ai login into their own applications ... or to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users."
-- The one exception: an end user signing in "to the unmodified Claude Code binary with their own Claude subscription".
-- For other tools: "use API key authentication through Claude Console or a supported cloud provider."
+### 3a. Claude: not in OpenCode (owner's decision, 29 Nov)
+Owner chose "No Claude in OpenCode". Claude stays in Claude Code on the subscription; OpenCode uses Scaleway and local Ollama only. `opencode.json` has no Anthropic model or provider, so there is nothing to sign in to.
 
-**Verdict: not allowed.** OpenCode is not the unmodified Claude Code binary, so signing it in with the Pro or Max subscription breaks the rules, and community plugins that copy Claude Code's tokens do the same. OpenCode's own providers page ([opencode.ai/docs/providers](https://opencode.ai/docs/providers/)) lists a ChatGPT sign-in and GitHub Copilot but no Claude subscription option. Third-party blogs report Anthropic blocking this from January 2026; not needed for the verdict.
+Why it is also the safe choice. Anthropic's [Claude Code legal and compliance page](https://code.claude.com/docs/en/legal-and-compliance), "Authentication and credential use" (checked 29 Nov 2026):
+- Claude Pro and Max sign-in is "intended exclusively for purchasers" of those plans, and Anthropic "does not permit third-party developers ... to route requests through Free, Pro, Max, or Ultra plan credentials on behalf of their users".
+- The one exception is signing in "to the unmodified Claude Code binary with their own Claude subscription".
+- Other tools are told to use "API key authentication through Claude Console or a supported cloud provider".
 
-What to do instead:
-- Keep the subscription for Claude Code (Cursor extension, terminal, phone and cloud sessions). That is the allowed route and it already covers everything that ships code.
-- For OpenCode on Claude, make an API key at console.anthropic.com (a separate pay as you go bill, set a spend limit), then in OpenCode `/connect`, Anthropic, paste it. Or `export ANTHROPIC_API_KEY=...` in `~/.bashrc`. Never put it in the repo.
-- Cheaper again: leave Claude out of OpenCode and use Scaleway or the local model for its read-only work.
+So the subscription in OpenCode is **not allowed**, and OpenCode's providers page ([opencode.ai/docs/providers](https://opencode.ai/docs/providers/)) lists no Claude subscription sign-in. If you ever want Claude inside OpenCode, it needs an Anthropic API key on its own pay as you go bill; add it back then, never as a subscription login.
 
 ### 3b. Scaleway Generative APIs (EU hosted open models), the agent lane's model provider
 Owner's decision (c1): Scaleway is the AI model provider for the agent lane.
@@ -115,9 +111,9 @@ Owner's decision (c1): Scaleway is the AI model provider for the agent lane.
 5. Keep local models read-only. People report file-write and tool-call failures with Ollama in OpenCode ([report](https://dev.to/jovan_chan_9500711396d4e6/opencode-ollama-in-2026-the-setup-that-works-and-the-file-write-bug-you-need-to-know-about-5bi8)), and our config denies edits for them anyway.
 
 ### What our `opencode.json` does
-- Default model Sonnet, small model Haiku.
+- Default model `scaleway/gpt-oss-120b` (EU hosted), small model `scaleway/mistral-small-3.2-24b-instruct-2506`. No Claude models. Offline choice: `ollama/qwen3-coder:30b`, picked with `/models`.
 - Edits ask first. `git push`, `git commit`, `npx wrangler` and `supabase` commands are denied.
-- Three read-only subagents: `scout` (Haiku), `eu-scout` (Scaleway), `local-scout` (Ollama). Edits and most commands denied. Call one by typing `@scout find where the paywall is defined`.
+- Three read-only subagents: `scout` (Scaleway Mistral Small, cheapest), `eu-scout` (Scaleway Qwen3 Coder), `local-scout` (Ollama, offline). Edits and most commands denied. Call one by typing `@scout find where the paywall is defined`.
 - No keys. Scaleway's key comes from `SCW_SECRET_KEY`; Ollama needs none.
 
 ## 4. Tasking from your phone
@@ -144,7 +140,7 @@ Plain reading: only Claude Code enforces the queue and the QC gate. So everythin
 
 1. Git Bash, `~/Projects/Vault-It`: `git pull`, then `node tests/test_agents_md.js` should end `ALL PASS`.
 2. Cursor, Claude Code panel: "what is on the queue?" shows queue lines.
-3. `opencode`, then `/models`, pick Sonnet, ask: "Using AGENTS.md, what must you not do in this repo?" It should list no app commits, no deploys, no secrets.
+3. `opencode`, then `/models`, pick `scaleway/gpt-oss-120b` (needs `SCW_SECRET_KEY`), ask: "Using AGENTS.md, what must you not do in this repo?" It should list no app commits, no deploys, no secrets.
 4. `/models`, pick `ollama/qwen3-coder:30b`, ask: "List the files in docs/." Slow is fine; it should answer.
 5. Tell the next session what failed, with the exact message.
 
@@ -161,7 +157,7 @@ After any change to `CLAUDE.md`, run the first command and commit both files.
 ## 8. Open items for the owner
 
 1. Done: harness chosen (Cursor + OpenCode), Ollama chosen, Scaleway chosen as the agent lane's provider, Asus specs received.
-2. OpenCode on Claude needs an Anthropic **API key and its own bill** (subscription login is not allowed, 3a). Yes or no? If no, OpenCode uses Scaleway and the local model only.
+2. Done: no Claude in OpenCode (owner, 29 Nov). No Anthropic API key needed.
 3. Scaleway: create the account and API key (3b step 1) and run `privacy-legal` over the DPA before any real data.
 4. Send the Task Manager, Performance, GPU numbers and free disk space.
 5. Allowed network hosts still blocking checks from the cloud session: cursor.com, dev.to, ollama.com (library pages) and scaleway.com docs pages other than supported-models (403).

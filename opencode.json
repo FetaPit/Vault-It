@@ -1,7 +1,7 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "anthropic/claude-sonnet-5-5",
-  "small_model": "anthropic/claude-haiku-5-5",
+  "model": "scaleway/gpt-oss-120b",
+  "small_model": "scaleway/mistral-small-3.2-24b-instruct-2506",
   "autoupdate": false,
   "permission": {
     "edit": "ask",
@@ -63,9 +63,9 @@
   },
   "agent": {
     "scout": {
-      "description": "Read-only search and summaries. Cheap model. Never edits.",
+      "description": "Read-only search and summaries on a cheap EU-hosted model. Never edits.",
       "mode": "subagent",
-      "model": "anthropic/claude-haiku-5-5",
+      "model": "scaleway/mistral-small-3.2-24b-instruct-2506",
       "permission": {
         "edit": "deny",
         "bash": {
@@ -88,9 +88,9 @@
       }
     },
     "eu-scout": {
-      "description": "Read-only research on an EU-hosted open model (Scaleway). Needs SCW_SECRET_KEY.",
+      "description": "Read-only code reading on an EU-hosted coder model (Scaleway). Needs SCW_SECRET_KEY.",
       "mode": "subagent",
-      "model": "scaleway/gpt-oss-120b",
+      "model": "scaleway/qwen3-coder-30b-a3b-instruct",
       "permission": {
         "edit": "deny",
         "bash": {
