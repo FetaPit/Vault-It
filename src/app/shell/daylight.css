@@ -94,4 +94,33 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
 [data-theme="light"] #nw-zoom-hint{color:var(--muted)!important}
 /* outside brand colours on paper */
 [data-theme="light"] a[href*="wa.me"]{color:#08502C!important}
+/* ── v0.96 Daylight 3D: "Golden hour lite" (owner, 29 Nov 2026, option C picked). The house builder stage gets a warm cream sky with a low
+   gold sun at the top left easing into a soft teal ground; src/hb3d/house_gl.js draws the ground, shadow, haze and warmer bricks to match.
+   Text over the scene takes Daylight ink (the Night token block in tokens.css still wins for every other stage). Night is untouched. ── */
+html[data-theme="light"] #house-scene{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--t1:#0B1F22;--t2:#3A5052;--tx:#0B1F22;
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--stat:#1E4A48;--stext:none;--dglow:none;--popglow:none;--scan:none;
+  --dl-sky:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);
+  background:var(--dl-sky)}
+html[data-theme="light"] #house-scene.hb-brand .hud-bar{border-color:rgba(24,85,80,.22);box-shadow:0 8px 22px -14px rgba(0,90,88,.45)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn{color:#185550}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn::before{border-color:rgba(24,85,80,.22)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty{display:none}
+html[data-theme="light"] #house-scene .hbt-chip-txt small,html[data-theme="light"] #house-scene .hbt-chip-txt b{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}
+html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
+html[data-theme="light"] #hb3d-lead .ld{stroke:rgba(184,134,46,.95)}
+html[data-theme="light"] #hb3d-lead .dot{fill:#B8862E}
+html[data-theme="light"] #hb3d-lead .ring,html[data-theme="light"] #hb3d-lead .ticks{stroke:#B8862E}
+html[data-theme="light"] #hb3d-lead .keys{stroke:#B8862E;filter:none}
+html[data-theme="light"] #hb3d-upglabel,html[data-theme="light"] #hb3d-plotlabel span{text-shadow:none;color:#3A5052}
+/* Net worth in 3D (the net worth card and its progress blocks) shares the stage: the same golden hour sky in Daylight, its own HUD in Daylight
+   ink. The engine (src/app/nw3d/engine.js) draws the ground glow, grid and the loose labels to match; blocks, label plates and figures stay. */
+html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-stage{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--line2:#A2BBB8;
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--scan:none;--dglow:none;--popglow:none;background-color:#F6EFDD;
+  background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible{outline-color:#185550}
 </style>

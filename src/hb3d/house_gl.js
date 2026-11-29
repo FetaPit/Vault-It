@@ -20,12 +20,31 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
 (function (H) {
   'use strict';
   var CH = 0.075, K = 1 / CH;                       // metres -> courses
-  var C = H.BRAND_C;                                // Night palette (THG.dark), kept in Daylight too (owner, 1 Nov)
+  var C = H.BRAND_C;                                // Night palette (THG.dark); Daylight draws DAY.pal below (v0.96, owner 29 Nov)
   var TEAL = [68, 192, 185], GOLD = [232, 197, 106], RAFTER = 'rgba(120,230,222,.85)', WIRE = 'rgba(68,192,185,.34)';
   var TYPE = { brick: 1, roof: 2, trim: 3, frame: 4, glass: 5, door: 6, gold: 7, ctx: 8 };
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+  // ── Daylight 3D environment: "Golden hour lite" (v0.96, owner 29 Nov 2026: "the daylight mode coupled with exising 3d viewport
+  // environment is jarring ... make a comlimentary daylight 3d viewport environment"; option C picked). In Daylight the house stands in
+  // late-afternoon light: a warm cream sky with a low gold sun (CSS, src/app/shell/daylight.css), a light ground pad, a long soft shadow,
+  // a gentle haze on the far side and warmer teal bricks. In Night dl() is null and every draw below is today's, value for value.
+  // pal: the brick uniforms; env: the 2D ground layer (pad, grid, shadow, lines). hbStill() (the still picture) reads the same values.
+  var DAY = { name: 'golden',
+    pal: { brick: [0.344, 0.755, 0.688], trim: [0.62, 0.86, 0.78], tile: [0.2, 0.55, 0.6], frame: [1.0, 0.97, 0.9], glass: [0.55, 0.72, 0.72], glassLit: [0.98, 0.8, 0.45],
+      door: [0.1, 0.3, 0.28], edge: [0.13, 0.2, 0.16], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.62, edgeK: 0.4, front: 0.96, back: 0.05 },
+    env: { pad: [255, 246, 221, 0.85], grid: [0, 127, 123, 0.12], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
+  function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
+  H.DAYLIGHT = DAY;
+  H.daylight = function () { var o = dl(); return o ? o.name : null; };
+  function hull(P) {   // convex hull of screen points (monotone chain)
+    P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i;
+    for (i = 0; i < P.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], P[i]) <= 0) lo.pop(); lo.push(P[i]); }
+    for (i = P.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], P[i]) <= 0) up.pop(); up.push(P[i]); }
+    up.pop(); lo.pop(); return lo.concat(up);
+  }
   var lowerBound = H._lowerBound;
   var mqRM = null;
   function reduced() {
@@ -72,7 +91,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     'precision mediump float;',
     'varying vec3 vN; varying vec2 vUV; varying vec2 vFS; varying vec3 vW; varying float vFlash; varying float vAlpha; varying float vType; varying float vSeed; varying float vLast; varying vec3 vCol; varying float vColOn; varying float vPx;',
     'uniform vec3 uBrick; uniform vec3 uTrim; uniform vec3 uTile; uniform vec3 uFrame; uniform vec3 uGlass; uniform vec3 uGlassLit; uniform vec3 uDoor; uniform vec3 uEdge; uniform vec3 uSheen; uniform vec3 uFlashCol;',
-    'uniform float uPulse; uniform float uBuilt; uniform float uSweep; uniform float uSweepOn; uniform float uBack; uniform float uFrontA; uniform float uBackA; uniform float uShMin; uniform float uEdgeK; uniform vec2 uLit; uniform highp float uVc;',
+    'uniform float uPulse; uniform float uBuilt; uniform float uSweep; uniform float uSweepOn; uniform float uBack; uniform float uFrontA; uniform float uBackA; uniform float uShMin; uniform float uEdgeK; uniform vec2 uLit; uniform highp float uVc; uniform vec4 uFog; uniform vec2 uFogR;',
     'void main() {',
     '  vec3 L = normalize(vec3(-0.45, 0.7, 0.55)); float lt = max(0.0, dot(normalize(vN), L)); float sh = uShMin + (1.0 - uShMin) * lt;',
     '  float t = vType; vec3 base;',
@@ -88,6 +107,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     '  if (vLast > 0.5) { col = mix(col, vec3(1.0, 0.94, 0.64), 0.88) * (1.08 + 0.3 * uPulse); }',
     '  col *= 0.95 + 0.1 * uPulse;',
     '  float s = 1.0 - clamp(abs(vW.y - uSweep) / 6.0, 0.0, 1.0); col = mix(col, uSheen, s * 0.5 * uSweepOn * (1.0 - vColOn));',
+    '  if (uFog.a > 0.0) col = mix(col, uFog.rgb, uFog.a * smoothstep(uFogR.x, uFogR.y, vPx));',   // Daylight haze, far side paler (uFog.a is 0 in Night, so nothing changes)
     '  float a;',
     '  if (t > 7.5) a = 0.06 * vAlpha;',                                                 // flats: the rest of the block, a faint silhouette
     '  else if (uBack > 0.5) a = uBackA * vAlpha;',
@@ -140,7 +160,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   }
 
   // ── GL context and program (one for the stage) ──
-  var UNIFORMS = ['uVP', 'uFocal', 'uNow', 'uLast', 'uFlash', 'uGlaze', 'uVc', 'uBrick', 'uTrim', 'uTile', 'uFrame', 'uGlass', 'uGlassLit', 'uDoor', 'uEdge', 'uSheen', 'uFlashCol', 'uPulse', 'uBuilt', 'uSweep', 'uSweepOn', 'uBack', 'uFrontA', 'uBackA', 'uShMin', 'uEdgeK', 'uLit', 'uExp', 'uPush', 'uPtr', 'uCtr', 'uAsp'];
+  var UNIFORMS = ['uVP', 'uFocal', 'uNow', 'uLast', 'uFlash', 'uGlaze', 'uVc', 'uBrick', 'uTrim', 'uTile', 'uFrame', 'uGlass', 'uGlassLit', 'uDoor', 'uEdge', 'uSheen', 'uFlashCol', 'uPulse', 'uBuilt', 'uSweep', 'uSweepOn', 'uBack', 'uFrontA', 'uBackA', 'uShMin', 'uEdgeK', 'uLit', 'uExp', 'uPush', 'uPtr', 'uCtr', 'uAsp', 'uFog', 'uFogR'];
   var ATTRS = ['aPos', 'aNrm', 'aUV', 'aOff', 'aSize', 'aRot', 'aMeta', 'aCol', 'aTime'];
   // lazy (the house tiles): the shaders compile while the page goes on (KHR_parallel_shader_compile); the caller polls R.pending() in its
   // frames and calls R.finish() once it is false. Asking for the result straight away makes the main thread wait for the whole compile
@@ -338,6 +358,8 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     }
     this._onVis = function () { if (!document.hidden) self.wake(); };
     document.addEventListener('visibilitychange', this._onVis);
+    this._onTheme = function () { self._dirty = true; self.wake(); };   // Night <-> Daylight: one fresh frame in the other light (the loop may be asleep)
+    document.addEventListener('vi-theme', this._onTheme);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true; self.stop(); if (self.onLost) self.onLost(); });
     cv.addEventListener('webglcontextrestored', function () {
       try { self.R = makeGL(cv); var g = self.R.gl; g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.enable(g.CULL_FACE); g.depthFunc(g.LEQUAL); } catch (e) { return; }
@@ -575,33 +597,37 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     this._cam = null; var cam = this._cam = this._camera();
     // ── 2D underlay ──
     var g = this.g2u, W = this.w, Hh = this.h, dpr = this.dpr, self = this;
+    var D = dl(), EV = D && D.env, CP = D ? D.pal : C, LT = EV ? EV.line : TEAL, GD = EV ? EV.gold : GOLD;   // Daylight (golden hour), else today's Night look
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
     var pt = function (x, y, z) { return self._pt(x, y, z); };
     var c0 = pt(HG.cx, 0, HG.cz), rad = 1.14 * HG.big * c0[3];
     g.save(); g.translate(c0[0], c0[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
-    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7); gr.addColorStop(0, rgba(TEAL, 0.24)); gr.addColorStop(0.6, rgba(TEAL, 0.24 * 0.3)); gr.addColorStop(1, rgba(TEAL, 0));
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7);
+    if (EV) { gr.addColorStop(0, rgba(EV.pad, EV.pad[3])); gr.addColorStop(0.55, rgba(EV.pad, EV.pad[3] * 0.7)); gr.addColorStop(1, rgba(EV.pad, 0)); }   // the floor pad under the model
+    else { gr.addColorStop(0, rgba(TEAL, 0.24)); gr.addColorStop(0.6, rgba(TEAL, 0.24 * 0.3)); gr.addColorStop(1, rgba(TEAL, 0)); }
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad * 1.7, 0, Math.PI * 2); g.fill(); g.restore();
     var E = HG.big * 1.25, sp = E / 5, i;
     g.lineWidth = 1;
     for (i = -5; i <= 5; i++) {
-      g.strokeStyle = rgba(TEAL, 0.30 * (1 - Math.abs(i) / 6.5));
+      g.strokeStyle = EV ? rgba(EV.grid, EV.grid[3] * (1 - Math.abs(i) / 6.5)) : rgba(TEAL, 0.30 * (1 - Math.abs(i) / 6.5));
       var a1 = pt(HG.cx + i * sp, 0, HG.cz - E), b1 = pt(HG.cx + i * sp, 0, HG.cz + E); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
       a1 = pt(HG.cx - E, 0, HG.cz + i * sp); b1 = pt(HG.cx + E, 0, HG.cz + i * sp); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
     }
+    if (EV) this._dlShadow(g, EV, HG, pt);
     var path = function (pts) { g.beginPath(); pts.forEach(function (q, k) { var s = pt(q[0], q[1], q[2]); if (k) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); };
     var sb = seg(p, 0.005, 0.03), fnd = seg(p, 0, 0.03), y0 = HG.y0;
-    if (sb > 0) { g.setLineDash([8, 6]); g.strokeStyle = rgba(TEAL, 0.55 * sb); g.lineWidth = 1.2; path([[HG.x0 - 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z1 + 20], [HG.x0 - 20, y0, HG.z1 + 20]]); g.stroke(); g.setLineDash([]); }
-    if (fnd > 0) { HG.rects.forEach(function (r) { path([[r[0], y0, r[1]], [r[2], y0, r[1]], [r[2], y0, r[3]], [r[0], y0, r[3]]]); g.fillStyle = rgba(TEAL, 0.14 * fnd); g.fill(); g.strokeStyle = rgba(TEAL, 0.75 * fnd); g.lineWidth = 1.4; g.stroke(); }); }
+    if (sb > 0) { g.setLineDash([8, 6]); g.strokeStyle = rgba(LT, 0.55 * sb); g.lineWidth = 1.2; path([[HG.x0 - 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z1 + 20], [HG.x0 - 20, y0, HG.z1 + 20]]); g.stroke(); g.setLineDash([]); }
+    if (fnd > 0) { HG.rects.forEach(function (r) { path([[r[0], y0, r[1]], [r[2], y0, r[1]], [r[2], y0, r[3]], [r[0], y0, r[3]]]); g.fillStyle = rgba(LT, 0.14 * fnd); g.fill(); g.strokeStyle = rgba(LT, 0.75 * fnd); g.lineWidth = 1.4; g.stroke(); }); }
     // the ground ping (E15, owner 1 Nov: gold, every 2.8 s; brand book sizing: grows 75 units, alpha (1 - ping) x (.1 + .4 x seg(p, .5, 1)))
     this._pingA = 0;
     if (p > 0.05 && !this._L2 && !red && !this._soft) {   // reduced motion: no ping (Pedro's spec, section 10)
       var rg = ping * 75 * (HG.big / 120), ra = (1 - ping) * (0.1 + 0.4 * seg(p, 0.5, 1)); this._pingA = ra;
-      path([[HG.x0 - rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z1 + rg], [HG.x0 - rg, y0, HG.z1 + rg]]); g.strokeStyle = rgba(GOLD, ra); g.lineWidth = 2; g.stroke();
+      path([[HG.x0 - rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z1 + rg], [HG.x0 - rg, y0, HG.z1 + rg]]); g.strokeStyle = rgba(GD, ra); g.lineWidth = 2; g.stroke();
     }
-    g.strokeStyle = WIRE; g.lineWidth = 1; g.beginPath();
+    g.strokeStyle = EV ? EV.wire : WIRE; g.lineWidth = 1; g.beginPath();
     HG.wire.forEach(function (e) { var a = pt(e[0], e[1], e[2]), b = pt(e[3], e[4], e[5]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); g.stroke();
     var nT = Math.ceil(seg(p, 0.60, 0.80) * HG.NR);
-    if (nT > 0 && HG.roofs.length) { g.strokeStyle = RAFTER; g.lineWidth = 1.6; g.beginPath();
+    if (nT > 0 && HG.roofs.length) { g.strokeStyle = EV ? EV.rafter : RAFTER; g.lineWidth = 1.6; g.beginPath();
       HG.roofs.forEach(function (list) { for (var r = 0; r < nT; r++) list[r].forEach(function (s) { var a = pt(s[0], s[1], s[2]), b = pt(s[3], s[4], s[5]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); }); g.stroke(); }
     // ── GL: the bricks ──
     gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -609,12 +635,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     if (this._stampDirty) { gl.bindBuffer(gl.ARRAY_BUFFER, this._buf.time); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HG.stamp); this._stampDirty = false; }
     gl.uniformMatrix4fv(U.uVP, false, this._vp()); gl.uniform1f(U.uFocal, this._focal() * this.dpr);
     gl.uniform1f(U.uNow, tnow); gl.uniform1f(U.uLast, this._lastIdx); gl.uniform1f(U.uFlash, red ? 0 : 1); gl.uniform1f(U.uGlaze, wa); gl.uniform1f(U.uVc, this._Vc);
-    gl.uniform3fv(U.uBrick, C.brick); gl.uniform3fv(U.uTrim, C.trim); gl.uniform3fv(U.uTile, C.tile); gl.uniform3fv(U.uFrame, C.frame); gl.uniform3fv(U.uGlass, C.glass); gl.uniform3fv(U.uGlassLit, C.glassLit);
-    gl.uniform3fv(U.uDoor, C.door); gl.uniform3fv(U.uEdge, C.edge); gl.uniform3fv(U.uSheen, C.sheen); gl.uniform3fv(U.uFlashCol, C.flash);
+    gl.uniform3fv(U.uBrick, CP.brick); gl.uniform3fv(U.uTrim, CP.trim); gl.uniform3fv(U.uTile, CP.tile); gl.uniform3fv(U.uFrame, CP.frame); gl.uniform3fv(U.uGlass, CP.glass); gl.uniform3fv(U.uGlassLit, CP.glassLit);
+    gl.uniform3fv(U.uDoor, CP.door); gl.uniform3fv(U.uEdge, CP.edge); gl.uniform3fv(U.uSheen, CP.sheen); gl.uniform3fv(U.uFlashCol, CP.flash);
     gl.uniform1f(U.uPulse, pulse); gl.uniform1f(U.uBuilt, built);
     var top = Math.max(P.rows.y1, P.rows.y0 + 1) * K, span = top - HG.y0;
     gl.uniform1f(U.uSweep, HG.y0 + ((tnow * 20) % (span + 40)) - 10); gl.uniform1f(U.uSweepOn, (red || this._soft) ? 0 : 1);
-    gl.uniform1f(U.uShMin, C.shMin); gl.uniform1f(U.uEdgeK, C.edgeK); gl.uniform1f(U.uFrontA, C.front); gl.uniform1f(U.uBackA, C.back); gl.uniform2f(U.uLit, lit, dec);
+    gl.uniform1f(U.uShMin, CP.shMin); gl.uniform1f(U.uEdgeK, CP.edgeK); gl.uniform1f(U.uFrontA, CP.front); gl.uniform1f(U.uBackA, CP.back);
+    var FG = EV && EV.fog, Ff = this._focal() * this.dpr, Rr = HG.big * 0.5;   // Daylight haze; zero (off) in Night
+    if (FG) { gl.uniform4f(U.uFog, FG[0], FG[1], FG[2], FG[3]); gl.uniform2f(U.uFogR, (this.dist - Rr * 0.4) / Ff, (this.dist + Rr * 1.2) / Ff); } else gl.uniform4f(U.uFog, 0, 0, 0, 0); gl.uniform2f(U.uLit, lit, dec);
     var bindGeo = function (name) { gl.bindBuffer(gl.ARRAY_BUFFER, R.geo[name]);
       gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, 32, 0); R.div(A.aPos, 0);
       gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, 32, 12); R.div(A.aNrm, 0);
@@ -641,18 +669,35 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
         var g2 = o2.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g2.addColorStop(0, rgba(GOLD, al)); g2.addColorStop(1, rgba(GOLD, 0)); o2.fillStyle = g2; o2.beginPath(); o2.arc(q[0], q[1], r, 0, Math.PI * 2); o2.fill(); });
       o2.restore(); }
     var pa = this._pa;
-    if (pa > 0 && p > 0) { var lv = this._sy * K, mg = 14; o2.save(); o2.shadowColor = rgba(GOLD, 0.8 * pa); o2.shadowBlur = 14;
+    if (pa > 0 && p > 0) { var lv = this._sy * K, mg = 14; o2.save(); o2.shadowColor = rgba(GD, (EV ? 0.35 : 0.8) * pa); o2.shadowBlur = EV ? 6 : 14;
       o2.beginPath(); [[HG.x0 - mg, lv, HG.z0 - mg], [HG.x1 + mg, lv, HG.z0 - mg], [HG.x1 + mg, lv, HG.z1 + mg], [HG.x0 - mg, lv, HG.z1 + mg]].forEach(function (q, k) { var s = pt(q[0], q[1], q[2]); if (k) o2.lineTo(s[0], s[1]); else o2.moveTo(s[0], s[1]); }); o2.closePath();
-      o2.fillStyle = rgba(GOLD, 0.11 * pa); o2.fill(); o2.strokeStyle = rgba(GOLD, 0.95 * pa); o2.lineWidth = 1.6; o2.stroke(); o2.restore(); }
+      o2.fillStyle = rgba(GOLD, (EV ? 0.2 : 0.11) * pa); o2.fill(); o2.strokeStyle = rgba(GD, 0.95 * pa); o2.lineWidth = 1.6; o2.stroke(); o2.restore(); }
     this._dirty = false; this._bDraws++;
     if (this._stats.firstFrameMs == null) this._stats.firstFrameMs = performance.now() - this._stats.t0;
     if (H.perf) H.perf.frame(this);   // ?perf=1 overlay (index.html): one call per drawn frame
     if (this.onRender) this.onRender(this);
   };
+  VP._dlShadow = function (g, EV, HG, pt) {   // Daylight: contact shade and the house's shadow on the ground, cast away from the shader's light
+    var y0 = HG.y0, top = (this._L2 || this._pNow >= 0.999) ? HG.top : Math.max(y0, (this._sy || 0) * K), h = (top - y0) * EV.len, dx = 0.643 * h, dz = -0.786 * h;   // L = (-.45, .7, .55): -Lx/Ly, -Lz/Ly
+    var c = pt(HG.cx, y0, HG.cz), rr = 0.62 * Math.max(HG.x1 - HG.x0, HG.z1 - HG.z0) * c[3];
+    if (EV.ao > 0 && rr > 1) { g.save(); g.translate(c[0], c[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
+      var ga = g.createRadialGradient(0, 0, 0, 0, 0, rr); ga.addColorStop(0, rgba(EV.shadow, EV.ao)); ga.addColorStop(1, rgba(EV.shadow, 0)); g.fillStyle = ga; g.beginPath(); g.arc(0, 0, rr, 0, Math.PI * 2); g.fill(); g.restore(); }
+    if (!(h > 0.5)) return;
+    var hulls = HG.rects.map(function (r) { var q = [];
+      [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].forEach(function (k) { var a = pt(k[0], y0, k[1]), b = pt(k[0] + dx, y0, k[1] + dz); q.push([a[0], a[1]], [b[0], b[1]]); });
+      return hull(q); });
+    var dpr = this.dpr, off = EV.blur ? this.under.width + 200 : 0;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();
+    hulls.forEach(function (H2) { H2.forEach(function (q, k) { var x = q[0] * dpr - off, y = q[1] * dpr; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); });
+    if (EV.blur) { g.shadowColor = rgba(EV.shadow, EV.shadow[3]); g.shadowBlur = EV.blur * dpr; g.shadowOffsetX = off; g.fillStyle = '#000'; }   // soft: only the blurred copy lands on the canvas
+    else g.fillStyle = rgba(EV.shadow, EV.shadow[3]);
+    g.fill('nonzero'); g.restore();
+  };
   VP.dispose = function () {
     this.stop();
     if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect();
     if (this._onVis) document.removeEventListener('visibilitychange', this._onVis);
+    if (this._onTheme) document.removeEventListener('vi-theme', this._onTheme);
     try { var gl = this.R.gl; if (this._buf) { gl.deleteBuffer(this._buf.inst); gl.deleteBuffer(this._buf.time); } var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
     var self = this; [this.under, this.cv, this.over].forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
     this.model = null; this._hg = null;
