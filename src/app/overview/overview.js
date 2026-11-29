@@ -147,7 +147,6 @@ function gbpFmt(n) {
 function updateKPIs() {
   var assets   = totalAssets() + alTotalAssets();
   var debtOnly = totalDebts() + debtTotal();
-  var liabOnly = alTotalLiab();
   var nw       = computeNetWorth();
 
   var el = function(id) { return document.getElementById(id); };
@@ -158,7 +157,7 @@ function updateKPIs() {
   el('kpi-assets').textContent  = gbpFmt(assets);
   var dtEl = el('kpi-debt-total');
   if (dtEl) dtEl.textContent = gbpFmt(debtOnly);
-  el('kpi-liab').textContent    = gbpFmt(alLiabAssetTotal());   // value logged; running costs come off net worth
+  el('kpi-liab').textContent    = gbpFmt(alLiabAssetTotal());   // the value counts towards net worth; running costs show as a monthly cost
   el('kpi-liab-sub').textContent = alLiabCostLine();
   // Add biz income streams to KPI total
   var bizMonthly = 0;
@@ -287,10 +286,12 @@ function viRenderLedger(){
   line('house','var(--t2)','House price',f(state?state.target:0),'sb-house-target');
   out.push('<div class="sb-bar-wrap"><div class="sb-bar-fill" id="sb-house-bar" style="width:'+Math.min(100,p*100).toFixed(1)+'%"></div></div>');
   var debts=(typeof debtState!=='undefined'&&debtState.debts)||[],liabs=(alState.liabilities||[]);
-  if(debts.length||liabs.length){sec('What you owe');
-    debts.forEach(function(d){line((d.type==='credit'||d.type==='bnpl')?'card':'loan','var(--red)',d.name||'Debt',f(+d.balance||0),'sb-debt-'+d.id,'var(--red)')});
+  /* What you owe is the Debt tracker only; Liabilities (a car) are owned, so they get their own section (owner, 29 Nov 2026) */
+  if(debts.length){sec('What you owe');
+    debts.forEach(function(d){line((d.type==='credit'||d.type==='bnpl')?'card':'loan','var(--red)',d.name||'Debt',f(+d.balance||0),'sb-debt-'+d.id,'var(--red)')});}
+  if(liabs.length){sec(L.liab);
     liabs.forEach(function(l){line('warn','var(--amber)',l.name||'Liability',f(depreciatedValue(l)),'sb-liab-'+l.id)});
-    if(alTotalLiab()>0)line('warn','var(--amber)','Running costs so far',f(alTotalLiab()),'sb-running');}
+    if(alLiabMonthly()>0)line('warn','var(--amber)','Running costs',m(alLiabMonthly()),'sb-running');}
   sec('Monthly budget');
   line('income','var(--teal)','Income',m(inc),'sb-income');
   var by=cfItemsByGroup();
@@ -333,7 +334,7 @@ function viFcBalances() {
   return { sav: cash + dep, inv: inv };
 }
 function viForecast(months, start) {
-  start = start || { nw: computeNetWorth(), debt: debtTotal() + alTotalLiab() };
+  start = start || { nw: computeNetWorth(), debt: debtTotal() };   // owed = the Debt tracker only (Liabilities are owned, 29 Nov 2026)
   var bal = viFcBalances(), sav0 = start.sav != null ? +start.sav : bal.sav, inv0 = start.inv != null ? +start.inv : bal.inv;
   var inc = cfTotalIn(), lines = (ovState.expenses || []).filter(function (e) { return (+e.amount || 0) > 0; });
   var hasBudget = inc > 0 || lines.length > 0, sv = 0, iv = 0, spend = 0, repay = 0;
@@ -401,7 +402,7 @@ function drawChart() {
   var now = new Date();
   var curMonth = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
   var curNW = computeNetWorth();
-  var curDebt = debtTotal() + alTotalLiab();
+  var curDebt = debtTotal();   // the Debt tracker only: a Liabilities item (a car) is owned, its running costs are spending
   var curIncome = cfTotalIn();
 
   // Build data points: snapshots + current

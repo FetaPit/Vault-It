@@ -39,7 +39,7 @@ const probe = () => {
     tok: { amber: tok('amber'), red: tok('red'), teal: tok('teal'), coral: tok('coral'), salmon: tok('salmon'), yellow: tok('yellow'), green: tok('green'), green2: tok('green2'), text: tok('text'), panel: tok('panel') },
     liabTab, ov, tiles, align, rootTok: { coral: root('coral'), salmon: root('salmon'), amber: root('amber'), yellow: root('yellow'), green: root('green'), green2: root('green2') }, sk, amtColor: amt && getComputedStyle(amt).color, amtContrast: amt ? cr(getComputedStyle(amt).color, tok('panel')) : 0,
     hexLeft: Object.values(CF_GROUPS).some(g => /#/.test(g.col + g.tx)), ramp: [2, 1, 3].map(id => ramp[id].k), brand: ramp[4].c1,
-    liab: { kpi: document.getElementById('kpi-liab').textContent, card: (document.querySelector('#ov-liab-summary .ov-sum-total') || {}).textContent, want: gbpFmt(alLiabAssetTotal()), sub: document.getElementById('kpi-liab-sub').textContent, nwSame: Math.abs(computeNetWorth() - (alTotalAssets() + totalAssets() - alTotalLiab() - debtTotal() - totalDebts())) < 0.01 }, viC: viRgba('gold', 1), theme: viTheme()
+    liab: { kpi: document.getElementById('kpi-liab').textContent, card: (document.querySelector('#ov-liab-summary .ov-sum-total') || {}).textContent, want: gbpFmt(alLiabAssetTotal()), sub: document.getElementById('kpi-liab-sub').textContent, nwSame: Math.abs(computeNetWorth() - (alTotalAssets() + totalAssets() - debtTotal() - totalDebts())) < 0.01 }, viC: viRgba('gold', 1), theme: viTheme()
   };
 };
 (async () => {
@@ -63,7 +63,7 @@ const probe = () => {
     ok(r.sk.includes(T.teal) && r.sk.includes(T.coral) && r.sk.includes(T.green2), nm + ': Sankey fills resolve to the tokens (income teal)');
     ok(r.ramp[0] === 1 && r.ramp[0] > r.ramp[1] && r.ramp[1] > r.ramp[2], nm + ': debts with no known lender share the red ramp, largest strongest (' + r.ramp.join(',') + ')');
     ok(r.brand === '#ee1c1c', nm + ': a Virgin Money debt keeps its lender colour in the charts (' + r.brand + ')');
-    ok(r.liab.kpi === r.liab.want && r.liab.card === r.liab.want && /running/.test(r.liab.sub) && r.liab.nwSame, nm + ': liabilities show the logged value (' + r.liab.kpi + '), running costs as the second line, net worth maths unchanged');
+    ok(r.liab.kpi === r.liab.want && r.liab.card === r.liab.want && /running/.test(r.liab.sub) && r.liab.nwSame, nm + ': liabilities show the logged value (' + r.liab.kpi + '), running costs as the second line, the value counts towards net worth and running costs do not come off it (owner, 29 Nov 2026)');
     ok(r.amtContrast >= 4.5, nm + ': Budget amounts are readable (' + r.amtContrast.toFixed(2) + ':1)');
     // switching theme re-resolves everything
     const before = r.viC; await p.evaluate(() => viToggleTheme()); await p.waitForTimeout(300);

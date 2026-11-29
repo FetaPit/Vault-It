@@ -87,7 +87,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
   ok(nums.fcDefault, 'Forecast is on by default (owner, 31 Oct)');
   ok(/Net worth/.test(nums.keyTxt) && /Debt/.test(nums.keyTxt) && /Monthly income/.test(nums.keyTxt) && nums.keySw >= 6, 'the progress key names its three colours, each with a 3D swatch (' + nums.keyTxt + ')');
   ok(nums.tag === nums.net && Math.abs(nums.sum - nums.net) < 1, 'scene tag = computeNetWorth (' + nums.tag + ') and the columns add up to it (' + nums.sum.toFixed(2) + ')');
-  ok(/cash,deposit,metals,inv,debt:loan,debt:credit,liabval,running/.test(nums.cols), 'asset classes in order, the debt columns right after the inventory cubes (owner, 31 Oct), then the rest (' + nums.cols + ')');
+  ok(/cash,deposit,metals,inv,debt:loan,debt:credit,liabval/.test(nums.cols) && !/running/.test(nums.cols), 'asset classes in order, the debt columns right after the inventory cubes (owner, 31 Oct), then the rest; no running-costs block below the line (owner, 29 Nov: a car is owned) (' + nums.cols + ')');
   ok(nums.cash && nums.cash.blocks === 6 && nums.cash.cubes === 4 && nums.unit === 1000, '£6,420 of cash = 6 £1,000 blocks + 4 £100 cubes (a fraction tops it)');
   ok(JSON.stringify(nums.ptsNw) === JSON.stringify(nums.trkNw) && JSON.stringify(nums.ptsDebt) === JSON.stringify(nums.trkDebt) && nums.todayNw === nums.net, '3D blocks show the graph\'s own points (' + nums.trkNw.join(', ') + '), today = net worth');
   ok(nums.read.indexOf('Net worth £' + nums.net.toLocaleString('en-GB')) >= 0 && nums.tip.indexOf('net worth £' + nums.net.toLocaleString('en-GB')) >= 0, 'readouts under both 3D views say the same net worth');

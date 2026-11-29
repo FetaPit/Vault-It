@@ -1116,12 +1116,15 @@ function stkShotConfirm(){
   stkRefresh(true);
 }
 
-// Liabilities: their current asset value ADDS to NW; only running costs detract
+// Liabilities (owner, 29 Nov 2026): things you own that lose value, cost money to run and earn no income, for example a car.
+// Their current (depreciated) value ADDS to net worth; any finance on them is a debt in the Debt tracker, the only money owed.
+// Running costs are spending (already out of cash and in the Budget): shown as a monthly cost, never taken off net worth again.
+// Worked case: cash 5,000 + car 8,000 - car loan 3,000 = net worth 10,000 (own 13,000, owe 3,000).
 function alLiabAssetTotal(){return alState.liabilities.reduce(function(s,l){return s+depreciatedValue(l);},0);}
 function alLiabMonthly(){return (alState.liabilities||[]).reduce(function(s,l){return s+(+l.runningCost>0?+l.runningCost:0);},0);}
 function alLiabCostLine(){var mo=alLiabMonthly(),acc=alTotalLiab();return mo>0?gbpFmt(mo)+'/mo running · '+gbpFmt(acc)+' so far':'no running costs';}
 function alTotalLiab(){
-  // Returns accumulated running costs (monthly cost × months held)
+  // Returns accumulated running costs (monthly cost × months held): information only, not part of net worth
   return alState.liabilities.reduce(function(s,l){
     if(!l.runningCost||l.runningCost<=0)return s;
     var mths=Math.max(0,(Date.now()-new Date(l.addedDate||Date.now()).getTime())/(1000*60*60*24*30.44));
@@ -1132,6 +1135,6 @@ function alTotalAssets(){
   var liabAssets=alLiabAssetTotal();
   return alTotalMetals()+alTotalCrypto()+alTotalCash()+alTotalOther()+alTotalStocks()+(state?state.saved:0)+liabAssets+(typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0);
 }
-function computeNetWorth(){return alTotalAssets()+totalAssets()-alTotalLiab()-debtTotal()-totalDebts();}
+function computeNetWorth(){return alTotalAssets()+totalAssets()-debtTotal()-totalDebts();}
 
 

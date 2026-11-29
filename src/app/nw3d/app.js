@@ -98,7 +98,7 @@ function sceneData(){
   add('owed',L.owed,L.owed,tok(st,'blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
   add('other','Other assets','Other assets',tok(st,'muted'),n(totalAssets),1);
   add('debtov','Debts added on the Overview','DEBTS',red,n(totalDebts),-1);
-  add('running','Running costs so far','Running costs',tok(st,'amber'),n(alTotalLiab),-1);
+  /* Liabilities (a car) stand above the line as owned; their running costs are spending, not a debt, so no block hangs below for them (owner, 29 Nov 2026) */
   var net=n(computeNetWorth)*r,debtNow=(n(debtTotal)+n(totalDebts))*r;
   return {cols:cols,net:net,debt:debtNow,fmt:full};
 }
