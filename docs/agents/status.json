@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-11-29T15:40:00Z",
+  "updated": "2026-11-29T15:50:42Z",
   "entries": [
     {
       "id": "session-a",
@@ -66,6 +66,17 @@
       "task": "v0.96 naming: VERSION, docs/VERSIONING.md, footer tag (rollout-qc PASS)",
       "branch": "claude/v096-naming",
       "updated": "2026-11-29T15:40:00Z"
+    },
+    {
+      "id": "session-venture-control",
+      "kind": "session",
+      "name": "Venture Control",
+      "floor": "ops",
+      "agent": "david",
+      "state": "waiting",
+      "task": "Venture Control stage 1 live at ventures.ptlive.design; Pete to connect Google Tasks and open his sign-in link",
+      "branch": "brand-rollout",
+      "updated": "2026-11-29T15:50:42Z"
     }
   ]
 }
