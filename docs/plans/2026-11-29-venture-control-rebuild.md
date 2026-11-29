@@ -60,7 +60,7 @@ Findings (read-only checks of the Cloudflare account): `ptlive.design` is alread
 | Option | What | Pros | Cons |
 | --- | --- | --- | --- |
 | A. Stay an artifact | Keep the claude.ai artifact, add its database capability | Zero hosting, private by default, quickest | Only inside claude.ai; hard for jobs and Google sync to write to; phone access needs the claude.ai app; weak for our own API |
-| **B. Cloudflare Worker on `vc.ptlive.design` (recommended)** | One Worker serves the page and API, D1 database, Cron Trigger for Google sync, Cloudflare Access (free, up to 50 users) for sign-in | Same account and cost as now (free tier covers this), real API for sessions/jobs/Actions, phone via browser or home-screen app, Google sync runs on a cron, EU-friendly, Access gives Google/e-mail login with no code | We own the code and upkeep; D1 and Access need Pete's go-ahead to create |
+| **B. Cloudflare Worker on `ventures.ptlive.design` (recommended)** | One Worker serves the page and API, D1 database, Cron Trigger for Google sync, Cloudflare Access (free, up to 50 users) for sign-in | Same account and cost as now (free tier covers this), real API for sessions/jobs/Actions, phone via browser or home-screen app, Google sync runs on a cron, EU-friendly, Access gives Google/e-mail login with no code | We own the code and upkeep; D1 and Access need Pete's go-ahead to create |
 | C. Supabase backed | Page on Cloudflare, data in the Vault-It Supabase project or a new one | Familiar, row-level security, realtime | Mixes the company task data with the product database (the CLAUDE.md rules forbid touching it); free project pauses when idle; extra cost later |
 
 Security: Access in front of everything (only Pete's account plus invited agents/people), API tokens per writer stored as Worker secrets, no personal data beyond task text, backups by a nightly export to a private R2 bucket or a committed JSON in a private repo. Phone: Access login once, then works as a home-screen web app; Google Tasks gives the native phone view.
@@ -74,12 +74,12 @@ Security: Access in front of everything (only Pete's account plus invited agents
 
 ## Options and recommendation
 1. **Light (1 to 2 days):** keep the artifact, add its database, feeds from queue and status.json, Waiting-on-Pete view. Fast, but no Google sync and no API for sessions.
-2. **Recommended (about 1 week, in 3 stages):** Cloudflare Worker + D1 + Access on `vc.ptlive.design`. Stage 1: data model, API, queue and status.json feeds, Today and Waiting-on-Pete. Stage 2: Google Tasks sync, list/board/dependencies, migration triage. Stage 3: weekly review, Agent HQ reads the API, retire the artifact.
+2. **Recommended (about 1 week, in 3 stages):** Cloudflare Worker + D1 + Access on `ventures.ptlive.design`. Stage 1: data model, API, queue and status.json feeds, Today and Waiting-on-Pete. Stage 2: Google Tasks sync, list/board/dependencies, migration triage. Stage 3: weekly review, Agent HQ reads the API, retire the artifact.
 3. **Adopt Asana or Notion:** quickest phone UX, but monthly cost, still needs the same feeds, and no agent-first model.
 
 ## Needs Pete's yes before phase 2
 1. Option 1, 2 or 3.
-2. For option 2: create the D1 database, a Worker and `vc.ptlive.design` DNS record, and turn on Cloudflare Access (all on his Cloudflare account).
+2. For option 2: create the D1 database, a Worker and `ventures.ptlive.design` DNS record, and turn on Cloudflare Access (all on his Cloudflare account).
 3. Connect Google Tasks (Composio or Google sign-in) for the sync.
 4. Confirm the venture list and routing words (which repo, branch or keyword goes to which of the 16 ventures).
 5. Confirm "kept only what is real" rule for migration, and who else (if anyone) gets access.
