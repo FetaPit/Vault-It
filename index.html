@@ -11600,7 +11600,7 @@ html .subtab-btn[data-sub="cash"]{--sa:var(--green);--sa-rgb:var(--green-rgb)}
 html .subtab-btn[data-sub="other"]{--sa:var(--purple);--sa-rgb:var(--purple-rgb)}
 html .subtab-btn[data-sub="liabilities"]{--sa:var(--amber);--sa-rgb:var(--amber-rgb)}
 html .subtab-btn[data-sub="stocks"]{--sa:var(--green2);--sa-rgb:var(--green2-rgb)}
-html #assets-page .subtab-btn{gap:8px;border-radius:12px;font:600 max(.62rem,var(--vi-fs-0))/1.2 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:none}
+html #assets-page .subtab-btn{gap:8px;border-radius:12px;font:400 max(.62rem,var(--vi-fs-0))/1.2 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:none}
 html #assets-page .subtab-btn .vi-ic.sti{--vi-sw:1.5;width:18px;height:18px;color:var(--sa)!important;opacity:.75;transform:none!important;fill:none!important;stroke:none!important}
 html #assets-page .subtab-btn:hover{color:var(--text)!important;border-color:rgb(var(--sa-rgb) / .6)!important}
 html #assets-page .subtab-btn.active{color:var(--text)!important;border-color:var(--sa)!important;background:rgb(var(--sa-rgb) / .1)!important;box-shadow:0 0 14px -4px rgb(var(--sa-rgb) / .7)!important}
@@ -11608,7 +11608,9 @@ html[data-theme="light"] #assets-page .subtab-btn.active{box-shadow:none!importa
 html #assets-page .subtab-btn.active .vi-ic.sti{opacity:1}
 html #assets-page .subtab-btn:focus-visible{outline:2px solid var(--sa);outline-offset:2px}
 /* owner, 3 Nov: Assets & liabilities sub-tab icons all sit on the left edge, labels beside them, every icon fully visible */
-html #assets-page .subtab-btn{justify-content:flex-start!important;text-align:left!important;padding-left:14px!important}
+html #assets-page .subtab-btn{justify-content:flex-start!important;text-align:center!important;padding-left:14px!important}
+/* owner, 29 Nov: the sub-tab labels are a lighter weight (Chakra Petch 400, was 600) and centred, both lines, on the same centre line as their icon */
+html #assets-page .subtab-btn>span{text-align:center;font-weight:400}
 html #assets-page .subtab-btn .vi-ic.sti{opacity:1!important;flex:none}
 
 @keyframes vi-tabglow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 4px currentColor)}}
@@ -13891,7 +13893,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
           <span class="ov-chart-title">Liabilities</span>
           <span style="font-family:'Share Tech Mono',monospace;font-size:max(.68rem,var(--vi-fs-2));color:var(--amber)">Counts towards net worth: <span id="subtab-total-liab" style="font-weight:700">£0</span></span>
         </div>
-        <p class="li-note" style="font-size:max(.62rem,var(--vi-fs-1));color:var(--t2);margin:-6px 0 12px;line-height:1.5">Things you own that lose value, cost money to run and earn no income, such as a car. Their value today counts towards your net worth. Any finance on them goes in the Debt tracker.</p>
+        <p class="li-note" style="font-size:max(.62rem,var(--vi-fs-2));color:var(--t2);margin:-6px 0 12px;line-height:1.5">Things you own that lose value, cost money to run and earn no income, such as a car. Their value today counts towards your net worth. Any finance on them goes in the Debt tracker.</p>
         <div id="liabilities-list"></div>
         <div class="data-input-row" style="margin-top:8px">
           <input type="text" id="li-name" placeholder="Name">
