@@ -47,7 +47,7 @@ The agent methodology says least tools. Cash Money inherits everything on the ow
 
 ## Known limits (29 Nov 2026)
 
-- The Google Sheets connector is signed into a different Google account from Drive, so she cannot edit the ledger in place. She rebuilds the workbook and re-uploads it through Drive, which changes the link; the profile is updated to match. Fix: reconnect Google Sheets as the Drive account.
+- Google's Sheets connector returns `Permission denied for document` on the ledger even though the account has edit rights. Google's Sheets MCP server asks for an on-screen approval before it touches a file owned by someone else, and a Claude Code cloud session cannot show that form. Fix: sign the Sheets connector in as the Google account that owns the `Cash Money` folder (the same account as the Drive connector). Or open the ledger once in a claude.ai chat and pick "Always allow for this file" when the form appears. Until then she rebuilds the workbook with `build_ledger.py`, re-uploads it through Drive, trashes the old copy and fixes the link in the profile.
 - Tide has no API or connector: monthly CSV export.
 - Scripts need Python 3; code execution must be on in claude.ai.
 

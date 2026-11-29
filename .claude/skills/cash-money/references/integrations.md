@@ -15,7 +15,7 @@ Researched November 2026. Products change, so recheck before paying for anything
 | Tide via UKBankConnect | MCP server using TrueLayer | Statement-style transactions | About £2.50 per connected account. Read-only |
 | **Stripe** | Official connector | Payments, payouts, fees, balance | Good for sales income |
 | Google Calendar | Official connector | Add tax deadlines as events | Ask before creating events |
-| Google Drive / Sheets | Official connectors | Read receipts, write a tax pot tracker | |
+| Google Drive / Sheets | Official connectors | Profile and ledger in the `Cash Money` folder, receipts, Tide CSVs | Sign both connectors in as the same Google account, the one that owns the folder. Google's Sheets server wants an on-screen approval for files owned by anyone else, and cloud sessions cannot show it, so you get `Permission denied for document` |
 | Companies House | Free public API (key needed) | Company details, filing history, officers, deadlines | Read is simple. Filing needs OAuth and approved software |
 | HMRC MTD APIs | Only through HMRC-recognised software | — | Claude can't file to HMRC directly. Use Tide, Xero or other recognised software |
 
