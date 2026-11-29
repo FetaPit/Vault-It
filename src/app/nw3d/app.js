@@ -18,6 +18,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function n(f){try{var v=f();return isFinite(v)?+v:0;}catch(e){return 0;}}
 /* colours: the Night values of the colour-code tokens, read from the stage (3D viewports stay Night in both themes) */
 function tok(el,name){var cs=getComputedStyle(el),v=cs.getPropertyValue('--'+name+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):(parseCol(cs.getPropertyValue('--'+name))||[128,128,128])}
+/* v0.96 Daylight colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the
+   same shade like red, for debt"): a category's Daylight colour (--nwc-<key>-rgb, shell/daylight.css); Night has none, so it is the token above */
+function cat(el,key,name){var v=getComputedStyle(el).getPropertyValue('--nwc-'+key+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):tok(el,name)}
 function parseCol(s){s=String(s||'').trim();var m=s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){var h=m[1];if(h.length===3)h=h.replace(/./g,'$&$&');return [0,2,4].map(function(k){return parseInt(h.substr(k,2),16)})}
   m=s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);return m?[+m[1],+m[2],+m[3]]:null}
 
@@ -75,16 +78,16 @@ function sceneData(){
   function add(key,name,short,col,v,dir){cols.push({key:key,name:name,short:short,col:col,v:Math.max(0,v)*r,dir:dir})}
   var L=window.VI_LABELS||{};   /* the dashboard's own names on the floor (owner, 31 Oct) */
   var bizC=n(function(){return typeof alTotalBizCash==='function'?alTotalBizCash():0});
-  add('cash',L.cash,L.cash,tok(st,'green'),n(alTotalCash)-bizC,1);
-  if(bizC>0)add('bizcash','Business accounts','Business',tok(st,'orange'),bizC,1);
-  add('deposit',L.deposit,L.deposit,tok(st,'teal'),n(function(){return state?state.saved:0}),1);
-  add('stocks',L.stocks,L.stocks,tok(st,'green2'),n(alTotalStocks),1);
-  add('metals',L.metals,L.metals,tok(st,'gold'),n(alTotalMetals),1);
-  add('crypto',L.crypto,L.crypto,tok(st,'teal'),n(alTotalCrypto),1);
-  add('inv',L.inv,L.inv,tok(st,'purple'),n(alTotalOther),1);
+  add('cash',L.cash,L.cash,cat(st,'cash','green'),n(alTotalCash)-bizC,1);
+  if(bizC>0)add('bizcash','Business accounts','Business',cat(st,'bizcash','orange'),bizC,1);
+  add('deposit',L.deposit,L.deposit,cat(st,'deposit','teal'),n(function(){return state?state.saved:0}),1);
+  add('stocks',L.stocks,L.stocks,cat(st,'stocks','green2'),n(alTotalStocks),1);
+  add('metals',L.metals,L.metals,cat(st,'metals','gold'),n(alTotalMetals),1);
+  add('crypto',L.crypto,L.crypto,cat(st,'crypto','teal'),n(alTotalCrypto),1);
+  add('inv',L.inv,L.inv,cat(st,'inv','purple'),n(alTotalOther),1);
   var debts=((typeof debtState!=='undefined'&&debtState.debts)||[]).filter(function(d){return d.balance>0}).sort(function(a,b){return (b.balance-a.balance)||((+a.id||0)-(+b.id||0))});
   var ramp={};try{ramp=debtChartRamp(debts)||{}}catch(e){}
-  var red=tok(st,'red'),pan=tok(st,'panel'),groups={},order=[];
+  var red=cat(st,'debt','red'),pan=cat(st,'debt2','panel'),groups={},order=[];   /* Daylight: the debts shade from the debt red to a deeper wine (--nwc-debt2), never toward the paper, so each still stands out */
   debts.forEach(function(d){
     var m=ramp[d.id]||{},col=m.brand?parseCol(m.c1):null;
     if(!col){var k=m.k!=null?m.k:1;col=red.map(function(c,j){return Math.round(pan[j]+(c-pan[j])*(.45+.55*k))})}
@@ -94,9 +97,9 @@ function sceneData(){
   order.sort(function(a,b){return groups[b].v-groups[a].v}).forEach(function(kind){var g=groups[kind],one=g.segs.length===1;
     add('debt:'+kind,one?g.segs[0].name:DEBT_KINDS[kind][0],DEBT_KINDS[kind][1],g.segs[0].col,g.v,-1);cols[cols.length-1].segs=one?null:g.segs});
   /* the debt columns stand right after the inventory cubes (owner, 31 Oct: the cards alongside the wealth inventory); the rest follow */
-  add('liabval','Liabilities, value',L.liab,tok(st,'amber'),n(alLiabAssetTotal),1);
-  add('owed',L.owed,L.owed,tok(st,'blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
-  add('other','Other assets','Other assets',tok(st,'muted'),n(totalAssets),1);
+  add('liabval','Liabilities, value',L.liab,cat(st,'liabval','amber'),n(alLiabAssetTotal),1);
+  add('owed',L.owed,L.owed,cat(st,'owed','blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
+  add('other','Other assets','Other assets',cat(st,'other','muted'),n(totalAssets),1);
   add('debtov','Debts added on the Overview','DEBTS',red,n(totalDebts),-1);
   /* Liabilities (a car) stand above the line as owned; their running costs are spending, not a debt, so no block hangs below for them (owner, 29 Nov 2026) */
   var net=n(computeNetWorth)*r,debtNow=(n(debtTotal)+n(totalDebts))*r;
@@ -127,7 +130,7 @@ function refreshHero(){
 var trkLast='';
 /* the progress key names its three colours (owner, 31 Oct): net worth, debt, monthly income, then the block sizes */
 function trkKey(s){var st=document.getElementById('nw3d-hero-stage'),out='';
-  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','gold','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(tok(st,x[1]),1,1,1,7)+x[2]+'</span>'});
+  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','gold','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(cat(st,x[0],x[1]),1,1,1,7)+x[2]+'</span>'});
   return out+keyHtml(s.unit,true)}
 var trk=E.makeTracker(trkCv,{fps:30,fmt:full,onChange:function(s){
   tkey.innerHTML=trkKey(s);

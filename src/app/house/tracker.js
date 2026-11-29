@@ -61,7 +61,7 @@ function hbStill(){
   for(i=-5;i<=5;i++){var a=(day?0.12:0.3)*(1-Math.abs(i)/6.5); g.strokeStyle=(day?'rgba(0,127,123,':'rgba(68,192,185,')+a.toFixed(3)+')';
     var A=PX(cx+i*sp,0,cz-E),Bq=PX(cx+i*sp,0,cz+E),Cq=PX(cx-E,0,cz+i*sp),D=PX(cx+E,0,cz+i*sp); g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(Bq[0],Bq[1]); g.moveTo(Cq[0],Cq[1]); g.lineTo(D[0],D[1]); g.stroke();}
   // the laid parts, as lit boxes (top and the two faces towards the camera), far to near
-  var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln];
+  var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln]; var shm=DY&&DY.pal.shMin||0.5;   // Daylight: the 3D's lighter shading (DAYLIGHT.pal.shMin); Night 0.5 as before
   var col=function(part){ if(part==='brick')return B.brick; if(part==='roof')return B.tile; if(part==='glass')return sm.mode==='complete'?B.glassLit:B.glass; if(part==='door')return sm.mode==='complete'?B.flash:B.door; if(part==='frame')return B.frame; if(part==='gold')return B.flash; return B.trim; };
   var items=[];
   m.batches.forEach(function(b,bi){
@@ -88,7 +88,7 @@ function hbStill(){
         for(var f=0;f<6;f++){
           var nl=face[f], nx=M[0]*nl[0]+M[1]*nl[1]+M[2]*nl[2], ny=M[3]*nl[0]+M[4]*nl[1]+M[5]*nl[2], nz=M[6]*nl[0]+M[7]*nl[1]+M[8]*nl[2];
           if(nx*Vx+ny*Vy+nz*Vz<=0.02)continue;
-          var sh=0.5+0.5*Math.max(0,nx*Ld[0]+ny*Ld[1]+nz*Ld[2]);
+          var sh=shm+(1-shm)*Math.max(0,nx*Ld[0]+ny*Ld[1]+nz*Ld[2]);
           var key=Math.round(c[0]*sh*63)+','+Math.round(c[1]*sh*63)+','+Math.round(c[2]*sh*63)+','+it[10];
           var pth=paths[key]; if(!pth){pth=paths[key]=new Path2D();order.push(key);}
           var u=nl[1]?[1,0,0]:(nl[0]?[0,1,0]:[1,0,0]), w=nl[1]?[0,0,1]:(nl[0]?[0,0,1]:[0,1,0]);

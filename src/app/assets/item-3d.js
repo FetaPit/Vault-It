@@ -220,6 +220,11 @@ function i3dStage(sc,still){
    ground plane"). Colours come from the stage's own tokens (--teal-rgb, --gold-rgb), so a change to those reaches both viewers. The still
    pictures on the tiles keep the stage they were drawn with (i3dStage), so nothing saved is redrawn. The model keeps white light only. */
 var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0.14,0.75],ping:{ms:2800,grow:0.625,a:0.5,band:0.025}};   // the House Builder's numbers (house_gl.js VP._draw, brand.js)
+/* v0.96 Daylight colour tune: in Daylight the ground is the House Builder's golden hour one (house_gl.js DAYLIGHT.env): a cream pad instead of
+   the teal glow, the soft deep teal grid (alpha .12, fading from the middle), the deep teal footprint and the deeper gold ping, drawn over the
+   golden hour sky (shell/daylight.css). Additive light vanishes on a light sky, so in Daylight they blend normally. Night is unchanged. */
+I3D_ENV.day={pad:[255,246,221],glow:[0.85,0.595],grid:[0,127,123],gridA:0.12,line:[0,107,103],gold:[184,134,46]};
+function i3dDayEnv(){try{return document.documentElement.getAttribute('data-theme')==='light'?I3D_ENV.day:null;}catch(e){return null;}}
 function i3dStageLive(sc){
   sc.background=null;sc.fog=null;
   sc.add(new THREE.HemisphereLight(0xffffff,0x404040,0.9));
@@ -234,16 +239,18 @@ var _i3dMq=null;
 function i3dReduced(){try{if(!_i3dMq)_i3dMq=matchMedia('(prefers-reduced-motion: reduce)');return (document.body&&document.body.classList.contains('reduced-motion'))||_i3dMq.matches;}catch(e){return false;}}
 // the House Builder's ground under one model: glow, grid, footprint and ping; returns the group (its own geometry and materials)
 function i3dEnv(host,bb){
-  var E=I3D_ENV,TEAL=i3dTok(host,'--teal-rgb',[68/255,192/255,185/255]),GOLD=i3dTok(host,'--gold-rgb',[232/255,197/255,106/255]),tc=new THREE.Color(TEAL[0],TEAL[1],TEAL[2]);
+  var E=I3D_ENV,DY=i3dDayEnv(),u=function(c){return [c[0]/255,c[1]/255,c[2]/255];};
+  var TEAL=DY?u(DY.line):i3dTok(host,'--teal-rgb',[68/255,192/255,185/255]),GOLD=DY?u(DY.gold):i3dTok(host,'--gold-rgb',[232/255,197/255,106/255]),tc=new THREE.Color(TEAL[0],TEAL[1],TEAL[2]);
+  var GLOW=DY?u(DY.pad):TEAL,GW=DY?DY.glow:E.glow,GRID=DY?u(DY.grid):TEAL;
   var x0=bb.min.x,x1=bb.max.x,z0=bb.min.z,z1=bb.max.z,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,big=Math.max(w,d,1.6),grp=new THREE.Group();grp.name='i3d-env';
-  var gl=new THREE.Mesh(new THREE.PlaneBufferGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{uC:{value:tc}},
+  var gl=new THREE.Mesh(new THREE.PlaneBufferGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{uC:{value:DY?new THREE.Color(GLOW[0],GLOW[1],GLOW[2]):tc}},
     vertexShader:'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader:'uniform vec3 uC; varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; float a = d < 0.6 ? mix('+E.glow[0].toFixed(3)+', '+E.glow[1].toFixed(3)+', d / 0.6) : mix('+E.glow[1].toFixed(3)+', 0.0, clamp((d - 0.6) / 0.4, 0.0, 1.0)); gl_FragColor = vec4(uC * a, a); }'}));
+    fragmentShader:'uniform vec3 uC; varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; float a = d < 0.6 ? mix('+GW[0].toFixed(3)+', '+GW[1].toFixed(3)+', d / 0.6) : mix('+GW[1].toFixed(3)+', 0.0, clamp((d - 0.6) / 0.4, 0.0, 1.0)); gl_FragColor = vec4(uC * a, a); }'}));
   var gr=E.glowR*big*2;gl.scale.set(gr,gr,1);gl.rotation.x=-Math.PI/2;gl.position.set(cx,0.002,cz);gl.renderOrder=0;grp.add(gl);
   var ext=big*E.gridE,sp=ext/5,gp=[],gc=[];
-  for(var i=-5;i<=5;i++){var a=E.grid*E.gridK*(1-Math.abs(i)/6.5);gp.push(cx+i*sp,0.003,cz-ext,cx+i*sp,0.003,cz+ext,cx-ext,0.003,cz+i*sp,cx+ext,0.003,cz+i*sp);for(var q=0;q<4;q++)gc.push(TEAL[0]*a,TEAL[1]*a,TEAL[2]*a);}
-  var gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
-  var grid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));grid.renderOrder=1;grp.add(grid);
+  for(var i=-5;i<=5;i++){var a=(DY?DY.gridA:E.grid*E.gridK)*(1-Math.abs(i)/6.5);gp.push(cx+i*sp,0.003,cz-ext,cx+i*sp,0.003,cz+ext,cx-ext,0.003,cz+i*sp,cx+ext,0.003,cz+i*sp);for(var q=0;q<4;q++){if(DY)gc.push(GRID[0],GRID[1],GRID[2],a);else gc.push(TEAL[0]*a,TEAL[1]*a,TEAL[2]*a);}}
+  var gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,DY?4:3));
+  var grid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:DY?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));grid.renderOrder=1;grp.add(grid);
   var rect=function(hw,hd,y){return [cx-hw,y,cz-hd,cx+hw,y,cz-hd,cx+hw,y,cz-hd,cx+hw,y,cz+hd,cx+hw,y,cz+hd,cx-hw,y,cz+hd,cx-hw,y,cz+hd,cx-hw,y,cz-hd];};
   var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(rect(w/2,d/2,0.006),3));
   var foot=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:tc,transparent:true,opacity:E.foot[1],depthWrite:false,toneMapped:false}));foot.renderOrder=2;grp.add(foot);
@@ -251,13 +258,14 @@ function i3dEnv(host,bb){
   ff.rotation.x=-Math.PI/2;ff.position.set(cx,0.004,cz);ff.renderOrder=2;foot.add(ff);foot.name='footprint';
   // the ping: a flat gold band (a fixed width, so it reads on a phone where a GL line is one faint pixel) whose rectangle grows from the footprint
   var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24),3).setUsage(THREE.DynamicDrawUsage));pg.setIndex([0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]);
-  var ping=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:new THREE.Color(GOLD[0],GOLD[1],GOLD[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  var ping=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:new THREE.Color(GOLD[0],GOLD[1],GOLD[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:DY?THREE.NormalBlending:THREE.AdditiveBlending}));
   ping.position.set(cx,0.008,cz);ping.renderOrder=3;ping.frustumCulled=false;ping.name='ping';grp.add(ping);
   ping.userData.set=function(hw,hd){var A=pg.attributes.position.array,t=E.ping.band*big/2,o=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]],n=[[-hw+t,-hd+t],[hw-t,-hd+t],[hw-t,hd-t],[-hw+t,hd-t]];
     for(var k=0;k<4;k++){A[k*3]=o[k][0];A[k*3+1]=0;A[k*3+2]=o[k][1];A[12+k*3]=n[k][0];A[12+k*3+1]=0;A[12+k*3+2]=n[k][1];}pg.attributes.position.needsUpdate=true;};
   // one frame of the ping (house_gl: every 2.8 s it grows 75 courses on a house of 120, alpha (1 - ping) x .5); reduced motion: none
   grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
-  var th=tc.getHex();[gl,grid,foot].forEach(function(o){o.userData.i3dEnv=th;});   // the teal parts of the stage (the model is lit white only)
+  var th=tc.getHex();(DY?[grid,foot]:[gl,grid,foot]).forEach(function(o){o.userData.i3dEnv=o===grid&&DY?new THREE.Color(GRID[0],GRID[1],GRID[2]).getHex():th;});   // the teal parts of the stage (the model is lit white only); Daylight's pad is cream
+  grp.userData.day=!!DY;
   grp.userData.ping=ping;grp.userData.foot=foot;
   return grp;
 }
