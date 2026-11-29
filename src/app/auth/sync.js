@@ -76,7 +76,7 @@ var VI_SAMPLE_ROWS = {
   pos_biz1: [['clients', 'name', 'monthly', [['Northgate Health', 700], ['Fernbrook Studio', 500]]],
     ['leads', 'name', 'value', [['Nova Retail', 900], ['Harbour & Co', 600], ['Lumen Fintech', 1200]]],
     ['streams', 'name', 'monthly', [['Consulting day rate', 1200]]],
-    ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Notion templates shop', 85]]]]
+    ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Templates shop', 85]]]]
 };
 // the sample's seven House Builder deposits (date, amount): a welcome pot or the user's own deposits on top of them stay
 var VI_SAMPLE_DEPOSITS = [['01/04/2026', 3000], ['01/05/2026', 2500], ['01/06/2026', 2800], ['01/07/2026', 2600], ['01/08/2026', 2400], ['01/09/2026', 2700], ['01/10/2026', 2500]];
@@ -762,6 +762,7 @@ function _viQrTrialClaim() {
 }
 async function _syncPioneerFromProfile(uid) {
   if (!uid) return null;
+  setTimeout(function () { try { viAnswersFlush(); } catch (e) {} }, 1500);   // onboarding answers kept on this device since before sign-in go to the account's own row (migration 018)
   var row = null, res = null;
   try {
     res = await _viProfileRead(uid);

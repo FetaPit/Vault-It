@@ -206,6 +206,7 @@ function saveProfile() {if(viBlockEdit())return;
     renderPioneerCard();
     showToast('Profile saved ✓');
     if (user.email) syncProfileToList(user);
+    if (user.job) viSaveAnswers({ job: user.job, source: 'profile' });   // the profession, to our own database (migration 018); quiet if it is not there yet
   } catch(e) {}
 }
 
@@ -221,9 +222,4 @@ function syncProfileToList(user) {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     }).catch(function(){});
   }
-  syncToNotion(user, 'Profile Form');
 }
-
-// Notion sync is off (29 Nov 2026, security): the Notion API cannot be called from a browser, and routing the owner's token
-// through a public CORS proxy sent it to a third party. If it comes back it will be a server function.
-function syncToNotion(user, source) { /* off */ }

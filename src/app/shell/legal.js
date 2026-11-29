@@ -9,15 +9,18 @@ function showLegalModal(title, body) {
   document.body.appendChild(modal);
 }
 var VI_LEGAL_DATE = '13 November 2026';
+var VI_PRIVACY_DATE = '29 November 2026';   // the privacy notice gained the set-up answers and the founder directory (migration 018)
 function _lh(t) { return '<p style="color:var(--em);font-weight:700;margin:14px 0 3px">' + t + '</p>'; }
 function showPrivacy() {
   showLegalModal('Privacy notice', [
-    '<p style="color:var(--t3)">Vault-It private beta · last updated ' + VI_LEGAL_DATE + '</p>',
+    '<p style="color:var(--t3)">Vault-It private beta · last updated ' + VI_PRIVACY_DATE + '</p>',
     _lh('Who we are'),
     '<p>Vault-It is run by <strong>PT Live Design</strong> (“we”), A57, 11 St Mary’s Street, Lincoln LN5 7EQ. We decide how your personal data is used, which makes us the data controller. For anything about your privacy, email <strong>hello@vault-it.co</strong>.</p>',
     _lh('What we hold, and why'),
     '<ul style="margin:0 0 0 16px;padding:0"><li><strong>Your email address</strong>: typed in, or from Google if you choose Continue with Google; to create your account, send you sign-in codes and send service messages about the beta and your account. If you start the free trial from our printed QR code, we email you twice more, on day 23 and day 29, to say the trial is ending; they use only your address and the trial dates, never your figures, and each has a link to stop them. We do not send marketing unless you opt in.</li>'
       + '<li><strong>Your profile</strong>: your name, phone number, profession and aspirations, goal, and the saving- and spending-style answers from the set-up questions.</li>'
+      + '<li><strong>Your set-up answers</strong>: the goal you pick in the welcome questions and the profession you type in your profile. They are stored with your account in our own database (Supabase, EU), so we can improve Vault-It and understand who it helps. Only your own sign-in can write or read your row; there are no money figures in it. It is deleted with your account.</li>'
+      + '<li><strong>Founder directory</strong>: only if you switch it on in the Network tab: your first name, your saving or spending archetype and your level are stored in our database and shown to other signed-in members who open the directory. Never your email address or any figure. Switch it off and the card is deleted.</li>'
       + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or a Lifetime licence, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. If you joined with the free trial link from our printed QR code, which link it was and when your trial started and ends. We never see or store your card details.</li>'
       + '<li><strong>The figures you enter</strong>: income, spending, assets, debts, house plans and net-worth history, and anything else you add: notes, small item photos, and the names and contact details of clients or leads if you use that tab (only add other people’s details if you have a good reason to). This is financial information. We use it only to show you your dashboard, roadmap and House Builder and to keep your devices in step. We do not use it for anything else, and we do not sell it. Full-size photos stay on your device.</li>'
       + '<li><strong>Your PIN</strong>: on our server only as a salted, peppered one-way hash; we cannot read it. Your browser keeps just a marker that a PIN is set, not the PIN or anything derived from it.</li>'

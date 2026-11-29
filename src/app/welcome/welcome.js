@@ -220,6 +220,7 @@ function wStep1Next() {
   var prev = _vaultItUser || {};
   _vaultItUser = { name: name, email: email, phone: prev.phone || '', goal: _wSelectedVal, joined: prev.joined || new Date().toISOString(), pro: false, logins: 1 };
   try { localStorage.setItem('vi_user', JSON.stringify(_vaultItUser)); } catch(e) {}
+  viSaveAnswers({ goal: _wSelectedVal, source: 'welcome' });   // the goal, to our own database (migration 018); quiet if it is not there yet, never asked twice
   if (!_wCaptured) {
     _wCaptured = true;
     captureEmailToList(email, name, parseInt(_wSelectedVal)||0);

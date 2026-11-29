@@ -492,6 +492,11 @@
    "offset": 1
   },
   {
+   "file": "network/own-db.js",
+   "anchor": "// OWN DATABASE (migration 018)",
+   "offset": 0
+  },
+  {
    "file": "settings/settings-modal.js",
    "anchor": "function _refreshPio",
    "offset": 0
