@@ -55,13 +55,19 @@ const OVL = '#welcome-overlay{display:none!important}';
       const small = []; c.querySelectorAll('*').forEach(e => { if (!e.children.length && e.textContent.trim() && getComputedStyle(e).display !== 'none') { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 11.5) small.push(f); } });
       return { inScene: s.contains(c), vis: cr.width > 0 && cr.height > 0 && getComputedStyle(c).visibility !== 'hidden', dr: sr.right - cr.right, dt: cr.top - sr.top,
         txt: c.textContent.replace(/\s+/g, ' ').trim(), slate: !!c.querySelector('svg.wt-svg'), bar: hit(cr, br), guide: hit(cr, gr), tag: c.tagName,
-        expanded: c.getAttribute('aria-expanded'), h: cr.height, small };
+        expanded: c.getAttribute('aria-expanded'), h: cr.height, small,
+        bg: getComputedStyle(c).backgroundColor, bgi: getComputedStyle(c).backgroundImage, bw: ['Top','Right','Bottom','Left'].map(x => getComputedStyle(c)['border' + x + 'Width']).join(','), bsh: getComputedStyle(c).boxShadow, bf: getComputedStyle(c).backdropFilter,
+        tok: (() => { const k = c.querySelector('svg.wt-svg'); return k ? k.getBoundingClientRect().width : 0; })() };
     });
     ok(chip && chip.inScene && chip.vis && chip.tag === 'BUTTON', t + 'R13 a chip button sits in the viewport');
     ok(chip && chip.dr >= 0 && chip.dr <= 24 && chip.dt >= 0 && chip.dt <= 24, t + 'R13 chip is top right (' + (chip && chip.dr) + ',' + (chip && chip.dt) + ')');
     ok(chip && /Semi-detached/i.test(chip.txt) && chip.slate, t + 'R13 chip shows the chosen type as a slate (' + (chip && chip.txt) + ')');
     ok(chip && !chip.bar && !chip.guide && chip.h >= 44, t + 'R13 chip clear of camera bar and guide, 44 px tap target (' + (chip && chip.h) + ')');
     ok(chip && chip.expanded === 'false' && chip.small.length === 0, t + 'R13 chip aria-expanded false, no text under 11.5 px (' + (chip && chip.small) + ')');
+
+    // owner, 29 Nov: "remove the background card on the house builder section and make icon larger": the chip floats, no card; icon 34 -> 60 px
+    ok(chip && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(chip.bg) && chip.bgi === 'none' && /^0px(,0px){3}$/.test(chip.bw) && chip.bsh === 'none' && (!chip.bf || chip.bf === 'none'), t + 'chip has no background, border, shadow or blur (' + (chip && [chip.bg, chip.bw, chip.bsh, chip.bf]) + ')');
+    ok(chip && chip.tok >= 56, t + 'chip icon is larger, at least 56 px wide (was 34) (' + (chip && chip.tok) + ')');
 
     // R13 + R14: tap opens the panel
     await p.click('#hbt-chip').catch(() => {}); await p.waitForTimeout(400);
@@ -103,6 +109,8 @@ const OVL = '#welcome-overlay{display:none!important}';
     await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     const shut = await p.evaluate(() => ({ open: getComputedStyle(document.getElementById('hbt-pan')).display !== 'none', focus: document.activeElement && document.activeElement.id }));
     ok(!shut.open && shut.focus === 'hbt-chip', t + 'Escape closes the panel and returns focus to the chip (' + shut.focus + ')');
+    const ring = await p.evaluate(() => { const c = getComputedStyle(document.getElementById('hbt-chip')); return { st: c.outlineStyle, w: parseFloat(c.outlineWidth), m: document.getElementById('hbt-chip').matches(':focus-visible') }; });
+    ok(!ring.m || (ring.st !== 'none' && ring.w >= 2), t + 'chip keeps a visible keyboard focus ring (' + JSON.stringify(ring) + ')');
     ok(errs.length === 0, t + 'no page errors (' + errs.slice(0, 2).join(' | ') + ')');
     await ctx.close();
   }
