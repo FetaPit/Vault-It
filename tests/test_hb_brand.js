@@ -74,7 +74,7 @@ const DEFAULTS = { terraced: 200000, semi: 320000, detached: 500000, mansion: 15
   ok(new RegExp('ROW\\s*' + r.rowWant + '\\s*of\\s*' + r.bi.rows, 'i').test(r.hud), 'HUD row card agrees (ROW ' + r.rowWant + ' of ' + r.bi.rows + ')');
   const rail = await p.evaluate(() => { const h = document.getElementById('hud-bar-house'), s = document.getElementById('house-scene').getBoundingClientRect(), b = h.getBoundingClientRect(); return { dir: getComputedStyle(h).flexDirection, mid: Math.abs((b.left + b.right) / 2 - (s.left + s.right) / 2), gap: Math.round(s.bottom - b.bottom) }; });
   ok(rail.dir === 'row' && rail.mid < 4 && rail.gap >= 11 && rail.gap <= 13, 'desktop: camera controls are a row, bottom centre, 12 px up (v0.7 E18) (' + JSON.stringify(rail) + ')');
-  ok(r.cap.includes(r.L.toLocaleString('en-GB') + ' / ' + r.N.toLocaleString('en-GB') + ' bricks') && /£7\.24 a brick/.test(r.cap), 'caption agrees: ' + r.cap);
+  ok(!/bricks|row\s*\d|£/i.test(r.cap) && /Each brick ≈ £7\.24/.test(r.hud), 'no brick / row caption over the scene (owner, 29 Nov 2026); the stats under the viewport still carry the count and £7.24 a brick (' + r.cap + ')');
   ok(r.pill === 'BRICK #' + r.L.toLocaleString('en-GB'), 'the last brick laid is ringed and numbered (' + r.pill + ')');
   ok(Math.abs(r.bi.y - (r.bi.last.y + 0.0325)) < 0.06 && r.bi.sliceA === 1, 'the gold slice sits on the course of the last brick');
   // stage schedule: roof tiles, glazing, lights, keys
@@ -151,7 +151,7 @@ const DEFAULTS = { terraced: 200000, semi: 320000, detached: 500000, mansion: 15
   ok(Math.abs(r.eq - r.own2) < 1e-12 && Math.abs(r.eq - 0.375) < 1e-9 && Math.abs(r.paid - r.prog) < 1e-12, 'you own (value - balance) / value = 37.5%; mortgage paid = hbL2Progress() (' + (r.paid * 100).toFixed(1) + '%)');
   ok(r.bi.colour > 0 && r.bi.colour < r.bi.colourTotal && Math.abs(r.bi.colour / r.bi.colourTotal - r.eq) < 0.01, 'the colour layer lays the share you own in real colours (' + r.bi.colour + ' of ' + r.bi.colourTotal + ' bricks and tiles)');
   ok(r.tagVis && r.tag === 'MORTGAGE ' + Math.floor(r.paid * 1000) / 10 + '% PAIDYOU OWN 37.5%', 'the gold tag reads ' + r.tag);
-  ok(new RegExp(r.bi.colour.toLocaleString('en-GB') + ' / ' + r.bi.colourTotal.toLocaleString('en-GB') + ' bricks and tiles yours').test(r.cap), 'caption: ' + r.cap);
+  ok(!/bricks|tiles|row\s*\d/i.test(r.cap), 'Level 2: no brick / row caption over the scene (owner, 29 Nov 2026; the gold tag carries the share you own): ' + r.cap);
   ok(r.own === 'none', 'the old owned label stays hidden under the brand Level 2');
   await p.evaluate(() => { state.mortgageBalance = 0; save(); updateUI(); }); await settle(p);
   await p.waitForFunction(() => /MORTGAGE FREE/.test(document.getElementById('hb3d-rowlabel').textContent), null, { timeout: 30000 }).catch(() => {});

@@ -72,7 +72,7 @@ const L2 = { saved: 37500, target: 250000, houseType: 'semi', houseMode: 'purcha
   ok(Math.abs(r.eq - r.want) < 1e-9 && r.want > r.paid, 'the colour follows the share of the home owned, deposit included (' + (r.want * 100).toFixed(1) + '% owned, ' + (r.paid * 100).toFixed(1) + '% of the loan paid)');
   ok(r.holo && r.colour === want0 && r.layers > 0, 'the whole house is there as the hologram and ' + r.colour + ' of ' + r.total + ' parts are in colour (want ' + want0 + ')');
   ok(r.rgb && (r.rgb[0] !== r.rgb[1] || r.rgb[1] !== r.rgb[2]) && r.lit === 0, 'bricks carry their real colour (rgb ' + r.rgb + '), windows not lit yet');
-  ok(/bricks and tiles yours/.test(r.cap), 'the caption counts what is yours (' + r.cap.split(' · ').slice(0, 2).join(' · ') + ')');
+  ok(!/bricks|tiles|row\s*\d/i.test(r.cap), 'no brick / row caption over the scene any more (owner, 29 Nov 2026); the gold tag carries what is yours (' + r.cap + ')');
   const c0 = r.colour;
   await p.evaluate(() => { state.mortgageBalance -= 40000; save(); updateUI(); });
   await p.waitForFunction(() => HB3D.viewer.settled(), null, { timeout: 60000, polling: 300 }).catch(() => {});

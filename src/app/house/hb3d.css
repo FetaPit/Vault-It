@@ -145,6 +145,15 @@
 #hb3d-plotlabel span{display:block;font:400 11px 'Share Tech Mono',monospace;letter-spacing:.08em;color:rgba(232,240,239,.55);margin-top:6px}
 #hb3d-cap{position:absolute;left:34px;bottom:10px;right:72px;color:#a9c0c7;font-size:10.5px;letter-spacing:.05em;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){#hb3d-cap{font-size:max(9px,var(--vi-fs-1));right:56px;left:26px}#hb3d-upglabel{left:26px;font-size:11px}}
+/* v0.96 (owner, 29 Nov 2026): a taller House Builder viewport, with the controls hint directly under it (the hint is its own line under the scene, outside it).
+   Before: 58vh (min 340 px) below 900 px and 75vh (min 440 px) above, so 522 px at 390x900 and 675 px at 1100x900. Now phone 66svh (420 to 620 px), desktop the window less 200 px (520 to 880 px), so the scene, its hint and the sticky header and footer fit one screen (700 px at 900 px high).
+   Level 1, Level 2 and the still all share #house-scene; the expanded (full screen) card keeps its own sizing. */
+@media(max-width:899px){#houseSceneCard:not(.expanded) #house-scene{height:66vh!important;height:66svh!important;min-height:420px!important;max-height:620px}}
+@media(min-width:900px){#houseSceneCard:not(.expanded) #house-scene{height:calc(100vh - 200px)!important;height:calc(100svh - 200px)!important;min-height:520px!important;max-height:880px}}
+#houseSceneCard>.vp-key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
+#houseSceneCard>.vp-key span{white-space:nowrap}
+#house-scene[data-engine="still"]~.vp-key{display:none!important}
+#houseSceneCard:not(.expanded)>.vp-key{padding:8px 10px 2px;font-size:max(11px,var(--vi-fs-1));line-height:1.5;letter-spacing:.08em}
 /* ── pop-ups can always be left: scrolls inside the screen, close button stays in view ── */
 .paywall-overlay{align-items:flex-start!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .paywall-card{margin:auto;max-height:none}
