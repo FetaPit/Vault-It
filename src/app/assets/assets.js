@@ -390,5 +390,5 @@ function addOtherAsset(){if(viBlockEdit())return;
   document.getElementById('oa-name').value='';document.getElementById('oa-val').value='';
   saveAL();renderAlTab();updateKPIs();
 }
-function delOtherAsset(id){if(viBlockEdit())return;alState.otherAssets=alState.otherAssets.filter(function(a){return a.id!==id;});try{if(_invOpen===id)invCloseViewer();invDel(id);i3dDel('wi',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
+function delOtherAsset(id){if(viBlockEdit())return;try{i3dCloudDrop((i3dItem('wi',id)||{}).model);}catch(e){}alState.otherAssets=alState.otherAssets.filter(function(a){return a.id!==id;});try{if(_invOpen===id)invCloseViewer();invDel(id);i3dDel('wi',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
 

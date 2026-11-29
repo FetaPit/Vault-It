@@ -2,8 +2,9 @@
 // ITEM 3D MODELS (wealth inventory and liabilities)
 // One viewer for both: Night stage in both modes, orbit / rotate / zoom, neutral white light so every model
 // shows its own colours and textures (owner, 31 Oct: the green tint is gone).
-// The .glb file stays on this device (IndexedDB, next to the photos); the item keeps only a small preview
-// picture and where the model came from (plus the credit line for CC-BY models).
+// The 3D file is kept on this device (IndexedDB, next to the photos); the item keeps a small preview picture and where the model came
+// from (plus the credit line for CC-BY models). v0.96 model sync: a file the user uploads (up to 25 MB) is also kept in the account's
+// private folder in our own Supabase storage, so it opens on every device they sign in on (see "Model sync" at the end of this file).
 // Library models (v0.9.1, E30): the 3D button opens a search over our own catalogue, models/catalog.json, bundled with the app
 // and served from the same address (no outside host). A .glb is fetched only when someone picks or opens it; the service
 // worker never caches models/. The old Poly Pizza live search is gone; items saved with it ('pp') open from our copy.
@@ -53,8 +54,8 @@ function i3dHintHtml(m){
 }
 function i3dItem(kind,id){return ((kind==='li'?alState.liabilities:alState.otherAssets)||[]).find(function(x){return x.id===id;});}
 function i3dKey(kind,id){return 'm:'+kind+':'+id;}
-function i3dPut(kind,id,buf,fmt){i3dCacheDrop(i3dKey(kind,id),true);return invTx('readwrite',function(s){return s.put({glb:buf,fmt:fmt||'glb',updated:Date.now()},i3dKey(kind,id));});}   // the bytes stay under `glb` (old records); `fmt` says which format they are
-function i3dGetRec(kind,id){return invTx('readonly',function(s){return s.get(i3dKey(kind,id));}).then(function(v){return v&&v.glb?{buf:v.glb,fmt:v.fmt||'glb'}:null;});}
+function i3dPut(kind,id,buf,fmt,h){i3dCacheDrop(i3dKey(kind,id),true);var v={glb:buf,fmt:fmt||'glb',updated:Date.now()};if(h)v.h=h;return invTx('readwrite',function(s){return s.put(v,i3dKey(kind,id));});}   // the bytes stay under `glb` (old records); `fmt` says which format they are; `h` its SHA-256 when known (model sync)
+function i3dGetRec(kind,id){return invTx('readonly',function(s){return s.get(i3dKey(kind,id));}).then(function(v){return v&&v.glb?{buf:v.glb,fmt:v.fmt||'glb',h:v.h||''}:null;});}
 function i3dGetBuf(kind,id){return i3dGetRec(kind,id).then(function(r){return r&&r.buf;});}
 function i3dDel(kind,id){i3dCacheDrop(i3dKey(kind,id),true);try{return invTx('readwrite',function(s){return s.delete(i3dKey(kind,id));});}catch(e){return Promise.resolve();}}
 // fetch a library model from our own copy (same origin); a web page or an error is never mistaken for a model
@@ -344,13 +345,18 @@ async function i3dSave(kind,id,buf,meta){
   var fmt=(meta&&meta.fmt)||'glb';
   var obj=await i3dParse(buf.slice(0),fmt,kind);
   i3dMsg('Saving it on this device…');await tick();
-  await i3dPut(kind,id,buf,fmt);
+  var h='';if(meta&&meta.src==='file'){try{h=await i3dSha(buf);}catch(e){}}   // model sync: the file's own fingerprint, kept with it
+  await i3dPut(kind,id,buf,fmt,h);
   i3dStyle(obj);await tick();
+  var old=it.model;
   it.model=Object.assign({},meta,{fmt:fmt,thumb:i3dThumb(obj),tv:3,at:Date.now()});
-  saveAL();renderAlTab();_i3dReady={kind:kind,id:id,obj:obj};return it.model;
+  saveAL();renderAlTab();_i3dReady={kind:kind,id:id,obj:obj};
+  i3dCloudDrop(old);   // the replaced file's copy in the account goes (queued before the new upload, so the same file uploaded again is not lost)
+  if(it.model.src==='file'&&!(it.model.cloud&&it.model.cloud.big))i3dCloudQueue(kind,id);
+  return it.model;
 }
 var _i3dView=null,_i3dBusy=false,_i3dReady=null;   // _i3dReady: the model just saved, already read, so the viewer does not read it twice
-function i3dClose(){var o=document.getElementById('i3d-modal');if(o)o.remove();document.body.classList.remove('i3d-open');if(_i3dView){_i3dView.dispose();_i3dView=null;}}
+function i3dClose(){_i3dOpenKey='';var o=document.getElementById('i3d-modal');if(o)o.remove();document.body.classList.remove('i3d-open');if(_i3dView){_i3dView.dispose();_i3dView=null;}}
 function i3dMsg(t,bad){var e=document.getElementById('i3d-msg');if(e){e.textContent=t||'';e.className='i3d-msg'+(bad?' bad':'');}}
 function i3dShell(title,sub){
   i3dClose();
@@ -370,6 +376,9 @@ async function i3dObj(kind,id,m,live){
   var ver=i3dVer(kind,id),rec=await i3dGetRec(kind,id),buf=rec&&rec.buf,fmt=(rec&&rec.fmt)||m.fmt||'glb';
   if(live&&live())return null;
   if(!buf&&(m.src==='lib'||m.src==='pp')){var lf=await i3dFileOf(m);if(lf){buf=await i3dFetchLib(lf);await i3dPut(kind,id,buf,'glb');ver=i3dVer(kind,id);fmt='glb';}}
+  /* model sync: the user's own file, from their account, when this device does not have it, or has the one it replaced on another device
+     (the item's fingerprint says which file it is now). A download that fails leaves what is here as it is. */
+  if(m.src==='file'&&m.cloud&&m.cloud.p&&m.cloud.h&&(!buf||(await i3dRecSha(kind,id,rec))!==m.cloud.h)){var got=await i3dCloudFetch(kind,id,m);if(got){buf=got.buf;fmt=got.fmt;ver=i3dVer(kind,id);}}
   if(!buf)return null;
   obj=await i3dParse(buf.slice(0),fmt,kind);i3dCachePut(kind,id,obj,ver);return obj;
 }
@@ -385,6 +394,17 @@ async function i3dStandin(kind,it){
   return null;
 }
 var I3D_ELSEWHERE='Your 3D file is on the device you added it on. Open Vault-It there, or choose a model here.';
+/* why this device cannot show the item's own file (model sync): the note in the stage says so plainly */
+function i3dWhyNote(kind,id,m){
+  var c=m&&m.cloud,why=_i3dWhy[kind+':'+id]||'';
+  if(c&&c.big)return 'This model is over 25 MB, so it stays on the device you added it on. Open Vault-It there, or choose a model here.';
+  if(!(c&&c.p))return I3D_ELSEWHERE+(m&&m.src==='file'?' Signed in there, it is copied to your account so it opens here too.':'');
+  if(why==='out')return 'Your 3D file is saved with your account. Sign in to see it here, or open Vault-It on the device you added it on.';
+  if(why==='gone')return 'Your 3D file is no longer in your account. It may still be on the device you added it on.';
+  if(why==='bad')return 'The copy in your account did not match your file, so it was not used. Open Vault-It on the device you added it on.';
+  if(why==='off'||why==='fail')return 'Could not fetch your 3D file from your account'+(why==='off'?' (you are offline)':'')+'. Try again later, or open Vault-It on the device you added it on.';
+  return I3D_ELSEWHERE;
+}
 function i3dCap(t){var st=document.getElementById('i3d-stage');if(!st)return;var c=st.querySelector('.i3d-cap');if(!t){if(c)c.remove();return;}
   if(!c){c=document.createElement('div');c.className='i3d-cap';c.setAttribute('role','status');st.appendChild(c);}c.textContent=t;}
 function i3dAutoUi(on){var b=document.getElementById('i3d-auto');if(!b)return;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('orbit-active',!!on);
@@ -394,7 +414,7 @@ async function i3dOpen(kind,id){
   i3dLiveStop();
   var it=i3dItem(kind,id);if(!it||!it.model)return i3dPick(kind,id);
   var m=it.model,val=kind==='li'?(typeof depreciatedValue==='function'?depreciatedValue(it):it.value):it.value;
-  var body=i3dShell(it.name,'£'+Math.round(val||0).toLocaleString('en-GB')+' · 3D model'+(m.src==='lib'||m.src==='pp'?' from the Vault-It library':' (your file)'));
+  var body=i3dShell(it.name,'£'+Math.round(val||0).toLocaleString('en-GB')+' · 3D model'+(m.src==='lib'||m.src==='pp'?' from the Vault-It library':' (your file)'));_i3dOpenKey=kind+':'+id;
   /* v0.96: the House Builder's camera pill (zoom out, zoom in, orbit, reset; the hb-brand .hud-bar and .hud-btn rules) bottom centre */
   body.innerHTML='<div class="inv-stage i3d-stage" id="i3d-stage"><div class="inv-empty" id="i3d-wait">Loading the model…</div>'
     +'<div class="hud-bar i3d-hud" role="toolbar" aria-label="Camera"><button class="hud-btn" onclick="_i3dView&&_i3dView.zoom(1.25)" title="Zoom out" aria-label="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button><button class="hud-btn" onclick="_i3dView&&_i3dView.zoom(0.8)" title="Zoom in" aria-label="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button><button class="hud-btn hud-toggle" id="i3d-auto" aria-pressed="false" onclick="i3dAuto()" title="Turn the model" aria-label="Turn the model"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg></button><button class="hud-btn" onclick="_i3dView&&_i3dView.reset()" title="Reset view" aria-label="Reset view"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-reset"/></svg></button></div></div>'
@@ -408,18 +428,18 @@ async function i3dOpen(kind,id){
     if(obj)i3dCachePut(kind,id,obj,i3dVer(kind,id));
     else{if(m.src==='lib'||m.src==='pp')i3dMsg('Loading the model from the library…');obj=await i3dObj(kind,id,m);i3dMsg('');}
     if(!document.getElementById('i3d-stage'))return;
-    if(obj){show(obj,{label:'3D model of '+it.name});return;}
+    if(obj){show(obj,{label:'3D model of '+it.name});if(m.cloud&&m.cloud.big)i3dCap(I3D_BIG_NOTE);i3dSyncUi(kind,id);return;}
     /* the item's own file is on another device (owner, 29 Nov 2026: the expanded viewport was blank). Never an empty stage: the item's photo,
        else a library stand-in for its kind, else the saved picture of the model, each with a note inside the stage saying where the file is */
     var st=document.getElementById('i3d-stage'),pic=function(src,alt,why){var w=document.getElementById('i3d-wait');w&&w.remove();var bar=st.querySelector('.hud-bar');if(bar)bar.hidden=true;
-      var im=document.createElement('img');im.className='inv-prev';im.src=src;im.alt=alt;st.insertBefore(im,st.firstChild);i3dCap(why+' '+I3D_ELSEWHERE);};
+      var im=document.createElement('img');im.className='inv-prev';im.src=src;im.alt=alt;st.insertBefore(im,st.firstChild);i3dCap(why+' '+i3dWhyNote(kind,id,m));};
     if(it.image)return pic(it.image,it.name,'This is the item\'s photo.');
     var sd=await i3dStandin(kind,it),sm=sd&&sd.m,sobj=null;
     if(sm){try{i3dMsg('Loading a stand-in from the library…');sobj=await i3dParse(await i3dFetchLib(sm.file),'glb',kind);i3dMsg('');}catch(e){sobj=null;i3dMsg('');}}
     if(!document.getElementById('i3d-stage'))return;
-    if(sobj&&show(sobj,{label:'Stand-in 3D model for '+it.name})){_i3dView.standin=true;i3dCap('Stand-in from the Vault-It library: '+sd.label+'. '+I3D_ELSEWHERE);return;}
+    if(sobj&&show(sobj,{label:'Stand-in 3D model for '+it.name})){_i3dView.standin=true;i3dCap('Stand-in from the Vault-It library: '+sd.label+'. '+i3dWhyNote(kind,id,m));return;}
     if(m.thumb)return pic(m.thumb,'Saved picture of the 3D model of '+it.name,'This is the saved picture of your model.');
-    var w0=document.getElementById('i3d-wait');w0&&w0.remove();var b0=st.querySelector('.hud-bar');if(b0)b0.hidden=true;i3dCap(I3D_ELSEWHERE);
+    var w0=document.getElementById('i3d-wait');w0&&w0.remove();var b0=st.querySelector('.hud-bar');if(b0)b0.hidden=true;i3dCap(i3dWhyNote(kind,id,m));
   }catch(e){var w2=document.getElementById('i3d-wait');if(w2)w2.remove();i3dMsg(e.message||String(e),true);
     var st2=document.getElementById('i3d-stage');if(st2&&m.thumb&&!st2.querySelector('canvas,img')){var im2=document.createElement('img');im2.className='inv-prev';im2.src=m.thumb;im2.alt='Saved picture of the 3D model of '+it.name;st2.insertBefore(im2,st2.firstChild);var b2=st2.querySelector('.hud-bar');if(b2)b2.hidden=true;}}   // never an empty stage
 }
@@ -437,7 +457,7 @@ function i3dPick(kind,id){
     +'<div class="i3d-lib" id="i3d-lib"><div class="inv-hint">Loading the library…</div></div>'
     +'<div class="inv-hint">Free models, bundled with Vault-It. Some are a close match, not the exact make and model, and say so. <button type="button" class="i3d-link" data-credits onclick="i3dCredits('+K+')">3D model credits</button></div>'
     +'<label class="i3d-up dep-btn">Upload a 3D file (.glb, .gltf, .stl, .obj, .fbx, .3mf)<input type="file" accept="'+I3D_ACCEPT+'" style="display:none" onchange="i3dUpload(\''+kind+'\','+id+',this)"></label>'
-    +'<div class="inv-hint">The file stays on this device; only a small preview picture is saved with the item. Photos still work as before.</div>'
+    +'<div class="inv-hint">'+(i3dCloudCopy()?'Signed in, a file up to 25 MB is also saved privately with your account, so it opens on every device you sign in on. A bigger file stays on this device.':'The file stays on this device; only a small preview picture is saved with the item.')+' Photos still work as before.</div>'
     +(it.model?'<div class="i3d-row"><button class="dep-btn" onclick="i3dOpen(\''+kind+'\','+id+')">View current model</button><button class="dep-btn" onclick="i3dRemove(\''+kind+'\','+id+')">Remove model</button></div>':'')
     +'</div>';
   i3dCatalog().then(function(){i3dFilter();},function(e){var g=document.getElementById('i3d-lib');if(g)g.innerHTML='<div class="i3d-msg bad">'+cfEsc(e.message)+'</div>';});
@@ -482,9 +502,10 @@ function i3dUpload(kind,id,input){
   var f=input.files&&input.files[0];if(!f)return;
   var ext=i3dExt(f.name);input.value='';
   if(!I3D_EXT[ext]){i3dMsg('That file type is not supported. Use .glb, .gltf, .stl, .obj, .fbx or .3mf.',true);return;}
-  if(f.size>25*1048576){i3dMsg('That file is over 25 MB. Try a smaller file.',true);return;}
+  if(f.size>I3D_DEVICE_MAX){i3dMsg('That file is over 100 MB, too big to open here. Try a smaller file.',true);return;}
+  var big=f.size>I3D_CLOUD_MAX;   // over 25 MB: kept on this device only, and the item says so on every device (owner, 29 Nov 2026)
   i3dMsg('Reading '+f.name+'…');
-  f.arrayBuffer().then(function(buf){return i3dSave(kind,id,buf,{src:'file',fmt:ext,t:f.name.replace(/\.[a-z0-9]+$/i,'')});})
+  f.arrayBuffer().then(function(buf){var meta={src:'file',fmt:ext,t:f.name.replace(/\.[a-z0-9]+$/i,'')};if(big)meta.cloud={big:1,n:f.size};return i3dSave(kind,id,buf,meta);})
     .then(function(){i3dOpen(kind,id);},function(e){i3dMsg(e.message||String(e),true);});
 }
 function i3dPickLib(kind,id,cid){
@@ -493,7 +514,7 @@ function i3dPickLib(kind,id,cid){
   i3dFetchLib(m.file).then(function(buf){return i3dSave(kind,id,buf,i3dMeta(m));})
     .then(function(){_i3dBusy=false;i3dOpen(kind,id);},function(e){_i3dBusy=false;i3dMsg(e.message||String(e),true);});
 }
-function i3dRemove(kind,id){var it=i3dItem(kind,id);if(!it)return;delete it.model;i3dDel(kind,id);i3dClose();saveAL();renderAlTab();}
+function i3dRemove(kind,id){var it=i3dItem(kind,id);if(!it)return;var m=it.model;delete it.model;i3dDel(kind,id);i3dCloudDrop(m);i3dClose();saveAL();renderAlTab();}
 // tile markup shared by both lists
 /* the tile's badge: on a touch screen, until the first live view this session, it invites the tap (Pedro's round 2); then plain "3D" */
 /* v0.96 (owner, 29 Nov 2026: "The tap to turn 3D rotation orbit button doesn't work"): the pill was a label the tap went through to the
@@ -605,3 +626,137 @@ function i3dWarm(){
 }
 (function(){var _rat=window.renderAlTab;if(typeof _rat==='function')window.renderAlTab=renderAlTab=function(){i3dLiveStop();var r=_rat.apply(this,arguments);try{setTimeout(i3dRefreshThumbs,400);setTimeout(i3dWarm,600)}catch(e){}return r};})();
 
+/* ═══ Model sync (v0.96; owner, 29 Nov 2026: "If a user uploads a 3d model it needs to be accessible on all logins and devices"; "25 MB per model",
+   bigger files stay on that device with a note). A 3D file the user uploads (src 'file', up to 25 MB) is copied, while they are signed in, to their
+   own folder in the private "models" bucket of our Supabase project (EU, Frankfurt; migration 021: only their own sign-in can read, add, replace or
+   delete under <account id>/): models/<account id>/<wi|li>-<item id>/<SHA-256 of the file>.<ext>. The item's metadata, which syncs as before, gains
+   model.cloud = {p: that path, h: the SHA-256, n: bytes}. A device that has the metadata but not the file (or still has the file it replaced) fetches it
+   with the user's own sign-in, checks the SHA-256, keeps it in this browser's IndexedDB and draws it. Over 25 MB: model.cloud = {big: 1, n} and the file
+   stays where it was added, with a note. Files added before this build, or while signed out, upload once on a later signed-in open (in the background,
+   one at a time, retried with back-off; an interrupted upload is simply sent again next time). Removing a model (or its item) deletes the account's copy.
+   Library models are never uploaded (our own copy is fetched as before). Nothing is sent in the sample (demo), signed out, or after the account is
+   deleted. A local file is never deleted by any of this: a download only fills a gap, or replaces a file the user replaced on another device. ═══ */
+var I3D_CLOUD_MAX=25*1048576,I3D_DEVICE_MAX=100*1048576,I3D_BUCKET='models';   // 25 MB: the bucket's own limit (021). 100 MB: the most this device opens
+var I3D_MIME={glb:'model/gltf-binary',gltf:'model/gltf+json',stl:'model/stl',obj:'model/obj','3mf':'model/3mf',fbx:'application/octet-stream'};   // fbx has no registered type
+var I3D_BIG_NOTE='This model is over 25 MB, so it stays on this device.';
+var _i3dWhy={},_i3dUpSt={},_i3dDownP={},_i3dQ2=[],_i3dQBusy=false,_i3dScanT=0,_i3dOpenKey='';
+function i3dUid(){return (typeof _supaUser!=='undefined'&&_supaUser&&_supaUser.id)?String(_supaUser.id):'';}
+function i3dDemo(){try{return localStorage.getItem('vi_demo_mode')==='true';}catch(e){return true;}}
+function i3dCloudOn(){return !!i3dUid()&&!window._viDeleted&&!i3dDemo();}
+function i3dCloudCopy(){return !i3dDemo();}   // the pick panel's wording: the sample never uploads
+function i3dSha(buf){
+  if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest))return Promise.reject(new Error('no SHA-256 here'));
+  return crypto.subtle.digest('SHA-256',buf).then(function(d){var a=new Uint8Array(d),s='';for(var i=0;i<a.length;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s;});
+}
+// this device's copy's fingerprint; a record saved before model sync is fingerprinted once and the answer kept with it (the file itself is not changed)
+async function i3dRecSha(kind,id,rec){
+  if(!rec||!rec.buf)return '';if(rec.h)return rec.h;
+  var h='';try{h=await i3dSha(rec.buf);}catch(e){return '';}
+  try{await invTx('readwrite',function(s){return s.put({glb:rec.buf,fmt:rec.fmt||'glb',h:h,updated:Date.now()},i3dKey(kind,id));});rec.h=h;}catch(e){}
+  return h;
+}
+function i3dPathOf(kind,id,h,fmt){return i3dUid()+'/'+kind+'-'+String(id).replace(/[^A-Za-z0-9_-]/g,'')+'/'+h+'.'+(I3D_MIME[fmt]?fmt:'glb');}
+function i3dOwnPath(p){var u=i3dUid();return !!u&&typeof p==='string'&&p.indexOf(u+'/')===0&&!/\.\.|\/\//.test(p);}
+// one storage call: supabase-js (it carries the sign-in) unless it is missing or stalled, then the Storage API directly with the saved sign-in
+function i3dStore(){return (typeof _supaClient!=='undefined'&&_supaClient&&_supaClient.storage&&!(typeof _sjsStalled!=='undefined'&&_sjsStalled))?_supaClient.storage.from(I3D_BUCKET):null;}
+function i3dErr(e,gone){var x=new Error(String((e&&(e.message||e.error||e.code))||e||'storage error'));if(gone||/not.?found|404/i.test(x.message+' '+(e&&e.statusCode||'')))x.gone=true;return x;}
+async function i3dRest(method,path,body,headers,ms){
+  var tok=await _freshAccessToken();if(!tok)throw i3dErr('not signed in');
+  var go=function(tk){var ctl=new AbortController(),t=setTimeout(function(){ctl.abort();},ms||120000);
+    return fetch(_SUPA_URL+'/storage/v1/'+path,{method:method,signal:ctl.signal,headers:Object.assign({apikey:_SUPA_KEY,authorization:'Bearer '+tk},headers||{}),body:body}).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});};
+  var r=await go(tok);if(r.status===401){var nt=await _directRefresh();if(nt)r=await go(nt);}
+  if(r.status===404||r.status===400&&/not.?found/i.test(await r.clone().text().catch(function(){return '';})))throw i3dErr('not found',true);
+  if(!r.ok)throw i3dErr('server said '+r.status);
+  return r;
+}
+async function i3dCloudPut(path,buf,fmt){
+  var type=I3D_MIME[fmt]||'application/octet-stream',S=i3dStore();
+  if(S){var r=await _withTimeout(S.upload(path,new Blob([buf],{type:type}),{upsert:true,contentType:type,cacheControl:'3600'}).then(function(x){return x;},function(e){return {error:e};}),180000,null);
+    if(!r)throw i3dErr('upload timed out');if(r.error)throw i3dErr(r.error);return true;}
+  await i3dRest('POST','object/'+I3D_BUCKET+'/'+path,new Blob([buf],{type:type}),{'content-type':type,'x-upsert':'true','cache-control':'max-age=3600'},180000);return true;
+}
+async function i3dCloudGetBuf(path){
+  var S=i3dStore();
+  if(S){var r=await _withTimeout(S.download(path).then(function(x){return x;},function(e){return {error:e};}),120000,null);
+    if(!r)throw i3dErr('download timed out');if(r.error||!r.data)throw i3dErr(r.error||'empty');return await r.data.arrayBuffer();}
+  return await (await i3dRest('GET','object/authenticated/'+I3D_BUCKET+'/'+path)).arrayBuffer();
+}
+async function i3dCloudRm(paths){
+  var S=i3dStore();
+  if(S){var r=await _withTimeout(S.remove(paths).then(function(x){return x;},function(e){return {error:e};}),30000,null);if(!r)throw i3dErr('remove timed out');if(r.error)throw i3dErr(r.error);return true;}
+  await i3dRest('DELETE','object/'+I3D_BUCKET,JSON.stringify({prefixes:paths}),{'content-type':'application/json'},30000);return true;
+}
+// retried with back-off; offline waits for the connection when asked to (the background uploads), else gives up at once (the viewer)
+function i3dWait(ms,online){return new Promise(function(res){setTimeout(function(){if(!online||navigator.onLine!==false)return res();var f=function(){window.removeEventListener('online',f);res();};window.addEventListener('online',f);},ms);});}
+async function i3dRetry(fn,waits,online){for(var i=0;;i++){try{return await fn();}catch(e){if(e&&e.gone||i>=waits.length||(!online&&navigator.onLine===false))throw e;await i3dWait(waits[i],online);}}}
+// the quiet status under the viewer, for the item that is open
+function i3dSyncUi(kind,id){
+  if(_i3dOpenKey!==kind+':'+id)return;var st=_i3dUpSt[kind+':'+id];
+  if(st==='up')i3dMsg('Saving a copy to your account…');
+  else if(st==='done'){i3dMsg('Saved to your account: it opens on your other devices too.');setTimeout(function(){if(_i3dUpSt[kind+':'+id]==='done'&&_i3dOpenKey===kind+':'+id){i3dMsg('');}},4000);}
+  else if(st==='fail')i3dMsg('Could not save a copy to your account yet. It is safe on this device, and Vault-It tries again next time.');
+}
+// one job at a time, in order (a replaced file's copy is removed before the new one goes up), with a pause between jobs
+function i3dCloudQueue(kind,id){if(!i3dCloudOn())return;if(!_i3dQ2.some(function(j){return j.op==='up'&&j.kind===kind&&j.id===id;}))_i3dQ2.push({op:'up',kind:kind,id:id});i3dPump();}
+// a removed model's copy: noted on the device first (so a reload, sign-out or lost connection cannot forget it), then deleted
+function i3dCloudDrop(m){var p=m&&m.cloud&&m.cloud.p;if(!p||window._viDeleted||i3dDemo())return;i3dGoneKeep(p,true);if(!i3dCloudOn()||!i3dOwnPath(p))return;_i3dQ2.push({op:'rm',paths:[p]});i3dPump();}
+function i3dCloudDropAll(){if(typeof alState==='undefined')return;[].concat(alState.otherAssets||[],alState.liabilities||[]).forEach(function(it){if(it&&it.model)i3dCloudDrop(it.model);});}   // Reset financial data clears the items, so their copies go too
+function i3dLivePaths(){var o={};if(typeof alState!=='undefined')[].concat(alState.otherAssets||[],alState.liabilities||[]).forEach(function(it){var c=it&&it.model&&it.model.cloud;if(c&&c.p)o[c.p]=1;});return o;}
+function i3dGoneList(){try{var v=JSON.parse(localStorage.getItem('vi_i3d_gone')||'[]');return Array.isArray(v)?v.filter(function(x){return typeof x==='string';}):[];}catch(e){return [];}}
+function i3dGoneKeep(p,on){try{var l=i3dGoneList().filter(function(x){return x!==p;});if(on)l.push(p);l=l.slice(-200);if(l.length)localStorage.setItem('vi_i3d_gone',JSON.stringify(l));else localStorage.removeItem('vi_i3d_gone');}catch(e){}}   // copies still to delete (signed out or offline when removed); never user data
+async function i3dPump(){
+  if(_i3dQBusy)return;_i3dQBusy=true;
+  try{while(_i3dQ2.length){var j=_i3dQ2.shift();
+    if(!i3dCloudOn()){[j].concat(_i3dQ2.splice(0)).forEach(function(x){if(x.op==='rm'&&!window._viDeleted)x.paths.forEach(function(p){i3dGoneKeep(p,true);});});break;}   // signed out meanwhile: deletions wait for the next sign-in
+    try{if(j.op==='rm'){var own=j.paths.filter(i3dOwnPath);if(own.length){try{await i3dRetry(function(){return i3dCloudRm(own);},[2000,8000],true);own.forEach(function(p){i3dGoneKeep(p,false);});}catch(e){if(!e.gone)own.forEach(function(p){i3dGoneKeep(p,true);});else own.forEach(function(p){i3dGoneKeep(p,false);});}}}
+      else await i3dCloudUpOne(j.kind,j.id);}catch(e){}
+    await new Promise(function(r){setTimeout(r,j.op==='up'?1200:200);});}   // throttled: the page stays free between files
+  }finally{_i3dQBusy=false;}
+}
+async function i3dCloudUpOne(kind,id){
+  var it=i3dItem(kind,id),m=it&&it.model,key=kind+':'+id;
+  if(!m||m.src!=='file'||(m.cloud&&(m.cloud.p||m.cloud.big)))return;   // not the user's own file, copied already, or too big to copy
+  var rec=await i3dGetRec(kind,id);if(!rec||!rec.buf)return;   // the file is on another device
+  var n=rec.buf.byteLength,at=m.at;
+  if(n>I3D_CLOUD_MAX){m.cloud={big:1,n:n};saveAL();return;}
+  var h=await i3dRecSha(kind,id,rec);if(!h)return;
+  var path=i3dPathOf(kind,id,h,rec.fmt);
+  _i3dUpSt[key]='up';i3dSyncUi(kind,id);
+  try{await i3dRetry(function(){if(!i3dCloudOn())throw i3dErr('signed out',true);return i3dCloudPut(path,rec.buf,rec.fmt);},[2000,8000,30000],true);}
+  catch(e){_i3dUpSt[key]='fail';i3dSyncUi(kind,id);return;}
+  it=i3dItem(kind,id);
+  if(!it||!it.model||it.model.at!==at||it.model.src!=='file'){_i3dUpSt[key]='';try{await i3dCloudRm([path]);}catch(e){i3dGoneKeep(path,true);}return;}   // removed or replaced while it went up: the copy goes (a new file has its own job, after this one)
+  it.model.cloud={p:path,h:h,n:n};i3dGoneKeep(path,false);saveAL();   // the item's metadata carries the path, and syncs as before (a copy of the same file noted for deletion earlier is wanted again)
+  _i3dUpSt[key]='done';i3dSyncUi(kind,id);
+}
+// the item's own file from the account, for the shared loader (i3dObj); null with a reason (i3dWhyNote) when it cannot be had here
+function i3dCloudFetch(kind,id,m){
+  var key=kind+':'+id;if(_i3dDownP[key])return _i3dDownP[key];
+  var p=(async function(){
+    var c=m.cloud,why=function(w){_i3dWhy[key]=w;return null;};
+    if(!i3dCloudOn())return why('out');if(!i3dOwnPath(c.p))return why('acct');if(navigator.onLine===false)return why('off');
+    if(_i3dOpenKey===key)i3dMsg('Fetching your model from your account…');
+    var buf;try{buf=await i3dRetry(function(){return i3dCloudGetBuf(c.p);},[1500,4000],false);}catch(e){return why(e&&e.gone?'gone':(navigator.onLine===false?'off':'fail'));}
+    finally{if(_i3dOpenKey===key)i3dMsg('');}
+    var h='';try{h=await i3dSha(buf);}catch(e){}
+    if(!h||h!==c.h||buf.byteLength>I3D_CLOUD_MAX)return why('bad');
+    var cur=i3dItem(kind,id);if(!cur||!cur.model||!cur.model.cloud||cur.model.cloud.p!==c.p)return why('');   // the item changed meanwhile
+    var fmt=(m.fmt&&I3D_MIME[m.fmt])?m.fmt:(i3dExt(c.p)||'glb');
+    await i3dPut(kind,id,buf,fmt,h);delete _i3dWhy[key];
+    return {buf:buf,fmt:fmt};
+  })();
+  _i3dDownP[key]=p;p.then(function(){delete _i3dDownP[key];},function(){delete _i3dDownP[key];});return p;
+}
+/* once the account has been read on this page (sync.js calls this after the cloud copy is in): copies still to delete go, and the user's own
+   files that are on this device but not in the account yet go up, one at a time, in an idle moment. Never in the sample or signed out. */
+function i3dCloudSoon(){
+  if(_i3dScanT)return;
+  _i3dScanT=setTimeout(function(){var go=function(){_i3dScanT=0;i3dCloudScan();};if(window.requestIdleCallback)requestIdleCallback(go,{timeout:8000});else go();},3000);
+}
+function i3dCloudScan(){
+  if(!i3dCloudOn()||typeof alState==='undefined')return;
+  var live=i3dLivePaths(),gone=i3dGoneList().filter(function(p){if(live[p]){i3dGoneKeep(p,false);return false;}return i3dOwnPath(p);});if(gone.length){_i3dQ2.push({op:'rm',paths:gone});}   // never a copy an item still uses
+  [['wi',alState.otherAssets],['li',alState.liabilities]].forEach(function(g){(g[1]||[]).forEach(function(it){var m=it&&it.model;
+    if(m&&m.src==='file'&&!(m.cloud&&(m.cloud.p||m.cloud.big)))_i3dQ2.push({op:'up',kind:g[0],id:it.id});});});
+  i3dPump();
+}
