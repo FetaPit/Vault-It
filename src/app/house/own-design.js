@@ -99,9 +99,9 @@ function hbSceneMode() {
   if (hbDesignOn()) { type = 'custom'; floor = 1; }   // the user's own uploaded / AI design replaces the standard house
   var blank = state.saved <= 0 && (!state.deposits || !state.deposits.length);
   if (blank) return { mode: 'site', type: type, floor: floor, p: 0 };
-  if (state.houseMode === 'purchased' && (+state.mortgageBalance || 0) <= 0) return { mode: 'complete', type: type, floor: floor, p: 1, eq: 1 };
+  if (state.houseMode === 'purchased' && hbL2Bal() <= 0) return { mode: 'complete', type: type, floor: floor, p: 1, eq: 1 };
   if (state.houseMode === 'purchased') {
-    return { mode: 'equity', type: type, floor: floor, p: 1, eq: hbL2Own(), paid: hbL2Progress() };   // Level 2: the house builds in full colour as the mortgage is paid
+    return { mode: 'equity', type: type, floor: floor, p: 1, eq: hbL2Own(), paid: hbL2Progress(), neg: Math.max(0, -hbL2Now().equity) };   // Level 2: the house builds in full colour as the mortgage is paid
   }
   // build % == deposit % funded, exactly (pct() = saved ÷ deposit target); free accounts see a 4% teaser
   return { mode: 'build', type: type, floor: floor, p: _isPro() ? pct() : 0.04 };
@@ -191,7 +191,7 @@ function hb3dBrandOverlays(v, sm, bi, rl, EW, EH) {
   // the tag: ROW n / N and x.x% OF DEPOSIT, joined to the slice centre by a leader line
   var pc = v.project(bi.cx, bi.sliceA > 0 ? bi.y : bi.top, bi.cz);
   var l1 = bi.keys ? 'KEYS ARE YOURS' : (v.model.focus ? 'FLOOR ' + (sm.floor || '') + ' · ' : '') + 'ROW ' + bi.row + ' / ' + bi.rows, l2 = (bi.p * 100).toFixed(1) + '% OF DEPOSIT';
-  if (L2) { l1 = sm.mode === 'complete' ? 'MORTGAGE FREE' : 'MORTGAGE ' + (Math.floor((sm.paid || 0) * 1000) / 10) + '% PAID'; l2 = sm.mode === 'complete' ? '' : 'YOU OWN ' + (Math.floor((sm.eq || 0) * 1000) / 10) + '%'; }
+  if (L2) { l1 = sm.mode === 'complete' ? 'MORTGAGE FREE' : 'MORTGAGE ' + (Math.floor((sm.paid || 0) * 1000) / 10) + '% PAID'; l2 = sm.mode === 'complete' ? '' : sm.neg > 0 ? 'NEGATIVE EQUITY ' + hbMoney(sm.neg) : 'YOU OWN ' + (Math.floor((sm.eq || 0) * 1000) / 10) + '%'; }
   if (!rl.classList.contains('brand')) rl.classList.add('brand'); hbSty(rl, 'fontSize', fs + 'px');
   var html = l1 + (l2 ? '<span>' + l2 + '</span>' : ''); if (rl._h !== html) { rl.innerHTML = html; rl._h = html; }
   var rlShow = pc.behind ? 'none' : 'block'; hbSty(rl, 'display', rlShow);
