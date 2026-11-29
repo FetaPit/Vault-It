@@ -1,0 +1,528 @@
+# Catalogue entries on Poly Pizza models the app already ships (no new download).
+# Read by build_sources.py, which writes them into models/catalog.source.<set>.json.
+#   ALIAS = <Poly Pizza model id>      names a model (its details are in polypizza_models.json)
+#   FIX | set:Existing item | ALIAS    re-points an existing entry at a better-fitting existing model
+#   ALIAS | set | group | kind | Item | standin 1/0 | tags
+
+HATCH_RED = BG0KAhmGDt   # Car Hatchback (Kay Lousberg)
+HATCH_BLUE = 75h3mi6uHuC   # Car (Poly by Google)
+HOT_HATCH = DobtD8JyoW   # Sports Hatchback (ReppenThe303)
+SUV = xsMtZhBkxL   # SUV (Quaternius)
+SALOON_BLUE = Cz6yDaUcM9   # Car (Quaternius)
+SALOON_WHITE = 1mkmFkAz5v   # Sports Car (Quaternius)
+SALOON_80S = Uap8uBrkU8   # Car (iloem)
+COUPE_TAN = OyqKvX9xNh   # Sports Car (Quaternius)
+COUPE_YELLOW = Gzj704DXdr   # Sports Car (Quaternius)
+COUPE_RED = dVLJ5CjB0h   # Red Car (J-Toastie)
+LAMBO = 5zUWP5UsLg-   # CAR Model (Ignition Labs)
+F40 = RTwim9bhNd   # Ferrari F40 (PuKkBuMXDD)
+COUNTACH = 7tPSW5UYD20   # 80s Car (Nick Ladd)
+CONVERTIBLE = dggOiBLYyuR   # Convertible (Poly by Google)
+JEEP = AcSdGGrgYP   # Jeep (Zsky)
+RED_JEEP = 7h-gfgCLPVO   # Red Car (Jarlan Perez)
+PICKUP = qn4grQgHm8   # Pickup Truck (Quaternius)
+PICKUP2 = 4qjS9tFhsJg   # Mitsubishi L200 (Muhammad Reyhan)
+VAN = BbRojf2v3H   # Generic Van (PuKkBuMXDD)
+VAN_BLUE = akcsFuPMt3b   # Van (Poly by Google)
+MINIBUS = 9hUUD2DWk1v   # Van (jeremy)
+CLASSIC = csi46jKTLGH   # Car (Poly by Google)
+BOXY = coSYdjhglCZ   # Retro car (Mark Joseph Sabaco)
+ROLLS = 3DtJTlxgO_U   # Rolls Royce (David Sirera)
+CAMARO = kVcKsd2dEk   # Chevrolet Camaro (PuKkBuMXDD)
+RACING = EMcTJiXibv   # Racing car (scaranto)
+BUGGY = e9mZ3KfkO6l   # Car (Ray Alez)
+MINI = cvKjiD6ysLh   # Car (Poly by Google)
+POLICE = Uj7i2vlmir   # Police Car (Kay Lousberg)
+BIKE_BLUE = 19VoUuA2pcN   # Bicycle (Poly by Google)
+BIKE_RED = b6USSQA731J   # Bicycle (Poly by Google)
+VESPA = blGLclvvdEM   # Vespa (Jasmine Roberts)
+MOPED = DN6DCPopeH   # Bike (MiniPoly)
+MOTO_NAKED = cFvmALDjMKw   # Motorcycle (Poly by Google)
+MOTO_SPORT = dse64pqMKAR   # Motorcycle (Poly by Google)
+MOTO_PURPLE = j20srJUjpB   # Cartoony Purple Motorcycle (AliceCassie)
+SCOOTER_WHITE = eHdEFPwUfCt   # Scooter (Poly by Google)
+CARAVAN = aiDmjN8uOmA   # Caravan (Poly by Google)
+RV = zrqfTP5xNh   # RV (madtrollstudio)
+SAILBOAT = BgSZXwmm7k   # Sail Boat (Quaternius)
+YACHT = 9znU2c-dTSR   # Yacht (Alex Safayan)
+T_CAR = 1mkmFkAz5v   # Sports Car (Quaternius)
+T_VAN = BbRojf2v3H   # Generic Van (PuKkBuMXDD)
+T_MOTO = j20srJUjpB   # Cartoony Purple Motorcycle (AliceCassie)
+T_PHONE = 4DRZmTs3jq   # Smartphone (smallbigsquare)
+T_LAPTOP = GnbwSUiVty   # Laptop (Kenney)
+T_TV = aSmz6H8aeu   # Television Vintage (Kenney)
+T_TABLET = dTjviKNzecd   # Tablet (Poly by Google)
+T_CONSOLE = fCyA3Ug79X   # Low Poly Controller (Ginsta)
+T_ROUTER = zOQOThSpuo   # Speaker (iPoly3D)
+T_SOFA = mWgQ94zhDZ   # Couch Medium (Quaternius)
+T_BED = rXo5Rkl5LC   # Bed (CreativeTrio)
+T_WASHER = C7HZypH3D6   # Washer (Kenney)
+T_FRIDGE = 3NYolcXB1o   # Fridge (Quaternius)
+T_OVEN = VNjPRwui7t   # Oven (Quaternius)
+T_RING = klY4A6FGjz   # Diamond Ring (mehreen1919)
+T_WATCH = 5MFJqeBgWBn   # Watch (Poly by Google)
+T_DRILL = 8uBbH7Dvmb   # Drill (Kay Lousberg)
+T_SHED = HTx7PZt6Zm   # Cabin Shed (CreativeTrio)
+T_GREENHOUSE = exys3emjr1   # Greenhouse (J-Toastie)
+T_MOWER = fO29bwSYt-c   # Lawn mower (Poly by Google)
+T_FLAT = dtgO5dwwtkk   # Apartment 2 (Gabriele Romagnoli)
+T_HOUSE = RSwoYSLblu   # House (Quaternius)
+T_NOTES = aLp0P2nXJ2   # Cash Stack (J-Toastie)
+T_SAFE = N4egHD2Vms   # Safe (CreativeTrio)
+T_GOLD = 3jRhAgbc6t   # Gold Ingots (Quaternius)
+T_CAP = 6bFfEY7M9qP   # Graduation cap (Poly by Google)
+T_BOOKS = FsCIGEfTEs   # Open Book (Quaternius)
+T_DUMBBELL = 6nGMIxBENld   # Dumbbell (Poly by Google)
+T_GOLF = 26nMm9C7Bw   # Golf Club (Pichuliru)
+T_PIANO = 5vbJ5vildOq   # Piano (Bruno Oliveira)
+T_GUITAR = 5Fp8gpomrb   # Guitar (Quaternius)
+T_COT = fGlFPYb8CCg   # Cot (Mark Kernohan)
+T_PIGGY = 1KAexv0Erv   # Piggy Bank (CreativeTrio)
+T_SOLAR = bvw2d4XUKR   # Flat Solar Panel (michu)
+T_TENT = 5Q7qIrfDxA   # Tent (Quaternius)
+T_PC = dY79tyRnkaM   # Desktop computer (Luca Regazzi (okon3))
+
+# ── Fixes to entries already in the library (wrong or odd model) ──
+FIX | cars:Lotus Elise | CONVERTIBLE
+FIX | cars:Volkswagen Beetle | CLASSIC
+FIX | cars:Toyota Prius | HATCH_BLUE
+FIX | cars:Vauxhall Insignia | SALOON_BLUE
+FIX | cars:Mercedes-Benz C-Class | SALOON_WHITE
+FIX | cars:Volkswagen Polo | HATCH_RED
+FIX | cars:BMW 1 Series | HOT_HATCH
+FIX | cars:Peugeot 208 | HATCH_BLUE
+FIX | cars:Kia Sportage | SUV
+FIX | cars:Hyundai i10 | HATCH_RED
+FIX | cars:Aston Martin DB5 | COUPE_TAN
+FIX | cars:Seat Leon | HOT_HATCH
+FIX | cars:Tesla Model 3 | SALOON_WHITE
+FIX | cars:Toyota Yaris | HATCH_BLUE
+FIX | cars:Audi A3 | HOT_HATCH
+FIX | cars:Audi A1 | HATCH_RED
+FIX | cars:Renault Clio | HATCH_BLUE
+FIX | collectibles:Mountain bike | BIKE_RED
+FIX | top100:Bicycle | BIKE_BLUE
+FIX | top100:E-bike | BIKE_BLUE
+FIX | top100:Boat (motor) | YACHT
+FIX | top100:Sailing yacht | SAILBOAT
+FIX | collectibles:Ducati Panigale | MOTO_SPORT
+FIX | collectibles:Royal Enfield Bullet | MOTO_NAKED
+
+# ── Cars: the UK's most common, as close-match stand-ins ──
+HATCH_RED | cars | cars | Supermini | Vauxhall Corsa | 1 | hatchback
+MINI | cars | cars | Supermini | Mini Hatch | 1 | mini cooper, hatchback
+HATCH_BLUE | cars | cars | Supermini | Skoda Fabia | 1 | hatchback
+HATCH_RED | cars | cars | Supermini | Dacia Sandero | 1 | hatchback
+HATCH_BLUE | cars | cars | Supermini | Suzuki Swift | 1 | hatchback
+HATCH_BLUE | cars | cars | Supermini | Honda Jazz | 1 | hatchback
+HATCH_RED | cars | cars | Supermini | Citroen C3 | 1 | hatchback
+HATCH_RED | cars | cars | Supermini | MG3 | 1 | hatchback
+HATCH_BLUE | cars | cars | Supermini | Nissan Micra | 1 | hatchback
+HATCH_RED | cars | cars | Supermini | Seat Ibiza | 1 | hatchback
+MINI | cars | cars | City car | Fiat 500 | 1 | city car
+HATCH_RED | cars | cars | City car | Kia Picanto | 1 | city car
+HATCH_BLUE | cars | cars | City car | Toyota Aygo | 1 | city car
+HATCH_RED | cars | cars | City car | Volkswagen Up | 1 | city car
+HOT_HATCH | cars | cars | Small family | Ford Focus | 1 | hatchback
+HOT_HATCH | cars | cars | Small family | Honda Civic | 1 | hatchback
+HATCH_BLUE | cars | cars | Small family | Toyota Corolla | 1 | hatchback, hybrid
+SALOON_BLUE | cars | cars | Small family | Skoda Octavia | 1 | saloon, estate
+HATCH_BLUE | cars | cars | Small family | Kia Ceed | 1 | hatchback
+HOT_HATCH | cars | cars | Small family | Mazda 3 | 1 | hatchback
+HATCH_BLUE | cars | cars | Small family | Hyundai i30 | 1 | hatchback
+HOT_HATCH | cars | cars | Small family | Volkswagen Golf GTI | 1 | hot hatch
+SUV | cars | cars | Family SUV | Ford Puma | 1 | suv, crossover
+SUV | cars | cars | Family SUV | Ford Kuga | 1 | suv
+SUV | cars | cars | Family SUV | Nissan Juke | 1 | suv, crossover
+SUV | cars | cars | Family SUV | Hyundai Tucson | 1 | suv
+SUV | cars | cars | Family SUV | Volkswagen Tiguan | 1 | suv
+SUV | cars | cars | Family SUV | Volkswagen T-Roc | 1 | suv, crossover
+SUV | cars | cars | Family SUV | Volvo XC40 | 1 | suv
+SUV | cars | cars | Family SUV | Peugeot 3008 | 1 | suv
+SUV | cars | cars | Family SUV | Peugeot 2008 | 1 | suv, crossover
+SUV | cars | cars | Family SUV | Dacia Duster | 1 | suv
+SUV | cars | cars | Family SUV | MG HS | 1 | suv
+SUV | cars | cars | Family SUV | Toyota RAV4 | 1 | suv, hybrid
+SUV | cars | cars | Family SUV | Honda CR-V | 1 | suv
+SUV | cars | cars | Family SUV | Vauxhall Mokka | 1 | suv, crossover
+SUV | cars | cars | Family SUV | Renault Captur | 1 | suv, crossover
+SUV | cars | cars | Family SUV | Skoda Kodiaq | 1 | suv, seven seater
+SUV | cars | cars | Family SUV | Mazda CX-5 | 1 | suv
+SUV | cars | cars | Family SUV | Toyota C-HR | 1 | suv, hybrid
+SUV | cars | cars | Large SUV | Range Rover | 1 | suv, 4x4
+SUV | cars | cars | Large SUV | Range Rover Sport | 1 | suv, 4x4
+SUV | cars | cars | Large SUV | Range Rover Evoque | 1 | suv
+BOXY | cars | cars | Large SUV | Land Rover Discovery | 1 | 4x4, seven seater
+SUV | cars | cars | Large SUV | BMW X5 | 1 | suv
+SUV | cars | cars | Large SUV | BMW X3 | 1 | suv
+SUV | cars | cars | Large SUV | Audi Q5 | 1 | suv
+SUV | cars | cars | Large SUV | Audi Q7 | 1 | suv, seven seater
+SUV | cars | cars | Large SUV | Volvo XC90 | 1 | suv, seven seater
+SUV | cars | cars | Large SUV | Porsche Cayenne | 1 | suv
+SUV | cars | cars | Large SUV | Mercedes-Benz GLC | 1 | suv
+JEEP | cars | cars | Large SUV | Jeep Wrangler | 1 | 4x4, off-road
+RED_JEEP | cars | cars | Large SUV | Suzuki Jimny | 1 | 4x4, off-road
+BOXY | cars | cars | Large SUV | Toyota Land Cruiser | 1 | 4x4
+BOXY | cars | cars | Large SUV | Mercedes-Benz G-Class | 1 | 4x4, g wagon
+SALOON_WHITE | cars | cars | Executive | BMW 5 Series | 1 | saloon
+SALOON_WHITE | cars | cars | Executive | Audi A4 | 1 | saloon
+SALOON_BLUE | cars | cars | Executive | Audi A6 | 1 | saloon
+SALOON_BLUE | cars | cars | Executive | Jaguar XE | 1 | saloon
+SALOON_WHITE | cars | cars | Executive | Jaguar XF | 1 | saloon
+SALOON_BLUE | cars | cars | Executive | Volkswagen Passat | 1 | saloon, estate
+SALOON_BLUE | cars | cars | Executive | Skoda Superb | 1 | saloon, estate
+SALOON_WHITE | cars | cars | Executive | Lexus IS | 1 | saloon, hybrid
+SALOON_WHITE | cars | cars | Executive | Volvo S60 | 1 | saloon
+SUV | cars | cars | Electric | Tesla Model Y | 1 | ev, suv
+SALOON_WHITE | cars | cars | Electric | Tesla Model S | 1 | ev, saloon
+HATCH_BLUE | cars | cars | Electric | Nissan Leaf | 1 | ev, hatchback
+HATCH_RED | cars | cars | Electric | MG4 | 1 | ev, hatchback
+SUV | cars | cars | Electric | Kia EV6 | 1 | ev, crossover
+HATCH_BLUE | cars | cars | Electric | Volkswagen ID.3 | 1 | ev, hatchback
+SALOON_WHITE | cars | cars | Electric | BMW i4 | 1 | ev, saloon
+SALOON_WHITE | cars | cars | Electric | Polestar 2 | 1 | ev
+SUV | cars | cars | Electric | Hyundai Ioniq 5 | 1 | ev, crossover
+SUV | cars | cars | Electric | BYD Atto 3 | 1 | ev, suv
+HATCH_BLUE | cars | cars | Electric | Renault Zoe | 1 | ev, hatchback
+SUV | cars | cars | Electric | Kia Niro | 1 | ev, hybrid, crossover
+CONVERTIBLE | cars | cars | Sports | Mazda MX-5 | 1 | roadster, convertible
+COUPE_YELLOW | cars | cars | Sports | Audi TT | 1 | coupe
+COUPE_RED | cars | cars | Sports | Porsche 911 | 1 | coupe, sports car
+CONVERTIBLE | cars | cars | Sports | BMW Z4 | 1 | roadster, convertible
+COUPE_RED | cars | cars | Sports | BMW M3 | 1 | coupe
+COUPE_RED | cars | cars | Sports | Toyota GR86 | 1 | coupe
+COUPE_YELLOW | cars | cars | Sports | Nissan GT-R | 1 | coupe
+CAMARO | cars | cars | Sports | Ford Mustang | 1 | muscle car
+CONVERTIBLE | cars | cars | Sports | Mini Convertible | 1 | convertible
+LAMBO | cars | cars | Supercar | Lamborghini Huracan | 1 | lamborghini, supercar
+COUNTACH | cars | cars | Supercar | Lamborghini Countach | 1 | lamborghini, 80s supercar
+LAMBO | cars | cars | Supercar | McLaren 720S | 1 | supercar
+F40 | cars | cars | Supercar | Ferrari F40 | 0 | ferrari, supercar
+LAMBO | cars | cars | Supercar | Audi R8 | 1 | supercar
+COUPE_RED | cars | cars | Supercar | Aston Martin Vantage | 1 | sports car
+COUPE_TAN | cars | cars | Luxury | Bentley Continental GT | 1 | grand tourer
+SUV | cars | cars | Luxury | Bentley Bentayga | 1 | luxury suv
+ROLLS | cars | cars | Luxury | Rolls-Royce Ghost | 1 | luxury saloon
+SALOON_WHITE | cars | cars | Luxury | Mercedes-Benz S-Class | 1 | luxury saloon
+COUPE_TAN | cars | cars | Classic | Jaguar E-Type | 1 | classic sports car
+MINI | cars | cars | Classic | Mini (classic) | 1 | austin mini, mini cooper
+CLASSIC | cars | cars | Classic | Morris Minor | 1 | classic car
+CLASSIC | cars | cars | Classic | Citroen 2CV | 1 | classic car
+SALOON_80S | cars | cars | Classic | Ford Escort Mk2 | 1 | classic ford
+SALOON_80S | cars | cars | Classic | Ford Capri | 1 | classic ford
+SALOON_80S | cars | cars | Classic | Ford Cortina | 1 | classic ford
+CONVERTIBLE | cars | cars | Classic | MG MGB roadster | 1 | classic roadster
+CONVERTIBLE | cars | cars | Classic | Triumph Spitfire | 1 | classic roadster
+JEEP | cars | cars | Classic | Land Rover Series | 1 | classic 4x4
+BOXY | cars | cars | Classic | Range Rover Classic | 1 | classic 4x4
+BOXY | cars | cars | Classic | Volvo 240 estate | 1 | estate car
+CAMARO | cars | cars | Classic | Ford Mustang (1960s) | 1 | muscle car
+COUPE_RED | cars | cars | Classic | Toyota Supra | 1 | japanese classic
+COUPE_YELLOW | cars | cars | Classic | Nissan Skyline | 1 | japanese classic
+SALOON_BLUE | cars | cars | Classic | Subaru Impreza | 1 | rally car
+PICKUP | cars | cars | Pickup | Isuzu D-Max | 1 | pickup truck
+PICKUP | cars | cars | Pickup | Nissan Navara | 1 | pickup truck
+PICKUP2 | cars | cars | Pickup | Volkswagen Amarok | 1 | pickup truck
+VAN | cars | cars | Van | Mercedes-Benz Sprinter | 1 | panel van
+VAN_BLUE | cars | cars | Van | Vauxhall Vivaro | 1 | panel van
+VAN_BLUE | cars | cars | Van | Citroen Berlingo | 1 | small van
+VAN_BLUE | cars | cars | Van | Renault Trafic | 1 | panel van
+VAN_BLUE | cars | cars | Van | Volkswagen Caddy | 1 | small van
+VAN | cars | cars | Van | Peugeot Partner | 1 | small van
+MINIBUS | cars | cars | Van | Volkswagen Camper (T2) | 1 | camper van, vw bus
+MINIBUS | cars | cars | MPV | Ford Galaxy | 1 | people carrier, seven seater
+MINIBUS | cars | cars | MPV | Volkswagen Touran | 1 | people carrier
+
+# ── Vehicles: generic types ──
+HATCH_RED | vehicles | vehicles | Car | Hatchback | 0 | car, small car
+SALOON_WHITE | vehicles | vehicles | Car | Saloon car | 0 | sedan, car
+SUV | vehicles | vehicles | Car | SUV | 0 | 4x4, crossover, car
+CONVERTIBLE | vehicles | vehicles | Car | Convertible | 0 | roadster, soft top
+COUPE_RED | vehicles | vehicles | Car | Coupe | 0 | sports car
+LAMBO | vehicles | vehicles | Car | Supercar | 0 | sports car
+CLASSIC | vehicles | vehicles | Car | Classic car | 0 | vintage car, oldtimer
+CAMARO | vehicles | vehicles | Car | Muscle car | 0 | american car
+JEEP | vehicles | vehicles | Car | 4x4 off-roader | 0 | jeep, off-road
+BUGGY | vehicles | vehicles | Car | Off-road buggy | 0 | dune buggy, kit car
+RACING | vehicles | vehicles | Car | Racing car | 0 | single seater, formula car, track car
+ROLLS | vehicles | vehicles | Car | Limousine | 1 | luxury car, chauffeur car
+POLICE | vehicles | vehicles | Working | Police car | 0 | emergency vehicle
+PICKUP | vehicles | vehicles | Working | Pickup truck | 0 | pickup
+VAN | vehicles | vehicles | Working | Panel van | 0 | work van, transit
+VAN_BLUE | vehicles | vehicles | Working | Small van | 0 | car-derived van
+MINIBUS | vehicles | vehicles | Working | Minibus | 0 | people carrier, mpv
+MINIBUS | vehicles | vehicles | Leisure | Camper van | 1 | campervan, vw camper
+RV | vehicles | vehicles | Leisure | Motorhome | 0 | rv, camper
+CARAVAN | vehicles | vehicles | Leisure | Touring caravan | 0 | caravan
+CARAVAN | vehicles | vehicles | Leisure | Static caravan | 1 | holiday home, mobile home
+MOTO_SPORT | vehicles | vehicles | Motorbike | Sports motorbike | 0 | superbike, motorcycle
+MOTO_NAKED | vehicles | vehicles | Motorbike | Naked motorbike | 0 | roadster, motorcycle
+MOTO_PURPLE | vehicles | vehicles | Motorbike | Cruiser motorbike | 1 | chopper, motorcycle
+VESPA | vehicles | vehicles | Motorbike | Scooter | 0 | vespa, moped
+MOPED | vehicles | vehicles | Motorbike | Moped | 0 | scooter, 50cc
+SCOOTER_WHITE | vehicles | vehicles | Motorbike | Electric moped | 1 | e-scooter, electric scooter
+MOTO_SPORT | vehicles | vehicles | Motorbike | Honda CBR | 1 | sports bike
+MOTO_SPORT | vehicles | vehicles | Motorbike | Kawasaki Ninja | 1 | sports bike
+MOTO_SPORT | vehicles | vehicles | Motorbike | Yamaha R1 | 1 | sports bike
+MOTO_NAKED | vehicles | vehicles | Motorbike | Yamaha MT-07 | 1 | naked bike
+MOTO_NAKED | vehicles | vehicles | Motorbike | BMW R 1250 GS | 1 | adventure bike
+MOTO_NAKED | vehicles | vehicles | Motorbike | Honda CB125 | 1 | commuter bike, 125cc
+VESPA | vehicles | vehicles | Motorbike | Honda PCX 125 | 1 | scooter, 125cc
+VESPA | vehicles | vehicles | Motorbike | Lambretta | 1 | classic scooter
+BIKE_BLUE | vehicles | vehicles | Cycle | Road bike | 1 | racing bike, bicycle
+BIKE_RED | vehicles | vehicles | Cycle | Hybrid bike | 0 | bicycle, commuter bike
+BIKE_BLUE | vehicles | vehicles | Cycle | Electric bike | 1 | e-bike
+BIKE_RED | vehicles | vehicles | Cycle | Kids bike | 1 | children's bicycle
+YACHT | vehicles | vehicles | Water | Motor yacht | 0 | cruiser, boat
+SAILBOAT | vehicles | vehicles | Water | Sailing boat | 0 | sailboat, dinghy
+YACHT | vehicles | vehicles | Water | Speedboat | 1 | motorboat, rib
+
+# ── Liabilities ──
+T_HOUSE | liabilities | liabilities | Mortgage | Mortgage | 0 | home loan, house
+T_HOUSE | liabilities | liabilities | Mortgage | Buy-to-let mortgage | 0 | rental property, landlord
+T_HOUSE | liabilities | liabilities | Mortgage | Second charge mortgage | 0 | secured loan
+T_HOUSE | liabilities | liabilities | Mortgage | Equity release | 0 | lifetime mortgage
+T_HOUSE | liabilities | liabilities | Mortgage | Help to Buy loan | 0 | equity loan
+T_HOUSE | liabilities | liabilities | Mortgage | Bridging loan | 0 | short-term property loan
+T_FLAT | liabilities | liabilities | Mortgage | Mortgage (flat) | 0 | apartment, leasehold
+T_FLAT | liabilities | liabilities | Mortgage | Rent arrears | 0 | rent owed, landlord
+T_FLAT | liabilities | liabilities | Mortgage | Service charge | 0 | ground rent, leasehold
+T_HOUSE | liabilities | liabilities | Bills | Council tax arrears | 0 | council tax
+T_CAR | liabilities | liabilities | Vehicle finance | Car finance (PCP) | 0 | car loan, pcp
+HATCH_RED | liabilities | liabilities | Vehicle finance | Car finance (HP) | 0 | hire purchase, car loan
+SUV | liabilities | liabilities | Vehicle finance | Car lease | 0 | pch, contract hire
+SALOON_WHITE | liabilities | liabilities | Vehicle finance | Company car tax | 0 | benefit in kind
+T_VAN | liabilities | liabilities | Vehicle finance | Van finance | 0 | van loan, lease
+T_MOTO | liabilities | liabilities | Vehicle finance | Motorbike finance | 0 | bike loan
+CARAVAN | liabilities | liabilities | Vehicle finance | Caravan finance | 0 | caravan loan
+RV | liabilities | liabilities | Vehicle finance | Motorhome finance | 0 | campervan loan
+YACHT | liabilities | liabilities | Vehicle finance | Boat loan | 0 | marine finance
+BIKE_BLUE | liabilities | liabilities | Vehicle finance | Cycle to work scheme | 0 | bike finance
+POLICE | liabilities | liabilities | Fines | Parking or traffic fine | 0 | pcn, penalty charge
+T_NOTES | liabilities | liabilities | Loans | Personal loan | 0 | unsecured loan, bank loan
+T_NOTES | liabilities | liabilities | Loans | Credit card | 1 | card balance, credit card debt
+T_NOTES | liabilities | liabilities | Loans | Store card | 1 | card balance
+T_NOTES | liabilities | liabilities | Loans | Overdraft | 0 | bank overdraft
+T_SAFE | liabilities | liabilities | Loans | Bank loan | 0 | secured loan
+T_SAFE | liabilities | liabilities | Business | Business loan | 0 | company loan, bounce back loan
+T_SAFE | liabilities | liabilities | Business | Director's loan | 0 | director loan account
+T_GOLD | liabilities | liabilities | Loans | Pawnbroker loan | 0 | pawn, pledge
+T_PIGGY | liabilities | liabilities | Loans | Debt consolidation loan | 0 | consolidation
+T_PIGGY | liabilities | liabilities | Loans | Debt management plan | 0 | dmp, iva
+T_CAP | liabilities | liabilities | Student loan | Postgraduate loan | 0 | masters loan
+T_CAP | liabilities | liabilities | Student loan | Student loan (Plan 2) | 0 | tuition fee loan
+T_CAP | liabilities | liabilities | Student loan | Student loan (Plan 5) | 0 | tuition fee loan
+T_BOOKS | liabilities | liabilities | Student loan | School or course fees | 0 | tuition, private school
+T_COT | liabilities | liabilities | Care | Nursery fees | 0 | childcare
+T_PHONE | liabilities | liabilities | Finance | Phone contract | 0 | mobile contract, handset finance
+T_LAPTOP | liabilities | liabilities | Finance | Laptop finance | 0 | buy now pay later
+T_PC | liabilities | liabilities | Finance | Computer finance | 0 | buy now pay later
+T_TABLET | liabilities | liabilities | Finance | Tablet finance | 0 | buy now pay later
+T_TV | liabilities | liabilities | Finance | TV finance | 0 | buy now pay later, rent to own
+T_TV | liabilities | liabilities | Bills | TV licence and subscriptions | 0 | streaming, sky
+T_ROUTER | liabilities | liabilities | Bills | Broadband bill | 0 | internet, phone line
+T_SOFA | liabilities | liabilities | Finance | Furniture finance | 0 | sofa, interest free credit
+T_BED | liabilities | liabilities | Finance | Mattress finance | 0 | bed, interest free credit
+T_WASHER | liabilities | liabilities | Finance | Appliance finance | 0 | washing machine, rent to own
+T_FRIDGE | liabilities | liabilities | Finance | Fridge freezer finance | 0 | appliance, buy now pay later
+T_OVEN | liabilities | liabilities | Home improvement | New kitchen loan | 0 | kitchen finance
+T_DRILL | liabilities | liabilities | Home improvement | Home improvement loan | 0 | renovation, diy
+T_SHED | liabilities | liabilities | Home improvement | Garden project loan | 0 | landscaping, garden room
+T_GREENHOUSE | liabilities | liabilities | Home improvement | Conservatory loan | 0 | extension, orangery
+T_SOLAR | liabilities | liabilities | Home improvement | Solar and battery finance | 0 | green loan
+T_MOWER | liabilities | liabilities | Finance | Garden machinery finance | 0 | mower
+T_RING | liabilities | liabilities | Finance | Engagement ring finance | 0 | jewellery finance, wedding loan
+T_WATCH | liabilities | liabilities | Finance | Watch finance | 0 | jewellery finance
+T_DUMBBELL | liabilities | liabilities | Bills | Gym membership | 0 | gym contract
+T_GOLF | liabilities | liabilities | Bills | Club membership | 0 | golf club fees
+T_PIANO | liabilities | liabilities | Finance | Piano finance | 0 | instrument loan
+T_GUITAR | liabilities | liabilities | Finance | Instrument finance | 0 | take it away scheme
+T_TENT | liabilities | liabilities | Finance | Holiday on credit | 0 | holiday loan
+T_CONSOLE | liabilities | liabilities | Finance | Buy now, pay later | 0 | klarna, clearpay, paypal credit
+
+# ═══ Packs, 29 Nov 2026: technology, instruments, collectibles ═══
+T_HEADPH = PSsWSIAYIL   # Headphones (CreativeTrio)
+T_PRINTER = 77K2TCL5Lz   # Printer (CreativeTrio)
+T_GAMEPC = 4TZXM3lO5KK   # Computer Tower (Ethan Yawney)
+T_HIFI = hG0jIuHdCh   # Speaker (iPoly3D)
+T_PROJ = 4oVHZbDvwV8   # projector (Jonathan Granskog)
+T_LEGO = f4-AUM_gO-R   # LEGO Brick (Nick Ladd)
+I_STRAT = 5Fp8gpomrb   # Guitar (Quaternius)
+I_ES335 = eoSib2-NN9Y   # Electric guitar (Poly by Google)
+I_POINTY = elRGCxnNOsb   # guitar (thomas kempa)
+I_BASS = kcTMv1yFhr   # Guitar (burunduk)
+I_CLASSICAL = HIyVF2jsHR   # Guitar (Zsky)
+I_ACOUSTIC = 6T31WFHAZR   # Acoustic Guitar (J-Toastie)
+I_SYNTH = DcLRWpe0YV   # Piano (daniele100): a synth with coloured pads
+I_KEYS = cqH2tjgBeTj   # Piano (Armin Noroozi): a plain stage keyboard
+I_GRAND = 7U-93vxPOER   # Piano (jeremy): black grand
+I_UPRIGHT = 1YoE664mJTd   # Piano (Poly by Google): upright with stool
+I_DRUMS = 4l5jRtpTec   # Drumkit (J-Toastie)
+I_DRUMS2 = 1HvDgRF7fX   # Full Drum Kit (Batoski)
+I_SNARE = c3RNKJflc4O   # Drum (Poly by Google): a snare
+I_PADS = eflBcV4gcIl   # Drum Machine 2 (Peter Simcoe)
+I_SAX = 6A2UAKdCNy7   # Saxophone (jeremy)
+I_FLUTE = xwXCysotkW   # Flute (Zsky): wooden
+I_VIOLIN = 4yO-XrJiBlc   # Violin (Poly by Google)
+I_CELLO = fhj0GK-0kJu   # Violin (jeremy): standing upright
+I_AMP = aNo2sUJR6Vo   # Amp (Poly by Google): orange combo
+I_RACK = 8Qzh7Jl1n3V   # Amp (Poly by Google): black rack unit
+I_PEDAL = 4ByYTgKdZGq   # Valve Overdrive Effects Pedal (Peter Simcoe)
+I_MIXER = 1_EUPvzknB-   # Digital Audio Mixing Desk (Peter Simcoe)
+I_MIC = bD-LseANe2b   # Microphone (Poly by Google)
+I_MIC2 = 2cDNCSVfAfv   # Microphone (Poly by Google)
+I_DJ = 4GCowIjU9CG   # Mixing Desk for Audio (Peter Simcoe)
+K_WHITE = fOy2zvPJAj-   # Keyboard (Alex Safayan): white computer keyboard
+K_FULL = aPwr5p1dluw   # Keyboard (Poly by Google): white computer keyboard
+K_DARK = 4pzLbWshZ9m   # Keyboard (Poly by Google): dark computer keyboard
+RETRO_PC = 1U29qLrhNs3   # Keyboard (Poly by Google): beige 8-bit home computer
+C64 = 4GlTQkxc6DR   # Keyboard (Poly by Google): brown 8-bit home computer
+C_WATCH = 5MFJqeBgWBn   # Watch (Poly by Google)
+C_CAM = eAoNPV5bfmK   # Camera (Gabriel Valdivia)
+C_SNES = 7yVvvpp-ftQ   # SNES (Gabriel Valdivia)
+C_ATARI = fjKB62qw6yu   # Atari "Vader" VCS - Low Poly (Andrew Kreckler)
+C_SWITCH = 600PeFCBopv   # Nintendo Switch (Jasmine Roberts)
+C_CARD = eNL1vYa4P6b   # Trading Card (Vice Cooper)
+C_BOTTLE = NxbygmpVwR   # Old Bottle (MiniPoly)
+C_BOOK = h3Wh4fxSQX   # Book (Quaternius)
+
+# ── More fixes: instruments that showed the wrong object ──
+FIX | instruments:Yamaha upright piano | I_UPRIGHT
+FIX | instruments:Kawai grand piano | I_GRAND
+FIX | instruments:Roland Fantom | I_SYNTH
+FIX | instruments:Korg Kronos | I_SYNTH
+FIX | instruments:Nord Stage | I_KEYS
+FIX | instruments:Yamaha digital piano (P-125) | I_KEYS
+FIX | instruments:Fender Rhodes | I_KEYS
+FIX | instruments:Mellotron | I_KEYS
+FIX | top100:Acoustic guitar | I_ACOUSTIC
+
+# ── Technology: common makes on models already shipped ──
+T_PHONE | technology | assets | Phones | iPhone | 1 | apple, smartphone, mobile
+T_PHONE | technology | assets | Phones | Samsung Galaxy | 1 | android, smartphone, mobile
+T_PHONE | technology | assets | Phones | Google Pixel | 1 | android, smartphone, mobile
+T_PHONE | technology | assets | Phones | Mobile phone | 0 | smartphone, handset
+T_LAPTOP | technology | assets | Computers | MacBook Air | 1 | apple, laptop
+T_LAPTOP | technology | assets | Computers | MacBook Pro | 1 | apple, laptop
+T_LAPTOP | technology | assets | Computers | Dell XPS | 1 | laptop, windows
+T_LAPTOP | technology | assets | Computers | Lenovo ThinkPad | 1 | laptop, work laptop
+T_LAPTOP | technology | assets | Computers | HP laptop | 1 | laptop, windows
+T_LAPTOP | technology | assets | Computers | Microsoft Surface Laptop | 1 | laptop, windows
+T_LAPTOP | technology | assets | Computers | Chromebook | 1 | laptop
+T_LAPTOP | technology | assets | Computers | Gaming laptop | 1 | laptop, razer, asus rog
+T_PC | technology | assets | Computers | Desktop PC | 0 | tower, computer
+T_GAMEPC | technology | assets | Computers | Gaming PC | 0 | custom pc, tower, rgb
+T_GAMEPC | technology | assets | Computers | Alienware gaming PC | 1 | gaming pc, tower
+K_FULL | technology | assets | Computers | Computer keyboard | 0 | keyboard, pc accessories
+K_WHITE | technology | assets | Computers | Apple Magic Keyboard | 1 | keyboard, mac
+K_DARK | technology | assets | Computers | Gaming keyboard | 0 | keyboard, pc accessories
+RETRO_PC | technology | assets | Retro | Retro home computer | 0 | 8-bit, vintage computer, vic-20
+C64 | technology | assets | Retro | Commodore 64 | 1 | 8-bit, vintage computer, c64
+C64 | technology | assets | Retro | ZX Spectrum | 1 | 8-bit, vintage computer, sinclair
+RETRO_PC | technology | assets | Retro | BBC Micro | 1 | 8-bit, vintage computer, acorn
+T_TABLET | technology | assets | Tablets | iPad | 1 | apple, tablet
+T_TABLET | technology | assets | Tablets | iPad Pro | 1 | apple, tablet
+T_TABLET | technology | assets | Tablets | Samsung Galaxy Tab | 1 | android, tablet
+T_TABLET | technology | assets | Tablets | Amazon Fire tablet | 1 | tablet
+T_TABLET | technology | assets | Tablets | Kindle e-reader | 1 | amazon, e-reader, ebook
+T_CONSOLE | technology | assets | Gaming | Xbox controller | 0 | gamepad, xbox
+T_CONSOLE | technology | assets | Gaming | PlayStation DualSense controller | 1 | gamepad, ps5
+C_SWITCH | technology | assets | Gaming | Nintendo Switch OLED | 1 | handheld console
+C_SWITCH | technology | assets | Gaming | Steam Deck | 1 | handheld console, valve
+C_SNES | technology | assets | Gaming | Retro games console | 0 | snes, 16-bit
+T_HEADPH | technology | assets | Audio | Beats headphones | 1 | headphones
+T_HIFI | technology | assets | Audio | Bluetooth speaker | 1 | jbl, ue boom, portable speaker
+T_HIFI | technology | assets | Audio | Sonos speaker | 1 | smart speaker, multi-room
+T_HIFI | technology | assets | Audio | Marshall speaker | 1 | bluetooth speaker
+T_ROUTER | technology | assets | Audio | Smart speaker (Amazon Echo) | 1 | alexa, echo
+T_ROUTER | technology | assets | Audio | Apple HomePod | 1 | smart speaker
+T_PRINTER | technology | assets | Office | HP printer | 1 | inkjet, printer
+T_PRINTER | technology | assets | Office | Epson EcoTank printer | 1 | inkjet, printer
+T_PRINTER | technology | assets | Office | Canon PIXMA printer | 1 | inkjet, printer
+T_PROJ | technology | assets | Office | Home cinema projector | 0 | epson, benq, projector
+C_CAM | technology | assets | Cameras | Compact camera | 0 | point and shoot, digital camera
+C_CAM | technology | assets | Cameras | Fujifilm X100 | 1 | compact camera
+C_CAM | technology | assets | Cameras | Canon EOS | 1 | dslr, mirrorless
+C_CAM | technology | assets | Cameras | Nikon Z series | 1 | dslr, mirrorless
+
+# ── Instruments: makes and models the 3 Nov search missed, on same-family models ──
+I_ES335 | instruments | instruments | Electric guitar | Fender Telecaster | 1 | tele, electric guitar
+I_ES335 | instruments | instruments | Electric guitar | Squier Stratocaster | 1 | strat, electric guitar
+I_ES335 | instruments | instruments | Electric guitar | Ibanez RG | 1 | superstrat, electric guitar
+I_STRAT | instruments | instruments | Electric guitar | PRS Custom 24 | 1 | paul reed smith, electric guitar
+I_STRAT | instruments | instruments | Electric guitar | Fender Jazzmaster | 1 | offset, electric guitar
+I_STRAT | instruments | instruments | Electric guitar | Rickenbacker 330 | 1 | electric guitar
+I_POINTY | instruments | instruments | Electric guitar | Gibson Explorer | 1 | electric guitar
+I_BASS | instruments | instruments | Bass guitar | Fender Precision Bass | 1 | p bass, bass guitar
+I_BASS | instruments | instruments | Bass guitar | Fender Jazz Bass | 1 | j bass, bass guitar
+I_BASS | instruments | instruments | Bass guitar | Music Man StingRay | 1 | bass guitar
+I_BASS | instruments | instruments | Bass guitar | Hofner Violin Bass | 1 | beatle bass, bass guitar
+I_BASS | instruments | instruments | Bass guitar | Bass guitar | 1 | electric bass
+I_ACOUSTIC | instruments | instruments | Acoustic guitar | Yamaha FG800 | 1 | dreadnought, acoustic guitar
+I_ACOUSTIC | instruments | instruments | Acoustic guitar | Fender CD-60 | 1 | dreadnought, acoustic guitar
+I_ACOUSTIC | instruments | instruments | Acoustic guitar | Guild D-55 | 1 | dreadnought, acoustic guitar
+I_CLASSICAL | instruments | instruments | Acoustic guitar | Classical guitar (Yamaha C40) | 1 | nylon string, spanish guitar
+I_SYNTH | instruments | instruments | Keyboard | Roland Juno-106 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Roland Jupiter-8 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Korg MS-20 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Moog Minimoog | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Moog Subsequent 37 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Sequential Prophet-5 | 1 | synth, analogue synth
+I_KEYS | instruments | instruments | Keyboard | Yamaha DX7 | 1 | synth, fm synth
+I_KEYS | instruments | instruments | Keyboard | Casio keyboard | 1 | home keyboard
+I_KEYS | instruments | instruments | Keyboard | Yamaha PSR keyboard | 1 | home keyboard, arranger
+I_KEYS | instruments | instruments | Keyboard | Roland digital piano | 1 | stage piano
+I_UPRIGHT | instruments | instruments | Piano | Upright piano | 0 | acoustic piano
+I_UPRIGHT | instruments | instruments | Piano | Hammond organ | 1 | b3, organ
+I_GRAND | instruments | instruments | Piano | Grand piano | 0 | concert grand
+I_DRUMS | instruments | instruments | Drums | Ludwig Classic Maple | 1 | drum kit
+I_DRUMS2 | instruments | instruments | Drums | Mapex drum kit | 1 | drum kit
+I_DRUMS2 | instruments | instruments | Drums | Gretsch Catalina drums | 1 | drum kit
+I_SNARE | instruments | instruments | Drums | Snare drum | 0 | snare
+I_PADS | instruments | instruments | Drums | Roland SPD sample pad | 1 | drum pad, electronic drums
+I_SAX | instruments | instruments | Wind | Alto saxophone (Yamaha) | 1 | sax
+I_SAX | instruments | instruments | Wind | Soprano saxophone | 1 | sax
+I_FLUTE | instruments | instruments | Wind | Recorder | 1 | descant recorder
+I_FLUTE | instruments | instruments | Wind | Tin whistle | 1 | penny whistle
+I_CELLO | instruments | instruments | Strings | Cello | 1 | violoncello
+I_CELLO | instruments | instruments | Strings | Double bass | 1 | upright bass
+I_VIOLIN | instruments | instruments | Strings | Electric violin | 1 | violin
+I_VIOLIN | instruments | instruments | Strings | Fiddle | 0 | violin, folk
+I_AMP | instruments | instruments | Amps | Orange amp | 1 | guitar amp, combo
+I_AMP | instruments | instruments | Amps | Vox AC30 | 1 | guitar amp, combo
+I_AMP | instruments | instruments | Amps | Guitar practice amp | 0 | combo amp
+I_RACK | instruments | instruments | Amps | Amp head | 0 | guitar amp, bass amp
+I_RACK | instruments | instruments | Studio | Audio interface (Focusrite) | 1 | scarlett, recording
+I_PEDAL | instruments | instruments | Amps | Ibanez Tube Screamer | 1 | effects pedal, overdrive
+I_PEDAL | instruments | instruments | Amps | Pedalboard | 1 | effects pedals
+I_MIXER | instruments | instruments | Studio | Mixing desk | 0 | mixer, console
+I_MIXER | instruments | instruments | Studio | Mixing desk (Neve) | 1 | studio console
+I_MIC | instruments | instruments | Studio | Rode NT1 microphone | 1 | condenser mic
+I_MIC2 | instruments | instruments | Studio | Podcast microphone (Blue Yeti) | 1 | usb microphone
+I_DJ | instruments | instruments | DJ | Pioneer DDJ controller | 1 | dj controller, rekordbox
+
+# ── Collectibles: makes the 3 Nov search missed, on same-family models ──
+C_WATCH | collectibles | collectibles | Watches | Rolex Datejust | 1 | wristwatch
+C_WATCH | collectibles | collectibles | Watches | Rolex GMT-Master II | 1 | wristwatch
+C_WATCH | collectibles | collectibles | Watches | Seiko 5 Sports | 1 | wristwatch, automatic
+C_WATCH | collectibles | collectibles | Watches | Tissot PRX | 1 | wristwatch
+C_CAM | collectibles | collectibles | Cameras | Canon EOS | 1 | dslr
+C_CAM | collectibles | collectibles | Cameras | Nikon F | 1 | film slr
+C_CAM | collectibles | collectibles | Cameras | Olympus OM-1 | 1 | film slr
+C_SNES | collectibles | collectibles | Consoles | Nintendo 64 | 1 | n64, retro console
+C_ATARI | collectibles | collectibles | Consoles | Sega Mega Drive | 1 | genesis, retro console
+C_ATARI | collectibles | collectibles | Consoles | Sega Master System | 1 | retro console
+C64 | collectibles | collectibles | Consoles | Commodore 64 | 1 | 8-bit computer, retro computer
+C64 | collectibles | collectibles | Consoles | ZX Spectrum | 1 | 8-bit computer, sinclair
+C_CARD | collectibles | collectibles | Cards | Magic: The Gathering cards | 1 | trading cards, mtg
+C_CARD | collectibles | collectibles | Cards | Football cards (Panini) | 1 | trading cards, stickers, topps
+C_CARD | collectibles | collectibles | Cards | Yu-Gi-Oh cards | 1 | trading cards
+C_CARD | collectibles | collectibles | Cards | Trading card (graded) | 0 | psa slab, sports card
+C_BOOK | collectibles | collectibles | Comics | Action Comics #1 | 1 | comic book
+C_BOOK | collectibles | collectibles | Comics | Manga collection | 1 | comic books
+C_BOTTLE | collectibles | collectibles | Wine and spirits | Cognac (Hennessy) | 1 | brandy
+C_BOTTLE | collectibles | collectibles | Wine and spirits | Japanese whisky (Yamazaki) | 1 | whisky
+C_BOTTLE | collectibles | collectibles | Wine and spirits | Rum (aged) | 1 | spirits
+T_LEGO | collectibles | collectibles | LEGO | LEGO bricks | 0 | lego collection
+T_LEGO | collectibles | collectibles | LEGO | LEGO Star Wars set | 1 | lego set
+T_LEGO | collectibles | collectibles | LEGO | LEGO Harry Potter set | 1 | lego set

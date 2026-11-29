@@ -1,0 +1,21 @@
+# Agent HQ status file
+
+`docs/agents/status.json` is what Agent HQ shows live. It lives on `brand-rollout` next to `docs/QUEUE.md`; HQ reads it through the GitHub connector (same route as Venture Control), refreshing every minute.
+
+## The rule (one line)
+Each session or scheduled job updates its own entry in `docs/agents/status.json` on `brand-rollout` when it starts, changes state, or needs the owner, with a small status-only commit; never edit anyone else's entry.
+
+## Entry
+| field | values |
+| --- | --- |
+| `id` | stable, unique, kebab-case (`session-d`, `job-stale-claims`) |
+| `kind` | `session`, `agent` or `job` |
+| `name` | label shown in HQ |
+| `floor` | `talent`, `mkt`, `design`, `eng`, `qa`, `ops`, `owner` |
+| `agent` | optional agent id (`david`, `fin`, `qc` ...) so its desk pod lights; floor-only if omitted |
+| `state` | `working`, `waiting` (waiting on the owner, shows in "Waiting on you"), `done`, `idle` |
+| `task` | one short line; for `waiting`, the question the owner must answer |
+| `branch` | branch or `-` |
+| `updated` | ISO 8601 UTC. A `working` entry older than 6 hours shows as stale (no glow) |
+
+Set `done` and leave the entry, or delete it when stale. No secrets, no personal data. British English, no em dashes.

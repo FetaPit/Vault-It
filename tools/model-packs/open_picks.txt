@@ -1,0 +1,188 @@
+# Models from public CC0 / CC-BY packs on GitHub (fetched with git clone; the app never calls these hosts).
+#   MODEL key | pack | path inside the clone folder | title | creator | licence | source page
+#   key | set | group | kind | Item | stand-in 1/0 | tags
+# Clone folders are <work>/gh/<owner>__<repo>. Every model here was looked at as a rendered thumbnail before it was listed.
+# Licence evidence: Kenney starter kits: README ("Assets included in this package ... are CC0 licensed"). KayKit: LICENSE.txt (CC0).
+# Khronos glTF-Sample-Assets: each model's own LICENSE.md. pmndrs/market-assets: each model's info.json "license": 1 = CC0,
+# 2 = CC-BY (the codes are defined in pmndrs/market, src/helpers/constants/licenses.js); several of these came from Blend Swap
+# and the creator's page there is the source link, so the licence is as the market listed it.
+
+# ── Kenney (kenney.nl), CC0, via pmndrs/market-assets and the KenneyNL starter kits ──
+MODEL mk-ambulance | kenney | pmndrs__market-assets/files/models/ambulance/model.gltf | Ambulance | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/ambulance
+MODEL mk-delivery-truck | kenney | pmndrs__market-assets/files/models/delivery-truck/model.gltf | Delivery Truck | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/delivery-truck
+MODEL mk-firetruck | kenney | pmndrs__market-assets/files/models/firetruck/model.gltf | Firetruck | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/firetruck
+MODEL mk-garbage-truck | kenney | pmndrs__market-assets/files/models/garbage-truck/model.gltf | Garbage Truck | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/garbage-truck
+MODEL mk-hatchback | kenney | pmndrs__market-assets/files/models/hatchback/model.gltf | Hatchback | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/hatchback
+MODEL mk-race-car | kenney | pmndrs__market-assets/files/models/race-car/model.gltf | Race Car | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/race-car
+MODEL mk-race-futrure | kenney | pmndrs__market-assets/files/models/race-futrure/model.gltf | Race Future | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/race-futrure
+MODEL mk-sedan | kenney | pmndrs__market-assets/files/models/sedan/model.gltf | Sedan | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/sedan
+MODEL mk-suv | kenney | pmndrs__market-assets/files/models/suv/model.gltf | SUV | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/suv
+MODEL mk-suv-luxury | kenney | pmndrs__market-assets/files/models/suv-luxury/model.gltf | SUV Luxury | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/suv-luxury
+MODEL mk-taxi | kenney | pmndrs__market-assets/files/models/taxi/model.gltf | Taxi | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/taxi
+MODEL mk-tractor | kenney | pmndrs__market-assets/files/models/tractor/model.gltf | Tractor Shovel | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/tractor
+MODEL mk-tractor-2 | kenney | pmndrs__market-assets/files/models/tractor-2/model.gltf | Tractor | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/tractor-2
+MODEL mk-truck | kenney | pmndrs__market-assets/files/models/truck/model.gltf | Truck | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/truck
+MODEL mk-truck-flat | kenney | pmndrs__market-assets/files/models/truck-flat/model.gltf | Truck Flat | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/truck-flat
+MODEL mk-van | kenney | pmndrs__market-assets/files/models/van/model.gltf | Van | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/van
+MODEL mk-boat-large | kenney | pmndrs__market-assets/files/models/boat-large/model.gltf | Boat Large | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/boat-large
+MODEL mk-ship-light | kenney | pmndrs__market-assets/files/models/ship-light/model.gltf | Ship Light | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/ship-light
+MODEL mk-chest | kenney | pmndrs__market-assets/files/models/chest/model.gltf | Chest | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/chest
+MODEL mk-sword | kenney | pmndrs__market-assets/files/models/sword/model.gltf | Sword | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/sword
+MODEL mk-sword-scimitar | kenney | pmndrs__market-assets/files/models/sword-scimitar/model.gltf | Sword Scimitar | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/sword-scimitar
+MODEL mk-wine-red | kenney | pmndrs__market-assets/files/models/wine-red/model.gltf | Wine Red | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/wine-red
+MODEL mk-wine-white | kenney | pmndrs__market-assets/files/models/wine-white/model.gltf | Wine White | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/wine-white
+MODEL mk-bottle | kenney | pmndrs__market-assets/files/models/bottle/model.gltf | Bottle | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/bottle
+MODEL mk-cocktail | kenney | pmndrs__market-assets/files/models/cocktail/model.gltf | Cocktail | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/cocktail
+MODEL mk-frying-pan | kenney | pmndrs__market-assets/files/models/frying-pan/model.gltf | Frying Pan | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/frying-pan
+MODEL mk-knife-block | kenney | pmndrs__market-assets/files/models/knife-block/model.gltf | Knife Block | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/knife-block
+MODEL mk-pot-stew | kenney | pmndrs__market-assets/files/models/pot-stew/model.gltf | Pot Stew | Kenney | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/pot-stew
+MODEL kn-vehicle-motorcycle | kenney | KenneyNL__Starter-Kit-Racing/models/vehicle-motorcycle.glb | Vehicle Motorcycle | Kenney | CC0 1.0 | https://github.com/KenneyNL/Starter-Kit-Racing
+MODEL kn-trophy | kenney | KenneyNL__Starter-Kit-Basic-Scene/sample/Mini Arena/Models/GLB format/trophy.glb | Trophy | Kenney | CC0 1.0 | https://github.com/KenneyNL/Starter-Kit-Basic-Scene
+mk-ambulance | vehicles | vehicles | Working | Ambulance | 0 | emergency vehicle
+mk-delivery-truck | vehicles | vehicles | Working | Box lorry | 0 | delivery truck, luton van, 7.5 tonne
+mk-firetruck | vehicles | vehicles | Working | Fire engine | 0 | fire truck, emergency vehicle
+mk-garbage-truck | vehicles | vehicles | Working | Bin lorry | 0 | refuse truck, garbage truck
+mk-hatchback | vehicles | vehicles | Car | Small hatchback | 0 | city car, supermini
+mk-race-car | vehicles | vehicles | Car | Formula racing car | 0 | f1, single seater, race car
+mk-race-futrure | vehicles | vehicles | Car | Concept racing car | 0 | prototype, race car
+mk-sedan | vehicles | vehicles | Car | Family saloon | 0 | sedan, four-door
+mk-suv | vehicles | vehicles | Car | Compact SUV | 0 | crossover, 4x4
+mk-suv-luxury | vehicles | vehicles | Car | Luxury SUV | 0 | 4x4, range rover style
+mk-taxi | vehicles | vehicles | Working | Taxi | 0 | cab, minicab, private hire
+mk-tractor | vehicles | vehicles | Working | Tractor with front loader | 0 | farm, digger
+mk-tractor-2 | vehicles | vehicles | Working | Tractor | 0 | farm
+mk-truck | vehicles | vehicles | Working | Pickup (single cab) | 0 | pickup truck, ute
+mk-truck-flat | vehicles | vehicles | Working | Flatbed truck | 0 | dropside, tipper, pickup
+mk-van | vehicles | vehicles | Working | Crew van | 0 | van, kombi
+mk-boat-large | vehicles | vehicles | Water | Rowing boat | 0 | dinghy, tender, small boat
+kn-vehicle-motorcycle | vehicles | vehicles | Motorbike | Motorbike (125cc) | 0 | motorcycle, commuter bike
+mk-ship-light | collectibles | collectibles | Antiques | Model galleon | 0 | model ship, sailing ship
+mk-chest | collectibles | collectibles | Antiques | Wooden chest | 0 | sea chest, trunk
+mk-sword | collectibles | collectibles | Arms | Short sword | 0 | sword, replica
+mk-sword-scimitar | collectibles | collectibles | Arms | Scimitar | 0 | curved sword, cutlass
+mk-wine-red | collectibles | collectibles | Wine and spirits | Red wine (Bordeaux) | 0 | wine bottle, claret
+mk-wine-red | collectibles | collectibles | Wine and spirits | Port (vintage) | 1 | fortified wine
+mk-wine-white | collectibles | collectibles | Wine and spirits | White wine (Burgundy) | 0 | wine bottle
+mk-bottle | collectibles | collectibles | Wine and spirits | Gin bottle | 1 | spirits, craft gin
+mk-cocktail | collectibles | collectibles | Wine and spirits | Cocktail glass | 0 | martini, barware
+kn-trophy | collectibles | collectibles | Memorabilia | Trophy cup | 0 | trophy, winners cup
+kn-trophy | collectibles | collectibles | Memorabilia | Golf trophy | 1 | trophy
+mk-frying-pan | assets | assets | Kitchen | Frying pan | 0 | cookware, pan
+mk-knife-block | assets | assets | Kitchen | Knife block | 0 | kitchen knives
+mk-pot-stew | assets | assets | Kitchen | Casserole pot | 0 | cookware, stock pot
+
+# ── KayKit (Kay Lousberg, kaylousberg.com), CC0 ──
+MODEL kk-car_sedan | kaykit | KayKit-Game-Assets__KayKit-City-Builder-Bits-1.0/addons/kaykit_city_builder_bits/Assets/gltf/car_sedan.gltf | Car Sedan | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+MODEL kk-car_stationwagon | kaykit | KayKit-Game-Assets__KayKit-City-Builder-Bits-1.0/addons/kaykit_city_builder_bits/Assets/gltf/car_stationwagon.gltf | Car Stationwagon | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+MODEL kk-car_taxi | kaykit | KayKit-Game-Assets__KayKit-City-Builder-Bits-1.0/addons/kaykit_city_builder_bits/Assets/gltf/car_taxi.gltf | Car Taxi | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0
+MODEL kk-Coin_A | kaykit | KayKit-Game-Assets__KayKit-Prototype-Bits-1.0/addons/kaykit_prototype_bits/Assets/gltf/Coin_A.gltf | Coin A | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Prototype-Bits-1.0
+MODEL kk-Coin_B | kaykit | KayKit-Game-Assets__KayKit-Prototype-Bits-1.0/addons/kaykit_prototype_bits/Assets/gltf/Coin_B.gltf | Coin B | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Prototype-Bits-1.0
+MODEL kk-Coin_C | kaykit | KayKit-Game-Assets__KayKit-Prototype-Bits-1.0/addons/kaykit_prototype_bits/Assets/gltf/Coin_C.gltf | Coin C | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Prototype-Bits-1.0
+MODEL kk-book_set | kaykit | KayKit-Game-Assets__KayKit-Furniture-Bits-1.0/addons/kaykit_furniture_bits/Assets/gltf/book_set.gltf | Book Set | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0
+MODEL kk-book_single | kaykit | KayKit-Game-Assets__KayKit-Furniture-Bits-1.0/addons/kaykit_furniture_bits/Assets/gltf/book_single.gltf | Book Single | Kay Lousberg | CC0 1.0 | https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0
+kk-car_sedan | vehicles | vehicles | Car | Saloon (classic) | 0 | sedan, three-box
+kk-car_stationwagon | vehicles | vehicles | Car | Estate car | 0 | station wagon, family car
+kk-car_stationwagon | cars | cars | Estate | Volvo V60 | 1 | estate car
+kk-car_stationwagon | cars | cars | Estate | Skoda Octavia Estate | 1 | estate car
+kk-car_stationwagon | cars | cars | Estate | Ford Focus Estate | 1 | estate car
+kk-car_stationwagon | cars | cars | Estate | BMW 3 Series Touring | 1 | estate car
+kk-car_stationwagon | cars | cars | Estate | Audi A4 Avant | 1 | estate car
+kk-car_stationwagon | cars | cars | Estate | Volkswagen Passat Estate | 1 | estate car
+kk-car_taxi | vehicles | vehicles | Working | Yellow cab | 0 | taxi, new york cab
+kk-car_taxi | vehicles | vehicles | Working | London black cab | 1 | taxi, hackney carriage
+kk-Coin_A | collectibles | collectibles | Coins | Gold coin | 0 | bullion, sovereign
+kk-Coin_B | collectibles | collectibles | Coins | Silver coin | 0 | bullion
+kk-Coin_C | collectibles | collectibles | Coins | Copper coin (penny) | 0 | bronze coin, old penny
+kk-book_set | collectibles | collectibles | Books | Book collection | 0 | books, library
+kk-book_single | collectibles | collectibles | Books | First edition book | 1 | rare book, signed book
+
+# ── glTF sample models (Khronos Group glTF-Sample-Assets), CC0 or CC-BY 4.0 as marked ──
+MODEL kh-CesiumMilkTruck | samples | KhronosGroup__glTF-Sample-Assets/Models/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb | Cesium Milk Truck | Cesium | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CesiumMilkTruck
+MODEL kh-AntiqueCamera | samples | KhronosGroup__glTF-Sample-Assets/Models/AntiqueCamera/glTF-Binary/AntiqueCamera.glb | Antique Camera | Maximillan Kamps | CC0 1.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera
+MODEL kh-BoomBox | samples | KhronosGroup__glTF-Sample-Assets/Models/BoomBox/glTF-Binary/BoomBox.glb | Boom Box | Microsoft | CC0 1.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/BoomBox
+MODEL kh-ChronographWatch | samples | KhronosGroup__glTF-Sample-Assets/Models/ChronographWatch/glTF-Binary/ChronographWatch.glb | Chronograph Watch | Eric Chadwick | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch
+MODEL kh-SunglassesKhronos | samples | KhronosGroup__glTF-Sample-Assets/Models/SunglassesKhronos/glTF-Binary/SunglassesKhronos.glb | Sunglasses Khronos | Eric Chadwick | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SunglassesKhronos
+MODEL kh-MaterialsVariantsShoe | samples | KhronosGroup__glTF-Sample-Assets/Models/MaterialsVariantsShoe/glTF-Binary/MaterialsVariantsShoe.glb | Materials Variants Shoe | Shopify | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe
+MODEL kh-Corset | samples | KhronosGroup__glTF-Sample-Assets/Models/Corset/glTF-Binary/Corset.glb | Corset | Microsoft | CC0 1.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Corset
+MODEL kh-GlassVaseFlowers | samples | KhronosGroup__glTF-Sample-Assets/Models/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb | Glass Vase with Flowers | Eric Chadwick, Rico Cilliers | CC0 1.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlassVaseFlowers
+MODEL kh-DiffuseTransmissionTeacup | samples | KhronosGroup__glTF-Sample-Assets/Models/DiffuseTransmissionTeacup/glTF-Binary/DiffuseTransmissionTeacup.glb | Diffuse Transmission Teacup | Poly Haven, Eric Chadwick | CC0 1.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/DiffuseTransmissionTeacup
+MODEL kh-ScatteringSkull | samples | KhronosGroup__glTF-Sample-Assets/Models/ScatteringSkull/glTF-Binary/ScatteringSkull.glb | Scattering Skull | Vladimir Petkovic | CC0 1.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull
+MODEL kh-MosquitoInAmber | samples | KhronosGroup__glTF-Sample-Assets/Models/MosquitoInAmber/glTF-Binary/MosquitoInAmber.glb | Mosquito In Amber | Loic Norgeot | CC-BY 4.0 | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MosquitoInAmber
+kh-CesiumMilkTruck | vehicles | vehicles | Working | Delivery van (box body) | 0 | milk float, delivery truck
+kh-AntiqueCamera | collectibles | collectibles | Cameras | Antique plate camera | 0 | bellows camera, tripod, vintage camera
+kh-BoomBox | technology | assets | Audio | Portable CD player | 0 | boombox, radio
+kh-ChronographWatch | collectibles | collectibles | Watches | Chronograph watch | 0 | wristwatch, luxury watch
+kh-ChronographWatch | collectibles | collectibles | Watches | Omega Speedmaster | 1 | chronograph, moonwatch
+kh-ChronographWatch | collectibles | collectibles | Watches | Omega Seamaster | 1 | dive watch
+kh-ChronographWatch | collectibles | collectibles | Watches | TAG Heuer Carrera | 1 | chronograph
+kh-ChronographWatch | collectibles | collectibles | Watches | Breitling Navitimer | 1 | chronograph, pilot watch
+kh-ChronographWatch | collectibles | collectibles | Watches | Tudor Black Bay | 1 | dive watch
+kh-ChronographWatch | collectibles | collectibles | Watches | Patek Philippe Nautilus | 1 | luxury watch
+kh-ChronographWatch | collectibles | collectibles | Watches | Audemars Piguet Royal Oak | 1 | luxury watch
+kh-SunglassesKhronos | collectibles | collectibles | Fashion | Aviator sunglasses | 0 | sunglasses, shades
+kh-SunglassesKhronos | collectibles | collectibles | Fashion | Ray-Ban Aviator | 1 | sunglasses
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Trainers (running) | 0 | sneakers, running shoe
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Nike Air Jordan 1 | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Nike Dunk | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Nike Air Force 1 | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Nike Air Max 90 | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Adidas Yeezy | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Adidas Stan Smith | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | New Balance 550 | 1 | sneakers, trainers
+kh-MaterialsVariantsShoe | collectibles | collectibles | Fashion | Converse Chuck Taylor | 1 | sneakers, trainers
+kh-Corset | collectibles | collectibles | Fashion | Vintage corset on stand | 0 | costume, vintage clothing, mannequin
+kh-GlassVaseFlowers | collectibles | collectibles | Art | Art glass vases | 0 | glass vase, lalique, flowers
+kh-DiffuseTransmissionTeacup | collectibles | collectibles | Antiques | China teacup and saucer | 0 | porcelain, tea cup, royal albert
+kh-ScatteringSkull | collectibles | collectibles | Natural | Skull (cast) | 0 | curio, anatomy
+kh-MosquitoInAmber | collectibles | collectibles | Natural | Amber with insect | 0 | fossil, amber
+
+# ── pmndrs market (market.pmnd.rs), other makers, licence as listed there ──
+MODEL mk-citroen-old-van | market | pmndrs__market-assets/files/models/citroen-old-van/model.gltf | Citroen Old Van | CreativeTrio | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/citroen-old-van
+MODEL mk-ice-cream-truck | market | pmndrs__market-assets/files/models/ice-cream-truck/model.gltf | Ice cream truck | CreativeTrio | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/ice-cream-truck
+MODEL mk-wind-turbine | market | pmndrs__market-assets/files/models/wind-turbine/model.gltf | Wind Turbine | CreativeTrio | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/wind-turbine
+MODEL mk-barn | market | pmndrs__market-assets/files/models/barn/model.gltf | Barn | CreativeTrio | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/barn
+MODEL mk-axe | market | pmndrs__market-assets/files/models/axe/model.gltf | Axe | CreativeTrio | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/axe
+MODEL mk-helicopter | market | pmndrs__market-assets/files/models/helicopter/model.gltf | Helicopter | sriniwasjha | CC0 1.0 | https://blendswap.com/blend/25911
+MODEL mk-les-paul | market | pmndrs__market-assets/files/models/les-paul/model.gltf | Les Paul | simonrepp | CC0 1.0 | https://blendswap.com/blend/12223
+MODEL mk-guitar | market | pmndrs__market-assets/files/models/guitar/model.gltf | Acoustic Guitar | ruwo | CC0 1.0 | https://blendswap.com/blend/19706
+MODEL mk-turntable | market | pmndrs__market-assets/files/models/turntable/model.gltf | Turntable | Sara Vieira | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/turntable
+MODEL mk-headphones | market | pmndrs__market-assets/files/models/headphones/model.gltf | Headphones | sudeepsingh | CC0 1.0 | https://www.blendswap.com/blend/26493
+MODEL mk-mechanical-keyboard | market | pmndrs__market-assets/files/models/mechanical-keyboard/model.gltf | Mechanical Keyboard Full | NotDaisuke | CC-BY | https://blendswap.com/blend/17151
+MODEL mk-nes | market | pmndrs__market-assets/files/models/nes/model.gltf | Nintendo Entertainment System | Lightbringer3D | CC0 1.0 | https://blendswap.com/blend/22665
+MODEL mk-nes-controller | market | pmndrs__market-assets/files/models/nes-controller/model.gltf | NES Controller | Lightbringer3D | CC0 1.0 | https://blendswap.com/blend/22665
+MODEL mk-bed | market | pmndrs__market-assets/files/models/bed/model.gltf | Bed | Sara Vieira | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/bed
+MODEL mk-bench | market | pmndrs__market-assets/files/models/bench/model.gltf | Bench | Sara Vieira | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/bench
+MODEL mk-plant | market | pmndrs__market-assets/files/models/plant/model.gltf | Plant | Sara Vieira | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/plant
+MODEL mk-present | market | pmndrs__market-assets/files/models/present/model.gltf | Present | Sara Vieira | CC0 1.0 | https://github.com/pmndrs/market-assets/tree/main/files/models/present
+mk-citroen-old-van | vehicles | vehicles | Working | Citroen H van | 0 | vintage van, coffee van, food truck
+mk-citroen-old-van | vehicles | vehicles | Working | Food truck | 1 | catering van, street food
+mk-ice-cream-truck | vehicles | vehicles | Working | Ice cream van | 0 | ice cream truck
+mk-helicopter | vehicles | vehicles | Air | Helicopter | 0 | aircraft
+mk-wind-turbine | assets | assets | Energy | Wind turbine | 0 | renewable energy
+mk-barn | assets | assets | Property | Barn | 0 | farm building, outbuilding
+mk-barn | liabilities | liabilities | Business | Farm loan | 0 | agricultural mortgage
+mk-axe | collectibles | collectibles | Arms | Battle axe (replica) | 0 | fantasy axe, prop
+mk-les-paul | instruments | instruments | Electric guitar | Les Paul electric guitar | 0 | single cut, electric guitar
+mk-les-paul | instruments | instruments | Electric guitar | Gibson Les Paul Custom | 1 | electric guitar
+mk-les-paul | instruments | instruments | Electric guitar | Epiphone Les Paul | 1 | electric guitar
+mk-guitar | instruments | instruments | Acoustic guitar | Acoustic guitar (sunburst) | 0 | dreadnought, steel string
+mk-guitar | instruments | instruments | Acoustic guitar | Gibson J-45 | 1 | acoustic guitar
+mk-guitar | instruments | instruments | Acoustic guitar | Ovation Celebrity | 1 | electro-acoustic guitar
+mk-turntable | instruments | instruments | DJ | Turntable | 0 | record deck, vinyl
+mk-turntable | instruments | instruments | DJ | Technics SL-1210 | 1 | dj turntable
+mk-turntable | technology | assets | Audio | Record deck | 0 | turntable, hi-fi, vinyl
+mk-turntable | technology | assets | Audio | Rega Planar | 1 | turntable, hi-fi
+mk-headphones | technology | assets | Audio | Over-ear headphones | 0 | headphones
+mk-headphones | technology | assets | Audio | Sony WH-1000XM5 | 1 | noise cancelling headphones
+mk-headphones | technology | assets | Audio | Bose QuietComfort | 1 | noise cancelling headphones
+mk-headphones | technology | assets | Audio | Apple AirPods Max | 1 | headphones
+mk-headphones | instruments | instruments | Studio | Studio headphones (Beyerdynamic DT 770) | 1 | monitoring headphones
+mk-mechanical-keyboard | technology | assets | Computers | Mechanical keyboard | 0 | keyboard, pc accessories
+mk-mechanical-keyboard | technology | assets | Computers | Keychron keyboard | 1 | mechanical keyboard
+mk-nes | technology | assets | Gaming | Nintendo Entertainment System | 0 | nes, retro console
+mk-nes | collectibles | collectibles | Consoles | Nintendo NES | 0 | retro console, 8-bit
+mk-nes-controller | collectibles | collectibles | Consoles | NES controller | 0 | gamepad, retro
+mk-bed | assets | assets | Furniture | Double bed (modern) | 0 | bed, divan
+mk-bench | assets | assets | Garden | Garden bench | 0 | park bench
+mk-plant | assets | assets | Garden | Potted plant | 0 | houseplant, aloe
+mk-present | liabilities | liabilities | Finance | Christmas on credit | 0 | gifts, christmas debt

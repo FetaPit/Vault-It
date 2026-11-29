@@ -21,6 +21,7 @@ Work in this order. Do not skip a step to save tokens; the savings come from doi
    Rules in play: <which standing rules this touches: figures, FCA line, hosts, prices, saved data, motion, copy>
    Open questions: - <only where two readings give different products>
    ```
+   For an item that changes `landing.html`, `site/` or any page a post or e-mail links to, read `docs/research/page_practices.md` first and list the rules it touches under "Rules in play". It never adds scope: the card stays the owner's words.
 4. **Internal critique of the card.** Ask yourself: would the owner recognise this as what they asked for? Did I add anything they did not ask for, or drop a word they used (for example "across the board", "exactly", "every")? Is each "done means" line checkable? Fix the card.
 5. If there are open questions, ask them all in one `AskUserQuestion` now, with a recommended option first. Do not ask what the codebase or the brief already answers.
 

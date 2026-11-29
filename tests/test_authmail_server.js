@@ -3,6 +3,7 @@ const fs = require('fs'); const esbuild = require('esbuild');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
 let src = fs.readFileSync(require('path').join(require('./lib/vi').ROOT, 'supabase/functions/send-auth-email/index.ts'), 'utf8');
 src = src.replace(/import \{ createClient \} from [^\n]+\n/, 'const createClient=globalThis.__createClient;\n');
+  src = require('./lib/inline_mail')(src);
 const js = esbuild.transformSync(src, { loader: 'ts', format: 'cjs' }).code;
 
 const rate = {}; let rateDown = false, links = 0, sent = [], resendOk = true;

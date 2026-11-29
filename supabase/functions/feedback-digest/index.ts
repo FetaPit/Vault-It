@@ -8,11 +8,12 @@
 //   Both store their report in feedback_reports (period 'daily' or 'weekly'). Survey responses (day3, day14 ...) and targeted
 //   questions are listed with their choice counts in both, and the weekly themes include them.
 //
-// Secrets: FEEDBACK_DIGEST_KEY (required; without it every call is refused), RESEND_API_KEY, OWNER_EMAIL, ANTHROPIC_API_KEY,
+// Secrets: FEEDBACK_DIGEST_KEY (required; without it every call is refused), the mail key (RESEND_API_KEY or LETTERMINT_API_TOKEN), OWNER_EMAIL, ANTHROPIC_API_KEY,
 //          optional FEEDBACK_MODEL (default claude-haiku-5-5), FEEDBACK_VISION, FROM_EMAIL, FEEDBACK_VIEW_URL, ANTHROPIC_WORKSPACE_ID.
 // Deploy with --no-verify-jwt (pg_cron sends the digest key, not a user token).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -23,9 +24,8 @@ const AI = {
 }
 const VISION         = Deno.env.get('FEEDBACK_VISION') === '1'
 const DIGEST_KEY     = Deno.env.get('FEEDBACK_DIGEST_KEY') ?? ''
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? ''
 const OWNER_EMAIL    = Deno.env.get('OWNER_EMAIL') ?? ''
-const FROM_EMAIL     = Deno.env.get('FROM_EMAIL') ?? 'Vault-It <onboarding@resend.dev>'
+const FROM_EMAIL     = Deno.env.get('FROM_EMAIL') ?? defaultFrom()
 const VIEW_URL       = Deno.env.get('FEEDBACK_VIEW_URL') ?? ''
 const CATCH_UP       = 20    // untriaged rows triaged per run (the oldest first, from the last 7 days)
 
@@ -460,16 +460,8 @@ export function weeklyDigest(b: WeeklyBody, reportId?: number | string): { subje
 // ── the run
 type Admin = ReturnType<typeof createClient>
 async function emailOwner(subject: string, html: string, text: string): Promise<boolean> {
-  if (!RESEND_API_KEY || !OWNER_EMAIL) { console.error('digest e-mail skipped: RESEND_API_KEY or OWNER_EMAIL not set'); return false }
-  try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM_EMAIL, to: [OWNER_EMAIL], subject, html, text }),
-    })
-    if (!r.ok) { console.error('Resend error:', r.status); return false }
-    return true
-  } catch (e) { console.error('Resend unreachable:', String(e).slice(0, 120)); return false }
+  if (!mailConfigured() || !OWNER_EMAIL) { console.error('digest e-mail skipped: mail key or OWNER_EMAIL not set'); return false }
+  return (await sendMail({ from: FROM_EMAIL, to: [OWNER_EMAIL], subject, html, text })).ok
 }
 
 async function catchUp(admin: Admin): Promise<number> {

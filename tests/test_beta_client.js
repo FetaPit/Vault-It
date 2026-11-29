@@ -48,7 +48,7 @@ const step = page => page.evaluate(() => document.querySelector('.auth-step.acti
   await page.evaluate(() => document.querySelector('#auth-email-step a[onclick*="showPrivacy"]').click()); await page.waitForTimeout(200);
   let legal = await page.evaluate(() => (document.getElementById('legal-modal') || {}).innerText || '');
   ok(/not end-to-end encrypted/i.test(legal), 'privacy notice says plainly that it is NOT end-to-end encrypted');
-  ok(/Supabase/.test(legal) && /Resend/.test(legal) && /GitHub/.test(legal) && /Anthropic/.test(legal) && /Yahoo/.test(legal) && /Meshy/.test(legal), 'privacy notice names every third party that handles data');
+  ok(/Supabase/.test(legal) && /GitHub/.test(legal) && /Anthropic/.test(legal) && /Yahoo/.test(legal) && /Meshy/.test(legal), 'privacy notice names every third party that handles data');
   ok(/Frankfurt/.test(legal) && /hello@vault-it\.co/.test(legal) && /ico\.org\.uk/.test(legal), 'privacy notice has the EU location, a contact and the ICO route');
   ok(/Download my data/.test(legal) && /Delete my account/.test(legal) && /one month/.test(legal), 'privacy notice points to the in-app export / delete and the one-month reply');
   ok(!/only in your browser.s local storage|never leaves your device|We have no access to it/i.test(legal), 'the old (now false) “it never leaves your device” claim is gone');
@@ -57,10 +57,19 @@ const step = page => page.evaluate(() => document.querySelector('.auth-step.acti
   const hostsOf = (txt) => [...new Set([...txt.matchAll(/https?:\/\/([A-Za-z0-9.-]+\.[a-z]{2,})/g)].map(m => m[1]))];
   const COVERED = { 'www.google.com': /Google/, 'cdn.jsdelivr.net': /jsDelivr/, 'open.er-api.com': /ExchangeRate-API/, 'api.coingecko.com': /CoinGecko/,
     'api.metals.live': /metals\.live/, 'fonts.googleapis.com': /Google Fonts/, 'api.anthropic.com': /Anthropic/, 'www.alphavantage.co': /Alpha Vantage/, 'metals-api.com': /metals-api\.com/, 'buy.stripe.com': /Stripe/, 'billing.stripe.com': /billing\.stripe\.com/, 'legpubblzgknxdtvsant.supabase.co': /Supabase/, 'fetapit.github.io': /GitHub/,
-    'api.resend.com': /Resend/, 'query1.finance.yahoo.com': /Yahoo/, 'query2.finance.yahoo.com': /Yahoo/, 'api.meshy.ai': /Meshy/, 'api.openverse.org': /Openverse/, 'esm.sh': /Supabase/, 'challenges.cloudflare.com': /Turnstile/,
+    'query1.finance.yahoo.com': /Yahoo/, 'query2.finance.yahoo.com': /Yahoo/, 'api.meshy.ai': /Meshy/, 'api.openverse.org': /Openverse/, 'esm.sh': /Supabase/, 'challenges.cloudflare.com': /Turnstile/,
     'api.discogs.com': /Discogs/, 'www.discogs.com': /Discogs/, 'api.ebay.com': /eBay/, 'www.ebay.co.uk': /eBay/, 'api.reverb.com': /Reverb/, 'www.pricecharting.com': /PriceCharting/ };
   const NOT_USED_FOR_TESTERS = ['www.w3.org', 'creativecommons.org', 'vault-it.uk', 'vault-it.co', 'app.vault-it.co', 'wa.me', 'www.linkedin.com', 'instagram.com', 'ptlive.my.canva.site', 'shibariumscan.io', 'corsproxy.io', 'api.notion.com', 'api.convertkit.com', 'www.shibrpc.com', 'auth.truelayer.com'];   // links, or owner-only connections that do nothing without keys (the notice says so)
   const found = hostsOf(fsx.readFileSync(INDEX_PATH, 'utf8')).concat(...fsx.readdirSync(REPO + '/supabase/functions').filter(d => fsx.existsSync(REPO + '/supabase/functions/' + d + '/index.ts')).map(d => hostsOf(fsx.readFileSync(REPO + '/supabase/functions/' + d + '/index.ts', 'utf8'))));
+  // e-mail provider: the notice names the one in use (VI_MAIL_PROVIDER) and not the other; the switch is docs/LETTERMINT.md
+  const prov = await page.evaluate(() => VI_MAIL_PROVIDER), MAIL = { resend: ['api.resend.com', /Resend/], lettermint: ['api.lettermint.co', /Lettermint/] };
+  ok(MAIL[prov], 'VI_MAIL_PROVIDER is resend or lettermint (' + prov + ')');
+  for (const k of Object.keys(MAIL)) { const [h, re] = MAIL[k]; if (k === prov) COVERED[h] = re; else NOT_USED_FOR_TESTERS.push(h); }
+  const other = Object.keys(MAIL).find(k => k !== prov);
+  ok(MAIL[prov][1].test(lg) && !MAIL[other][1].test(lg), 'the notice names ' + prov + ' as the e-mail company and does not name ' + other);
+  const alt = await page.evaluate((o) => { VI_MAIL_PROVIDER = o; showPrivacy(); const s = (document.getElementById('legal-modal') || {}).innerText || ''; return s; }, other);
+  ok(MAIL[other][1].test(alt) && !MAIL[prov][1].test(alt), 'flipping VI_MAIL_PROVIDER to ' + other + ' makes the notice name ' + other + ' only');
+  await page.evaluate((o) => { VI_MAIL_PROVIDER = o; showPrivacy(); }, prov);
   const unlisted = [...new Set(found)].filter(h => !COVERED[h] && !NOT_USED_FOR_TESTERS.includes(h));
   ok(unlisted.length === 0, 'no outside host is missing from this check' + (unlisted.length ? ' — NEW: ' + unlisted.join(', ') + ' (add it to the privacy notice, then to COVERED)' : ''));
   const missing = Object.keys(COVERED).filter(h => !COVERED[h].test(lg)); ok(missing.length === 0, 'the privacy notice names every outside company in use' + (missing.length ? ' — missing: ' + missing.join(', ') : ''));
