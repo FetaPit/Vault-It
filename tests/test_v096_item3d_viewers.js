@@ -77,6 +77,9 @@ async function tap(p, mob, sel) { const el = await p.$(sel); if (!el) return fal
       const L = LIST[k], T = tag + ' ' + (k === 'li' ? 'liability' : 'inventory') + ': ';
       try {
       await sub(p, k);
+      // desktop: hovering a model tile starts its live view (owner, 31 Oct), so a mouse left over a tile after the page moves would start the orbit
+      // before the tap; park the mouse and close any live view so the tap is what starts it (the test, not the app, had the race)
+      if (!mob) { await p.mouse.move(1, 1); await p.evaluate(() => { if (window.i3dLiveStop) i3dLiveStop(); }); await p.waitForTimeout(150); }
       // the tap to turn pill
       const pill = await p.evaluate(L => { const e = document.querySelector(L + ' .i3d-badge'); return e ? { tag: e.tagName, pe: getComputedStyle(e).pointerEvents, pressed: e.getAttribute('aria-pressed') } : null; }, L);
       ok(pill && pill.tag === 'BUTTON' && pill.pe !== 'none' && pill.pressed === 'false', T + 'the "tap to turn" pill is a real button, not pressed yet ' + JSON.stringify(pill));
