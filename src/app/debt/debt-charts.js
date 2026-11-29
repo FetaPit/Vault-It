@@ -6,12 +6,12 @@ function viCss(name){try{return getComputedStyle(document.documentElement).getPr
 function viRgba(name,a){var v=viCss(name+'-rgb');return v&&v!=='#888'?'rgb('+v+' / '+a+')':viCss(name);}
 function viLight(){return document.documentElement.getAttribute('data-theme')==='light';}
 // ── Daylight: swap Night colours in generated SVG / canvas strings. Backgrounds and greys always; brand hues only where asked. No-op in Night. ──
-var VI_DAY_BASE={'030810':'e6f1f0','060d16':'e6f1f0','050c14':'dad8d0','0d1520':'dad8d0','0a121e':'dad8d0','0d1f1f':'eaf2f1','1a2a2a':'d9e7e6',
+var VI_DAY_BASE={'030810':'e6f1f0','060d16':'e6f1f0','050c14':'f8fbfa','0d1520':'f8fbfa','0a121e':'f8fbfa','0d1f1f':'eaf2f1','1a2a2a':'d9e7e6',
   'e9f1f1':'0b1f22','cfe9e7':'0b1f22','dfe6ec':'0b1f22','dfe6ea':'0b1f22','d8dfe5':'0b1f22','f1f4f6':'0b1f22','c5ced6':'3a5052','c9d6e3':'3a5052',
   'b9c4cf':'3a5052','8fb4b1':'3a5052','8f9bab':'3a5052','8fa3b5':'3a5052','8b97a3':'4e5b5d','7d8793':'4e5b5d','6b7780':'4e5b5d','6b8197':'4e5b5d','8a93a6':'4e5b5d','d4c5a9':'3a5052','f1d98b':'60480b'};
 var VI_DAY_BRAND={'44c0b9':'185550','38a09a':'185550','c9a84c':'5b4a19','e8c56a':'60480b','3ecf8e':'135738','3fb585':'1c563e','9b7ec8':'583f81','e0894a':'773c11',
   'e05c5c':'951919','e8a23c':'6b4303','f59e0b':'6b4303','64b5f6':'054e88','e5535f':'911d3a','ee7d7d':'7e3532','f5dc4a':'584c04'};
-var VI_DAY_RGB={'10,18,30':'218,216,208','6,12,22':'211,204,180','4,10,14':'218,216,208','6,18,32':'234,242,241','2,4,8':'200,222,220',
+var VI_DAY_RGB={'10,18,30':'248,251,250','6,12,22':'241,245,244','4,10,14':'248,251,250','6,18,32':'234,242,241','2,4,8':'200,222,220',
   '154,160,166':'78,91,93','110,120,132':'58,80,82','125,135,147':'78,91,93','90,96,104':'78,91,93','150,160,170':'58,80,82','140,150,160':'58,80,82','232,232,232':'11,31,34'};
 var VI_DAY_RGB_BRAND={'68,192,185':'24,85,80','201,168,76':'91,74,25','224,92,92':'149,25,25','62,207,142':'19,87,56','232,197,106':'96,72,11','200,168,64':'91,74,25','232,162,60':'107,67,3'};
 function viDay(str,brand){
