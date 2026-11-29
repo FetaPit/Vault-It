@@ -3,7 +3,7 @@ function viTheme(){return document.documentElement.getAttribute('data-theme')===
 function viSyncTheme(){
   var l=viTheme()==='light',b=document.getElementById('vi-theme-btn');
   if(b){b.setAttribute('aria-checked',l?'false':'true');b.title=l?'Switch to Night':'Switch to Daylight';}   // R27: one switch, fixed label "Night mode", checked = Night
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',(l&&document.documentElement.getAttribute('data-hdr')==='paper')?'#D3CCB4':'#080808');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',(l&&document.documentElement.getAttribute('data-hdr')==='paper')?'#F1F5F4':'#080808');
 }
 function viToggleTheme(){
   var next=viTheme()==='light'?'dark':'light';

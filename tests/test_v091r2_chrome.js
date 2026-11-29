@@ -1,5 +1,5 @@
 // v0.9.1 round 2, chunk A (chrome): R1 wordmark in proportion + swinging dial, R23/R24 profile card (credit-card ratio, bigger photo, no foil on the photo),
-// R25 Daylight page background more saturated, R26 Night header in Daylight (?hdr=paper keeps the paper one), R27 animated Night/Daylight switch.
+// R25 Daylight page background off white with a faint teal (was: more saturated beige), R26 Night header in Daylight (?hdr=paper keeps the paper one), R27 animated Night/Daylight switch.
 // Run: node tests/test_v091r2_chrome.js   (VI_INDEX points the test at another checkout, as in test_v091_chrome.js)
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -69,7 +69,7 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
       return { navBg: nav.backgroundColor, body: body.backgroundColor, tab: q('#topnav .tab-btn .nav-tab-label') || q('#topnav .tab-btn'), nw: q('#nav-nw'), wm: q('#topnav .logo.wm'), hdr: document.documentElement.getAttribute('data-hdr') }; });
     if (theme === 'light') {
       const s = hsl(d.body);
-      ok(s.s >= 0.2 && s.s <= 0.36 && s.l >= 0.72 && s.l <= 0.8, T + 'Daylight page background is more saturated, lightness unchanged (' + d.body + ', S ' + s.s.toFixed(2) + ', L ' + s.l.toFixed(2) + ')');
+      ok(s.s >= 0.1 && s.s <= 0.25 && s.l >= 0.93 && s.l <= 0.97, T + 'Daylight page background is off white with a faint teal (owner, 29 Nov: #F1F5F4) (' + d.body + ', S ' + s.s.toFixed(2) + ', L ' + s.l.toFixed(2) + ')');
       ok(d.navBg === 'rgb(8, 8, 8)', T + 'the Daylight header is the Night header, dark (' + d.navBg + ')');
       ok(d.tab && contrast(d.tab, d.navBg) >= 4.5 && contrast(d.nw, d.navBg) >= 4.5 && contrast(d.wm, d.navBg) >= 4.5, T + 'header text reads on the dark bar (tab ' + d.tab + ', net worth ' + d.nw + ', wordmark ' + d.wm + ')');
     } else ok(d.navBg === 'rgb(8, 8, 8)' && !d.hdr, T + 'Night header is unchanged (' + d.navBg + ')');

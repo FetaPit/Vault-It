@@ -82,7 +82,7 @@ Tasks:
 
 | Old | New |
 | --- | --- |
-| `--bg` | `--bg` (#080808, Daylight #D3CCB4) |
+| `--bg` | `--bg` (#080808, Daylight #F1F5F4) |
 | `--c1`, `--c2` | `--panel`, `--surf2` |
 | `--c3`, `--c4` | `--slate` and `--line2` |
 | `--em`, `--em2`, `--em3` | `--teal` (use `--faint` for the dim teal) |
@@ -185,7 +185,7 @@ See section 6. This is the heart of the work.
 
 Daylight is a designed mode, not an inversion. It exists for people who struggle with dark screens.
 
-- Ground is Paper `#D3CCB4` (never pure white). Text is Ink `#0B1F22`. Panels are Paper-tone (`#DAD8D0`) with a hairline border and the same clipped corner as Night.
+- Ground is Paper `#F1F5F4` (off white with a faint cool teal; never pure white). Text is Ink `#0B1F22`. Panels are a touch lighter than the ground (`#F8FBFA`) with a hairline border and the same clipped corner as Night.
 - No bloom. Glow tokens become soft shadows: `--glow`, `--tglow`, `--dglow`, `--popglow` are already set for this.
 - Scanlines are replaced by a faint blueprint grid (`--paper-img`, `--scan`).
 - Colours keep their hue and get darker values so text reaches 4.5:1 and icons 3:1.
