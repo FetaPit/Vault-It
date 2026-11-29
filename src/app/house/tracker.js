@@ -28,7 +28,7 @@ function hbStill(){
   var sm=hbSceneMode(); HB3DAPP.want=sm;
   var W=Math.max(1,el.clientWidth), H=Math.max(1,el.clientHeight); if(W<4||H<4)return;
   var m=(typeof HB3D!=='undefined'&&HB3D.build&&HB3D.brandPlan)?hb3dModel(sm.type==='custom'?state.houseType:sm.type, sm.floor):null;
-  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),W,H,!!m].join('|'); if(cv._key===key)return; cv._key=key;
+  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m].join('|'); if(cv._key===key)return; cv._key=key;
   var dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
   var bg=g.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*1.1); bg.addColorStop(0,'#06242A'); bg.addColorStop(.45,'#00131A'); bg.addColorStop(1,'#080808');
@@ -98,7 +98,7 @@ function hbStill(){
     var gy=sm.mode==='equity'&&Vc>0&&Vc<P.N+P.T?(Vc<=P.N?P.top[Vc-1]:P.tileTop[Math.min(P.T-1,Vc-P.N-1)]):(sm.mode==='build'&&p>0&&p<0.97?HB3D.brandStats(m,p).y:null);
     if(gy!=null){var m2=14*0.075, c1=PX(bb.min[0]-m2,gy,bb.min[2]-m2),c2=PX(bb.max[0]+m2,gy,bb.min[2]-m2),c3=PX(bb.max[0]+m2,gy,bb.max[2]+m2),c4=PX(bb.min[0]-m2,gy,bb.max[2]+m2);
       g.strokeStyle='rgba(232,197,106,.95)'; g.fillStyle='rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
-    var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%':sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
+    var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · '+(sm.neg>0?'NEGATIVE EQUITY '+hbMoney(sm.neg):'YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%'):sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
     g.font='600 13px "Share Tech Mono",monospace'; var tw=g.measureText(tag).width+18, tx=Math.max(14,Math.min(W-tw-14,W/2-tw/2)), ty=18;
     g.fillStyle='#E8C56A'; g.fillRect(tx,ty,tw,24); g.fillStyle='#1A1400'; g.fillText(tag,tx+9,ty+16);
     if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle='rgba(182,216,214,.85)'; g.fillText(note,14,H-14);}
@@ -126,7 +126,7 @@ function updateUI(){
   var mortgageComplete=document.getElementById('house-mortgage-complete');
   var noDeposits=state.saved<=0&&(!state.deposits||state.deposits.length===0);
   if(noDeposits){cap.textContent='Set your deposit goal to break ground';}
-  else if(state.houseMode==='purchased'&&state.mortgageBalance<=0){cap.textContent='🏠 Mortgage free: your home is fully yours!';}
+  else if(state.houseMode==='purchased'&&hbL2Bal()<=0){cap.textContent='🏠 Mortgage free: your home is fully yours!';}
   else if(state.houseMode==='purchased'){cap.textContent='🏠 In your home, mortgage tracker active';}
   else if(p===0)cap.textContent='Foundations being laid…';
   else if(p<.20)cap.textContent='Bricks going up, row by row…';
@@ -136,9 +136,10 @@ function updateUI(){
   else if(p<1)cap.textContent='Almost home, lights are on!';
   else cap.textContent='🎉 Deposit goal reached!';
   if(purchasedBanner)purchasedBanner.style.display=(p>=1&&!state.houseMode&&!noDeposits)?'block':'none';
-  if(mortgageComplete)mortgageComplete.style.display=(state.houseMode==='purchased'&&state.mortgageBalance<=0)?'block':'none';
+  if(mortgageComplete)mortgageComplete.style.display=(state.houseMode==='purchased'&&hbL2Bal()<=0)?'block':'none';
   var _bought=state.houseMode==='purchased',_ab=document.getElementById('btnAdd'),_al=document.getElementById('hb-lay'),_aa=document.getElementById('hb-add-amt'),_ai='<svg class="vi-ic" aria-hidden="true"><use href="#vi-brick-wall"/></svg> ';
-  if(_ab)_ab.innerHTML=_ai+(_bought?'Pay off the mortgage':'Lay the bricks');if(_al)_al.setAttribute('aria-label',_bought?'Pay off your mortgage':'Lay the bricks');if(_aa)_aa.textContent=_bought?'Amount paid':'Amount to add to your deposit';var _si=document.getElementById('savingsInput');if(_si)_si.setAttribute('aria-label',_aa.textContent);
+  var _ov=_bought&&hbL2OnSchedule();   // on a schedule the regular payment is already counted, so a logged payment is an overpayment (owner, 29 Nov 2026)
+  if(_ab)_ab.innerHTML=_ai+(_ov?'Overpay the mortgage':_bought?'Pay off the mortgage':'Lay the bricks');if(_al)_al.setAttribute('aria-label',_ov?'Overpay your mortgage':_bought?'Pay off your mortgage':'Lay the bricks');if(_aa)_aa.textContent=_ov?'Amount overpaid':_bought?'Amount paid':'Amount to add to your deposit';var _si=document.getElementById('savingsInput');if(_si)_si.setAttribute('aria-label',_aa.textContent);
   const list=document.getElementById('logList');
   if(!state.deposits.length){list.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:rgb(var(--ink-rgb) / .18);text-align:center;padding:10px 0">No deposits yet</div>';}
   else list.innerHTML=(state.payments||[]).slice().reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date} · mortgage</span><span class="la">-${gbpFmt(Number(d.amount))}</span></div>`).join('')+[...state.deposits].reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date}${d.acct?hbDepLogChip(d.acct):''}</span><span class="la">+${gbpFmt(Number(d.amount))}</span></div>`).join('');
@@ -346,7 +347,7 @@ document.getElementById('btnAdd').addEventListener('click',()=>{
   const v=parseFloat(document.getElementById('savingsInput').value);
   if(!v||v<=0){toast('Enter a valid amount');return;}
   const vBase=v/(window.VI_CURRENCY_RATE||1);
-  if(state.houseMode==='purchased'){if(!(+state.mortgageBalance>0)){toast('Your mortgage is already paid off');return;}hbPayMortgage(vBase);document.getElementById('savingsInput').value='';hbBrickLineUpdate();return;}
+  if(state.houseMode==='purchased'){if(!((hbL2OnSchedule()?hbL2Bal():+state.mortgageBalance)>0)){toast('Your mortgage is already paid off');return;}hbPayMortgage(vBase);document.getElementById('savingsInput').value='';hbBrickLineUpdate();return;}
   const p0=pct();
   state.saved+=vBase;
   const _dep={amount:vBase,date:new Date().toLocaleDateString('en-GB')},_da=state.depAcct;
@@ -527,16 +528,46 @@ function hbBackup(){try{localStorage.setItem('vi_bak_ht3',JSON.stringify({at:new
 // Owner's Level 2 rule: what is left to pay after the deposit goal is the whole Level 2 house.
 // £100,000 house, 20% goal: £80,000 is 100%, so £2,000 over the goal builds 2.5%.
 function hbL2Base(){var pu=state.purchase||{},price=+pu.price||+state.valuation||+state.target||0,dtp=+pu.depositTarget||price*(+state.depositPct||0)/100;return Math.max(1,price-dtp);}
-function hbL2Progress(){var bal=Math.max(0,+state.mortgageBalance||0),base=hbL2Base();return Math.min(1,Math.max(0,(base-bal)/base));}
+// Level 2 balance today (owner, 29 Nov 2026): the real repayment schedule from the start month, amount borrowed, rate and end of term the
+// person entered; equal steps (an estimate) with no rate; their statement figures when they opt in; the typed balance when no start month
+// is given. hbL2Schedule (mortgage.js) does the maths. Payments logged since the start count as overpayments on top of the schedule
+// (owner, 29 Nov 2026: "1"), never as the regular payment; on a schedule the button reads "Overpay the mortgage".
+// The end of the term is the month the mortgage was entered plus the years left then. state.mortgageBalance (the typed balance) is never rewritten.
+function hbYmOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function hbPayYm(s){s=String(s||'');var x=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(x)return x[3]+'-'+('0'+x[2]).slice(-2);x=s.match(/^(\d{4})-(\d{2})/);return x?x[1]+'-'+x[2]:null;}   // logged as en-GB dd/mm/yyyy
+// Payments logged before the schedule was turned on (QC, 29 Nov 2026): until then "Pay off the mortgage" was the only way to record any
+// payment, so older logs are most likely the regular monthly payment, which the schedule already counts. state.mortgage.overFrom (an ISO
+// time, set when the schedule's start is first saved or moves) marks that moment: only payments logged on or after it count as
+// overpayments, unless the person says yes to the earlier ones (overFrom then moves back to the start month). No overFrom (old saves,
+// imports): all count. A payment's time is its 'at' (ISO, logged since this change) or else its en-GB date, which sorts before any time
+// that day, so a payment logged earlier on the day the schedule is turned on stays out.
+function hbPayKey(x){if(x&&typeof x.at==='string'&&/^\d{4}-\d{2}-\d{2}/.test(x.at))return x.at;var s=String(x&&x.date||''),d=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(d)return d[3]+'-'+('0'+d[2]).slice(-2)+'-'+('0'+d[1]).slice(-2);d=s.match(/^(\d{4}-\d{2}-\d{2})/);return d?d[1]:'';}
+function hbOverFrom(m){var v=String((m||{}).overFrom||'');return /^\d{4}-\d{2}-\d{2}/.test(v)?v:null;}
+function hbPayCounts(x,from){return !from||hbPayKey(x)>=from;}
+// the payments a schedule from anchorYm would count, but which are logged before 'from' (left out unless the person says yes)
+function hbL2Earlier(anchorYm,from){var n=0,sum=0;if(!from||!hbYmOk(anchorYm))return{n:0,sum:0};
+  (state.payments||[]).forEach(function(x){var a=+(x&&x.amount),ym=hbPayYm(x&&x.date);if(!(a>0)||!ym||ym<anchorYm||hbPayCounts(x,from))return;n++;sum+=a;});
+  return{n:n,sum:Math.round(sum*100)/100};}
+function hbL2Inputs(){
+  var m=state.mortgage||{},pu=state.purchase||{},c=state.calc||{},end=null,ent=String(m.termFrom||m.entered||''),from=hbOverFrom(m);
+  if(+m.termYears>0&&/^\d{4}-\d{2}/.test(ent)){var e=new Date(Date.UTC(+ent.slice(0,4),+ent.slice(5,7)-1+Math.round(+m.termYears*12),1));end=e.getUTCFullYear()+'-'+String(e.getUTCMonth()+1).padStart(2,'0');}
+  return{typedBal:+state.mortgageBalance||0,borrowed:m.borrowed,start:m.start,end:end,rate:m.rate,repayment:c.repay,ioAmount:c.io,adv:m.adv,
+    overFrom:from,lumps:(state.payments||[]).filter(function(x){return hbPayCounts(x,from);}).map(function(x){return{ym:hbPayYm(x&&x.date),amount:x&&x.amount};}),value:+state.valuation||+pu.price||+state.target||0};
+}
+var _hbL2Memo={k:null,v:null};
+function hbL2Now(){var inp=hbL2Inputs(),now=hbYmOf(new Date()),key=JSON.stringify(inp)+now;if(_hbL2Memo.k!==key){_hbL2Memo.k=key;_hbL2Memo.v=hbL2Schedule(inp,now);_hbL2Memo.v.skip=_hbL2Memo.v.mode!=='typed'?hbL2Earlier(_hbL2Memo.v.anchor,inp.overFrom):{n:0,sum:0};}return _hbL2Memo.v;}
+function hbL2Bal(){return hbL2Now().bal;}
+function hbL2OnSchedule(){var h=hbL2Now().how;return h==='schedule'||h==='equal';}   // the balance comes down by itself (real, estimate or statement carried forward)
+function hbL2Progress(){var bal=hbL2Bal(),base=hbL2Base();return Math.min(1,Math.max(0,(base-bal)/base));}
 // the share of the home you own: (value - mortgage balance) / value, deposit included. Level 2 lays this share of the bricks in full colour (owner, 1 Nov 2026)
-function hbL2Own(){var pu=state.purchase||{},val=+state.valuation||+pu.price||+state.target||0,bal=Math.max(0,+state.mortgageBalance||0);return val>0?Math.min(1,Math.max(0,(val-bal)/val)):0;}
+function hbL2Own(){return hbL2Now().own;}   // the fill: never above 1, and 0 (an empty house) in negative equity (hbL2Schedule)
 function hbPayMortgage(vBase){if(viBlockEdit())return;
-  var before=Math.max(0,+state.mortgageBalance||0),paid=Math.min(before,vBase);
-  state.mortgageBalance=Math.round((before-paid)*100)/100;
-  (state.payments=state.payments||[]).push({amount:paid,date:new Date().toLocaleDateString('en-GB')});
+  var before=Math.max(0,+state.mortgageBalance||0),onS=hbL2OnSchedule(),paid=Math.min(onS?hbL2Bal():before,vBase);   // on a schedule: up to what it says is owed today
+  state.mortgageBalance=Math.round(Math.max(0,before-paid)*100)/100;   // the typed balance follows as before (the roadmap reads it); the schedule ignores it, so nothing counts twice
+  (state.payments=state.payments||[]).push({amount:paid,date:new Date().toLocaleDateString('en-GB'),at:new Date().toISOString()});   // at: additive, for overFrom
   recordHabitContribution(paid);save();updateUI();
   var sym=window.VI_CURRENCY_SYMBOL||'£';
-  toast(state.mortgageBalance<=0?'Mortgage paid off. The house is all yours!':'-'+sym+(paid*(window.VI_CURRENCY_RATE||1)).toLocaleString('en-GB',{maximumFractionDigits:2})+' off the mortgage');
+  toast((onS?hbL2Bal():state.mortgageBalance)<=0?'Mortgage paid off. The house is all yours!':'-'+sym+(paid*(window.VI_CURRENCY_RATE||1)).toLocaleString('en-GB',{maximumFractionDigits:2})+' off the mortgage');
 }
 function hbUndoPurchase(){if(viBlockEdit())return;
   if(state.houseMode!=='purchased')return;

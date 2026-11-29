@@ -204,7 +204,7 @@ function hbEsc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&
 function hbFmtMonth(ym){try{return new Date(ym+'-01T00:00:00Z').toLocaleDateString('en-GB',{month:'short',year:'numeric'});}catch(e){return ym;}}
 function hbOpenMortgageEntry(first){
   hbCloseCalc(); var o=document.getElementById('hbm-ov'); if(o) o.remove();
-  var m=state.mortgage||{}, bal=state.mortgageBalance||0;
+  var m=state.mortgage||{}, bal=state.mortgageBalance||0, pu=state.purchase||{}, adv=m.adv||{}, borrowed0=Math.round((+pu.price||0)-(+pu.deposit||0));
   o=document.createElement('div'); o.id='hbm-ov'; o.className='hbc-ov';
   o.innerHTML='<div class="hbc" style="width:min(560px,100%)" role="dialog" aria-label="Your mortgage"><div class="hbc-hd"><span>Your mortgage, in a minute <span style="font-weight:400;font-size:11px;color:var(--t3)">· your figures only · illustrative, not advice</span></span><span style="cursor:pointer;font-size:20px;padding:0 6px" onclick="hbCloseMortgageEntry()" role="button" aria-label="Close">×</span></div>'
     +'<div class="hbc-body" style="grid-template-columns:1fr"><div id="hbm-in">'
@@ -214,6 +214,16 @@ function hbOpenMortgageEntry(first){
     +'<div><label for="hbm-rate">Interest rate %</label><input id="hbm-rate" type="number" min="0" step="0.01" value="'+(m.rate!=null?m.rate:'')+'" placeholder="on your offer"></div>'
     +'<div><label for="hbm-fix">Fixed rate ends</label><input id="hbm-fix" type="month" value="'+hbEsc(m.fixEnd||'')+'"></div>'
     +'<div><label for="hbm-term">Years left on the term</label><input id="hbm-term" type="number" min="1" max="40" step="1" value="'+(m.termYears||'')+'" placeholder="e.g. 25"></div>'
+    // the real schedule (owner, 29 Nov 2026): when it started and how much was borrowed; the amount starts from their own price and deposit
+    +'<div><label for="hbm-start">Mortgage started</label><input id="hbm-start" type="month" max="'+hbYmOf(new Date())+'" value="'+hbEsc(m.start||(first&&/^\d{4}-\d{2}/.test(pu.date||'')?pu.date.slice(0,7):''))+'"></div>'
+    +'<div><label for="hbm-borrowed">Amount borrowed £</label><input id="hbm-borrowed" type="number" min="0" step="1" value="'+(m.borrowed>0?m.borrowed:(borrowed0>0?borrowed0:''))+'"></div>'
+    +'<p class="hbc-note full" style="margin:0">With the start month, amount, rate and years left, your house follows your real repayments: early payments are mostly interest, so your share grows slowly at first.</p>'
+    +'<details class="full hbm-adv"'+(adv.on?' open':'')+'><summary>Advanced: use my statement figures</summary><div class="hbm-adv-g">'
+    +'<label class="hbm-adv-on"><input id="hbm-adv" type="checkbox"'+(adv.on?' checked':'')+'> Build my house from my latest statement</label>'
+    +'<div><label for="hbm-sbal">Balance on your statement £</label><input id="hbm-sbal" type="number" min="0" step="1" value="'+(adv.bal!=null?adv.bal:'')+'"></div>'
+    +'<div><label for="hbm-sat">Statement date</label><input id="hbm-sat" type="month" max="'+hbYmOf(new Date())+'" value="'+hbEsc(adv.at||'')+'"></div>'
+    +'<div><label for="hbm-sover">Monthly overpayment £</label><input id="hbm-sover" type="number" min="0" step="1" value="'+(adv.over>0?adv.over:'')+'" placeholder="0"></div>'
+    +'<p class="hbc-note" style="margin:0">From that balance and month, your rate and years left carry it forward month by month.</p></div></details>'
     +'<div class="full" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn-add-data" id="hbm-save" onclick="hbSaveMortgageEntry()">Save my mortgage</button><button type="button" class="stk-btn" id="hbm-later" onclick="hbCloseMortgageEntry()">'+(first?'Later':'Cancel')+'</button></div>'
     +'<div class="hbc-note full">Illustrative only. Not regulated by the FCA. Not financial advice.</div>'
     +'</div></div></div>';
@@ -225,7 +235,21 @@ function hbSaveMortgageEntry(){if(viBlockEdit())return;
   var g=function(id){var e=document.getElementById('hbm-'+id);return e?String(e.value).trim():'';};
   var bal=parseFloat(g('bal')),rate=parseFloat(g('rate')),term=parseInt(g('term'),10),fix=g('fix'),lender=g('lender').slice(0,60);
   if(!(isFinite(bal)&&bal>=0)){toast('Enter the balance your lender shows');return;}
-  state.mortgage={lender:lender,rate:isFinite(rate)&&rate>=0?rate:null,fixEnd:/^\d{4}-\d{2}$/.test(fix)?fix:null,termYears:isFinite(term)&&term>0?term:null,entered:new Date().toISOString().slice(0,10)};
+  var start=g('start'),borrowed=parseFloat(g('borrowed')),advOn=!!(document.getElementById('hbm-adv')||{}).checked,sbal=parseFloat(g('sbal')),sat=g('sat'),sover=parseFloat(g('sover')),nowYm=hbYmOf(new Date());
+  if(start&&!(hbYmOk(start)&&start<=nowYm)){toast('Enter the month your mortgage started (not in the future)');return;}
+  if(advOn&&!(isFinite(sbal)&&sbal>=0&&hbYmOk(sat)&&sat<=nowYm)){toast('Enter the balance and date from your statement');return;}
+  var old=state.mortgage||{},termY=isFinite(term)&&term>0?term:null,N0=hbL2Now(),a0=N0.mode!=='typed'?N0.anchor:null;   // a0: where the schedule ran from before this save
+  state.mortgage={lender:lender,rate:isFinite(rate)&&rate>=0?rate:null,fixEnd:/^\d{4}-\d{2}$/.test(fix)?fix:null,termYears:termY,entered:new Date().toISOString().slice(0,10)};
+  // additive fields (29 Nov 2026): old saves have none of them and keep using the typed balance. The years left count from termFrom,
+  // kept from the last save while the years are unchanged, so saving again does not push the end of the term back.
+  if(termY)state.mortgage.termFrom=(old.termYears===termY&&hbYmOk(old.termFrom))?old.termFrom:(old.termYears===termY&&/^\d{4}-\d{2}/.test(old.entered||'')?String(old.entered).slice(0,7):nowYm);
+  if(hbYmOk(start))state.mortgage.start=start;
+  if(isFinite(borrowed)&&borrowed>0)state.mortgage.borrowed=Math.round(borrowed);
+  if(advOn||isFinite(sbal)||hbYmOk(sat)||sover>0)state.mortgage.adv={on:advOn,bal:isFinite(sbal)&&sbal>=0?Math.round(sbal):null,at:hbYmOk(sat)?sat:null,over:isFinite(sover)&&sover>0?Math.round(sover):0};
+  // overFrom (QC, 29 Nov 2026; see hbL2Inputs): when the schedule is first turned on or its start moves, only payments logged from now on
+  // count as overpayments, so older logs (most likely regular payments) never overstate the equity. Kept while the schedule stays on.
+  var N1=hbL2Now(),a1=N1.mode!=='typed'?N1.anchor:null,from0=hbOverFrom(old),moved=!!a1&&a1!==a0;
+  if(a1&&(from0||moved))state.mortgage.overFrom=from0||new Date().toISOString();
   state.mortgageBalance=Math.round(bal);
   // the calculator and the Level 2 what-ifs run on the same figures
   var c=Object.assign({},state.calc||{});c.bal=Math.round(bal);c._set=true;
@@ -234,16 +258,71 @@ function hbSaveMortgageEntry(){if(viBlockEdit())return;
   if(state.mortgage.fixEnd){var now=new Date(),fe=new Date(state.mortgage.fixEnd+'-01T00:00:00Z');c.p1months=Math.max(1,(fe.getUTCFullYear()-now.getFullYear())*12+(fe.getUTCMonth()-now.getMonth()));}
   state.calc=c;save();hbCloseMortgageEntry();updateUI();
   var pr=hbL2Progress();toast('Level 2 is the '+hbMoney(hbL2Base())+' left to pay.'+(pr>0?' You have already built '+(Math.floor(pr*1000)/10).toFixed(1)+'% of it.':' Every payment builds it in full colour.'));
+  if(moved){var e=hbL2Earlier(a1,hbOverFrom(state.mortgage));if(e.n>0)hbAskEarlierPayments(e,a1);}   // ask once, when the schedule starts or moves
+}
+// £ with pence only when there are pence (logged payments): £10,000 and £3,334.98
+function hbMoneyP(n){n=Math.round((+n||0)*100)/100;return '£'+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});}
+// Asked once when the schedule is turned on or its start moves, in the app's own modal. No (the default, also on close) leaves the earlier
+// payments out, so the equity is never overstated; Yes moves overFrom back to the start month, so they count as overpayments.
+function hbAskEarlierPayments(e,anchor){
+  var o=document.getElementById('hbo-ov');if(o)o.remove();
+  o=document.createElement('div');o.id='hbo-ov';o.className='hbc-ov';o.dataset.anchor=anchor;
+  o.innerHTML='<div class="hbc" style="width:min(460px,100%)" role="dialog" aria-modal="true" aria-labelledby="hbo-q"><div class="hbc-hd"><span>Your logged payments</span><span style="cursor:pointer;font-size:20px;padding:0 6px" onclick="hbAnswerEarlier(false)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();hbAnswerEarlier(false);}" role="button" tabindex="0" aria-label="Close">×</span></div>'
+    +'<div class="hbc-body" style="grid-template-columns:1fr"><div>'
+    +'<p id="hbo-q" style="margin:0 0 8px;color:var(--text);line-height:1.5">You have '+e.n+' logged payment'+(e.n===1?'':'s')+' ('+hbMoneyP(e.sum)+'). Count '+(e.n===1?'it as an overpayment':'them as overpayments')+' on top of your repayments?</p>'
+    +'<p class="hbc-note" style="margin:0">Your schedule already includes your regular monthly payments. Choose yes only if '+(e.n===1?'this was an extra payment':'these were extra payments')+', or they would be counted twice.</p>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn-add-data" id="hbo-no" onclick="hbAnswerEarlier(false)">No, leave '+(e.n===1?'it':'them')+' out</button><button type="button" class="stk-btn" id="hbo-yes" onclick="hbAnswerEarlier(true)">Yes, count '+(e.n===1?'it':'them')+'</button></div>'
+    +'<div class="hbc-note">Illustrative only. Not regulated by the FCA. Not financial advice.</div>'
+    +'</div></div></div>';
+  o.addEventListener('keydown',function(ev){if(ev.key==='Escape')hbAnswerEarlier(false);});
+  document.body.appendChild(o);var f=document.getElementById('hbo-no');if(f)f.focus();
+}
+function hbAnswerEarlier(yes){var o=document.getElementById('hbo-ov'),anchor=o&&o.dataset.anchor;if(o)o.remove();
+  if(!yes||!hbYmOk(anchor)||!state.mortgage||viBlockEdit())return;
+  state.mortgage.overFrom=anchor+'-01';save();updateUI();
+  var N=hbL2Now();toast(N.lumpN+' logged overpayment'+(N.lumpN===1?'':'s')+' ('+hbMoneyP(N.lumpSum)+') now counted');
 }
 function hbL2Sims(){var c=hbcRead();return{c:c,base:hbSimulate(c.base),scn:hbSimulate(c.scn)};}
+// which basis the Level 2 house uses, in one plain line, then the working (owner, 29 Nov 2026)
+function hbL2BasisHtml(N){
+  var fm=function(ym){return ym?hbFmtDate(ym+'-01'):'';},io=N.repayment==='interest-only',t,w='';
+  if(N.mode==='real'){t='<b>Real schedule</b> · '+N.rate+'% '+(io?'interest only':N.repayment==='part'?'part and part':'repayment')+', '+fm(N.anchor)+' to '+fm(N.end)+'. ';
+    t+=io?'Interest-only payments do not pay off the loan, so your share stays at your deposit plus any capital you pay.':'Early payments are mostly interest, so your share of the house grows slowly at first.';
+    if(N.interest!=null)w='Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan. '+N.k+' of '+N.n+' payments made.';}
+  else if(N.mode==='estimate'){t='<b>Estimate</b> · equal steps from '+fm(N.anchor)+' to '+fm(N.end)+(io?', interest only, so your share stays at your deposit plus any capital you pay':'')+'. Add your interest rate to follow your real schedule: early payments are mostly interest, so your share grows slowly at first.';}
+  else if(N.mode==='manual'){t='<b>Your statement figures</b> · '+hbMoney((state.mortgage&&state.mortgage.adv&&state.mortgage.adv.bal)||0)+' owed in '+fm(N.anchor)+(N.how==='schedule'?', then '+N.rate+'% to '+fm(N.end):N.how==='equal'?', then equal steps to '+fm(N.end)+' (an estimate: add your rate)':' (add your rate and years left to carry it forward)')+(N.over>0?', overpaying '+hbMoney(N.over)+' a month':'')+'.';
+    if(N.interest!=null)w='Next payment about '+hbMoney(N.pay)+': '+hbMoney(N.interest)+' interest, '+hbMoney(N.capital)+' off the loan.';}
+  else t='<b>Your typed balance</b> · the house uses the balance you typed. Add when your mortgage started and the amount borrowed to follow your real schedule.';
+  // the logged overpayments the schedule counts, and any earlier ones left out (QC, 29 Nov 2026)
+  if(N.mode!=='typed'){var lo=N.lumpN>0?N.lumpN+' logged overpayment'+(N.lumpN===1?'':'s')+' ('+hbMoneyP(N.lumpSum)+') counted':'No overpayments logged',sk=N.skip||{};
+    if(sk.n>0)lo+='. '+sk.n+' earlier logged payment'+(sk.n===1?'':'s')+' ('+hbMoneyP(sk.sum)+') left out: your repayments already count '+(sk.n===1?'it':'them');
+    w+=(w?' ':'')+lo+'.';}
+  return '<div class="hb-basis">'+t+(w?'<span class="hb-basis-w">'+w+'</span>':'')+'<span class="hb-basis-w">Interest worked monthly. Illustrative only. Not regulated by the FCA. Not financial advice.</span></div>';
+}
 function hbRenderL2(el){
-  var bal=state.mortgageBalance||0,val=state.valuation||state.target||0,eq=Math.max(0,val-bal),eqp=val>0?eq/val*100:0;
-  var S2=hbL2Sims(),base=S2.base,scn=S2.scn,cmp=hbCompare(base,scn),bud=hbBudget(),u=Math.round(bud.unassigned),sv=Math.round(bud.saving);
+  var N=hbL2Now(),bal=N.bal,eq=N.equity,eqp=N.own*100;   // one balance for the house, the bar, the tiles and the sentence below (hbL2Schedule)
+  var S2=hbL2Sims(),base=S2.base,scn=S2.scn,bud=hbBudget(),u=Math.round(bud.unassigned),sv=Math.round(bud.saving);
+  var sched=N.how==='schedule',noRate=N.mode!=='typed'&&!sched,dl=[],cmp;
+  if(sched){   // the tiles run on from today to the same end month, at their rate, worked monthly as above
+    // Logged overpayments (owner, 29 Nov 2026: "1") stay overpayments: the run starts from what the contract alone leaves today (cBal) with
+    // the capital overpaid so far (cBal - bal) paid at once, so the regular payment is unchanged and the term shortens (keep the payment).
+    var D=Math.max(0,N.cBal-bal);if(D>0.005)dl=[{month:1,amount:D}];
+    var ov={loan:N.cBal,termMonths:Math.max(1,N.n-N.k),start:hbAddMonths(new Date(N.anchor+'-01T00:00:00Z'),N.k).toISOString().slice(0,10),repayment:N.repayment,ioAmount:Math.min(N.io,N.cBal),
+      products:[{months:null,type:'fixed',rate:N.rate}],interestMode:'monthly',outcome:'term',fees:{arrangement:0,addToLoan:false,other:0}};
+    var so=S2.c.scn.over||{};
+    S2.c.base=Object.assign({},S2.c.base,ov,{over:{monthly:N.over,stepUpPct:0,lumps:dl,roundUp:false}});   // the path they are on: the what-ifs below compare with it
+    S2.c.scn=Object.assign({},S2.c.scn,ov,{over:Object.assign({},so,{monthly:(+so.monthly||0)+N.over,lumps:dl.concat(so.lumps||[])})});
+    var con=hbSimulate(Object.assign({},S2.c.base,{over:{monthly:0,stepUpPct:0,lumps:[],roundUp:false}}));   // the contract alone, from today
+    base=hbSimulate(S2.c.base);scn=hbSimulate(S2.c.scn);
+    cmp=bal<=0?{interestSaved:N.intSavedAll,monthsSaved:N.shaved}:hbCompare(con,scn);
+    if(bal>0)cmp.interestSaved+=N.intSaved;   // interest slain = the contract's interest less the path's, to date and from today
+  }else cmp=hbCompare(base,scn);
   var rows='';
   var hu=Math.round(u/2);
   [[hu,'half your unassigned '+hbMoney(hu)],[u,'your unassigned '+hbMoney(u)],[u+sv,'unassigned + savings '+hbMoney(u+sv)]].forEach(function(x,i){   // three what-ifs from their own Budget (Octalysis doc: spare money nudge)
+    if(noRate||bal<=0)return;   // no rate entered: no interest figure is worked (never a guessed rate)
     if(!(x[0]>0)||(i===0&&hu===u)||(i===2&&!(sv>0)))return;
-    var sc=hbSimulate(Object.assign({},S2.c.base,{over:{monthly:x[0],stepUpPct:0,lumps:[],roundUp:false}})),cm=hbCompare(base,sc);
+    var sc=hbSimulate(Object.assign({},S2.c.base,{over:{monthly:x[0]+(sched?N.over:0),stepUpPct:0,lumps:dl,roundUp:false}})),cm=hbCompare(base,sc);
     rows+='<tr><td>+'+hbMoney(x[0])+'/mo ('+x[1].split(' ').slice(0,-1).join(' ')+')</td><td>'+hbYM(cm.monthsSaved)+' sooner</td><td>'+hbMoney(cm.interestSaved)+' less interest</td></tr>';
   });
   var tip=rows?'<div class="hb-tip"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b>What your Budget could do for this mortgage</b><br>Unassigned <b>'+hbMoney(u)+'</b>/mo · already saving <b>'+hbMoney(sv)+'</b>/mo.<table>'+rows+'</table><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'+(u>0?'<button class="stk-btn" onclick="hbSetOver('+u+')">Plan: overpay '+hbMoney(u)+'</button>':'')+(u+sv>0&&sv>0?'<button class="stk-btn" onclick="hbSetOver('+(u+sv)+')">Plan: overpay '+hbMoney(u+sv)+'</button>':'')+'</div>'+HB_TRADEOFF+'</div>':'';
@@ -251,8 +330,11 @@ function hbRenderL2(el){
     +hbMortgageLine()
     +'<div style="display:flex;justify-content:space-between;font-family:\'Share Tech Mono\',monospace;font-size:max(.62rem,var(--vi-fs-2));color:var(--text)"><span>Paid off '+hbMoney(Math.max(0,hbL2Base()-bal))+' of '+hbMoney(hbL2Base())+'</span><span>'+(Math.floor(hbL2Progress()*1000)/10).toFixed(1)+'%</span></div>'
     +'<div class="hb-xp"><div style="width:'+(hbL2Progress()*100).toFixed(1)+'%"></div></div>'
-    +'<div class="hb-stx hb-stx4"><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-mortgage"/></svg><b>'+hbMoney(bal)+'</b><span>still owed</span></div><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-keys"/></svg><b>'+(scn.balloon>0?'–':hbFmtDate(scn.payoffDate))+'</b><span>mortgage-free</span></div><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-coins"/></svg><b class="'+(cmp.interestSaved>0?'hbc-good':'')+'">'+hbMoney(cmp.interestSaved)+'</b><span>interest slain'+(scn.totalInterest>=0.5?' · '+hbMoney(scn.totalInterest)+' left':'')+'</span></div><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-calendar"/></svg><b>'+hbYM(Math.max(0,cmp.monthsSaved))+'</b><span>months shaved</span></div></div>'
-    +'<div style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3)">Your Level 2 house is what was left to pay after your deposit goal. Full-colour bricks are what you have paid off; the hologram is what is left. You own '+hbMoney(eq)+' of your home ('+eqp.toFixed(1)+'%).</div>'
+    +'<div class="hb-stx hb-stx4"><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-mortgage"/></svg><b>'+hbMoney(bal)+'</b><span>still owed</span></div><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-keys"/></svg><b>'+(bal<=0?'Now':noRate?(N.free||N.end?hbFmtDate((N.free||N.end)+'-01'):'–'):(scn.balloon>0?'–':hbFmtDate(scn.payoffDate)))+'</b><span>mortgage-free</span></div>'
+      +(noRate?'<div><svg class="vi-ic" aria-hidden="true"><use href="#vi-coins"/></svg><b>–</b><span>interest slain · add your rate</span></div><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-calendar"/></svg><b>–</b><span>months shaved · add your rate</span></div></div>'
+      :'<div><svg class="vi-ic" aria-hidden="true"><use href="#vi-coins"/></svg><b class="'+(cmp.interestSaved>0?'hbc-good':'')+'">'+hbMoney(cmp.interestSaved)+'</b><span>interest slain'+(scn.totalInterest>=0.5?' · '+hbMoney(scn.totalInterest)+' left':'')+'</span></div><div><svg class="vi-ic" aria-hidden="true"><use href="#vi-calendar"/></svg><b>'+hbYM(Math.max(0,cmp.monthsSaved))+'</b><span>months shaved</span></div></div>')
+    +'<div style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3)">Your Level 2 house is what was left to pay after your deposit goal. Full-colour bricks are what you have paid off; the hologram is what is left. '+(eq<0?'<span style="color:var(--re)">Negative equity: £'+(-eq).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})+'</span>: your home is valued at less than the mortgage left.':'You own '+hbMoney(eq)+' of your home ('+eqp.toFixed(1)+'%).')+'</div>'
+    +hbL2BasisHtml(N)
     +'<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn-add-data" onclick="hbOpenMortgageEntry(false)">'+(state.mortgage?'Your mortgage':'Enter your mortgage')+'</button><button class="btn-add-data" onclick="hbOpenCalc()">Open mortgage calculator</button></div>'
     +tip+hbL3Card();
 }
