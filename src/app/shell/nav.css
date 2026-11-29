@@ -73,6 +73,7 @@ html #topnav{display:grid!important;grid-template-columns:auto 1fr auto auto aut
 #topnav .vi-nw-wrap>span:first-child{white-space:nowrap}   /* v0.8: the label never wraps; under 380 px it reads NW (Pedro, 2 Nov) */
 @media (max-width:379.98px){#topnav .vi-nw-wrap>span:first-child{font-size:0!important;letter-spacing:0!important}#topnav .vi-nw-wrap>span:first-child::after{content:'NW';font-size:max(.44rem,var(--vi-fs-0));letter-spacing:.22em}}
 #vi-back-us-btn{grid-row:1;grid-column:3}
+html.vi-paid #vi-back-us-btn{display:none!important}
 #vi-theme-btn{grid-row:1;grid-column:4;margin-left:0!important}
 #vi-density-btn{grid-row:1;grid-column:5;margin-left:0!important}
 #topnav .vi-tabs{grid-row:2;grid-column:1/-1;height:50px;border-top:1px solid var(--line);margin:0 -16px;padding:0 12px;justify-content:center}

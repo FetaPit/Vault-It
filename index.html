@@ -11646,6 +11646,7 @@ html #topnav{display:grid!important;grid-template-columns:auto 1fr auto auto aut
 #topnav .vi-nw-wrap>span:first-child{white-space:nowrap}   /* v0.8: the label never wraps; under 380 px it reads NW (Pedro, 2 Nov) */
 @media (max-width:379.98px){#topnav .vi-nw-wrap>span:first-child{font-size:0!important;letter-spacing:0!important}#topnav .vi-nw-wrap>span:first-child::after{content:'NW';font-size:max(.44rem,var(--vi-fs-0));letter-spacing:.22em}}
 #vi-back-us-btn{grid-row:1;grid-column:3}
+html.vi-paid #vi-back-us-btn{display:none!important}
 #vi-theme-btn{grid-row:1;grid-column:4;margin-left:0!important}
 #vi-density-btn{grid-row:1;grid-column:5;margin-left:0!important}
 #topnav .vi-tabs{grid-row:2;grid-column:1/-1;height:50px;border-top:1px solid var(--line);margin:0 -16px;padding:0 12px;justify-content:center}
@@ -20180,6 +20181,7 @@ function viPaidApply(row) {   // mirror the profile onto this device
     var pend = null; try { pend = localStorage.getItem('vi_pay_pending'); localStorage.removeItem('vi_pay_pending'); } catch (e) {}
     if (pend && !was) { try { showToast(row.is_founder ? 'Welcome! Your ' + VI_PLANS.founder.name + ' is confirmed.' : 'Welcome, ' + VI_PLANS[row.plan === 'monthly' ? 'monthly' : 'annual'].name + '. Your plan is confirmed.'); } catch (e) {} }
   }
+  try { viPaidChrome(); } catch (e) {}
   try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}   // the tier may have changed with no change of paid status
   if (was !== paid) { try { if (typeof applyPaywall === 'function') applyPaywall(); } catch (e) {} try { if (typeof renderPioneerCard === 'function') renderPioneerCard(); } catch (e) {} try { if (row.is_founder) viApplyFounderBadge(); } catch (e) {} }
 }
@@ -26482,7 +26484,7 @@ function checkAchievements(){
       achState.unlocked.push(b.id);
       achState.xp=(achState.xp||0)+(b.xp||50);
       gained++;
-      var tb=document.getElementById('toast');if(window._viActed&&!(tb&&tb.classList.contains('show')))showToast('Badge unlocked: '+b.name+'. +'+b.xp+' XP');   // as wrSync: only after the user did something, never over a toast already showing; the badge and its XP still count
+      var tb=document.getElementById('toast');if(window._viActed&&!viWallOpen()&&!(tb&&tb.classList.contains('show')))showToast('Badge unlocked: '+b.name+'. +'+b.xp+' XP');   // as wrSync: only after the user did something, never over a toast already showing; the badge and its XP still count
     }
   });
   if(gained>0){saveAch();renderAchievements();}
@@ -26575,7 +26577,7 @@ function wrSync(S){
   var lv=wrLevel(after),tb=document.getElementById('toast');
   // XP and level toasts only follow something the user did, never on the House Builder tab, and never replace a toast already showing
   var onHouse=!!(document.getElementById('tab-house')&&document.getElementById('tab-house').classList.contains('active'));   // the House Builder has its own pop-ups and milestone toasts
-  if(!first&&!onHouse&&window._viActed&&!(tb&&tb.classList.contains('show'))&&typeof showToast==='function')showToast(lv.n>lv0?'Level up: Level '+lv.n+', '+lv.name+'. +'+(after-before)+' XP':'+'+(after-before)+' XP · '+gain[0]);
+  if(!first&&!onHouse&&window._viActed&&!viWallOpen()&&!(tb&&tb.classList.contains('show'))&&typeof showToast==='function')showToast(lv.n>lv0?'Level up: Level '+lv.n+', '+lv.name+'. +'+(after-before)+' XP':'+'+(after-before)+' XP · '+gain[0]);
   if(document.getElementById('tab-achievements')&&document.getElementById('tab-achievements').classList.contains('active'))setTimeout(renderAchievements,0);
   try{renderOvAch();}catch(e){}
 }
@@ -26895,6 +26897,10 @@ function isPioneer(){return localStorage.getItem('vi_pioneer')==='true';}
 // the wall. The only free period left is Stripe's: the card is taken at checkout and first charged on day 31.
 // viPaid(): this device's mirror of the server's record (viPaidApply in auth/sync.js), for labels and allowances. It opens nothing.
 function viPaid() { if (isPioneer() || isFounder()) return true; try { var u = JSON.parse(localStorage.getItem('vi_user') || 'null'); return !!(u && u.pro); } catch (e) { return false; } }
+// Paid or hand-set Pioneer, and Lifetime: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
+function viPaidChrome() { try { document.documentElement.classList.toggle('vi-paid', !!viPaid()); } catch (e) {} }
+// The card wall covers the app: XP, level and badge toasts wait outside it, so they never sit on a plan card (owner, 26 Nov 2026).
+function viWallOpen() { return document.documentElement.classList.contains('vi-walled'); }
 // Day 1 is the account's first day. Only the tester check-in questions and the feedback report use it (feedback/feedback.js).
 // It counts from the account's creation date (kept in vi_trial_t0, a local key from before the card wall, for loads before sign-in
 // completes), and never from before VI_DAY_EPOCH, so the check-ins of accounts older than that stay where they were.
@@ -31572,9 +31578,9 @@ function initWelcome() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', function() { _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); initDemoMode(); viPlanBoot(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000); });
+  document.addEventListener('DOMContentLoaded', function() { _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); initDemoMode(); viPlanBoot(); viPaidChrome(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000); });
 } else {
-  _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); initDemoMode(); viPlanBoot(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000);
+  _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); initDemoMode(); viPlanBoot(); viPaidChrome(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000);
 }
 
 // ─── ALPHA TEST SEEDER ────────────────────────────────────────────────────────
