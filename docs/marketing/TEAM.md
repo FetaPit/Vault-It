@@ -42,6 +42,7 @@ Set up 29 Nov 2026 from the owner's questionnaire answers (three rounds). Queue 
 
 ## Tools
 - **marketing-skills plugin** (Corey Haines, MIT): `product-marketing`, `marketing-plan`, `content-strategy`, `social`, `video`, `emails`, `analytics`, `launch`, `public-relations`, `community-marketing`.
+- **Creator skills** (owner's download, 29 Nov 2026, installed in `.claude/skills/`): `creator-content-week`, `creator-ig-profile`, `creator-carousel`, `creator-reel-script`, `creator-hook-lab`, `creator-comment-replies`, `creator-analytics-review`, `creator-virality-scan`. Prompt-only, no outside calls; each carries a Vault-It rules footer. Channel leads may use them; the compliance gate still applies.
 - **Instagram Agent Skill** (Jake Schincariol, MIT, optional): `/ig-plan`, `/ig-reel`, `/ig-carousel`, `/ig-caption`, `/ig-reply`, `/ig-comment`. Draft-only. The owner reviews the repo before it is installed. Not yet installed.
 - **proyecto26 Instagram plugin:** not installed. It uses private endpoints against Instagram's terms; decision pending on the owner's explicit yes, test account first.
 
