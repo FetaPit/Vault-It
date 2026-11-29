@@ -10,7 +10,8 @@ UK personal-finance single-file PWA. Owner: Pete (FetaPit). App: **https://app.v
 - Supabase project `legpubblzgknxdtvsant` (eu-central-1, Frankfurt).
 
 ## Branches and releasing
-- Develop on **`Pioneer_v3`** (or the branch the session names). No pull requests unless asked.
+- Develop on **`brand-rollout`** (or a branch off it the session names); `Pioneer_v3` is 1,678 commits behind and is not a base for new work (owner, 29 Nov 2026). No pull requests unless asked.
+- Version tag (owner, 29 Nov 2026): the current update is in `VERSION` (now v0.96). Put it in session titles (`Vault-It · Build: <purpose> [v0.96]`), queue lines (`(cloud, Build, v0.96)`), Venture Control items, commit subjects of update work and comms. The site footers show it small. It bumps at release only. Rules: `docs/VERSIONING.md`.
 - `release/pioneer-v2` is the production branch: Cloudflare Workers Builds deploys it (build `npm run build:site`, deploy `npx wrangler deploy`, preview builds for every other branch) and GitHub Pages still publishes it for the older address.
 - To release: `/release` (`.claude/skills/release/SKILL.md`): CI green on the exact commit, the owner's phone sign-off, `backup/release-pioneer-v2-YYYYMMDD-HHMM`, server steps in order, the owner moves `release/pioneer-v2`, then a live `version.json` check. Only release when asked. The whole loop, ask to live: `docs/DEV_WORKFLOW.md`.
 - Commit messages end with the attribution lines the session provides. Don't put model names in code, docs or commit text beyond those lines.
@@ -45,6 +46,7 @@ bash scripts/run-tests.sh [all|server|browser|<test name>...]   # e.g. bash scri
 ## Work queue (never skip instructed work)
 - `docs/QUEUE.md` is the owner's ordered list of instructed work. The `queue.sh` hook prints it at session start and on every prompt. Do items top to bottom; a newer ask never jumps an older one unless the owner reorders it.
 - Every new request from the owner goes into `docs/QUEUE.md` in the same turn, before any work on it. Mark `[~]` when starting, move to Done with the commit when finished.
+- Agent HQ status (owner, 29 Nov 2026): when you start, change state, need the owner or finish, update your own entry in `docs/agents/status.json` on `brand-rollout` (state working | waiting | done | idle, task, branch, updated; see `docs/agents/STATUS.md`) in a status-only commit, in the same turn as the queue line. Set `waiting` with the question when you need the owner, and `done` when you finish. Never edit another entry.
 - Venture Control (https://claude.ai/artifact/5VZKvxcHLo8v4ZFjCQnhvm), the owner's task board, reads this file live from `brand-rollout`, so a task only shows there once its queue line is on `brand-rollout`. Every session, on any branch, commits queue lines alone (`Queue: …`) and pushes them to `brand-rollout` in the same turn (fetch, rebase, push); never app code that way. Non-build tasks (legal, marketing, admin, finance) go in this file too, with the Venture Control code when there is one (for example 26.001.27).
 - Before starting any task and before any release, run the `queue-keeper` agent with the task; obey a STOP or ADD. "Release" is a queue item, not a reset of the queue.
 - Laptop, phone and cloud sessions share the queue: claim an item (`[~] (laptop)` / `[~] (cloud)`) and push the claim before building; one item per session and branch; releases only from the laptop. Full rules: `docs/MULTI_SESSION.md`.
@@ -55,7 +57,7 @@ bash scripts/run-tests.sh [all|server|browser|<test name>...]   # e.g. bash scri
 
 A new brand is being applied. Design files are in `brand/`. Open `brand/vault-it-brand-book.html` in a browser to see the target, and follow `brand/vault-it-brand-handover.md` phase by phase.
 
-- Work on `Pioneer_v3` or a branch off it. Never push brand work to `release/pioneer-v2`, and never add a working branch to the Cloudflare build trigger (`npx wrangler deploy` would go live). Check on a phone with a local build (`npm run dev:phone` on the laptop, then the printed `https://` address), or a Cloudflare non-production build only if the owner has enabled it.
+- Work on `brand-rollout` or a branch off it. Never push brand work to `release/pioneer-v2`, and never add a working branch to the Cloudflare build trigger (`npx wrangler deploy` would go live). Check on a phone with a local build (`npm run dev:phone` on the laptop, then the printed `https://` address), or a Cloudflare non-production build only if the owner has enabled it.
 - One phase per commit. After each, post screenshots of Night and Daylight at 390px and 1100px.
 - Audit first: read `src/hb3d/kit.js`, `src/hb3d/viewer.js`, `tools/build_hb3d.js`, `docs/HB3D_KIT.md`, `docs/HOUSE_BUILDER_3D_SPEC.md`, `docs/HOUSE_BUILDER_LEVELS_SPEC.md` and `docs/CUTOVER.md`, and report before changing code. The house builder level rules in those specs must keep working.
 - House builder: the brand build is the only one (owner, 1 Nov 2026: the classic viewer, its Settings switch and the house flag are deleted). Levels 1 and 2 are drawn in the brand look; Level 3 and "Your own design" are locked under Pro for everyone; without 3D a still picture of the house shows. `viFlag('nw')` (3D net worth) is on by default; `?nw=new` / `?nw=old` or `localStorage` `vi-flag-nw` override per device and Settings has its switch. Do not change the defaults without the owner's word.
