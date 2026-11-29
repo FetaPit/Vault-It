@@ -1,0 +1,12 @@
+{
+  // Venture Control: Worker "ventures" at ventures.ptlive.design (reference config; the live Worker was deployed through the Cloudflare API).
+  // Secrets are never stored here. Set them with: wrangler secret put PETE_KEY | INGEST_TOKEN | COMPOSIO_API_KEY (optional COMPOSIO_ACCOUNT as a plain variable).
+  "name": "ventures",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-26",
+  "workers_dev": false,
+  "observability": { "enabled": false },
+  "d1_databases": [ { "binding": "DB", "database_name": "ventures", "database_id": "b1460ea9-a5e2-4f0d-8723-9986907d773e" } ],
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "routes": [ { "pattern": "ventures.ptlive.design", "custom_domain": true } ]
+}
