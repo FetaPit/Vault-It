@@ -250,7 +250,13 @@ function updateSidebar(){
 function viRenderLedger(){
   var el=document.getElementById('sb-ledger');if(!el)return;
   var L=VI_LABELS,out=[],f=function(v){return gbpFmt(v)},m=function(v){return gbpFmt(v)+'/mo'};
-  function sec(t){out.push('<div class="sb-label sb-lg-h">'+t+'</div>')}
+  /* Collapsible categories (owner, 29 Nov 2026: "allow users to collapse sections in side bar"): each is a header button over a body; closed ones are remembered per device */
+  var shut=viSbShut(),secOpen=false;
+  function sec(k,t){
+    if(secOpen)out.push('</div></div></div>');
+    var c=shut.indexOf(k)>=0;secOpen=true;
+    out.push('<div class="sb-lg-sec'+(c?' is-closed':'')+'" data-sec="'+k+'"><button type="button" class="sb-label sb-lg-h" data-sec="'+k+'" aria-expanded="'+(c?'false':'true')+'" aria-controls="sb-sec-'+k+'" onclick="viSbToggle(\''+k+'\')"><span>'+t+'</span><svg class="vi-ic sb-lg-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button><div class="sb-lg-body" id="sb-sec-'+k+'"><div class="sb-lg-in">');
+  }
   function line(ic,col,label,val,id,vcol,note){out.push('<div class="sb-row sb-lg" data-k="'+(id||'')+'">'+ovIcon(ic,col)+'<span class="sb-lg-l" style="color:'+col+'">'+ccEsc(label)+'</span><span class="sb-val"'+(id?' id="'+id+'"':'')+(vcol?' style="color:'+vcol+'"':'')+'>'+val+'</span>'+(note?'<span class="sb-lg-n">'+ccEsc(note)+'</span>':'')+'</div>')}
   // live prices older than a day are flagged on their line, from the timestamps each tab already keeps (typed prices carry none)
   var DAYMS=864e5,now=Date.now();
@@ -262,13 +268,13 @@ function viRenderLedger(){
   var assets=totalAssets()+alTotalAssets(),debtOnly=totalDebts()+debtTotal(),nw=computeNetWorth(),biz=0;
   if(typeof bizState!=='undefined'&&bizState.incomeStreams)bizState.incomeStreams.forEach(function(s){biz+=(+s.monthlyIncome||0)});
   var inc=cfTotalIn(),outM=cfTotalOut(),sur=inc+biz-outM;
-  sec('Overview');
+  sec('overview','Overview');
   line('nw',nw>=0?'var(--teal)':'var(--red)','Net worth',f(nw),'sb-nw',nw>=0?'var(--teal)':'var(--red)');
   line('inv','var(--green)','Total assets',f(assets),'sb-assets','var(--green)');
   line('card','var(--red)','Total debt',f(debtOnly),'sb-debt','var(--red)');
   line('warn','var(--amber)',L.liab,f(alLiabAssetTotal()),'sb-liab');
   line('plus',sur>=0?'var(--blue)':'var(--red)','Monthly surplus',m(sur),'sb-surplus',sur>=0?'var(--blue)':'var(--red)');
-  sec('What you own');
+  sec('own','What you own');
   var bizC=alTotalBizCash();
   line('cash','var(--green)',L.cash,f(alTotalCash()-bizC),'sb-cash');
   if(bizC>0)line('biz','var(--orange)','Business accounts',f(bizC),'sb-biz-cash');
@@ -279,7 +285,7 @@ function viRenderLedger(){
   line('crypto','var(--teal)',L.crypto,f(alTotalCrypto()),'sb-crypto','',stale(crOld));
   if(typeof alTotalOwedToMe==='function')line('owed','var(--blue)',L.owed,f(alTotalOwedToMe()),'sb-owed');
   if(totalAssets()>0)line('inv','var(--t2)','Other assets',f(totalAssets()),'sb-other-assets');
-  sec('House deposit');
+  sec('deposit','House deposit');
   var p=typeof pct==='function'?pct():0,ht=(state&&state.houseType)||'terraced';
   line('house','var(--teal)',ht.charAt(0).toUpperCase()+ht.slice(1)+' · '+(p*100).toFixed(1)+'% saved',f(state?state.saved:0),'sb-house-saved');
   line('flag','var(--gold)','Deposit target',f(typeof depositTarget==='function'?depositTarget():0),'sb-house-deposit');
@@ -287,12 +293,12 @@ function viRenderLedger(){
   out.push('<div class="sb-bar-wrap"><div class="sb-bar-fill" id="sb-house-bar" style="width:'+Math.min(100,p*100).toFixed(1)+'%"></div></div>');
   var debts=(typeof debtState!=='undefined'&&debtState.debts)||[],liabs=(alState.liabilities||[]);
   /* What you owe is the Debt tracker only; Liabilities (a car) are owned, so they get their own section (owner, 29 Nov 2026) */
-  if(debts.length){sec('What you owe');
+  if(debts.length){sec('owe','What you owe');
     debts.forEach(function(d){line((d.type==='credit'||d.type==='bnpl')?'card':'loan','var(--red)',d.name||'Debt',f(+d.balance||0),'sb-debt-'+d.id,'var(--red)')});}
-  if(liabs.length){sec(L.liab);
+  if(liabs.length){sec('liab',L.liab);
     liabs.forEach(function(l){line('warn','var(--amber)',l.name||'Liability',f(depreciatedValue(l)),'sb-liab-'+l.id)});
     if(alLiabMonthly()>0)line('warn','var(--amber)','Running costs',m(alLiabMonthly()),'sb-running');}
-  sec('Monthly budget');
+  sec('budget','Monthly budget');
   line('income','var(--teal)','Income',m(inc),'sb-income');
   var by=cfItemsByGroup();
   CF_GROUP_ORDER.forEach(function(g){var t=(by[g]||[]).reduce(function(a,r){return a+(+r.amount||0)},0);if(t>0)line(g==='sv'?'cash':g==='iv'?'stocks':'out',CF_GROUPS[g].col,CF_GROUPS[g].short,m(t),'sb-bd-'+g)});
@@ -301,10 +307,21 @@ function viRenderLedger(){
   line('plus',sur>=0?'var(--blue)':'var(--red)','Surplus',m(sur),'sb-surplus-2',sur>=0?'var(--blue)':'var(--red)');
   line('plus',mdl.surplus>=0?'var(--blue)':'var(--red)','Savings rate',(mdl.tIn>0?Math.max(-999,Math.round((mdl.surplus/mdl.tIn)*100)):0)+'%','sb-savings-rate',mdl.surplus>=0?'var(--blue)':'var(--red)');   /* Budget's Save rate: same surplus, same income, same rounding */
   var mrr=typeof bizMRR==='function'?bizMRR():0,cl=typeof bizState!=='undefined'?(bizState.clients||[]).filter(function(c){return c.status==='Active'}).length:0;
-  if(mrr>0||cl>0||bizC>0){sec('Business');
+  if(mrr>0||cl>0||bizC>0){sec('business','Business');
     if(mrr>0||cl>0){line('biz','var(--orange)','Monthly recurring revenue',m(mrr),'sb-mrr');line('biz','var(--orange)','Active clients',String(cl),'sb-clients');}
     if(bizC>0){line('cash','var(--orange)','Business current',f(alTotalBizCash('biz-current')),'sb-biz-current');line('cash','var(--orange)','Business savings',f(alTotalBizCash('biz-savings')),'sb-biz-savings');}}
+  if(secOpen)out.push('</div></div></div>');
   el.innerHTML=out.join('');
+}
+/* Which categories are folded away, kept on this device only (a per-viewer convenience, never part of the saved plan). Default: all open. Reads and writes never throw. */
+var VI_SB_KEYS=['overview','own','deposit','owe','liab','budget','business'],VI_SB_STORE='vi-sb-collapsed';
+function viSbShut(){try{var a=JSON.parse(localStorage.getItem(VI_SB_STORE)||'[]');return Array.isArray(a)?a.filter(function(k){return VI_SB_KEYS.indexOf(k)>=0}):[];}catch(e){return [];}}
+function viSbToggle(k){
+  var sec=document.querySelector('#sb-ledger .sb-lg-sec[data-sec="'+k+'"]');if(!sec)return;
+  var shut=viSbShut(),i=shut.indexOf(k);if(i>=0)shut.splice(i,1);else shut.push(k);
+  var c=shut.indexOf(k)>=0;sec.classList.toggle('is-closed',c);
+  var h=sec.querySelector('.sb-lg-h');if(h)h.setAttribute('aria-expanded',c?'false':'true');
+  try{if(shut.length)localStorage.setItem(VI_SB_STORE,JSON.stringify(shut));else localStorage.removeItem(VI_SB_STORE);}catch(e){}
 }
 
 // ═══════════════════════════════════════════════════════════════
