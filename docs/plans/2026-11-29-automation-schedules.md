@@ -25,9 +25,17 @@ The script in 1 and 2 is the same file (`scripts/queue-report.js`), covered by `
 
 Not proposed: anything that sends e-mail or posts publicly on a schedule, spends money, or edits the queue. Those stay human-triggered.
 
-## C. Status records for Agent HQ (to agree with Session D)
+## C. Status entries for Agent HQ (agreed with Session D)
 
-Not yet agreed: the coordinator has not sent Session D's id, so no format was agreed. Proposal, to replace on D's answer: each scheduled run appends one JSON object to the file D defines: `{"agent":"queue-keeper","job":"stale-sweep","state":"done","at":"2026-11-30T08:17:00Z","summary":"57 stale claims, 3 misfiled","detail":"docs/..."}`, with `state` one of `working`, `waiting`, `done`, `failed`. A Pages or Actions run writes it with the job summary; a scheduled task writes it as its last step.
+Format: `docs/agents/STATUS.md`; file: `docs/agents/status.json` on `brand-rollout`. Each job owns one entry and edits only that, with a status-only commit (`git pull --rebase` first, others write too). Proposed entries, added only when the owner approves the schedule:
+
+| id | name | floor | agent | task shown when idle or done | `waiting` text |
+|---|---|---|---|---|---|
+| `job-stale-claims` | Stale-claim sweep | `ops` | `qk` | "N stale claims, none changed" | n/a (it only reports) |
+| `job-owner-decisions` | Owner decisions list | `ops` | `qk` | "N open questions for the owner" | the top question |
+| `job-stack-limits` | Stack limits check | `ops` | `ts` | "Report docs/stack-limits/DATE.md" | the owner decision in the report |
+
+Shape: `{"id":"job-stale-claims","kind":"job","name":"Stale-claim sweep","floor":"ops","agent":"qk","state":"done","task":"57 stale claims, none changed","branch":"-","updated":"2026-11-30T08:17:00Z"}`. A run sets `working` at the start and `done` at the end; a run that cannot finish leaves `working`, which HQ shows as stale after 6 hours. An Actions run cannot write to the repo with the default read-only token, so for that job the scheduled-task route (or `contents: write` on that one workflow) is needed: owner's call.
 
 ## D. Owner decisions
 
