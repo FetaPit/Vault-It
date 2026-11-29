@@ -59,8 +59,8 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(f.nFig >= 20 && f.numsBad.length === 0, 'numbers use Chakra Petch Figures 700, no glow (' + f.nFig + '): ' + f.numsBad); }
   { const small = await p.evaluate(() => { const out = [];
       document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-        if (own && parseFloat(getComputedStyle(e).fontSize) < 24) out.push(e.textContent.trim().slice(0, 30) + ' ' + getComputedStyle(e).fontSize); }); return out; });
-    ok(small.length === 0, 'no slide text under 24 px: ' + small.slice(0, 5)); }
+        if (own && parseFloat(getComputedStyle(e).fontSize) < 28) out.push(e.textContent.trim().slice(0, 30) + ' ' + getComputedStyle(e).fontSize); }); return out; });
+    ok(small.length === 0, 'no slide text under 28 px: ' + small.slice(0, 5)); }
   { const t = await p.evaluate(() => document.getElementById('cover').innerHTML);
     ok(/color:#C8202A[^>]*>red<|class="t-red"[^>]*>red</.test(t) && /t-your|color:#44C0B9[^>]*>your</.test(t) && /t-home|color:#E8C56A[^>]*>home</.test(t), 'the tagline fills: red dark red, your teal, home gold');
     const w = await p.evaluate(() => { const e = document.querySelector('#cover .wm'); return e ? e.querySelector('span') && getComputedStyle(e.querySelector('span')).color : ''; });
@@ -73,6 +73,12 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(g.bars.length === 6, 'the growth chart plots revenue: six bars, base and best for three years: ' + g.bars);
     const h = Object.fromEntries(g.bars.map((x) => x.split(':'))); ok(+h['best-3'] > +h['base-3'] && +h['base-3'] > +h['base-2'] && +h['base-2'] > +h['base-1'], 'bar heights follow the revenue');
     ok(/118,270/.test(g.txt) && /429,814/.test(g.txt) && /55,068/.test(g.txt) && /6,160/.test(g.txt), 'the v3 plan figures are on the chart'); }
+  { const s4 = await p.evaluate(() => ({ t: document.getElementById('solution').innerText, vids: [...document.querySelectorAll('#demo video')].map((v) => v.getAttribute('src')), ach: !!document.querySelector('#ach h3') && document.querySelector('#ach h3').textContent, tl: !!document.getElementById('tlfill') && document.getElementById('kd').textContent }));
+    ok(s4.vids.length === 3 && s4.vids.every((u) => /pitch\/clip-.*\.mp4$/.test(u)), 'slide 4 walkthrough: three app clips: ' + s4.vids);
+    ok(s4.ach === 'Keys in Hand' && /AUG 2035/.test(s4.tl), 'slide 4: timeline to the keys date and a Keys in Hand achievement');
+    ok(/Delete the Mortgage/.test(s4.t) && /33%/.test(await p.evaluate(() => document.getElementById('s3').innerText)), 'slide 4: Delete the Mortgage mode at 33% equity');
+    const s5 = await p.evaluate(() => document.getElementById('whopays').innerText);
+    ok(/Sam pays £5\.99 a month/.test(s5) && /1 year sooner/i.test(s5) && /Planned: money-saving offers/.test(s5) && /never advice/.test(s5), 'slide 5: why Sam pays £5.99, a year sooner to the keys, planned offers never advice'); }
   { const ask = await p.evaluate(() => document.getElementById('ask').innerText);
     ok(/£250,000/.test(ask) && /ordinary shares/i.test(ask) && /valuation to be agreed/i.test(ask) && /SEIS/.test(ask) && /No terms are agreed yet/.test(ask), 'the ask: plain equity, SEIS as the UK co-investor angle, no invented terms');
     ok(/63%/.test(ask) && /10%/.test(ask) && /9%/.test(ask) && /5%/.test(ask) && /13%/.test(ask), 'use of funds 63/10/9/5/13'); }
@@ -85,6 +91,16 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(/hello@vault-it\.co/.test(ask) && /From Matt:\s*capital, and founder-to-founder advice/.test(ask), 'the ask slide gives a contact address and says what we want from Matt'); }
   ok(!/audit (complete|done|passed)/i.test(html), 'the HexaTown audit is not claimed as done');
   await p.context().close();
+
+  // reduced motion (and the PDF): the walkthrough shows all three screens still, scaled 0.7, so its text must still read 28 px or more on the slide
+  { const rc = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const rp = await rc.newPage(); await rp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await rp.evaluate(() => document.fonts.ready); await rp.waitForTimeout(500);
+    const r = await rp.evaluate(() => { const d = document.getElementById('demo'); const out = [];
+      d.querySelectorAll('*').forEach((e) => { if (e.closest('video')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own || !e.offsetParent) return;
+        const z = e.closest('.sc') ? 0.7 : 1; const px = parseFloat(getComputedStyle(e).fontSize) * z; if (px < 28 - 0.01) out.push(e.textContent.trim().slice(0, 24) + ' ' + px.toFixed(1)); });
+      return { still: d.classList.contains('still'), bad: out }; });
+    ok(r.still, 'reduced motion shows the walkthrough still, all three screens'); ok(r.bad.length === 0, 'the still walkthrough has no text under 28 px on the slide: ' + r.bad.slice(0, 4));
+    await rc.close(); }
 
   // phone portrait: reflowed, readable, no sideways scroll
   p = await open(390, 844, true);
