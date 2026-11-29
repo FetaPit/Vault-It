@@ -1,6 +1,6 @@
 # Local models on the Asus
 
-Ollama (simplest, command line) or LM Studio (point and click, also serves an OpenAI style API on localhost). Setup steps for Ollama are in `docs/HARNESS.md` section 3c. Model names and sizes below come from 2026 roundups and are **UNCONFIRMED**: check ollama.com/library for the current tag and size before you pull.
+Ollama (simplest, command line) or LM Studio (point and click, also serves an OpenAI style API on localhost). Setup steps for Ollama are in `docs/HARNESS.md` section 3c. Where a size is marked **UNCONFIRMED**, check ollama.com/library for the current tag before you pull.
 
 ## Owner's laptop specs (29 Nov 2026)
 
@@ -10,22 +10,22 @@ Ollama (simplest, command line) or LM Studio (point and click, also serves an Op
 - Free disk: not sent (each model is 5 to 20 GB)
 - Security: App Control for Business policy is **Enforced** and virtualisation-based security is running. This can block unsigned programs. If Ollama, OpenCode or a model runner will not start, that is the first suspect (**UNCONFIRMED**, not tested on this laptop).
 
-Result: use the **32 GB tier** below, with CPU and shared memory only. Close the browser and other heavy apps before loading a big model, or the model will spill into the page file and crawl. Send the Task Manager, Performance, GPU numbers to confirm there is no dedicated graphics memory.
+Result: 32 GB, CPU and shared memory only. Close the browser and other heavy apps before loading a big model, or the model will spill into the page file and crawl. Send the Task Manager, Performance, GPU numbers to confirm there is no dedicated graphics memory.
 
-## Picks by RAM
+## Picks for this laptop (Core Ultra 9 185H, 32 GB, integrated graphics)
 
-Without a dedicated graphics card the model runs on the CPU and shared memory. Expect a few words a second, not instant. Mixture-of-experts models (the "a4b" or "30b-a3b" style names) are faster for their size. Leave 6 to 8 GB of RAM free for Windows and Cursor.
+Aim from the owner: integrates well with the setup (Ollama into OpenCode), cost efficient, room to grow. Ollama's OpenCode page says OpenCode needs a **64k or larger context**, so every pick is judged with a 64k context window. Set `OLLAMA_CONTEXT_LENGTH=65536` (steps in `docs/HARNESS.md` 3c). Ollama's GPU page does not name Intel Arc, so expect CPU speed (**UNCONFIRMED**; check `ollama ps`).
 
-| RAM | Pick | Approx. size | Notes |
-| --- | --- | --- | --- |
-| 16 GB | `qwen2.5-coder:14b` | about 9 GB | Steady all-rounder for reading and summarising code. Our default in `opencode.json`. |
-| 16 GB | `gpt-oss:20b` | fits in 16 GB per one roundup | Worth a trial for reasoning; check it leaves room for the context window. |
-| 16 GB | a 7B to 8B model (`qwen2.5-coder:7b`) | about 5 GB | Fastest; for sorting, tagging, short drafts. |
-| 32 GB | `qwen3-coder:30b` | about 19 GB | The roundups' coding pick, but they assume a 24 to 32 GB GPU or a 32 GB Mac. It is a mixture-of-experts model, so it may be tolerable on the 185H CPU; try it second, with other apps closed, and only if free RAM is above 22 GB. |
-| 32 GB | `qwen2.5-coder:32b` | about 20 GB | Older reference model. Slow on CPU. |
-| 32 GB | `qwen2.5-coder:14b` with a 32k context | about 9 GB plus context | **Start here on this laptop.** Best speed to quality trade, leaves room for Windows and Cursor. |
+| Role | Pick | Size | Why | Status |
+| --- | --- | --- | --- | --- |
+| Default | `qwen3-coder:30b` | 19 GB (Q4_K_M), 30.5B total, 3.3B active, 256K context, tools badge | Mixture of experts: only 3.3B parameters work per word, so a CPU can keep up far better than a dense 30B. Built for code and tool use, which OpenCode needs. | Size, active parameters, context and tools badge from the Ollama registry via search results, **not a live page read** |
+| Fallback, safe on RAM | `qwen2.5-coder:14b` | about 9 GB | Dense 14B: slower per word than the default but far lighter on memory. Use it when you cannot close other apps. | Size **UNCONFIRMED** |
+| Fast and small | `qwen2.5-coder:7b` | about 5 GB | Sorting, tagging, one-line answers. | Size **UNCONFIRMED** |
+| Later, if you add a graphics card or a bigger machine | `qwen3-coder:30b` at higher quality, or a 70B | 40 GB and up | Not for this laptop. Use Scaleway's hosted models instead. | n/a |
 
-70B and bigger models need a GPU server (hourly rental on Scaleway or DigitalOcean). Not for the laptop.
+Memory budget for the default: 19 GB for the model plus the 64k context cache (a few GB; less with `OLLAMA_KV_CACHE_TYPE=q8_0`, saving **UNCONFIRMED**) leaves about 8 GB for Windows. On the day of your report 23 GB was already in use, so **close the browser and other heavy apps first** or use the 14B fallback. If `ollama ps` shows the model spilling to disk, drop to the fallback.
+
+Why not the others: `gpt-oss:20b`, `gemma` and `mistral-small` could not be checked (ollama.com library pages were not reachable from the cloud session), so they are not recommended until a session or you check their tags and sizes at ollama.com/library. Growth path: start local, move heavier read-only work to Scaleway (`gpt-oss-120b`, `qwen3-coder-30b-a3b-instruct`), keep Claude for app code.
 
 ## Use them for
 
