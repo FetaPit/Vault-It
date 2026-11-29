@@ -28,7 +28,7 @@ Voice: plain, warm, British, said to camera in Pete's own words. Read the VO as 
 | 0:33 to 0:39 | "Two. Give each one a single job. A compliance checker reviews every marketing draft. A quality gate checks code before it ships." | "2. One job each" | Quality and compliance floor (S6) |
 | 0:39 to 0:45 | "Three. Agents draft. I decide, send and sign." | "3. Agents draft. I decide." | "Waiting on you" list, Pete tapping an item (S4 again) |
 | 0:45 to 0:49 | "Four. Only then let them act, one area at a time." | "4. Then let them act" | Tower pull-back |
-| 0:49 to 0:55 | "All of it is building Vault-It, an app to help UK renters work towards a home deposit. Get out of the red and into your home. It's free while it's in beta. Join the beta list at vault-it.co." | "Join the beta list: vault-it.co" and the tagline. Footer: "Not regulated by the FCA. Not financial advice." | Pete to camera, end card with the tagline and the FCA line (S7) |
+| 0:49 to 0:55 | "All of it is building Vault-It, a UK app for tracking progress towards a home deposit. Get out of the red and into your home. It's free while it's in beta. Join the beta list at vault-it.co." | "Join the beta list: vault-it.co" and the tagline. Footer: "Not regulated by the FCA. Not financial advice." | Pete to camera, end card with the tagline and the FCA line (S7) |
 
 Word count of VO is about 150, which fits 55 seconds at a relaxed pace. Trim step 2 first if it runs long.
 
@@ -52,7 +52,7 @@ The rules I work to:
 3. Agents draft, I decide, send and sign
 4. Then let them act, one area at a time
 
-It's all in service of Vault-It, a UK app for working towards a home deposit. Free while it's in beta. Join the beta list at vault-it.co (link in bio).
+It's all in service of Vault-It, a UK app for tracking progress towards a home deposit. Free while it's in beta. Join the beta list at vault-it.co (link in bio).
 
 Not regulated by the FCA. Not financial advice.
 
@@ -76,7 +76,7 @@ Tuesday or Wednesday, 18:30 to 19:30 UK. Reason: founder and tech audiences brow
 ## Needs Pete to film or confirm
 - Film the to-camera pieces: hook (0:00), "how I set it up" beat (0:24), step 1 corner shot, step 3 tap, and the CTA (0:49). About 5 short clips, 10 to 15 seconds each, phone upright, daylight.
 - Screen-record S1 to S6 from Agent HQ and confirm nothing private is visible.
-- Confirm "about 24 agents" and "seven floors" are still true on the day of filming. The count must match the tower on screen.
+- Confirm "about 24 agents" and "seven floors" are still true on the day of filming. The count must match the tower on screen. TEAM.md says 12 marketing agents; the 24 is the whole company.
 - Confirm the model colours legend, or leave it out of the VO if the tower has none.
 - Confirm he is happy to show the compliance checker and quality gate by name.
 - Confirm no tool or model brand is named in the video unless he wants it (not needed).
