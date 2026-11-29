@@ -1,0 +1,1184 @@
+{
+ "note": "Poly Pizza models named by the aliases in reuse.txt. Copied from models/catalog.source*.json on 29 Nov 2026.",
+ "models": {
+  "19VoUuA2pcN": {
+   "id": "19VoUuA2pcN",
+   "title": "Bicycle",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Bicycle\" by Poly by Google, https://poly.pizza/m/19VoUuA2pcN. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 1714,
+   "tags": [
+    "bike",
+    "pedal",
+    "bike"
+   ],
+   "download": "https://static.poly.pizza/6048701b-fa87-426b-9242-c786ca25fa3a.glb",
+   "thumbnail": "https://static.poly.pizza/6048701b-fa87-426b-9242-c786ca25fa3a.webp",
+   "source": "https://poly.pizza/m/19VoUuA2pcN"
+  },
+  "1KAexv0Erv": {
+   "id": "1KAexv0Erv",
+   "title": "Piggy Bank",
+   "licence": "CC0 1.0",
+   "attribution": "\"Piggy Bank\" by CreativeTrio, https://poly.pizza/m/1KAexv0Erv. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "CreativeTrio",
+   "tris": 626,
+   "tags": [
+    "Piggy Bank"
+   ],
+   "download": "https://static.poly.pizza/0a9a0571-b387-4def-83c7-a8de064c85ab.glb",
+   "thumbnail": "https://static.poly.pizza/0a9a0571-b387-4def-83c7-a8de064c85ab.webp",
+   "source": "https://poly.pizza/m/1KAexv0Erv"
+  },
+  "1mkmFkAz5v": {
+   "id": "1mkmFkAz5v",
+   "title": "Sports Car",
+   "licence": "CC0 1.0",
+   "attribution": "\"Sports Car\" by Quaternius, https://poly.pizza/m/1mkmFkAz5v. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 2298,
+   "tags": [
+    "Car"
+   ],
+   "download": "https://static.poly.pizza/34db1344-31cc-49ac-bc46-c055f68e39ca.glb",
+   "thumbnail": "https://static.poly.pizza/34db1344-31cc-49ac-bc46-c055f68e39ca.webp",
+   "source": "https://poly.pizza/m/1mkmFkAz5v"
+  },
+  "26nMm9C7Bw": {
+   "id": "26nMm9C7Bw",
+   "title": "Golf Club",
+   "licence": "CC0 1.0",
+   "attribution": "\"Golf Club\" by Pichuliru, https://poly.pizza/m/26nMm9C7Bw. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Pichuliru",
+   "tris": 702,
+   "tags": [
+    "Golf",
+    "Sport",
+    "Golf Club"
+   ],
+   "download": "https://static.poly.pizza/940b6e7e-09ab-414a-8243-fc63a3faa9fd.glb",
+   "thumbnail": "https://static.poly.pizza/940b6e7e-09ab-414a-8243-fc63a3faa9fd.webp",
+   "source": "https://poly.pizza/m/26nMm9C7Bw"
+  },
+  "3DtJTlxgO_U": {
+   "id": "3DtJTlxgO_U",
+   "title": "Rolls Royce",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Rolls Royce\" by David Sirera, https://poly.pizza/m/3DtJTlxgO_U. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "David Sirera",
+   "tris": 1168,
+   "tags": [
+    "tyre",
+    "car"
+   ],
+   "download": "https://static.poly.pizza/1d9ec236-045a-44e6-8805-048378d618d8.glb",
+   "thumbnail": "https://static.poly.pizza/1d9ec236-045a-44e6-8805-048378d618d8.webp",
+   "source": "https://poly.pizza/m/3DtJTlxgO_U"
+  },
+  "3NYolcXB1o": {
+   "id": "3NYolcXB1o",
+   "title": "Fridge",
+   "licence": "CC0 1.0",
+   "attribution": "\"Fridge\" by Quaternius, https://poly.pizza/m/3NYolcXB1o. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 1186,
+   "tags": [
+    "Fridge"
+   ],
+   "download": "https://static.poly.pizza/c97d5699-bcfe-40b8-894b-8b77419f0cb1.glb",
+   "thumbnail": "https://static.poly.pizza/c97d5699-bcfe-40b8-894b-8b77419f0cb1.webp",
+   "source": "https://poly.pizza/m/3NYolcXB1o"
+  },
+  "3jRhAgbc6t": {
+   "id": "3jRhAgbc6t",
+   "title": "Gold Ingots",
+   "licence": "CC0 1.0",
+   "attribution": "\"Gold Ingots\" by Quaternius, https://poly.pizza/m/3jRhAgbc6t. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 648,
+   "tags": [
+    "Gold"
+   ],
+   "download": "https://static.poly.pizza/1a8d43b5-9376-442a-84f9-35827779aab6.glb",
+   "thumbnail": "https://static.poly.pizza/1a8d43b5-9376-442a-84f9-35827779aab6.webp",
+   "source": "https://poly.pizza/m/3jRhAgbc6t"
+  },
+  "4DRZmTs3jq": {
+   "id": "4DRZmTs3jq",
+   "title": "Smartphone",
+   "licence": "CC0 1.0",
+   "attribution": "\"Smartphone\" by smallbigsquare, https://poly.pizza/m/4DRZmTs3jq. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "smallbigsquare",
+   "tris": 182,
+   "tags": [
+    "Smartphone",
+    "utility",
+    "smart",
+    "technology",
+    "iphone",
+    "android"
+   ],
+   "download": "https://static.poly.pizza/68a8586b-e540-431c-b42e-e3c6bc691e11.glb",
+   "thumbnail": "https://static.poly.pizza/68a8586b-e540-431c-b42e-e3c6bc691e11.webp",
+   "source": "https://poly.pizza/m/4DRZmTs3jq"
+  },
+  "4qjS9tFhsJg": {
+   "id": "4qjS9tFhsJg",
+   "title": "Mitsubishi L200",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Mitsubishi L200\" by Muhammad Reyhan, https://poly.pizza/m/4qjS9tFhsJg. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Muhammad Reyhan",
+   "tris": 2899,
+   "tags": [
+    "car",
+    "truck",
+    "ute"
+   ],
+   "download": "https://static.poly.pizza/ecae441a-cba8-4dd6-9795-207a72d7e88e.glb",
+   "thumbnail": "https://static.poly.pizza/ecae441a-cba8-4dd6-9795-207a72d7e88e.webp",
+   "source": "https://poly.pizza/m/4qjS9tFhsJg"
+  },
+  "5Fp8gpomrb": {
+   "id": "5Fp8gpomrb",
+   "title": "Guitar",
+   "licence": "CC0 1.0",
+   "attribution": "\"Guitar\" by Quaternius, https://poly.pizza/m/5Fp8gpomrb. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 2325,
+   "tags": [
+    "Guitar",
+    "Musical Instrument",
+    "Electric Guitar"
+   ],
+   "download": "https://static.poly.pizza/7a272c92-3d46-483d-bf42-ff2c20851a2c.glb",
+   "thumbnail": "https://static.poly.pizza/7a272c92-3d46-483d-bf42-ff2c20851a2c.webp",
+   "source": "https://poly.pizza/m/5Fp8gpomrb"
+  },
+  "5MFJqeBgWBn": {
+   "id": "5MFJqeBgWBn",
+   "title": "Watch",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Watch\" by Poly by Google, https://poly.pizza/m/5MFJqeBgWBn. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 796,
+   "tags": [
+    "clock"
+   ],
+   "download": "https://static.poly.pizza/16f52f6a-bd90-4cca-b97b-f970a15dfdb8.glb",
+   "thumbnail": "https://static.poly.pizza/16f52f6a-bd90-4cca-b97b-f970a15dfdb8.webp",
+   "source": "https://poly.pizza/m/5MFJqeBgWBn"
+  },
+  "5Q7qIrfDxA": {
+   "id": "5Q7qIrfDxA",
+   "title": "Tent",
+   "licence": "CC0 1.0",
+   "attribution": "\"Tent\" by Quaternius, https://poly.pizza/m/5Q7qIrfDxA. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 784,
+   "tags": [
+    "Tent",
+    "Camping"
+   ],
+   "download": "https://static.poly.pizza/fc8d560d-91b5-439c-88bf-4cbddb7eadbb.glb",
+   "thumbnail": "https://static.poly.pizza/fc8d560d-91b5-439c-88bf-4cbddb7eadbb.webp",
+   "source": "https://poly.pizza/m/5Q7qIrfDxA"
+  },
+  "5vbJ5vildOq": {
+   "id": "5vbJ5vildOq",
+   "title": "Piano",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Piano\" by Bruno Oliveira, https://poly.pizza/m/5vbJ5vildOq. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Bruno Oliveira",
+   "tris": 1576,
+   "tags": [
+    "grand piano"
+   ],
+   "download": "https://static.poly.pizza/40a2ba70-c3c0-49f3-931a-539f021609bb.glb",
+   "thumbnail": "https://static.poly.pizza/40a2ba70-c3c0-49f3-931a-539f021609bb.webp",
+   "source": "https://poly.pizza/m/5vbJ5vildOq"
+  },
+  "5zUWP5UsLg-": {
+   "id": "5zUWP5UsLg-",
+   "title": "CAR Model",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"CAR Model\" by Ignition Labs, https://poly.pizza/m/5zUWP5UsLg-. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Ignition Labs",
+   "tris": 7396,
+   "tags": [
+    "lamborghini",
+    "sports car",
+    "racing"
+   ],
+   "download": "https://static.poly.pizza/f8c6bcd5-92a2-4f88-b821-64935a00216f.glb",
+   "thumbnail": "https://static.poly.pizza/f8c6bcd5-92a2-4f88-b821-64935a00216f.webp",
+   "source": "https://poly.pizza/m/5zUWP5UsLg-"
+  },
+  "6bFfEY7M9qP": {
+   "id": "6bFfEY7M9qP",
+   "title": "Graduation cap",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Graduation cap\" by Poly by Google, https://poly.pizza/m/6bFfEY7M9qP. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 2470,
+   "tags": [
+    "school"
+   ],
+   "download": "https://static.poly.pizza/65c6f44d-b6da-42f4-8c6c-b679cf960be0.glb",
+   "thumbnail": "https://static.poly.pizza/65c6f44d-b6da-42f4-8c6c-b679cf960be0.webp",
+   "source": "https://poly.pizza/m/6bFfEY7M9qP"
+  },
+  "6nGMIxBENld": {
+   "id": "6nGMIxBENld",
+   "title": "Dumbbell",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Dumbbell\" by Poly by Google, https://poly.pizza/m/6nGMIxBENld. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 656,
+   "tags": [
+    "weight",
+    "workout",
+    "gym",
+    "lift"
+   ],
+   "download": "https://static.poly.pizza/132843b8-e432-44a9-b2b4-1f1c5f421602.glb",
+   "thumbnail": "https://static.poly.pizza/132843b8-e432-44a9-b2b4-1f1c5f421602.webp",
+   "source": "https://poly.pizza/m/6nGMIxBENld"
+  },
+  "75h3mi6uHuC": {
+   "id": "75h3mi6uHuC",
+   "title": "Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/75h3mi6uHuC. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 2050,
+   "tags": [
+    "vehicle",
+    "automobile",
+    "driving"
+   ],
+   "download": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.glb",
+   "thumbnail": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.webp",
+   "source": "https://poly.pizza/m/75h3mi6uHuC"
+  },
+  "7h-gfgCLPVO": {
+   "id": "7h-gfgCLPVO",
+   "title": "Red Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Red Car\" by Jarlan Perez, https://poly.pizza/m/7h-gfgCLPVO. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Jarlan Perez",
+   "tris": 5708,
+   "tags": [
+    "cab",
+    "auto"
+   ],
+   "download": "https://static.poly.pizza/46a7f18c-f3e4-4c27-addb-92d288d596d2.glb",
+   "thumbnail": "https://static.poly.pizza/46a7f18c-f3e4-4c27-addb-92d288d596d2.webp",
+   "source": "https://poly.pizza/m/7h-gfgCLPVO"
+  },
+  "7tPSW5UYD20": {
+   "id": "7tPSW5UYD20",
+   "title": "80s Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"80s Car\" by Nick Ladd, https://poly.pizza/m/7tPSW5UYD20. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Nick Ladd",
+   "tris": 3735,
+   "tags": [
+    "car"
+   ],
+   "download": "https://static.poly.pizza/31c953b7-83c1-4b89-8a6b-08615e0a6567.glb",
+   "thumbnail": "https://static.poly.pizza/31c953b7-83c1-4b89-8a6b-08615e0a6567.webp",
+   "source": "https://poly.pizza/m/7tPSW5UYD20"
+  },
+  "8uBbH7Dvmb": {
+   "id": "8uBbH7Dvmb",
+   "title": "Drill",
+   "licence": "CC0 1.0",
+   "attribution": "\"Drill\" by Kay Lousberg, https://poly.pizza/m/8uBbH7Dvmb. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Kay Lousberg",
+   "tris": 1198,
+   "tags": [
+    "Robot",
+    "Mechanical",
+    "Futuristic"
+   ],
+   "download": "https://static.poly.pizza/18403706-7101-4f8f-a444-aa12ce1c2f3b.glb",
+   "thumbnail": "https://static.poly.pizza/18403706-7101-4f8f-a444-aa12ce1c2f3b.webp",
+   "source": "https://poly.pizza/m/8uBbH7Dvmb"
+  },
+  "9hUUD2DWk1v": {
+   "id": "9hUUD2DWk1v",
+   "title": "Van",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Van\" by jeremy, https://poly.pizza/m/9hUUD2DWk1v. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "jeremy",
+   "tris": 3814,
+   "tags": [
+    "automobile",
+    "car",
+    "wagon",
+    "",
+    "vehicle"
+   ],
+   "download": "https://static.poly.pizza/3f2dc62d-0f61-4bfc-bb36-5bf5c7d70305.glb",
+   "thumbnail": "https://static.poly.pizza/3f2dc62d-0f61-4bfc-bb36-5bf5c7d70305.webp",
+   "source": "https://poly.pizza/m/9hUUD2DWk1v"
+  },
+  "9znU2c-dTSR": {
+   "id": "9znU2c-dTSR",
+   "title": "Yacht",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Yacht\" by Alex Safayan, https://poly.pizza/m/9znU2c-dTSR. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Alex Safayan",
+   "tris": 1206,
+   "tags": [
+    "sailboat",
+    "boat"
+   ],
+   "download": "https://static.poly.pizza/f8165b16-ce70-4d62-b339-5ee876da756b.glb",
+   "thumbnail": "https://static.poly.pizza/f8165b16-ce70-4d62-b339-5ee876da756b.webp",
+   "source": "https://poly.pizza/m/9znU2c-dTSR"
+  },
+  "AcSdGGrgYP": {
+   "id": "AcSdGGrgYP",
+   "title": "Jeep",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Jeep\" by Zsky, https://poly.pizza/m/AcSdGGrgYP. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Zsky",
+   "tris": 1930,
+   "tags": [
+    "Car",
+    "Transportation",
+    "Jeep"
+   ],
+   "download": "https://static.poly.pizza/1c0f14fb-d3db-41e8-941b-f10fb7aa9681.glb",
+   "thumbnail": "https://static.poly.pizza/1c0f14fb-d3db-41e8-941b-f10fb7aa9681.webp",
+   "source": "https://poly.pizza/m/AcSdGGrgYP"
+  },
+  "BG0KAhmGDt": {
+   "id": "BG0KAhmGDt",
+   "title": "Car Hatchback",
+   "licence": "CC0 1.0",
+   "attribution": "\"Car Hatchback\" by Kay Lousberg, https://poly.pizza/m/BG0KAhmGDt. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Kay Lousberg",
+   "tris": 1194,
+   "tags": [
+    "Car",
+    "Vehicle",
+    "Sedan"
+   ],
+   "download": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.glb",
+   "thumbnail": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.webp",
+   "source": "https://poly.pizza/m/BG0KAhmGDt"
+  },
+  "BbRojf2v3H": {
+   "id": "BbRojf2v3H",
+   "title": "Generic Van",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Generic Van\" by PuKkBuMXDD, https://poly.pizza/m/BbRojf2v3H. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "PuKkBuMXDD",
+   "tris": 2423,
+   "tags": [
+    "racing",
+    "race",
+    "van",
+    "car",
+    "vehicle",
+    "game"
+   ],
+   "download": "https://static.poly.pizza/233b6797-9ce6-4369-8458-0b7fe16444ef.glb",
+   "thumbnail": "https://static.poly.pizza/233b6797-9ce6-4369-8458-0b7fe16444ef.webp",
+   "source": "https://poly.pizza/m/BbRojf2v3H"
+  },
+  "BgSZXwmm7k": {
+   "id": "BgSZXwmm7k",
+   "title": "Sail Boat",
+   "licence": "CC0 1.0",
+   "attribution": "\"Sail Boat\" by Quaternius, https://poly.pizza/m/BgSZXwmm7k. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 1020,
+   "tags": [
+    "Watercraft",
+    "Vehicle",
+    "Transportation",
+    "Boat"
+   ],
+   "download": "https://static.poly.pizza/b1d42c7e-152a-4d56-a754-cca000a5abad.glb",
+   "thumbnail": "https://static.poly.pizza/b1d42c7e-152a-4d56-a754-cca000a5abad.webp",
+   "source": "https://poly.pizza/m/BgSZXwmm7k"
+  },
+  "C7HZypH3D6": {
+   "id": "C7HZypH3D6",
+   "title": "Washer",
+   "licence": "CC0 1.0",
+   "attribution": "\"Washer\" by Kenney, https://poly.pizza/m/C7HZypH3D6. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Kenney",
+   "tris": 892,
+   "tags": [
+    "Appliance",
+    "Washer"
+   ],
+   "download": "https://static.poly.pizza/8564351d-aa73-4eec-b59d-9959d8bfc406.glb",
+   "thumbnail": "https://static.poly.pizza/8564351d-aa73-4eec-b59d-9959d8bfc406.webp",
+   "source": "https://poly.pizza/m/C7HZypH3D6"
+  },
+  "Cz6yDaUcM9": {
+   "id": "Cz6yDaUcM9",
+   "title": "Car",
+   "licence": "CC0 1.0",
+   "attribution": "\"Car\" by Quaternius, https://poly.pizza/m/Cz6yDaUcM9. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 2102,
+   "tags": [
+    "Sedan",
+    "Car"
+   ],
+   "download": "https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.glb",
+   "thumbnail": "https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.webp",
+   "source": "https://poly.pizza/m/Cz6yDaUcM9"
+  },
+  "DN6DCPopeH": {
+   "id": "DN6DCPopeH",
+   "title": "Bike",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Bike\" by MiniPoly, https://poly.pizza/m/DN6DCPopeH. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "MiniPoly",
+   "tris": 1962,
+   "tags": [
+    "Bike",
+    "Scooter",
+    "Moped",
+    "Motorbike"
+   ],
+   "download": "https://static.poly.pizza/b8e959fa-9c68-490d-ae95-623ec929c4dd.glb",
+   "thumbnail": "https://static.poly.pizza/b8e959fa-9c68-490d-ae95-623ec929c4dd.webp",
+   "source": "https://poly.pizza/m/DN6DCPopeH"
+  },
+  "DobtD8JyoW": {
+   "id": "DobtD8JyoW",
+   "title": "Sports Hatchback",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Sports Hatchback\" by ReppenThe303, https://poly.pizza/m/DobtD8JyoW. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "ReppenThe303",
+   "tris": 18302,
+   "tags": [
+    "vehicle",
+    "car",
+    "hatchback",
+    "mazda",
+    "sports car",
+    "drifting car",
+    "stylized "
+   ],
+   "download": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.glb",
+   "thumbnail": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.webp",
+   "source": "https://poly.pizza/m/DobtD8JyoW"
+  },
+  "EMcTJiXibv": {
+   "id": "EMcTJiXibv",
+   "title": "Racing car",
+   "licence": "CC0 1.0",
+   "attribution": "\"Racing car\" by scaranto, https://poly.pizza/m/EMcTJiXibv. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "scaranto",
+   "tris": 1120,
+   "tags": [
+    "race car",
+    "racer",
+    "touring car",
+    "crime car",
+    "hire car"
+   ],
+   "download": "https://static.poly.pizza/4eff7c3a-3821-4951-8377-c1a0c7c3a733.glb",
+   "thumbnail": "https://static.poly.pizza/4eff7c3a-3821-4951-8377-c1a0c7c3a733.webp",
+   "source": "https://poly.pizza/m/EMcTJiXibv"
+  },
+  "FsCIGEfTEs": {
+   "id": "FsCIGEfTEs",
+   "title": "Open Book",
+   "licence": "CC0 1.0",
+   "attribution": "\"Open Book\" by Quaternius, https://poly.pizza/m/FsCIGEfTEs. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 592,
+   "tags": [
+    "book"
+   ],
+   "download": "https://static.poly.pizza/8127840e-d767-4dbf-89a8-1aad1fffed13.glb",
+   "thumbnail": "https://static.poly.pizza/8127840e-d767-4dbf-89a8-1aad1fffed13.webp",
+   "source": "https://poly.pizza/m/FsCIGEfTEs"
+  },
+  "GnbwSUiVty": {
+   "id": "GnbwSUiVty",
+   "title": "Laptop",
+   "licence": "CC0 1.0",
+   "attribution": "\"Laptop\" by Kenney, https://poly.pizza/m/GnbwSUiVty. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Kenney",
+   "tris": 136,
+   "tags": [
+    "Pc",
+    "Computer",
+    "Electronics",
+    "Laptop"
+   ],
+   "download": "https://static.poly.pizza/8190e659-7079-442f-9ed9-083f67b1746b.glb",
+   "thumbnail": "https://static.poly.pizza/8190e659-7079-442f-9ed9-083f67b1746b.webp",
+   "source": "https://poly.pizza/m/GnbwSUiVty"
+  },
+  "Gzj704DXdr": {
+   "id": "Gzj704DXdr",
+   "title": "Sports Car",
+   "licence": "CC0 1.0",
+   "attribution": "\"Sports Car\" by Quaternius, https://poly.pizza/m/Gzj704DXdr. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 3890,
+   "tags": [
+    "Car",
+    "Vehicle",
+    "Yellow"
+   ],
+   "download": "https://static.poly.pizza/1847cc66-801a-42fd-9a87-47e86c7a5435.glb",
+   "thumbnail": "https://static.poly.pizza/1847cc66-801a-42fd-9a87-47e86c7a5435.webp",
+   "source": "https://poly.pizza/m/Gzj704DXdr"
+  },
+  "HTx7PZt6Zm": {
+   "id": "HTx7PZt6Zm",
+   "title": "Cabin Shed",
+   "licence": "CC0 1.0",
+   "attribution": "\"Cabin Shed\" by CreativeTrio, https://poly.pizza/m/HTx7PZt6Zm. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "CreativeTrio",
+   "tris": 2745,
+   "tags": [
+    "House"
+   ],
+   "download": "https://static.poly.pizza/9f69cf1b-e9f0-495a-9f68-0dab4bffd6d2.glb",
+   "thumbnail": "https://static.poly.pizza/9f69cf1b-e9f0-495a-9f68-0dab4bffd6d2.webp",
+   "source": "https://poly.pizza/m/HTx7PZt6Zm"
+  },
+  "N4egHD2Vms": {
+   "id": "N4egHD2Vms",
+   "title": "Safe",
+   "licence": "CC0 1.0",
+   "attribution": "\"Safe\" by CreativeTrio, https://poly.pizza/m/N4egHD2Vms. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "CreativeTrio",
+   "tris": 222,
+   "tags": [
+    "Safe"
+   ],
+   "download": "https://static.poly.pizza/79de7384-1cf1-4dcb-8d2a-282b3ec94a43.glb",
+   "thumbnail": "https://static.poly.pizza/79de7384-1cf1-4dcb-8d2a-282b3ec94a43.webp",
+   "source": "https://poly.pizza/m/N4egHD2Vms"
+  },
+  "OyqKvX9xNh": {
+   "id": "OyqKvX9xNh",
+   "title": "Sports Car",
+   "licence": "CC0 1.0",
+   "attribution": "\"Sports Car\" by Quaternius, https://poly.pizza/m/OyqKvX9xNh. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 2216,
+   "tags": [
+    "Car",
+    "Vehicle"
+   ],
+   "download": "https://static.poly.pizza/e6410e19-a88f-4158-bc91-c19fccf85028.glb",
+   "thumbnail": "https://static.poly.pizza/e6410e19-a88f-4158-bc91-c19fccf85028.webp",
+   "source": "https://poly.pizza/m/OyqKvX9xNh"
+  },
+  "RSwoYSLblu": {
+   "id": "RSwoYSLblu",
+   "title": "House",
+   "licence": "CC0 1.0",
+   "attribution": "\"House\" by Quaternius, https://poly.pizza/m/RSwoYSLblu. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 3504,
+   "tags": [
+    "Nature",
+    "Outdoors",
+    "Shelter",
+    "Building"
+   ],
+   "download": "https://static.poly.pizza/d1ec68ce-6b50-45b8-9806-47dc8bfddd84.glb",
+   "thumbnail": "https://static.poly.pizza/d1ec68ce-6b50-45b8-9806-47dc8bfddd84.webp",
+   "source": "https://poly.pizza/m/RSwoYSLblu"
+  },
+  "RTwim9bhNd": {
+   "id": "RTwim9bhNd",
+   "title": "Ferrari F40",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Ferrari F40\" by PuKkBuMXDD, https://poly.pizza/m/RTwim9bhNd. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "PuKkBuMXDD",
+   "tris": 4724,
+   "tags": [
+    "ferrari",
+    "car",
+    "vehicle",
+    "racing",
+    "race"
+   ],
+   "download": "https://static.poly.pizza/95b46627-afff-4b11-95a8-c19e903c01e3.glb",
+   "thumbnail": "https://static.poly.pizza/95b46627-afff-4b11-95a8-c19e903c01e3.webp",
+   "source": "https://poly.pizza/m/RTwim9bhNd"
+  },
+  "Uap8uBrkU8": {
+   "id": "Uap8uBrkU8",
+   "title": "Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Car\" by iloem, https://poly.pizza/m/Uap8uBrkU8. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "iloem",
+   "tris": 2300,
+   "tags": [
+    "Car"
+   ],
+   "download": "https://static.poly.pizza/e4cc82be-5c53-4718-b6dd-59f49eda3d30.glb",
+   "thumbnail": "https://static.poly.pizza/e4cc82be-5c53-4718-b6dd-59f49eda3d30.webp",
+   "source": "https://poly.pizza/m/Uap8uBrkU8"
+  },
+  "Uj7i2vlmir": {
+   "id": "Uj7i2vlmir",
+   "title": "Police Car",
+   "licence": "CC0 1.0",
+   "attribution": "\"Police Car\" by Kay Lousberg, https://poly.pizza/m/Uj7i2vlmir. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Kay Lousberg",
+   "tris": 1316,
+   "tags": [
+    "Police",
+    "Car",
+    "Emergency"
+   ],
+   "download": "https://static.poly.pizza/f4360b72-9d2a-4e62-b3ff-2b3e05f0254d.glb",
+   "thumbnail": "https://static.poly.pizza/f4360b72-9d2a-4e62-b3ff-2b3e05f0254d.webp",
+   "source": "https://poly.pizza/m/Uj7i2vlmir"
+  },
+  "VNjPRwui7t": {
+   "id": "VNjPRwui7t",
+   "title": "Oven",
+   "licence": "CC0 1.0",
+   "attribution": "\"Oven\" by Quaternius, https://poly.pizza/m/VNjPRwui7t. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 512,
+   "tags": [
+    "Oven",
+    "Appliance"
+   ],
+   "download": "https://static.poly.pizza/9da28115-a156-414e-ab66-159052279eaf.glb",
+   "thumbnail": "https://static.poly.pizza/9da28115-a156-414e-ab66-159052279eaf.webp",
+   "source": "https://poly.pizza/m/VNjPRwui7t"
+  },
+  "aLp0P2nXJ2": {
+   "id": "aLp0P2nXJ2",
+   "title": "Cash Stack",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Cash Stack\" by J-Toastie, https://poly.pizza/m/aLp0P2nXJ2. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "J-Toastie",
+   "tris": 2056,
+   "tags": [
+    "Cash",
+    "Money",
+    "Cash Stack",
+    "Stack",
+    "Money Stack"
+   ],
+   "download": "https://static.poly.pizza/f71a571e-7b09-47e5-9124-2636460582ec.glb",
+   "thumbnail": "https://static.poly.pizza/f71a571e-7b09-47e5-9124-2636460582ec.webp",
+   "source": "https://poly.pizza/m/aLp0P2nXJ2"
+  },
+  "aSmz6H8aeu": {
+   "id": "aSmz6H8aeu",
+   "title": "Television Vintage",
+   "licence": "CC0 1.0",
+   "attribution": "\"Television Vintage\" by Kenney, https://poly.pizza/m/aSmz6H8aeu. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Kenney",
+   "tris": 560,
+   "tags": [
+    "Monitor",
+    "Screen",
+    "Electronics",
+    "TV"
+   ],
+   "download": "https://static.poly.pizza/143e03b7-3ca1-4f18-a7b4-85143ce1e174.glb",
+   "thumbnail": "https://static.poly.pizza/143e03b7-3ca1-4f18-a7b4-85143ce1e174.webp",
+   "source": "https://poly.pizza/m/aSmz6H8aeu"
+  },
+  "aiDmjN8uOmA": {
+   "id": "aiDmjN8uOmA",
+   "title": "Caravan",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Caravan\" by Poly by Google, https://poly.pizza/m/aiDmjN8uOmA. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 4692,
+   "tags": [
+    "RV",
+    "trailer",
+    "automobile",
+    "camping"
+   ],
+   "download": "https://static.poly.pizza/341f6a07-c987-4eb6-8ee9-5b3d817eb1b3.glb",
+   "thumbnail": "https://static.poly.pizza/341f6a07-c987-4eb6-8ee9-5b3d817eb1b3.webp",
+   "source": "https://poly.pizza/m/aiDmjN8uOmA"
+  },
+  "akcsFuPMt3b": {
+   "id": "akcsFuPMt3b",
+   "title": "Van",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Van\" by Poly by Google, https://poly.pizza/m/akcsFuPMt3b. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 5434,
+   "tags": [
+    "vehicle",
+    "car",
+    "automobile"
+   ],
+   "download": "https://static.poly.pizza/e573341b-c2f3-4cc5-b0e9-73b293725b63.glb",
+   "thumbnail": "https://static.poly.pizza/e573341b-c2f3-4cc5-b0e9-73b293725b63.webp",
+   "source": "https://poly.pizza/m/akcsFuPMt3b"
+  },
+  "b6USSQA731J": {
+   "id": "b6USSQA731J",
+   "title": "Bicycle",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Bicycle\" by Poly by Google, https://poly.pizza/m/b6USSQA731J. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 3712,
+   "tags": [
+    "bike"
+   ],
+   "download": "https://static.poly.pizza/b88ea7fb-e4d2-49fe-a372-448b36fc2a69.glb",
+   "thumbnail": "https://static.poly.pizza/b88ea7fb-e4d2-49fe-a372-448b36fc2a69.webp",
+   "source": "https://poly.pizza/m/b6USSQA731J"
+  },
+  "blGLclvvdEM": {
+   "id": "blGLclvvdEM",
+   "title": "Vespa",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Vespa\" by Jasmine Roberts, https://poly.pizza/m/blGLclvvdEM. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Jasmine Roberts",
+   "tris": 1667,
+   "tags": [
+    "genus vespa",
+    "scooter",
+    "motorbike"
+   ],
+   "download": "https://static.poly.pizza/b771a0df-3c43-42a9-b0dd-6e3d10a83b31.glb",
+   "thumbnail": "https://static.poly.pizza/b771a0df-3c43-42a9-b0dd-6e3d10a83b31.webp",
+   "source": "https://poly.pizza/m/blGLclvvdEM"
+  },
+  "bvw2d4XUKR": {
+   "id": "bvw2d4XUKR",
+   "title": "Flat Solar Panel",
+   "licence": "CC0 1.0",
+   "attribution": "\"Flat Solar Panel\" by michu, https://poly.pizza/m/bvw2d4XUKR. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "michu",
+   "tris": 496,
+   "tags": [
+    "solar panel",
+    "house",
+    "roof",
+    "decoration",
+    "sun"
+   ],
+   "download": "https://static.poly.pizza/f42478ff-bce3-40f7-9373-aea898515abc.glb",
+   "thumbnail": "https://static.poly.pizza/f42478ff-bce3-40f7-9373-aea898515abc.webp",
+   "source": "https://poly.pizza/m/bvw2d4XUKR"
+  },
+  "cFvmALDjMKw": {
+   "id": "cFvmALDjMKw",
+   "title": "Motorcycle",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Motorcycle\" by Poly by Google, https://poly.pizza/m/cFvmALDjMKw. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 5420,
+   "tags": [
+    "motorcycle",
+    "bike",
+    "vehicle",
+    "wheels"
+   ],
+   "download": "https://static.poly.pizza/5f33b17d-c39b-4b5c-97ef-286d34990b09.glb",
+   "thumbnail": "https://static.poly.pizza/5f33b17d-c39b-4b5c-97ef-286d34990b09.webp",
+   "source": "https://poly.pizza/m/cFvmALDjMKw"
+  },
+  "coSYdjhglCZ": {
+   "id": "coSYdjhglCZ",
+   "title": "Retro car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Retro car\" by Mark Joseph Sabaco, https://poly.pizza/m/coSYdjhglCZ. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Mark Joseph Sabaco",
+   "tris": 944,
+   "tags": [
+    "beetle",
+    "diner",
+    "neon"
+   ],
+   "download": "https://static.poly.pizza/122ab001-8dca-49f8-ba34-f7c88ed0a8a8.glb",
+   "thumbnail": "https://static.poly.pizza/122ab001-8dca-49f8-ba34-f7c88ed0a8a8.webp",
+   "source": "https://poly.pizza/m/coSYdjhglCZ"
+  },
+  "csi46jKTLGH": {
+   "id": "csi46jKTLGH",
+   "title": "Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/csi46jKTLGH. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 14090,
+   "tags": [
+    "automotive",
+    "sedan",
+    "retro",
+    "automobile",
+    "drive"
+   ],
+   "download": "https://static.poly.pizza/e97ece02-d502-46af-86a4-faa73f28e38d.glb",
+   "thumbnail": "https://static.poly.pizza/e97ece02-d502-46af-86a4-faa73f28e38d.webp",
+   "source": "https://poly.pizza/m/csi46jKTLGH"
+  },
+  "cvKjiD6ysLh": {
+   "id": "cvKjiD6ysLh",
+   "title": "Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/cvKjiD6ysLh. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 2152,
+   "tags": [
+    "car",
+    "vehicle",
+    "auto",
+    "automobile"
+   ],
+   "download": "https://static.poly.pizza/95eb6e6f-6cfc-4b11-967d-c82ae26ecbb7.glb",
+   "thumbnail": "https://static.poly.pizza/95eb6e6f-6cfc-4b11-967d-c82ae26ecbb7.webp",
+   "source": "https://poly.pizza/m/cvKjiD6ysLh"
+  },
+  "dTjviKNzecd": {
+   "id": "dTjviKNzecd",
+   "title": "Tablet",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Tablet\" by Poly by Google, https://poly.pizza/m/dTjviKNzecd. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 524,
+   "tags": [
+    "mobile",
+    "portable",
+    "iPad",
+    "Android"
+   ],
+   "download": "https://static.poly.pizza/e8405086-cde2-421d-96ba-8528fb0d7339.glb",
+   "thumbnail": "https://static.poly.pizza/e8405086-cde2-421d-96ba-8528fb0d7339.webp",
+   "source": "https://poly.pizza/m/dTjviKNzecd"
+  },
+  "dVLJ5CjB0h": {
+   "id": "dVLJ5CjB0h",
+   "title": "Red Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Red Car\" by J-Toastie, https://poly.pizza/m/dVLJ5CjB0h. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "J-Toastie",
+   "tris": 1688,
+   "tags": [
+    "Car",
+    "Red",
+    "Red Car"
+   ],
+   "download": "https://static.poly.pizza/a061b874-2c4d-4f08-8c6f-eb24bd8dfcb5.glb",
+   "thumbnail": "https://static.poly.pizza/a061b874-2c4d-4f08-8c6f-eb24bd8dfcb5.webp",
+   "source": "https://poly.pizza/m/dVLJ5CjB0h"
+  },
+  "dY79tyRnkaM": {
+   "id": "dY79tyRnkaM",
+   "title": "Desktop computer",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Desktop computer\" by Luca Regazzi (okon3), https://poly.pizza/m/dY79tyRnkaM. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Luca Regazzi (okon3)",
+   "tris": 1152,
+   "tags": [
+    "portable computer",
+    "laptop",
+    "desktop"
+   ],
+   "download": "https://static.poly.pizza/b4d65cd4-39e0-4eab-8de5-db6f9df663bb.glb",
+   "thumbnail": "https://static.poly.pizza/b4d65cd4-39e0-4eab-8de5-db6f9df663bb.webp",
+   "source": "https://poly.pizza/m/dY79tyRnkaM"
+  },
+  "dggOiBLYyuR": {
+   "id": "dggOiBLYyuR",
+   "title": "Convertible",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Convertible\" by Poly by Google, https://poly.pizza/m/dggOiBLYyuR. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 1671,
+   "tags": [
+    "car",
+    "vehicle"
+   ],
+   "download": "https://static.poly.pizza/c434a5e4-0232-4a96-a008-f1152ff6b4fa.glb",
+   "thumbnail": "https://static.poly.pizza/c434a5e4-0232-4a96-a008-f1152ff6b4fa.webp",
+   "source": "https://poly.pizza/m/dggOiBLYyuR"
+  },
+  "dse64pqMKAR": {
+   "id": "dse64pqMKAR",
+   "title": "Motorcycle",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Motorcycle\" by Poly by Google, https://poly.pizza/m/dse64pqMKAR. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 6361,
+   "tags": [
+    "motorbike"
+   ],
+   "download": "https://static.poly.pizza/f7635710-7cfa-4768-ad70-8366ab485358.glb",
+   "thumbnail": "https://static.poly.pizza/f7635710-7cfa-4768-ad70-8366ab485358.webp",
+   "source": "https://poly.pizza/m/dse64pqMKAR"
+  },
+  "dtgO5dwwtkk": {
+   "id": "dtgO5dwwtkk",
+   "title": "Apartment 2",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Apartment 2\" by Gabriele Romagnoli, https://poly.pizza/m/dtgO5dwwtkk. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Gabriele Romagnoli",
+   "tris": 7530,
+   "tags": [
+    "apartments",
+    "building",
+    "home",
+    "house",
+    "interior",
+    "room"
+   ],
+   "download": "https://static.poly.pizza/6430de99-980b-4039-a327-eabfe1f63918.glb",
+   "thumbnail": "https://static.poly.pizza/6430de99-980b-4039-a327-eabfe1f63918.webp",
+   "source": "https://poly.pizza/m/dtgO5dwwtkk"
+  },
+  "e9mZ3KfkO6l": {
+   "id": "e9mZ3KfkO6l",
+   "title": "Car",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Car\" by Ray Alez, https://poly.pizza/m/e9mZ3KfkO6l. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Ray Alez",
+   "tris": 2930,
+   "tags": [
+    "auto",
+    "automobile"
+   ],
+   "download": "https://static.poly.pizza/cac03da0-fd82-405d-8deb-5ec6554deb40.glb",
+   "thumbnail": "https://static.poly.pizza/cac03da0-fd82-405d-8deb-5ec6554deb40.webp",
+   "source": "https://poly.pizza/m/e9mZ3KfkO6l"
+  },
+  "eHdEFPwUfCt": {
+   "id": "eHdEFPwUfCt",
+   "title": "Scooter",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Scooter\" by Poly by Google, https://poly.pizza/m/eHdEFPwUfCt. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 1496,
+   "tags": [
+    "motor scooter",
+    "scoter",
+    "bike"
+   ],
+   "download": "https://static.poly.pizza/0d01cacb-225d-49ab-b20a-2b37fada21d5.glb",
+   "thumbnail": "https://static.poly.pizza/0d01cacb-225d-49ab-b20a-2b37fada21d5.webp",
+   "source": "https://poly.pizza/m/eHdEFPwUfCt"
+  },
+  "exys3emjr1": {
+   "id": "exys3emjr1",
+   "title": "Greenhouse",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Greenhouse\" by J-Toastie, https://poly.pizza/m/exys3emjr1. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "J-Toastie",
+   "tris": 560,
+   "tags": [
+    "Greenhouse"
+   ],
+   "download": "https://static.poly.pizza/6879cb06-1bb2-4bb5-a40b-f3e9a4b9f28b.glb",
+   "thumbnail": "https://static.poly.pizza/6879cb06-1bb2-4bb5-a40b-f3e9a4b9f28b.webp",
+   "source": "https://poly.pizza/m/exys3emjr1"
+  },
+  "fCyA3Ug79X": {
+   "id": "fCyA3Ug79X",
+   "title": "Low Poly Controller",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Low Poly Controller\" by Ginsta, https://poly.pizza/m/fCyA3Ug79X. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Ginsta",
+   "tris": 303,
+   "tags": [
+    "Gaming",
+    "controller",
+    "xbox",
+    "ps4",
+    "ps5"
+   ],
+   "download": "https://static.poly.pizza/eb7e1dc4-24e1-4f0c-864f-5ce060fdafa3.glb",
+   "thumbnail": "https://static.poly.pizza/eb7e1dc4-24e1-4f0c-864f-5ce060fdafa3.webp",
+   "source": "https://poly.pizza/m/fCyA3Ug79X"
+  },
+  "fGlFPYb8CCg": {
+   "id": "fGlFPYb8CCg",
+   "title": "Cot",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Cot\" by Mark Kernohan, https://poly.pizza/m/fGlFPYb8CCg. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Mark Kernohan",
+   "tris": 684,
+   "tags": [
+    "crib",
+    "camp bed",
+    "fingerstall"
+   ],
+   "download": "https://static.poly.pizza/5b852eaa-a208-4ddc-b0ae-19b3aec1c1f2.glb",
+   "thumbnail": "https://static.poly.pizza/5b852eaa-a208-4ddc-b0ae-19b3aec1c1f2.webp",
+   "source": "https://poly.pizza/m/fGlFPYb8CCg"
+  },
+  "fO29bwSYt-c": {
+   "id": "fO29bwSYt-c",
+   "title": "Lawn mower",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Lawn mower\" by Poly by Google, https://poly.pizza/m/fO29bwSYt-c. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "Poly by Google",
+   "tris": 1246,
+   "tags": [
+    "mower",
+    "lawnmower",
+    "lawnmowers"
+   ],
+   "download": "https://static.poly.pizza/9f15ac62-b7e3-4305-8a7c-071e324f8ef2.glb",
+   "thumbnail": "https://static.poly.pizza/9f15ac62-b7e3-4305-8a7c-071e324f8ef2.webp",
+   "source": "https://poly.pizza/m/fO29bwSYt-c"
+  },
+  "j20srJUjpB": {
+   "id": "j20srJUjpB",
+   "title": "Cartoony Purple Motorcycle",
+   "licence": "CC0 1.0",
+   "attribution": "\"Cartoony Purple Motorcycle\" by AliceCassie, https://poly.pizza/m/j20srJUjpB. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "AliceCassie",
+   "tris": 1500,
+   "tags": [
+    "cartoon",
+    "motorcycle",
+    "vehicle"
+   ],
+   "download": "https://static.poly.pizza/3ff04d85-dfe6-487c-b01d-5ce92103cf30.glb",
+   "thumbnail": "https://static.poly.pizza/3ff04d85-dfe6-487c-b01d-5ce92103cf30.webp",
+   "source": "https://poly.pizza/m/j20srJUjpB"
+  },
+  "kVcKsd2dEk": {
+   "id": "kVcKsd2dEk",
+   "title": "Chevrolet Camaro",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Chevrolet Camaro\" by PuKkBuMXDD, https://poly.pizza/m/kVcKsd2dEk. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "PuKkBuMXDD",
+   "tris": 3290,
+   "tags": [
+    "car",
+    "camaro",
+    "chevrolet",
+    "vehicle"
+   ],
+   "download": "https://static.poly.pizza/b99378ae-e2af-4eae-bb60-1c9f8ab09573.glb",
+   "thumbnail": "https://static.poly.pizza/b99378ae-e2af-4eae-bb60-1c9f8ab09573.webp",
+   "source": "https://poly.pizza/m/kVcKsd2dEk"
+  },
+  "klY4A6FGjz": {
+   "id": "klY4A6FGjz",
+   "title": "Diamond Ring",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"Diamond Ring\" by mehreen1919, https://poly.pizza/m/klY4A6FGjz. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "mehreen1919",
+   "tris": 458,
+   "tags": [
+    "ring",
+    "diamond"
+   ],
+   "download": "https://static.poly.pizza/05693451-18dc-494d-8dde-bc911a64ee0b.glb",
+   "thumbnail": "https://static.poly.pizza/05693451-18dc-494d-8dde-bc911a64ee0b.webp",
+   "source": "https://poly.pizza/m/klY4A6FGjz"
+  },
+  "mWgQ94zhDZ": {
+   "id": "mWgQ94zhDZ",
+   "title": "Couch Medium",
+   "licence": "CC0 1.0",
+   "attribution": "\"Couch Medium\" by Quaternius, https://poly.pizza/m/mWgQ94zhDZ. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 1012,
+   "tags": [
+    "Couch",
+    "Furniture",
+    "Cushion"
+   ],
+   "download": "https://static.poly.pizza/92a2404e-10d5-4c6a-a188-18b556474f8f.glb",
+   "thumbnail": "https://static.poly.pizza/92a2404e-10d5-4c6a-a188-18b556474f8f.webp",
+   "source": "https://poly.pizza/m/mWgQ94zhDZ"
+  },
+  "qn4grQgHm8": {
+   "id": "qn4grQgHm8",
+   "title": "Pickup Truck",
+   "licence": "CC0 1.0",
+   "attribution": "\"Pickup Truck\" by Quaternius, https://poly.pizza/m/qn4grQgHm8. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 4160,
+   "tags": [
+    "Pickup Truck",
+    "Vehicle",
+    "Classic Car"
+   ],
+   "download": "https://static.poly.pizza/4e925a01-dbb8-4aab-848b-221306b835ea.glb",
+   "thumbnail": "https://static.poly.pizza/4e925a01-dbb8-4aab-848b-221306b835ea.webp",
+   "source": "https://poly.pizza/m/qn4grQgHm8"
+  },
+  "rXo5Rkl5LC": {
+   "id": "rXo5Rkl5LC",
+   "title": "Bed",
+   "licence": "CC0 1.0",
+   "attribution": "\"Bed\" by CreativeTrio, https://poly.pizza/m/rXo5Rkl5LC. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "CreativeTrio",
+   "tris": 726,
+   "tags": [
+    "Furniture",
+    "Bed",
+    "Mattress"
+   ],
+   "download": "https://static.poly.pizza/44976488-9b2d-4ffb-b07d-b64c2768a1bc.glb",
+   "thumbnail": "https://static.poly.pizza/44976488-9b2d-4ffb-b07d-b64c2768a1bc.webp",
+   "source": "https://poly.pizza/m/rXo5Rkl5LC"
+  },
+  "xsMtZhBkxL": {
+   "id": "xsMtZhBkxL",
+   "title": "SUV",
+   "licence": "CC0 1.0",
+   "attribution": "\"SUV\" by Quaternius, https://poly.pizza/m/xsMtZhBkxL. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "Quaternius",
+   "tris": 2444,
+   "tags": [
+    "Sedan",
+    "Car",
+    "Vehicle",
+    "Transportation"
+   ],
+   "download": "https://static.poly.pizza/e5fbf2ee-5c9e-47d5-8ab6-80cacd463baa.glb",
+   "thumbnail": "https://static.poly.pizza/e5fbf2ee-5c9e-47d5-8ab6-80cacd463baa.webp",
+   "source": "https://poly.pizza/m/xsMtZhBkxL"
+  },
+  "zOQOThSpuo": {
+   "id": "zOQOThSpuo",
+   "title": "Speaker",
+   "licence": "CC0 1.0",
+   "attribution": "\"Speaker\" by iPoly3D, https://poly.pizza/m/zOQOThSpuo. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+   "creator": "iPoly3D",
+   "tris": 794,
+   "tags": [
+    "Speaker",
+    "Electronics"
+   ],
+   "download": "https://static.poly.pizza/202d1d68-2821-4482-a349-d86983b02df7.glb",
+   "thumbnail": "https://static.poly.pizza/202d1d68-2821-4482-a349-d86983b02df7.webp",
+   "source": "https://poly.pizza/m/zOQOThSpuo"
+  },
+  "zrqfTP5xNh": {
+   "id": "zrqfTP5xNh",
+   "title": "RV",
+   "licence": "CC-BY 3.0",
+   "attribution": "\"RV\" by madtrollstudio, https://poly.pizza/m/zrqfTP5xNh. Licence at https://creativecommons.org/licenses/by/3.0",
+   "creator": "madtrollstudio",
+   "tris": 2754,
+   "tags": [
+    "Campervan"
+   ],
+   "download": "https://static.poly.pizza/eb574665-ed92-403d-bcc2-2b8dde8e2494.glb",
+   "thumbnail": "https://static.poly.pizza/eb574665-ed92-403d-bcc2-2b8dde8e2494.webp",
+   "source": "https://poly.pizza/m/zrqfTP5xNh"
+  }
+ }
+}
