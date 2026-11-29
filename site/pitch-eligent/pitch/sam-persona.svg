@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="t d">
+<title id="t">Sam, a persona</title><desc id="d">A stylised figure in the Vault-It hologram look: a teal hairline outline filled with bricks inside a vault dial, with a small gold key.</desc>
+<defs>
+<clipPath id="body"><path d="M78 352 C78 282 132 252 200 252 C268 252 322 282 322 352 Z"/></clipPath>
+<clipPath id="head"><circle cx="200" cy="168" r="62"/></clipPath>
+<pattern id="brick" width="40" height="20" patternUnits="userSpaceOnUse"><rect x=".55" y=".55" width="39" height="19" fill="#44C0B9" fill-opacity=".10" stroke="#44C0B9" stroke-opacity=".55" stroke-width="1.1"/><path d="M20 .55v19" stroke="#44C0B9" stroke-opacity=".35" stroke-width="1.1" transform="translate(20 0)"/></pattern>
+</defs>
+<rect width="400" height="400" rx="40" fill="#0A1A1C"/>
+<g fill="none" stroke="#44C0B9" stroke-width="1.1">
+<circle cx="200" cy="200" r="176" stroke-opacity=".85"/>
+<circle cx="200" cy="200" r="160" stroke-opacity=".35"/>
+<g id="ticks" stroke-opacity=".7"><path d="M200 24v14M200 362v14M24 200h14M362 200h14"/><path d="M324.4 75.6l-9.9 9.9M85.5 314.5l-9.9 9.9M75.6 75.6l9.9 9.9M314.5 314.5l9.9 9.9" stroke-opacity=".5"/></g>
+</g>
+<g clip-path="url(#body)"><rect x="60" y="240" width="280" height="120" fill="url(#brick)"/></g>
+<path d="M78 352 C78 282 132 252 200 252 C268 252 322 282 322 352" fill="none" stroke="#44C0B9" stroke-width="1.1"/>
+<path d="M176 250 L200 286 L224 250" fill="none" stroke="#44C0B9" stroke-opacity=".8" stroke-width="1.1"/>
+<g clip-path="url(#head)"><rect x="130" y="100" width="140" height="140" fill="url(#brick)"/></g>
+<circle cx="200" cy="168" r="62" fill="none" stroke="#44C0B9" stroke-width="1.1"/>
+<path d="M142 150 C150 104 250 104 258 150" fill="none" stroke="#E8C56A" stroke-width="1.1"/>
+<path d="M176 222 v30 M224 222 v30" stroke="#44C0B9" stroke-width="1.1" fill="none"/>
+<g fill="none" stroke="#E8C56A" stroke-width="1.1"><circle cx="262" cy="318" r="12"/><circle cx="262" cy="318" r="4"/><path d="M274 318h34m-10 0v10m-12-10v8"/></g>
+<path d="M60 352 H340" stroke="#C8202A" stroke-width="1.1" stroke-opacity=".9"/>
+</svg>

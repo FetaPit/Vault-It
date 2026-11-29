@@ -58,7 +58,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(f.chakra && f.figs, 'both Chakra Petch faces load');
     ok(f.nFig >= 20 && f.numsBad.length === 0, 'numbers use Chakra Petch Figures 700, no glow (' + f.nFig + '): ' + f.numsBad); }
   { const small = await p.evaluate(() => { const out = [];
-      document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg,.foot')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
         if (own && parseFloat(getComputedStyle(e).fontSize) < 28) out.push(e.textContent.trim().slice(0, 30) + ' ' + getComputedStyle(e).fontSize); }); return out; });
     ok(small.length === 0, 'no slide text under 28 px: ' + small.slice(0, 5)); }
   { const t = await p.evaluate(() => document.getElementById('cover').innerHTML);
@@ -67,24 +67,42 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(w === 'rgb(68, 192, 185)', 'the wordmark: -It is teal: ' + w); }
   { const sam = await p.evaluate(() => document.getElementById('scale').innerText);
     ok(/Sam/.test(sam) && /August 2035/.test(sam) && /9\.7/.test(sam), 'slide 3 ties its sum to Sam: ' + /Sam/.test(sam));
-    ok(/Why now/i.test(sam) && /2029/.test(sam), 'slide 3 says why now'); }
+    ok(/Why now/i.test(sam) && /2029/.test(sam), 'slide 3 says why now');
+    ok(/163,916/.test(sam) && /2\.7m/.test(sam) && /4\.7m/.test(sam) && /1 in 7/.test(sam) && /2 yrs 1 mth/.test(sam) && /7 yrs 7 mths/.test(sam), 'slide 3 infographics: 8.4m as 1 in 7, StepChange 163,916, 2.7m of 4.7m, the 9.7 years split in two steps');
+    const g3 = await p.evaluate(() => { const s = document.getElementById('scale'); const f = s.querySelector('.foot').getBoundingClientRect().top; const last = [...s.querySelectorAll('.pt')].pop().getBoundingClientRect().bottom; return { people: s.querySelectorAll('.ico')[0].children.length, houses: s.querySelectorAll('.ico')[1].children.length, clear: last <= f + 1 }; });
+    ok(g3.people === 7 && g3.houses === 10, 'slide 3 icon rows: 7 people, 10 houses'); ok(g3.clear, 'slide 3 text clears the footer'); }
   { const g = await p.evaluate(() => ({ bars: [...document.querySelectorAll('#growth [data-rev]')].map((e) => e.dataset.rev + ':' + Math.round(e.getBoundingClientRect().height)),
       txt: document.getElementById('growth').innerText }));
     ok(g.bars.length === 6, 'the growth chart plots revenue: six bars, base and best for three years: ' + g.bars);
     const h = Object.fromEntries(g.bars.map((x) => x.split(':'))); ok(+h['best-3'] > +h['base-3'] && +h['base-3'] > +h['base-2'] && +h['base-2'] > +h['base-1'], 'bar heights follow the revenue');
     ok(/118,270/.test(g.txt) && /429,814/.test(g.txt) && /55,068/.test(g.txt) && /6,160/.test(g.txt), 'the v3 plan figures are on the chart'); }
-  { const s4 = await p.evaluate(() => ({ t: document.getElementById('solution').innerText, vids: [...document.querySelectorAll('#demo video')].map((v) => v.getAttribute('src')), ach: !!document.querySelector('#ach h3') && document.querySelector('#ach h3').textContent, tl: !!document.getElementById('tlfill') && document.getElementById('kd').textContent }));
-    ok(s4.vids.length === 3 && s4.vids.every((u) => /pitch\/clip-.*\.mp4$/.test(u)), 'slide 4 walkthrough: three app clips: ' + s4.vids);
-    ok(s4.ach === 'Keys in Hand' && /AUG 2035/.test(s4.tl), 'slide 4: timeline to the keys date and a Keys in Hand achievement');
-    ok(/Delete the Mortgage/.test(s4.t) && /33%/.test(await p.evaluate(() => document.getElementById('s3').innerText)), 'slide 4: Delete the Mortgage mode at 33% equity');
+  { const s4 = await p.evaluate(() => ({ t: document.getElementById('solution').innerText, vids: [...document.querySelectorAll('#demo video')].map((v) => v.getAttribute('src')), ach: !!document.querySelector('#ach h3') && document.querySelector('#ach h3').textContent, kd: !!document.getElementById('tlfill') && document.getElementById('kd').textContent, eq: document.getElementById('eqc').innerText, cues: document.getElementById('demo').getAttribute('data-cues') }));
+    ok(s4.vids.length === 1 && /pitch\/clip-app\.mp4$/.test(s4.vids[0]), 'slide 4 walkthrough: one recording of the real app: ' + s4.vids);
+    let cu = {}; try { cu = JSON.parse(s4.cues); } catch (e) {}
+    ok(['nav', 'build', 'timeline', 'level2'].every((k) => Array.isArray(cu[k]) && cu[k][1] > cu[k][0]) && cu.total > 15, 'slide 4: cue times for the net worth tap, build, timeline and Level 2 segments: ' + s4.cues);
+    ok(s4.ach === 'Keys in Hand' && /AUG 2035/.test(s4.kd), 'slide 4: timeline to the keys date and a Keys in Hand achievement');
+    ok(/Delete the Mortgage/.test(s4.t) && /33%/.test(s4.eq), 'slide 4: Delete the Mortgage mode at 33% equity');
+    const v = await p.evaluate(() => { const e = document.getElementById('vapp'); return e ? { w: e.videoWidth, h: e.videoHeight, d: e.duration } : null; });
+    ok(v && v.w === 390 && v.h === 844 && v.d > 15, 'slide 4: the recording is the full app screen (390 x 844): ' + JSON.stringify(v));
     const s5 = await p.evaluate(() => document.getElementById('whopays').innerText);
-    ok(/Sam pays £5\.99 a month/.test(s5) && /1 year sooner/i.test(s5) && /Planned: money-saving offers/.test(s5) && /never advice/.test(s5), 'slide 5: why Sam pays £5.99, a year sooner to the keys, planned offers never advice'); }
+    ok(/Sam pays £5\.99 a month/.test(s5) && /1 year sooner/i.test(s5) && /Planned: money-saving offers/.test(s5) && /never advice/.test(s5), 'slide 5: why Sam pays £5.99, a year sooner to the keys, planned offers never advice');
+    ok(/August 2034/.test(s5) && /£50 a month/.test(s5) && /Mortgage broker/.test(s5) && /Building society/.test(s5) && /Debt advice sponsor/.test(s5) && /not verified/.test(s5) && !/pay later/i.test(s5), 'slide 5: how the app saved Sam a year, why broker, building society and debt advice pay, no "pay later"'); }
   { const ask = await p.evaluate(() => document.getElementById('ask').innerText);
     ok(/£250,000/.test(ask) && /ordinary shares/i.test(ask) && /valuation to be agreed/i.test(ask) && /SEIS/.test(ask) && /No terms are agreed yet/.test(ask), 'the ask: plain equity, SEIS as the UK co-investor angle, no invented terms');
     ok(/63%/.test(ask) && /10%/.test(ask) && /9%/.test(ask) && /5%/.test(ask) && /13%/.test(ask), 'use of funds 63/10/9/5/13'); }
+  { const c = await p.evaluate(() => { const cv = document.getElementById('cover'); const ic = cv.querySelector('.cover-icon'); const w = cv.querySelector('.wm'); const cx = document.createElement('canvas').getContext('2d'); const cs = getComputedStyle(w); cx.font = cs.fontWeight + ' ' + cs.fontSize + ' Syne'; const m = cx.measureText('Vault-It'); return { t: cv.innerText, icon: ic && ic.getAttribute('alt'), ih: ic && ic.getBoundingClientRect().height / (cv.getBoundingClientRect().height / 1080), ink: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, iconSrc: ic && ic.getAttribute('src'), above: ic && cv.querySelector('h2').getBoundingClientRect().top > ic.getBoundingClientRect().bottom, beside: ic && Math.abs((ic.getBoundingClientRect().top + ic.getBoundingClientRect().bottom) / 2 - (w.getBoundingClientRect().top + w.getBoundingClientRect().bottom) / 2) < 14 }; });
+    ok(/PRE-SEED/.test(c.t), 'the title slide says pre-seed');
+    ok(c.icon && /Vault-It mark/.test(c.icon) && c.above && c.beside, 'the Vault-It icon sits beside the wordmark and above the tagline');
+    ok(Math.abs(c.ih - c.ink) / c.ink < 0.04, 'the wordmark ink height matches the icon height: icon ' + c.ih.toFixed(1) + ' px, wordmark ' + c.ink.toFixed(1) + ' px'); }
+  { const s2 = await p.evaluate(() => ({ t: document.getElementById('sam').innerText, img: !!document.querySelector('#sam .persona img[src$="sam-persona.svg"]') && document.querySelector('#sam .persona img').getAttribute('alt'), kd: [...document.querySelectorAll('#sam .kdate')].map((e) => e.innerText.replace(/\s+/g, ' ')) }));
+    ok(s2.img && /Sam/.test(s2.img), 'slide 2 has a persona image for Sam');
+    ok(s2.kd.length === 2 && /KEYS DATE AUG 2035/.test(s2.kd[0]) && /KEYS DATE AUG 2034/.test(s2.kd[1]), 'slide 2: KEYS DATE at the top right of both tiles: ' + s2.kd);
+    ok(/Debt-free\s*August 2031/.test(s2.t) && /Time to the keys\s*8 years 9 months/.test(s2.t) && /Time to the keys\s*7 years 9 months/.test(s2.t), 'slide 2: the details set of keys dates'); }
+  { const f = await p.evaluate(() => [...document.querySelectorAll('.frame > section .foot')].map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    ok(f.length === 8 && f.every((x) => x >= 14 && x <= 20), 'footer text is very small (14 to 20 px) on every slide: ' + f); }
   { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
     ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
-    ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /3D House Builder/.test(pr) && /Equity/i.test(pr), 'slide 7 shows the progress points'); }
+    ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /Delete the Mortgage mode/.test(pr) && /Malcolm MacPhee/.test(pr) && /Aikido\.dev plan activated/.test(pr) && /Lincoln City FC/.test(pr) && /Enterprise Circle/.test(pr) && /Eligent Club/.test(pr) && /innovation accelerator/.test(pr) && /Alpha testing/.test(pr) && !/3D House Builder/.test(pr), 'slide 7 shows the progress points'); }
   { const sam = await p.evaluate(() => document.getElementById('sam').innerText);
     ok(/£2,300/.test(sam) && /£1,850/.test(sam) && /Minimum debt payments\s*£384/.test(sam) && /£66 a month/.test(sam) && 2300 - 1850 - 384 === 66, "Sam's sums close: 2,300 - 1,850 - 384 = 66");
     const ask = await p.evaluate(() => document.getElementById('ask').innerText);
@@ -92,15 +110,19 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   ok(!/audit (complete|done|passed)/i.test(html), 'the HexaTown audit is not claimed as done');
   await p.context().close();
 
-  // reduced motion (and the PDF): the walkthrough shows all three screens still, scaled 0.7, so its text must still read 28 px or more on the slide
+  // reduced motion (and the PDF): the walkthrough shows one still frame of the app with its overlays, and its text must still read 28 px or more
   { const rc = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
     const rp = await rc.newPage(); await rp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await rp.evaluate(() => document.fonts.ready); await rp.waitForTimeout(500);
     const r = await rp.evaluate(() => { const d = document.getElementById('demo'); const out = [];
       d.querySelectorAll('*').forEach((e) => { if (e.closest('video')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own || !e.offsetParent) return;
-        const z = e.closest('.sc') ? 0.7 : 1; const px = parseFloat(getComputedStyle(e).fontSize) * z; if (px < 28 - 0.01) out.push(e.textContent.trim().slice(0, 24) + ' ' + px.toFixed(1)); });
+        const z = 1; const px = parseFloat(getComputedStyle(e).fontSize) * z; if (px < 28 - 0.01) out.push(e.textContent.trim().slice(0, 24) + ' ' + px.toFixed(1)); });
       return { still: d.classList.contains('still'), bad: out }; });
-    ok(r.still, 'reduced motion shows the walkthrough still, all three screens'); ok(r.bad.length === 0, 'the still walkthrough has no text under 28 px on the slide: ' + r.bad.slice(0, 4));
+    ok(r.still, 'reduced motion shows the walkthrough still'); ok(r.bad.length === 0, 'the still walkthrough has no text under 28 px on the slide: ' + r.bad.slice(0, 4));
     await rc.close(); }
+  // print: the PDF layout must apply (an unclosed media block once swallowed it)
+  { const pc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const pp = await pc.newPage(); await pp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await pp.emulateMedia({ media: 'print' });
+    const pr2 = await pp.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => { const r = f.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
+    ok(pr2.length === 8 && pr2.every((v) => v === '1920x1080'), 'print: eight frames of 1920x1080: ' + pr2.join(' ')); await pc.close(); }
 
   // phone portrait: reflowed, readable, no sideways scroll
   p = await open(390, 844, true);
