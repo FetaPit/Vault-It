@@ -34,7 +34,7 @@ const seed = (o) => {
 const probe = () => {
   const t = (id) => (document.getElementById(id) || {}).textContent || '';
   const tot = nw3d.hero.totals(), cv = document.getElementById('nw3d-hero-cv');
-  const sec = [...document.querySelectorAll('#sb-ledger .sb-lg-h')].map(h => { const rows = []; for (let e = h.nextElementSibling; e && !e.classList.contains('sb-lg-h'); e = e.nextElementSibling) rows.push(e.textContent); return [h.textContent, rows]; });
+  const sec = [...document.querySelectorAll('#sb-ledger .sb-lg-h')].map(h => [h.textContent, [...h.nextElementSibling.querySelectorAll('.sb-lg-in > *')].map(e => e.textContent)]);   // v0.96: each category's lines sit in its collapsible body
   const card = document.getElementById('ov-assets-summary'), rows = [...card.querySelectorAll('.ov-sum-v')].map(e => e.textContent);
   const pts = (document.getElementById('nwChart')._points || []), now = pts[pts.length - 1] || {};
   const panel = document.getElementById('assets-liabilities');
