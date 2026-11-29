@@ -29,7 +29,7 @@ async function _resetCloudKeys(keys) {
 // ── YOUR DATA: download a copy, delete the account (UK GDPR access / portability / erasure) ──────────
 // Everything the app keeps on this device that is yours (never sign-in tokens, PIN hashes or API keys) plus the copy in the account.
 var _VI_EXPORT_KEYS = _VAULT_KEYS.concat(['vi_last_email','vi_waitlist','vi_streak','vi_visit_count','vi_last_visit','vi_hb_design','vi_hb3d','vi_hb_detail','vi_stk_chart','vi_density','vi_bd_fold','vi_debt_view','vi_pioneer_email','vi_pioneer_num','vi_founder_num','vi_founder_email','vi_network_optin','vi_wallet_addr']);
-var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|notion|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
+var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
 async function buildMyDataBundle() {
   var out = { app: 'Vault-It', exported: new Date().toISOString(), account: { email: (_supaUser && _supaUser.email) || localStorage.getItem('vi_last_email') || null },
     note: 'A copy of your Vault-It data. "onThisDevice" is what this browser stores for you; "inYourAccount" is the copy in your cloud account (the latest 200 saved versions). Sign-in tokens, PIN hashes and API keys are left out on purpose. Not included: Wealth Inventory photos and any 3D house design you uploaded (they live only in this browser), and technical security records held by our providers. Email hello@vault-it.co for those.',
@@ -44,12 +44,14 @@ async function buildMyDataBundle() {
     }
   } catch (e) { out.problems.push('device: ' + e.message); }
   if (_supaUser && _supaClient) {
-    var cloud = { profile: null, vaultData: [], netWorthHistory: [], versionHistory: [] };
+    var cloud = { profile: null, onboardingAnswers: null, directoryCard: null, vaultData: [], netWorthHistory: [], versionHistory: [] };
     var grab = async function(label, make, put) {
       try { var r = await _withTimeout(make().then(function(x) { return x; }, function(e) { return { error: e }; }), 12000, null); if (!r) out.problems.push(label + ': timed out'); else if (r.error) out.problems.push(label + ': ' + (r.error.message || r.error)); else put(r.data); }
       catch (e) { out.problems.push(label + ': ' + (e && e.message || e)); }
     };
     await grab('profile', function() { return _supaClient.from('profiles').select('*').eq('id', _supaUser.id).maybeSingle(); }, function(d) { cloud.profile = d; });
+    await grab('onboarding answers', function() { return _supaClient.from('member_answers').select('goal,job,heard_from,source,updated_at').eq('user_id', _supaUser.id).maybeSingle(); }, function(d) { cloud.onboardingAnswers = d; });
+    await grab('founder directory card', function() { return _supaClient.from('member_directory').select('first_name,archetype,level,opted_in,updated_at').eq('user_id', _supaUser.id).maybeSingle(); }, function(d) { cloud.directoryCard = d; });
     await grab('saved data', function() { return _supaClient.from('vault_data').select('key,value,updated_at').eq('user_id', _supaUser.id); }, function(d) { cloud.vaultData = d || []; });
     await grab('net-worth history', function() { return _supaClient.from('nw_history').select('recorded_at,value').eq('user_id', _supaUser.id); }, function(d) { cloud.netWorthHistory = d || []; });
     await grab('version history', function() { return _supaClient.rpc('vault_history_list', { p_limit: 200 }); }, function(d) { cloud.versionHistory = d || []; if (cloud.versionHistory.length >= 200) out.problems.push('Only your latest 200 saved versions are included; email hello@vault-it.co for the rest.'); });

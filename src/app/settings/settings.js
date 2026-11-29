@@ -9,9 +9,6 @@ function captureEmailToList(email, name, goal) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   }).then(function(r){ if(r.ok) console.log('[Vault-It] Pioneer email captured'); })
     .catch(function(e){ console.log('[Vault-It] Email capture failed silently:', e.message); });
-  // Also sync to Notion
-  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user')||'null'); } catch(e){}
-  if (u && u.email) syncToNotion(Object.assign({}, u, { goal: goal }), 'Welcome Quiz');
 }
 function captureEmailMailchimp(email, name, goal) {
   // Mailchimp replaced by ConvertKit — captureEmailToList() handles all list sign-ups

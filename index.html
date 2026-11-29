@@ -10572,10 +10572,7 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
   border-radius: 8px;
   padding: 12px 10px;
   text-align: center;
-  cursor: pointer;
-  transition: border-color .2s, background .2s;
 }
-.nw-profile-chip:hover { border-color: var(--em); background: rgb(var(--teal-rgb) / .06); }
 .nw-profile-chip .nw-pc-avatar {
   width: 36px; height: 36px;
   border-radius: 50%;
@@ -14389,7 +14386,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
     <!-- ── Community grid ─────────────────────────────────────────── -->
     <div class="nw-card">
       <div style="font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.58rem,var(--vi-fs-2));color:var(--tx);margin-bottom:6px">◈ Active Founders</div>
-      <div style="font-size:max(.47rem,var(--vi-fs-1));color:var(--t3);margin-bottom:12px">Founders who opted into the network. Click a card to open a direct message.</div>
+      <div style="font-size:max(.47rem,var(--vi-fs-1));color:var(--t3);margin-bottom:12px">Founders who opted in. A card shows a first name, an archetype and a level, nothing more.</div>
       <div id="nw-community-grid">
         <div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:24px 0">Loading network…</div>
       </div>
@@ -19596,7 +19593,7 @@ var VI_SAMPLE_ROWS = {
   pos_biz1: [['clients', 'name', 'monthly', [['Northgate Health', 700], ['Fernbrook Studio', 500]]],
     ['leads', 'name', 'value', [['Nova Retail', 900], ['Harbour & Co', 600], ['Lumen Fintech', 1200]]],
     ['streams', 'name', 'monthly', [['Consulting day rate', 1200]]],
-    ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Notion templates shop', 85]]]]
+    ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Templates shop', 85]]]]
 };
 // the sample's seven House Builder deposits (date, amount): a welcome pot or the user's own deposits on top of them stay
 var VI_SAMPLE_DEPOSITS = [['01/04/2026', 3000], ['01/05/2026', 2500], ['01/06/2026', 2800], ['01/07/2026', 2600], ['01/08/2026', 2400], ['01/09/2026', 2700], ['01/10/2026', 2500]];
@@ -20281,6 +20278,7 @@ function _viQrTrialClaim() {
 }
 async function _syncPioneerFromProfile(uid) {
   if (!uid) return null;
+  setTimeout(function () { try { viAnswersFlush(); } catch (e) {} }, 1500);   // onboarding answers kept on this device since before sign-in go to the account's own row (migration 018)
   var row = null, res = null;
   try {
     res = await _viProfileRead(uid);
@@ -21461,7 +21459,7 @@ async function _resetCloudKeys(keys) {
 // ── YOUR DATA: download a copy, delete the account (UK GDPR access / portability / erasure) ──────────
 // Everything the app keeps on this device that is yours (never sign-in tokens, PIN hashes or API keys) plus the copy in the account.
 var _VI_EXPORT_KEYS = _VAULT_KEYS.concat(['vi_last_email','vi_waitlist','vi_streak','vi_visit_count','vi_last_visit','vi_hb_design','vi_hb3d','vi_hb_detail','vi_stk_chart','vi_density','vi_bd_fold','vi_debt_view','vi_pioneer_email','vi_pioneer_num','vi_founder_num','vi_founder_email','vi_network_optin','vi_wallet_addr']);
-var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|notion|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
+var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
 async function buildMyDataBundle() {
   var out = { app: 'Vault-It', exported: new Date().toISOString(), account: { email: (_supaUser && _supaUser.email) || localStorage.getItem('vi_last_email') || null },
     note: 'A copy of your Vault-It data. "onThisDevice" is what this browser stores for you; "inYourAccount" is the copy in your cloud account (the latest 200 saved versions). Sign-in tokens, PIN hashes and API keys are left out on purpose. Not included: Wealth Inventory photos and any 3D house design you uploaded (they live only in this browser), and technical security records held by our providers. Email hello@vault-it.co for those.',
@@ -21476,12 +21474,14 @@ async function buildMyDataBundle() {
     }
   } catch (e) { out.problems.push('device: ' + e.message); }
   if (_supaUser && _supaClient) {
-    var cloud = { profile: null, vaultData: [], netWorthHistory: [], versionHistory: [] };
+    var cloud = { profile: null, onboardingAnswers: null, directoryCard: null, vaultData: [], netWorthHistory: [], versionHistory: [] };
     var grab = async function(label, make, put) {
       try { var r = await _withTimeout(make().then(function(x) { return x; }, function(e) { return { error: e }; }), 12000, null); if (!r) out.problems.push(label + ': timed out'); else if (r.error) out.problems.push(label + ': ' + (r.error.message || r.error)); else put(r.data); }
       catch (e) { out.problems.push(label + ': ' + (e && e.message || e)); }
     };
     await grab('profile', function() { return _supaClient.from('profiles').select('*').eq('id', _supaUser.id).maybeSingle(); }, function(d) { cloud.profile = d; });
+    await grab('onboarding answers', function() { return _supaClient.from('member_answers').select('goal,job,heard_from,source,updated_at').eq('user_id', _supaUser.id).maybeSingle(); }, function(d) { cloud.onboardingAnswers = d; });
+    await grab('founder directory card', function() { return _supaClient.from('member_directory').select('first_name,archetype,level,opted_in,updated_at').eq('user_id', _supaUser.id).maybeSingle(); }, function(d) { cloud.directoryCard = d; });
     await grab('saved data', function() { return _supaClient.from('vault_data').select('key,value,updated_at').eq('user_id', _supaUser.id); }, function(d) { cloud.vaultData = d || []; });
     await grab('net-worth history', function() { return _supaClient.from('nw_history').select('recorded_at,value').eq('user_id', _supaUser.id); }, function(d) { cloud.netWorthHistory = d || []; });
     await grab('version history', function() { return _supaClient.rpc('vault_history_list', { p_limit: 200 }); }, function(d) { cloud.versionHistory = d || []; if (cloud.versionHistory.length >= 200) out.problems.push('Only your latest 200 saved versions are included; email hello@vault-it.co for the rest.'); });
@@ -27664,13 +27664,25 @@ async function mintOnShibarium() {
 }
 
 // ── Network opt-in toggle ─────────────────────────────────────
-function toggleNetworkOptIn() {
-  var current = localStorage.getItem('vi_network_optin') === 'true';
-  var next = !current;
-  localStorage.setItem('vi_network_optin', next ? 'true' : 'false');
-  _renderNetworkToggle(next);
-  showToast(next ? 'You\'re now visible on the Vault Network' : 'Network profile hidden');
-  _syncNetworkOptIn(next);
+// The founder directory (migration 018, src/app/network/own-db.js): opting in writes this account's own card (first name, archetype, level) to
+// Vault-It's database; opting out deletes it. If the server cannot be reached the switch stays as it was, so the screen never says "private"
+// while a card is still showing.
+var _nwOptBusy = false;
+function _nwOptedIn() { return localStorage.getItem('vi_network_optin') === 'true' && !!_supaUser && localStorage.getItem('vi_network_optin_uid') === _supaUser.id; }   // the choice belongs to the account that made it, not to the device
+async function toggleNetworkOptIn() {
+  if (_nwOptBusy) return;
+  if (!_supaUser || !_supaUser.id) { showToast('Sign in to join the founder directory'); return; }
+  var next = !_nwOptedIn();
+  if (next && !_viDirCard().first_name) { showToast('Add your name in your profile first. The directory shows your first name.'); return; }
+  _nwOptBusy = true;
+  try {
+    var r = next ? await viDirectoryPublish() : await viDirectoryRemove();
+    if (r.err) { showToast('Could not update the directory just now. Try again.'); return; }
+    localStorage.setItem('vi_network_optin', next ? 'true' : 'false'); localStorage.setItem('vi_network_optin_uid', _supaUser.id);
+    _renderNetworkToggle(next);
+    showToast(next ? (r.missing ? 'You\'re on the list. Your card shows when the directory opens' : 'You\'re now in the founder directory') : 'You\'re out of the founder directory');
+    loadCommunityProfiles();
+  } finally { _nwOptBusy = false; }
 }
 
 function _renderNetworkToggle(on) {
@@ -27679,20 +27691,25 @@ function _renderNetworkToggle(on) {
   var msg = document.getElementById('nw-optin-msg');
   if (toggle) toggle.style.background = on ? 'var(--em)' : 'var(--c3)';
   if (thumb) { thumb.style.left = on ? '22px' : '2px'; thumb.style.background = on ? '#000' : 'var(--t3)'; }
-  if (msg) msg.textContent = on ? 'Your profile is visible to fellow founders on the Vault Network.' : 'Network opt-in is off. Your profile is private.';
+  if (msg) msg.textContent = on ? 'Fellow founders can see your first name, archetype and level. Nothing else.' : 'Network opt-in is off. Your profile is private.';
 }
-
-function _syncNetworkOptIn(on) { /* off (29 Nov 2026): it wrote to Notion through a public CORS proxy; see syncToNotion */ }
 
 // ── Community profile grid ────────────────────────────────────
-function loadCommunityProfiles() {   // the founder grid read Notion through a public CORS proxy; off since 29 Nov 2026 (security)
+function _nwEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var _NW_GRID_EMPTY = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">The founder directory is coming soon.</div>';
+async function loadCommunityProfiles() {   // founders who opted in: first name, archetype and level, from vi_directory() in Vault-It's own database
   var grid = document.getElementById('nw-community-grid');
   if (!grid) return;
-  grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">The founder directory is coming soon.</div>';
-}
-
-function openNetworkProfile(name, num) {
-  showToast('Direct collaboration features coming in v0.8: ' + name + ' #' + num);
+  var rows = await viDirectoryRead();
+  grid = document.getElementById('nw-community-grid'); if (!grid) return;
+  if (!rows || !rows.length) { grid.innerHTML = _NW_GRID_EMPTY; return; }
+  grid.innerHTML = '<div class="nw-profile-grid">' + rows.slice(0, 200).map(function (r) {
+    var name = String(r.first_name || '').slice(0, 40), lv = Math.max(1, Math.min(99, parseInt(r.level, 10) || 1));
+    return '<div class="nw-profile-chip"><div class="nw-pc-avatar" aria-hidden="true">' + _nwEsc(name.charAt(0).toUpperCase() || '?') + '</div>'
+      + '<div class="nw-pc-name">' + _nwEsc(name) + '</div>'
+      + (r.archetype ? '<div style="font-size:max(.44rem,var(--vi-fs-1));color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _nwEsc(String(r.archetype).slice(0, 40)) + '</div>' : '')
+      + '<div class="nw-pc-num">Level ' + lv + '</div></div>';
+  }).join('') + '</div>';
 }
 
 // ── Share profile URL ─────────────────────────────────────────
@@ -27710,7 +27727,7 @@ function shareNetworkProfile() {
 // ── Main render ───────────────────────────────────────────────
 function renderNetworkTab() {
   var founder = isFounder();
-  var optIn = localStorage.getItem('vi_network_optin') === 'true';
+  var optIn = _nwOptedIn();
   var founderNum = localStorage.getItem('vi_founder_num') || '?';
 
   // Founding card state
@@ -27765,10 +27782,120 @@ function renderNetworkTab() {
   // Opt-in toggle
   _renderNetworkToggle(optIn);
 
-  // Load community grid
-  loadCommunityProfiles();
+  // Opted in: keep this account's card in step with the profile and level (a quiet write), then load the grid
+  if (optIn && _supaUser && _supaUser.id) viDirectoryPublish().then(function () { loadCommunityProfiles(); }, function () { loadCommunityProfiles(); });
+  else loadCommunityProfiles();
 }
 
+// OWN DATABASE (migration 018): onboarding answers and the founder directory, kept in Vault-It's own database (Supabase, EU), never in a third-party tool.
+// Notion was dropped on 29 Nov 2026 (owner: "build on Vault-It's own Database"); onboarding answers are stored against the account "Yes, with notice";
+// the directory card shows first name, archetype and level only, opt-in. The browser writes only its own row (row level security on auth.uid()).
+// Everything here fails quietly: before migration 018 is applied the table or function does not exist, and onboarding, Profile and the Network tab work as before.
+//   viSaveAnswers({ goal | job, source })  remembers the answer on this device (vi_answers_q) and sends it once for the signed-in account (upsert of its own row);
+//                                          an answer already sent is not sent again (vi_answers_sent); nothing is asked of the person.
+//   viDirectoryPublish() / viDirectoryRemove()  write or delete this account's own directory row; viDirectoryRead() asks vi_directory().
+var _VI_GOAL_KEYS = { '0': 'debt', '1': 'savings', '2': 'deposit', '5': 'wealth' };   // the Welcome Quiz's four answers (data-val of each button)
+var _viOwnDbMissed = false;   // the server said migration 018 is not there: stop asking for the rest of this page
+
+function _viOwnDbMissing(err, status) {
+  if (status === 404) return true;
+  if (!err) return false;
+  var c = String(err.code || ''), m = String(err.message || '');
+  return c === 'PGRST205' || c === 'PGRST202' || c === '42P01' || c === '42883' || /does not exist|could not find the (table|function)|schema cache/i.test(m);
+}
+// one write to one of this account's own rows: { ok: true } | { missing: true } | { err: 'why' }. op is 'upsert' (row has user_id) or 'delete'.
+async function _viOwnDbWrite(table, op, row) {
+  var uid = _supaUser && _supaUser.id; if (!uid) return { err: 'not signed in' };
+  if (_viOwnDbMissed) return { missing: true };
+  var viaClient = async function () {
+    var b = _supaClient.from(table);
+    var p = op === 'delete' ? b.delete().eq('user_id', uid) : b.upsert(row, { onConflict: 'user_id' });
+    return _withTimeout(p.then(function (x) { return x; }, function (e) { return { error: e }; }), 8000, null);
+  };
+  var r = null;
+  if (_supaClient && !_sjsStalled) {
+    try { r = await viaClient(); } catch (e) { r = { error: e }; }
+    if (r && r.error && /jwt|expired|401/i.test(String(r.error.message || r.error.code || '')) && typeof _refreshAuth === 'function' && await _refreshAuth()) {
+      try { r = await viaClient(); } catch (e) { r = { error: e }; }
+    }
+    if (r && !r.error) return { ok: true };
+    if (r && r.error) { if (_viOwnDbMissing(r.error, r.status)) { _viOwnDbMissed = true; return { missing: true }; } return { err: String(r.error.message || r.error.code || 'rejected') }; }
+  }
+  try {   // supabase-js stalled: straight to the REST API with the saved session token
+    var tok = await _freshAccessToken(); if (!tok) return { err: 'not signed in' };
+    var del = op === 'delete';
+    var res = await fetch(_SUPA_URL + '/rest/v1/' + table + (del ? '?user_id=eq.' + encodeURIComponent(uid) : '?on_conflict=user_id'), {
+      method: del ? 'DELETE' : 'POST',
+      headers: { 'content-type': 'application/json', apikey: _SUPA_KEY, authorization: 'Bearer ' + tok, prefer: del ? 'return=minimal' : 'resolution=merge-duplicates,return=minimal' },
+      body: del ? undefined : JSON.stringify(row) });
+    if (res.ok) return { ok: true };
+    if (res.status === 404) { _viOwnDbMissed = true; return { missing: true }; }
+    var j = null; try { j = await res.json(); } catch (e) {}
+    if (_viOwnDbMissing(j, res.status)) { _viOwnDbMissed = true; return { missing: true }; }
+    return { err: 'server said ' + res.status };
+  } catch (e) { return { err: 'no connection' }; }
+}
+
+// ── Onboarding answers (member_answers) ───────────────────────────
+function _viAnswerEmail() {
+  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
+  return String((u && u.email) || (_supaUser && _supaUser.email) || '').trim().toLowerCase();
+}
+function viSaveAnswers(part) {
+  try {
+    if (!part || localStorage.getItem('vi_demo_mode') === 'true') return;
+    var q = _lsJSON('vi_answers_q', null), email = _viAnswerEmail(), uid = _supaUser && _supaUser.id || null;
+    if (!q || (uid ? q.uid !== uid : q.email !== email)) q = { uid: uid, email: email };
+    var goal = part.goal != null ? _VI_GOAL_KEYS[String(part.goal)] : null;
+    var job = typeof part.job === 'string' ? part.job.replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 120) : '';
+    if (goal) q.goal = goal;
+    if (job) q.job = job;
+    if (!goal && !job) return;
+    q.source = part.source === 'profile' ? 'profile' : 'welcome';
+    _lsOrig.call(localStorage, 'vi_answers_q', JSON.stringify(q));
+    viAnswersFlush();
+  } catch (e) {}
+}
+var _viAnswersBusy = false;
+async function viAnswersFlush() {
+  if (_viAnswersBusy || !_supaUser || !_supaUser.id) return false;
+  var q = _lsJSON('vi_answers_q', null); if (!q) return false;
+  var uid = _supaUser.id;
+  if (q.uid ? q.uid !== uid : (!q.email || q.email !== String(_supaUser.email || '').trim().toLowerCase())) return false;   // another account's answers stay on their own device record
+  var sent = _lsJSON('vi_answers_sent', null); if (!sent || sent.uid !== uid) sent = { uid: uid };
+  var row = { user_id: uid }, fresh = false;
+  if (q.goal && sent.goal !== q.goal) { row.goal = q.goal; fresh = true; }
+  if (q.job && sent.job !== q.job) { row.job = q.job; fresh = true; }
+  if (!fresh) return true;
+  row.source = q.source === 'profile' ? 'profile' : 'welcome';
+  _viAnswersBusy = true;
+  try {
+    var r = await _viOwnDbWrite('member_answers', 'upsert', row);
+    if (r.ok) { if (row.goal) sent.goal = row.goal; if (row.job) sent.job = row.job; _lsOrig.call(localStorage, 'vi_answers_sent', JSON.stringify(sent)); return true; }
+  } catch (e) {} finally { _viAnswersBusy = false; }
+  return false;   // not applied yet, or no connection: kept on this device, tried again at the next sign-in or save
+}
+
+// ── Founder directory (member_directory, read through vi_directory()) ─────
+function _viDirCard() {   // this account's card, from the app's own values: first name, archetype, Wealth Roadmap level
+  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}') || {}; } catch (e) {}
+  var clean = function (s, n) { return String(s || '').replace(/[<>\u0000-\u001f\u007f]/g, '').trim().slice(0, n); };
+  var first = clean(String(u.name || '').trim().split(/\s+/)[0], 40);
+  var arch = clean(String(u.saveArch || u.spendArch || '').replace(/^[^A-Za-z]+/, ''), 40);
+  var lv = 1; try { lv = Math.max(1, Math.min(99, parseInt(wrLevel(wrTotalXp()).n, 10) || 1)); } catch (e) {}
+  return { first_name: first, archetype: arch || null, level: lv };
+}
+async function viDirectoryPublish() {
+  var c = _viDirCard(); if (!c.first_name) return { err: 'name' };
+  return _viOwnDbWrite('member_directory', 'upsert', { user_id: _supaUser && _supaUser.id, first_name: c.first_name, archetype: c.archetype, level: c.level, opted_in: true });
+}
+async function viDirectoryRemove() { return _viOwnDbWrite('member_directory', 'delete'); }
+async function viDirectoryRead() {   // [{ first_name, archetype, level }] or null when it cannot be read (not signed in, no 018 yet, no connection)
+  if (!_supaUser || !_supaUser.id || _viOwnDbMissed) return null;
+  var r = null; try { r = await _withTimeout(_rpc('vi_directory', {}), 9000, null); } catch (e) {}
+  if (!r || r.error) { if (r && r.error && _viOwnDbMissing(r.error)) _viOwnDbMissed = true; return null; }
+  return Array.isArray(r.data) ? r.data : null;
+}
 function _refreshPioneerSettingsUI(){
   var active=document.getElementById('set-pioneer-active');
   var inactive=document.getElementById('set-pioneer-inactive');
@@ -30485,6 +30612,7 @@ function wStep1Next() {
   var prev = _vaultItUser || {};
   _vaultItUser = { name: name, email: email, phone: prev.phone || '', goal: _wSelectedVal, joined: prev.joined || new Date().toISOString(), pro: false, logins: 1 };
   try { localStorage.setItem('vi_user', JSON.stringify(_vaultItUser)); } catch(e) {}
+  viSaveAnswers({ goal: _wSelectedVal, source: 'welcome' });   // the goal, to our own database (migration 018); quiet if it is not there yet, never asked twice
   if (!_wCaptured) {
     _wCaptured = true;
     captureEmailToList(email, name, parseInt(_wSelectedVal)||0);
@@ -31325,6 +31453,7 @@ function saveProfile() {if(viBlockEdit())return;
     renderPioneerCard();
     showToast('Profile saved ✓');
     if (user.email) syncProfileToList(user);
+    if (user.job) viSaveAnswers({ job: user.job, source: 'profile' });   // the profession, to our own database (migration 018); quiet if it is not there yet
   } catch(e) {}
 }
 
@@ -31340,12 +31469,7 @@ function syncProfileToList(user) {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
     }).catch(function(){});
   }
-  syncToNotion(user, 'Profile Form');
 }
-
-// Notion sync is off (29 Nov 2026, security): the Notion API cannot be called from a browser, and routing the owner's token
-// through a public CORS proxy sent it to a third party. If it comes back it will be a server function.
-function syncToNotion(user, source) { /* off */ }
 // ── TASK 5: PRIVACY + TERMS ─────────────────────────────────────
 function showLegalModal(title, body) {
   var existing = document.getElementById('legal-modal');
@@ -31357,15 +31481,18 @@ function showLegalModal(title, body) {
   document.body.appendChild(modal);
 }
 var VI_LEGAL_DATE = '13 November 2026';
+var VI_PRIVACY_DATE = '29 November 2026';   // the privacy notice gained the set-up answers and the founder directory (migration 018)
 function _lh(t) { return '<p style="color:var(--em);font-weight:700;margin:14px 0 3px">' + t + '</p>'; }
 function showPrivacy() {
   showLegalModal('Privacy notice', [
-    '<p style="color:var(--t3)">Vault-It private beta · last updated ' + VI_LEGAL_DATE + '</p>',
+    '<p style="color:var(--t3)">Vault-It private beta · last updated ' + VI_PRIVACY_DATE + '</p>',
     _lh('Who we are'),
     '<p>Vault-It is run by <strong>PT Live Design</strong> (“we”), A57, 11 St Mary’s Street, Lincoln LN5 7EQ. We decide how your personal data is used, which makes us the data controller. For anything about your privacy, email <strong>hello@vault-it.co</strong>.</p>',
     _lh('What we hold, and why'),
     '<ul style="margin:0 0 0 16px;padding:0"><li><strong>Your email address</strong>: typed in, or from Google if you choose Continue with Google; to create your account, send you sign-in codes and send service messages about the beta and your account. We do not send marketing unless you opt in.</li>'
       + '<li><strong>Your profile</strong>: your name, phone number, profession and aspirations, goal, and the saving- and spending-style answers from the set-up questions.</li>'
+      + '<li><strong>Your set-up answers</strong>: the goal you pick in the welcome questions and the profession you type in your profile. They are stored with your account in our own database (Supabase, EU), so we can improve Vault-It and understand who it helps. Only your own sign-in can write or read your row; there are no money figures in it. It is deleted with your account.</li>'
+      + '<li><strong>Founder directory</strong>: only if you switch it on in the Network tab: your first name, your saving or spending archetype and your level are stored in our database and shown to other signed-in members who open the directory. Never your email address or any figure. Switch it off and the card is deleted.</li>'
       + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or a Lifetime licence, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. If you joined with the free trial link from our printed QR code, which link it was and when your trial started and ends. We never see or store your card details.</li>'
       + '<li><strong>The figures you enter</strong>: income, spending, assets, debts, house plans and net-worth history, and anything else you add: notes, small item photos, and the names and contact details of clients or leads if you use that tab (only add other people’s details if you have a good reason to). This is financial information. We use it only to show you your dashboard, roadmap and House Builder and to keep your devices in step. We do not use it for anything else, and we do not sell it. Full-size photos stay on your device.</li>'
       + '<li><strong>Your PIN</strong>: on our server only as a salted, peppered one-way hash; we cannot read it. Your browser keeps just a marker that a PIN is set, not the PIN or anything derived from it.</li>'
@@ -31449,9 +31576,6 @@ function captureEmailToList(email, name, goal) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   }).then(function(r){ if(r.ok) console.log('[Vault-It] Pioneer email captured'); })
     .catch(function(e){ console.log('[Vault-It] Email capture failed silently:', e.message); });
-  // Also sync to Notion
-  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user')||'null'); } catch(e){}
-  if (u && u.email) syncToNotion(Object.assign({}, u, { goal: goal }), 'Welcome Quiz');
 }
 function captureEmailMailchimp(email, name, goal) {
   // Mailchimp replaced by ConvertKit — captureEmailToList() handles all list sign-ups
@@ -31723,7 +31847,7 @@ function loadDemoData(force) {
       incomeStreams: [
         { id: _now + 1, name: 'Product consulting', icon: '💼', type: 'active', monthlyIncome: 1200, status: 'active', steps: [], progress: 100, totalInvested: 350, monthlyHistory: [600, 700, 700, 1200, 1200, 1200],
           tasks: [{ id: _now + 11, text: 'Send Nova Retail proposal', stage: 'done' }, { id: _now + 12, text: 'Northgate roadmap review', stage: 'inprogress' }, { id: _now + 13, text: 'Harbour & Co product audit quote', stage: 'todo' }, { id: _now + 14, text: 'Invoice Fernbrook for October', stage: 'todo' }] },
-        { id: _now + 2, name: 'Notion templates shop', icon: '📝', type: 'passive', monthlyIncome: 85, status: 'building', steps: [], progress: 40, totalInvested: 120, monthlyHistory: [0, 20, 45, 60],
+        { id: _now + 2, name: 'Templates shop', icon: '📝', type: 'passive', monthlyIncome: 85, status: 'building', steps: [], progress: 40, totalInvested: 120, monthlyHistory: [0, 20, 45, 60],
           tasks: [{ id: _now + 21, text: 'Design the budget planner template', stage: 'done' }, { id: _now + 22, text: 'Set up the Gumroad page', stage: 'inprogress' }, { id: _now + 23, text: 'Post the launch thread', stage: 'todo' }] }
       ]
     }));

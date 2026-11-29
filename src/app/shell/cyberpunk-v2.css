@@ -386,10 +386,7 @@
   border-radius: 8px;
   padding: 12px 10px;
   text-align: center;
-  cursor: pointer;
-  transition: border-color .2s, background .2s;
 }
-.nw-profile-chip:hover { border-color: var(--em); background: rgb(var(--teal-rgb) / .06); }
 .nw-profile-chip .nw-pc-avatar {
   width: 36px; height: 36px;
   border-radius: 50%;
