@@ -16,9 +16,9 @@ Follows [the top 100](MODEL_LIBRARY_TOP100.md) and [the cars, instruments and co
 | liabilities | Liabilities | 96 | 2 |
 | **All** | | **992** (was 233) | 403 |
 
-552 model files (was 231), 144 MB in the catalogue (was 48 MB); `models/` on disk is 151 MB.
+552 model files (was 231), 122 MB in the catalogue (was 48 MB); `models/` on disk is 130 MB.
 
-That is over the 60 MB line in `MODEL_LIBRARY_SETS.md`. The plan written there still stands: host `models/` on R2 (`tools/upload-models.sh`) and point the app at it. Until then the files ship with the app; each is fetched only when someone picks or opens it, and the service worker does not cache them. The Poly Haven models are the weight (81 MB for 264 models, median 305 KB): they are textured and realistic, where the Poly Pizza ones are flat-coloured low-poly.
+That is over the 60 MB line in `MODEL_LIBRARY_SETS.md`. The plan written there still stands: host `models/` on R2 (`tools/upload-models.sh`) and point the app at it. Until then the files ship with the app; each is fetched only when someone picks or opens it, and the service worker does not cache them. The Poly Haven models are the weight (59 MB for 264 models, median 214 KB): they are textured and realistic, where the Poly Pizza ones are flat-coloured low-poly. Their textures were cut from 512 to 256 px on 29 Nov (owner: "shrink the Poly Haven textures"), which took them from 81 to 59 MB; fine patterns (a painted vase, key labels) are a little softer on close zoom, everything else looks the same. What is left is mostly geometry, so textures alone cannot bring the library under 60 MB: the 222 Poly Pizza files are 48 MB on their own.
 
 ## What is real and what is a stand-in
 
@@ -75,7 +75,7 @@ python3 tools/model-packs/build_sources.py
 python3 tools/model-packs/ph_fetch.py <work>
 python3 tools/model-packs/ph_manifest.py <work> jobs
 python3 tools/model-packs/open_manifest.py <work> jobs
-NODE_PATH=<work>/node_modules node tools/model-packs/convert.js <work>/ph/jobs.json <work>/ph/glb
+NODE_PATH=<work>/node_modules node tools/model-packs/convert.js <work>/ph/jobs.json <work>/ph/glb 12000 256
 NODE_PATH=<work>/node_modules node tools/model-packs/convert.js <work>/open/jobs.json <work>/open/glb
 NODE_PATH=<work>/node_modules node tools/model-packs/render.js <work>/ph/glb <work>/ph/thumb
 NODE_PATH=<work>/node_modules node tools/model-packs/render.js <work>/open/glb <work>/open/thumb
@@ -87,7 +87,7 @@ node tools/fetch-models.mjs
 
 `<work>/node_modules` needs `@gltf-transform/core @gltf-transform/functions @gltf-transform/extensions meshoptimizer sharp draco3d three@0.128.0` (and Playwright for `render.js`). They are kept out of `package.json` on purpose. `<work>/gh/<owner>__<repo>` holds shallow clones of the GitHub packs named in `open_picks.txt`.
 
-`convert.js` writes plain `.glb` files (512 px textures, simplified towards 12,000 triangles, no Draco, meshopt, KTX2 or WebP, because the app has no decoders). `render.js` draws each thumbnail with three r128 and its GLTFLoader, the build the app loads, so a model that will not load fails there.
+`convert.js` writes plain `.glb` files (textures at the size given, 256 px for Poly Haven and 512 px for the small packs, simplified towards 12,000 triangles, no Draco, meshopt, KTX2 or WebP, because the app has no decoders). `render.js` draws each thumbnail with three r128 and its GLTFLoader, the build the app loads, so a model that will not load fails there.
 
 Checks: `tests/test_v091_model_library_all.js` attaches every catalogue entry in the real app; `tests/test_model_library_sets.js` covers the chips.
 

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29T06:48:52.241Z",
+ "generated": "2026-11-29T07:03:51.558Z",
  "source": "https://poly.pizza",
  "sources": [
   "https://poly.pizza",
@@ -228,9 +228,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/ArmChair_01",
    "attribution": "\"Arm Chair\" by Kirill Sannikov, https://polyhaven.com/a/ArmChair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/victorian-armchair-4c427d04a0.glb",
-   "thumb": "thumb/victorian-armchair-4c427d04a0.webp",
-   "bytes": 258352
+   "file": "glb/victorian-armchair-89a4ed00da.glb",
+   "thumb": "thumb/victorian-armchair-89a4ed00da.webp",
+   "bytes": 164448
   },
   {
    "id": "ph:GreenChair_01",
@@ -258,9 +258,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/GreenChair_01",
    "attribution": "\"Green Chair\" by Kirill Sannikov, https://polyhaven.com/a/GreenChair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/accent-chair-bd0b2ad498.glb",
-   "thumb": "thumb/accent-chair-bd0b2ad498.webp",
-   "bytes": 214908
+   "file": "glb/accent-chair-d8541ce241.glb",
+   "thumb": "thumb/accent-chair-d8541ce241.webp",
+   "bytes": 125060
   },
   {
    "id": "ph:modern_arm_chair_01",
@@ -289,9 +289,9 @@
    "creator": "Vibrant Nordic",
    "source": "https://polyhaven.com/a/modern_arm_chair_01",
    "attribution": "\"Modern Arm Chair\" by Vibrant Nordic, https://polyhaven.com/a/modern_arm_chair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/modern-armchair-56471fa37f.glb",
-   "thumb": "thumb/modern-armchair-56471fa37f.webp",
-   "bytes": 317208
+   "file": "glb/modern-armchair-9c2bc65927.glb",
+   "thumb": "thumb/modern-armchair-9c2bc65927.webp",
+   "bytes": 216684
   },
   {
    "id": "ph:mid_century_lounge_chair",
@@ -322,9 +322,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/mid_century_lounge_chair",
    "attribution": "\"Mid Century Lounge Chair\" by Kuutti Siitonen, https://polyhaven.com/a/mid_century_lounge_chair. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/mid-century-lounge-chair-c06dbcb9cc.glb",
-   "thumb": "thumb/mid-century-lounge-chair-c06dbcb9cc.webp",
-   "bytes": 235468
+   "file": "glb/mid-century-lounge-chair-f47e1f1515.glb",
+   "thumb": "thumb/mid-century-lounge-chair-f47e1f1515.webp",
+   "bytes": 159640
   },
   {
    "id": "ph:Rockingchair_01",
@@ -352,9 +352,9 @@
    "creator": "Jorge Camacho",
    "source": "https://polyhaven.com/a/Rockingchair_01",
    "attribution": "\"Rockingchair\" by Jorge Camacho, https://polyhaven.com/a/Rockingchair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/rocking-chair-6cccc6769e.glb",
-   "thumb": "thumb/rocking-chair-6cccc6769e.webp",
-   "bytes": 376060
+   "file": "glb/rocking-chair-1f16f2a99a.glb",
+   "thumb": "thumb/rocking-chair-1f16f2a99a.webp",
+   "bytes": 305744
   },
   {
    "id": "ph:WoodenChair_01",
@@ -384,9 +384,9 @@
    "creator": "Jake Mobley",
    "source": "https://polyhaven.com/a/WoodenChair_01",
    "attribution": "\"Wooden Chair\" by Jake Mobley, https://polyhaven.com/a/WoodenChair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/gothic-high-back-chair-e3e1a4dbbb.glb",
-   "thumb": "thumb/gothic-high-back-chair-e3e1a4dbbb.webp",
-   "bytes": 415656
+   "file": "glb/gothic-high-back-chair-2a8e45aa36.glb",
+   "thumb": "thumb/gothic-high-back-chair-2a8e45aa36.webp",
+   "bytes": 320304
   },
   {
    "id": "ph:dining_chair_02",
@@ -413,9 +413,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/dining_chair_02",
    "attribution": "\"Dining Chair\" by James Ray Cock, https://polyhaven.com/a/dining_chair_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/dining-chair-99cd43c099.glb",
-   "thumb": "thumb/dining-chair-99cd43c099.webp",
-   "bytes": 305948
+   "file": "glb/dining-chair-4d9f37d557.glb",
+   "thumb": "thumb/dining-chair-4d9f37d557.webp",
+   "bytes": 245792
   },
   {
    "id": "ph:gallinera_chair",
@@ -442,9 +442,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/gallinera_chair",
    "attribution": "\"Gallinera Chair\" by Ulan Cabanilla, https://polyhaven.com/a/gallinera_chair. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/carved-wooden-chair-1be2743df5.glb",
-   "thumb": "thumb/carved-wooden-chair-1be2743df5.webp",
-   "bytes": 381568
+   "file": "glb/carved-wooden-chair-5fa62f6cd1.glb",
+   "thumb": "thumb/carved-wooden-chair-5fa62f6cd1.webp",
+   "bytes": 289900
   },
   {
    "id": "ph:painted_wooden_chair_01",
@@ -473,9 +473,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/painted_wooden_chair_01",
    "attribution": "\"Painted Wooden Chair\" by Kuutti Siitonen, https://polyhaven.com/a/painted_wooden_chair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-wooden-chair-adde456861.glb",
-   "thumb": "thumb/painted-wooden-chair-adde456861.webp",
-   "bytes": 141372
+   "file": "glb/painted-wooden-chair-9784922f7d.glb",
+   "thumb": "thumb/painted-wooden-chair-9784922f7d.webp",
+   "bytes": 63864
   },
   {
    "id": "ph:SchoolChair_01",
@@ -502,9 +502,9 @@
    "creator": "Ethan Place",
    "source": "https://polyhaven.com/a/SchoolChair_01",
    "attribution": "\"School Chair\" by Ethan Place, https://polyhaven.com/a/SchoolChair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/school-chair-d5319b81aa.glb",
-   "thumb": "thumb/school-chair-d5319b81aa.webp",
-   "bytes": 182912
+   "file": "glb/school-chair-130a72a726.glb",
+   "thumb": "thumb/school-chair-130a72a726.webp",
+   "bytes": 124616
   },
   {
    "id": "ph:bar_chair_round_01",
@@ -533,9 +533,9 @@
    "creator": "Dairon Sanchez",
    "source": "https://polyhaven.com/a/bar_chair_round_01",
    "attribution": "\"Bar Chair Round\" by Dairon Sanchez, https://polyhaven.com/a/bar_chair_round_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bar-stool-33568ff7fc.glb",
-   "thumb": "thumb/bar-stool-33568ff7fc.webp",
-   "bytes": 776612
+   "file": "glb/bar-stool-f25b345537.glb",
+   "thumb": "thumb/bar-stool-f25b345537.webp",
+   "bytes": 701868
   },
   {
    "id": "ph:metal_stool_01",
@@ -565,9 +565,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/metal_stool_01",
    "attribution": "\"Metal Stool\" by Ulan Cabanilla, https://polyhaven.com/a/metal_stool_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/metal-stool-edfbbafee4.glb",
-   "thumb": "thumb/metal-stool-edfbbafee4.webp",
-   "bytes": 268224
+   "file": "glb/metal-stool-4f26e15ec2.glb",
+   "thumb": "thumb/metal-stool-4f26e15ec2.webp",
+   "bytes": 189840
   },
   {
    "id": "ph:wooden_stool_01",
@@ -595,9 +595,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/wooden_stool_01",
    "attribution": "\"Wooden Stool\" by Kuutti Siitonen, https://polyhaven.com/a/wooden_stool_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-stool-92f7676acd.glb",
-   "thumb": "thumb/wooden-stool-92f7676acd.webp",
-   "bytes": 332372
+   "file": "glb/wooden-stool-e84c50757d.glb",
+   "thumb": "thumb/wooden-stool-e84c50757d.webp",
+   "bytes": 242076
   },
   {
    "id": "ph:folding_wooden_stool",
@@ -627,9 +627,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/folding_wooden_stool",
    "attribution": "\"Folding Wooden Stool\" by Ulan Cabanilla, https://polyhaven.com/a/folding_wooden_stool. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/folding-stool-37ddb10a76.glb",
-   "thumb": "thumb/folding-stool-37ddb10a76.webp",
-   "bytes": 257284
+   "file": "glb/folding-stool-4601cbcf47.glb",
+   "thumb": "thumb/folding-stool-4601cbcf47.webp",
+   "bytes": 171020
   },
   {
    "id": "ph:painted_wooden_stool",
@@ -658,9 +658,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_stool",
    "attribution": "\"Painted Wooden Stool\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_stool. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-stool-4c57cfe3f4.glb",
-   "thumb": "thumb/painted-stool-4c57cfe3f4.webp",
-   "bytes": 136056
+   "file": "glb/painted-stool-c5a3bd7ac1.glb",
+   "thumb": "thumb/painted-stool-c5a3bd7ac1.webp",
+   "bytes": 56956
   },
   {
    "id": "ph:Ottoman_01",
@@ -690,9 +690,9 @@
    "creator": "Caspian Fortune",
    "source": "https://polyhaven.com/a/Ottoman_01",
    "attribution": "\"Ottoman\" by Caspian Fortune, https://polyhaven.com/a/Ottoman_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ottoman-footstool-70e1ce5800.glb",
-   "thumb": "thumb/ottoman-footstool-70e1ce5800.webp",
-   "bytes": 188548
+   "file": "glb/ottoman-footstool-a2cb3872dc.glb",
+   "thumb": "thumb/ottoman-footstool-a2cb3872dc.webp",
+   "bytes": 120924
   },
   {
    "id": "ph:Sofa_01",
@@ -721,9 +721,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/Sofa_01",
    "attribution": "\"Sofa\" by Kirill Sannikov, https://polyhaven.com/a/Sofa_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sofa-classic-6084043940.glb",
-   "thumb": "thumb/sofa-classic-6084043940.webp",
-   "bytes": 185712
+   "file": "glb/sofa-classic-50bcc71df4.glb",
+   "thumb": "thumb/sofa-classic-50bcc71df4.webp",
+   "bytes": 123008
   },
   {
    "id": "ph:sofa_02",
@@ -752,9 +752,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/sofa_02",
    "attribution": "\"Sofa\" by Kirill Sannikov, https://polyhaven.com/a/sofa_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sofa-two-seater-5e7e027246.glb",
-   "thumb": "thumb/sofa-two-seater-5e7e027246.webp",
-   "bytes": 153364
+   "file": "glb/sofa-two-seater-3446a246a0.glb",
+   "thumb": "thumb/sofa-two-seater-3446a246a0.webp",
+   "bytes": 87584
   },
   {
    "id": "ph:sofa_03",
@@ -783,9 +783,9 @@
    "creator": "Fran Calvente",
    "source": "https://polyhaven.com/a/sofa_03",
    "attribution": "\"Sofa\" by Fran Calvente, https://polyhaven.com/a/sofa_03. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sofa-three-seater-2f678477e8.glb",
-   "thumb": "thumb/sofa-three-seater-2f678477e8.webp",
-   "bytes": 255768
+   "file": "glb/sofa-three-seater-fe25e73873.glb",
+   "thumb": "thumb/sofa-three-seater-fe25e73873.webp",
+   "bytes": 191580
   },
   {
    "id": "ph:painted_wooden_sofa",
@@ -813,9 +813,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_sofa",
    "attribution": "\"Painted Wooden Sofa\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_sofa. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-settle-c5d5bd6eba.glb",
-   "thumb": "thumb/wooden-settle-c5d5bd6eba.webp",
-   "bytes": 255768
+   "file": "glb/wooden-settle-721f2d2b41.glb",
+   "thumb": "thumb/wooden-settle-721f2d2b41.webp",
+   "bytes": 171772
   },
   {
    "id": "ph:painted_wooden_bench",
@@ -845,9 +845,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_bench",
    "attribution": "\"Painted Wooden Bench\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_bench. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-bench-4e789d31f1.glb",
-   "thumb": "thumb/wooden-bench-4e789d31f1.webp",
-   "bytes": 117096
+   "file": "glb/wooden-bench-95c40d7e9c.glb",
+   "thumb": "thumb/wooden-bench-95c40d7e9c.webp",
+   "bytes": 49412
   },
   {
    "id": "ph:vintage_day_bed",
@@ -878,9 +878,9 @@
    "creator": "Aron Łyczek",
    "source": "https://polyhaven.com/a/vintage_day_bed",
    "attribution": "\"Vintage Day Bed\" by Aron Łyczek, https://polyhaven.com/a/vintage_day_bed. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/day-bed-0d6d98d03e.glb",
-   "thumb": "thumb/day-bed-0d6d98d03e.webp",
-   "bytes": 215256
+   "file": "glb/day-bed-b7601fe3f3.glb",
+   "thumb": "thumb/day-bed-b7601fe3f3.webp",
+   "bytes": 104928
   },
   {
    "id": "ph:GothicBed_01",
@@ -908,9 +908,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/GothicBed_01",
    "attribution": "\"Gothic Bed\" by Kirill Sannikov, https://polyhaven.com/a/GothicBed_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/four-poster-bed-12b8dcd7a2.glb",
-   "thumb": "thumb/four-poster-bed-12b8dcd7a2.webp",
-   "bytes": 429928
+   "file": "glb/four-poster-bed-7f1c5df4b9.glb",
+   "thumb": "thumb/four-poster-bed-7f1c5df4b9.webp",
+   "bytes": 336520
   },
   {
    "id": "ph:old_bed_frame",
@@ -939,9 +939,9 @@
    "creator": "Luca B",
    "source": "https://polyhaven.com/a/old_bed_frame",
    "attribution": "\"Old Bed Frame\" by Luca B, https://polyhaven.com/a/old_bed_frame. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/metal-bed-frame-571f67f34a.glb",
-   "thumb": "thumb/metal-bed-frame-571f67f34a.webp",
-   "bytes": 436228
+   "file": "glb/metal-bed-frame-86e1272fd7.glb",
+   "thumb": "thumb/metal-bed-frame-86e1272fd7.webp",
+   "bytes": 359008
   },
   {
    "id": "ph:ClassicNightstand_01",
@@ -969,9 +969,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/ClassicNightstand_01",
    "attribution": "\"Classic Nightstand\" by Kirill Sannikov, https://polyhaven.com/a/ClassicNightstand_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bedside-table-4866d2cb4d.glb",
-   "thumb": "thumb/bedside-table-4866d2cb4d.webp",
-   "bytes": 142536
+   "file": "glb/bedside-table-af457fb752.glb",
+   "thumb": "thumb/bedside-table-af457fb752.webp",
+   "bytes": 78588
   },
   {
    "id": "ph:painted_wooden_nightstand",
@@ -1000,9 +1000,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_nightstand",
    "attribution": "\"Painted Wooden Nightstand\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_nightstand. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-bedside-table-6cb1a5e4e7.glb",
-   "thumb": "thumb/painted-bedside-table-6cb1a5e4e7.webp",
-   "bytes": 124864
+   "file": "glb/painted-bedside-table-0c5f0a0bf2.glb",
+   "thumb": "thumb/painted-bedside-table-0c5f0a0bf2.webp",
+   "bytes": 50092
   },
   {
    "id": "ph:ClassicConsole_01",
@@ -1029,9 +1029,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/ClassicConsole_01",
    "attribution": "\"Classic Console\" by Kirill Sannikov, https://polyhaven.com/a/ClassicConsole_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/console-table-8c7a431abe.glb",
-   "thumb": "thumb/console-table-8c7a431abe.webp",
-   "bytes": 311868
+   "file": "glb/console-table-b29c730b2b.glb",
+   "thumb": "thumb/console-table-b29c730b2b.webp",
+   "bytes": 219068
   },
   {
    "id": "ph:CoffeeTable_01",
@@ -1058,9 +1058,9 @@
    "creator": "Fernando Quinn",
    "source": "https://polyhaven.com/a/CoffeeTable_01",
    "attribution": "\"Coffee Table\" by Fernando Quinn, https://polyhaven.com/a/CoffeeTable_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/coffee-table-classic-24dea50d42.glb",
-   "thumb": "thumb/coffee-table-classic-24dea50d42.webp",
-   "bytes": 364212
+   "file": "glb/coffee-table-classic-7b37e888f2.glb",
+   "thumb": "thumb/coffee-table-classic-7b37e888f2.webp",
+   "bytes": 270092
   },
   {
    "id": "ph:coffee_table_round_01",
@@ -1089,9 +1089,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/coffee_table_round_01",
    "attribution": "\"Coffee Table Round\" by Ulan Cabanilla, https://polyhaven.com/a/coffee_table_round_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/round-coffee-table-4d9cabbe3a.glb",
-   "thumb": "thumb/round-coffee-table-4d9cabbe3a.webp",
-   "bytes": 152652
+   "file": "glb/round-coffee-table-cd81c6c94d.glb",
+   "thumb": "thumb/round-coffee-table-cd81c6c94d.webp",
+   "bytes": 111600
   },
   {
    "id": "ph:modern_coffee_table_01",
@@ -1119,9 +1119,9 @@
    "creator": "Amin",
    "source": "https://polyhaven.com/a/modern_coffee_table_01",
    "attribution": "\"Modern Coffee Table\" by Amin, https://polyhaven.com/a/modern_coffee_table_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/modern-coffee-table-77162a409a.glb",
-   "thumb": "thumb/modern-coffee-table-77162a409a.webp",
-   "bytes": 151772
+   "file": "glb/modern-coffee-table-2165823ef0.glb",
+   "thumb": "thumb/modern-coffee-table-2165823ef0.webp",
+   "bytes": 121048
   },
   {
    "id": "ph:modern_coffee_table_02",
@@ -1150,9 +1150,9 @@
    "creator": "Amin",
    "source": "https://polyhaven.com/a/modern_coffee_table_02",
    "attribution": "\"Modern Coffee Table\" by Amin, https://polyhaven.com/a/modern_coffee_table_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/designer-coffee-table-7413409e1f.glb",
-   "thumb": "thumb/designer-coffee-table-7413409e1f.webp",
-   "bytes": 662572
+   "file": "glb/designer-coffee-table-0fdfd07fb5.glb",
+   "thumb": "thumb/designer-coffee-table-0fdfd07fb5.webp",
+   "bytes": 614300
   },
   {
    "id": "ph:gothic_coffee_table",
@@ -1180,9 +1180,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/gothic_coffee_table",
    "attribution": "\"Gothic Coffee Table\" by Ulan Cabanilla, https://polyhaven.com/a/gothic_coffee_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/carved-coffee-table-7f60006a80.glb",
-   "thumb": "thumb/carved-coffee-table-7f60006a80.webp",
-   "bytes": 500120
+   "file": "glb/carved-coffee-table-20bbee51fb.glb",
+   "thumb": "thumb/carved-coffee-table-20bbee51fb.webp",
+   "bytes": 380896
   },
   {
    "id": "ph:industrial_coffee_table",
@@ -1211,9 +1211,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/industrial_coffee_table",
    "attribution": "\"Industrial Coffee Table\" by Ulan Cabanilla, https://polyhaven.com/a/industrial_coffee_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/industrial-coffee-table-aa8723dbd1.glb",
-   "thumb": "thumb/industrial-coffee-table-aa8723dbd1.webp",
-   "bytes": 405668
+   "file": "glb/industrial-coffee-table-74f031af01.glb",
+   "thumb": "thumb/industrial-coffee-table-74f031af01.webp",
+   "bytes": 330780
   },
   {
    "id": "ph:dining_table",
@@ -1242,9 +1242,9 @@
    "creator": "Aron Łyczek",
    "source": "https://polyhaven.com/a/dining_table",
    "attribution": "\"Dining Table\" by Aron Łyczek, https://polyhaven.com/a/dining_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/dining-table-farmhouse-86c9a56005.glb",
-   "thumb": "thumb/dining-table-farmhouse-86c9a56005.webp",
-   "bytes": 152352
+   "file": "glb/dining-table-farmhouse-c26205b8e0.glb",
+   "thumb": "thumb/dining-table-farmhouse-c26205b8e0.webp",
+   "bytes": 61508
   },
   {
    "id": "ph:gallinera_table",
@@ -1272,9 +1272,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/gallinera_table",
    "attribution": "\"Gallinera Table\" by Ulan Cabanilla, https://polyhaven.com/a/gallinera_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/carved-wooden-table-0341849c32.glb",
-   "thumb": "thumb/carved-wooden-table-0341849c32.webp",
-   "bytes": 241452
+   "file": "glb/carved-wooden-table-26b11adfc3.glb",
+   "thumb": "thumb/carved-wooden-table-26b11adfc3.webp",
+   "bytes": 166712
   },
   {
    "id": "ph:round_wooden_table_01",
@@ -1303,9 +1303,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/round_wooden_table_01",
    "attribution": "\"Round Wooden Table\" by Ulan Cabanilla, https://polyhaven.com/a/round_wooden_table_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/round-dining-table-6fba91f72c.glb",
-   "thumb": "thumb/round-dining-table-6fba91f72c.webp",
-   "bytes": 236788
+   "file": "glb/round-dining-table-34562a76d9.glb",
+   "thumb": "thumb/round-dining-table-34562a76d9.webp",
+   "bytes": 193920
   },
   {
    "id": "ph:WoodenTable_01",
@@ -1334,9 +1334,9 @@
    "creator": "Ethan Place",
    "source": "https://polyhaven.com/a/WoodenTable_01",
    "attribution": "\"Wooden Table\" by Ethan Place, https://polyhaven.com/a/WoodenTable_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-table-55f97df31c.glb",
-   "thumb": "thumb/wooden-table-55f97df31c.webp",
-   "bytes": 144028
+   "file": "glb/wooden-table-81815a2e8b.glb",
+   "thumb": "thumb/wooden-table-81815a2e8b.webp",
+   "bytes": 64992
   },
   {
    "id": "ph:WoodenTable_02",
@@ -1366,9 +1366,9 @@
    "creator": "Fran Calvente",
    "source": "https://polyhaven.com/a/WoodenTable_02",
    "attribution": "\"Wooden Table\" by Fran Calvente, https://polyhaven.com/a/WoodenTable_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/carved-side-table-894eb97ac9.glb",
-   "thumb": "thumb/carved-side-table-894eb97ac9.webp",
-   "bytes": 151940
+   "file": "glb/carved-side-table-c339b025a4.glb",
+   "thumb": "thumb/carved-side-table-c339b025a4.webp",
+   "bytes": 73712
   },
   {
    "id": "ph:painted_wooden_table",
@@ -1396,9 +1396,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_table",
    "attribution": "\"Painted Wooden Table\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-table-437e34c590.glb",
-   "thumb": "thumb/painted-table-437e34c590.webp",
-   "bytes": 103348
+   "file": "glb/painted-table-d6a8c21b33.glb",
+   "thumb": "thumb/painted-table-d6a8c21b33.webp",
+   "bytes": 47808
   },
   {
    "id": "ph:small_wooden_table_01",
@@ -1424,9 +1424,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/small_wooden_table_01",
    "attribution": "\"Small Wooden Table\" by Ulan Cabanilla, https://polyhaven.com/a/small_wooden_table_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/small-wooden-table-17b22a509d.glb",
-   "thumb": "thumb/small-wooden-table-17b22a509d.webp",
-   "bytes": 116728
+   "file": "glb/small-wooden-table-7ab73e32d9.glb",
+   "thumb": "thumb/small-wooden-table-7ab73e32d9.webp",
+   "bytes": 82132
   },
   {
    "id": "ph:side_table_01",
@@ -1456,9 +1456,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/side_table_01",
    "attribution": "\"Side Table\" by James Ray Cock, https://polyhaven.com/a/side_table_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/side-table-563274c068.glb",
-   "thumb": "thumb/side-table-563274c068.webp",
-   "bytes": 166784
+   "file": "glb/side-table-b25881de75.glb",
+   "thumb": "thumb/side-table-b25881de75.webp",
+   "bytes": 108044
   },
   {
    "id": "ph:side_table_tall_01",
@@ -1487,9 +1487,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/side_table_tall_01",
    "attribution": "\"Side Table Tall\" by James Ray Cock, https://polyhaven.com/a/side_table_tall_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tall-side-table-6ca4f204b9.glb",
-   "thumb": "thumb/tall-side-table-6ca4f204b9.webp",
-   "bytes": 203352
+   "file": "glb/tall-side-table-3a5371b3b2.glb",
+   "thumb": "thumb/tall-side-table-3a5371b3b2.webp",
+   "bytes": 153000
   },
   {
    "id": "ph:SchoolDesk_01",
@@ -1518,9 +1518,9 @@
    "creator": "Ethan Place",
    "source": "https://polyhaven.com/a/SchoolDesk_01",
    "attribution": "\"School Desk\" by Ethan Place, https://polyhaven.com/a/SchoolDesk_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/school-desk-20de1f2c11.glb",
-   "thumb": "thumb/school-desk-20de1f2c11.webp",
-   "bytes": 162140
+   "file": "glb/school-desk-7fb9b51627.glb",
+   "thumb": "thumb/school-desk-7fb9b51627.webp",
+   "bytes": 115240
   },
   {
    "id": "ph:metal_office_desk",
@@ -1549,9 +1549,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/metal_office_desk",
    "attribution": "\"Metal Office Desk\" by Ulan Cabanilla, https://polyhaven.com/a/metal_office_desk. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/metal-office-desk-0e218fd7f4.glb",
-   "thumb": "thumb/metal-office-desk-0e218fd7f4.webp",
-   "bytes": 243648
+   "file": "glb/metal-office-desk-1574e34ba1.glb",
+   "thumb": "thumb/metal-office-desk-1574e34ba1.webp",
+   "bytes": 190900
   },
   {
    "id": "ph:GothicCabinet_01",
@@ -1580,9 +1580,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/GothicCabinet_01",
    "attribution": "\"Gothic Cabinet\" by Kirill Sannikov, https://polyhaven.com/a/GothicCabinet_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/gothic-cabinet-d174c48401.glb",
-   "thumb": "thumb/gothic-cabinet-d174c48401.webp",
-   "bytes": 458392
+   "file": "glb/gothic-cabinet-e62c8e91f3.glb",
+   "thumb": "thumb/gothic-cabinet-e62c8e91f3.webp",
+   "bytes": 369672
   },
   {
    "id": "ph:GothicCommode_01",
@@ -1611,9 +1611,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/GothicCommode_01",
    "attribution": "\"Gothic Commode\" by Kirill Sannikov, https://polyhaven.com/a/GothicCommode_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/commode-chest-86df84df04.glb",
-   "thumb": "thumb/commode-chest-86df84df04.webp",
-   "bytes": 207512
+   "file": "glb/commode-chest-f59ffbd229.glb",
+   "thumb": "thumb/commode-chest-f59ffbd229.webp",
+   "bytes": 129820
   },
   {
    "id": "ph:modern_wooden_cabinet",
@@ -1642,9 +1642,9 @@
    "creator": "Patrik Pangerl",
    "source": "https://polyhaven.com/a/modern_wooden_cabinet",
    "attribution": "\"Modern Wooden Cabinet\" by Patrik Pangerl, https://polyhaven.com/a/modern_wooden_cabinet. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/modern-sideboard-b41e9709d2.glb",
-   "thumb": "thumb/modern-sideboard-b41e9709d2.webp",
-   "bytes": 659780
+   "file": "glb/modern-sideboard-acf16cd6cd.glb",
+   "thumb": "thumb/modern-sideboard-acf16cd6cd.webp",
+   "bytes": 612440
   },
   {
    "id": "ph:painted_wooden_cabinet",
@@ -1674,9 +1674,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_cabinet",
    "attribution": "\"Painted Wooden Cabinet\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_cabinet. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-cupboard-b54ef9a40c.glb",
-   "thumb": "thumb/painted-cupboard-b54ef9a40c.webp",
-   "bytes": 168380
+   "file": "glb/painted-cupboard-4fc9076290.glb",
+   "thumb": "thumb/painted-cupboard-4fc9076290.webp",
+   "bytes": 93800
   },
   {
    "id": "ph:painted_wooden_cabinet_02",
@@ -1705,9 +1705,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_cabinet_02",
    "attribution": "\"Painted Wooden Cabinet\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_cabinet_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-cabinet-6d5683c177.glb",
-   "thumb": "thumb/painted-cabinet-6d5683c177.webp",
-   "bytes": 121144
+   "file": "glb/painted-cabinet-055b2fdeaf.glb",
+   "thumb": "thumb/painted-cabinet-055b2fdeaf.webp",
+   "bytes": 60476
   },
   {
    "id": "ph:vintage_cabinet_01",
@@ -1737,9 +1737,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/vintage_cabinet_01",
    "attribution": "\"Vintage Cabinet\" by Rico Cilliers, https://polyhaven.com/a/vintage_cabinet_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/display-cabinet-d52e513545.glb",
-   "thumb": "thumb/display-cabinet-d52e513545.webp",
-   "bytes": 492912
+   "file": "glb/display-cabinet-62969a3e73.glb",
+   "thumb": "thumb/display-cabinet-62969a3e73.webp",
+   "bytes": 385244
   },
   {
    "id": "ph:drawer_cabinet",
@@ -1767,9 +1767,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/drawer_cabinet",
    "attribution": "\"Drawer Cabinet\" by Ulan Cabanilla, https://polyhaven.com/a/drawer_cabinet. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/drawer-cabinet-696e7f4faf.glb",
-   "thumb": "thumb/drawer-cabinet-696e7f4faf.webp",
-   "bytes": 362176
+   "file": "glb/drawer-cabinet-bea8bb60be.glb",
+   "thumb": "thumb/drawer-cabinet-bea8bb60be.webp",
+   "bytes": 318908
   },
   {
    "id": "ph:vintage_wooden_drawer_01",
@@ -1799,9 +1799,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
    "attribution": "\"Vintage Wooden Drawer\" by James Ray Cock, https://polyhaven.com/a/vintage_wooden_drawer_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-drawers-cb8df26dce.glb",
-   "thumb": "thumb/vintage-drawers-cb8df26dce.webp",
-   "bytes": 267928
+   "file": "glb/vintage-drawers-dd1d2ddd53.glb",
+   "thumb": "thumb/vintage-drawers-dd1d2ddd53.webp",
+   "bytes": 177328
   },
   {
    "id": "ph:wooden_bookshelf_worn",
@@ -1831,9 +1831,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
    "attribution": "\"Wooden Bookshelf Worn\" by Ulan Cabanilla, https://polyhaven.com/a/wooden_bookshelf_worn. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-bookshelf-5225a42732.glb",
-   "thumb": "thumb/wooden-bookshelf-5225a42732.webp",
-   "bytes": 343748
+   "file": "glb/wooden-bookshelf-1b14d0d437.glb",
+   "thumb": "thumb/wooden-bookshelf-1b14d0d437.webp",
+   "bytes": 232208
   },
   {
    "id": "ph:wooden_display_shelves_01",
@@ -1862,9 +1862,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/wooden_display_shelves_01",
    "attribution": "\"Wooden Display Shelves\" by James Ray Cock, https://polyhaven.com/a/wooden_display_shelves_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/display-shelves-f51acd147c.glb",
-   "thumb": "thumb/display-shelves-f51acd147c.webp",
-   "bytes": 140856
+   "file": "glb/display-shelves-ab96c1fb5d.glb",
+   "thumb": "thumb/display-shelves-ab96c1fb5d.webp",
+   "bytes": 95748
   },
   {
    "id": "ph:painted_wooden_shelves",
@@ -1891,9 +1891,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/painted_wooden_shelves",
    "attribution": "\"Painted Wooden Shelves\" by Kirill Sannikov, https://polyhaven.com/a/painted_wooden_shelves. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/painted-shelves-5a754fed20.glb",
-   "thumb": "thumb/painted-shelves-5a754fed20.webp",
-   "bytes": 113280
+   "file": "glb/painted-shelves-d6b2305fbb.glb",
+   "thumb": "thumb/painted-shelves-d6b2305fbb.webp",
+   "bytes": 45396
   },
   {
    "id": "ph:Shelf_01",
@@ -1923,9 +1923,9 @@
    "creator": "Gabriel Radić",
    "source": "https://polyhaven.com/a/Shelf_01",
    "attribution": "\"Shelf\" by Gabriel Radić, https://polyhaven.com/a/Shelf_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/white-shelving-unit-69e8de1c87.glb",
-   "thumb": "thumb/white-shelving-unit-69e8de1c87.webp",
-   "bytes": 118776
+   "file": "glb/white-shelving-unit-775f0f362d.glb",
+   "thumb": "thumb/white-shelving-unit-775f0f362d.webp",
+   "bytes": 41492
   },
   {
    "id": "ph:steel_frame_shelves_01",
@@ -1953,9 +1953,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/steel_frame_shelves_01",
    "attribution": "\"Steel Frame Shelves\" by James Ray Cock, https://polyhaven.com/a/steel_frame_shelves_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garage-shelving-683df85a36.glb",
-   "thumb": "thumb/garage-shelving-683df85a36.webp",
-   "bytes": 161912
+   "file": "glb/garage-shelving-97c0a5832d.glb",
+   "thumb": "thumb/garage-shelving-97c0a5832d.webp",
+   "bytes": 118592
   },
   {
    "id": "ph:worn_metal_rack",
@@ -1984,9 +1984,9 @@
    "creator": "Luca B",
    "source": "https://polyhaven.com/a/worn_metal_rack",
    "attribution": "\"Worn Metal Rack\" by Luca B, https://polyhaven.com/a/worn_metal_rack. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/metal-rack-eb5d551f60.glb",
-   "thumb": "thumb/metal-rack-eb5d551f60.webp",
-   "bytes": 274672
+   "file": "glb/metal-rack-991f465489.glb",
+   "thumb": "thumb/metal-rack-991f465489.webp",
+   "bytes": 210316
   },
   {
    "id": "ph:ornate_mirror_01",
@@ -2016,9 +2016,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/ornate_mirror_01",
    "attribution": "\"Ornate Mirror\" by James Ray Cock, https://polyhaven.com/a/ornate_mirror_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ornate-mirror-abd0e1d451.glb",
-   "thumb": "thumb/ornate-mirror-abd0e1d451.webp",
-   "bytes": 296652
+   "file": "glb/ornate-mirror-c72600f873.glb",
+   "thumb": "thumb/ornate-mirror-c72600f873.webp",
+   "bytes": 249656
   },
   {
    "id": "ph:throw_pillows_01",
@@ -2048,9 +2048,9 @@
    "creator": "Serhii Khromov",
    "source": "https://polyhaven.com/a/throw_pillows_01",
    "attribution": "\"Throw Pillows\" by Serhii Khromov, https://polyhaven.com/a/throw_pillows_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cushions-2fd8cd1614.glb",
-   "thumb": "thumb/cushions-2fd8cd1614.webp",
-   "bytes": 275868
+   "file": "glb/cushions-1f17d63b79.glb",
+   "thumb": "thumb/cushions-1f17d63b79.webp",
+   "bytes": 155744
   },
   {
    "id": "ph:vintage_suitcase",
@@ -2079,9 +2079,9 @@
    "creator": "Maximilian Schuster",
    "source": "https://polyhaven.com/a/vintage_suitcase",
    "attribution": "\"Vintage Suitcase\" by Maximilian Schuster, https://polyhaven.com/a/vintage_suitcase. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-suitcase-0fde80197e.glb",
-   "thumb": "thumb/vintage-suitcase-0fde80197e.webp",
-   "bytes": 333188
+   "file": "glb/vintage-suitcase-c5fb30b1b0.glb",
+   "thumb": "thumb/vintage-suitcase-c5fb30b1b0.webp",
+   "bytes": 201616
   },
   {
    "id": "ph:Chandelier_01",
@@ -2110,9 +2110,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/Chandelier_01",
    "attribution": "\"Chandelier\" by Kirill Sannikov, https://polyhaven.com/a/Chandelier_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chandelier-de8acc71b2.glb",
-   "thumb": "thumb/chandelier-de8acc71b2.webp",
-   "bytes": 457288
+   "file": "glb/chandelier-e16f08c375.glb",
+   "thumb": "thumb/chandelier-e16f08c375.webp",
+   "bytes": 379008
   },
   {
    "id": "ph:Chandelier_03",
@@ -2141,9 +2141,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/Chandelier_03",
    "attribution": "\"Chandelier\" by Kirill Sannikov, https://polyhaven.com/a/Chandelier_03. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/candle-chandelier-939599217f.glb",
-   "thumb": "thumb/candle-chandelier-939599217f.webp",
-   "bytes": 397096
+   "file": "glb/candle-chandelier-90470e5920.glb",
+   "thumb": "thumb/candle-chandelier-90470e5920.webp",
+   "bytes": 303364
   },
   {
    "id": "ph:modern_ceiling_lamp_01",
@@ -2173,9 +2173,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/modern_ceiling_lamp_01",
    "attribution": "\"Modern Ceiling Lamp\" by James Ray Cock, https://polyhaven.com/a/modern_ceiling_lamp_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ceiling-light-23c2f6ca19.glb",
-   "thumb": "thumb/ceiling-light-23c2f6ca19.webp",
-   "bytes": 169644
+   "file": "glb/ceiling-light-b67641602d.glb",
+   "thumb": "thumb/ceiling-light-b67641602d.webp",
+   "bytes": 126712
   },
   {
    "id": "ph:hanging_industrial_lamp",
@@ -2204,9 +2204,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/hanging_industrial_lamp",
    "attribution": "\"Hanging Industrial Lamp\" by Kuutti Siitonen, https://polyhaven.com/a/hanging_industrial_lamp. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pendant-light-ba17c3d399.glb",
-   "thumb": "thumb/pendant-light-ba17c3d399.webp",
-   "bytes": 402264
+   "file": "glb/pendant-light-c1370d3cf6.glb",
+   "thumb": "thumb/pendant-light-c1370d3cf6.webp",
+   "bytes": 290432
   },
   {
    "id": "ph:desk_lamp_arm_01",
@@ -2236,9 +2236,9 @@
    "creator": "Yann Kervran, Kuutti Siitonen",
    "source": "https://polyhaven.com/a/desk_lamp_arm_01",
    "attribution": "\"Desk Lamp Arm\" by Yann Kervran, Kuutti Siitonen, https://polyhaven.com/a/desk_lamp_arm_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/desk-lamp-c9feb73a86.glb",
-   "thumb": "thumb/desk-lamp-c9feb73a86.webp",
-   "bytes": 434136
+   "file": "glb/desk-lamp-b5500e6831.glb",
+   "thumb": "thumb/desk-lamp-b5500e6831.webp",
+   "bytes": 334172
   },
   {
    "id": "ph:industrial_pipe_lamp",
@@ -2266,9 +2266,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/industrial_pipe_lamp",
    "attribution": "\"Industrial Pipe Lamp\" by Mateusz Sadek, https://polyhaven.com/a/industrial_pipe_lamp. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pipe-lamp-87034e511f.glb",
-   "thumb": "thumb/pipe-lamp-87034e511f.webp",
-   "bytes": 300684
+   "file": "glb/pipe-lamp-f63c91d1e5.glb",
+   "thumb": "thumb/pipe-lamp-f63c91d1e5.webp",
+   "bytes": 230184
   },
   {
    "id": "ph:industrial_wall_lamp",
@@ -2297,9 +2297,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/industrial_wall_lamp",
    "attribution": "\"Industrial Wall Lamp\" by Kuutti Siitonen, https://polyhaven.com/a/industrial_wall_lamp. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wall-light-5e3f40fa54.glb",
-   "thumb": "thumb/wall-light-5e3f40fa54.webp",
-   "bytes": 292092
+   "file": "glb/wall-light-e56f3542c2.glb",
+   "thumb": "thumb/wall-light-e56f3542c2.webp",
+   "bytes": 163936
   },
   {
    "id": "ph:Lantern_01",
@@ -2329,9 +2329,9 @@
    "creator": "Rajil Jose Macatangay",
    "source": "https://polyhaven.com/a/Lantern_01",
    "attribution": "\"Lantern\" by Rajil Jose Macatangay, https://polyhaven.com/a/Lantern_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/lantern-f9ed48390a.glb",
-   "thumb": "thumb/lantern-f9ed48390a.webp",
-   "bytes": 379976
+   "file": "glb/lantern-1630a5c42a.glb",
+   "thumb": "thumb/lantern-1630a5c42a.webp",
+   "bytes": 300032
   },
   {
    "id": "ph:wooden_lantern_01",
@@ -2361,9 +2361,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/wooden_lantern_01",
    "attribution": "\"Wooden Lantern\" by James Ray Cock, https://polyhaven.com/a/wooden_lantern_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-lantern-7ea3ca2f7f.glb",
-   "thumb": "thumb/wooden-lantern-7ea3ca2f7f.webp",
-   "bytes": 356092
+   "file": "glb/wooden-lantern-fd2d976c47.glb",
+   "thumb": "thumb/wooden-lantern-fd2d976c47.webp",
+   "bytes": 238364
   },
   {
    "id": "ph:pastic_torch_6v",
@@ -2387,9 +2387,9 @@
    "creator": "James Cocks",
    "source": "https://polyhaven.com/a/pastic_torch_6v",
    "attribution": "\"Plastic Torch 6V\" by James Cocks, https://polyhaven.com/a/pastic_torch_6v. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/torch-d5816e05f2.glb",
-   "thumb": "thumb/torch-d5816e05f2.webp",
-   "bytes": 194636
+   "file": "glb/torch-710ae2c4fc.glb",
+   "thumb": "thumb/torch-710ae2c4fc.webp",
+   "bytes": 129564
   },
   {
    "id": "ph:electric_stove",
@@ -2419,9 +2419,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/electric_stove",
    "attribution": "\"Electric Stove\" by Kuutti Siitonen, https://polyhaven.com/a/electric_stove. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/electric-cooker-083bd97002.glb",
-   "thumb": "thumb/electric-cooker-083bd97002.webp",
-   "bytes": 389072
+   "file": "glb/electric-cooker-65744a58f3.glb",
+   "thumb": "thumb/electric-cooker-65744a58f3.webp",
+   "bytes": 321232
   },
   {
    "id": "ph:vintage_microwave",
@@ -2448,9 +2448,9 @@
    "creator": "Adam Nekola",
    "source": "https://polyhaven.com/a/vintage_microwave",
    "attribution": "\"Vintage Microwave\" by Adam Nekola, https://polyhaven.com/a/vintage_microwave. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/microwave-retro-fd5bffe2cc.glb",
-   "thumb": "thumb/microwave-retro-fd5bffe2cc.webp",
-   "bytes": 250800
+   "file": "glb/microwave-retro-76005a871d.glb",
+   "thumb": "thumb/microwave-retro-76005a871d.webp",
+   "bytes": 197140
   },
   {
    "id": "ph:vintage_electric_kettle",
@@ -2479,9 +2479,9 @@
    "creator": "SV Garip",
    "source": "https://polyhaven.com/a/vintage_electric_kettle",
    "attribution": "\"Vintage Electric Kettle\" by SV Garip, https://polyhaven.com/a/vintage_electric_kettle. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/kettle-784b168b36.glb",
-   "thumb": "thumb/kettle-784b168b36.webp",
-   "bytes": 372852
+   "file": "glb/kettle-67d497e99c.glb",
+   "thumb": "thumb/kettle-67d497e99c.webp",
+   "bytes": 285388
   },
   {
    "id": "ph:ceiling_fan",
@@ -2509,9 +2509,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/ceiling_fan",
    "attribution": "\"Ceiling Fan\" by Ulan Cabanilla, https://polyhaven.com/a/ceiling_fan. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ceiling-fan-1ad3ed2e9e.glb",
-   "thumb": "thumb/ceiling-fan-1ad3ed2e9e.webp",
-   "bytes": 361336
+   "file": "glb/ceiling-fan-e807340461.glb",
+   "thumb": "thumb/ceiling-fan-e807340461.webp",
+   "bytes": 289752
   },
   {
    "id": "ph:exterior_aircon_unit",
@@ -2539,9 +2539,9 @@
    "creator": "Monsta3D",
    "source": "https://polyhaven.com/a/exterior_aircon_unit",
    "attribution": "\"Exterior Aircon Unit\" by Monsta3D, https://polyhaven.com/a/exterior_aircon_unit. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/air-conditioning-unit-b0fa53d4cf.glb",
-   "thumb": "thumb/air-conditioning-unit-b0fa53d4cf.webp",
-   "bytes": 714184
+   "file": "glb/air-conditioning-unit-1f478ae774.glb",
+   "thumb": "thumb/air-conditioning-unit-1f478ae774.webp",
+   "bytes": 290460
   },
   {
    "id": "ph:scandinavian_masonry_heater",
@@ -2569,9 +2569,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/scandinavian_masonry_heater",
    "attribution": "\"Scandinavian Masonry Heater\" by Kuutti Siitonen, https://polyhaven.com/a/scandinavian_masonry_heater. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/masonry-heater-033706b055.glb",
-   "thumb": "thumb/masonry-heater-033706b055.webp",
-   "bytes": 374220
+   "file": "glb/masonry-heater-4a7a6630c1.glb",
+   "thumb": "thumb/masonry-heater-4a7a6630c1.webp",
+   "bytes": 282480
   },
   {
    "id": "ph:barrel_stove",
@@ -2600,9 +2600,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/barrel_stove",
    "attribution": "\"Barrel Stove\" by MP, https://polyhaven.com/a/barrel_stove. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/barrel-stove-88be1dc1fd.glb",
-   "thumb": "thumb/barrel-stove-88be1dc1fd.webp",
-   "bytes": 275748
+   "file": "glb/barrel-stove-908dc25b38.glb",
+   "thumb": "thumb/barrel-stove-908dc25b38.webp",
+   "bytes": 214528
   },
   {
    "id": "ph:Drill_01",
@@ -2628,9 +2628,9 @@
    "creator": "Fernando Quinn",
    "source": "https://polyhaven.com/a/Drill_01",
    "attribution": "\"Drill\" by Fernando Quinn, https://polyhaven.com/a/Drill_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cordless-drill-f1e5cf5049.glb",
-   "thumb": "thumb/cordless-drill-f1e5cf5049.webp",
-   "bytes": 175612
+   "file": "glb/cordless-drill-54f1186a4e.glb",
+   "thumb": "thumb/cordless-drill-54f1186a4e.webp",
+   "bytes": 102360
   },
   {
    "id": "ph:cross_pein_hammer",
@@ -2659,9 +2659,9 @@
    "creator": "Tics",
    "source": "https://polyhaven.com/a/cross_pein_hammer",
    "attribution": "\"Cross Pein Hammer\" by Tics, https://polyhaven.com/a/cross_pein_hammer. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/hammer-a7f5e585df.glb",
-   "thumb": "thumb/hammer-a7f5e585df.webp",
-   "bytes": 130840
+   "file": "glb/hammer-c694d6e5c1.glb",
+   "thumb": "thumb/hammer-c694d6e5c1.webp",
+   "bytes": 69192
   },
   {
    "id": "ph:sledgehammer_01",
@@ -2687,9 +2687,9 @@
    "creator": "Dylan Guzman",
    "source": "https://polyhaven.com/a/sledgehammer_01",
    "attribution": "\"Sledgehammer\" by Dylan Guzman, https://polyhaven.com/a/sledgehammer_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sledgehammer-96d83617be.glb",
-   "thumb": "thumb/sledgehammer-96d83617be.webp",
-   "bytes": 137096
+   "file": "glb/sledgehammer-4da37b8c5b.glb",
+   "thumb": "thumb/sledgehammer-4da37b8c5b.webp",
+   "bytes": 76148
   },
   {
    "id": "ph:wooden_hammer_01",
@@ -2718,9 +2718,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/wooden_hammer_01",
    "attribution": "\"Wooden Hammer\" by James Ray Cock, https://polyhaven.com/a/wooden_hammer_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/mallet-5789b6dd7e.glb",
-   "thumb": "thumb/mallet-5789b6dd7e.webp",
-   "bytes": 157468
+   "file": "glb/mallet-a004dba7e5.glb",
+   "thumb": "thumb/mallet-a004dba7e5.webp",
+   "bytes": 99296
   },
   {
    "id": "ph:adjustable_wrench",
@@ -2750,9 +2750,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/adjustable_wrench",
    "attribution": "\"Adjustable Wrench\" by Mateusz Sadek, https://polyhaven.com/a/adjustable_wrench. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/adjustable-spanner-2aae8b917e.glb",
-   "thumb": "thumb/adjustable-spanner-2aae8b917e.webp",
-   "bytes": 285140
+   "file": "glb/adjustable-spanner-17dd18f1cf.glb",
+   "thumb": "thumb/adjustable-spanner-17dd18f1cf.webp",
+   "bytes": 180056
   },
   {
    "id": "ph:combination_wrench",
@@ -2777,9 +2777,9 @@
    "creator": "BKS",
    "source": "https://polyhaven.com/a/combination_wrench",
    "attribution": "\"Combination Wrench\" by BKS, https://polyhaven.com/a/combination_wrench. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/spanner-57e18db50d.glb",
-   "thumb": "thumb/spanner-57e18db50d.webp",
-   "bytes": 134328
+   "file": "glb/spanner-c56b65ac3d.glb",
+   "thumb": "thumb/spanner-c56b65ac3d.webp",
+   "bytes": 75148
   },
   {
    "id": "ph:pipe_wrench",
@@ -2808,9 +2808,9 @@
    "creator": "Will Evarts",
    "source": "https://polyhaven.com/a/pipe_wrench",
    "attribution": "\"Pipe Wrench\" by Will Evarts, https://polyhaven.com/a/pipe_wrench. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pipe-wrench-9273cf4073.glb",
-   "thumb": "thumb/pipe-wrench-9273cf4073.webp",
-   "bytes": 382684
+   "file": "glb/pipe-wrench-e744c91622.glb",
+   "thumb": "thumb/pipe-wrench-e744c91622.webp",
+   "bytes": 255204
   },
   {
    "id": "ph:ratchet_wrench",
@@ -2840,9 +2840,9 @@
    "creator": "John Hutcheson",
    "source": "https://polyhaven.com/a/ratchet_wrench",
    "attribution": "\"Ratchet Wrench\" by John Hutcheson, https://polyhaven.com/a/ratchet_wrench. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/socket-wrench-8c6be8a7cc.glb",
-   "thumb": "thumb/socket-wrench-8c6be8a7cc.webp",
-   "bytes": 247604
+   "file": "glb/socket-wrench-7e0b6f8484.glb",
+   "thumb": "thumb/socket-wrench-7e0b6f8484.webp",
+   "bytes": 189456
   },
   {
    "id": "ph:pliers",
@@ -2869,9 +2869,9 @@
    "creator": "PierreB3D",
    "source": "https://polyhaven.com/a/pliers",
    "attribution": "\"Pliers\" by PierreB3D, https://polyhaven.com/a/pliers. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pliers-7d429e3c3b.glb",
-   "thumb": "thumb/pliers-7d429e3c3b.webp",
-   "bytes": 214248
+   "file": "glb/pliers-7d24e8deda.glb",
+   "thumb": "thumb/pliers-7d24e8deda.webp",
+   "bytes": 138244
   },
   {
    "id": "ph:bolt_cutters_01",
@@ -2899,9 +2899,9 @@
    "creator": "Yann Kervran, Antanas Kep",
    "source": "https://polyhaven.com/a/bolt_cutters_01",
    "attribution": "\"Bolt Cutters\" by Yann Kervran, Antanas Kep, https://polyhaven.com/a/bolt_cutters_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bolt-cutters-6116af007d.glb",
-   "thumb": "thumb/bolt-cutters-6116af007d.webp",
-   "bytes": 206868
+   "file": "glb/bolt-cutters-ef0906c8c9.glb",
+   "thumb": "thumb/bolt-cutters-ef0906c8c9.webp",
+   "bytes": 109432
   },
   {
    "id": "ph:screwdrivers_02",
@@ -2929,9 +2929,9 @@
    "creator": "BKS",
    "source": "https://polyhaven.com/a/screwdrivers_02",
    "attribution": "\"Screwdrivers\" by BKS, https://polyhaven.com/a/screwdrivers_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/screwdriver-set-68d33a1481.glb",
-   "thumb": "thumb/screwdriver-set-68d33a1481.webp",
-   "bytes": 198060
+   "file": "glb/screwdriver-set-6268910811.glb",
+   "thumb": "thumb/screwdriver-set-6268910811.webp",
+   "bytes": 113056
   },
   {
    "id": "ph:handsaw_wood",
@@ -2960,9 +2960,9 @@
    "creator": "Konrad Szałankiewicz",
    "source": "https://polyhaven.com/a/handsaw_wood",
    "attribution": "\"Handsaw Wood\" by Konrad Szałankiewicz, https://polyhaven.com/a/handsaw_wood. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/hand-saw-60ab5d7674.glb",
-   "thumb": "thumb/hand-saw-60ab5d7674.webp",
-   "bytes": 209024
+   "file": "glb/hand-saw-ec12395f16.glb",
+   "thumb": "thumb/hand-saw-ec12395f16.webp",
+   "bytes": 105932
   },
   {
    "id": "ph:rusted_hacksaw",
@@ -2988,9 +2988,9 @@
    "creator": "Dabou Master",
    "source": "https://polyhaven.com/a/rusted_hacksaw",
    "attribution": "\"Rusted Hacksaw\" by Dabou Master, https://polyhaven.com/a/rusted_hacksaw. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/hacksaw-a803292d95.glb",
-   "thumb": "thumb/hacksaw-a803292d95.webp",
-   "bytes": 265340
+   "file": "glb/hacksaw-05da9fcfb8.glb",
+   "thumb": "thumb/hacksaw-05da9fcfb8.webp",
+   "bytes": 184496
   },
   {
    "id": "ph:hand_plane_no4",
@@ -3020,9 +3020,9 @@
    "creator": "Satyaki Mandal",
    "source": "https://polyhaven.com/a/hand_plane_no4",
    "attribution": "\"Hand Plane No4\" by Satyaki Mandal, https://polyhaven.com/a/hand_plane_no4. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/hand-plane-9f40da3317.glb",
-   "thumb": "thumb/hand-plane-9f40da3317.webp",
-   "bytes": 291452
+   "file": "glb/hand-plane-414930ee21.glb",
+   "thumb": "thumb/hand-plane-414930ee21.webp",
+   "bytes": 199748
   },
   {
    "id": "ph:vintage_hand_drill",
@@ -3052,9 +3052,9 @@
    "creator": "Yann Kervran, Benjamin McDonnell",
    "source": "https://polyhaven.com/a/vintage_hand_drill",
    "attribution": "\"Vintage Hand Drill\" by Yann Kervran, Benjamin McDonnell, https://polyhaven.com/a/vintage_hand_drill. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/hand-drill-47ca5957a6.glb",
-   "thumb": "thumb/hand-drill-47ca5957a6.webp",
-   "bytes": 395404
+   "file": "glb/hand-drill-f528f39c6b.glb",
+   "thumb": "thumb/hand-drill-f528f39c6b.webp",
+   "bytes": 277412
   },
   {
    "id": "ph:crowbar_01",
@@ -3083,9 +3083,9 @@
    "creator": "Alexander Otterbeck",
    "source": "https://polyhaven.com/a/crowbar_01",
    "attribution": "\"Crowbar\" by Alexander Otterbeck, https://polyhaven.com/a/crowbar_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/crowbar-7f7483da21.glb",
-   "thumb": "thumb/crowbar-7f7483da21.webp",
-   "bytes": 138900
+   "file": "glb/crowbar-33df6d7fc7.glb",
+   "thumb": "thumb/crowbar-33df6d7fc7.webp",
+   "bytes": 69680
   },
   {
    "id": "ph:hatchet",
@@ -3113,9 +3113,9 @@
    "creator": "James Ray Cock, Ulan Cabanilla",
    "source": "https://polyhaven.com/a/hatchet",
    "attribution": "\"Hatchet\" by James Ray Cock, Ulan Cabanilla, https://polyhaven.com/a/hatchet. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/hatchet-623d96275f.glb",
-   "thumb": "thumb/hatchet-623d96275f.webp",
-   "bytes": 220300
+   "file": "glb/hatchet-7e9d00bc81.glb",
+   "thumb": "thumb/hatchet-7e9d00bc81.webp",
+   "bytes": 149292
   },
   {
    "id": "ph:wooden_axe_03",
@@ -3145,9 +3145,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/wooden_axe_03",
    "attribution": "\"Wooden Axe\" by Ulan Cabanilla, https://polyhaven.com/a/wooden_axe_03. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/axe-90ed411c44.glb",
-   "thumb": "thumb/axe-90ed411c44.webp",
-   "bytes": 190112
+   "file": "glb/axe-3ffc990cae.glb",
+   "thumb": "thumb/axe-3ffc990cae.webp",
+   "bytes": 109616
   },
   {
    "id": "ph:picke_dirty_01",
@@ -3176,9 +3176,9 @@
    "creator": "Dennis Halbeck",
    "source": "https://polyhaven.com/a/picke_dirty_01",
    "attribution": "\"Picke Dirty\" by Dennis Halbeck, https://polyhaven.com/a/picke_dirty_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pickaxe-814a94c28e.glb",
-   "thumb": "thumb/pickaxe-814a94c28e.webp",
-   "bytes": 227776
+   "file": "glb/pickaxe-a07b1e0345.glb",
+   "thumb": "thumb/pickaxe-a07b1e0345.webp",
+   "bytes": 143184
   },
   {
    "id": "ph:measuring_tape_01",
@@ -3205,9 +3205,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/measuring_tape_01",
    "attribution": "\"Measuring Tape\" by Kuutti Siitonen, https://polyhaven.com/a/measuring_tape_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tape-measure-e3c8ab8fe9.glb",
-   "thumb": "thumb/tape-measure-e3c8ab8fe9.webp",
-   "bytes": 159032
+   "file": "glb/tape-measure-439a34df43.glb",
+   "thumb": "thumb/tape-measure-439a34df43.webp",
+   "bytes": 99984
   },
   {
    "id": "ph:metal_toolbox",
@@ -3237,9 +3237,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/metal_toolbox",
    "attribution": "\"Metal Toolbox\" by Mateusz Sadek, https://polyhaven.com/a/metal_toolbox. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/metal-toolbox-43ab545a6c.glb",
-   "thumb": "thumb/metal-toolbox-43ab545a6c.webp",
-   "bytes": 383792
+   "file": "glb/metal-toolbox-6025b86388.glb",
+   "thumb": "thumb/metal-toolbox-6025b86388.webp",
+   "bytes": 314480
   },
   {
    "id": "ph:metal_tool_chest",
@@ -3269,9 +3269,9 @@
    "creator": "Yann Kervran, John Hutcheson",
    "source": "https://polyhaven.com/a/metal_tool_chest",
    "attribution": "\"Metal Tool Chest\" by Yann Kervran, John Hutcheson, https://polyhaven.com/a/metal_tool_chest. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tool-chest-3b0f05cff0.glb",
-   "thumb": "thumb/tool-chest-3b0f05cff0.webp",
-   "bytes": 386976
+   "file": "glb/tool-chest-2a5c68679a.glb",
+   "thumb": "thumb/tool-chest-2a5c68679a.webp",
+   "bytes": 313088
   },
   {
    "id": "ph:tool_cart",
@@ -3300,9 +3300,9 @@
    "creator": "Savva Zakharov",
    "source": "https://polyhaven.com/a/tool_cart",
    "attribution": "\"Tool Cart\" by Savva Zakharov, https://polyhaven.com/a/tool_cart. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tool-trolley-52ee13a1e7.glb",
-   "thumb": "thumb/tool-trolley-52ee13a1e7.webp",
-   "bytes": 414360
+   "file": "glb/tool-trolley-2122f3f27c.glb",
+   "thumb": "thumb/tool-trolley-2122f3f27c.webp",
+   "bytes": 329476
   },
   {
    "id": "ph:old_drill_press",
@@ -3329,9 +3329,9 @@
    "creator": "Harsh Vardhan Singh",
    "source": "https://polyhaven.com/a/old_drill_press",
    "attribution": "\"Old Drill Press\" by Harsh Vardhan Singh, https://polyhaven.com/a/old_drill_press. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pillar-drill-e8d9c0031d.glb",
-   "thumb": "thumb/pillar-drill-e8d9c0031d.webp",
-   "bytes": 389272
+   "file": "glb/pillar-drill-7593fe1453.glb",
+   "thumb": "thumb/pillar-drill-7593fe1453.webp",
+   "bytes": 329336
   },
   {
    "id": "ph:portable_generator",
@@ -3360,9 +3360,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/portable_generator",
    "attribution": "\"Portable Generator\" by James Ray Cock, https://polyhaven.com/a/portable_generator. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/generator-e03828fa27.glb",
-   "thumb": "thumb/generator-e03828fa27.webp",
-   "bytes": 533036
+   "file": "glb/generator-b2aa80132c.glb",
+   "thumb": "thumb/generator-b2aa80132c.webp",
+   "bytes": 405480
   },
   {
    "id": "ph:portable_welding_cart",
@@ -3391,9 +3391,9 @@
    "creator": "Georgii Gorbunov",
    "source": "https://polyhaven.com/a/portable_welding_cart",
    "attribution": "\"Portable Welding Cart\" by Georgii Gorbunov, https://polyhaven.com/a/portable_welding_cart. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/welder-9f73387e5f.glb",
-   "thumb": "thumb/welder-9f73387e5f.webp",
-   "bytes": 374316
+   "file": "glb/welder-2757f1148f.glb",
+   "thumb": "thumb/welder-2757f1148f.webp",
+   "bytes": 307368
   },
   {
    "id": "ph:ladder_sectioned_01",
@@ -3422,9 +3422,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/ladder_sectioned_01",
    "attribution": "\"Ladder Sectioned\" by MP, https://polyhaven.com/a/ladder_sectioned_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/extension-ladder-3267dab1e5.glb",
-   "thumb": "thumb/extension-ladder-3267dab1e5.webp",
-   "bytes": 403216
+   "file": "glb/extension-ladder-0293add7d3.glb",
+   "thumb": "thumb/extension-ladder-0293add7d3.webp",
+   "bytes": 330064
   },
   {
    "id": "ph:wooden_ladder",
@@ -3453,9 +3453,9 @@
    "creator": "Miroslav Turura",
    "source": "https://polyhaven.com/a/wooden_ladder",
    "attribution": "\"Wooden Ladder\" by Miroslav Turura, https://polyhaven.com/a/wooden_ladder. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-ladder-76dcb34677.glb",
-   "thumb": "thumb/wooden-ladder-76dcb34677.webp",
-   "bytes": 313688
+   "file": "glb/wooden-ladder-722b3bec0a.glb",
+   "thumb": "thumb/wooden-ladder-722b3bec0a.webp",
+   "bytes": 226696
   },
   {
    "id": "ph:hand_truck",
@@ -3485,9 +3485,9 @@
    "creator": "Mutanzom3D",
    "source": "https://polyhaven.com/a/hand_truck",
    "attribution": "\"Hand Truck\" by Mutanzom3D, https://polyhaven.com/a/hand_truck. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sack-truck-b047009136.glb",
-   "thumb": "thumb/sack-truck-b047009136.webp",
-   "bytes": 485100
+   "file": "glb/sack-truck-ba91fb8cd1.glb",
+   "thumb": "thumb/sack-truck-ba91fb8cd1.webp",
+   "bytes": 383088
   },
   {
    "id": "ph:tire_pump",
@@ -3516,9 +3516,9 @@
    "creator": "Garrison Gager",
    "source": "https://polyhaven.com/a/tire_pump",
    "attribution": "\"Tire Pump\" by Garrison Gager, https://polyhaven.com/a/tire_pump. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/foot-pump-549623e4d1.glb",
-   "thumb": "thumb/foot-pump-549623e4d1.webp",
-   "bytes": 234924
+   "file": "glb/foot-pump-7a4fb751ea.glb",
+   "thumb": "thumb/foot-pump-7a4fb751ea.webp",
+   "bytes": 170044
   },
   {
    "id": "ph:propane_torch",
@@ -3547,9 +3547,9 @@
    "creator": "Jan W",
    "source": "https://polyhaven.com/a/propane_torch",
    "attribution": "\"Propane Torch\" by Jan W, https://polyhaven.com/a/propane_torch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/blowtorch-6e3636b9a1.glb",
-   "thumb": "thumb/blowtorch-6e3636b9a1.webp",
-   "bytes": 182856
+   "file": "glb/blowtorch-65d73863b8.glb",
+   "thumb": "thumb/blowtorch-65d73863b8.webp",
+   "bytes": 123404
   },
   {
    "id": "ph:retro_multimeter",
@@ -3578,9 +3578,9 @@
    "creator": "elli moeller",
    "source": "https://polyhaven.com/a/retro_multimeter",
    "attribution": "\"Retro Multimeter\" by elli moeller, https://polyhaven.com/a/retro_multimeter. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/multimeter-c8bca95ea2.glb",
-   "thumb": "thumb/multimeter-c8bca95ea2.webp",
-   "bytes": 287080
+   "file": "glb/multimeter-392a66a1f9.glb",
+   "thumb": "thumb/multimeter-392a66a1f9.webp",
+   "bytes": 243532
   },
   {
    "id": "ph:magnifying_glass_01",
@@ -3609,9 +3609,9 @@
    "creator": "Nazar Borodavka",
    "source": "https://polyhaven.com/a/magnifying_glass_01",
    "attribution": "\"Magnifying Glass\" by Nazar Borodavka, https://polyhaven.com/a/magnifying_glass_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/magnifying-glass-26a271bf73.glb",
-   "thumb": "thumb/magnifying-glass-26a271bf73.webp",
-   "bytes": 170808
+   "file": "glb/magnifying-glass-e784b92d99.glb",
+   "thumb": "thumb/magnifying-glass-e784b92d99.webp",
+   "bytes": 145592
   },
   {
    "id": "ph:binoculars",
@@ -3637,9 +3637,9 @@
    "creator": "Derek Wight",
    "source": "https://polyhaven.com/a/binoculars",
    "attribution": "\"Binoculars\" by Derek Wight, https://polyhaven.com/a/binoculars. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/binoculars-ff015aad58.glb",
-   "thumb": "thumb/binoculars-ff015aad58.webp",
-   "bytes": 368352
+   "file": "glb/binoculars-890617b505.glb",
+   "thumb": "thumb/binoculars-890617b505.webp",
+   "bytes": 323116
   },
   {
    "id": "ph:industrial_microscope",
@@ -3665,9 +3665,9 @@
    "creator": "Lukas Walzer",
    "source": "https://polyhaven.com/a/industrial_microscope",
    "attribution": "\"Industrial Microscope\" by Lukas Walzer, https://polyhaven.com/a/industrial_microscope. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/microscope-0fa8d0c460.glb",
-   "thumb": "thumb/microscope-0fa8d0c460.webp",
-   "bytes": 468464
+   "file": "glb/microscope-2d262c712c.glb",
+   "thumb": "thumb/microscope-2d262c712c.webp",
+   "bytes": 371304
   },
   {
    "id": "ph:plastic_broom",
@@ -3692,9 +3692,9 @@
    "creator": "L",
    "source": "https://polyhaven.com/a/plastic_broom",
    "attribution": "\"Plastic Broom\" by L, https://polyhaven.com/a/plastic_broom. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/broom-8be299ac15.glb",
-   "thumb": "thumb/broom-8be299ac15.webp",
-   "bytes": 320288
+   "file": "glb/broom-b69a4e7f5b.glb",
+   "thumb": "thumb/broom-b69a4e7f5b.webp",
+   "bytes": 296032
   },
   {
    "id": "ph:garden_gnome",
@@ -3723,9 +3723,9 @@
    "creator": "Bhargav Kubal",
    "source": "https://polyhaven.com/a/garden_gnome",
    "attribution": "\"Garden Gnome\" by Bhargav Kubal, https://polyhaven.com/a/garden_gnome. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garden-gnome-8beb19fe9e.glb",
-   "thumb": "thumb/garden-gnome-8beb19fe9e.webp",
-   "bytes": 361140
+   "file": "glb/garden-gnome-6f2c5b05e8.glb",
+   "thumb": "thumb/garden-gnome-6f2c5b05e8.webp",
+   "bytes": 266332
   },
   {
    "id": "ph:garden_hose_wall_mounted_01",
@@ -3754,9 +3754,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/garden_hose_wall_mounted_01",
    "attribution": "\"Garden Hose Wall Mounted\" by Kuutti Siitonen, https://polyhaven.com/a/garden_hose_wall_mounted_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garden-hose-58059f2988.glb",
-   "thumb": "thumb/garden-hose-58059f2988.webp",
-   "bytes": 315808
+   "file": "glb/garden-hose-352cdddc0e.glb",
+   "thumb": "thumb/garden-hose-352cdddc0e.webp",
+   "bytes": 242068
   },
   {
    "id": "ph:garden_sprinkler_01",
@@ -3786,9 +3786,9 @@
    "creator": "Amal Kumar",
    "source": "https://polyhaven.com/a/garden_sprinkler_01",
    "attribution": "\"Garden Sprinkler\" by Amal Kumar, https://polyhaven.com/a/garden_sprinkler_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garden-sprinkler-b9aa40d477.glb",
-   "thumb": "thumb/garden-sprinkler-b9aa40d477.webp",
-   "bytes": 383136
+   "file": "glb/garden-sprinkler-13fa578efa.glb",
+   "thumb": "thumb/garden-sprinkler-13fa578efa.webp",
+   "bytes": 266948
   },
   {
    "id": "ph:watering_can_metal_01",
@@ -3816,9 +3816,9 @@
    "creator": "Charles Nderitu",
    "source": "https://polyhaven.com/a/watering_can_metal_01",
    "attribution": "\"Watering Can Metal\" by Charles Nderitu, https://polyhaven.com/a/watering_can_metal_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/watering-can-9899a94a42.glb",
-   "thumb": "thumb/watering-can-9899a94a42.webp",
-   "bytes": 367584
+   "file": "glb/watering-can-647acdc646.glb",
+   "thumb": "thumb/watering-can-647acdc646.webp",
+   "bytes": 271220
   },
   {
    "id": "ph:rusted_spade_01",
@@ -3847,9 +3847,9 @@
    "creator": "Blemonade",
    "source": "https://polyhaven.com/a/rusted_spade_01",
    "attribution": "\"Rusted Spade\" by Blemonade, https://polyhaven.com/a/rusted_spade_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garden-spade-d1f7ecc292.glb",
-   "thumb": "thumb/garden-spade-d1f7ecc292.webp",
-   "bytes": 311628
+   "file": "glb/garden-spade-75e2f57135.glb",
+   "thumb": "thumb/garden-spade-75e2f57135.webp",
+   "bytes": 233496
   },
   {
    "id": "ph:trowel_01",
@@ -3878,9 +3878,9 @@
    "creator": "Satyaki Mandal",
    "source": "https://polyhaven.com/a/trowel_01",
    "attribution": "\"Trowel\" by Satyaki Mandal, https://polyhaven.com/a/trowel_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/trowel-65bd72c423.glb",
-   "thumb": "thumb/trowel-65bd72c423.webp",
-   "bytes": 199600
+   "file": "glb/trowel-e3bc2163be.glb",
+   "thumb": "thumb/trowel-e3bc2163be.webp",
+   "bytes": 125472
   },
   {
    "id": "ph:planter_box_01",
@@ -3910,9 +3910,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/planter_box_01",
    "attribution": "\"Planter Box\" by James Ray Cock, https://polyhaven.com/a/planter_box_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/planter-35cfd2cd5b.glb",
-   "thumb": "thumb/planter-35cfd2cd5b.webp",
-   "bytes": 300188
+   "file": "glb/planter-6974887ae5.glb",
+   "thumb": "thumb/planter-6974887ae5.webp",
+   "bytes": 213076
   },
   {
    "id": "ph:planter_box_03",
@@ -3942,9 +3942,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/planter_box_03",
    "attribution": "\"Planter Box\" by James Ray Cock, https://polyhaven.com/a/planter_box_03. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-planter-e53fcb7ea2.glb",
-   "thumb": "thumb/wooden-planter-e53fcb7ea2.webp",
-   "bytes": 408924
+   "file": "glb/wooden-planter-40bffd4a04.glb",
+   "thumb": "thumb/wooden-planter-40bffd4a04.webp",
+   "bytes": 313388
   },
   {
    "id": "ph:planter_pot_clay",
@@ -3974,9 +3974,9 @@
    "creator": "Amal Kumar",
    "source": "https://polyhaven.com/a/planter_pot_clay",
    "attribution": "\"Planter Pot Clay\" by Amal Kumar, https://polyhaven.com/a/planter_pot_clay. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/terracotta-pot-0eda6da0f9.glb",
-   "thumb": "thumb/terracotta-pot-0eda6da0f9.webp",
-   "bytes": 142588
+   "file": "glb/terracotta-pot-d7e51f18f4.glb",
+   "thumb": "thumb/terracotta-pot-d7e51f18f4.webp",
+   "bytes": 81528
   },
   {
    "id": "ph:potted_plant_04",
@@ -4005,9 +4005,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/potted_plant_04",
    "attribution": "\"Potted Plant\" by James Ray Cock, https://polyhaven.com/a/potted_plant_04. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/houseplant-915acfc76e.glb",
-   "thumb": "thumb/houseplant-915acfc76e.webp",
-   "bytes": 325856
+   "file": "glb/houseplant-795655deaf.glb",
+   "thumb": "thumb/houseplant-795655deaf.webp",
+   "bytes": 217488
   },
   {
    "id": "ph:stone_fire_pit",
@@ -4037,9 +4037,9 @@
    "creator": "Sebastian Platen",
    "source": "https://polyhaven.com/a/stone_fire_pit",
    "attribution": "\"Stone Fire Pit\" by Sebastian Platen, https://polyhaven.com/a/stone_fire_pit. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/fire-pit-f3088d9c48.glb",
-   "thumb": "thumb/fire-pit-f3088d9c48.webp",
-   "bytes": 230788
+   "file": "glb/fire-pit-3151539813.glb",
+   "thumb": "thumb/fire-pit-3151539813.webp",
+   "bytes": 116368
   },
   {
    "id": "ph:wooden_picnic_table",
@@ -4068,9 +4068,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/wooden_picnic_table",
    "attribution": "\"Wooden Picnic Table\" by Ulan Cabanilla, https://polyhaven.com/a/wooden_picnic_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/picnic-table-6b80033ddc.glb",
-   "thumb": "thumb/picnic-table-6b80033ddc.webp",
-   "bytes": 354760
+   "file": "glb/picnic-table-bf111d341b.glb",
+   "thumb": "thumb/picnic-table-bf111d341b.webp",
+   "bytes": 242820
   },
   {
    "id": "ph:outdoor_table_chair_set_01",
@@ -4100,9 +4100,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/outdoor_table_chair_set_01",
    "attribution": "\"Outdoor Table Chair Set\" by James Ray Cock, https://polyhaven.com/a/outdoor_table_chair_set_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/patio-table-and-chairs-6e73bab081.glb",
-   "thumb": "thumb/patio-table-and-chairs-6e73bab081.webp",
-   "bytes": 455524
+   "file": "glb/patio-table-and-chairs-1586558aa7.glb",
+   "thumb": "thumb/patio-table-and-chairs-1586558aa7.webp",
+   "bytes": 354608
   },
   {
    "id": "ph:plastic_monobloc_chair_01",
@@ -4130,9 +4130,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/plastic_monobloc_chair_01",
    "attribution": "\"Plastic Monobloc Chair\" by Kuutti Siitonen, https://polyhaven.com/a/plastic_monobloc_chair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garden-chair-plastic-f8031aae44.glb",
-   "thumb": "thumb/garden-chair-plastic-f8031aae44.webp",
-   "bytes": 223564
+   "file": "glb/garden-chair-plastic-48663f0b31.glb",
+   "thumb": "thumb/garden-chair-plastic-48663f0b31.webp",
+   "bytes": 132940
   },
   {
    "id": "ph:concrete_cat_statue",
@@ -4161,9 +4161,9 @@
    "creator": "Rico Cilliers, Riley Queen",
    "source": "https://polyhaven.com/a/concrete_cat_statue",
    "attribution": "\"Concrete Cat Statue\" by Rico Cilliers, Riley Queen, https://polyhaven.com/a/concrete_cat_statue. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/garden-statue-cat-c5632e6230.glb",
-   "thumb": "thumb/garden-statue-cat-c5632e6230.webp",
-   "bytes": 393992
+   "file": "glb/garden-statue-cat-a50a54656b.glb",
+   "thumb": "thumb/garden-statue-cat-a50a54656b.webp",
+   "bytes": 260308
   },
   {
    "id": "ph:large_iron_gate",
@@ -4191,9 +4191,9 @@
    "creator": "Josh Dean",
    "source": "https://polyhaven.com/a/large_iron_gate",
    "attribution": "\"Large Iron Gate\" by Josh Dean, https://polyhaven.com/a/large_iron_gate. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/iron-gates-b8e0183989.glb",
-   "thumb": "thumb/iron-gates-b8e0183989.webp",
-   "bytes": 354248
+   "file": "glb/iron-gates-13ab30c485.glb",
+   "thumb": "thumb/iron-gates-13ab30c485.webp",
+   "bytes": 272128
   },
   {
    "id": "ph:wooden_bucket_01",
@@ -4221,9 +4221,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/wooden_bucket_01",
    "attribution": "\"Wooden Bucket\" by James Ray Cock, https://polyhaven.com/a/wooden_bucket_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-bucket-f68f67adf5.glb",
-   "thumb": "thumb/wooden-bucket-f68f67adf5.webp",
-   "bytes": 232644
+   "file": "glb/wooden-bucket-5ae2c44f3a.glb",
+   "thumb": "thumb/wooden-bucket-5ae2c44f3a.webp",
+   "bytes": 148752
   },
   {
    "id": "ph:wicker_basket_01",
@@ -4252,9 +4252,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/wicker_basket_01",
    "attribution": "\"Wicker Basket\" by Kuutti Siitonen, https://polyhaven.com/a/wicker_basket_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wicker-basket-5775e39f75.glb",
-   "thumb": "thumb/wicker-basket-5775e39f75.webp",
-   "bytes": 359600
+   "file": "glb/wicker-basket-9f884b64bf.glb",
+   "thumb": "thumb/wicker-basket-9f884b64bf.webp",
+   "bytes": 282292
   },
   {
    "id": "ph:Barrel_01",
@@ -4283,9 +4283,9 @@
    "creator": "Jorge Camacho",
    "source": "https://polyhaven.com/a/Barrel_01",
    "attribution": "\"Barrel_01\" by Jorge Camacho, https://polyhaven.com/a/Barrel_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/oil-drum-9db0b1062c.glb",
-   "thumb": "thumb/oil-drum-9db0b1062c.webp",
-   "bytes": 188728
+   "file": "glb/oil-drum-47698d3b68.glb",
+   "thumb": "thumb/oil-drum-47698d3b68.webp",
+   "bytes": 98700
   },
   {
    "id": "ph:propane_tank",
@@ -4314,9 +4314,9 @@
    "creator": "Slinc",
    "source": "https://polyhaven.com/a/propane_tank",
    "attribution": "\"Propane Tank\" by Slinc, https://polyhaven.com/a/propane_tank. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/gas-bottle-584bba04b0.glb",
-   "thumb": "thumb/gas-bottle-584bba04b0.webp",
-   "bytes": 228808
+   "file": "glb/gas-bottle-9aa963f1ad.glb",
+   "thumb": "thumb/gas-bottle-9aa963f1ad.webp",
+   "bytes": 156164
   },
   {
    "id": "ph:metal_jerrycan",
@@ -4346,9 +4346,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/metal_jerrycan",
    "attribution": "\"Metal Jerrycan\" by Sean Buckley, https://polyhaven.com/a/metal_jerrycan. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/jerry-can-90b45cd000.glb",
-   "thumb": "thumb/jerry-can-90b45cd000.webp",
-   "bytes": 342504
+   "file": "glb/jerry-can-2c1d3b5524.glb",
+   "thumb": "thumb/jerry-can-2c1d3b5524.webp",
+   "bytes": 252780
   },
   {
    "id": "ph:rubber_boots",
@@ -4377,9 +4377,9 @@
    "creator": "L",
    "source": "https://polyhaven.com/a/rubber_boots",
    "attribution": "\"Rubber Boots\" by L, https://polyhaven.com/a/rubber_boots. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wellington-boots-930c57eacd.glb",
-   "thumb": "thumb/wellington-boots-930c57eacd.webp",
-   "bytes": 304932
+   "file": "glb/wellington-boots-f70e32ba45.glb",
+   "thumb": "thumb/wellington-boots-f70e32ba45.webp",
+   "bytes": 252664
   },
   {
    "id": "ph:brass_pan_01",
@@ -4409,9 +4409,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/brass_pan_01",
    "attribution": "\"Brass Pan\" by Rico Cilliers, https://polyhaven.com/a/brass_pan_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-pan-bbde55adaf.glb",
-   "thumb": "thumb/brass-pan-bbde55adaf.webp",
-   "bytes": 168884
+   "file": "glb/brass-pan-9fdcac2d70.glb",
+   "thumb": "thumb/brass-pan-9fdcac2d70.webp",
+   "bytes": 109660
   },
   {
    "id": "ph:brass_pot_01",
@@ -4440,9 +4440,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/brass_pot_01",
    "attribution": "\"Brass Pot\" by Rico Cilliers, https://polyhaven.com/a/brass_pot_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-cooking-pot-3dc224703e.glb",
-   "thumb": "thumb/brass-cooking-pot-3dc224703e.webp",
-   "bytes": 142944
+   "file": "glb/brass-cooking-pot-9e370fbaa0.glb",
+   "thumb": "thumb/brass-cooking-pot-9e370fbaa0.webp",
+   "bytes": 92068
   },
   {
    "id": "ph:pot_enamel_01",
@@ -4471,9 +4471,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/pot_enamel_01",
    "attribution": "\"Pot Enamel\" by Kuutti Siitonen, https://polyhaven.com/a/pot_enamel_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/enamel-pot-77c5336e0a.glb",
-   "thumb": "thumb/enamel-pot-77c5336e0a.webp",
-   "bytes": 264092
+   "file": "glb/enamel-pot-e95740b1a7.glb",
+   "thumb": "thumb/enamel-pot-e95740b1a7.webp",
+   "bytes": 217712
   },
   {
    "id": "ph:tea_set_01",
@@ -4504,9 +4504,9 @@
    "creator": "James Ray Cock, Rico Cilliers, Jurita Burger",
    "source": "https://polyhaven.com/a/tea_set_01",
    "attribution": "\"Tea Set\" by James Ray Cock, Rico Cilliers, Jurita Burger, https://polyhaven.com/a/tea_set_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tea-set-388ff08c15.glb",
-   "thumb": "thumb/tea-set-388ff08c15.webp",
-   "bytes": 288984
+   "file": "glb/tea-set-464272eb18.glb",
+   "thumb": "thumb/tea-set-464272eb18.webp",
+   "bytes": 240996
   },
   {
    "id": "ph:jug_01",
@@ -4535,9 +4535,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/jug_01",
    "attribution": "\"Jug\" by Kuutti Siitonen, https://polyhaven.com/a/jug_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/jug-9c0f9f0490.glb",
-   "thumb": "thumb/jug-9c0f9f0490.webp",
-   "bytes": 137228
+   "file": "glb/jug-63d562feb9.glb",
+   "thumb": "thumb/jug-63d562feb9.webp",
+   "bytes": 113088
   },
   {
    "id": "ph:wooden_bowl_01",
@@ -4564,9 +4564,9 @@
    "creator": "Oliver Harries",
    "source": "https://polyhaven.com/a/wooden_bowl_01",
    "attribution": "\"Wooden Bowl\" by Oliver Harries, https://polyhaven.com/a/wooden_bowl_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-bowl-0dd4a546bb.glb",
-   "thumb": "thumb/wooden-bowl-0dd4a546bb.webp",
-   "bytes": 284312
+   "file": "glb/wooden-bowl-ca067114cb.glb",
+   "thumb": "thumb/wooden-bowl-ca067114cb.webp",
+   "bytes": 223028
   },
   {
    "id": "ph:wooden_cutting_board",
@@ -4595,9 +4595,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/wooden_cutting_board",
    "attribution": "\"Wooden Cutting Board\" by Kuutti Siitonen, https://polyhaven.com/a/wooden_cutting_board. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chopping-board-88fe3399cb.glb",
-   "thumb": "thumb/chopping-board-88fe3399cb.webp",
-   "bytes": 160008
+   "file": "glb/chopping-board-0405a78784.glb",
+   "thumb": "thumb/chopping-board-0405a78784.webp",
+   "bytes": 93852
   },
   {
    "id": "ph:plastic_thermos",
@@ -4624,9 +4624,9 @@
    "creator": "PierreB3D",
    "source": "https://polyhaven.com/a/plastic_thermos",
    "attribution": "\"Plastic Thermos\" by PierreB3D, https://polyhaven.com/a/plastic_thermos. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/flask-2a192f27fe.glb",
-   "thumb": "thumb/flask-2a192f27fe.webp",
-   "bytes": 184984
+   "file": "glb/flask-fc3be317d0.glb",
+   "thumb": "thumb/flask-fc3be317d0.webp",
+   "bytes": 139476
   },
   {
    "id": "ph:wine_bottles_01",
@@ -4654,9 +4654,9 @@
    "creator": "Rico Cilliers, Jurita Burger",
    "source": "https://polyhaven.com/a/wine_bottles_01",
    "attribution": "\"Wine Bottles\" by Rico Cilliers, Jurita Burger, https://polyhaven.com/a/wine_bottles_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wine-bottles-badcbe8916.glb",
-   "thumb": "thumb/wine-bottles-badcbe8916.webp",
-   "bytes": 422848
+   "file": "glb/wine-bottles-be70fd694a.glb",
+   "thumb": "thumb/wine-bottles-be70fd694a.webp",
+   "bytes": 282568
   },
   {
    "id": "ph:football",
@@ -4685,9 +4685,9 @@
    "creator": "Amal Kumar",
    "source": "https://polyhaven.com/a/football",
    "attribution": "\"Football\" by Amal Kumar, https://polyhaven.com/a/football. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/football-9af241d364.glb",
-   "thumb": "thumb/football-9af241d364.webp",
-   "bytes": 244380
+   "file": "glb/football-5133fde162.glb",
+   "thumb": "thumb/football-5133fde162.webp",
+   "bytes": 129544
   },
   {
    "id": "ph:american_football",
@@ -4716,9 +4716,9 @@
    "creator": "Riley Queen",
    "source": "https://polyhaven.com/a/american_football",
    "attribution": "\"American Football\" by Riley Queen, https://polyhaven.com/a/american_football. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/american-football-b2e40b171f.glb",
-   "thumb": "thumb/american-football-b2e40b171f.webp",
-   "bytes": 261528
+   "file": "glb/american-football-424d3fb6af.glb",
+   "thumb": "thumb/american-football-424d3fb6af.webp",
+   "bytes": 145152
   },
   {
    "id": "ph:baseball_bat",
@@ -4747,9 +4747,9 @@
    "creator": "Enrique Martín",
    "source": "https://polyhaven.com/a/baseball_bat",
    "attribution": "\"Baseball Bat\" by Enrique Martín, https://polyhaven.com/a/baseball_bat. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/baseball-bat-f8ec82d5fd.glb",
-   "thumb": "thumb/baseball-bat-f8ec82d5fd.webp",
-   "bytes": 118956
+   "file": "glb/baseball-bat-a0bed46159.glb",
+   "thumb": "thumb/baseball-bat-a0bed46159.webp",
+   "bytes": 76208
   },
   {
    "id": "ph:baseball_01",
@@ -4777,9 +4777,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/baseball_01",
    "attribution": "\"Baseball\" by Rico Cilliers, https://polyhaven.com/a/baseball_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/baseball-5910ad7896.glb",
-   "thumb": "thumb/baseball-5910ad7896.webp",
-   "bytes": 372468
+   "file": "glb/baseball-95548a64ee.glb",
+   "thumb": "thumb/baseball-95548a64ee.webp",
+   "bytes": 255636
   },
   {
    "id": "ph:dartboard",
@@ -4807,9 +4807,9 @@
    "creator": "Satyaki Mandal",
    "source": "https://polyhaven.com/a/dartboard",
    "attribution": "\"Dartboard\" by Satyaki Mandal, https://polyhaven.com/a/dartboard. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/dartboard-c24c325746.glb",
-   "thumb": "thumb/dartboard-c24c325746.webp",
-   "bytes": 287752
+   "file": "glb/dartboard-14586b419f.glb",
+   "thumb": "thumb/dartboard-14586b419f.webp",
+   "bytes": 170736
   },
   {
    "id": "ph:life_jacket",
@@ -4839,9 +4839,9 @@
    "creator": "PierreB3D",
    "source": "https://polyhaven.com/a/life_jacket",
    "attribution": "\"Life Jacket\" by PierreB3D, https://polyhaven.com/a/life_jacket. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/life-jacket-ab587b10a0.glb",
-   "thumb": "thumb/life-jacket-ab587b10a0.webp",
-   "bytes": 295864
+   "file": "glb/life-jacket-a36891db9c.glb",
+   "thumb": "thumb/life-jacket-a36891db9c.webp",
+   "bytes": 218068
   },
   {
    "id": "ph:lifebuoy",
@@ -4870,9 +4870,9 @@
    "creator": "Hank Kaamura",
    "source": "https://polyhaven.com/a/lifebuoy",
    "attribution": "\"Lifebuoy\" by Hank Kaamura, https://polyhaven.com/a/lifebuoy. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/lifebuoy-68351573e6.glb",
-   "thumb": "thumb/lifebuoy-68351573e6.webp",
-   "bytes": 337976
+   "file": "glb/lifebuoy-3efe204d02.glb",
+   "thumb": "thumb/lifebuoy-3efe204d02.webp",
+   "bytes": 227432
   },
   {
    "id": "ph:chess_set",
@@ -4902,9 +4902,9 @@
    "creator": "Riley Queen",
    "source": "https://polyhaven.com/a/chess_set",
    "attribution": "\"Chess Set\" by Riley Queen, https://polyhaven.com/a/chess_set. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chess-set-a1c24c72dc.glb",
-   "thumb": "thumb/chess-set-a1c24c72dc.webp",
-   "bytes": 601244
+   "file": "glb/chess-set-a1bb6442e8.glb",
+   "thumb": "thumb/chess-set-a1bb6442e8.webp",
+   "bytes": 390296
   },
   {
    "id": "ph:sungka_board",
@@ -4933,9 +4933,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/sungka_board",
    "attribution": "\"Sungka Board\" by Ulan Cabanilla, https://polyhaven.com/a/sungka_board. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/mancala-board-abaca9d924.glb",
-   "thumb": "thumb/mancala-board-abaca9d924.webp",
-   "bytes": 183772
+   "file": "glb/mancala-board-900679c238.glb",
+   "thumb": "thumb/mancala-board-900679c238.webp",
+   "bytes": 144236
   },
   {
    "id": "ph:rubber_duck_toy",
@@ -4964,9 +4964,9 @@
    "creator": "Plat251",
    "source": "https://polyhaven.com/a/rubber_duck_toy",
    "attribution": "\"Rubber Duck Toy\" by Plat251, https://polyhaven.com/a/rubber_duck_toy. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/rubber-duck-d0c0d58fb7.glb",
-   "thumb": "thumb/rubber-duck-d0c0d58fb7.webp",
-   "bytes": 110584
+   "file": "glb/rubber-duck-8276556260.glb",
+   "thumb": "thumb/rubber-duck-8276556260.webp",
+   "bytes": 89404
   },
   {
    "id": "ph:wheelchair_01",
@@ -4994,9 +4994,9 @@
    "creator": "Garreth Dean",
    "source": "https://polyhaven.com/a/wheelchair_01",
    "attribution": "\"Wheelchair\" by Garreth Dean, https://polyhaven.com/a/wheelchair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wheelchair-3b517b750e.glb",
-   "thumb": "thumb/wheelchair-3b517b750e.webp",
-   "bytes": 429880
+   "file": "glb/wheelchair-c635197c4f.glb",
+   "thumb": "thumb/wheelchair-c635197c4f.webp",
+   "bytes": 331588
   },
   {
    "id": "ph:vintage_crutches_01",
@@ -5024,9 +5024,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/vintage_crutches_01",
    "attribution": "\"Vintage Crutches\" by James Ray Cock, https://polyhaven.com/a/vintage_crutches_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/crutches-276f71339f.glb",
-   "thumb": "thumb/crutches-276f71339f.webp",
-   "bytes": 307300
+   "file": "glb/crutches-ef4016aebd.glb",
+   "thumb": "thumb/crutches-ef4016aebd.webp",
+   "bytes": 227468
   },
   {
    "id": "ph:medical_box",
@@ -5054,9 +5054,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/medical_box",
    "attribution": "\"Medical Box\" by Ulan Cabanilla, https://polyhaven.com/a/medical_box. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/first-aid-kit-9271ae5e0b.glb",
-   "thumb": "thumb/first-aid-kit-9271ae5e0b.webp",
-   "bytes": 200928
+   "file": "glb/first-aid-kit-52e54a4cc9.glb",
+   "thumb": "thumb/first-aid-kit-52e54a4cc9.webp",
+   "bytes": 126568
   },
   {
    "id": "ph:round_spectacles",
@@ -5084,9 +5084,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/round_spectacles",
    "attribution": "\"Round Spectacles\" by Sean Buckley, https://polyhaven.com/a/round_spectacles. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/glasses-93536ee5b8.glb",
-   "thumb": "thumb/glasses-93536ee5b8.webp",
-   "bytes": 380612
+   "file": "glb/glasses-cc453b0d30.glb",
+   "thumb": "thumb/glasses-cc453b0d30.webp",
+   "bytes": 299404
   },
   {
    "id": "ph:CashRegister_01",
@@ -5116,9 +5116,9 @@
    "creator": "Joe Seabuhr",
    "source": "https://polyhaven.com/a/CashRegister_01",
    "attribution": "\"Cash Register\" by Joe Seabuhr, https://polyhaven.com/a/CashRegister_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cash-register-fbd5c69170.glb",
-   "thumb": "thumb/cash-register-fbd5c69170.webp",
-   "bytes": 448840
+   "file": "glb/cash-register-457d194db8.glb",
+   "thumb": "thumb/cash-register-457d194db8.webp",
+   "bytes": 340204
   },
   {
    "id": "ph:CoffeeCart_01",
@@ -5149,9 +5149,9 @@
    "creator": "Joe Seabuhr",
    "source": "https://polyhaven.com/a/CoffeeCart_01",
    "attribution": "\"Coffee Cart\" by Joe Seabuhr, https://polyhaven.com/a/CoffeeCart_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/coffee-cart-fc75801d2e.glb",
-   "thumb": "thumb/coffee-cart-fc75801d2e.webp",
-   "bytes": 564276
+   "file": "glb/coffee-cart-8cae2ebff0.glb",
+   "thumb": "thumb/coffee-cart-8cae2ebff0.webp",
+   "bytes": 395552
   },
   {
    "id": "ph:BarberShopChair_01",
@@ -5179,9 +5179,9 @@
    "creator": "Fernando Quinn",
    "source": "https://polyhaven.com/a/BarberShopChair_01",
    "attribution": "\"Barber Shop Chair\" by Fernando Quinn, https://polyhaven.com/a/BarberShopChair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/barber-chair-0b487ef8cc.glb",
-   "thumb": "thumb/barber-chair-0b487ef8cc.webp",
-   "bytes": 367216
+   "file": "glb/barber-chair-b92515a7ff.glb",
+   "thumb": "thumb/barber-chair-b92515a7ff.webp",
+   "bytes": 259656
   },
   {
    "id": "ph:standing_chalkboard_01",
@@ -5211,9 +5211,9 @@
    "creator": "ParzivalCG",
    "source": "https://polyhaven.com/a/standing_chalkboard_01",
    "attribution": "\"Standing Chalkboard\" by ParzivalCG, https://polyhaven.com/a/standing_chalkboard_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/a-board-sign-ef4d9c820b.glb",
-   "thumb": "thumb/a-board-sign-ef4d9c820b.webp",
-   "bytes": 176480
+   "file": "glb/a-board-sign-62c3130c21.glb",
+   "thumb": "thumb/a-board-sign-62c3130c21.webp",
+   "bytes": 106488
   },
   {
    "id": "ph:industrial_storage_cart",
@@ -5243,9 +5243,9 @@
    "creator": "Jule Bielitz",
    "source": "https://polyhaven.com/a/industrial_storage_cart",
    "attribution": "\"Industrial Storage Cart\" by Jule Bielitz, https://polyhaven.com/a/industrial_storage_cart. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/storage-trolley-7a0c36f179.glb",
-   "thumb": "thumb/storage-trolley-7a0c36f179.webp",
-   "bytes": 407108
+   "file": "glb/storage-trolley-5bbbb1e3ca.glb",
+   "thumb": "thumb/storage-trolley-5bbbb1e3ca.webp",
+   "bytes": 359976
   },
   {
    "id": "ph:cardboard_box_01",
@@ -5276,9 +5276,9 @@
    "creator": "Rahul Chaudhary",
    "source": "https://polyhaven.com/a/cardboard_box_01",
    "attribution": "\"Cardboard Box\" by Rahul Chaudhary, https://polyhaven.com/a/cardboard_box_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/stock-boxes-cf3abfdca4.glb",
-   "thumb": "thumb/stock-boxes-cf3abfdca4.webp",
-   "bytes": 323368
+   "file": "glb/stock-boxes-c483658d2f.glb",
+   "thumb": "thumb/stock-boxes-c483658d2f.webp",
+   "bytes": 235588
   },
   {
    "id": "ph:wooden_crate_01",
@@ -5308,9 +5308,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/wooden_crate_01",
    "attribution": "\"Wooden Crate\" by James Ray Cock, https://polyhaven.com/a/wooden_crate_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-crate-c68bc82277.glb",
-   "thumb": "thumb/wooden-crate-c68bc82277.webp",
-   "bytes": 243300
+   "file": "glb/wooden-crate-6ec9a02949.glb",
+   "thumb": "thumb/wooden-crate-6ec9a02949.webp",
+   "bytes": 167056
   },
   {
    "id": "ph:plastic_crate_02",
@@ -5338,9 +5338,9 @@
    "creator": "Fabi_G",
    "source": "https://polyhaven.com/a/plastic_crate_02",
    "attribution": "\"Plastic Crate\" by Fabi_G, https://polyhaven.com/a/plastic_crate_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/plastic-crate-4eac9e1a33.glb",
-   "thumb": "thumb/plastic-crate-4eac9e1a33.webp",
-   "bytes": 274196
+   "file": "glb/plastic-crate-e325001177.glb",
+   "thumb": "thumb/plastic-crate-e325001177.webp",
+   "bytes": 173196
   },
   {
    "id": "ph:vintage_stapler",
@@ -5365,9 +5365,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/vintage_stapler",
    "attribution": "\"Vintage Stapler\" by Mateusz Sadek, https://polyhaven.com/a/vintage_stapler. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/stapler-b980959974.glb",
-   "thumb": "thumb/stapler-b980959974.webp",
-   "bytes": 237748
+   "file": "glb/stapler-aad91b94a7.glb",
+   "thumb": "thumb/stapler-aad91b94a7.webp",
+   "bytes": 153564
   },
   {
    "id": "ph:stationery_supplies",
@@ -5397,9 +5397,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/stationery_supplies",
    "attribution": "\"Stationery Supplies\" by Mateusz Sadek, https://polyhaven.com/a/stationery_supplies. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/stationery-c157a4e78b.glb",
-   "thumb": "thumb/stationery-c157a4e78b.webp",
-   "bytes": 188152
+   "file": "glb/stationery-07af88e19c.glb",
+   "thumb": "thumb/stationery-07af88e19c.webp",
+   "bytes": 122072
   },
   {
    "id": "BG0KAhmGDt",
@@ -12351,9 +12351,9 @@
    "creator": "Yann Kervran, James Ray Cock",
    "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
    "attribution": "\"Vintage Grandfather Clock\" by Yann Kervran, James Ray Cock, https://polyhaven.com/a/vintage_grandfather_clock_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/longcase-clock-44b4b2ad5e.glb",
-   "thumb": "thumb/longcase-clock-44b4b2ad5e.webp",
-   "bytes": 383596
+   "file": "glb/longcase-clock-9c2c55b6d4.glb",
+   "thumb": "thumb/longcase-clock-9c2c55b6d4.webp",
+   "bytes": 280896
   },
   {
    "id": "ph:mantel_clock_01",
@@ -12383,9 +12383,9 @@
    "creator": "Yann Kervran, Rico Cilliers",
    "source": "https://polyhaven.com/a/mantel_clock_01",
    "attribution": "\"Mantel Clock\" by Yann Kervran, Rico Cilliers, https://polyhaven.com/a/mantel_clock_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/mantel-clock-b41b5dbb0b.glb",
-   "thumb": "thumb/mantel-clock-b41b5dbb0b.webp",
-   "bytes": 337344
+   "file": "glb/mantel-clock-c2a4760839.glb",
+   "thumb": "thumb/mantel-clock-c2a4760839.webp",
+   "bytes": 262200
   },
   {
    "id": "ph:alarm_clock_01",
@@ -12413,9 +12413,9 @@
    "creator": "Yann Kervran, James Ray Cock",
    "source": "https://polyhaven.com/a/alarm_clock_01",
    "attribution": "\"Alarm Clock\" by Yann Kervran, James Ray Cock, https://polyhaven.com/a/alarm_clock_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/alarm-clock-vintage-6ec2d08310.glb",
-   "thumb": "thumb/alarm-clock-vintage-6ec2d08310.webp",
-   "bytes": 307248
+   "file": "glb/alarm-clock-vintage-43fe13077a.glb",
+   "thumb": "thumb/alarm-clock-vintage-43fe13077a.webp",
+   "bytes": 237936
   },
   {
    "id": "ph:vintage_telephone_wall_clock",
@@ -12442,9 +12442,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/vintage_telephone_wall_clock",
    "attribution": "\"Vintage Telephone Wall Clock\" by Adrian C, https://polyhaven.com/a/vintage_telephone_wall_clock. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/telephone-wall-clock-42ce2e7cd5.glb",
-   "thumb": "thumb/telephone-wall-clock-42ce2e7cd5.webp",
-   "bytes": 392612
+   "file": "glb/telephone-wall-clock-cdf195d4c6.glb",
+   "thumb": "thumb/telephone-wall-clock-cdf195d4c6.webp",
+   "bytes": 315456
   },
   {
    "id": "ph:wall_clock",
@@ -12473,9 +12473,9 @@
    "creator": "PierreB3D",
    "source": "https://polyhaven.com/a/wall_clock",
    "attribution": "\"Wall Clock\" by PierreB3D, https://polyhaven.com/a/wall_clock. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wall-clock-ca43b41f5d.glb",
-   "thumb": "thumb/wall-clock-ca43b41f5d.webp",
-   "bytes": 193816
+   "file": "glb/wall-clock-1993a5fdd2.glb",
+   "thumb": "thumb/wall-clock-1993a5fdd2.webp",
+   "bytes": 136224
   },
   {
    "id": "ph:vintage_oil_lamp",
@@ -12503,9 +12503,9 @@
    "creator": "Monsta3D",
    "source": "https://polyhaven.com/a/vintage_oil_lamp",
    "attribution": "\"Vintage Oil Lamp\" by Monsta3D, https://polyhaven.com/a/vintage_oil_lamp. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/oil-lamp-8ae2e81966.glb",
-   "thumb": "thumb/oil-lamp-8ae2e81966.webp",
-   "bytes": 265364
+   "file": "glb/oil-lamp-93158cad5d.glb",
+   "thumb": "thumb/oil-lamp-93158cad5d.webp",
+   "bytes": 181696
   },
   {
    "id": "ph:brass_candleholders",
@@ -12534,9 +12534,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/brass_candleholders",
    "attribution": "\"Brass Candleholders\" by Tina, https://polyhaven.com/a/brass_candleholders. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-candlesticks-de35e1bc8c.glb",
-   "thumb": "thumb/brass-candlesticks-de35e1bc8c.webp",
-   "bytes": 858020
+   "file": "glb/brass-candlesticks-0f62331654.glb",
+   "thumb": "thumb/brass-candlesticks-0f62331654.webp",
+   "bytes": 448024
   },
   {
    "id": "ph:wooden_candlestick",
@@ -12564,9 +12564,9 @@
    "creator": "Josh Dean",
    "source": "https://polyhaven.com/a/wooden_candlestick",
    "attribution": "\"Wooden Candlestick\" by Josh Dean, https://polyhaven.com/a/wooden_candlestick. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wooden-candlestick-e2c8c13f6a.glb",
-   "thumb": "thumb/wooden-candlestick-e2c8c13f6a.webp",
-   "bytes": 324112
+   "file": "glb/wooden-candlestick-453ac721f4.glb",
+   "thumb": "thumb/wooden-candlestick-453ac721f4.webp",
+   "bytes": 247560
   },
   {
    "id": "ph:brass_diya_lantern",
@@ -12596,9 +12596,9 @@
    "creator": "Bhargav Kubal",
    "source": "https://polyhaven.com/a/brass_diya_lantern",
    "attribution": "\"Brass Diya Lantern\" by Bhargav Kubal, https://polyhaven.com/a/brass_diya_lantern. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-diya-lamp-9b10535192.glb",
-   "thumb": "thumb/brass-diya-lamp-9b10535192.webp",
-   "bytes": 399248
+   "file": "glb/brass-diya-lamp-053130813e.glb",
+   "thumb": "thumb/brass-diya-lamp-053130813e.webp",
+   "bytes": 327372
   },
   {
    "id": "ph:brass_goblets",
@@ -12626,9 +12626,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/brass_goblets",
    "attribution": "\"Brass Goblets\" by Tina, https://polyhaven.com/a/brass_goblets. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-goblets-5b926b4cf8.glb",
-   "thumb": "thumb/brass-goblets-5b926b4cf8.webp",
-   "bytes": 501116
+   "file": "glb/brass-goblets-324b7465c8.glb",
+   "thumb": "thumb/brass-goblets-324b7465c8.webp",
+   "bytes": 286008
   },
   {
    "id": "ph:brass_vase_01",
@@ -12656,9 +12656,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/brass_vase_01",
    "attribution": "\"Brass Vase\" by Rico Cilliers, https://polyhaven.com/a/brass_vase_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-vase-ornate-73a4fb7be7.glb",
-   "thumb": "thumb/brass-vase-ornate-73a4fb7be7.webp",
-   "bytes": 274792
+   "file": "glb/brass-vase-ornate-e26a974f2a.glb",
+   "thumb": "thumb/brass-vase-ornate-e26a974f2a.webp",
+   "bytes": 226272
   },
   {
    "id": "ph:brass_vase_02",
@@ -12686,9 +12686,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/brass_vase_02",
    "attribution": "\"Brass Vase\" by Rico Cilliers, https://polyhaven.com/a/brass_vase_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-vase-a43d9d9d63.glb",
-   "thumb": "thumb/brass-vase-a43d9d9d63.webp",
-   "bytes": 220300
+   "file": "glb/brass-vase-716f8eb611.glb",
+   "thumb": "thumb/brass-vase-716f8eb611.webp",
+   "bytes": 148788
   },
   {
    "id": "ph:metal_jug",
@@ -12718,9 +12718,9 @@
    "creator": "Anzor Lezhava",
    "source": "https://polyhaven.com/a/metal_jug",
    "attribution": "\"Metal Jug\" by Anzor Lezhava, https://polyhaven.com/a/metal_jug. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/milk-churn-a403101179.glb",
-   "thumb": "thumb/milk-churn-a403101179.webp",
-   "bytes": 181748
+   "file": "glb/milk-churn-340cf198b8.glb",
+   "thumb": "thumb/milk-churn-340cf198b8.webp",
+   "bytes": 128376
   },
   {
    "id": "ph:antique_ceramic_vase_01",
@@ -12747,9 +12747,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
    "attribution": "\"Antique Ceramic Vase\" by James Ray Cock, https://polyhaven.com/a/antique_ceramic_vase_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/antique-ceramic-vase-a5dab563c7.glb",
-   "thumb": "thumb/antique-ceramic-vase-a5dab563c7.webp",
-   "bytes": 230892
+   "file": "glb/antique-ceramic-vase-5775ed39b9.glb",
+   "thumb": "thumb/antique-ceramic-vase-5775ed39b9.webp",
+   "bytes": 180736
   },
   {
    "id": "ph:ceramic_vase_01",
@@ -12777,9 +12777,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/ceramic_vase_01",
    "attribution": "\"Ceramic Vase\" by James Ray Cock, https://polyhaven.com/a/ceramic_vase_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ceramic-vase-b4b7e46f87.glb",
-   "thumb": "thumb/ceramic-vase-b4b7e46f87.webp",
-   "bytes": 222620
+   "file": "glb/ceramic-vase-650a00cc86.glb",
+   "thumb": "thumb/ceramic-vase-650a00cc86.webp",
+   "bytes": 203580
   },
   {
    "id": "ph:ceramic_vase_03",
@@ -12809,9 +12809,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/ceramic_vase_03",
    "attribution": "\"Ceramic Vase\" by James Ray Cock, https://polyhaven.com/a/ceramic_vase_03. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tall-white-vase-bb7dd4a40b.glb",
-   "thumb": "thumb/tall-white-vase-bb7dd4a40b.webp",
-   "bytes": 293304
+   "file": "glb/tall-white-vase-b685842779.glb",
+   "thumb": "thumb/tall-white-vase-b685842779.webp",
+   "bytes": 234152
   },
   {
    "id": "ph:carved_wooden_plate",
@@ -12841,9 +12841,9 @@
    "creator": "Jan Martens",
    "source": "https://polyhaven.com/a/carved_wooden_plate",
    "attribution": "\"Carved Wooden Plate\" by Jan Martens, https://polyhaven.com/a/carved_wooden_plate. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/carved-wooden-plate-5480386454.glb",
-   "thumb": "thumb/carved-wooden-plate-5480386454.webp",
-   "bytes": 130676
+   "file": "glb/carved-wooden-plate-99d6b0cedd.glb",
+   "thumb": "thumb/carved-wooden-plate-99d6b0cedd.webp",
+   "bytes": 66648
   },
   {
    "id": "ph:seadogs_compass",
@@ -12871,9 +12871,9 @@
    "creator": "Benny Weimer",
    "source": "https://polyhaven.com/a/seadogs_compass",
    "attribution": "\"Seadogs Compass\" by Benny Weimer, https://polyhaven.com/a/seadogs_compass. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-compass-e556a3b05a.glb",
-   "thumb": "thumb/brass-compass-e556a3b05a.webp",
-   "bytes": 420204
+   "file": "glb/brass-compass-5f79ec6446.glb",
+   "thumb": "thumb/brass-compass-5f79ec6446.webp",
+   "bytes": 313476
   },
   {
    "id": "ph:vintage_binocular",
@@ -12900,9 +12900,9 @@
    "creator": "Luke",
    "source": "https://polyhaven.com/a/vintage_binocular",
    "attribution": "\"Vintage Binoculars\" by Luke, https://polyhaven.com/a/vintage_binocular. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-binoculars-4ed603cda3.glb",
-   "thumb": "thumb/vintage-binoculars-4ed603cda3.webp",
-   "bytes": 440628
+   "file": "glb/vintage-binoculars-aacfbe0c68.glb",
+   "thumb": "thumb/vintage-binoculars-aacfbe0c68.webp",
+   "bytes": 343148
   },
   {
    "id": "ph:vintage_microscope",
@@ -12929,9 +12929,9 @@
    "creator": "Luis José Fernández Rodríguez",
    "source": "https://polyhaven.com/a/vintage_microscope",
    "attribution": "\"Vintage Microscope\" by Luis José Fernández Rodríguez, https://polyhaven.com/a/vintage_microscope. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/brass-microscope-0e2683e4c1.glb",
-   "thumb": "thumb/brass-microscope-0e2683e4c1.webp",
-   "bytes": 429280
+   "file": "glb/brass-microscope-1131d575ea.glb",
+   "thumb": "thumb/brass-microscope-1131d575ea.webp",
+   "bytes": 355032
   },
   {
    "id": "ph:pocket_watch",
@@ -12961,9 +12961,9 @@
    "creator": "PierreB3D",
    "source": "https://polyhaven.com/a/pocket_watch",
    "attribution": "\"Pocket Watch\" by PierreB3D, https://polyhaven.com/a/pocket_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/pocket-watch-ffccb716e5.glb",
-   "thumb": "thumb/pocket-watch-ffccb716e5.webp",
-   "bytes": 320576
+   "file": "glb/pocket-watch-8ca5c45553.glb",
+   "thumb": "thumb/pocket-watch-8ca5c45553.webp",
+   "bytes": 263832
   },
   {
    "id": "ph:vintage_pocket_watch",
@@ -12992,9 +12992,9 @@
    "creator": "Tal Swicegood",
    "source": "https://polyhaven.com/a/vintage_pocket_watch",
    "attribution": "\"Vintage Pocket Watch\" by Tal Swicegood, https://polyhaven.com/a/vintage_pocket_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-pocket-watch-a31c41c33a.glb",
-   "thumb": "thumb/vintage-pocket-watch-a31c41c33a.webp",
-   "bytes": 343876
+   "file": "glb/vintage-pocket-watch-2e5a8da2b1.glb",
+   "thumb": "thumb/vintage-pocket-watch-2e5a8da2b1.webp",
+   "bytes": 284588
   },
   {
    "id": "ph:digital_wrist_watch",
@@ -13024,9 +13024,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/digital_wrist_watch",
    "attribution": "\"Digital Wrist Watch\" by Adrian C, https://polyhaven.com/a/digital_wrist_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/digital-watch-9066cecde3.glb",
-   "thumb": "thumb/digital-watch-9066cecde3.webp",
-   "bytes": 426400
+   "file": "glb/digital-watch-25bb8afb4a.glb",
+   "thumb": "thumb/digital-watch-25bb8afb4a.webp",
+   "bytes": 335856
   },
   {
    "id": "ph:vintage_lighter",
@@ -13054,9 +13054,9 @@
    "creator": "Slinc",
    "source": "https://polyhaven.com/a/vintage_lighter",
    "attribution": "\"Vintage Lighter\" by Slinc, https://polyhaven.com/a/vintage_lighter. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/petrol-lighter-3310bca8cb.glb",
-   "thumb": "thumb/petrol-lighter-3310bca8cb.webp",
-   "bytes": 195516
+   "file": "glb/petrol-lighter-bfda03e761.glb",
+   "thumb": "thumb/petrol-lighter-bfda03e761.webp",
+   "bytes": 121608
   },
   {
    "id": "ph:cigarette_case",
@@ -13082,9 +13082,9 @@
    "creator": "Michał Wiśniewski",
    "source": "https://polyhaven.com/a/cigarette_case",
    "attribution": "\"Cigarette Case\" by Michał Wiśniewski, https://polyhaven.com/a/cigarette_case. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cigarette-case-f52632eaf9.glb",
-   "thumb": "thumb/cigarette-case-f52632eaf9.webp",
-   "bytes": 326600
+   "file": "glb/cigarette-case-384e414d86.glb",
+   "thumb": "thumb/cigarette-case-384e414d86.webp",
+   "bytes": 279088
   },
   {
    "id": "ph:treasure_chest",
@@ -13114,9 +13114,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/treasure_chest",
    "attribution": "\"Treasure Chest\" by Rico Cilliers, https://polyhaven.com/a/treasure_chest. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/treasure-chest-7e9b449619.glb",
-   "thumb": "thumb/treasure-chest-7e9b449619.webp",
-   "bytes": 459936
+   "file": "glb/treasure-chest-0bb190e8b8.glb",
+   "thumb": "thumb/treasure-chest-0bb190e8b8.webp",
+   "bytes": 345168
   },
   {
    "id": "ph:spinning_wheel_01",
@@ -13146,9 +13146,9 @@
    "creator": "Sofia Pahaoja",
    "source": "https://polyhaven.com/a/spinning_wheel_01",
    "attribution": "\"Spinning Wheel\" by Sofia Pahaoja, https://polyhaven.com/a/spinning_wheel_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/spinning-wheel-5d7ae817dd.glb",
-   "thumb": "thumb/spinning-wheel-5d7ae817dd.webp",
-   "bytes": 481576
+   "file": "glb/spinning-wheel-d75d55357f.glb",
+   "thumb": "thumb/spinning-wheel-d75d55357f.webp",
+   "bytes": 372764
   },
   {
    "id": "ph:chinese_cabinet",
@@ -13178,9 +13178,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_cabinet",
    "attribution": "\"Chinese Cabinet\" by Kirill Sannikov, https://polyhaven.com/a/chinese_cabinet. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-cabinet-761f1afe7d.glb",
-   "thumb": "thumb/chinese-cabinet-761f1afe7d.webp",
-   "bytes": 403372
+   "file": "glb/chinese-cabinet-5c7300d689.glb",
+   "thumb": "thumb/chinese-cabinet-5c7300d689.webp",
+   "bytes": 317948
   },
   {
    "id": "ph:chinese_armchair",
@@ -13210,9 +13210,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_armchair",
    "attribution": "\"Chinese Armchair\" by Kirill Sannikov, https://polyhaven.com/a/chinese_armchair. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-armchair-465ed710e6.glb",
-   "thumb": "thumb/chinese-armchair-465ed710e6.webp",
-   "bytes": 176224
+   "file": "glb/chinese-armchair-9657300f00.glb",
+   "thumb": "thumb/chinese-armchair-9657300f00.webp",
+   "bytes": 98076
   },
   {
    "id": "ph:chinese_commode",
@@ -13240,9 +13240,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_commode",
    "attribution": "\"Chinese Commode\" by Kirill Sannikov, https://polyhaven.com/a/chinese_commode. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-chest-541bed91d5.glb",
-   "thumb": "thumb/chinese-chest-541bed91d5.webp",
-   "bytes": 271748
+   "file": "glb/chinese-chest-49e371b183.glb",
+   "thumb": "thumb/chinese-chest-49e371b183.webp",
+   "bytes": 193060
   },
   {
    "id": "ph:chinese_console_table",
@@ -13270,9 +13270,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_console_table",
    "attribution": "\"Chinese Console Table\" by Kirill Sannikov, https://polyhaven.com/a/chinese_console_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-altar-table-7ea2e25121.glb",
-   "thumb": "thumb/chinese-altar-table-7ea2e25121.webp",
-   "bytes": 477704
+   "file": "glb/chinese-altar-table-2c42ec083e.glb",
+   "thumb": "thumb/chinese-altar-table-2c42ec083e.webp",
+   "bytes": 362184
   },
   {
    "id": "ph:chinese_screen_panels",
@@ -13302,9 +13302,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_screen_panels",
    "attribution": "\"Chinese Screen Panels\" by Kirill Sannikov, https://polyhaven.com/a/chinese_screen_panels. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/folding-screen-c2c337f6bb.glb",
-   "thumb": "thumb/folding-screen-c2c337f6bb.webp",
-   "bytes": 139604
+   "file": "glb/folding-screen-31e286becb.glb",
+   "thumb": "thumb/folding-screen-31e286becb.webp",
+   "bytes": 62872
   },
   {
    "id": "ph:chinese_sofa",
@@ -13331,9 +13331,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_sofa",
    "attribution": "\"Chinese Sofa\" by Kirill Sannikov, https://polyhaven.com/a/chinese_sofa. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-settee-a200e6a85c.glb",
-   "thumb": "thumb/chinese-settee-a200e6a85c.webp",
-   "bytes": 118636
+   "file": "glb/chinese-settee-7874df98ee.glb",
+   "thumb": "thumb/chinese-settee-7874df98ee.webp",
+   "bytes": 53840
   },
   {
    "id": "ph:chinese_stool",
@@ -13360,9 +13360,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_stool",
    "attribution": "\"Chinese Stool\" by Kirill Sannikov, https://polyhaven.com/a/chinese_stool. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-stool-3bc54f45ed.glb",
-   "thumb": "thumb/chinese-stool-3bc54f45ed.webp",
-   "bytes": 121148
+   "file": "glb/chinese-stool-f373af3848.glb",
+   "thumb": "thumb/chinese-stool-f373af3848.webp",
+   "bytes": 59280
   },
   {
    "id": "ph:chinese_tea_table",
@@ -13389,9 +13389,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_tea_table",
    "attribution": "\"Chinese Tea Table\" by Kirill Sannikov, https://polyhaven.com/a/chinese_tea_table. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-tea-table-a6f0a9e28a.glb",
-   "thumb": "thumb/chinese-tea-table-a6f0a9e28a.webp",
-   "bytes": 143924
+   "file": "glb/chinese-tea-table-a4594395b5.glb",
+   "thumb": "thumb/chinese-tea-table-a4594395b5.webp",
+   "bytes": 87120
   },
   {
    "id": "ph:chinese_chandelier",
@@ -13419,9 +13419,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/chinese_chandelier",
    "attribution": "\"Chinese Chandelier\" by Kirill Sannikov, https://polyhaven.com/a/chinese_chandelier. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/chinese-lantern-light-94819c1e37.glb",
-   "thumb": "thumb/chinese-lantern-light-94819c1e37.webp",
-   "bytes": 360672
+   "file": "glb/chinese-lantern-light-fb529ea9af.glb",
+   "thumb": "thumb/chinese-lantern-light-fb529ea9af.webp",
+   "bytes": 253608
   },
   {
    "id": "ph:book_encyclopedia_set_01",
@@ -13448,9 +13448,9 @@
    "creator": "John Malcolm",
    "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
    "attribution": "\"Book Encyclopedia Set\" by John Malcolm, https://polyhaven.com/a/book_encyclopedia_set_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/encyclopaedia-set-b17381d871.glb",
-   "thumb": "thumb/encyclopaedia-set-b17381d871.webp",
-   "bytes": 1148188
+   "file": "glb/encyclopaedia-set-5ee75aab37.glb",
+   "thumb": "thumb/encyclopaedia-set-5ee75aab37.webp",
+   "bytes": 1048160
   },
   {
    "id": "ph:postcard_set_01",
@@ -13480,9 +13480,9 @@
    "creator": "James Ray Cock, Jurita Burger",
    "source": "https://polyhaven.com/a/postcard_set_01",
    "attribution": "\"Postcard Set\" by James Ray Cock, Jurita Burger, https://polyhaven.com/a/postcard_set_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/postcard-collection-b20b96091d.glb",
-   "thumb": "thumb/postcard-collection-b20b96091d.webp",
-   "bytes": 159256
+   "file": "glb/postcard-collection-e7a251144a.glb",
+   "thumb": "thumb/postcard-collection-e7a251144a.webp",
+   "bytes": 95604
   },
   {
    "id": "ph:lambis_shell",
@@ -13512,9 +13512,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/lambis_shell",
    "attribution": "\"Lambis Shell\" by Kuutti Siitonen, https://polyhaven.com/a/lambis_shell. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/seashell-cf07cd2194.glb",
-   "thumb": "thumb/seashell-cf07cd2194.webp",
-   "bytes": 371388
+   "file": "glb/seashell-12552f11c1.glb",
+   "thumb": "thumb/seashell-12552f11c1.webp",
+   "bytes": 263916
   },
   {
    "id": "ph:antique_katana_01",
@@ -13543,9 +13543,9 @@
    "creator": "Tal Swicegood",
    "source": "https://polyhaven.com/a/antique_katana_01",
    "attribution": "\"Antique Katana\" by Tal Swicegood, https://polyhaven.com/a/antique_katana_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/katana-83d1705127.glb",
-   "thumb": "thumb/katana-83d1705127.webp",
-   "bytes": 257248
+   "file": "glb/katana-01da17d909.glb",
+   "thumb": "thumb/katana-01da17d909.webp",
+   "bytes": 187064
   },
   {
    "id": "ph:katana_stand_01",
@@ -13573,9 +13573,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/katana_stand_01",
    "attribution": "\"Katana Stand\" by Rico Cilliers, https://polyhaven.com/a/katana_stand_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/katana-stand-27638ca940.glb",
-   "thumb": "thumb/katana-stand-27638ca940.webp",
-   "bytes": 175116
+   "file": "glb/katana-stand-1660156a68.glb",
+   "thumb": "thumb/katana-stand-1660156a68.webp",
+   "bytes": 108796
   },
   {
    "id": "ph:antique_estoc",
@@ -13605,9 +13605,9 @@
    "creator": "James Ray Cock, Ulan Cabanilla",
    "source": "https://polyhaven.com/a/antique_estoc",
    "attribution": "\"Antique Estoc\" by James Ray Cock, Ulan Cabanilla, https://polyhaven.com/a/antique_estoc. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/antique-sword-212161d148.glb",
-   "thumb": "thumb/antique-sword-212161d148.webp",
-   "bytes": 300104
+   "file": "glb/antique-sword-ce7842bb60.glb",
+   "thumb": "thumb/antique-sword-ce7842bb60.webp",
+   "bytes": 200732
   },
   {
    "id": "ph:wooden_handle_saber",
@@ -13635,9 +13635,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/wooden_handle_saber",
    "attribution": "\"Wooden Handle Saber\" by Ulan Cabanilla, https://polyhaven.com/a/wooden_handle_saber. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sabre-96472b3d0f.glb",
-   "thumb": "thumb/sabre-96472b3d0f.webp",
-   "bytes": 174924
+   "file": "glb/sabre-c0a0d87e92.glb",
+   "thumb": "thumb/sabre-c0a0d87e92.webp",
+   "bytes": 108088
   },
   {
    "id": "ph:ornate_medieval_dagger",
@@ -13666,9 +13666,9 @@
    "creator": "Sofia Pahaoja",
    "source": "https://polyhaven.com/a/ornate_medieval_dagger",
    "attribution": "\"Ornate Medieval Dagger\" by Sofia Pahaoja, https://polyhaven.com/a/ornate_medieval_dagger. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/medieval-dagger-0f922ad502.glb",
-   "thumb": "thumb/medieval-dagger-0f922ad502.webp",
-   "bytes": 248816
+   "file": "glb/medieval-dagger-8d8e0470ec.glb",
+   "thumb": "thumb/medieval-dagger-8d8e0470ec.webp",
+   "bytes": 158076
   },
   {
    "id": "ph:ornate_medieval_mace",
@@ -13697,9 +13697,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/ornate_medieval_mace",
    "attribution": "\"Ornate Medieval Mace\" by Ulan Cabanilla, https://polyhaven.com/a/ornate_medieval_mace. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/medieval-mace-02a8c7f603.glb",
-   "thumb": "thumb/medieval-mace-02a8c7f603.webp",
-   "bytes": 402080
+   "file": "glb/medieval-mace-161950e2cd.glb",
+   "thumb": "thumb/medieval-mace-161950e2cd.webp",
+   "bytes": 289120
   },
   {
    "id": "ph:ornate_war_hammer",
@@ -13728,9 +13728,9 @@
    "creator": "James Ray Cock, Ulan Cabanilla",
    "source": "https://polyhaven.com/a/ornate_war_hammer",
    "attribution": "\"Ornate War Hammer\" by James Ray Cock, Ulan Cabanilla, https://polyhaven.com/a/ornate_war_hammer. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/war-hammer-1b71d24de0.glb",
-   "thumb": "thumb/war-hammer-1b71d24de0.webp",
-   "bytes": 233276
+   "file": "glb/war-hammer-8dad3abbf4.glb",
+   "thumb": "thumb/war-hammer-8dad3abbf4.webp",
+   "bytes": 145220
   },
   {
    "id": "ph:kite_shield",
@@ -13759,9 +13759,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/kite_shield",
    "attribution": "\"Kite Shield\" by Ulan Cabanilla, https://polyhaven.com/a/kite_shield. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/kite-shield-ca28ffda01.glb",
-   "thumb": "thumb/kite-shield-ca28ffda01.webp",
-   "bytes": 407084
+   "file": "glb/kite-shield-8a9c9eed85.glb",
+   "thumb": "thumb/kite-shield-8a9c9eed85.webp",
+   "bytes": 260472
   },
   {
    "id": "ph:cannon_01",
@@ -13784,16 +13784,16 @@
     "old",
     "wooden"
    ],
-   "tris": 11991,
+   "tris": 11999,
    "standin": false,
    "provider": "polyhaven",
    "licence": "CC0 1.0",
    "creator": "Yann Kervran, James Ray Cock",
    "source": "https://polyhaven.com/a/cannon_01",
    "attribution": "\"Cannon\" by Yann Kervran, James Ray Cock, https://polyhaven.com/a/cannon_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cannon-870b031308.glb",
-   "thumb": "thumb/cannon-870b031308.webp",
-   "bytes": 525232
+   "file": "glb/cannon-8d816e3dab.glb",
+   "thumb": "thumb/cannon-8d816e3dab.webp",
+   "bytes": 391572
   },
   {
    "id": "ph:wooden_military_crate",
@@ -13823,9 +13823,9 @@
    "creator": "Prabhjinder Singh",
    "source": "https://polyhaven.com/a/wooden_military_crate",
    "attribution": "\"Wooden Military Crate\" by Prabhjinder Singh, https://polyhaven.com/a/wooden_military_crate. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/military-crate-73dc13ac14.glb",
-   "thumb": "thumb/military-crate-73dc13ac14.webp",
-   "bytes": 400500
+   "file": "glb/military-crate-5773cc3559.glb",
+   "thumb": "thumb/military-crate-5773cc3559.webp",
+   "bytes": 313176
   },
   {
    "id": "ph:ammo_box",
@@ -13855,9 +13855,9 @@
    "creator": "DanKit",
    "source": "https://polyhaven.com/a/ammo_box",
    "attribution": "\"Ammo Box\" by DanKit, https://polyhaven.com/a/ammo_box. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ammo-tin-58c7753ad4.glb",
-   "thumb": "thumb/ammo-tin-58c7753ad4.webp",
-   "bytes": 160568
+   "file": "glb/ammo-tin-aa001c7c34.glb",
+   "thumb": "thumb/ammo-tin-aa001c7c34.webp",
+   "bytes": 124948
   },
   {
    "id": "ph:marble_bust_01",
@@ -13885,9 +13885,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/marble_bust_01",
    "attribution": "\"Marble Bust\" by Rico Cilliers, https://polyhaven.com/a/marble_bust_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/marble-bust-9d83a33296.glb",
-   "thumb": "thumb/marble-bust-9d83a33296.webp",
-   "bytes": 317396
+   "file": "glb/marble-bust-1b411318a6.glb",
+   "thumb": "thumb/marble-bust-1b411318a6.webp",
+   "bytes": 242788
   },
   {
    "id": "ph:gothic_statue",
@@ -13915,9 +13915,9 @@
    "creator": "Benny Weimer",
    "source": "https://polyhaven.com/a/gothic_statue",
    "attribution": "\"Gothic Statue\" by Benny Weimer, https://polyhaven.com/a/gothic_statue. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/gothic-statue-5e48de7f2a.glb",
-   "thumb": "thumb/gothic-statue-5e48de7f2a.webp",
-   "bytes": 598024
+   "file": "glb/gothic-statue-091b737020.glb",
+   "thumb": "thumb/gothic-statue-091b737020.webp",
+   "bytes": 417388
   },
   {
    "id": "ph:horse_statue_01",
@@ -13946,9 +13946,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/horse_statue_01",
    "attribution": "\"Horse Statue\" by Rico Cilliers, https://polyhaven.com/a/horse_statue_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/horse-statue-7adeb02e63.glb",
-   "thumb": "thumb/horse-statue-7adeb02e63.webp",
-   "bytes": 434340
+   "file": "glb/horse-statue-3e1d3aae23.glb",
+   "thumb": "thumb/horse-statue-3e1d3aae23.webp",
+   "bytes": 362276
   },
   {
    "id": "ph:horse_head",
@@ -13976,9 +13976,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/horse_head",
    "attribution": "\"Horse Head\" by Tina, https://polyhaven.com/a/horse_head. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/horse-head-sculpture-cb117af453.glb",
-   "thumb": "thumb/horse-head-sculpture-cb117af453.webp",
-   "bytes": 310880
+   "file": "glb/horse-head-sculpture-8db1e90ddd.glb",
+   "thumb": "thumb/horse-head-sculpture-8db1e90ddd.webp",
+   "bytes": 243936
   },
   {
    "id": "ph:lion_head",
@@ -14006,9 +14006,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/lion_head",
    "attribution": "\"Lion Head\" by Tina, https://polyhaven.com/a/lion_head. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/lion-head-sculpture-44b037b126.glb",
-   "thumb": "thumb/lion-head-sculpture-44b037b126.webp",
-   "bytes": 350224
+   "file": "glb/lion-head-sculpture-1ec06a7d2c.glb",
+   "thumb": "thumb/lion-head-sculpture-1ec06a7d2c.webp",
+   "bytes": 252056
   },
   {
    "id": "ph:bull_head",
@@ -14036,9 +14036,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/bull_head",
    "attribution": "\"Bull Head\" by Tina, https://polyhaven.com/a/bull_head. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bull-head-sculpture-ed229d1410.glb",
-   "thumb": "thumb/bull-head-sculpture-ed229d1410.webp",
-   "bytes": 305124
+   "file": "glb/bull-head-sculpture-c9f39e7de4.glb",
+   "thumb": "thumb/bull-head-sculpture-c9f39e7de4.webp",
+   "bytes": 238432
   },
   {
    "id": "ph:bronze_whale_statue",
@@ -14067,9 +14067,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/bronze_whale_statue",
    "attribution": "\"Bronze Whale Statue\" by Tina, https://polyhaven.com/a/bronze_whale_statue. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bronze-whale-a2ead27b88.glb",
-   "thumb": "thumb/bronze-whale-a2ead27b88.webp",
-   "bytes": 191408
+   "file": "glb/bronze-whale-4d3e21c0f0.glb",
+   "thumb": "thumb/bronze-whale-4d3e21c0f0.webp",
+   "bytes": 109820
   },
   {
    "id": "ph:bronze_shark_statue",
@@ -14098,9 +14098,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/bronze_shark_statue",
    "attribution": "\"Bronze Shark Statue\" by Tina, https://polyhaven.com/a/bronze_shark_statue. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bronze-shark-404bcc9164.glb",
-   "thumb": "thumb/bronze-shark-404bcc9164.webp",
-   "bytes": 243108
+   "file": "glb/bronze-shark-c530060c50.glb",
+   "thumb": "thumb/bronze-shark-c530060c50.webp",
+   "bytes": 170836
   },
   {
    "id": "ph:bronze_ray_statue",
@@ -14129,9 +14129,9 @@
    "creator": "Tina",
    "source": "https://polyhaven.com/a/bronze_ray_statue",
    "attribution": "\"Bronze Ray Statue\" by Tina, https://polyhaven.com/a/bronze_ray_statue. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/bronze-ray-e4b979b13b.glb",
-   "thumb": "thumb/bronze-ray-e4b979b13b.webp",
-   "bytes": 153176
+   "file": "glb/bronze-ray-c607cae76e.glb",
+   "thumb": "thumb/bronze-ray-c607cae76e.webp",
+   "bytes": 77024
   },
   {
    "id": "ph:carved_wooden_elephant",
@@ -14159,9 +14159,9 @@
    "creator": "Greg Zaal",
    "source": "https://polyhaven.com/a/carved_wooden_elephant",
    "attribution": "\"Carved Wooden Elephant\" by Greg Zaal, https://polyhaven.com/a/carved_wooden_elephant. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/carved-wooden-elephant-63487a079c.glb",
-   "thumb": "thumb/carved-wooden-elephant-63487a079c.webp",
-   "bytes": 147736
+   "file": "glb/carved-wooden-elephant-080f280f83.glb",
+   "thumb": "thumb/carved-wooden-elephant-080f280f83.webp",
+   "bytes": 80520
   },
   {
    "id": "ph:fancy_picture_frame_01",
@@ -14190,9 +14190,9 @@
    "creator": "Rob Tuytel, Rico Cilliers",
    "source": "https://polyhaven.com/a/fancy_picture_frame_01",
    "attribution": "\"Fancy Picture Frame\" by Rob Tuytel, Rico Cilliers, https://polyhaven.com/a/fancy_picture_frame_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/gilt-framed-painting-94a53496d4.glb",
-   "thumb": "thumb/gilt-framed-painting-94a53496d4.webp",
-   "bytes": 172352
+   "file": "glb/gilt-framed-painting-8b944588a3.glb",
+   "thumb": "thumb/gilt-framed-painting-8b944588a3.webp",
+   "bytes": 66040
   },
   {
    "id": "ph:fancy_picture_frame_02",
@@ -14221,9 +14221,9 @@
    "creator": "Rob Tuytel, Rico Cilliers",
    "source": "https://polyhaven.com/a/fancy_picture_frame_02",
    "attribution": "\"Fancy Picture Frame\" by Rob Tuytel, Rico Cilliers, https://polyhaven.com/a/fancy_picture_frame_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ornate-picture-frame-6be59457cd.glb",
-   "thumb": "thumb/ornate-picture-frame-6be59457cd.webp",
-   "bytes": 384996
+   "file": "glb/ornate-picture-frame-2f17833f83.glb",
+   "thumb": "thumb/ornate-picture-frame-2f17833f83.webp",
+   "bytes": 256244
   },
   {
    "id": "ph:hanging_picture_frame_01",
@@ -14250,9 +14250,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/hanging_picture_frame_01",
    "attribution": "\"Hanging Picture Frame\" by James Ray Cock, https://polyhaven.com/a/hanging_picture_frame_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/picture-frame-black-f0cd3c5537.glb",
-   "thumb": "thumb/picture-frame-black-f0cd3c5537.webp",
-   "bytes": 118240
+   "file": "glb/picture-frame-black-c9f5c8fe15.glb",
+   "thumb": "thumb/picture-frame-black-c9f5c8fe15.webp",
+   "bytes": 81596
   },
   {
    "id": "ph:hanging_picture_frame_02",
@@ -14279,9 +14279,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/hanging_picture_frame_02",
    "attribution": "\"Hanging Picture Frame\" by James Ray Cock, https://polyhaven.com/a/hanging_picture_frame_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/framed-print-f4639d792c.glb",
-   "thumb": "thumb/framed-print-f4639d792c.webp",
-   "bytes": 198956
+   "file": "glb/framed-print-d57c463ebd.glb",
+   "thumb": "thumb/framed-print-d57c463ebd.webp",
+   "bytes": 118792
   },
   {
    "id": "ph:standing_picture_frame_01",
@@ -14309,9 +14309,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/standing_picture_frame_01",
    "attribution": "\"Standing Picture Frame\" by James Ray Cock, https://polyhaven.com/a/standing_picture_frame_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/photo-frame-e4f4e6e5fa.glb",
-   "thumb": "thumb/photo-frame-e4f4e6e5fa.webp",
-   "bytes": 113828
+   "file": "glb/photo-frame-5a6356cf5f.glb",
+   "thumb": "thumb/photo-frame-5a6356cf5f.webp",
+   "bytes": 64872
   },
   {
    "id": "ph:Television_01",
@@ -14341,9 +14341,9 @@
    "creator": "Gabriel Radić",
    "source": "https://polyhaven.com/a/Television_01",
    "attribution": "\"Television\" by Gabriel Radić, https://polyhaven.com/a/Television_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-television-4ae0cbb701.glb",
-   "thumb": "thumb/vintage-television-4ae0cbb701.webp",
-   "bytes": 163160
+   "file": "glb/vintage-television-64c93cc160.glb",
+   "thumb": "thumb/vintage-television-64c93cc160.webp",
+   "bytes": 93556
   },
   {
    "id": "ph:classic_laptop",
@@ -14371,9 +14371,9 @@
    "creator": "Arrangemonk",
    "source": "https://polyhaven.com/a/classic_laptop",
    "attribution": "\"Classic Laptop\" by Arrangemonk, https://polyhaven.com/a/classic_laptop. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/retro-laptop-74ff19470c.glb",
-   "thumb": "thumb/retro-laptop-74ff19470c.webp",
-   "bytes": 443048
+   "file": "glb/retro-laptop-be5549c7bf.glb",
+   "thumb": "thumb/retro-laptop-be5549c7bf.webp",
+   "bytes": 346776
   },
   {
    "id": "ph:boombox",
@@ -14402,9 +14402,9 @@
    "creator": "Thomas Paul Mouilleron",
    "source": "https://polyhaven.com/a/boombox",
    "attribution": "\"Boombox\" by Thomas Paul Mouilleron, https://polyhaven.com/a/boombox. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/boombox-90e6a656ad.glb",
-   "thumb": "thumb/boombox-90e6a656ad.webp",
-   "bytes": 419628
+   "file": "glb/boombox-895589a4c6.glb",
+   "thumb": "thumb/boombox-895589a4c6.webp",
+   "bytes": 282008
   },
   {
    "id": "ph:cassette_player",
@@ -14434,9 +14434,9 @@
    "creator": "Oday Abuzaeed",
    "source": "https://polyhaven.com/a/cassette_player",
    "attribution": "\"Cassette Player\" by Oday Abuzaeed, https://polyhaven.com/a/cassette_player. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cassette-deck-1bb9c7c069.glb",
-   "thumb": "thumb/cassette-deck-1bb9c7c069.webp",
-   "bytes": 309636
+   "file": "glb/cassette-deck-3f5a63a54b.glb",
+   "thumb": "thumb/cassette-deck-3f5a63a54b.webp",
+   "bytes": 173840
   },
   {
    "id": "ph:portable_cassette_player",
@@ -14463,9 +14463,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/portable_cassette_player",
    "attribution": "\"Portable Cassette Player\" by Mateusz Sadek, https://polyhaven.com/a/portable_cassette_player. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/personal-cassette-player-5294582831.glb",
-   "thumb": "thumb/personal-cassette-player-5294582831.webp",
-   "bytes": 468712
+   "file": "glb/personal-cassette-player-5ec63bbff4.glb",
+   "thumb": "thumb/personal-cassette-player-5ec63bbff4.webp",
+   "bytes": 373212
   },
   {
    "id": "ph:vintage_radio_transceiver",
@@ -14495,9 +14495,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/vintage_radio_transceiver",
    "attribution": "\"Vintage Radio Transceiver\" by Mateusz Sadek, https://polyhaven.com/a/vintage_radio_transceiver. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-radio-set-247bcef910.glb",
-   "thumb": "thumb/vintage-radio-set-247bcef910.webp",
-   "bytes": 737196
+   "file": "glb/vintage-radio-set-71a2289696.glb",
+   "thumb": "thumb/vintage-radio-set-71a2289696.webp",
+   "bytes": 528284
   },
   {
    "id": "ph:filmstrip_projector_8mm",
@@ -14525,9 +14525,9 @@
    "creator": "PeterM",
    "source": "https://polyhaven.com/a/filmstrip_projector_8mm",
    "attribution": "\"Filmstrip Projector 8mm\" by PeterM, https://polyhaven.com/a/filmstrip_projector_8mm. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/8mm-film-projector-3bc1f1b551.glb",
-   "thumb": "thumb/8mm-film-projector-3bc1f1b551.webp",
-   "bytes": 543476
+   "file": "glb/8mm-film-projector-69caaf5f71.glb",
+   "thumb": "thumb/8mm-film-projector-69caaf5f71.webp",
+   "bytes": 441852
   },
   {
    "id": "ph:vintage_video_camera",
@@ -14557,9 +14557,9 @@
    "creator": "James Ray Cock, Jenelle van Heerden",
    "source": "https://polyhaven.com/a/vintage_video_camera",
    "attribution": "\"Vintage Video Camera\" by James Ray Cock, Jenelle van Heerden, https://polyhaven.com/a/vintage_video_camera. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-video-camera-d561d80796.glb",
-   "thumb": "thumb/vintage-video-camera-d561d80796.webp",
-   "bytes": 455708
+   "file": "glb/vintage-video-camera-851afbaf43.glb",
+   "thumb": "thumb/vintage-video-camera-851afbaf43.webp",
+   "bytes": 377316
   },
   {
    "id": "ph:vintage_flashlight",
@@ -14588,9 +14588,9 @@
    "creator": "Omar M. El-Safy",
    "source": "https://polyhaven.com/a/vintage_flashlight",
    "attribution": "\"Vintage Flashlight\" by Omar M. El-Safy, https://polyhaven.com/a/vintage_flashlight. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-torch-c4409df55c.glb",
-   "thumb": "thumb/vintage-torch-c4409df55c.webp",
-   "bytes": 333160
+   "file": "glb/vintage-torch-23da9ca269.glb",
+   "thumb": "thumb/vintage-torch-23da9ca269.webp",
+   "bytes": 270800
   },
   {
    "id": "ph:wine_barrel_01",
@@ -14620,9 +14620,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/wine_barrel_01",
    "attribution": "\"Wine Barrel\" by James Ray Cock, https://polyhaven.com/a/wine_barrel_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wine-or-whisky-barrel-6073d4ff67.glb",
-   "thumb": "thumb/wine-or-whisky-barrel-6073d4ff67.webp",
-   "bytes": 399352
+   "file": "glb/wine-or-whisky-barrel-c2a4f469fa.glb",
+   "thumb": "thumb/wine-or-whisky-barrel-c2a4f469fa.webp",
+   "bytes": 304740
   },
   {
    "id": "ph:Camera_01",
@@ -14653,9 +14653,9 @@
    "creator": "Rajil Jose Macatangay",
    "source": "https://polyhaven.com/a/Camera_01",
    "attribution": "\"Camera\" by Rajil Jose Macatangay, https://polyhaven.com/a/Camera_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/camera-454fb4d546.glb",
-   "thumb": "thumb/camera-454fb4d546.webp",
-   "bytes": 662188
+   "file": "glb/camera-831dc8eee3.glb",
+   "thumb": "thumb/camera-831dc8eee3.webp",
+   "bytes": 393968
   },
   {
    "id": "ph:Camera_01",
@@ -14686,9 +14686,9 @@
    "creator": "Rajil Jose Macatangay",
    "source": "https://polyhaven.com/a/Camera_01",
    "attribution": "\"Camera\" by Rajil Jose Macatangay, https://polyhaven.com/a/Camera_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/camera-454fb4d546.glb",
-   "thumb": "thumb/camera-454fb4d546.webp",
-   "bytes": 662188
+   "file": "glb/camera-831dc8eee3.glb",
+   "thumb": "thumb/camera-831dc8eee3.webp",
+   "bytes": 393968
   },
   {
    "id": "ph:gaming_console",
@@ -14718,9 +14718,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/gaming_console",
    "attribution": "\"Gaming Console\" by Sean Buckley, https://polyhaven.com/a/gaming_console. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/games-console-retro-d78a499c3c.glb",
-   "thumb": "thumb/games-console-retro-d78a499c3c.webp",
-   "bytes": 940372
+   "file": "glb/games-console-retro-4e4ad14085.glb",
+   "thumb": "thumb/games-console-retro-4e4ad14085.webp",
+   "bytes": 865336
   },
   {
    "id": "ph:gaming_console",
@@ -14749,9 +14749,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/gaming_console",
    "attribution": "\"Gaming Console\" by Sean Buckley, https://polyhaven.com/a/gaming_console. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/games-console-retro-d78a499c3c.glb",
-   "thumb": "thumb/games-console-retro-d78a499c3c.webp",
-   "bytes": 940372
+   "file": "glb/games-console-retro-4e4ad14085.glb",
+   "thumb": "thumb/games-console-retro-4e4ad14085.webp",
+   "bytes": 865336
   },
   {
    "id": "ph:digital_wrist_watch",
@@ -14780,9 +14780,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/digital_wrist_watch",
    "attribution": "\"Digital Wrist Watch\" by Adrian C, https://polyhaven.com/a/digital_wrist_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/digital-watch-9066cecde3.glb",
-   "thumb": "thumb/digital-watch-9066cecde3.webp",
-   "bytes": 426400
+   "file": "glb/digital-watch-25bb8afb4a.glb",
+   "thumb": "thumb/digital-watch-25bb8afb4a.webp",
+   "bytes": 335856
   },
   {
    "id": "ph:digital_wrist_watch",
@@ -14811,9 +14811,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/digital_wrist_watch",
    "attribution": "\"Digital Wrist Watch\" by Adrian C, https://polyhaven.com/a/digital_wrist_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/digital-watch-9066cecde3.glb",
-   "thumb": "thumb/digital-watch-9066cecde3.webp",
-   "bytes": 426400
+   "file": "glb/digital-watch-25bb8afb4a.glb",
+   "thumb": "thumb/digital-watch-25bb8afb4a.webp",
+   "bytes": 335856
   },
   {
    "id": "samples:AntiqueCamera",
@@ -18591,9 +18591,9 @@
    "creator": "Joseph Burgan",
    "source": "https://polyhaven.com/a/Ukulele_01",
    "attribution": "\"Ukulele\" by Joseph Burgan, https://polyhaven.com/a/Ukulele_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/ukulele-1562958b23.glb",
-   "thumb": "thumb/ukulele-1562958b23.webp",
-   "bytes": 339232
+   "file": "glb/ukulele-7ebd03ddf2.glb",
+   "thumb": "thumb/ukulele-7ebd03ddf2.webp",
+   "bytes": 258264
   },
   {
    "id": "market:barn",
@@ -18670,9 +18670,9 @@
    "creator": "Fran Calvente",
    "source": "https://polyhaven.com/a/sofa_03",
    "attribution": "\"Sofa\" by Fran Calvente, https://polyhaven.com/a/sofa_03. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sofa-three-seater-2f678477e8.glb",
-   "thumb": "thumb/sofa-three-seater-2f678477e8.webp",
-   "bytes": 255768
+   "file": "glb/sofa-three-seater-fe25e73873.glb",
+   "thumb": "thumb/sofa-three-seater-fe25e73873.webp",
+   "bytes": 191580
   },
   {
    "id": "ph:GothicBed_01",
@@ -18699,9 +18699,9 @@
    "creator": "Kirill Sannikov",
    "source": "https://polyhaven.com/a/GothicBed_01",
    "attribution": "\"Gothic Bed\" by Kirill Sannikov, https://polyhaven.com/a/GothicBed_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/four-poster-bed-12b8dcd7a2.glb",
-   "thumb": "thumb/four-poster-bed-12b8dcd7a2.webp",
-   "bytes": 429928
+   "file": "glb/four-poster-bed-7f1c5df4b9.glb",
+   "thumb": "thumb/four-poster-bed-7f1c5df4b9.webp",
+   "bytes": 336520
   },
   {
    "id": "ph:vintage_suitcase",
@@ -18730,9 +18730,9 @@
    "creator": "Maximilian Schuster",
    "source": "https://polyhaven.com/a/vintage_suitcase",
    "attribution": "\"Vintage Suitcase\" by Maximilian Schuster, https://polyhaven.com/a/vintage_suitcase. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/vintage-suitcase-0fde80197e.glb",
-   "thumb": "thumb/vintage-suitcase-0fde80197e.webp",
-   "bytes": 333188
+   "file": "glb/vintage-suitcase-c5fb30b1b0.glb",
+   "thumb": "thumb/vintage-suitcase-c5fb30b1b0.webp",
+   "bytes": 201616
   },
   {
    "id": "ph:electric_stove",
@@ -18762,9 +18762,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/electric_stove",
    "attribution": "\"Electric Stove\" by Kuutti Siitonen, https://polyhaven.com/a/electric_stove. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/electric-cooker-083bd97002.glb",
-   "thumb": "thumb/electric-cooker-083bd97002.webp",
-   "bytes": 389072
+   "file": "glb/electric-cooker-65744a58f3.glb",
+   "thumb": "thumb/electric-cooker-65744a58f3.webp",
+   "bytes": 321232
   },
   {
    "id": "ph:exterior_aircon_unit",
@@ -18792,9 +18792,9 @@
    "creator": "Monsta3D",
    "source": "https://polyhaven.com/a/exterior_aircon_unit",
    "attribution": "\"Exterior Aircon Unit\" by Monsta3D, https://polyhaven.com/a/exterior_aircon_unit. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/air-conditioning-unit-b0fa53d4cf.glb",
-   "thumb": "thumb/air-conditioning-unit-b0fa53d4cf.webp",
-   "bytes": 714184
+   "file": "glb/air-conditioning-unit-1f478ae774.glb",
+   "thumb": "thumb/air-conditioning-unit-1f478ae774.webp",
+   "bytes": 290460
   },
   {
    "id": "ph:scandinavian_masonry_heater",
@@ -18822,9 +18822,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/scandinavian_masonry_heater",
    "attribution": "\"Scandinavian Masonry Heater\" by Kuutti Siitonen, https://polyhaven.com/a/scandinavian_masonry_heater. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/masonry-heater-033706b055.glb",
-   "thumb": "thumb/masonry-heater-033706b055.webp",
-   "bytes": 374220
+   "file": "glb/masonry-heater-4a7a6630c1.glb",
+   "thumb": "thumb/masonry-heater-4a7a6630c1.webp",
+   "bytes": 282480
   },
   {
    "id": "ph:Camera_01",
@@ -18853,9 +18853,9 @@
    "creator": "Rajil Jose Macatangay",
    "source": "https://polyhaven.com/a/Camera_01",
    "attribution": "\"Camera\" by Rajil Jose Macatangay, https://polyhaven.com/a/Camera_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/camera-454fb4d546.glb",
-   "thumb": "thumb/camera-454fb4d546.webp",
-   "bytes": 662188
+   "file": "glb/camera-831dc8eee3.glb",
+   "thumb": "thumb/camera-831dc8eee3.webp",
+   "bytes": 393968
   },
   {
    "id": "ph:gaming_console",
@@ -18884,9 +18884,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/gaming_console",
    "attribution": "\"Gaming Console\" by Sean Buckley, https://polyhaven.com/a/gaming_console. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/games-console-retro-d78a499c3c.glb",
-   "thumb": "thumb/games-console-retro-d78a499c3c.webp",
-   "bytes": 940372
+   "file": "glb/games-console-retro-4e4ad14085.glb",
+   "thumb": "thumb/games-console-retro-4e4ad14085.webp",
+   "bytes": 865336
   },
   {
    "id": "ph:security_camera_01",
@@ -18916,9 +18916,9 @@
    "creator": "Alexander Otterbeck, Yann Kervran",
    "source": "https://polyhaven.com/a/security_camera_01",
    "attribution": "\"Security Camera\" by Alexander Otterbeck, Yann Kervran, https://polyhaven.com/a/security_camera_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/security-camera-e83a269d24.glb",
-   "thumb": "thumb/security-camera-e83a269d24.webp",
-   "bytes": 332560
+   "file": "glb/security-camera-e3e67d22e5.glb",
+   "thumb": "thumb/security-camera-e3e67d22e5.webp",
+   "bytes": 274240
   },
   {
    "id": "ph:sledgehammer_01",
@@ -18946,9 +18946,9 @@
    "creator": "Dylan Guzman",
    "source": "https://polyhaven.com/a/sledgehammer_01",
    "attribution": "\"Sledgehammer\" by Dylan Guzman, https://polyhaven.com/a/sledgehammer_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/sledgehammer-96d83617be.glb",
-   "thumb": "thumb/sledgehammer-96d83617be.webp",
-   "bytes": 137096
+   "file": "glb/sledgehammer-4da37b8c5b.glb",
+   "thumb": "thumb/sledgehammer-4da37b8c5b.webp",
+   "bytes": 76148
   },
   {
    "id": "ph:tool_cart",
@@ -18978,9 +18978,9 @@
    "creator": "Savva Zakharov",
    "source": "https://polyhaven.com/a/tool_cart",
    "attribution": "\"Tool Cart\" by Savva Zakharov, https://polyhaven.com/a/tool_cart. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tool-trolley-52ee13a1e7.glb",
-   "thumb": "thumb/tool-trolley-52ee13a1e7.webp",
-   "bytes": 414360
+   "file": "glb/tool-trolley-2122f3f27c.glb",
+   "thumb": "thumb/tool-trolley-2122f3f27c.webp",
+   "bytes": 329476
   },
   {
    "id": "ph:portable_generator",
@@ -19009,9 +19009,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/portable_generator",
    "attribution": "\"Portable Generator\" by James Ray Cock, https://polyhaven.com/a/portable_generator. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/generator-e03828fa27.glb",
-   "thumb": "thumb/generator-e03828fa27.webp",
-   "bytes": 533036
+   "file": "glb/generator-b2aa80132c.glb",
+   "thumb": "thumb/generator-b2aa80132c.webp",
+   "bytes": 405480
   },
   {
    "id": "ph:ladder_sectioned_01",
@@ -19041,9 +19041,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/ladder_sectioned_01",
    "attribution": "\"Ladder Sectioned\" by MP, https://polyhaven.com/a/ladder_sectioned_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/extension-ladder-3267dab1e5.glb",
-   "thumb": "thumb/extension-ladder-3267dab1e5.webp",
-   "bytes": 403216
+   "file": "glb/extension-ladder-0293add7d3.glb",
+   "thumb": "thumb/extension-ladder-0293add7d3.webp",
+   "bytes": 330064
   },
   {
    "id": "ph:large_iron_gate",
@@ -19071,9 +19071,9 @@
    "creator": "Josh Dean",
    "source": "https://polyhaven.com/a/large_iron_gate",
    "attribution": "\"Large Iron Gate\" by Josh Dean, https://polyhaven.com/a/large_iron_gate. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/iron-gates-b8e0183989.glb",
-   "thumb": "thumb/iron-gates-b8e0183989.webp",
-   "bytes": 354248
+   "file": "glb/iron-gates-13ab30c485.glb",
+   "thumb": "thumb/iron-gates-13ab30c485.webp",
+   "bytes": 272128
   },
   {
    "id": "ph:propane_tank",
@@ -19101,9 +19101,9 @@
    "creator": "Slinc",
    "source": "https://polyhaven.com/a/propane_tank",
    "attribution": "\"Propane Tank\" by Slinc, https://polyhaven.com/a/propane_tank. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/gas-bottle-584bba04b0.glb",
-   "thumb": "thumb/gas-bottle-584bba04b0.webp",
-   "bytes": 228808
+   "file": "glb/gas-bottle-9aa963f1ad.glb",
+   "thumb": "thumb/gas-bottle-9aa963f1ad.webp",
+   "bytes": 156164
   },
   {
    "id": "ph:metal_jerrycan",
@@ -19132,9 +19132,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/metal_jerrycan",
    "attribution": "\"Metal Jerrycan\" by Sean Buckley, https://polyhaven.com/a/metal_jerrycan. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/jerry-can-90b45cd000.glb",
-   "thumb": "thumb/jerry-can-90b45cd000.webp",
-   "bytes": 342504
+   "file": "glb/jerry-can-2c1d3b5524.glb",
+   "thumb": "thumb/jerry-can-2c1d3b5524.webp",
+   "bytes": 252780
   },
   {
    "id": "ph:wheelchair_01",
@@ -19162,9 +19162,9 @@
    "creator": "Garreth Dean",
    "source": "https://polyhaven.com/a/wheelchair_01",
    "attribution": "\"Wheelchair\" by Garreth Dean, https://polyhaven.com/a/wheelchair_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wheelchair-3b517b750e.glb",
-   "thumb": "thumb/wheelchair-3b517b750e.webp",
-   "bytes": 429880
+   "file": "glb/wheelchair-c635197c4f.glb",
+   "thumb": "thumb/wheelchair-c635197c4f.webp",
+   "bytes": 331588
   },
   {
    "id": "ph:vintage_crutches_01",
@@ -19192,9 +19192,9 @@
    "creator": "James Ray Cock",
    "source": "https://polyhaven.com/a/vintage_crutches_01",
    "attribution": "\"Vintage Crutches\" by James Ray Cock, https://polyhaven.com/a/vintage_crutches_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/crutches-276f71339f.glb",
-   "thumb": "thumb/crutches-276f71339f.webp",
-   "bytes": 307300
+   "file": "glb/crutches-ef4016aebd.glb",
+   "thumb": "thumb/crutches-ef4016aebd.webp",
+   "bytes": 227468
   },
   {
    "id": "ph:medical_box",
@@ -19223,9 +19223,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/medical_box",
    "attribution": "\"Medical Box\" by Ulan Cabanilla, https://polyhaven.com/a/medical_box. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/first-aid-kit-9271ae5e0b.glb",
-   "thumb": "thumb/first-aid-kit-9271ae5e0b.webp",
-   "bytes": 200928
+   "file": "glb/first-aid-kit-52e54a4cc9.glb",
+   "thumb": "thumb/first-aid-kit-52e54a4cc9.webp",
+   "bytes": 126568
   },
   {
    "id": "ph:round_spectacles",
@@ -19252,9 +19252,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/round_spectacles",
    "attribution": "\"Round Spectacles\" by Sean Buckley, https://polyhaven.com/a/round_spectacles. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/glasses-93536ee5b8.glb",
-   "thumb": "thumb/glasses-93536ee5b8.webp",
-   "bytes": 380612
+   "file": "glb/glasses-cc453b0d30.glb",
+   "thumb": "thumb/glasses-cc453b0d30.webp",
+   "bytes": 299404
   },
   {
    "id": "ph:CashRegister_01",
@@ -19284,9 +19284,9 @@
    "creator": "Joe Seabuhr",
    "source": "https://polyhaven.com/a/CashRegister_01",
    "attribution": "\"Cash Register\" by Joe Seabuhr, https://polyhaven.com/a/CashRegister_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/cash-register-fbd5c69170.glb",
-   "thumb": "thumb/cash-register-fbd5c69170.webp",
-   "bytes": 448840
+   "file": "glb/cash-register-457d194db8.glb",
+   "thumb": "thumb/cash-register-457d194db8.webp",
+   "bytes": 340204
   },
   {
    "id": "ph:CoffeeCart_01",
@@ -19315,9 +19315,9 @@
    "creator": "Joe Seabuhr",
    "source": "https://polyhaven.com/a/CoffeeCart_01",
    "attribution": "\"Coffee Cart\" by Joe Seabuhr, https://polyhaven.com/a/CoffeeCart_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/coffee-cart-fc75801d2e.glb",
-   "thumb": "thumb/coffee-cart-fc75801d2e.webp",
-   "bytes": 564276
+   "file": "glb/coffee-cart-8cae2ebff0.glb",
+   "thumb": "thumb/coffee-cart-8cae2ebff0.webp",
+   "bytes": 395552
   },
   {
    "id": "ph:cardboard_box_01",
@@ -19348,9 +19348,9 @@
    "creator": "Rahul Chaudhary",
    "source": "https://polyhaven.com/a/cardboard_box_01",
    "attribution": "\"Cardboard Box\" by Rahul Chaudhary, https://polyhaven.com/a/cardboard_box_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/stock-boxes-cf3abfdca4.glb",
-   "thumb": "thumb/stock-boxes-cf3abfdca4.webp",
-   "bytes": 323368
+   "file": "glb/stock-boxes-c483658d2f.glb",
+   "thumb": "thumb/stock-boxes-c483658d2f.webp",
+   "bytes": 235588
   },
   {
    "id": "ph:covered_car",
@@ -19381,9 +19381,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/covered_car",
    "attribution": "\"Covered Car\" by MP, https://polyhaven.com/a/covered_car. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/car-in-storage-covered-477d935a5a.glb",
-   "thumb": "thumb/car-in-storage-covered-477d935a5a.webp",
-   "bytes": 381792
+   "file": "glb/car-in-storage-covered-11376180a0.glb",
+   "thumb": "thumb/car-in-storage-covered-11376180a0.webp",
+   "bytes": 313032
   },
   {
    "id": "ph:old_tyre",
@@ -19413,9 +19413,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/old_tyre",
    "attribution": "\"Old Tyre\" by MP, https://polyhaven.com/a/old_tyre. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tyre-b247284b49.glb",
-   "thumb": "thumb/tyre-b247284b49.webp",
-   "bytes": 177960
+   "file": "glb/tyre-6785e427ee.glb",
+   "thumb": "thumb/tyre-6785e427ee.webp",
+   "bytes": 90580
   },
   {
    "id": "ph:alarm_clock_01",
@@ -19444,9 +19444,9 @@
    "creator": "Yann Kervran, James Ray Cock",
    "source": "https://polyhaven.com/a/alarm_clock_01",
    "attribution": "\"Alarm Clock\" by Yann Kervran, James Ray Cock, https://polyhaven.com/a/alarm_clock_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/alarm-clock-vintage-6ec2d08310.glb",
-   "thumb": "thumb/alarm-clock-vintage-6ec2d08310.webp",
-   "bytes": 307248
+   "file": "glb/alarm-clock-vintage-43fe13077a.glb",
+   "thumb": "thumb/alarm-clock-vintage-43fe13077a.webp",
+   "bytes": 237936
   },
   {
    "id": "ph:treasure_chest",
@@ -19476,9 +19476,9 @@
    "creator": "Rico Cilliers",
    "source": "https://polyhaven.com/a/treasure_chest",
    "attribution": "\"Treasure Chest\" by Rico Cilliers, https://polyhaven.com/a/treasure_chest. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/treasure-chest-7e9b449619.glb",
-   "thumb": "thumb/treasure-chest-7e9b449619.webp",
-   "bytes": 459936
+   "file": "glb/treasure-chest-0bb190e8b8.glb",
+   "thumb": "thumb/treasure-chest-0bb190e8b8.webp",
+   "bytes": 345168
   },
   {
    "id": "ph:lightbulb_01",
@@ -19509,9 +19509,9 @@
    "creator": "Josh Dean",
    "source": "https://polyhaven.com/a/lightbulb_01",
    "attribution": "\"Lightbulb\" by Josh Dean, https://polyhaven.com/a/lightbulb_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/energy-bill-5861cc7fa1.glb",
-   "thumb": "thumb/energy-bill-5861cc7fa1.webp",
-   "bytes": 154052
+   "file": "glb/energy-bill-3ec8ea50d9.glb",
+   "thumb": "thumb/energy-bill-3ec8ea50d9.webp",
+   "bytes": 108800
   },
   {
    "id": "ph:lightbulb_led",
@@ -19539,9 +19539,9 @@
    "creator": "Josh Dean",
    "source": "https://polyhaven.com/a/lightbulb_led",
    "attribution": "\"Lightbulb Led\" by Josh Dean, https://polyhaven.com/a/lightbulb_led. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/electricity-bill-adcfe345c1.glb",
-   "thumb": "thumb/electricity-bill-adcfe345c1.webp",
-   "bytes": 186672
+   "file": "glb/electricity-bill-5b574d1fc9.glb",
+   "thumb": "thumb/electricity-bill-5b574d1fc9.webp",
+   "bytes": 142176
   },
   {
    "id": "ph:mousetrap",
@@ -19571,9 +19571,9 @@
    "creator": "GreenPixel",
    "source": "https://polyhaven.com/a/mousetrap",
    "attribution": "\"Mousetrap\" by GreenPixel, https://polyhaven.com/a/mousetrap. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/debt-trap-2c4e39890d.glb",
-   "thumb": "thumb/debt-trap-2c4e39890d.webp",
-   "bytes": 234292
+   "file": "glb/debt-trap-684898f7d9.glb",
+   "thumb": "thumb/debt-trap-684898f7d9.webp",
+   "bytes": 146556
   },
   {
    "id": "ph:clipboard",
@@ -19601,9 +19601,9 @@
    "creator": "ProgrammerOnCoffee",
    "source": "https://polyhaven.com/a/clipboard",
    "attribution": "\"Clipboard\" by ProgrammerOnCoffee, https://polyhaven.com/a/clipboard. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tax-bill-6d35dd57d3.glb",
-   "thumb": "thumb/tax-bill-6d35dd57d3.webp",
-   "bytes": 205552
+   "file": "glb/tax-bill-4ce46af48f.glb",
+   "thumb": "thumb/tax-bill-4ce46af48f.webp",
+   "bytes": 154724
   },
   {
    "id": "ph:office_notepads",
@@ -19633,9 +19633,9 @@
    "creator": "Ulan Cabanilla",
    "source": "https://polyhaven.com/a/office_notepads",
    "attribution": "\"Office Notepads\" by Ulan Cabanilla, https://polyhaven.com/a/office_notepads. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/unpaid-invoices-06dc66bdf8.glb",
-   "thumb": "thumb/unpaid-invoices-06dc66bdf8.webp",
-   "bytes": 65572
+   "file": "glb/unpaid-invoices-698db0fab2.glb",
+   "thumb": "thumb/unpaid-invoices-698db0fab2.webp",
+   "bytes": 30572
   },
   {
    "id": "ph:WetFloorSign_01",
@@ -19664,9 +19664,9 @@
    "creator": "Fran Calvente",
    "source": "https://polyhaven.com/a/WetFloorSign_01",
    "attribution": "\"Wet Floor Sign\" by Fran Calvente, https://polyhaven.com/a/WetFloorSign_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/penalty-notice-fac99b3593.glb",
-   "thumb": "thumb/penalty-notice-fac99b3593.webp",
-   "bytes": 73748
+   "file": "glb/penalty-notice-b0ed24423a.glb",
+   "thumb": "thumb/penalty-notice-b0ed24423a.webp",
+   "bytes": 32312
   },
   {
    "id": "RSwoYSLblu",
@@ -21530,9 +21530,9 @@
    "creator": "Rajil Jose Macatangay",
    "source": "https://polyhaven.com/a/Camera_01",
    "attribution": "\"Camera\" by Rajil Jose Macatangay, https://polyhaven.com/a/Camera_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/camera-454fb4d546.glb",
-   "thumb": "thumb/camera-454fb4d546.webp",
-   "bytes": 662188
+   "file": "glb/camera-831dc8eee3.glb",
+   "thumb": "thumb/camera-831dc8eee3.webp",
+   "bytes": 393968
   },
   {
    "id": "ph:gamepad",
@@ -21564,9 +21564,9 @@
    "creator": "Josh Dean",
    "source": "https://polyhaven.com/a/gamepad",
    "attribution": "\"Gamepad\" by Josh Dean, https://polyhaven.com/a/gamepad. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/game-controller-1b666f6d23.glb",
-   "thumb": "thumb/game-controller-1b666f6d23.webp",
-   "bytes": 239008
+   "file": "glb/game-controller-834cca866a.glb",
+   "thumb": "thumb/game-controller-834cca866a.webp",
+   "bytes": 202364
   },
   {
    "id": "ph:gaming_console",
@@ -21593,9 +21593,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/gaming_console",
    "attribution": "\"Gaming Console\" by Sean Buckley, https://polyhaven.com/a/gaming_console. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/games-console-retro-d78a499c3c.glb",
-   "thumb": "thumb/games-console-retro-d78a499c3c.webp",
-   "bytes": 940372
+   "file": "glb/games-console-retro-4e4ad14085.glb",
+   "thumb": "thumb/games-console-retro-4e4ad14085.webp",
+   "bytes": 865336
   },
   {
    "id": "ph:security_camera_01",
@@ -21623,9 +21623,9 @@
    "creator": "Alexander Otterbeck, Yann Kervran",
    "source": "https://polyhaven.com/a/security_camera_01",
    "attribution": "\"Security Camera\" by Alexander Otterbeck, Yann Kervran, https://polyhaven.com/a/security_camera_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/security-camera-e83a269d24.glb",
-   "thumb": "thumb/security-camera-e83a269d24.webp",
-   "bytes": 332560
+   "file": "glb/security-camera-e3e67d22e5.glb",
+   "thumb": "thumb/security-camera-e3e67d22e5.webp",
+   "bytes": 274240
   },
   {
    "id": "ph:metal_detector",
@@ -21653,9 +21653,9 @@
    "creator": "Kuutti Siitonen",
    "source": "https://polyhaven.com/a/metal_detector",
    "attribution": "\"Metal Detector\" by Kuutti Siitonen, https://polyhaven.com/a/metal_detector. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/metal-detector-4770c30db4.glb",
-   "thumb": "thumb/metal-detector-4770c30db4.webp",
-   "bytes": 391840
+   "file": "glb/metal-detector-e3c8cf760c.glb",
+   "thumb": "thumb/metal-detector-e3c8cf760c.webp",
+   "bytes": 326240
   },
   {
    "id": "ph:Megaphone_01",
@@ -21683,9 +21683,9 @@
    "creator": "Ethan Simon-Law",
    "source": "https://polyhaven.com/a/Megaphone_01",
    "attribution": "\"Megaphone\" by Ethan Simon-Law, https://polyhaven.com/a/Megaphone_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/megaphone-701c05f8b7.glb",
-   "thumb": "thumb/megaphone-701c05f8b7.webp",
-   "bytes": 356112
+   "file": "glb/megaphone-99cbbba1b3.glb",
+   "thumb": "thumb/megaphone-99cbbba1b3.webp",
+   "bytes": 300776
   },
   {
    "id": "ph:projector_screen",
@@ -21712,9 +21712,9 @@
    "creator": "PeterM",
    "source": "https://polyhaven.com/a/projector_screen",
    "attribution": "\"Projector Screen\" by PeterM, https://polyhaven.com/a/projector_screen. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/projector-screen-350664fdc8.glb",
-   "thumb": "thumb/projector-screen-350664fdc8.webp",
-   "bytes": 332444
+   "file": "glb/projector-screen-c7055a81bb.glb",
+   "thumb": "thumb/projector-screen-c7055a81bb.webp",
+   "bytes": 238848
   },
   {
    "id": "ph:television_02",
@@ -21743,9 +21743,9 @@
    "creator": "Benny Weimer",
    "source": "https://polyhaven.com/a/television_02",
    "attribution": "\"Television\" by Benny Weimer, https://polyhaven.com/a/television_02. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/television-crt-b20701bcc3.glb",
-   "thumb": "thumb/television-crt-b20701bcc3.webp",
-   "bytes": 145956
+   "file": "glb/television-crt-63e8c0dfc5.glb",
+   "thumb": "thumb/television-crt-63e8c0dfc5.webp",
+   "bytes": 86992
   },
   {
    "id": "ph:classic_laptop",
@@ -21773,9 +21773,9 @@
    "creator": "Arrangemonk",
    "source": "https://polyhaven.com/a/classic_laptop",
    "attribution": "\"Classic Laptop\" by Arrangemonk, https://polyhaven.com/a/classic_laptop. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/retro-laptop-74ff19470c.glb",
-   "thumb": "thumb/retro-laptop-74ff19470c.webp",
-   "bytes": 443048
+   "file": "glb/retro-laptop-be5549c7bf.glb",
+   "thumb": "thumb/retro-laptop-be5549c7bf.webp",
+   "bytes": 346776
   },
   {
    "id": "ph:gaming_console",
@@ -21806,9 +21806,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/gaming_console",
    "attribution": "\"Gaming Console\" by Sean Buckley, https://polyhaven.com/a/gaming_console. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/games-console-retro-d78a499c3c.glb",
-   "thumb": "thumb/games-console-retro-d78a499c3c.webp",
-   "bytes": 940372
+   "file": "glb/games-console-retro-4e4ad14085.glb",
+   "thumb": "thumb/games-console-retro-4e4ad14085.webp",
+   "bytes": 865336
   },
   {
    "id": "ph:gaming_console",
@@ -21838,9 +21838,9 @@
    "creator": "Sean Buckley",
    "source": "https://polyhaven.com/a/gaming_console",
    "attribution": "\"Gaming Console\" by Sean Buckley, https://polyhaven.com/a/gaming_console. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/games-console-retro-d78a499c3c.glb",
-   "thumb": "thumb/games-console-retro-d78a499c3c.webp",
-   "bytes": 940372
+   "file": "glb/games-console-retro-4e4ad14085.glb",
+   "thumb": "thumb/games-console-retro-4e4ad14085.webp",
+   "bytes": 865336
   },
   {
    "id": "ph:digital_wrist_watch",
@@ -21869,9 +21869,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/digital_wrist_watch",
    "attribution": "\"Digital Wrist Watch\" by Adrian C, https://polyhaven.com/a/digital_wrist_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/digital-watch-9066cecde3.glb",
-   "thumb": "thumb/digital-watch-9066cecde3.webp",
-   "bytes": 426400
+   "file": "glb/digital-watch-25bb8afb4a.glb",
+   "thumb": "thumb/digital-watch-25bb8afb4a.webp",
+   "bytes": 335856
   },
   {
    "id": "ph:digital_wrist_watch",
@@ -21901,9 +21901,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/digital_wrist_watch",
    "attribution": "\"Digital Wrist Watch\" by Adrian C, https://polyhaven.com/a/digital_wrist_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/digital-watch-9066cecde3.glb",
-   "thumb": "thumb/digital-watch-9066cecde3.webp",
-   "bytes": 426400
+   "file": "glb/digital-watch-25bb8afb4a.glb",
+   "thumb": "thumb/digital-watch-25bb8afb4a.webp",
+   "bytes": 335856
   },
   {
    "id": "ph:digital_wrist_watch",
@@ -21933,9 +21933,9 @@
    "creator": "Adrian C",
    "source": "https://polyhaven.com/a/digital_wrist_watch",
    "attribution": "\"Digital Wrist Watch\" by Adrian C, https://polyhaven.com/a/digital_wrist_watch. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/digital-watch-9066cecde3.glb",
-   "thumb": "thumb/digital-watch-9066cecde3.webp",
-   "bytes": 426400
+   "file": "glb/digital-watch-25bb8afb4a.glb",
+   "thumb": "thumb/digital-watch-25bb8afb4a.webp",
+   "bytes": 335856
   },
   {
    "id": "samples:BoomBox",
@@ -26136,9 +26136,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/covered_car",
    "attribution": "\"Covered Car\" by MP, https://polyhaven.com/a/covered_car. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/car-in-storage-covered-477d935a5a.glb",
-   "thumb": "thumb/car-in-storage-covered-477d935a5a.webp",
-   "bytes": 381792
+   "file": "glb/car-in-storage-covered-11376180a0.glb",
+   "thumb": "thumb/car-in-storage-covered-11376180a0.webp",
+   "bytes": 313032
   },
   {
    "id": "ph:dutch_ship_medium",
@@ -26168,9 +26168,9 @@
    "creator": "James Ray Cock, Rico Cilliers, Nicolò Zubbini",
    "source": "https://polyhaven.com/a/dutch_ship_medium",
    "attribution": "\"Dutch Ship Medium\" by James Ray Cock, Rico Cilliers, Nicolò Zubbini, https://polyhaven.com/a/dutch_ship_medium. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tall-ship-e78488e8aa.glb",
-   "thumb": "thumb/tall-ship-e78488e8aa.webp",
-   "bytes": 1081424
+   "file": "glb/tall-ship-5b5068c9b1.glb",
+   "thumb": "thumb/tall-ship-5b5068c9b1.webp",
+   "bytes": 813760
   },
   {
    "id": "ph:old_tyre",
@@ -26200,9 +26200,9 @@
    "creator": "MP",
    "source": "https://polyhaven.com/a/old_tyre",
    "attribution": "\"Old Tyre\" by MP, https://polyhaven.com/a/old_tyre. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/tyre-b247284b49.glb",
-   "thumb": "thumb/tyre-b247284b49.webp",
-   "bytes": 177960
+   "file": "glb/tyre-6785e427ee.glb",
+   "thumb": "thumb/tyre-6785e427ee.webp",
+   "bytes": 90580
   },
   {
    "id": "ph:rusted_wheel_rim_01",
@@ -26230,9 +26230,9 @@
    "creator": "John Hutcheson",
    "source": "https://polyhaven.com/a/rusted_wheel_rim_01",
    "attribution": "\"Rusted Wheel Rim\" by John Hutcheson, https://polyhaven.com/a/rusted_wheel_rim_01. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/wheel-rim-5d40571bc7.glb",
-   "thumb": "thumb/wheel-rim-5d40571bc7.webp",
-   "bytes": 471816
+   "file": "glb/wheel-rim-74a7e3c4bf.glb",
+   "thumb": "thumb/wheel-rim-74a7e3c4bf.webp",
+   "bytes": 386908
   },
   {
    "id": "ph:ocean_buoy",
@@ -26262,9 +26262,9 @@
    "creator": "Mateusz Sadek",
    "source": "https://polyhaven.com/a/ocean_buoy",
    "attribution": "\"Ocean Buoy\" by Mateusz Sadek, https://polyhaven.com/a/ocean_buoy. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
-   "file": "glb/mooring-buoy-457292be9e.glb",
-   "thumb": "thumb/mooring-buoy-457292be9e.webp",
-   "bytes": 437932
+   "file": "glb/mooring-buoy-f8ee9af02b.glb",
+   "thumb": "thumb/mooring-buoy-f8ee9af02b.webp",
+   "bytes": 334420
   },
   {
    "id": "samples:CesiumMilkTruck",
