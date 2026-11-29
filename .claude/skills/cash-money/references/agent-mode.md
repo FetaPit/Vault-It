@@ -53,4 +53,4 @@ The agent methodology says least tools. Cash Money inherits everything on the ow
 
 ## Test log
 
-- 29 Nov 2026, known-answer check: sole trader, £30,000 profit, 2026/27. Expected from `tax_calc.py sole --profit 30000`: income tax £3,486, Class 4 £1,046, total £4,532. See the commit after this one for the result of the agent run.
+- 29 Nov 2026, known-answer check, PASS. Sole trader, £30,000 profit, 2026/27: the agent ran `tax_calc.py sole --profit 30000` and returned income tax £3,486, Class 4 £1,046, total £4,532, matching the hand check. It found the Drive folder "Cash Money", read the ledger title and the profile's last-updated line through the Drive connector, changed nothing, and reported in under 150 words. Run through a general-purpose stand-in carrying the exact agent definition, because the agent registry only loads at session start; the `cash-money` entry itself appears in the next session.
