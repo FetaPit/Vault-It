@@ -22,6 +22,10 @@
 //      Hand-worked: a QR user whose trial started 1 Dec 2026 is charged at checkout on day 31, 31 Dec 2026 (Vaulter yearly £39.99 on
 //      vaulter_year_beta_now, no trial); on vaulter_year_beta (30-day trial) the first charge would be 30 Jan 2027, day 61.
 //   7  everyone else is unchanged: a new account with no code meets the questions, then the card wall, and no claim is asked
+//   9  (29 Nov 2026, v0.96, found by QC) the welcome's first screen no longer tells a QR account its card is taken and first charged on day 31: it reads
+//      "Two quick screens, then your plan. 30 days free, no card needed. On day 31 you choose a plan; your figures are kept." for a QR account (the server's
+//      trial_started_at), and, before the server has answered, for a tab that arrived with a QR code (display only: nothing is granted from the device). A refused
+//      code, a copy of the trial mirror on the device, and every other account keep the card-at-checkout line exactly.
 // Run: node tests/test_qr_trial.js
 const vi = require('./lib/vi');
 vi.planStub(null);                // this test answers for the server itself
@@ -90,9 +94,12 @@ const look = (p) => p.evaluate(() => {
     banner: t('auth-qr-trial'), ovLine: t('ov-qr-trial'), wallNote: t('wall-qr-note'), keep: t('wall-keep'), search: location.search, code: sessionStorage.getItem('vi_qr_trial'),
     rpc: window.__rpc.slice(), states: window.__states.slice(), demo: localStorage.getItem('vi_demo_mode'), userName: u && u.name || null,
     income: ((ov && ov.income) || []).map((r) => r.name).join(), paid: viPaid(), mirror: localStorage.getItem('vi_free'),
+    sub: ((document.getElementById('wz-offer-sub') || {}).textContent || '').replace(/\s+/g, ' ').trim(), subShown: shown(document.getElementById('wz-offer-sub')),
     fca: /Not regulated by the FCA\. Not financial advice\./.test(document.body.innerText) };
 });
 const settingsLine = (p) => p.evaluate(() => { showSettings(); const l = document.getElementById('set-plan-line'); const t = l ? l.textContent : ''; closeSettings(); return t; });
+const WELCOME_QR = 'Two quick screens, then your plan. 30 days free, no card needed. On day 31 you choose a plan; your figures are kept.';
+const WELCOME_STD = 'Two quick screens, then your plan. Monthly and yearly: your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing.';
 const londonDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 const longDate = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 const welcomeThrough = async (p) => {
@@ -123,6 +130,7 @@ const welcomeThrough = async (p) => {
     ok(s.search === '' && s.code === 'TESTQR1', T + '1 the code leaves the address bar and is remembered for the sign-up (' + JSON.stringify([s.search, s.code]) + ')');
     ok(s.demo !== 'true' && s.userName === null && s.income === '', T + '1 the sample is not loaded behind the sign-in: a blank profile (' + JSON.stringify([s.demo, s.userName, s.income]) + ')');
     ok(s.fca, T + '1 the FCA line stays visible');
+    ok(s.sub === WELCOME_QR, T + '9 before any server answer, the remembered QR code gives the welcome line "30 days free, no card needed..." (' + s.sub + ')');
     // the sign-in (email code or Google) leaves a session: the page then asks the server
     await signIn(p, { cfg: { claim: 'ok', prof: null } });   // a brand-new account: no profile row yet
     await reload(p);
@@ -132,6 +140,7 @@ const welcomeThrough = async (p) => {
     ok(s.rpc.indexOf('vi_start_qr_trial:TESTQR1') >= 0 && s.rpc.indexOf('vi_start_qr_trial:TESTQR1') < s.rpc.indexOf('vi_free_access'), T + '2 the claim comes before the plan answer, so the wall never shows first');
     ok(s.welcome && !s.walled && s.code === null, T + '2 the welcome questions come first, no wall, the code is used up (' + JSON.stringify([s.welcome, s.walled, s.code]) + ')');
     ok(s.demo !== 'true' && s.userName === null && s.income === '', T + '2 a blank profile: no sample name or figures (' + JSON.stringify([s.demo, s.userName, s.income]) + ')');
+    ok(s.subShown && s.sub === WELCOME_QR && !/first charged|taken at checkout|Cancel before/.test(s.sub), T + '9 the server says QR account: the welcome line on screen says no card, a plan on day 31, figures kept (' + s.sub + ')');
     await welcomeThrough(p);
     s = await look(p);
     ok(!s.walled && !s.welcome && s.planState === 'on' && !s.states.some((x) => /plans/.test(x)), T + '2 after the questions the app opens, never the plans (' + s.states.join(' ') + ')');
@@ -154,6 +163,7 @@ const welcomeThrough = async (p) => {
     const s = await look(p);
     ok(s.login && s.banner === null && s.code === null && s.demo === 'true', '1 ' + why + ': no banner, nothing remembered, the sample loads as before (' + JSON.stringify([s.banner, s.code, s.demo]) + ')');
     if (q) ok(!/trial=/.test(s.search), '1 ' + why + ': the address is cleaned too');
+    ok(s.sub === WELCOME_STD, '9 ' + why + ': the welcome line is the card-at-checkout line, exactly (' + s.sub + ')');
     await p.context().close();
   }
 
@@ -164,6 +174,7 @@ const welcomeThrough = async (p) => {
     const s = await look(p);
     ok(s.walled && s.state === 'plans' && s.wallNote === want, '3 ' + claim + ': the card wall with "' + want + '" (' + JSON.stringify([s.state, s.wallNote]) + ')');
     ok(s.rpc.filter((f) => /^vi_start_qr_trial/.test(f)).length === 1 && s.code === null && s.mirror === null, '3 ' + claim + ': asked once, the code dropped, nothing free mirrored');
+    ok(s.sub === WELCOME_STD, '9 ' + claim + ': a refused code puts the card-at-checkout line back (' + s.sub + ')');
     await p.context().close();
   }
   {
@@ -315,6 +326,7 @@ const welcomeThrough = async (p) => {
     const p = await ctxOpen(undefined, { onboarded: true, figs: { vi_free: { u: UID, until: new Date(Date.now() + 9 * DAY).toISOString(), k: 'trial' } } }); await go(p, '');
     const h = await planFacts(p);
     ok(h[1].link === 'https://buy.stripe.com/aFa3cpddAa774uN5KK2VG0d' && h.every((x) => x.trial), '8 a copy of the trial mirror on the device is not a QR account: the trial links stay (the server decides)');
+    ok((await look(p)).sub === WELCOME_STD, '9 and the welcome line stays the card-at-checkout line: nothing on the device switches it');
     await p.context().close();
   }
 
@@ -323,6 +335,7 @@ const welcomeThrough = async (p) => {
     const p = await ctxOpen(undefined, { cfg: { claim: 'ok' } }); await go(p, '');
     let s = await look(p);
     ok(s.welcome && !s.walled, '7 a new account with no code: the welcome questions first, as before');
+    ok(s.subShown && s.sub === WELCOME_STD, '9 and its first screen keeps the card-at-checkout line (' + s.sub + ')');
     await welcomeThrough(p);
     s = await look(p);
     ok(s.walled && s.state === 'plans' && s.wallNote === null && !s.rpc.some((f) => /^vi_start_qr_trial/.test(f)) && s.ovLine === null, '7 then the card wall with the plans, no trial line, no claim asked (' + JSON.stringify([s.state, s.rpc]) + ')');

@@ -79,7 +79,7 @@ function viPlanAnswer(uid, res) {
   _viPlanAt = Date.now();
   viPlanGate();
 }
-function viPlanReset() { _viQrStart = 0; _viQrRefused = ''; if (_viPlanStub()) return; _viPlanState = 'unknown'; _viPlanAt = 0; viPlanGate(); }   // another person signed in on this page
+function viPlanReset() { _viQrStart = 0; _viQrRefused = ''; try { viQrTrialPaint(); } catch (e) {} if (_viPlanStub()) return; _viPlanState = 'unknown'; _viPlanAt = 0; viPlanGate(); }   // another person signed in on this page
 function viPlanNoSession() {   // the app looked for a sign-in and supabase-js has none (or is not answering)
   if (_viPlanStub() || _viPlanState === 'on') return;
   if (_viPlanUid()) { viPlanCheck(); return; }
@@ -208,8 +208,20 @@ function viQrWallNote() {
   if (_viQrRefused === 'code' || _viQrRefused === 'already') return 'This trial link has ended or was already used.';
   return _viQrStart ? 'Your free trial has ended. Your figures are kept.' : '';
 }
+// The welcome's first line (owner, 28 Nov 2026: a QR account is "only prompted to put in their credit card details at the end of the 30 days"; v0.96, found by QC):
+// the normal line says the card is taken at checkout and first charged on day 31, which is untrue for a QR account (its day-31 wall charges at checkout, no Stripe trial).
+// A QR account (the server's trial_started_at, viQrAccount) reads what really happens. Until the server has answered, the code this tab arrived with (viQrTrialCode)
+// stands in; a refused or used-up code is dropped and the normal line returns. Display only: nothing is granted, priced or linked from this.
+// Hand-worked: code remembered, no answer yet → QR line; answer "ok" → _viQrStart > 0, QR line; answer "code"/"not_new" → code dropped, _viQrStart 0 → normal line.
+var VI_QR_WELCOME_SUB = 'Two quick screens, then your plan. 30 days free, no card needed. On day 31 you choose a plan; your figures are kept.';
+function viQrWelcomePaint() {
+  var el = document.getElementById('wz-offer-sub'); if (!el) return;
+  if (el.getAttribute('data-std') === null) el.setAttribute('data-std', el.textContent);   // the normal line, kept from the page itself
+  el.textContent = (viQrAccount() || viQrTrialCode()) ? VI_QR_WELCOME_SUB : el.getAttribute('data-std');
+}
 // the sign-in card's banner and the small countdown on Overview (constants and a number only)
 function viQrTrialPaint() {
+  try { viQrWelcomePaint(); } catch (e) {}
   var b = document.getElementById('auth-qr-trial'); if (b) b.hidden = !viQrTrialCode();
   var o = document.getElementById('ov-qr-trial'), u = viQrTrialUntil();
   if (o) { o.textContent = u ? viQrTrialText(viQrDaysLeft(u, Date.now())) : ''; o.hidden = !u; }
