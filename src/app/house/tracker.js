@@ -151,7 +151,7 @@ function updateUI(){
   if(_ab)_ab.innerHTML=_ai+(_ov?'Overpay the mortgage':_bought?'Pay off the mortgage':'Lay the bricks');if(_al)_al.setAttribute('aria-label',_ov?'Overpay your mortgage':_bought?'Pay off your mortgage':'Lay the bricks');if(_aa)_aa.textContent=_ov?'Amount overpaid':_bought?'Amount paid':'Amount to add to your deposit';var _si=document.getElementById('savingsInput');if(_si)_si.setAttribute('aria-label',_aa.textContent);
   const list=document.getElementById('logList');
   if(!state.deposits.length){list.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:rgb(var(--ink-rgb) / .18);text-align:center;padding:10px 0">No deposits yet</div>';}
-  else list.innerHTML=(state.payments||[]).slice().reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date} · mortgage</span><span class="la">-${gbpFmt(Number(d.amount))}</span></div>`).join('')+[...state.deposits].reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date}${d.acct?hbDepLogChip(d.acct):''}</span><span class="la">+${gbpFmt(Number(d.amount))}</span></div>`).join('');
+  else list.innerHTML=(state.payments||[]).slice().reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date} · mortgage</span><span class="la">-${gbpFmt(Number(d.amount))}</span></div>`).join('')+[...state.deposits].reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date}${d.adj?' · '+HB_ADJ_NOTE:''}${d.acct?hbDepLogChip(d.acct):''}</span><span class="la">${Number(d.amount)<0?'\u2212':'+'}${gbpFmt(Math.abs(Number(d.amount)))}</span></div>`).join('');   // v0.96: a balance update (d.adj) is labelled and can be negative
   renderHabitTracker();
   updateFloorSelector();
   redraw();
