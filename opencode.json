@@ -1,0 +1,65 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "anthropic/claude-sonnet-5-5",
+  "small_model": "anthropic/claude-haiku-5-5",
+  "autoupdate": false,
+  "permission": {
+    "edit": "ask",
+    "bash": {
+      "*": "ask",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git log*": "allow",
+      "git push*": "deny",
+      "git commit*": "deny",
+      "npx wrangler*": "deny",
+      "supabase*": "deny"
+    }
+  },
+  "provider": {
+    "scaleway": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Scaleway Generative APIs (EU)",
+      "options": {
+        "baseURL": "https://api.scaleway.ai/v1",
+        "apiKey": "{env:SCW_SECRET_KEY}"
+      },
+      "models": {
+        "gemma-4-26b-a4b-it": { "name": "Gemma 4 26B (Scaleway)" }
+      }
+    },
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama (this laptop)",
+      "options": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "qwen2.5-coder:14b": { "name": "Qwen2.5 Coder 14B (local)" }
+      }
+    }
+  },
+  "agent": {
+    "scout": {
+      "description": "Read-only search and summaries. Cheap model. Never edits.",
+      "mode": "subagent",
+      "model": "anthropic/claude-haiku-5-5",
+      "permission": {
+        "edit": "deny",
+        "bash": { "*": "deny", "git status*": "allow", "git log*": "allow", "git diff*": "allow" }
+      }
+    },
+    "local-scout": {
+      "description": "Same as scout but on the local Ollama model. Offline, free, no data leaves the laptop.",
+      "mode": "subagent",
+      "model": "ollama/qwen2.5-coder:14b",
+      "permission": { "edit": "deny", "bash": { "*": "deny" } }
+    },
+    "eu-scout": {
+      "description": "Read-only research on an EU-hosted open model (Scaleway). Needs SCW_SECRET_KEY.",
+      "mode": "subagent",
+      "model": "scaleway/gemma-4-26b-a4b-it",
+      "permission": { "edit": "deny", "bash": { "*": "deny" } }
+    }
+  }
+}
