@@ -14,6 +14,10 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
 const src = require('fs').readFileSync(__dirname + '/test_nw3d.js', 'utf8');
 const seed = eval('(' + src.slice(src.indexOf('const seed = (o) =>') + 'const seed = '.length, src.indexOf('// WCAG AA')).trim().replace(/;$/, '') + ')');
 const KEY = 'vi-sb-collapsed';
+// Wait for a category to finish folding or opening (the 0.2 s transition can run long on a loaded machine), up to 5 s, instead of a fixed pause.
+const settle = (p, key, exp) => p.waitForFunction(([k, e]) => { const h = document.querySelector('#sb-ledger .sb-lg-h[data-sec="' + k + '"]');
+  if (!h || h.getAttribute('aria-expanded') !== e) return false; const body = document.getElementById(h.getAttribute('aria-controls'));
+  if (!body) return true; const H = body.getBoundingClientRect().height; return e === 'false' ? H === 0 : H > 0; }, [key, exp], { timeout: 5000 }).catch(() => {});
 const heads = () => [...document.querySelectorAll('#sb-ledger .sb-lg-h')].map(h => {
   const body = document.getElementById(h.getAttribute('aria-controls')), r = h.getBoundingClientRect();
   return { tag: h.tagName, text: h.textContent.trim(), exp: h.getAttribute('aria-expanded'), ctl: !!body, bodyH: body ? Math.round(body.getBoundingClientRect().height) : -1,
@@ -57,14 +61,14 @@ const figs = () => { const o = {}; document.querySelectorAll('#sb-ledger .sb-lg'
     ok(await p.evaluate(() => { const c = localStorage.getItem('vi-sb-collapsed'); return c == null || c === '[]'; }), T + 'nothing is stored until the user collapses something');
     const before = await p.evaluate(figs), nBefore = Object.keys(before).length;
     const hdr = (k) => '#sb-ledger .sb-lg-h[data-sec="' + k + '"]';
-    await p.click(hdr('owe')); await p.waitForTimeout(450);
+    await p.click(hdr('owe')); await settle(p, 'owe', 'false');
     let st = await p.evaluate(heads); const owe = st.find(x => x.key === 'owe');
     ok(owe && owe.exp === 'false' && owe.bodyH === 0 && owe.bodyVis === 'hidden', T + 'click closes "What you owe" (aria-expanded false, body hidden)');
     ok(st.filter(x => x.key !== 'owe').every(x => x.exp === 'true' && x.bodyH > 0), T + 'the other categories stay open');
     ok(JSON.stringify(await p.evaluate(figs)) === JSON.stringify(before), T + 'every figure reads the same with a category collapsed (' + nBefore + ' lines)');
-    await p.focus(hdr('owe')); await p.keyboard.press('Enter'); await p.waitForTimeout(450);
+    await p.focus(hdr('owe')); await p.keyboard.press('Enter'); await settle(p, 'owe', 'true');
     st = await p.evaluate(heads); ok(st.find(x => x.key === 'owe').exp === 'true' && st.find(x => x.key === 'owe').bodyH > 0, T + 'Enter opens it again');
-    await p.focus(hdr('budget')); await p.keyboard.press('Space'); await p.waitForTimeout(450);
+    await p.focus(hdr('budget')); await p.keyboard.press('Space'); await settle(p, 'budget', 'false');
     st = await p.evaluate(heads); ok(st.find(x => x.key === 'budget').exp === 'false' && st.find(x => x.key === 'budget').bodyH === 0, T + 'Space closes "Monthly budget"');
     ok(await p.evaluate(() => document.activeElement && document.activeElement.dataset.sec) === 'budget', T + 'focus stays on the header after the toggle');
     // 3 remembered
