@@ -230,3 +230,7 @@
 .stk-bar .b{flex:1;height:7px;background:rgb(var(--ink-rgb) / .06);border-radius:4px;overflow:hidden}
 .stk-bar .b div{height:100%;border-radius:4px}
 .stk-bar .p{width:46px;text-align:right;font-family:'Share Tech Mono',monospace;color:var(--t2)}
+/* the Budget mortgage in the basis box (owner, 29 Nov 2026): the payment warning and the overpayment prompt (hbL2BasisHtml) */
+.hb-basis .hb-basis-warn{color:var(--amber);font-weight:600}
+.hb-basis-o{display:block;margin-top:4px;color:var(--t2)}
+.hb-basis .hb-mtg-link{color:var(--teal);text-decoration:underline;text-underline-offset:2px;white-space:nowrap}

@@ -560,7 +560,9 @@ function hbL2Earlier(anchorYm,from){var n=0,sum=0;if(!from||!hbYmOk(anchorYm))re
 function hbL2Inputs(){
   var m=state.mortgage||{},pu=state.purchase||{},c=state.calc||{},end=null,ent=String(m.termFrom||m.entered||''),from=hbOverFrom(m);
   if(+m.termYears>0&&/^\d{4}-\d{2}/.test(ent)){var e=new Date(Date.UTC(+ent.slice(0,4),+ent.slice(5,7)-1+Math.round(+m.termYears*12),1));end=e.getUTCFullYear()+'-'+String(e.getUTCMonth()+1).padStart(2,'0');}
-  return{typedBal:+state.mortgageBalance||0,borrowed:m.borrowed,start:m.start,end:end,rate:m.rate,repayment:c.repay,ioAmount:c.io,adv:m.adv,
+  // budPay: the Budget's mortgage entry, £ a month (bdMortgagePay, budget.js); the schedule uses it instead of the annuity when it is set
+  var bp=0;try{bp=typeof bdMortgagePay==='function'?bdMortgagePay():0;}catch(e){bp=0;}
+  return{typedBal:+state.mortgageBalance||0,borrowed:m.borrowed,start:m.start,end:end,rate:m.rate,repayment:c.repay,ioAmount:c.io,adv:m.adv,budPay:bp>0?bp:null,
     overFrom:from,lumps:(state.payments||[]).filter(function(x){return hbPayCounts(x,from);}).map(function(x){return{ym:hbPayYm(x&&x.date),amount:x&&x.amount};}),value:+state.valuation||+pu.price||+state.target||0};
 }
 var _hbL2Memo={k:null,v:null};
