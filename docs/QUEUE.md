@@ -326,6 +326,7 @@ The single list of instructed work. Every session reads it at start and before e
   - [~] (cloud) Session A, claimed 29 Nov, branch `claude/agnostic-harness` off Pioneer_v3: `docs/HARNESS.md`, `AGENTS.md` generated from CLAUDE.md (+ drift test), `opencode.json`, local model guide. No app code, no deploys.
   - [~] (cloud) Session B: Lettermint e-mail switch behind one adapter (default stays Resend), branch claude/lettermint-email, tests, privacy notice, docs/LETTERMINT.md. Nothing deployed (owner, 29 Nov: "Use Letter mint instead of resend")
   - [~] (cloud) Session D: Agent HQ live status, branch `claude/hq-live` off Pioneer_v3 (started 29 Nov 2026). Status file `docs/agents/status.json`, HQ reads it through the GitHub connector, tower shows working / waiting on owner, no app code.
+  - [~] (cloud) Session C, Scaleway and DigitalOcean research (owner, 29 Nov 2026, from a developer: "Use Scaleway instead of existing tool. Use Digital ocean for hosting virtual private server"): research only, no accounts, purchases or deploys. Branch `claude/infra-options` off Pioneer_v3; output `docs/plans/infra-options.md` (stack map and cost, Scaleway options ranked, DigitalOcean VPS as agent runner, cost at 100/1,000/10,000 users, owner decision list). Started 29 Nov.
 
 
 ## Waiting on the owner
