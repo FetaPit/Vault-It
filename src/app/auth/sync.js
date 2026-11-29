@@ -457,7 +457,14 @@ function _initSupabase() {
     { auth: { lock: function(name, acquireTimeout, fn) { return fn(); } } }   // a stuck cross-tab lock froze sign-in; the session is only used by this tab
   );
   // Handle magic link returns and token refresh — fires when user clicks email link
-  _supaClient.auth.onAuthStateChange(async function(event, session) {
+  // v0.96 (owner, 29 Nov 2026: "the checking my plan page takes too long"): supabase-js awaits this callback inside its own start-up
+  // (initialize → the saved sign-in → SIGNED_IN, or a renewal → TOKEN_REFRESHED). Every supabase-js call waits for that start-up, so
+  // a call awaited in here (the data and plan reads below) waited for itself until its 8 s timeout ran out, on every return visit:
+  // the card wall said "Checking your plan" for about 9 s. The work now runs just after the callback returns (supabase-js's own advice:
+  // dispatch async work with setTimeout), so the start-up ends at once and the plan question goes straight out.
+  _supaClient.auth.onAuthStateChange(function (event, session) { setTimeout(function () { _viAuthChange(event, session); }, 0); });
+}
+async function _viAuthChange(event, session) {   // the auth-state work (body as it was inside the callback)
     if (event === 'SIGNED_OUT') {
       _supaUser = null; _syncReady = false;
       try { viPlanReset(); } catch (e) {}   // the next person to sign in on this page is asked about their own plan
@@ -516,7 +523,6 @@ function _initSupabase() {
         showToast('Vault ready ✓');
       }
     }
-  });
 }
 
 // Belt-and-suspenders: re-try init if CDN loaded after DOMContentLoaded
@@ -699,8 +705,20 @@ async function _viProfileRead(uid) {
   if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_OLD; r = await _viProfileReadCols(uid); }   // no tier columns yet: ask for the older ones
   return r;
 }
+// The answers to the same questions, asked as the page started (shell/head-guards.html, window.__viPlanEarly): each is taken once, for the
+// account it was asked about only, with the same server address and columns; otherwise null and the app asks the normal way.
+function _viEarlyTake(kind, uid) {
+  var E = window.__viPlanEarly;
+  if (!E || !uid || E.uid !== uid || E.url !== _SUPA_URL || E.cols !== VI_PAID_COLS || !E.used || E.used[kind] || !E[kind]) return null;
+  E.used[kind] = true; return E[kind];
+}
 async function _viProfileReadCols(uid) {
   var why = '', lost = false;
+  var early = _viPaidCols === VI_PAID_COLS ? _viEarlyTake('profile', uid) : null;
+  if (early) {   // a clean answer only (the same reading as the direct request below); anything else is asked again
+    var ex = null; try { ex = await early; } catch (e) {}
+    if (ex && ex.status === 200 && Array.isArray(ex.body)) return ex.body.length ? { row: ex.body[0] } : { none: true };
+  }
   if (_supaClient && !_sjsStalled) {
     var ask = function () { return _withTimeout(_supaClient.from('profiles').select(_viPaidCols).eq('id', uid).single().then(function (x) { return x; }, function (e) { return { error: e }; }), 8000, null); };
     var r; try { r = await ask(); } catch (e) { r = { error: e }; }
@@ -732,8 +750,14 @@ async function _viProfileReadCols(uid) {
 // migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
 // Migration 017 adds kind ('list' | 'trial') and trial_started_at (this account's QR trial start, also after it ends): the start is kept in memory
 // only (_viQrStart, the beta price honour); an answer with no start, or no answer, leaves no honour.
-async function _viFreeRead() {
-  var r = null; try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {}
+async function _viFreeRead(uid) {
+  var r = null, early = _viEarlyTake('free', uid);
+  if (early) {   // asked as the page started: a 200 is the answer, a refusal reads as _rpc would; no answer or an expired sign-in is asked again
+    var ex = null; try { ex = await early; } catch (e) {}
+    if (ex && ex.status === 200) r = { data: ex.body, error: null };
+    else if (ex && ex.status !== 401 && ex.status !== 403) r = { error: { message: (ex.body && (ex.body.message || ex.body.hint)) || ('server said ' + ex.status), code: ex.body && ex.body.code } };
+  }
+  if (!r) { try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {} }
   var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
   if (row && typeof row === 'object') { var ts = row.trial_started_at ? Date.parse(row.trial_started_at) : NaN; _viQrStart = isFinite(ts) ? ts : 0; }
   return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null, kind: row.kind === 'trial' && row.until ? 'trial' : null } : { free: false };
@@ -748,16 +772,20 @@ function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels 
 // (granted or refused) uses the code up; no answer (offline, or a server without 017) keeps it for the next check. The server decides who
 // gets the trial; a refusal only adds one plain line to the card wall (viQrWallNote).
 var _viQrClaimBusy = null;   // one claim at a time: the start-up and the plan check both read the profile, and both wait for the same answer
-function _viQrTrialClaim() {
+function _viQrTrialClaim(uid) {   // resolves to the server's clear answer { ok, reason, ends_at }, or null (no code, or no clear answer)
   if (_viQrClaimBusy) return _viQrClaimBusy;
-  var code = viQrTrialCode(); if (!code) return Promise.resolve();
+  var code = viQrTrialCode(); if (!code) return Promise.resolve(null);
+  var E = window.__viPlanEarly, early = E && E.code === code ? _viEarlyTake('claim', uid) : null;   // already asked, with this code, as the page started
   _viQrClaimBusy = (async function () {
-    var r = null; try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {}
+    var r = null, ex = null;
+    if (early) { try { ex = await early; } catch (e) {} if (ex && ex.status === 200) r = { data: ex.body, error: null }; }
+    if (!r && !(ex && ex.status && ex.status !== 401 && ex.status !== 403)) { try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {} }   // no answer (or an expired sign-in): asked again; a refusal is the answer
     var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
-    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return;
+    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return null;
     _viQrRefused = row.ok ? '' : String(row.reason || 'code');
     viQrTrialDrop();
-  })().then(function () { _viQrClaimBusy = null; }, function () { _viQrClaimBusy = null; });
+    return row;
+  })().then(function (row) { _viQrClaimBusy = null; return row; }, function () { _viQrClaimBusy = null; return null; });
   return _viQrClaimBusy;
 }
 async function _syncPioneerFromProfile(uid) {
@@ -771,14 +799,23 @@ async function _syncPioneerFromProfile(uid) {
   } catch(e) {}
   // free access is asked only when the profile does not open the app by itself (no flicker and no extra call for a paying account); the card wall
   // then waits for both answers, so a free-access account never sees the plans first. A plan set by hand asks afterwards, for the end date in Settings.
-  var hand = false;
+  // v0.96 (owner, 29 Nov 2026: "near immediate"): the QR claim (only with a remembered code) and vi_free_access go out together, not one after the
+  // other, and the answers are combined: the server's free-access answer when it says free (the list, or a trial it already holds); otherwise a
+  // claim the server has just granted is the server's own answer: free, on a trial until its ends_at, started now (vi_free_access, asked at the same
+  // moment, may not have seen it yet, so it is asked once more afterwards for the server's own trial_started_at, the beta price honour, and end date).
+  var hand = false, recheck = false;
   try {
     hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
-    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { await _viQrTrialClaim(); var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) {
+      var both = await Promise.all([_viQrTrialClaim(uid), _viFreeRead(uid)]), cl = both[0], fr = both[1];
+      if (!fr.free && cl && cl.ok === true) { fr = { free: true, until: cl.ends_at || null, kind: cl.ends_at ? 'trial' : null }; if (!_viQrStart) _viQrStart = Date.now(); recheck = true; }
+      res.free = !!fr.free; viFreeApply(uid, fr);
+    }
     else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
     if (res && res.row && viRowOnPlan(res.row)) viQrTrialDrop();   // on a plan already: a QR code is not needed (the server would refuse it)
   } catch (e) {}
   if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
+  if (recheck) _viFreeRead().then(function (fr) { if (fr.free) viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // the trial just granted: the server's own start and end, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
   try { _refreshPioneerSettingsUI(); } catch (e) {}   // Settings follows the server's answer
   return row;

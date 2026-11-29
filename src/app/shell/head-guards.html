@@ -47,3 +47,56 @@ function viCleanJSON(str) {   // returns the cleaned JSON text, or the original 
   }, true);
 })();
 </script>
+<script>
+// ── The plan question, sent as the page starts (v0.96; owner, 29 Nov 2026: "can we make this near immediate check"; picked "Fast and strict") ──
+// Nothing here opens anything. For a plain return visit, the sign-in supabase-js keeps on this device asks the server at once, while the rest of
+// the page is still arriving, the questions the card wall asks (auth/sync.js _syncPioneerFromProfile), under the same rules: the profile's paid
+// columns; then, only when the profile does not put the account on a plan, the QR claim (vi_start_qr_trial, only with a code remembered in this
+// tab) and vi_free_access, the two together. The raw answers wait in memory for this page; the app's own code takes each one once, for the same
+// account only (_viEarlyTake), and reads it exactly as if it had asked itself. Anything but a clean answer is dropped and the app asks the normal way.
+// Only when: no address parameters and no sign-in in the address (a Google or link return, a payment return, the sample links, ?deleted=1 all
+// take the normal path), not the sample, the kept sign-in is the account this device last held (no account-switch question pending), and its
+// token has more than 90 s left (supabase-js would renew it first: a renewal token works once, so it is never raced).
+// The questions run in a small background worker where the browser allows one, so the second step goes out the moment the first answer lands,
+// not when the page's own start-up next lets go of the main thread (on the main thread otherwise).
+(function () {
+  try {
+    if (window._viDeleted || location.search || /access_token|refresh_token|error|code=/.test(location.hash) || !window.fetch || !window.Promise) return;
+    if (localStorage.getItem('vi_demo_mode') === 'true') return;
+    var vs = JSON.parse(localStorage.getItem('vi_session') || 'null'), last = String(localStorage.getItem('vi_last_email') || '').toLowerCase();
+    var s = JSON.parse(localStorage.getItem('sb-legpubblzgknxdtvsant-auth-token') || 'null'), em = String((s && s.user && s.user.email) || '').toLowerCase();
+    if (!vs || !vs.email || !(vs.expiry > Date.now()) || !s || !s.access_token || !s.user || !s.user.id || !em) return;
+    if (em !== String(vs.email).toLowerCase() || (last && last !== em)) return;
+    if (!(typeof s.expires_at === 'number' && s.expires_at * 1000 - Date.now() > 90000)) return;
+    var code = ''; try { code = sessionStorage.getItem('vi_qr_trial') || ''; } catch (e) {} if (!/^[A-Za-z0-9_-]{4,40}$/.test(code)) code = '';   // as viQrTrialCode
+    var C = { U: 'https://legpubblzgknxdtvsant.supabase.co', K: 'sb_publishable_AZguCFDmQPTnXxwG7CCIXQ_cT3iIWtz', tok: s.access_token, uid: s.user.id, code: code,
+      cols: 'is_pioneer,is_founder,plan,paid_until,is_beta,stripe_synced_at,tier,billing,pro_kept' };   // auth/sync.js VI_PAID_COLS (checked there before use)
+    var run = function (C, put) {   // put(kind, { status, body } | null): null is no answer (8 s, no connection) or not asked
+      var ask = function (path, body) {
+        var c = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
+        var h = { apikey: C.K, authorization: 'Bearer ' + C.tok }; if (body) h['content-type'] = 'application/json';
+        return fetch(C.U + path, { method: body ? 'POST' : 'GET', headers: h, body: body || undefined, signal: c ? c.signal : undefined })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }, function () { return { status: r.status, body: null }; }); }, function () { return null; })
+          .then(function (x) { clearTimeout(t); return x; });
+      };
+      ask('/rest/v1/profiles?select=' + C.cols + '&id=eq.' + encodeURIComponent(C.uid)).then(function (r) {
+        put('profile', r);
+        var row = r && r.status === 200 && Array.isArray(r.body) ? (r.body[0] || null) : undefined;
+        if (row === undefined || (row && (row.is_pioneer === true || row.is_founder === true))) { put('claim', null); put('free', null); return; }   // no clean answer, or on a plan: nothing more is asked (as the app)
+        if (C.code) ask('/rest/v1/rpc/vi_start_qr_trial', JSON.stringify({ p_code: C.code })).then(function (x) { put('claim', x); });   // asked first, as the app does
+        ask('/rest/v1/rpc/vi_free_access', '{}').then(function (x) { put('free', x); });
+      });
+    };
+    var E = { uid: C.uid, url: C.U, cols: C.cols, code: code, used: {} }, wait = {}, left = 0, w = null, src = null;
+    ['profile', 'claim', 'free'].forEach(function (k) { if (k === 'claim' && !code) return; left++; E[k] = new Promise(function (res) { wait[k] = res; }); });
+    var put = function (k, v) { if (!wait[k]) return; wait[k](v); wait[k] = null; if (--left === 0 && w) { try { w.terminate(); } catch (e) {} } };
+    try { src = URL.createObjectURL(new Blob(['var run = ' + run + ';\nonmessage = function (e) { run(e.data, function (k, v) { postMessage([k, v]); }); };'], { type: 'text/javascript' })); w = new Worker(src); } catch (e) { w = null; }
+    if (w) {
+      w.onmessage = function (e) { if (src) { try { URL.revokeObjectURL(src); } catch (x) {} src = null; } put(e.data[0], e.data[1]); };
+      w.onerror = function () { E.via = 'failed'; put('profile', null); put('claim', null); put('free', null); };   // no worker after all: the app asks the normal way
+      w.postMessage(C); E.via = 'worker';
+    } else { run(C, put); E.via = 'page'; }
+    window.__viPlanEarly = E;
+  } catch (e) {}
+})();
+</script>

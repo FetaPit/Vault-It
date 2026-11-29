@@ -102,6 +102,7 @@ function withHeaders(res, { file, prod } = {}) {
     h.set('Content-Type', 'text/vcard; charset=utf-8');
     h.set('Content-Disposition', 'inline; filename="' + file.split('/').pop() + '"');
   }
+  if (file && /^\/app\/vendor\/[\w.-]+-\d+\.\d+\.\d+\.js$/.test(file) && res.status === 200) h.set('Cache-Control', 'public, max-age=31536000, immutable');   // a versioned library file (v0.96): its name changes with every new version
   if (file && (file.endsWith('.html') || file.endsWith('/version.json') || file.endsWith('/sw.js') || file.endsWith('/pete-sw.js') || file.endsWith('.webmanifest'))) h.set('Cache-Control', file.endsWith('.json') ? 'no-store' : 'no-cache');   // the worker script and manifest must never be stale
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }

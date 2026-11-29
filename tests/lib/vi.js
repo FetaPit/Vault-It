@@ -31,6 +31,13 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 // context and answers the profile read with its own stand-in Supabase.
 let PLAN_STUB = 'on';
 function planStub(v) { PLAN_STUB = v || null; }
+// supabase-js is the app's own file since v0.96 (vendor/supabase-js-*.js; before that it came from jsDelivr, which this sandbox's browser
+// never reaches). The suite was built on that: a test either stands in for supabase-js itself (window.supabase) or runs with none. So the
+// real library stays out of every page served from this repo unless a test asks for it (realSupabase(true), as tests/test_plan_check_speed.js
+// does). A test that serves a built site itself (test_sw.js) is not touched.
+let REAL_SUPA = false;
+function realSupabase(v) { REAL_SUPA = !!v; }
+const blockSupa = ctx => (REAL_SUPA || !ctx || ctx.__viNoSupa) ? Promise.resolve(ctx) : (ctx.__viNoSupa = true, ctx.route(u => u.protocol === 'file:' ? /\/vendor\/supabase-js-[^/]*\.js$/.test(u.pathname) : !!ORIGIN && u.origin === ORIGIN && /^\/vendor\/supabase-js-[^/]*\.js$/.test(u.pathname), r => r.abort()).then(() => ctx, () => ctx));
 
 let serverP = null, ORIGIN = null;
 function serve() {   // resolves to 'http://127.0.0.1:PORT'
@@ -79,19 +86,21 @@ function patchPlaywright() {
   patched = true;
   const wrapGoto = proto => { if (!proto || proto.__viGoto) return; const orig = proto.goto; proto.goto = async function (u, o) { return orig.call(this, await toHttp(u), o); }; proto.__viGoto = true; };
   // "Offline" tests abort every http(s) request. The app now arrives over http from our own server, so an abort aimed at
-  // that server (and only that one) is passed on instead; every other host stays blocked.
+  // that server (and only that one) is passed on instead; every other host stays blocked. One exception: supabase-js is our own
+  // copy since v0.96 (vendor/supabase-js-*.js, before that on jsDelivr), and a test that blocks /supabase-js/ still means to block it.
   const wrapRoute = proto => { if (!proto || proto.__viRoute || !proto.route) return; const orig = proto.route; proto.__viRoute = true;
     proto.route = function (url, handler, opts) { if (typeof handler !== 'function') return orig.call(this, url, handler, opts);
       const h = function (route, request) { let u = ''; try { u = (request || route.request()).url(); } catch (e) {}
-        if (ORIGIN && u.startsWith(ORIGIN + '/')) route = new Proxy(route, { get(t, k) { return k === 'abort' ? () => t.fallback() : (typeof t[k] === 'function' ? t[k].bind(t) : t[k]); } });
+        if (ORIGIN && u.startsWith(ORIGIN + '/') && !u.startsWith(ORIGIN + '/vendor/supabase-js-')) route = new Proxy(route, { get(t, k) { return k === 'abort' ? () => t.fallback() : (typeof t[k] === 'function' ? t[k].bind(t) : t[k]); } });
         return handler.call(this, route, request); };
       return orig.call(this, url, h, opts); }; };
   const seePage = page => { if (!page) return page; wrapGoto(Object.getPrototypeOf(page)); wrapRoute(Object.getPrototypeOf(page)); try { wrapGoto(Object.getPrototypeOf(page.mainFrame())); } catch (e) {} return page; };
   const wrapMaker = (proto, name, after) => { if (!proto || !proto[name] || proto[name].__vi) return; const orig = proto[name]; const w = async function () { return after(await orig.apply(this, arguments)); }; w.__vi = true; proto[name] = w; };
-  const seeContext = ctx => { if (!ctx) return ctx; const cp = Object.getPrototypeOf(ctx); wrapRoute(cp); wrapMaker(cp, 'newPage', seePage); ctx.pages().forEach(seePage); ctx.on('page', seePage);
+  const seeContext = async ctx => { if (!ctx) return ctx; const cp = Object.getPrototypeOf(ctx); wrapRoute(cp); wrapMaker(cp, 'newPage', seePage); ctx.pages().forEach(seePage); ctx.on('page', seePage);
+    await blockSupa(ctx);
     if (PLAN_STUB && !ctx.__viPlanStub) { ctx.__viPlanStub = true; return ctx.addInitScript('if (typeof window.__viPlanStub === "undefined") window.__viPlanStub = ' + JSON.stringify(PLAN_STUB) + ';').then(() => ctx, () => ctx); }
     return ctx; };
-  const seeBrowser = b => { if (!b) return b; const bp = Object.getPrototypeOf(b); wrapMaker(bp, 'newContext', seeContext); wrapMaker(bp, 'newPage', seePage); b.contexts().forEach(seeContext); return b; };
+  const seeBrowser = b => { if (!b) return b; const bp = Object.getPrototypeOf(b); wrapMaker(bp, 'newContext', seeContext); wrapMaker(bp, 'newPage', async page => { await blockSupa(page && page.context()); return seePage(page); }); b.contexts().forEach(seeContext); return b; };
   for (const bt of [pw.chromium, pw.firefox, pw.webkit]) {
     if (!bt) continue; const bp = Object.getPrototypeOf(bt);
     wrapMaker(bp, 'launch', seeBrowser); wrapMaker(bp, 'connect', seeBrowser); wrapMaker(bp, 'connectOverCDP', seeBrowser); wrapMaker(bp, 'launchPersistentContext', seeContext);
@@ -99,4 +108,4 @@ function patchPlaywright() {
 }
 patchPlaywright();
 
-module.exports = { REPO, ROOT, INDEX, FILE_URL, TMP, LOG_DIR, serve, toHttp, planStub, fileUrl: rel => pathToFileURL(path.join(ROOT, rel)).href };
+module.exports = { REPO, ROOT, INDEX, FILE_URL, TMP, LOG_DIR, serve, toHttp, planStub, realSupabase, fileUrl: rel => pathToFileURL(path.join(ROOT, rel)).href };

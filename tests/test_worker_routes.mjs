@@ -18,6 +18,8 @@ check(pre, '/pitch/house-build.mp4', { file: '/landing/pitch/house-build.mp4', s
 check('localhost', '/pitch-Eligent', { file: '/landing/pitch-Eligent.html', site: 'landing', prod: false });
 check(pre, '/', { file: '/app/index.html', site: 'app', prod: false });
 check(pre, '/recover', { file: '/app/recover.html', site: 'app', prod: false });
+check('app.vault-it.co', '/vendor/supabase-js-2.50.0.js', { file: '/app/vendor/supabase-js-2.50.0.js', site: 'app', prod: true });   // v0.96: supabase-js from our own address
+check(pre, '/vendor/supabase-js-2.50.0.js', { file: '/app/vendor/supabase-js-2.50.0.js', site: 'app', prod: false });
 check(pre, '/pitchy', { file: '/app/pitchy.html', site: 'app', prod: false });
 check(pre, '/landing/', { file: '/landing/index.html', site: 'landing', prod: false });
 check(pre, '/landing/pitch-Eligent', { file: '/landing/pitch-Eligent.html', site: 'landing', prod: false });

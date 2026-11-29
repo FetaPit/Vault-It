@@ -3,7 +3,7 @@
 // Nothing from another origin is cached: Supabase, the three.js CDN and the price feeds are always live.
 var VERSION = '__SW_VERSION__';   // tools/build_site.js writes the commit here, so every release is a new cache
 var CACHE = 'vault-it-' + VERSION;
-var SHELL = ['./', './index.html', './recover.html', './manifest.webmanifest'];
+var SHELL = ['./', './index.html', './recover.html', './manifest.webmanifest', './vendor/supabase-js-2.50.0.js'];   // supabase-js: our own copy (v0.96), a versioned name, so cache first is safe
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));

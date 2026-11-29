@@ -123,6 +123,59 @@ function viCleanJSON(str) {   // returns the cleaned JSON text, or the original 
   }, true);
 })();
 </script>
+<script>
+// ── The plan question, sent as the page starts (v0.96; owner, 29 Nov 2026: "can we make this near immediate check"; picked "Fast and strict") ──
+// Nothing here opens anything. For a plain return visit, the sign-in supabase-js keeps on this device asks the server at once, while the rest of
+// the page is still arriving, the questions the card wall asks (auth/sync.js _syncPioneerFromProfile), under the same rules: the profile's paid
+// columns; then, only when the profile does not put the account on a plan, the QR claim (vi_start_qr_trial, only with a code remembered in this
+// tab) and vi_free_access, the two together. The raw answers wait in memory for this page; the app's own code takes each one once, for the same
+// account only (_viEarlyTake), and reads it exactly as if it had asked itself. Anything but a clean answer is dropped and the app asks the normal way.
+// Only when: no address parameters and no sign-in in the address (a Google or link return, a payment return, the sample links, ?deleted=1 all
+// take the normal path), not the sample, the kept sign-in is the account this device last held (no account-switch question pending), and its
+// token has more than 90 s left (supabase-js would renew it first: a renewal token works once, so it is never raced).
+// The questions run in a small background worker where the browser allows one, so the second step goes out the moment the first answer lands,
+// not when the page's own start-up next lets go of the main thread (on the main thread otherwise).
+(function () {
+  try {
+    if (window._viDeleted || location.search || /access_token|refresh_token|error|code=/.test(location.hash) || !window.fetch || !window.Promise) return;
+    if (localStorage.getItem('vi_demo_mode') === 'true') return;
+    var vs = JSON.parse(localStorage.getItem('vi_session') || 'null'), last = String(localStorage.getItem('vi_last_email') || '').toLowerCase();
+    var s = JSON.parse(localStorage.getItem('sb-legpubblzgknxdtvsant-auth-token') || 'null'), em = String((s && s.user && s.user.email) || '').toLowerCase();
+    if (!vs || !vs.email || !(vs.expiry > Date.now()) || !s || !s.access_token || !s.user || !s.user.id || !em) return;
+    if (em !== String(vs.email).toLowerCase() || (last && last !== em)) return;
+    if (!(typeof s.expires_at === 'number' && s.expires_at * 1000 - Date.now() > 90000)) return;
+    var code = ''; try { code = sessionStorage.getItem('vi_qr_trial') || ''; } catch (e) {} if (!/^[A-Za-z0-9_-]{4,40}$/.test(code)) code = '';   // as viQrTrialCode
+    var C = { U: 'https://legpubblzgknxdtvsant.supabase.co', K: 'sb_publishable_AZguCFDmQPTnXxwG7CCIXQ_cT3iIWtz', tok: s.access_token, uid: s.user.id, code: code,
+      cols: 'is_pioneer,is_founder,plan,paid_until,is_beta,stripe_synced_at,tier,billing,pro_kept' };   // auth/sync.js VI_PAID_COLS (checked there before use)
+    var run = function (C, put) {   // put(kind, { status, body } | null): null is no answer (8 s, no connection) or not asked
+      var ask = function (path, body) {
+        var c = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 8000);
+        var h = { apikey: C.K, authorization: 'Bearer ' + C.tok }; if (body) h['content-type'] = 'application/json';
+        return fetch(C.U + path, { method: body ? 'POST' : 'GET', headers: h, body: body || undefined, signal: c ? c.signal : undefined })
+          .then(function (r) { return r.json().then(function (j) { return { status: r.status, body: j }; }, function () { return { status: r.status, body: null }; }); }, function () { return null; })
+          .then(function (x) { clearTimeout(t); return x; });
+      };
+      ask('/rest/v1/profiles?select=' + C.cols + '&id=eq.' + encodeURIComponent(C.uid)).then(function (r) {
+        put('profile', r);
+        var row = r && r.status === 200 && Array.isArray(r.body) ? (r.body[0] || null) : undefined;
+        if (row === undefined || (row && (row.is_pioneer === true || row.is_founder === true))) { put('claim', null); put('free', null); return; }   // no clean answer, or on a plan: nothing more is asked (as the app)
+        if (C.code) ask('/rest/v1/rpc/vi_start_qr_trial', JSON.stringify({ p_code: C.code })).then(function (x) { put('claim', x); });   // asked first, as the app does
+        ask('/rest/v1/rpc/vi_free_access', '{}').then(function (x) { put('free', x); });
+      });
+    };
+    var E = { uid: C.uid, url: C.U, cols: C.cols, code: code, used: {} }, wait = {}, left = 0, w = null, src = null;
+    ['profile', 'claim', 'free'].forEach(function (k) { if (k === 'claim' && !code) return; left++; E[k] = new Promise(function (res) { wait[k] = res; }); });
+    var put = function (k, v) { if (!wait[k]) return; wait[k](v); wait[k] = null; if (--left === 0 && w) { try { w.terminate(); } catch (e) {} } };
+    try { src = URL.createObjectURL(new Blob(['var run = ' + run + ';\nonmessage = function (e) { run(e.data, function (k, v) { postMessage([k, v]); }); };'], { type: 'text/javascript' })); w = new Worker(src); } catch (e) { w = null; }
+    if (w) {
+      w.onmessage = function (e) { if (src) { try { URL.revokeObjectURL(src); } catch (x) {} src = null; } put(e.data[0], e.data[1]); };
+      w.onerror = function () { E.via = 'failed'; put('profile', null); put('claim', null); put('free', null); };   // no worker after all: the app asks the normal way
+      w.postMessage(C); E.via = 'worker';
+    } else { run(C, put); E.via = 'page'; }
+    window.__viPlanEarly = E;
+  } catch (e) {}
+})();
+</script>
 <meta name="version" content="1.0.3">
 <meta property="og:title" content="Vault-It: Get out of the red and into your home.">
 <meta property="og:description" content="The personal finance app for the journey from debt to owning your home. Pioneer Edition.">
@@ -135,7 +188,13 @@ function viCleanJSON(str) {   // returns the cleaned JSON text, or the original 
 <meta name="twitter:description" content="Get out of the red and into your home. Pioneer Edition.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20240%20240%22%20role%3D%22img%22%20aria-label%3D%22Vault-It%20icon%22%3E%3Ccircle%20cx%3D%22120%22%20cy%3D%22120%22%20r%3D%22108%22%20fill%3D%22%23080808%22%20stroke%3D%22%2344C0B9%22%20stroke-width%3D%2214%22%2F%3E%3Cpolygon%20points%3D%2260%2C76%2088%2C76%20120%2C126.2%20152%2C76%20180%2C76%20120%2C170%22%20fill%3D%22%2344C0B9%22%2F%3E%3C%2Fsvg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<!-- v0.96 ("Checking your plan" near immediate, owner 29 Nov 2026): supabase-js is our own copy of the exact npm file (vendor/, same hash as the
+     jsDelivr one it replaces), asked for first so the sign-in and the plan question never wait on another host. -->
+<link rel="preload" href="./vendor/supabase-js-2.50.0.js" as="script" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous">
+<!-- The Google Fonts stylesheet no longer holds up the page: a stylesheet still loading stops every script after it, so the sign-in and the
+     plan question waited for another host first (v0.96). The fonts already swap in when they arrive (display=swap). -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@300;400;500&family=Share+Tech+Mono&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@300;400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet"></noscript>
 <style>
 /* Finance.ttf not bundled — falls back cleanly to Chakra Petch/DM Sans */
 
@@ -233,7 +292,6 @@ html,body{overflow-x:clip}
 // (re-check with: node tests/test_security_quick_wins.mjs --verify). Turnstile is the one exception: Cloudflare serves it
 // unversioned and does not support SRI for it.
 var VI_SRI = {
-  'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js': 'sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi',
   'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js': 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu',
   'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js': 'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E',
   'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js': 'sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf',
@@ -11027,7 +11085,7 @@ html.vi-scene-on[data-ah="welcome"] #welcome-overlay{background:rgb(var(--panel-
 .auth-pin-key:active{background:rgb(var(--teal-rgb) / .15);transform:scale(.96)}
 .auth-pin-key.del{color:var(--em);font-size:max(.6rem,var(--vi-fs-2))}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
+<script src="./vendor/supabase-js-2.50.0.js" integrity="sha384-K0oxqktRvaThvYgGL4G+OK2Ih6VS6Uyu7j3+7WJgp/uWM0Yv6Xi4YEiw0BB+mPfi" crossorigin="anonymous"></script>
 <style id="vi-v3-css">
 /* ── Cash flow v3 ── */
 .cf-legend{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 6px;font-family:'Share Tech Mono',monospace;font-size:max(.5rem,var(--vi-fs-1));color:var(--t2)}
@@ -19916,7 +19974,14 @@ function _initSupabase() {
     { auth: { lock: function(name, acquireTimeout, fn) { return fn(); } } }   // a stuck cross-tab lock froze sign-in; the session is only used by this tab
   );
   // Handle magic link returns and token refresh — fires when user clicks email link
-  _supaClient.auth.onAuthStateChange(async function(event, session) {
+  // v0.96 (owner, 29 Nov 2026: "the checking my plan page takes too long"): supabase-js awaits this callback inside its own start-up
+  // (initialize → the saved sign-in → SIGNED_IN, or a renewal → TOKEN_REFRESHED). Every supabase-js call waits for that start-up, so
+  // a call awaited in here (the data and plan reads below) waited for itself until its 8 s timeout ran out, on every return visit:
+  // the card wall said "Checking your plan" for about 9 s. The work now runs just after the callback returns (supabase-js's own advice:
+  // dispatch async work with setTimeout), so the start-up ends at once and the plan question goes straight out.
+  _supaClient.auth.onAuthStateChange(function (event, session) { setTimeout(function () { _viAuthChange(event, session); }, 0); });
+}
+async function _viAuthChange(event, session) {   // the auth-state work (body as it was inside the callback)
     if (event === 'SIGNED_OUT') {
       _supaUser = null; _syncReady = false;
       try { viPlanReset(); } catch (e) {}   // the next person to sign in on this page is asked about their own plan
@@ -19975,7 +20040,6 @@ function _initSupabase() {
         showToast('Vault ready ✓');
       }
     }
-  });
 }
 
 // Belt-and-suspenders: re-try init if CDN loaded after DOMContentLoaded
@@ -20158,8 +20222,20 @@ async function _viProfileRead(uid) {
   if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_OLD; r = await _viProfileReadCols(uid); }   // no tier columns yet: ask for the older ones
   return r;
 }
+// The answers to the same questions, asked as the page started (shell/head-guards.html, window.__viPlanEarly): each is taken once, for the
+// account it was asked about only, with the same server address and columns; otherwise null and the app asks the normal way.
+function _viEarlyTake(kind, uid) {
+  var E = window.__viPlanEarly;
+  if (!E || !uid || E.uid !== uid || E.url !== _SUPA_URL || E.cols !== VI_PAID_COLS || !E.used || E.used[kind] || !E[kind]) return null;
+  E.used[kind] = true; return E[kind];
+}
 async function _viProfileReadCols(uid) {
   var why = '', lost = false;
+  var early = _viPaidCols === VI_PAID_COLS ? _viEarlyTake('profile', uid) : null;
+  if (early) {   // a clean answer only (the same reading as the direct request below); anything else is asked again
+    var ex = null; try { ex = await early; } catch (e) {}
+    if (ex && ex.status === 200 && Array.isArray(ex.body)) return ex.body.length ? { row: ex.body[0] } : { none: true };
+  }
   if (_supaClient && !_sjsStalled) {
     var ask = function () { return _withTimeout(_supaClient.from('profiles').select(_viPaidCols).eq('id', uid).single().then(function (x) { return x; }, function (e) { return { error: e }; }), 8000, null); };
     var r; try { r = await ask(); } catch (e) { r = { error: e }; }
@@ -20191,8 +20267,14 @@ async function _viProfileReadCols(uid) {
 // migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
 // Migration 017 adds kind ('list' | 'trial') and trial_started_at (this account's QR trial start, also after it ends): the start is kept in memory
 // only (_viQrStart, the beta price honour); an answer with no start, or no answer, leaves no honour.
-async function _viFreeRead() {
-  var r = null; try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {}
+async function _viFreeRead(uid) {
+  var r = null, early = _viEarlyTake('free', uid);
+  if (early) {   // asked as the page started: a 200 is the answer, a refusal reads as _rpc would; no answer or an expired sign-in is asked again
+    var ex = null; try { ex = await early; } catch (e) {}
+    if (ex && ex.status === 200) r = { data: ex.body, error: null };
+    else if (ex && ex.status !== 401 && ex.status !== 403) r = { error: { message: (ex.body && (ex.body.message || ex.body.hint)) || ('server said ' + ex.status), code: ex.body && ex.body.code } };
+  }
+  if (!r) { try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {} }
   var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
   if (row && typeof row === 'object') { var ts = row.trial_started_at ? Date.parse(row.trial_started_at) : NaN; _viQrStart = isFinite(ts) ? ts : 0; }
   return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null, kind: row.kind === 'trial' && row.until ? 'trial' : null } : { free: false };
@@ -20207,16 +20289,20 @@ function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels 
 // (granted or refused) uses the code up; no answer (offline, or a server without 017) keeps it for the next check. The server decides who
 // gets the trial; a refusal only adds one plain line to the card wall (viQrWallNote).
 var _viQrClaimBusy = null;   // one claim at a time: the start-up and the plan check both read the profile, and both wait for the same answer
-function _viQrTrialClaim() {
+function _viQrTrialClaim(uid) {   // resolves to the server's clear answer { ok, reason, ends_at }, or null (no code, or no clear answer)
   if (_viQrClaimBusy) return _viQrClaimBusy;
-  var code = viQrTrialCode(); if (!code) return Promise.resolve();
+  var code = viQrTrialCode(); if (!code) return Promise.resolve(null);
+  var E = window.__viPlanEarly, early = E && E.code === code ? _viEarlyTake('claim', uid) : null;   // already asked, with this code, as the page started
   _viQrClaimBusy = (async function () {
-    var r = null; try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {}
+    var r = null, ex = null;
+    if (early) { try { ex = await early; } catch (e) {} if (ex && ex.status === 200) r = { data: ex.body, error: null }; }
+    if (!r && !(ex && ex.status && ex.status !== 401 && ex.status !== 403)) { try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {} }   // no answer (or an expired sign-in): asked again; a refusal is the answer
     var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
-    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return;
+    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return null;
     _viQrRefused = row.ok ? '' : String(row.reason || 'code');
     viQrTrialDrop();
-  })().then(function () { _viQrClaimBusy = null; }, function () { _viQrClaimBusy = null; });
+    return row;
+  })().then(function (row) { _viQrClaimBusy = null; return row; }, function () { _viQrClaimBusy = null; return null; });
   return _viQrClaimBusy;
 }
 async function _syncPioneerFromProfile(uid) {
@@ -20230,14 +20316,23 @@ async function _syncPioneerFromProfile(uid) {
   } catch(e) {}
   // free access is asked only when the profile does not open the app by itself (no flicker and no extra call for a paying account); the card wall
   // then waits for both answers, so a free-access account never sees the plans first. A plan set by hand asks afterwards, for the end date in Settings.
-  var hand = false;
+  // v0.96 (owner, 29 Nov 2026: "near immediate"): the QR claim (only with a remembered code) and vi_free_access go out together, not one after the
+  // other, and the answers are combined: the server's free-access answer when it says free (the list, or a trial it already holds); otherwise a
+  // claim the server has just granted is the server's own answer: free, on a trial until its ends_at, started now (vi_free_access, asked at the same
+  // moment, may not have seen it yet, so it is asked once more afterwards for the server's own trial_started_at, the beta price honour, and end date).
+  var hand = false, recheck = false;
   try {
     hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
-    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { await _viQrTrialClaim(); var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) {
+      var both = await Promise.all([_viQrTrialClaim(uid), _viFreeRead(uid)]), cl = both[0], fr = both[1];
+      if (!fr.free && cl && cl.ok === true) { fr = { free: true, until: cl.ends_at || null, kind: cl.ends_at ? 'trial' : null }; if (!_viQrStart) _viQrStart = Date.now(); recheck = true; }
+      res.free = !!fr.free; viFreeApply(uid, fr);
+    }
     else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
     if (res && res.row && viRowOnPlan(res.row)) viQrTrialDrop();   // on a plan already: a QR code is not needed (the server would refuse it)
   } catch (e) {}
   if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
+  if (recheck) _viFreeRead().then(function (fr) { if (fr.free) viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // the trial just granted: the server's own start and end, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
   try { _refreshPioneerSettingsUI(); } catch (e) {}   // Settings follows the server's answer
   return row;

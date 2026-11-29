@@ -6,3 +6,5 @@
 # index.html is joined byte for byte from src/app (tools/build_app.js): keep both LF everywhere, Windows included.
 index.html text eol=lf
 src/app/** text eol=lf
+# Vendored libraries (vendor/) are pinned by their sha384 in index.html: byte for byte, never converted.
+vendor/** -text
