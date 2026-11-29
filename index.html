@@ -20172,6 +20172,8 @@ function viPaidApply(row) {   // mirror the profile onto this device
     if (row.billing === 'month' || row.billing === 'year' || row.billing === 'once') localStorage.setItem('vi_billing', row.billing); else localStorage.removeItem('vi_billing');
     if (typeof row.pro_kept === 'boolean') localStorage.setItem('vi_pro_kept', row.pro_kept ? 'true' : 'false'); else localStorage.removeItem('vi_pro_kept');
     if (row.is_beta) localStorage.setItem('vi_beta', 'true');
+    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Lifetime licence): Settings says "Free access" and offers no Manage plan
+    if (paid && !row.is_founder && ('stripe_synced_at' in row) && !row.stripe_synced_at && !row.paid_until) localStorage.setItem('vi_plan_src', 'hand'); else localStorage.removeItem('vi_plan_src');
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     if (u && !!u.pro !== paid) { u.pro = paid; localStorage.setItem('vi_user', JSON.stringify(u)); if (typeof _vaultItUser !== 'undefined') _vaultItUser = u; }
   } catch (e) {}
@@ -20222,6 +20224,18 @@ async function _viProfileReadCols(uid) {
     return j.length ? { row: j[0] } : { none: true };
   } catch (e) { return { err: (why ? why + '; ' : '') + 'no connection' }; }
 }
+// Free access (migration 016): the server's answer for the signed-in account only, { free, until }. Anything but a clear yes is a no: before the
+// migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
+async function _viFreeRead() {
+  var r = null; try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {}
+  var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null } : { free: false };
+}
+function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels only; the card wall follows the server's answer in memory)
+  try { if (fr && fr.free) localStorage.setItem('vi_free', JSON.stringify({ u: uid, until: fr.until || null })); else localStorage.removeItem('vi_free'); } catch (e) {}
+  try { viPaidChrome(); } catch (e) {}
+  try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}
+}
 async function _syncPioneerFromProfile(uid) {
   if (!uid) return null;
   var row = null, res = null;
@@ -20230,6 +20244,15 @@ async function _syncPioneerFromProfile(uid) {
     if (res.row) { _viGateway = true; row = res.row; viPaidApply(row); }
     else if (res.old) _viGateway = false;   // a server without the paid columns cannot say who is on a plan: nothing is copied down, the wall stays shut
   } catch(e) {}
+  // free access is asked only when the profile does not open the app by itself (no flicker and no extra call for a paying account); the card wall
+  // then waits for both answers, so a free-access account never sees the plans first. A plan set by hand asks afterwards, for the end date in Settings.
+  var hand = false;
+  try {
+    hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
+    else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
+  } catch (e) {}
+  if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
   try { _refreshPioneerSettingsUI(); } catch (e) {}   // Settings follows the server's answer
   return row;
@@ -20781,9 +20804,38 @@ async function _sendOTP(email) {
 
 // Everything that happens once a Supabase session exists (e-mail code OR e-mail + PIN)
 // Everything this device keeps for a person (data, settings, keys, photos, saved designs). Sign-in tokens (sb-…) can be kept.
+// Never another account's data kept aside on this device (vi_aside:…, below): deleting one account must not delete someone else's.
 function _wipeDeviceData(keepAuth) {
-  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function(k) { if (!(keepAuth && /^sb-/.test(k))) localStorage.removeItem(k); }); } catch (e) {}
+  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function(k) { if (!(keepAuth && /^sb-/.test(k)) && k.indexOf(VI_ASIDE) !== 0) localStorage.removeItem(k); }); } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
+}
+// ── Another account's data, kept aside on this device (owner, 28 Nov 2026: "ensure that all my personal emails use to test hold separate data and
+// treated as a new user going forward"; standing rule: never clear data on a user's device). When a different account signs in, everything this
+// device holds for the previous one (figures, profile, settings, keys, unsent changes) moves, key by key, under vi_aside:<address>:<key>, out of
+// view: nothing in the app reads, shows, exports or uploads those keys. When that account signs in here again its keys move back, unsent changes
+// included, and upload to its own account. Wealth Inventory photos and a saved 3D design stay in their own stores: they are found only through
+// the account's own items, which are aside with the rest. Key by key, so the move never needs twice the space; if storage is full part way,
+// everything moved so far goes back and the caller decides (_askAccountSwitch).
+var VI_ASIDE = 'vi_aside:';
+function _viAsidePrefix(email) { return VI_ASIDE + encodeURIComponent(String(email || '').toLowerCase()) + ':'; }
+function _viAsideFixed(k) { return /^sb-/.test(k) || k.indexOf(VI_ASIDE) === 0; }   // never moved: sign-in tokens, and accounts already aside
+function _viLsSet(k, v) { (typeof _lsOrig === 'function' ? _lsOrig : Storage.prototype.setItem).call(localStorage, k, v); }   // as stored: no time stamp, no upload mark
+function _viPutAside(owner) {
+  var pre = _viAsidePrefix(owner), ks = [], moved = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!_viAsideFixed(k)) ks.push(k); } } catch (e) { return false; }
+  try {
+    ks.forEach(function (k) { var v = localStorage.getItem(k); if (v == null) return; _viLsSet(pre + k, v); if (localStorage.getItem(pre + k) !== v) throw new Error('not kept'); localStorage.removeItem(k); moved.push([k, v]); });
+    return true;
+  } catch (e) {
+    moved.forEach(function (m) { try { _viLsSet(m[0], m[1]); localStorage.removeItem(pre + m[0]); } catch (e2) {} });   // put back what had moved: nothing half aside
+    return false;
+  }
+}
+function _viTakeAside(email) {   // the account's own keys back into view; false if there were none
+  var pre = _viAsidePrefix(email), ks = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(pre) === 0) ks.push(k); } } catch (e) { return false; }
+  ks.forEach(function (n) { var k = n.slice(pre.length), v = localStorage.getItem(n); if (!k || _viAsideFixed(k) || v == null) return; try { _viLsSet(k, v); localStorage.removeItem(n); } catch (e) {} });   // a key that does not fit stays aside, never lost
+  return ks.length > 0;
 }
 function _wipeIdb(name) {
   return new Promise(function(res) { try { var rq = indexedDB.deleteDatabase(name); rq.onsuccess = rq.onerror = function() { res(true); }; rq.onblocked = function() { res(false); }; setTimeout(function() { res(false); }, 2500); } catch (e) { res(false); } });
@@ -20810,12 +20862,16 @@ function _guardAccountSwitch(email, key) {
 async function _askAccountSwitch(owner, now, email) {
   _syncReady = false;   // nothing is uploaded while the question is open or the device is being cleared
   var unsent = _lsJSON('vi_dirty', []).length;
-  var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' removes it from this device, so it cannot be seen by someone else, or uploaded to their account.'
-    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They would be lost.' : '\n\nIt stays safe in that account.') + '\n\nContinue?');
-  if (!ok) { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; }
-  try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}
-  try { await invClearAll(); } catch (e) {}
-  _wipeDeviceData(true);
+  var refuse = function () { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; };
+  var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' puts it away on this device, out of sight, so it cannot be seen by someone else, or uploaded to their account. It comes back when ' + owner + ' signs in here again.'
+    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They are kept with it and upload when ' + owner + ' signs in.' : '\n\nIt also stays safe in that account.') + '\n\nContinue?');
+  if (!ok) return refuse();
+  try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}   // photos are not cleared: they belong to the previous account's items, which go aside with its data
+  if (!_viPutAside(owner)) {   // storage full: never wipe changes that are only on this device
+    if (unsent) { try { alert('This device is too full to keep ' + owner + '’s data aside, and it has changes that were never uploaded. Nothing was removed. Sign in as ' + owner + ' to upload them first, or free some space in this browser.'); } catch (e) {} return refuse(); }
+    _wipeDeviceData(true);   // nothing unsent: the previous account's figures are safe in its own cloud copy
+  }
+  _viTakeAside(now);   // this account's own data, if it was put aside here before
   try { _createSession(email); } catch (e) {}
   location.reload();   // start clean from the new account's own data
   return false;
@@ -26895,8 +26951,30 @@ function isPioneer(){return localStorage.getItem('vi_pioneer')==='true';}
 // the wall. The only free period left is Stripe's: the card is taken at checkout and first charged on day 31.
 // viPaid(): this device's mirror of the server's record (viPaidApply in auth/sync.js), for labels and allowances. It opens nothing.
 function viPaid() { if (isPioneer() || isFounder()) return true; try { var u = JSON.parse(localStorage.getItem('vi_user') || 'null'); return !!(u && u.pro); } catch (e) { return false; } }
-// Paid or hand-set Pioneer, and Lifetime: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
-function viPaidChrome() { try { document.documentElement.classList.toggle('vi-paid', !!viPaid()); } catch (e) {} }
+// Free access (migration 016; owner, 28 Nov 2026: "I need to beable to access with [the owner's address] without paying", the owner with no end date and named
+// beta testers until launch, 22 Feb 2027). The server keeps the list and answers only for the signed-in account (vi_free_access); the device keeps a mirror,
+// vi_free = { u: account id, until: ISO date or null }, for labels only, like vi_pioneer: the card wall opens on the server's answer and nothing else.
+// Free access is not a payment: viPaid() stays false, so the account can still subscribe, and nothing says "yearly" or "thank you for backing".
+function _viFreeMirror() {
+  try {
+    var f = JSON.parse(localStorage.getItem('vi_free') || 'null'); if (!f || typeof f !== 'object') return null;
+    if (f.until && !(Date.parse(f.until) > Date.now())) return null;                        // the end date has passed
+    var cur = typeof _viPlanUid === 'function' ? _viPlanUid() : null; if (cur && f.u && cur !== f.u) return null;   // another account's answer
+    return f;
+  } catch (e) { return null; }
+}
+function viFree() { return !!_viFreeMirror(); }
+function viFreeUntil() { var f = _viFreeMirror(); return f && f.until ? f.until : null; }
+// a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Lifetime licence, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
+function viHandSet() { try { return viPaid() && !isFounder() && localStorage.getItem('vi_plan_src') === 'hand'; } catch (e) { return false; } }
+// the Settings line for free access and hand-set plans: "Free access until 22 February 2027." or, with no end date, "Free access."
+function viFreeLine() {
+  var u = viFreeUntil(), d = u ? new Date(u) : null, txt = '';
+  if (d && !isNaN(d)) { try { txt = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }); } catch (e) { txt = ''; } }
+  return txt ? 'Free access until ' + txt + '.' : 'Free access.';
+}
+// Paid or hand-set Pioneer, Lifetime, and free access: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
+function viPaidChrome() { try { document.documentElement.classList.toggle('vi-paid', !!(viPaid() || viFree())); } catch (e) {} }
 // The card wall covers the app: XP, level and badge toasts wait outside it, so they never sit on a plan card (owner, 26 Nov 2026).
 function viWallOpen() { return document.documentElement.classList.contains('vi-walled'); }
 // Day 1 is the account's first day. Only the tester check-in questions and the feedback report use it (feedback/feedback.js).
@@ -26936,7 +27014,7 @@ function viBilling() {
 // that cannot say which tier an account is on (no tier column yet) takes nothing away: Pro stays open for every plan until it can.
 // Not the same as _isPro() (welcome.js), which means "on a plan, the whole app" for everything else.
 function viPro() {
-  if (!viPaid()) return false;
+  if (!viPaid()) return viFree();   // free access opens the Pro features, as the hand-set Pioneer of the beta testers did
   try { if (localStorage.getItem('vi_tier') === null && localStorage.getItem('vi_pro_kept') === null) return true; } catch (e) { return true; }
   var t = viTierId(); if (t === 'pioneer' || t === 'founder') return true;
   try { return localStorage.getItem('vi_pro_kept') === 'true'; } catch (e) { return false; }
@@ -27023,7 +27101,8 @@ function _viPlanStub() {
     var s = window.__viPlanStub; return (s === 'on' || s === 'off' || s === 'unreachable') ? s : null;
   } catch (e) { return null; }
 }
-// the server's row says on a plan: only stripe_apply (a completed checkout, a live or trialing subscription) or the owner sets these
+// the server's row says on a plan: only stripe_apply (a completed checkout, a live or trialing subscription) or the owner sets these.
+// Free access (migration 016) is a second answer from the server, vi_free_access, read with the profile (_syncPioneerFromProfile) and passed here as res.free.
 function viRowOnPlan(row) { return !!row && (row.is_pioneer === true || row.is_founder === true); }
 function viOnPlan() { return _viPlanState === 'on'; }
 
@@ -27068,8 +27147,8 @@ function _viWallBlocked() {   // sign-in or the questions are on screen: they co
 function viPlanAnswer(uid, res) {
   if (_viPlanStub()) return;
   var cur = _viPlanUid(); if (cur && uid && cur !== uid) return;                             // an answer about another account
-  if (res && res.row) _viPlanState = viRowOnPlan(res.row) ? 'on' : 'off';
-  else if (res && res.none) _viPlanState = 'off';                                            // signed in, and the server holds no plan for this account
+  if (res && res.row) _viPlanState = (viRowOnPlan(res.row) || res.free === true) ? 'on' : 'off';   // res.free: on the server's free-access list (migration 016)
+  else if (res && res.none) _viPlanState = res.free === true ? 'on' : 'off';                 // signed in, and the server holds no plan for this account
   else if (res && res.auth) { if (_viPlanState !== 'on') _viPlanState = 'signin'; }
   else if (_viPlanState !== 'on') _viPlanState = 'unreachable';                              // no answer: only a "no" from the server closes an open app
   _viPlanAt = Date.now();
@@ -27609,17 +27688,19 @@ function _refreshPioneerSettingsUI(){
   var line=document.getElementById('set-plan-line');
   // on a plan, or not (card wall, 12 Nov 2026): no trial day, no countdown. With no plan the wall is up, so this side is only seen on the sample.
   var paid=viPaid(),key=!paid?null:isFounder()?'founder':viPlan()==='monthly'?'monthly':viPlan()==='yearly'?'annual':null;
-  if(active)active.style.display=paid?'block':'none';
+  // free access (migration 016) and a plan set by hand with no Stripe record say what they are: "Free access", never "yearly" or "thank you for backing" (tester mo, 29 Nov 2026)
+  var free=viFree()||viHandSet(),on=paid||free;
+  if(active)active.style.display=on?'block':'none';
   // the name and billing period come from the recorded tier and billing (a Vaulter yearly buyer is not on "Vaulter (monthly)")
   var tid=viTierId(),bil=viBilling(),pname=tid==='founder'?VI_PLANS.founder.name:tid==='vaulter'?VI_PLANS.vaulter_month.name:tid==='pioneer'?VI_PLANS.pioneer_year.name:null;
-  if(line)line.textContent=key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
-  if(inactive){inactive.style.display=paid?'none':'block';
+  if(line)line.textContent=free?viFreeLine():key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
+  if(inactive){inactive.style.display=on?'none':'block';
     inactive.textContent='This account is not on a plan. The plans: '+VI_PLANS.monthly.name+' at '+viPlanLabel('monthly')+'; '+VI_PLANS.annual.name+' at '+viPlanLabel('annual')+'; or a '+VI_PLANS.founder.name+' at '+viPlanLabel('founder')+'.';}
   // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes through Manage plan (Stripe's portal), or by email
   try{viManagePlanPaint();}catch(e){}
-  [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=paid?'none':'';});
+  [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=on?'none':'';});
   try{viPricePaint();}catch(e){}
-  if(badge)badge.innerHTML=paid
+  if(badge)badge.innerHTML=on
     ?'<span style="color:var(--go);background:rgb(var(--brass-rgb) / .12);padding:2px 7px;border-radius:10px;border:1px solid rgb(var(--brass-rgb) / .3)">◆ ACTIVE</span>'
     :'<span style="color:var(--t3);background:var(--c3);padding:2px 7px;border-radius:10px;border:1px solid var(--bd)">NO PLAN</span>';
 }
@@ -30802,7 +30883,8 @@ var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can s
 var VI_PORTAL_URL = 'https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00';
 // "Manage plan" shows for a signed-in account on a plan: paid, or in the free days Stripe gives before the first charge (the server records both as on a plan, so viPaid() covers both).
 // Never on the sample, signed out, or with no plan: the card wall is where a person without a plan chooses one.
-function viCanManagePlan() { try { return !!(viPaid() && viWallApplies()); } catch (e) { return false; } }
+// Free access and a plan set by hand have nothing in Stripe to manage, so no Manage plan for them.
+function viCanManagePlan() { try { return !!(viPaid() && !viHandSet() && viWallApplies()); } catch (e) { return false; } }
 function viManagePlanPaint() {
   var can = viCanManagePlan();
   [].forEach.call(document.querySelectorAll('[data-manage-plan]'), function (el) { el.style.display = can ? '' : 'none'; });

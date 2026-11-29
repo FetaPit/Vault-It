@@ -675,6 +675,8 @@ function viPaidApply(row) {   // mirror the profile onto this device
     if (row.billing === 'month' || row.billing === 'year' || row.billing === 'once') localStorage.setItem('vi_billing', row.billing); else localStorage.removeItem('vi_billing');
     if (typeof row.pro_kept === 'boolean') localStorage.setItem('vi_pro_kept', row.pro_kept ? 'true' : 'false'); else localStorage.removeItem('vi_pro_kept');
     if (row.is_beta) localStorage.setItem('vi_beta', 'true');
+    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Lifetime licence): Settings says "Free access" and offers no Manage plan
+    if (paid && !row.is_founder && ('stripe_synced_at' in row) && !row.stripe_synced_at && !row.paid_until) localStorage.setItem('vi_plan_src', 'hand'); else localStorage.removeItem('vi_plan_src');
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     if (u && !!u.pro !== paid) { u.pro = paid; localStorage.setItem('vi_user', JSON.stringify(u)); if (typeof _vaultItUser !== 'undefined') _vaultItUser = u; }
   } catch (e) {}
@@ -725,6 +727,18 @@ async function _viProfileReadCols(uid) {
     return j.length ? { row: j[0] } : { none: true };
   } catch (e) { return { err: (why ? why + '; ' : '') + 'no connection' }; }
 }
+// Free access (migration 016): the server's answer for the signed-in account only, { free, until }. Anything but a clear yes is a no: before the
+// migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
+async function _viFreeRead() {
+  var r = null; try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {}
+  var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null } : { free: false };
+}
+function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels only; the card wall follows the server's answer in memory)
+  try { if (fr && fr.free) localStorage.setItem('vi_free', JSON.stringify({ u: uid, until: fr.until || null })); else localStorage.removeItem('vi_free'); } catch (e) {}
+  try { viPaidChrome(); } catch (e) {}
+  try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}
+}
 async function _syncPioneerFromProfile(uid) {
   if (!uid) return null;
   var row = null, res = null;
@@ -733,6 +747,15 @@ async function _syncPioneerFromProfile(uid) {
     if (res.row) { _viGateway = true; row = res.row; viPaidApply(row); }
     else if (res.old) _viGateway = false;   // a server without the paid columns cannot say who is on a plan: nothing is copied down, the wall stays shut
   } catch(e) {}
+  // free access is asked only when the profile does not open the app by itself (no flicker and no extra call for a paying account); the card wall
+  // then waits for both answers, so a free-access account never sees the plans first. A plan set by hand asks afterwards, for the end date in Settings.
+  var hand = false;
+  try {
+    hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
+    else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
+  } catch (e) {}
+  if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
   try { _refreshPioneerSettingsUI(); } catch (e) {}   // Settings follows the server's answer
   return row;

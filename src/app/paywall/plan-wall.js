@@ -26,7 +26,8 @@ function _viPlanStub() {
     var s = window.__viPlanStub; return (s === 'on' || s === 'off' || s === 'unreachable') ? s : null;
   } catch (e) { return null; }
 }
-// the server's row says on a plan: only stripe_apply (a completed checkout, a live or trialing subscription) or the owner sets these
+// the server's row says on a plan: only stripe_apply (a completed checkout, a live or trialing subscription) or the owner sets these.
+// Free access (migration 016) is a second answer from the server, vi_free_access, read with the profile (_syncPioneerFromProfile) and passed here as res.free.
 function viRowOnPlan(row) { return !!row && (row.is_pioneer === true || row.is_founder === true); }
 function viOnPlan() { return _viPlanState === 'on'; }
 
@@ -71,8 +72,8 @@ function _viWallBlocked() {   // sign-in or the questions are on screen: they co
 function viPlanAnswer(uid, res) {
   if (_viPlanStub()) return;
   var cur = _viPlanUid(); if (cur && uid && cur !== uid) return;                             // an answer about another account
-  if (res && res.row) _viPlanState = viRowOnPlan(res.row) ? 'on' : 'off';
-  else if (res && res.none) _viPlanState = 'off';                                            // signed in, and the server holds no plan for this account
+  if (res && res.row) _viPlanState = (viRowOnPlan(res.row) || res.free === true) ? 'on' : 'off';   // res.free: on the server's free-access list (migration 016)
+  else if (res && res.none) _viPlanState = res.free === true ? 'on' : 'off';                 // signed in, and the server holds no plan for this account
   else if (res && res.auth) { if (_viPlanState !== 'on') _viPlanState = 'signin'; }
   else if (_viPlanState !== 'on') _viPlanState = 'unreachable';                              // no answer: only a "no" from the server closes an open app
   _viPlanAt = Date.now();

@@ -5,17 +5,19 @@ function _refreshPioneerSettingsUI(){
   var line=document.getElementById('set-plan-line');
   // on a plan, or not (card wall, 12 Nov 2026): no trial day, no countdown. With no plan the wall is up, so this side is only seen on the sample.
   var paid=viPaid(),key=!paid?null:isFounder()?'founder':viPlan()==='monthly'?'monthly':viPlan()==='yearly'?'annual':null;
-  if(active)active.style.display=paid?'block':'none';
+  // free access (migration 016) and a plan set by hand with no Stripe record say what they are: "Free access", never "yearly" or "thank you for backing" (tester mo, 29 Nov 2026)
+  var free=viFree()||viHandSet(),on=paid||free;
+  if(active)active.style.display=on?'block':'none';
   // the name and billing period come from the recorded tier and billing (a Vaulter yearly buyer is not on "Vaulter (monthly)")
   var tid=viTierId(),bil=viBilling(),pname=tid==='founder'?VI_PLANS.founder.name:tid==='vaulter'?VI_PLANS.vaulter_month.name:tid==='pioneer'?VI_PLANS.pioneer_year.name:null;
-  if(line)line.textContent=key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
-  if(inactive){inactive.style.display=paid?'none':'block';
+  if(line)line.textContent=free?viFreeLine():key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
+  if(inactive){inactive.style.display=on?'none':'block';
     inactive.textContent='This account is not on a plan. The plans: '+VI_PLANS.monthly.name+' at '+viPlanLabel('monthly')+'; '+VI_PLANS.annual.name+' at '+viPlanLabel('annual')+'; or a '+VI_PLANS.founder.name+' at '+viPlanLabel('founder')+'.';}
   // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes through Manage plan (Stripe's portal), or by email
   try{viManagePlanPaint();}catch(e){}
-  [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=paid?'none':'';});
+  [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=on?'none':'';});
   try{viPricePaint();}catch(e){}
-  if(badge)badge.innerHTML=paid
+  if(badge)badge.innerHTML=on
     ?'<span style="color:var(--go);background:rgb(var(--brass-rgb) / .12);padding:2px 7px;border-radius:10px;border:1px solid rgb(var(--brass-rgb) / .3)">◆ ACTIVE</span>'
     :'<span style="color:var(--t3);background:var(--c3);padding:2px 7px;border-radius:10px;border:1px solid var(--bd)">NO PLAN</span>';
 }

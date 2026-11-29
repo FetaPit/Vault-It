@@ -13,8 +13,30 @@ function isPioneer(){return localStorage.getItem('vi_pioneer')==='true';}
 // the wall. The only free period left is Stripe's: the card is taken at checkout and first charged on day 31.
 // viPaid(): this device's mirror of the server's record (viPaidApply in auth/sync.js), for labels and allowances. It opens nothing.
 function viPaid() { if (isPioneer() || isFounder()) return true; try { var u = JSON.parse(localStorage.getItem('vi_user') || 'null'); return !!(u && u.pro); } catch (e) { return false; } }
-// Paid or hand-set Pioneer, and Lifetime: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
-function viPaidChrome() { try { document.documentElement.classList.toggle('vi-paid', !!viPaid()); } catch (e) {} }
+// Free access (migration 016; owner, 28 Nov 2026: "I need to beable to access with [the owner's address] without paying", the owner with no end date and named
+// beta testers until launch, 22 Feb 2027). The server keeps the list and answers only for the signed-in account (vi_free_access); the device keeps a mirror,
+// vi_free = { u: account id, until: ISO date or null }, for labels only, like vi_pioneer: the card wall opens on the server's answer and nothing else.
+// Free access is not a payment: viPaid() stays false, so the account can still subscribe, and nothing says "yearly" or "thank you for backing".
+function _viFreeMirror() {
+  try {
+    var f = JSON.parse(localStorage.getItem('vi_free') || 'null'); if (!f || typeof f !== 'object') return null;
+    if (f.until && !(Date.parse(f.until) > Date.now())) return null;                        // the end date has passed
+    var cur = typeof _viPlanUid === 'function' ? _viPlanUid() : null; if (cur && f.u && cur !== f.u) return null;   // another account's answer
+    return f;
+  } catch (e) { return null; }
+}
+function viFree() { return !!_viFreeMirror(); }
+function viFreeUntil() { var f = _viFreeMirror(); return f && f.until ? f.until : null; }
+// a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Lifetime licence, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
+function viHandSet() { try { return viPaid() && !isFounder() && localStorage.getItem('vi_plan_src') === 'hand'; } catch (e) { return false; } }
+// the Settings line for free access and hand-set plans: "Free access until 22 February 2027." or, with no end date, "Free access."
+function viFreeLine() {
+  var u = viFreeUntil(), d = u ? new Date(u) : null, txt = '';
+  if (d && !isNaN(d)) { try { txt = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }); } catch (e) { txt = ''; } }
+  return txt ? 'Free access until ' + txt + '.' : 'Free access.';
+}
+// Paid or hand-set Pioneer, Lifetime, and free access: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
+function viPaidChrome() { try { document.documentElement.classList.toggle('vi-paid', !!(viPaid() || viFree())); } catch (e) {} }
 // The card wall covers the app: XP, level and badge toasts wait outside it, so they never sit on a plan card (owner, 26 Nov 2026).
 function viWallOpen() { return document.documentElement.classList.contains('vi-walled'); }
 // Day 1 is the account's first day. Only the tester check-in questions and the feedback report use it (feedback/feedback.js).
@@ -54,7 +76,7 @@ function viBilling() {
 // that cannot say which tier an account is on (no tier column yet) takes nothing away: Pro stays open for every plan until it can.
 // Not the same as _isPro() (welcome.js), which means "on a plan, the whole app" for everything else.
 function viPro() {
-  if (!viPaid()) return false;
+  if (!viPaid()) return viFree();   // free access opens the Pro features, as the hand-set Pioneer of the beta testers did
   try { if (localStorage.getItem('vi_tier') === null && localStorage.getItem('vi_pro_kept') === null) return true; } catch (e) { return true; }
   var t = viTierId(); if (t === 'pioneer' || t === 'founder') return true;
   try { return localStorage.getItem('vi_pro_kept') === 'true'; } catch (e) { return false; }

@@ -495,9 +495,38 @@ async function _sendOTP(email) {
 
 // Everything that happens once a Supabase session exists (e-mail code OR e-mail + PIN)
 // Everything this device keeps for a person (data, settings, keys, photos, saved designs). Sign-in tokens (sb-…) can be kept.
+// Never another account's data kept aside on this device (vi_aside:…, below): deleting one account must not delete someone else's.
 function _wipeDeviceData(keepAuth) {
-  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function(k) { if (!(keepAuth && /^sb-/.test(k))) localStorage.removeItem(k); }); } catch (e) {}
+  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function(k) { if (!(keepAuth && /^sb-/.test(k)) && k.indexOf(VI_ASIDE) !== 0) localStorage.removeItem(k); }); } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
+}
+// ── Another account's data, kept aside on this device (owner, 28 Nov 2026: "ensure that all my personal emails use to test hold separate data and
+// treated as a new user going forward"; standing rule: never clear data on a user's device). When a different account signs in, everything this
+// device holds for the previous one (figures, profile, settings, keys, unsent changes) moves, key by key, under vi_aside:<address>:<key>, out of
+// view: nothing in the app reads, shows, exports or uploads those keys. When that account signs in here again its keys move back, unsent changes
+// included, and upload to its own account. Wealth Inventory photos and a saved 3D design stay in their own stores: they are found only through
+// the account's own items, which are aside with the rest. Key by key, so the move never needs twice the space; if storage is full part way,
+// everything moved so far goes back and the caller decides (_askAccountSwitch).
+var VI_ASIDE = 'vi_aside:';
+function _viAsidePrefix(email) { return VI_ASIDE + encodeURIComponent(String(email || '').toLowerCase()) + ':'; }
+function _viAsideFixed(k) { return /^sb-/.test(k) || k.indexOf(VI_ASIDE) === 0; }   // never moved: sign-in tokens, and accounts already aside
+function _viLsSet(k, v) { (typeof _lsOrig === 'function' ? _lsOrig : Storage.prototype.setItem).call(localStorage, k, v); }   // as stored: no time stamp, no upload mark
+function _viPutAside(owner) {
+  var pre = _viAsidePrefix(owner), ks = [], moved = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!_viAsideFixed(k)) ks.push(k); } } catch (e) { return false; }
+  try {
+    ks.forEach(function (k) { var v = localStorage.getItem(k); if (v == null) return; _viLsSet(pre + k, v); if (localStorage.getItem(pre + k) !== v) throw new Error('not kept'); localStorage.removeItem(k); moved.push([k, v]); });
+    return true;
+  } catch (e) {
+    moved.forEach(function (m) { try { _viLsSet(m[0], m[1]); localStorage.removeItem(pre + m[0]); } catch (e2) {} });   // put back what had moved: nothing half aside
+    return false;
+  }
+}
+function _viTakeAside(email) {   // the account's own keys back into view; false if there were none
+  var pre = _viAsidePrefix(email), ks = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(pre) === 0) ks.push(k); } } catch (e) { return false; }
+  ks.forEach(function (n) { var k = n.slice(pre.length), v = localStorage.getItem(n); if (!k || _viAsideFixed(k) || v == null) return; try { _viLsSet(k, v); localStorage.removeItem(n); } catch (e) {} });   // a key that does not fit stays aside, never lost
+  return ks.length > 0;
 }
 function _wipeIdb(name) {
   return new Promise(function(res) { try { var rq = indexedDB.deleteDatabase(name); rq.onsuccess = rq.onerror = function() { res(true); }; rq.onblocked = function() { res(false); }; setTimeout(function() { res(false); }, 2500); } catch (e) { res(false); } });
@@ -524,12 +553,16 @@ function _guardAccountSwitch(email, key) {
 async function _askAccountSwitch(owner, now, email) {
   _syncReady = false;   // nothing is uploaded while the question is open or the device is being cleared
   var unsent = _lsJSON('vi_dirty', []).length;
-  var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' removes it from this device, so it cannot be seen by someone else, or uploaded to their account.'
-    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They would be lost.' : '\n\nIt stays safe in that account.') + '\n\nContinue?');
-  if (!ok) { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; }
-  try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}
-  try { await invClearAll(); } catch (e) {}
-  _wipeDeviceData(true);
+  var refuse = function () { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; };
+  var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' puts it away on this device, out of sight, so it cannot be seen by someone else, or uploaded to their account. It comes back when ' + owner + ' signs in here again.'
+    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They are kept with it and upload when ' + owner + ' signs in.' : '\n\nIt also stays safe in that account.') + '\n\nContinue?');
+  if (!ok) return refuse();
+  try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}   // photos are not cleared: they belong to the previous account's items, which go aside with its data
+  if (!_viPutAside(owner)) {   // storage full: never wipe changes that are only on this device
+    if (unsent) { try { alert('This device is too full to keep ' + owner + '’s data aside, and it has changes that were never uploaded. Nothing was removed. Sign in as ' + owner + ' to upload them first, or free some space in this browser.'); } catch (e) {} return refuse(); }
+    _wipeDeviceData(true);   // nothing unsent: the previous account's figures are safe in its own cloud copy
+  }
+  _viTakeAside(now);   // this account's own data, if it was put aside here before
   try { _createSession(email); } catch (e) {}
   location.reload();   // start clean from the new account's own data
   return false;

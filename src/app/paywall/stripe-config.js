@@ -63,7 +63,8 @@ var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can s
 var VI_PORTAL_URL = 'https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00';
 // "Manage plan" shows for a signed-in account on a plan: paid, or in the free days Stripe gives before the first charge (the server records both as on a plan, so viPaid() covers both).
 // Never on the sample, signed out, or with no plan: the card wall is where a person without a plan chooses one.
-function viCanManagePlan() { try { return !!(viPaid() && viWallApplies()); } catch (e) { return false; } }
+// Free access and a plan set by hand have nothing in Stripe to manage, so no Manage plan for them.
+function viCanManagePlan() { try { return !!(viPaid() && !viHandSet() && viWallApplies()); } catch (e) { return false; } }
 function viManagePlanPaint() {
   var can = viCanManagePlan();
   [].forEach.call(document.querySelectorAll('[data-manage-plan]'), function (el) { el.style.display = can ? '' : 'none'; });
