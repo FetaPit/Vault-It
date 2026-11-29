@@ -9,8 +9,10 @@ Researched November 2026. Products change, so recheck before paying for anything
 | **Xero** | Official connector in Claude's directory, made by Xero | P&L, balance sheet, cash position, aged debtors and creditors, top customers, org info | Read-only. One Xero organisation at a time. Works on any Xero business plan |
 | Xero (local) | Open-source `@xeroapi/xero-mcp-server` (npm), for Claude Desktop or Claude Code | Same, plus create and update invoices and contacts | Needs a Xero developer app (client ID and secret). Can write, so approve every change |
 | Meridian Connector for Xero | Third-party connector in Claude's directory | Full read and write to Xero | Not made by Xero |
-| **Tide** | None | Nothing direct | No official connector or public API. Use CSV exports, or feed Tide into Xero |
-| Tide via BankSync | Third-party MCP server using Open Banking | Balances and transactions | Not made by Tide. Read their data terms first |
+| **Tide** | None | Nothing direct | No official connector or public API. Use CSV exports, Tide's own free tools, or an Open Banking bridge (below) |
+| Tide via TrueLayer for Agents | Official TrueLayer connector for Claude (agents.truelayer.com), free, read-only, 90-day consent | Balances, transactions, spending by category | Built for personal current accounts; check Tide appears in its bank list before relying on it |
+| Tide via BankSync | Hosted MCP server in Claude's connector directory (mcp.banksync.io), Open Banking through Salt Edge (FCA AISP) | Accounts, balances, transactions, daily refresh | Standard plan from about $7 a month after a 14-day trial. Not made by Tide; read-only if you give it read scopes only |
+| Tide via UKBankConnect | MCP server using TrueLayer | Statement-style transactions | About £2.50 per connected account. Read-only |
 | **Stripe** | Official connector | Payments, payouts, fees, balance | Good for sales income |
 | Google Calendar | Official connector | Add tax deadlines as events | Ask before creating events |
 | Google Drive / Sheets | Official connectors | Read receipts, write a tax pot tracker | |
@@ -19,14 +21,18 @@ Researched November 2026. Products change, so recheck before paying for anything
 
 ## How Tide connects to other tools
 
-Tide has bank feeds into Xero (updates about every 2 hours), FreeAgent (every 24 hours), QuickBooks, Sage and others through Open Banking. So **Tide → Xero → Claude** is the cleanest live route today.
+Tide has bank feeds into Xero (updates about every 2 hours), FreeAgent (every 24 hours), QuickBooks, Sage and others through Open Banking. So **Tide → Xero → Claude** is the cleanest live route for a company that keeps books. For a sole trader who only wants balances and transactions in front of Claude, **Tide → TrueLayer for Agents or BankSync → Claude** is cheaper and needs no accounting software.
 
-## What Tide does on its own
+## What Tide does on its own (prices checked 29 Nov 2026, all + VAT)
 
-- **Free account**: Making Tax Digital for Income Tax for sole traders. Auto-categorises transactions, captures receipts, estimates tax and files quarterly updates and Self Assessment to HMRC. Not available if you're in the Construction Industry Scheme.
-- **Tide Accounting** (about £13.99 + VAT a month): adds MTD VAT returns. Not available on the VAT Flat Rate Scheme.
-- **Invoicing**: 3 free invoices a month, or Invoice Assistant (about £5.99 + VAT) for unlimited invoices, auto-chasing and payment matching.
-- **Doesn't do**: Corporation Tax returns (CT600), Companies House annual accounts, or payroll filing.
+- **Free on every plan**: Making Tax Digital tools for sole traders (Self Assessment form generator with a live tax estimate, quarterly MTD filings to HMRC), auto-categorisation of income and expenses, bulk categorising, receipt capture, a linked **Tax Saver** account that earns interest, 3 invoices or quotes a month, read-only access for your accountant, connecting external bank accounts, and Open Banking feeds into Xero, Sage, FreeAgent, QuickBooks, KashFlow, ClearBooks, Crunch and Coconut (feeds update every 24 hours; QuickBooks daily, FreeAgent daily). Not for Self Assessment if you are in the Construction Industry Scheme.
+- **Tide Accounting**: £13.99 a month for sole traders, £19.99 for limited companies. Adds VAT returns to HMRC (not on the Flat Rate Scheme), cash flow and profit insights, downloadable financial reports.
+- **Admin Extra**: Tide Accounting plus Invoice Assistant, £17.99 sole trader or £24.99 limited company. One month free for new accounts.
+- **Invoice Assistant** alone: £5.99 a month for unlimited invoices and quotes, auto-chasing and auto-matching. **Get Invoices Paid** (£9.99) bundles it with cheaper payment-link fees (0.79% + 9p instead of 1.5% + 9p).
+- **Xero Connector**: £6.99 a month, on Smart plans and above. Sends Tide's categories, invoices and bills into Xero for one-click reconciliation; the free Open Banking feed sends transactions only.
+- **Account plans**: Lite free, Smart £12.49, Pro £27.49, Max £69.99 a month. Max includes payroll software.
+- **Doesn't do**: Corporation Tax returns (CT600), Companies House annual accounts, or payroll filing below Max. Tide shows a Corporation Tax estimate but does not file it.
+- **Exports**: transaction CSV and PDF statements from the app or web (Account → Statements). On Android, share the CSV straight into the Drive folder `Cash Money/Tide statements` and Cash Money picks it up.
 
 ## Do you need Xero?
 
