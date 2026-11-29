@@ -207,6 +207,85 @@ function undoPayment(id){if(viBlockEdit())return;
   saveDebtState();renderDebtTab();updateKPIs();
   showToast('£'+(+p.amt).toLocaleString('en-GB')+' payment undone');
 }
+// ── Purchases on a credit card (v0.96, owner 29 Nov 2026: "add purchase item to each credit card incase they have had to use the card again") ──
+// A purchase is new borrowing on the card. It raises the balance AND the card's "original" (what has been borrowed on it in all), so
+// "paid so far" (original minus balance) keeps its pounds and the % paid falls a little: spending never reads as a payoff and never
+// un-pays a payment. Removing a purchase takes the same amount off both. Every other figure (payoff date, interest, KPI tiles, net
+// worth, the 3D scene) reads the balance, so it follows exactly as if the new balance had been typed in by hand.
+// Money: held in GBP; the amount is converted from the display currency and rounded half up to the penny once, when entered;
+// balance and original are rounded to the penny when a purchase changes them (as undoPayment does).
+// Hand-worked: £1,100 owed of £1,500 borrowed (paid £400, 27%), 18.9% APR, £35 a month: 44 months, £430.20 interest.
+//   Add £250: balance £1,350, original £1,750, paid so far £400 (unchanged), 400 / 1,750 = 23% paid; interest this month
+//   1,350 x 18.9 / 100 / 12 = £21.26; 60 months, £744.62 interest; net worth £250 lower. Remove it: every figure as before.
+//   A paid-off card, £0 of £600, plus £100: £100 of £700, 86% paid, active again.
+// Saved shape (additive): debt.purchases = [{id, amt, date 'YYYY-MM-DD', note?}], absent when there are none.
+function debtPurchases(d){return d&&Array.isArray(d.purchases)?d.purchases:[];}
+function debtCanBuy(d){return !!d&&d.type==='credit';}
+function debtTodayISO(){var t=new Date(),p=function(n){return (n<10?'0':'')+n;};return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(t.getDate());}
+function _r2(v){return Math.round(v*100)/100;}
+// the logic: returns '' when added, or the reason it was refused (nothing is changed then)
+function addDebtPurchase(id,raw,date,note){
+  var d=debtState.debts.find(function(x){return x.id===id;});if(!debtCanBuy(d))return 'Purchases can be added to credit cards.';
+  var s=String(raw==null?'':raw).trim();if(!s)return 'Enter the amount you spent on the card.';
+  var v=Number(s);if(!isFinite(v)||v<=0)return 'Enter an amount above £0, for example 25.50.';
+  var amt=_r2(v/(window.VI_CURRENCY_RATE||1));if(!(amt>=0.01))return 'Enter an amount of at least 1p.';
+  date=String(date||'').trim();if(!date)date=debtTodayISO();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(new Date(date+'T00:00:00')))return 'Pick a date, or leave it empty for today.';
+  if(date>debtTodayISO())return 'Pick today or an earlier date.';
+  note=viClean(String(note||'')).trim().slice(0,60);
+  var bal=+d.balance||0,orig=+d.original>0?+d.original:(+d.total>0?+d.total:bal);   // the % paid the tile showed (an old save without "original" uses the balance)
+  d.balance=_r2(bal+amt);d.original=_r2(orig+amt);
+  var pid=Date.now();debtPurchases(d).forEach(function(p){if(p.id>=pid)pid=p.id+1;});
+  var rec={id:pid,amt:amt,date:date};if(note)rec.note=note;
+  d.purchases=debtPurchases(d).concat([rec]);
+  return '';
+}
+function removeDebtPurchase(id,pid){if(viBlockEdit())return;
+  var d=debtState.debts.find(function(x){return x.id===id;});if(!d)return;
+  var list=debtPurchases(d),p=list.find(function(x){return x.id===pid;});if(!p)return;
+  var amt=+p.amt||0;
+  d.balance=Math.max(0,_r2((+d.balance||0)-amt));   // paid off since: removing it cannot take the balance below £0
+  if(+d.original>0)d.original=Math.max(d.balance,_r2(+d.original-amt));
+  d.purchases=list.filter(function(x){return x!==p;});if(!d.purchases.length)delete d.purchases;
+  saveDebtState();renderDebtTab();updateKPIs();renderPurchaseList();
+  showToast(ccMoney(amt)+' purchase removed from '+d.name);
+}
+var _buyId=null,_buyReturn=null;
+function showPurchaseForm(id){
+  var m=document.getElementById('debt-buy-modal'),d=debtState.debts.find(function(x){return x.id===id;});if(!m||!debtCanBuy(d))return;
+  if(m.parentNode!==document.body)document.body.appendChild(m);
+  _buyId=id;_buyReturn=document.activeElement;
+  ['db-amt','db-date','db-note'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
+  var dt=document.getElementById('db-date');if(dt)dt.max=debtTodayISO();
+  var g=document.getElementById('debt-buy-msg');if(g){g.textContent='';g.classList.remove('ok');}
+  m.hidden=false;document.body.classList.add('vi-pop-open');renderPurchaseList();
+  setTimeout(function(){var f=document.getElementById('db-amt');if(f)f.focus();},30);
+}
+function hidePurchaseForm(){
+  var m=document.getElementById('debt-buy-modal');if(m)m.hidden=true;document.body.classList.remove('vi-pop-open');_buyId=null;
+  var b=_buyReturn;_buyReturn=null;if(b&&b.focus&&b.isConnected)setTimeout(function(){try{b.focus();}catch(e){}},0);
+}
+function savePurchase(){if(viBlockEdit())return;
+  var v=function(i){return (document.getElementById(i)||{}).value||'';},g=document.getElementById('debt-buy-msg');
+  var why=addDebtPurchase(_buyId,v('db-amt'),v('db-date'),v('db-note'));
+  if(g){g.textContent=why;g.classList.remove('ok');}
+  if(why){var f=document.getElementById('db-amt');if(f)f.focus();return;}
+  var d=debtState.debts.find(function(x){return x.id===_buyId;}),p=debtPurchases(d)[debtPurchases(d).length-1];
+  ['db-amt','db-date','db-note'].forEach(function(i){var e=document.getElementById(i);if(e)e.value='';});
+  saveDebtState();renderDebtTab();updateKPIs();renderPurchaseList();
+  if(g){g.textContent='Added '+ccMoney(p.amt)+'. '+d.name+' now shows '+ccMoney(d.balance)+' owed.';g.classList.add('ok');}
+}
+function renderPurchaseList(){
+  var el=document.getElementById('debt-buy-list'),d=debtState.debts.find(function(x){return x.id===_buyId;});if(!el||!d)return;
+  var t=document.getElementById('debt-buy-title');if(t)t.textContent='Add a purchase to '+d.name;
+  var sm=document.getElementById('debt-buy-sum');if(sm)sm.textContent='Owed now '+ccMoney(d.balance)+(d.rate!=null?' at '+d.rate+'% APR':'');
+  var list=debtPurchases(d);
+  el.innerHTML=list.length?list.slice().reverse().map(function(p){
+    var dt=new Date(String(p.date)+'T00:00:00'),ds=isNaN(dt)?'':dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).replace('Sept','Sep');
+    return '<li><span class="debt-buy-amt">'+ccMoney(p.amt)+'</span><span class="debt-buy-when">'+ccEsc(ds)+(p.note?' · '+ccEsc(p.note):'')+'</span>'
+      +'<button class="data-item-del" type="button" onclick="removeDebtPurchase('+d.id+','+(+p.id)+')" aria-label="Remove the '+ccEsc(ccMoney(p.amt))+' purchase'+(ds?' on '+ccEsc(ds):'')+'"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-close"/></svg></button></li>';
+  }).join(''):'<li class="debt-buy-none">No purchases added yet.</li>';
+}
 // “I’ve added every debt I owe” — the confirmation that completes the Roadmap’s Map Debts stage
 function renderDebtMapConfirm(){
   var el=document.getElementById('debt-map-confirm');if(!el)return;
@@ -312,6 +391,9 @@ function renderDebtTab(){
           +'<button class="btn-add-data" style="padding:4px 8px;font-size:max(.5rem,var(--vi-fs-1));white-space:nowrap" onclick="makePayment('+d.id+')">Pay</button>'
           +(d.payments&&d.payments.length?'<button class="btn-add-data" style="padding:4px 8px;font-size:max(.5rem,var(--vi-fs-1));white-space:nowrap;background:transparent;border-color:var(--t3);color:var(--t2)" title="Undo your last payment of £'+d.payments[d.payments.length-1].amt+'" onclick="undoPayment('+d.id+')"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-undo"/></svg> Undo £'+Math.round(d.payments[d.payments.length-1].amt*100)/100+'</button>':'')
           +'</div>'
+          +(debtCanBuy(d)?(function(){var pl=debtPurchases(d),ps=pl.reduce(function(s,p){return s+(+p.amt||0);},0);
+            return '<div class="debt-buy-row"><button class="btn-add-data debt-buy-btn" type="button" style="background:transparent;border-color:var(--t3);color:var(--t3)" onclick="showPurchaseForm('+d.id+')" aria-label="Add a purchase to '+ccEsc(d.name)+'">+ Add purchase</button>'
+              +(pl.length?'<span class="debt-buy-n">'+pl.length+(pl.length===1?' purchase':' purchases')+' · '+ccMoney(ps)+'</span>':'')+'</div>';})():'')
           +'<div style="display:flex;justify-content:space-between;align-items:center">'
           +'<span style="font-size:max(.46rem,var(--vi-fs-1));color:var(--t3);flex:1;min-width:0">'+(isCard?d.rate+'% APR':ccEsc(DEBT_TYPE_LABELS[d.type]||'Loan')+' · '+d.rate+'% · Min '+gbpFmt(parseFloat(d.minPay)||parseFloat(d.min)||0)+'/mo')+'</span>'
           +'<span class="cc-tile-actions"><button class="data-item-del" style="font-size:max(.48rem,var(--vi-fs-1));padding:2px 5px" title="Flip card" onclick="ccFlipId('+d.id+')">⟲</button><button class="data-item-del" style="font-size:max(.48rem,var(--vi-fs-1));padding:2px 5px" title="'+(isCard?'Card design':'Lender and logo')+'" onclick="ccOpenEdit('+d.id+')">🎨</button><button class="data-item-del" style="font-size:max(.48rem,var(--vi-fs-1));padding:2px 5px" onclick="deleteDebt('+d.id+')"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button></span>'

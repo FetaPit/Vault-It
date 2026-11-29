@@ -76,6 +76,26 @@
       <div id="debt-form-msg" class="vi-pop-msg" role="alert"></div>
     </div>
 </div>
+<!-- v0.96 (owner, 29 Nov 2026): a purchase on a credit card, and the card's list of them (cards-3d.js: showPurchaseForm) -->
+<div id="debt-buy-modal" class="vi-pop" hidden onclick="if(event.target===this)hidePurchaseForm()" onkeydown="if(event.key==='Escape')hidePurchaseForm()">
+  <div class="ov-data-card vi-pop-card" role="dialog" aria-modal="true" aria-labelledby="debt-buy-title">
+    <div class="vi-pop-hd"><div class="ov-data-title" id="debt-buy-title">Add a purchase</div><button class="inv-x" type="button" onclick="hidePurchaseForm()" aria-label="Close"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-close"/></svg></button></div>
+    <div class="debt-buy-sum" id="debt-buy-sum"></div>
+    <div class="g-form">
+      <div><label class="ov-kpi-lbl" for="db-amt">Amount £</label><input type="number" id="db-amt" class="al-inp" min="0.01" step="0.01" inputmode="decimal" onkeydown="if(event.key==='Enter'){event.preventDefault();savePurchase();}"></div>
+      <div><label class="ov-kpi-lbl" for="db-date">Date (optional)</label><input type="date" id="db-date" class="al-inp"></div>
+      <div><label class="ov-kpi-lbl" for="db-note">Note (optional)</label><input type="text" id="db-note" class="al-inp" maxlength="60" autocomplete="off" placeholder="e.g. Car repair" onkeydown="if(event.key==='Enter'){event.preventDefault();savePurchase();}"></div>
+    </div>
+    <div class="debt-buy-why">A purchase adds to what you owe on this card and to what you have borrowed on it in all, so what you have paid off so far stays the same. Remove one to take it back off.</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn-add-data debt-buy-save" type="button" onclick="savePurchase()">Add purchase</button>
+      <button class="btn-add-data" type="button" style="background:transparent;border-color:var(--t3);color:var(--t3)" onclick="hidePurchaseForm()">Close</button>
+    </div>
+    <div id="debt-buy-msg" class="vi-pop-msg" role="alert"></div>
+    <div class="debt-buy-hd">Purchases on this card</div>
+    <ul id="debt-buy-list" class="debt-buy-list"></ul>
+  </div>
+</div>
     <div id="debt-side-debtors" class="debt-side" role="tabpanel" aria-labelledby="debt-side-btn-debtors" hidden>
       <div class="ov-kpis debt-strip owe-strip" role="group" aria-label="Owed to you at a glance">
         <div class="ov-kpi"><div class="ov-kpi-lbl">Owed to you</div><div class="ov-kpi-val" id="owe-total" style="color:var(--blue)">£0</div></div>

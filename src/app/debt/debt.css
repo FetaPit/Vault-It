@@ -12,3 +12,18 @@
 .chart-filter-btn.on{background:rgb(var(--teal-rgb) / .18);color:var(--em)}
 @media(min-width:1100px){.debt-card-grid.has-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;gap:16px}}
 
+/* v0.96: purchases on a credit card (owner, 29 Nov 2026) */
+.debt-buy-row{display:flex;flex-direction:column;gap:4px}
+.debt-buy-btn{min-height:44px;width:100%;font-size:max(.55rem,var(--vi-fs-1));white-space:nowrap}
+.debt-buy-n{font:max(.5rem,var(--vi-fs-1)) 'Share Tech Mono',monospace;color:var(--t2);text-align:center}
+.debt-buy-sum{font:max(.62rem,var(--vi-fs-2)) 'Share Tech Mono',monospace;color:var(--re);margin-bottom:10px}
+.debt-buy-why{font-size:max(.58rem,var(--vi-fs-2));color:var(--t3);line-height:1.5;margin:4px 0 10px}
+.vi-pop-msg.ok{color:var(--gr)}
+.debt-buy-hd{font:600 max(.62rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;color:var(--t1);margin-top:14px;padding-top:10px;border-top:1px solid var(--bd)}
+.debt-buy-list{list-style:none;margin:4px 0 0;padding:0}
+.debt-buy-list li{display:flex;align-items:center;gap:10px;padding:2px 0;border-bottom:1px solid var(--bd);min-width:0}
+.debt-buy-list li:last-child{border-bottom:0}
+.debt-buy-amt{font:700 max(.66rem,var(--vi-fs-2)) 'Share Tech Mono',monospace;color:var(--re);white-space:nowrap}
+.debt-buy-when{flex:1;min-width:0;font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);overflow-wrap:anywhere}
+.debt-buy-list .data-item-del{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.debt-buy-none{color:var(--t3);font-size:max(.58rem,var(--vi-fs-2));padding:10px 0!important}
