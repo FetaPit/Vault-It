@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-11-29T14:12:03Z",
+  "updated": "2026-11-29T15:40:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -56,6 +56,16 @@
       "task": "Skills and schedule proposals built; awaiting merge and owner yes to schedule",
       "branch": "claude/automation-skills",
       "updated": "2026-11-29T14:12:03Z"
+    },
+    {
+      "id": "session-f",
+      "kind": "session",
+      "name": "Session F",
+      "floor": "ops",
+      "state": "done",
+      "task": "v0.96 naming: VERSION, docs/VERSIONING.md, footer tag (rollout-qc PASS)",
+      "branch": "claude/v096-naming",
+      "updated": "2026-11-29T15:40:00Z"
     }
   ]
 }
