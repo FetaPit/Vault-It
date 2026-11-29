@@ -7,7 +7,6 @@
 [data-theme="light"] .wm .dot{background:var(--teal-deep);box-shadow:none}
 #topnav .logo.wm{font-size:1.02rem;text-shadow:none!important}
 .auth-logo.wm{font-size:1.9rem;letter-spacing:-.02em!important;justify-content:center;width:100%}
-.pc-logo.wm{font-size:max(.62rem,var(--vi-fs-2))}
 .vi-mark{display:inline-flex;width:26px;height:26px;flex:none;margin-right:6px}   /* clear space: a quarter of the icon each side */
 .vi-mark svg{width:100%;height:100%;display:block}
 .vi-mark-day{display:none}

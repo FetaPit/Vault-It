@@ -108,11 +108,11 @@ const APP = process.env.VI_APP || require('./lib/vi').FILE_URL;
       const lv = await p.evaluate(() => {
         achState.xp = 1300; const w = wrState(); w.s = { 'firstLog.0': 745 }; w.q = {}; w.m = {}; w.h = {};
         renderPioneerCard(); const card = document.getElementById('sb-pioneer-card');
-        const badge = card.querySelector('.pc-level-badge'), meta = card.querySelector('.pc-xp-meta');
-        return { total: wrTotalXp(), lvl: wrLevel().n, name: wrLevel().name, cur: currentLevel().n, badge: badge && badge.textContent, meta: meta && meta.textContent, saved: achState.xp };
+        const pill = card.querySelector('.vc-pill'), lname = card.querySelector('.vc-lvname'), meta = card.querySelector('.vc-xp');   // the v0.96 card: "LV 8" pill and the level name
+        return { total: wrTotalXp(), lvl: wrLevel().n, name: wrLevel().name, cur: currentLevel().n, badge: pill && lname && pill.textContent + ' · ' + lname.textContent, meta: meta && meta.textContent, laid: card.querySelectorAll('.vc-wall i.on').length, saved: achState.xp };
       });
       ok(lv.total === 2045 && lv.lvl === 8 && lv.name === 'Vault Guard' && lv.cur === 'Vault Guard', 'the roadmap and currentLevel() agree: Level 8, Vault Guard at 2,045 XP (' + JSON.stringify(lv) + ')');
-      ok(/LV\.8 · VAULT GUARD/.test(lv.badge || '') && /2,045 XP/.test(lv.meta || '') && /5 to Compounder/.test(lv.meta || ''), 'the profile card says Lv.8 Vault Guard, 2,045 XP, 5 to Compounder (' + lv.badge + ' | ' + lv.meta + ')');
+      ok(/^LV 8 · Vault Guard$/.test(lv.badge || '') && /2,045 XP/.test(lv.meta || '') && /5 to Compounder/.test(lv.meta || '') && lv.laid === 8, 'the profile card says LV 8 Vault Guard, 2,045 XP, 5 to Compounder, with 8 bricks laid (' + lv.badge + ' | ' + lv.meta + ' | ' + lv.laid + ')');
       ok(lv.saved === 1300, 'the saved badge XP is not rewritten (' + lv.saved + ')');
       await reset();
     }
