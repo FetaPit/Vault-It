@@ -102,7 +102,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(f.length === 8 && f.every((x) => x >= 14 && x <= 20), 'footer text is very small (14 to 20 px) on every slide: ' + f); }
   { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
     ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
-    ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /Delete the Mortgage mode/.test(pr) && /Malcolm MacPhee/.test(pr) && /Aikido\.dev plan activated/.test(pr) && /Lincoln City FC/.test(pr) && /Enterprise Circle/.test(pr) && /Eligent Club/.test(pr) && /innovation accelerator/.test(pr) && /Alpha testing/.test(pr) && !/3D House Builder/.test(pr), 'slide 7 shows the progress points'); }
+    ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /Delete the Mortgage mode developed/.test(pr) && /Malcolm MacPhee/.test(pr) && /Aikido\.dev plan activated/.test(pr) && /ISO 27001 audit-ready target, not certified/.test(pr) && /FCA route chosen/.test(pr) && /MVP v0\.96 live/.test(pr) && /30-day free trial/.test(pr) && /discounted plans until February/.test(pr) && /Lincoln City FC/.test(pr) && /Enterprise Circle/.test(pr) && /Eligent Club/.test(pr) && /innovation accelerator/.test(pr) && /Alpha testing closed/.test(pr) && /Daylight mode added/.test(pr) && !/3D House Builder/.test(pr), 'slide 7 shows the progress points'); }
   { const sam = await p.evaluate(() => document.getElementById('sam').innerText);
     ok(/£2,300/.test(sam) && /£1,850/.test(sam) && /Minimum debt payments\s*£384/.test(sam) && /£66 a month/.test(sam) && 2300 - 1850 - 384 === 66, "Sam's sums close: 2,300 - 1,850 - 384 = 66");
     const ask = await p.evaluate(() => document.getElementById('ask').innerText);
@@ -122,7 +122,11 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   // print: the PDF layout must apply (an unclosed media block once swallowed it)
   { const pc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const pp = await pc.newPage(); await pp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await pp.emulateMedia({ media: 'print' });
     const pr2 = await pp.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => { const r = f.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
-    ok(pr2.length === 8 && pr2.every((v) => v === '1920x1080'), 'print: eight frames of 1920x1080: ' + pr2.join(' ')); await pc.close(); }
+    ok(pr2.length === 8 && pr2.every((v) => v === '1920x1080'), 'print: eight frames of 1920x1080: ' + pr2.join(' '));   const tc = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((e) => getComputedStyle(e).color));
+    ok(tc.length === 6 && tc.every((c) => c === 'rgb(68, 192, 185)'), 'slide 7 progress titles are teal: ' + tc.join(' | '));
+    const ic = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((h) => { const u = h.querySelector('svg.vi-ic use'); const r = h.querySelector('svg.vi-ic'); return u && r && r.getBoundingClientRect().width > 20 ? u.getAttribute('href') : ''; }));
+    ok(ic.length === 6 && ic.every((v) => /^#vi-/.test(v)) && new Set(ic).size === 6, 'slide 7: a brand pack icon beside each sub-title: ' + ic.join(' '));
+    await pc.close(); }
 
   // phone portrait: reflowed, readable, no sideways scroll
   p = await open(390, 844, true);
