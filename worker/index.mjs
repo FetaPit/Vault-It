@@ -86,7 +86,8 @@ SECURITY['Content-Security-Policy'] = CSP;
 
 // /.well-known/security.txt (RFC 9116) on every host, served from here rather than as a file so it never depends on the
 // assets upload keeping a dot-folder. Renew the Expires date before it passes (tests/test_security_quick_wins.mjs checks it).
-export const SECURITY_TXT = [
+// Not exported: workerd treats every named export as an entry point and refuses to start on a string (tests/test_worker_starts.mjs).
+const SECURITY_TXT = [
   'Contact: mailto:hello@vault-it.co',
   'Expires: 2027-11-28T23:59:59.000Z',
   'Preferred-Languages: en',
