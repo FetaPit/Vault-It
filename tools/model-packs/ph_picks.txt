@@ -1,5 +1,6 @@
 # Poly Haven picks (polyhaven.com, all CC0).  ph_id | set | group | kind | Item | extra tags (comma separated)
 # Every model here was looked at as a rendered thumbnail before it was listed (28 Nov 2026).
+# A 7th column of 1 marks a close-match stand-in for a named make or model.
 # The same ph_id may appear twice (e.g. once as an asset, once as a liability): one file, two catalogue entries.
 
 # ── Furniture ──
@@ -320,3 +321,17 @@ covered_car | liabilities | liabilities | Vehicle finance | Car finance (off the
 metal_jerrycan | liabilities | liabilities | Vehicle finance | Fuel card | petrol, diesel
 security_camera_01 | liabilities | liabilities | Fines | Speeding fine | penalty, speed camera
 WetFloorSign_01 | liabilities | liabilities | Fines | Penalty notice | fine, warning
+
+# ── Packs, 29 Nov 2026: named makes on Poly Haven models (close-match stand-ins) ──
+gaming_console | technology | assets | Gaming | PlayStation 5 | games console, sony, ps5 | 1
+gaming_console | technology | assets | Gaming | Xbox Series X | games console, microsoft | 1
+gaming_console | collectibles | collectibles | Consoles | Sony PlayStation 2 | ps2, retro console | 1
+gaming_console | collectibles | collectibles | Consoles | Xbox 360 | retro console | 1
+digital_wrist_watch | technology | assets | Wearables | Apple Watch | smartwatch | 1
+digital_wrist_watch | technology | assets | Wearables | Fitbit | fitness tracker, smartwatch | 1
+digital_wrist_watch | technology | assets | Wearables | Garmin watch | sports watch, smartwatch | 1
+digital_wrist_watch | collectibles | collectibles | Watches | Casio G-Shock | digital watch | 1
+digital_wrist_watch | collectibles | collectibles | Watches | Casio F-91W | digital watch | 1
+Camera_01 | collectibles | collectibles | Cameras | Canon AE-1 | film slr, 35mm | 1
+Camera_01 | collectibles | collectibles | Cameras | Pentax K1000 | film slr, 35mm | 1
+classic_laptop | technology | assets | Retro | Vintage laptop | retro computer, 1990s laptop |

@@ -13,6 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(HERE, '..', '..', 'models')
 FIELDS = ('id', 'title', 'licence', 'attribution', 'creator', 'tris', 'tags', 'download', 'thumbnail', 'source')
 FIRST_RANK = {'top100': 101, 'cars': 101, 'instruments': 101, 'collectibles': 101}   # after the ranked search lists
+NEW_SET_RANK = 501   # sets with no search list: these entries sit after the bundled packs' own models (build_bundled.py ranks those from 1)
 
 
 def slug(s):
@@ -50,16 +51,20 @@ def main():
         if uid in seen or (sset, item) in current:
             raise SystemExit('Item listed twice in a set: ' + uid)
         seen.add(uid)
-        rank[sset] = rank.get(sset, 1)
-        e = {'set': sset, 'rank': rank[sset], 'item': item, 'slug': ('' if sset == 'top100' else sset + '-') + slug(item),
+        e = {'set': sset, 'rank': 0, 'item': item, 'slug': ('' if sset == 'top100' else sset + '-') + slug(item),
              'kind': kind, 'group': group, 'standin': standin}
-        rank[sset] += 1
         if standin:
             e['standinFor'] = item
         e['match'] = 'stand-in' if standin else 'direct'
         e.update({k: m[k] for k in FIELDS})
         e['tags'] = [t.strip() for t in tags.split(',') if t.strip()] + list(m['tags'])
         entries.append(e)
+    order = sorted(range(len(entries)), key=lambda i: (entries[i]['standin'], i))   # in each set: the plain types first, then named makes
+    for i in order:
+        e = entries[i]
+        rank[e['set']] = rank.get(e['set'], NEW_SET_RANK)
+        e['rank'] = rank[e['set']]
+        rank[e['set']] += 1
     note = 'Written by tools/model-packs/build_sources.py from tools/model-packs/reuse.txt. Edit that file, not this one.'
     json.dump({'note': note, 'source': 'https://poly.pizza', 'found': len(entries), 'standins': sum(e['standin'] for e in entries), 'models': entries},
               open(os.path.join(MODELS, 'catalog.source.reuse.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

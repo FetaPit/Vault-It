@@ -8,6 +8,7 @@ import json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
 from ph_fetch import picks  # noqa: E402
 
 CC0 = 'https://creativecommons.org/publicdomain/zero/1.0/'
@@ -46,7 +47,7 @@ def main(work, mode):
         models.append({'key': i, 'glb': glb, 'thumb': thumb, 'id': 'ph:' + i, 'title': title, 'tris': rep[i]['tris'],
                        'provider': 'polyhaven', 'licence': 'CC0 1.0', 'creator': by, 'source': src,
                        'attribution': '"%s" by %s, %s. Licence at %s' % (title, by, src, CC0),
-                       'entries': [{'set': p['set'], 'group': p['group'], 'kind': p['kind'], 'item': p['item'], 'standin': False,
+                       'entries': [{'set': p['set'], 'group': p['group'], 'kind': p['kind'], 'item': p['item'], 'standin': p['standin'],
                                     'tags': p['tags'] + [t for t in extra if t not in p['tags']]} for p in picks() if p['ph'] == i]})
     json.dump({'pack': 'polyhaven', 'name': 'Poly Haven', 'url': 'https://polyhaven.com',
                'note': 'All CC0 1.0 (public domain). Credit is not required; we give it anyway.', 'models': models},

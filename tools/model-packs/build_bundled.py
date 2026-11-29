@@ -11,6 +11,7 @@ import glob, hashlib, json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.normpath(os.path.join(HERE, '..', '..', 'models'))
 FIRST_RANK = {'top100': 101, 'cars': 101, 'instruments': 101, 'collectibles': 101}
+NEW_SET_RANK = 501   # build_sources.py ranks its entries from here in sets that have no search list
 
 
 def slug(s):
@@ -23,7 +24,8 @@ def main(work):
         src = json.load(open(f, encoding='utf-8'))
         for m in src['models']:
             s = m.get('set') or src.get('set') or 'top100'
-            rank[s] = max(rank.get(s, 1), m['rank'] + 1)
+            if s in FIRST_RANK or m['rank'] < NEW_SET_RANK:   # in the new sets the packs' own models come first (ranks from 1)
+                rank[s] = max(rank.get(s, 1), m['rank'] + 1)
             uids.add(s + ':' + slug(m['item']))
     manifests = sorted(glob.glob(os.path.join(work, 'manifest.*.json')))
     if not manifests:
@@ -52,15 +54,18 @@ def main(work):
                 if uid in uids:
                     sys.exit('item listed twice in a set: ' + uid)
                 uids.add(uid)
-                rank[e['set']] = rank.get(e['set'], 1)
-                r = {'id': m['id'], 'uid': uid, 'set': e['set'], 'item': e['item'], 'title': m['title'], 'rank': rank[e['set']],
+                r = {'id': m['id'], 'uid': uid, 'set': e['set'], 'item': e['item'], 'title': m['title'], 'rank': 0,
                      'group': e['group'], 'kind': e['kind'], 'tags': e['tags'], 'tris': m['tris'], 'standin': bool(e.get('standin'))}
-                rank[e['set']] += 1
                 if e.get('standin'):
                     r['standinFor'] = e['item']
                 r.update({'provider': m['provider'], 'licence': m['licence'], 'creator': m['creator'], 'source': m['source'],
                           'attribution': m['attribution'], 'file': file, 'thumb': thumb, 'bytes': len(buf)})
                 records.append(r)
+        for i in sorted(range(len(records)), key=lambda i: (records[i]['standin'], i)):   # in each set: the model as itself first, then named makes
+            r = records[i]
+            rank[r['set']] = rank.get(r['set'], 1)
+            r['rank'] = rank[r['set']]
+            rank[r['set']] += 1
         for f in old - files:
             p = os.path.join(MODELS, f)
             if os.path.exists(p):

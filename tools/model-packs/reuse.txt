@@ -237,7 +237,6 @@ MINIBUS | cars | cars | MPV | Volkswagen Touran | 1 | people carrier
 HATCH_RED | vehicles | vehicles | Car | Hatchback | 0 | car, small car
 SALOON_WHITE | vehicles | vehicles | Car | Saloon car | 0 | sedan, car
 SUV | vehicles | vehicles | Car | SUV | 0 | 4x4, crossover, car
-BOXY | vehicles | vehicles | Car | Estate car | 1 | station wagon
 CONVERTIBLE | vehicles | vehicles | Car | Convertible | 0 | roadster, soft top
 COUPE_RED | vehicles | vehicles | Car | Coupe | 0 | sports car
 LAMBO | vehicles | vehicles | Car | Supercar | 0 | sports car
@@ -340,3 +339,190 @@ T_PIANO | liabilities | liabilities | Finance | Piano finance | 0 | instrument l
 T_GUITAR | liabilities | liabilities | Finance | Instrument finance | 0 | take it away scheme
 T_TENT | liabilities | liabilities | Finance | Holiday on credit | 0 | holiday loan
 T_CONSOLE | liabilities | liabilities | Finance | Buy now, pay later | 0 | klarna, clearpay, paypal credit
+
+# ═══ Packs, 29 Nov 2026: technology, instruments, collectibles ═══
+T_HEADPH = PSsWSIAYIL   # Headphones (CreativeTrio)
+T_PRINTER = 77K2TCL5Lz   # Printer (CreativeTrio)
+T_GAMEPC = 4TZXM3lO5KK   # Computer Tower (Ethan Yawney)
+T_HIFI = hG0jIuHdCh   # Speaker (iPoly3D)
+T_PROJ = 4oVHZbDvwV8   # projector (Jonathan Granskog)
+T_LEGO = f4-AUM_gO-R   # LEGO Brick (Nick Ladd)
+I_STRAT = 5Fp8gpomrb   # Guitar (Quaternius)
+I_ES335 = eoSib2-NN9Y   # Electric guitar (Poly by Google)
+I_POINTY = elRGCxnNOsb   # guitar (thomas kempa)
+I_BASS = kcTMv1yFhr   # Guitar (burunduk)
+I_CLASSICAL = HIyVF2jsHR   # Guitar (Zsky)
+I_ACOUSTIC = 6T31WFHAZR   # Acoustic Guitar (J-Toastie)
+I_SYNTH = DcLRWpe0YV   # Piano (daniele100): a synth with coloured pads
+I_KEYS = cqH2tjgBeTj   # Piano (Armin Noroozi): a plain stage keyboard
+I_GRAND = 7U-93vxPOER   # Piano (jeremy): black grand
+I_UPRIGHT = 1YoE664mJTd   # Piano (Poly by Google): upright with stool
+I_DRUMS = 4l5jRtpTec   # Drumkit (J-Toastie)
+I_DRUMS2 = 1HvDgRF7fX   # Full Drum Kit (Batoski)
+I_SNARE = c3RNKJflc4O   # Drum (Poly by Google): a snare
+I_PADS = eflBcV4gcIl   # Drum Machine 2 (Peter Simcoe)
+I_SAX = 6A2UAKdCNy7   # Saxophone (jeremy)
+I_FLUTE = xwXCysotkW   # Flute (Zsky): wooden
+I_VIOLIN = 4yO-XrJiBlc   # Violin (Poly by Google)
+I_CELLO = fhj0GK-0kJu   # Violin (jeremy): standing upright
+I_AMP = aNo2sUJR6Vo   # Amp (Poly by Google): orange combo
+I_RACK = 8Qzh7Jl1n3V   # Amp (Poly by Google): black rack unit
+I_PEDAL = 4ByYTgKdZGq   # Valve Overdrive Effects Pedal (Peter Simcoe)
+I_MIXER = 1_EUPvzknB-   # Digital Audio Mixing Desk (Peter Simcoe)
+I_MIC = bD-LseANe2b   # Microphone (Poly by Google)
+I_MIC2 = 2cDNCSVfAfv   # Microphone (Poly by Google)
+I_DJ = 4GCowIjU9CG   # Mixing Desk for Audio (Peter Simcoe)
+K_WHITE = fOy2zvPJAj-   # Keyboard (Alex Safayan): white computer keyboard
+K_FULL = aPwr5p1dluw   # Keyboard (Poly by Google): white computer keyboard
+K_DARK = 4pzLbWshZ9m   # Keyboard (Poly by Google): dark computer keyboard
+RETRO_PC = 1U29qLrhNs3   # Keyboard (Poly by Google): beige 8-bit home computer
+C64 = 4GlTQkxc6DR   # Keyboard (Poly by Google): brown 8-bit home computer
+C_WATCH = 5MFJqeBgWBn   # Watch (Poly by Google)
+C_CAM = eAoNPV5bfmK   # Camera (Gabriel Valdivia)
+C_SNES = 7yVvvpp-ftQ   # SNES (Gabriel Valdivia)
+C_ATARI = fjKB62qw6yu   # Atari "Vader" VCS - Low Poly (Andrew Kreckler)
+C_SWITCH = 600PeFCBopv   # Nintendo Switch (Jasmine Roberts)
+C_CARD = eNL1vYa4P6b   # Trading Card (Vice Cooper)
+C_BOTTLE = NxbygmpVwR   # Old Bottle (MiniPoly)
+C_BOOK = h3Wh4fxSQX   # Book (Quaternius)
+
+# ── More fixes: instruments that showed the wrong object ──
+FIX | instruments:Yamaha upright piano | I_UPRIGHT
+FIX | instruments:Kawai grand piano | I_GRAND
+FIX | instruments:Roland Fantom | I_SYNTH
+FIX | instruments:Korg Kronos | I_SYNTH
+FIX | instruments:Nord Stage | I_KEYS
+FIX | instruments:Yamaha digital piano (P-125) | I_KEYS
+FIX | instruments:Fender Rhodes | I_KEYS
+FIX | instruments:Mellotron | I_KEYS
+FIX | top100:Acoustic guitar | I_ACOUSTIC
+
+# ── Technology: common makes on models already shipped ──
+T_PHONE | technology | assets | Phones | iPhone | 1 | apple, smartphone, mobile
+T_PHONE | technology | assets | Phones | Samsung Galaxy | 1 | android, smartphone, mobile
+T_PHONE | technology | assets | Phones | Google Pixel | 1 | android, smartphone, mobile
+T_PHONE | technology | assets | Phones | Mobile phone | 0 | smartphone, handset
+T_LAPTOP | technology | assets | Computers | MacBook Air | 1 | apple, laptop
+T_LAPTOP | technology | assets | Computers | MacBook Pro | 1 | apple, laptop
+T_LAPTOP | technology | assets | Computers | Dell XPS | 1 | laptop, windows
+T_LAPTOP | technology | assets | Computers | Lenovo ThinkPad | 1 | laptop, work laptop
+T_LAPTOP | technology | assets | Computers | HP laptop | 1 | laptop, windows
+T_LAPTOP | technology | assets | Computers | Microsoft Surface Laptop | 1 | laptop, windows
+T_LAPTOP | technology | assets | Computers | Chromebook | 1 | laptop
+T_LAPTOP | technology | assets | Computers | Gaming laptop | 1 | laptop, razer, asus rog
+T_PC | technology | assets | Computers | Desktop PC | 0 | tower, computer
+T_GAMEPC | technology | assets | Computers | Gaming PC | 0 | custom pc, tower, rgb
+T_GAMEPC | technology | assets | Computers | Alienware gaming PC | 1 | gaming pc, tower
+K_FULL | technology | assets | Computers | Computer keyboard | 0 | keyboard, pc accessories
+K_WHITE | technology | assets | Computers | Apple Magic Keyboard | 1 | keyboard, mac
+K_DARK | technology | assets | Computers | Gaming keyboard | 0 | keyboard, pc accessories
+RETRO_PC | technology | assets | Retro | Retro home computer | 0 | 8-bit, vintage computer, vic-20
+C64 | technology | assets | Retro | Commodore 64 | 1 | 8-bit, vintage computer, c64
+C64 | technology | assets | Retro | ZX Spectrum | 1 | 8-bit, vintage computer, sinclair
+RETRO_PC | technology | assets | Retro | BBC Micro | 1 | 8-bit, vintage computer, acorn
+T_TABLET | technology | assets | Tablets | iPad | 1 | apple, tablet
+T_TABLET | technology | assets | Tablets | iPad Pro | 1 | apple, tablet
+T_TABLET | technology | assets | Tablets | Samsung Galaxy Tab | 1 | android, tablet
+T_TABLET | technology | assets | Tablets | Amazon Fire tablet | 1 | tablet
+T_TABLET | technology | assets | Tablets | Kindle e-reader | 1 | amazon, e-reader, ebook
+T_CONSOLE | technology | assets | Gaming | Xbox controller | 0 | gamepad, xbox
+T_CONSOLE | technology | assets | Gaming | PlayStation DualSense controller | 1 | gamepad, ps5
+C_SWITCH | technology | assets | Gaming | Nintendo Switch OLED | 1 | handheld console
+C_SWITCH | technology | assets | Gaming | Steam Deck | 1 | handheld console, valve
+C_SNES | technology | assets | Gaming | Retro games console | 0 | snes, 16-bit
+T_HEADPH | technology | assets | Audio | Beats headphones | 1 | headphones
+T_HIFI | technology | assets | Audio | Bluetooth speaker | 1 | jbl, ue boom, portable speaker
+T_HIFI | technology | assets | Audio | Sonos speaker | 1 | smart speaker, multi-room
+T_HIFI | technology | assets | Audio | Marshall speaker | 1 | bluetooth speaker
+T_ROUTER | technology | assets | Audio | Smart speaker (Amazon Echo) | 1 | alexa, echo
+T_ROUTER | technology | assets | Audio | Apple HomePod | 1 | smart speaker
+T_PRINTER | technology | assets | Office | HP printer | 1 | inkjet, printer
+T_PRINTER | technology | assets | Office | Epson EcoTank printer | 1 | inkjet, printer
+T_PRINTER | technology | assets | Office | Canon PIXMA printer | 1 | inkjet, printer
+T_PROJ | technology | assets | Office | Home cinema projector | 0 | epson, benq, projector
+C_CAM | technology | assets | Cameras | Compact camera | 0 | point and shoot, digital camera
+C_CAM | technology | assets | Cameras | Fujifilm X100 | 1 | compact camera
+C_CAM | technology | assets | Cameras | Canon EOS | 1 | dslr, mirrorless
+C_CAM | technology | assets | Cameras | Nikon Z series | 1 | dslr, mirrorless
+
+# ── Instruments: makes and models the 3 Nov search missed, on same-family models ──
+I_ES335 | instruments | instruments | Electric guitar | Fender Telecaster | 1 | tele, electric guitar
+I_ES335 | instruments | instruments | Electric guitar | Squier Stratocaster | 1 | strat, electric guitar
+I_ES335 | instruments | instruments | Electric guitar | Ibanez RG | 1 | superstrat, electric guitar
+I_STRAT | instruments | instruments | Electric guitar | PRS Custom 24 | 1 | paul reed smith, electric guitar
+I_STRAT | instruments | instruments | Electric guitar | Fender Jazzmaster | 1 | offset, electric guitar
+I_STRAT | instruments | instruments | Electric guitar | Rickenbacker 330 | 1 | electric guitar
+I_POINTY | instruments | instruments | Electric guitar | Gibson Explorer | 1 | electric guitar
+I_BASS | instruments | instruments | Bass guitar | Fender Precision Bass | 1 | p bass, bass guitar
+I_BASS | instruments | instruments | Bass guitar | Fender Jazz Bass | 1 | j bass, bass guitar
+I_BASS | instruments | instruments | Bass guitar | Music Man StingRay | 1 | bass guitar
+I_BASS | instruments | instruments | Bass guitar | Hofner Violin Bass | 1 | beatle bass, bass guitar
+I_BASS | instruments | instruments | Bass guitar | Bass guitar | 1 | electric bass
+I_ACOUSTIC | instruments | instruments | Acoustic guitar | Yamaha FG800 | 1 | dreadnought, acoustic guitar
+I_ACOUSTIC | instruments | instruments | Acoustic guitar | Fender CD-60 | 1 | dreadnought, acoustic guitar
+I_ACOUSTIC | instruments | instruments | Acoustic guitar | Guild D-55 | 1 | dreadnought, acoustic guitar
+I_CLASSICAL | instruments | instruments | Acoustic guitar | Classical guitar (Yamaha C40) | 1 | nylon string, spanish guitar
+I_SYNTH | instruments | instruments | Keyboard | Roland Juno-106 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Roland Jupiter-8 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Korg MS-20 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Moog Minimoog | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Moog Subsequent 37 | 1 | synth, analogue synth
+I_SYNTH | instruments | instruments | Keyboard | Sequential Prophet-5 | 1 | synth, analogue synth
+I_KEYS | instruments | instruments | Keyboard | Yamaha DX7 | 1 | synth, fm synth
+I_KEYS | instruments | instruments | Keyboard | Casio keyboard | 1 | home keyboard
+I_KEYS | instruments | instruments | Keyboard | Yamaha PSR keyboard | 1 | home keyboard, arranger
+I_KEYS | instruments | instruments | Keyboard | Roland digital piano | 1 | stage piano
+I_UPRIGHT | instruments | instruments | Piano | Upright piano | 0 | acoustic piano
+I_UPRIGHT | instruments | instruments | Piano | Hammond organ | 1 | b3, organ
+I_GRAND | instruments | instruments | Piano | Grand piano | 0 | concert grand
+I_DRUMS | instruments | instruments | Drums | Ludwig Classic Maple | 1 | drum kit
+I_DRUMS2 | instruments | instruments | Drums | Mapex drum kit | 1 | drum kit
+I_DRUMS2 | instruments | instruments | Drums | Gretsch Catalina drums | 1 | drum kit
+I_SNARE | instruments | instruments | Drums | Snare drum | 0 | snare
+I_PADS | instruments | instruments | Drums | Roland SPD sample pad | 1 | drum pad, electronic drums
+I_SAX | instruments | instruments | Wind | Alto saxophone (Yamaha) | 1 | sax
+I_SAX | instruments | instruments | Wind | Soprano saxophone | 1 | sax
+I_FLUTE | instruments | instruments | Wind | Recorder | 1 | descant recorder
+I_FLUTE | instruments | instruments | Wind | Tin whistle | 1 | penny whistle
+I_CELLO | instruments | instruments | Strings | Cello | 1 | violoncello
+I_CELLO | instruments | instruments | Strings | Double bass | 1 | upright bass
+I_VIOLIN | instruments | instruments | Strings | Electric violin | 1 | violin
+I_VIOLIN | instruments | instruments | Strings | Fiddle | 0 | violin, folk
+I_AMP | instruments | instruments | Amps | Orange amp | 1 | guitar amp, combo
+I_AMP | instruments | instruments | Amps | Vox AC30 | 1 | guitar amp, combo
+I_AMP | instruments | instruments | Amps | Guitar practice amp | 0 | combo amp
+I_RACK | instruments | instruments | Amps | Amp head | 0 | guitar amp, bass amp
+I_RACK | instruments | instruments | Studio | Audio interface (Focusrite) | 1 | scarlett, recording
+I_PEDAL | instruments | instruments | Amps | Ibanez Tube Screamer | 1 | effects pedal, overdrive
+I_PEDAL | instruments | instruments | Amps | Pedalboard | 1 | effects pedals
+I_MIXER | instruments | instruments | Studio | Mixing desk | 0 | mixer, console
+I_MIXER | instruments | instruments | Studio | Mixing desk (Neve) | 1 | studio console
+I_MIC | instruments | instruments | Studio | Rode NT1 microphone | 1 | condenser mic
+I_MIC2 | instruments | instruments | Studio | Podcast microphone (Blue Yeti) | 1 | usb microphone
+I_DJ | instruments | instruments | DJ | Pioneer DDJ controller | 1 | dj controller, rekordbox
+
+# ── Collectibles: makes the 3 Nov search missed, on same-family models ──
+C_WATCH | collectibles | collectibles | Watches | Rolex Datejust | 1 | wristwatch
+C_WATCH | collectibles | collectibles | Watches | Rolex GMT-Master II | 1 | wristwatch
+C_WATCH | collectibles | collectibles | Watches | Seiko 5 Sports | 1 | wristwatch, automatic
+C_WATCH | collectibles | collectibles | Watches | Tissot PRX | 1 | wristwatch
+C_CAM | collectibles | collectibles | Cameras | Canon EOS | 1 | dslr
+C_CAM | collectibles | collectibles | Cameras | Nikon F | 1 | film slr
+C_CAM | collectibles | collectibles | Cameras | Olympus OM-1 | 1 | film slr
+C_SNES | collectibles | collectibles | Consoles | Nintendo 64 | 1 | n64, retro console
+C_ATARI | collectibles | collectibles | Consoles | Sega Mega Drive | 1 | genesis, retro console
+C_ATARI | collectibles | collectibles | Consoles | Sega Master System | 1 | retro console
+C64 | collectibles | collectibles | Consoles | Commodore 64 | 1 | 8-bit computer, retro computer
+C64 | collectibles | collectibles | Consoles | ZX Spectrum | 1 | 8-bit computer, sinclair
+C_CARD | collectibles | collectibles | Cards | Magic: The Gathering cards | 1 | trading cards, mtg
+C_CARD | collectibles | collectibles | Cards | Football cards (Panini) | 1 | trading cards, stickers, topps
+C_CARD | collectibles | collectibles | Cards | Yu-Gi-Oh cards | 1 | trading cards
+C_CARD | collectibles | collectibles | Cards | Trading card (graded) | 0 | psa slab, sports card
+C_BOOK | collectibles | collectibles | Comics | Action Comics #1 | 1 | comic book
+C_BOOK | collectibles | collectibles | Comics | Manga collection | 1 | comic books
+C_BOTTLE | collectibles | collectibles | Wine and spirits | Cognac (Hennessy) | 1 | brandy
+C_BOTTLE | collectibles | collectibles | Wine and spirits | Japanese whisky (Yamazaki) | 1 | whisky
+C_BOTTLE | collectibles | collectibles | Wine and spirits | Rum (aged) | 1 | spirits
+T_LEGO | collectibles | collectibles | LEGO | LEGO bricks | 0 | lego collection
+T_LEGO | collectibles | collectibles | LEGO | LEGO Star Wars set | 1 | lego set
+T_LEGO | collectibles | collectibles | LEGO | LEGO Harry Potter set | 1 | lego set

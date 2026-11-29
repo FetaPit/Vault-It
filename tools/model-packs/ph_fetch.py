@@ -20,7 +20,8 @@ def picks():
             continue
         p = [x.strip() for x in line.split('|')]
         out.append({'ph': p[0], 'set': p[1], 'group': p[2], 'kind': p[3], 'item': p[4],
-                    'tags': [t.strip() for t in (p[5] if len(p) > 5 else '').split(',') if t.strip()]})
+                    'tags': [t.strip() for t in (p[5] if len(p) > 5 else '').split(',') if t.strip()],
+                    'standin': len(p) > 6 and p[6] == '1'})
     return out
 
 
