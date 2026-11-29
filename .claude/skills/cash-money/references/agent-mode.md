@@ -13,13 +13,13 @@ Subagents cannot ask the owner anything mid-task. She hands questions back to th
 
 | Role | File | Form | Model | Tools | Job |
 |---|---|---|---|---|---|
-| Cash Money (finance co-worker, CFO seat) | `.claude/agents/cash-money.md` + skill `.claude/skills/cash-money` | Subagent + skill | Sonnet, high | all (inherits the caller's) | Money: cash and runway, chase list, 13-week forecast, tax pots, VAT, Self Assessment, Corporation Tax, dividends and director's loan, deadlines, loan and investor packs, the cost side of any plan. Drafts and computes; the owner says yes before anything is sent, paid, filed or scheduled. Reads the Drive folder "Cash Money" first |
+| Cash Money (finance co-worker, CFO seat) | `.claude/agents/cash-money.md` + skill `.claude/skills/cash-money` | Subagent + skill | Opus, high (money logic, per the agent methodology) | all (inherits the caller's) | Money: cash and runway, chase list, 13-week forecast, tax pots, VAT, Self Assessment, Corporation Tax, dividends and director's loan, deadlines, loan and investor packs, the cost side of any plan. Drafts and computes; the owner says yes before anything is sent, paid, filed or scheduled. Reads the Drive folder "Cash Money" first |
 
 ## Lines to add elsewhere
 
 - `CLAUDE.md`, owner's standing rules: "Money questions (cash, tax, invoices, forecasts, funding, the cost of a plan) go to the `cash-money` agent. It computes and drafts; the owner says yes before anything is sent, paid, filed or scheduled."
 - `docs/MULTI_SESSION.md`, agents paragraph: add `cash-money` to the repo's own agents, with its data in the Drive folder "Cash Money", not in the repo.
-- `claude-kit/home/agents/cash-money.md` and `claude-kit/home/skills/cash-money/` (skill folder without the zip), each ending with the `<!-- claude-kit -->` marker, so every laptop and cloud session gets her on install.
+- `claude-kit/home/agents/cash-money.md` (added, with the `<!-- claude-kit -->` marker) so every laptop and cloud session gets the agent on install. The kit installer copies only `home/skills/*/SKILL.md`, so it cannot carry a skill with references and scripts yet. Until `install.sh` copies whole skill folders, install the skill with `cp -r .claude/skills/cash-money ~/.claude/skills/` from a checkout, or upload `cash-money.zip` in claude.ai. The agent falls back to `~/.claude/skills/cash-money/` when a repo has no copy.
 - Team map: the Finance and bookkeeping role is covered by Cash Money.
 
 ## Where her memory lives
@@ -40,6 +40,10 @@ Nothing personal goes into any repo. The repo holds the skill and the agent only
 | Deadline watch | Seven days before each date on Tax pot & deadlines | "Remind the owner of the deadline, what it needs, and what is still missing." |
 
 In Claude Code cloud these are Routines (create_trigger with a cron). In claude.ai they are scheduled tasks. Ask first, every time, and say which session they fire into.
+
+## Why she breaks the least-tools rule
+
+The agent methodology says least tools. Cash Money inherits everything on the owner's instruction (29 Nov 2026): she must read mail and Drive, run the scripts, write drafts into Gmail and rebuild the ledger. The guardrail is in words instead: nothing is sent, paid, filed, scheduled, shared or deleted without the owner's yes through the calling session.
 
 ## Known limits (29 Nov 2026)
 
