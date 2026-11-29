@@ -3,7 +3,7 @@
 // chooses from is the wall, tested in test_card_wall.js.
 //   2. beta testers see £3.99 a month, £49.99 a year and £99 Lifetime, each with "£5.99 / £59.99 / £199 after the beta" (owner, 4 Nov, prices of 13 Nov;
 //      Pioneer after the beta £59.99 a year and struck through, worded "after beta", owner 28 Nov); without tester status the full prices stand alone;
-//      Pioneer yearly after the beta opens nothing until the owner pastes its £59.99 link (pioneer_year_5999, empty on 28 Nov)
+//      Pioneer yearly after the beta opens its £59.99 link (pioneer_year_5999, empty on 28 Nov, live from 29 Nov)
 //   3. showUpgrade opens the right Stripe link: the 30-day trial links for alpha testers, full-price links otherwise, Lifetime always the capped link;
 //      the account id rides along as client_reference_id and the e-mail is prefilled
 //   4. Settings "Your plan", for an account with no plan recorded on the device, shows the three buttons with the tester prices and the yearly extras
@@ -25,7 +25,7 @@ const seed = (o) => {
   ok(!/£4\.99|£21\.99/.test(src), 'the old prices (£4.99, £21.99) are gone from the app (£39.99 is the Vaulter yearly beta price since 13 Nov)');
   ok(!/Continue on free tier|Always free\. Core tools forever|free lifetime/i.test(src), 'no free-tier or free-lifetime promise is left in the app');
   const links = src.match(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+/g) || [];
-  ok(new Set(links).size === 15, 'fifteen distinct Stripe links in the app (the eight from before and the seven of 13 Nov) (' + new Set(links).size + ')');
+  ok(new Set(links).size === 19, 'nineteen distinct Stripe links in the app (the fifteen of 13 Nov, the two Pioneer after-beta links and the two QR no-trial links of 29 Nov) (' + new Set(links).size + ')');
 
   const b = await chromium.launch(); const errs = [];
   const open = async (o) => {
@@ -51,11 +51,11 @@ const seed = (o) => {
   ok(L.opened[1].startsWith(L.links.annual_trial + '?'), 'alpha Pioneer opens the £49.99 trial link');
   ok(L.opened[2].startsWith(L.links.founder_tester + '?') && L.links.founder_tester !== L.links.founder, 'Lifetime opens the capped £99 link');
   const set = Object.values(L.links).filter(Boolean);
-  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 15 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i' && L.links.pioneer_year_5999 === '' && L.links.pioneer_month_799 === '', 'fifteen links set and distinct; the retired £79.99 link is kept; the £59.99 and £7.99 Pioneer slots are empty until the owner pastes them');
+  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 19 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i' && L.links.pioneer_year_5999 === 'https://buy.stripe.com/bJecMZ0qOgvve5n7SS2VG0l' && L.links.pioneer_month_799 === 'https://buy.stripe.com/00wfZb2yWcffd1jc982VG0k' && L.links.vaulter_year_beta_now === 'https://buy.stripe.com/7sYcMZehE2EF5yR6OO2VG0m' && L.links.pioneer_month_beta_now === 'https://buy.stripe.com/bJebIVa1obbb2mF2yy2VG0n', 'nineteen links set and distinct; the retired £79.99 link is kept; the £59.99 and £7.99 Pioneer links and the two QR no-trial links are the live ones (29 Nov)');
   // not a tester: full prices and links
-  const F = await p.evaluate(() => { VI_BETA_OPEN = false; localStorage.removeItem('vi_beta'); window.__opened = []; viPricePaint(); showUpgrade('monthly'); showUpgrade('annual'); VI_STRIPE_LINKS.pioneer_year_5999 = 'https://buy.stripe.com/test_5999'; showUpgrade('annual'); VI_STRIPE_LINKS.pioneer_year_5999 = ''; return { m: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, a: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, opened: window.__opened, links: VI_STRIPE_LINKS }; });
+  const F = await p.evaluate(() => { VI_BETA_OPEN = false; localStorage.removeItem('vi_beta'); window.__opened = []; viPricePaint(); showUpgrade('monthly'); showUpgrade('annual'); return { m: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, a: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, opened: window.__opened, links: VI_STRIPE_LINKS }; });
   ok(!/<s>|after/.test(F.m) && /^£5\.99/.test(F.m) && !/<s>|after/.test(F.a) && /^£59\.99/.test(F.a), 'without tester status the full prices stand alone');
-  ok(F.opened.length === 2 && F.opened[0].startsWith(F.links.vaulter_month_after + '?') && F.opened[1].startsWith('https://buy.stripe.com/test_5999?'), 'and the full-price links open: £5.99 monthly; Pioneer yearly nothing until its £59.99 link is pasted, then that link (' + F.opened.join(' | ') + ')');
+  ok(F.opened.length === 2 && F.opened[0].startsWith(F.links.vaulter_month_after + '?') && F.opened[1].startsWith('https://buy.stripe.com/bJecMZ0qOgvve5n7SS2VG0l?'), 'and the full-price links open: £5.99 monthly, and Pioneer yearly its £59.99 link (' + F.opened.join(' | ') + ')');
 
   // ── 4. Settings ──
   const S = await p.evaluate(() => { VI_BETA_OPEN = true; _refreshPioneerSettingsUI(); return { m: document.getElementById('set-plan-monthly').textContent, a: document.getElementById('set-plan-annual').textContent, f: document.getElementById('set-plan-founder').textContent, extras: document.getElementById('set-plan-extras').textContent, txt: document.getElementById('set-pioneer-inactive').textContent, badge: document.getElementById('set-pioneer-badge').textContent }; });

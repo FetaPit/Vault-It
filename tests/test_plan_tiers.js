@@ -6,7 +6,7 @@
 //   4. the config: five plans, the seven new Payment Links, the beta prices and links while the beta is open, the after-beta ones when it has closed (by the clock),
 //      the trial on every link that takes a card, savings only where true (16 / 30 beta, 30 / 37 after), yearly shown as a monthly figure
 //      Owner, 28 Nov 2026: the beta closes at launch, 22 Feb 2027; Pioneer after the beta £7.99 a month and £59.99 a year, on links the owner has not
-//      created yet (pioneer_month_799 / pioneer_year_5999 empty), so after the beta Pioneer has no link and no trial until they are pasted. Hand-worked
+//      created yet at that date (29 Nov: they exist, tests/test_tier_prices.js) (pioneer_month_799 / pioneer_year_5999 empty), so after the beta Pioneer has no link and no trial until they are pasted. Hand-worked
 //      saving after the beta: Pioneer 1 - 59.99 / (12 x 7.99 = 95.88) = 0.3743 -> 37% (rounded down); 59.99 / 12 = 4.999 -> £5 a month.
 //   5. the return address accepts the four new plan values
 // Run: node tests/test_plan_tiers.js
@@ -104,18 +104,18 @@ const seed = () => {
   const H = (k) => 'https://buy.stripe.com/' + k;
   ok(C.link.vaulter_month === H('8x2fZbgpMdjjgdv5KK2VG08') && C.link.vaulter_year === H('aFa3cpddAa774uN5KK2VG0d') && C.link.pioneer_month === H('8x2cMZflI3IJ0ex1uu2VG0g') && C.link.pioneer_year === H('3cI14hc9w1ABe5na102VG0a') && C.link.founder === H('4gM6oB5L87YZ5yRflk2VG0b'),
     'the beta buys: Vaulter monthly …VG08, Vaulter yearly …VG0d, Pioneer monthly …VG0g, Pioneer yearly …VG0a, Lifetime …VG0b');
-  ok(C.afterLink.vaulter_month === H('eVq7sF2yWdjje5n4GG2VG0f') && C.afterLink.vaulter_year === H('fZu8wJ0qOcff9P7flk2VG0e') && C.afterLink.pioneer_month === '' && C.afterLink.pioneer_year === '' && C.afterLink.founder === H('4gM7sF7Tg5QR8L3c982VG0j'),
-    'after the beta: …VG0f, …VG0e, …VG0j, and no Pioneer link until the owner pastes the £7.99 and £59.99 ones (and never …VG00 for Vaulter)');
+  ok(C.afterLink.vaulter_month === H('eVq7sF2yWdjje5n4GG2VG0f') && C.afterLink.vaulter_year === H('fZu8wJ0qOcff9P7flk2VG0e') && C.afterLink.pioneer_month === H('00wfZb2yWcffd1jc982VG0k') && C.afterLink.pioneer_year === H('bJecMZ0qOgvve5n7SS2VG0l') && C.afterLink.founder === H('4gM7sF7Tg5QR8L3c982VG0j'),
+    'after the beta: Vaulter …VG0f, …VG0e, Lifetime …VG0j, Pioneer …VG0k (£7.99) and …VG0l (£59.99) since 29 Nov (and never …VG00 for Vaulter)');
   ok(!Object.values(C.afterLink).concat(Object.values(C.link)).some((u) => /VG00$|VG0c$|VG05$|VG0h$|VG0i$/.test(u)), 'no plan uses the retired links …VG00, …VG0c, …VG05, …VG0h (£9.99) or …VG0i (£79.99)');
-  ok(VI_PLAN_KEYS_OK(C), 'the trial: every plan but Lifetime takes the card now with 30 days free in the beta, Vaulter after it too; Pioneer after it once its links exist; Lifetime has none');
-  function VI_PLAN_KEYS_OK(c) { return ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].every((k) => c.trial[k]) && c.afterTrial.vaulter_month && c.afterTrial.vaulter_year && !c.afterTrial.pioneer_month && !c.afterTrial.pioneer_year && !c.trial.founder && !c.afterTrial.founder; }
+  ok(VI_PLAN_KEYS_OK(C), 'the trial: every plan but Lifetime takes the card now with 30 days free in the beta, Vaulter and (since 29 Nov, the links exist) Pioneer after it too; Lifetime has none');
+  function VI_PLAN_KEYS_OK(c) { return ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].every((k) => c.trial[k]) && c.afterTrial.vaulter_month && c.afterTrial.vaulter_year && c.afterTrial.pioneer_month && c.afterTrial.pioneer_year && !c.trial.founder && !c.afterTrial.founder; }
   ok(C.save.vaulter_year === 16 && C.save.pioneer_year === 30 && C.afterSave.vaulter_year === 30 && C.afterSave.pioneer_year === 37 && C.save.vaulter_month === 0 && C.save.pioneer_month === 0 && C.save.founder === 0,
     'savings only where true: beta Vaulter yearly 16%, Pioneer yearly 30%; after the beta 30% and 37%; none on monthly or Lifetime (' + JSON.stringify(C.save) + ' / ' + JSON.stringify(C.afterSave) + ')');
   ok(C.per.vaulter_year === '£3.33' && C.per.pioneer_year === '£4.17' && C.afterPer.vaulter_year === '£4.17' && C.afterPer.pioneer_year === '£5' && C.per.vaulter_month === '', 'a yearly price as a monthly figure: £3.33, £4.17 (beta), £4.17, £5 (after)');
   ok(await p.evaluate(() => VI_PLANS.monthly === VI_PLANS.vaulter_month && VI_PLANS.annual === VI_PLANS.pioneer_year), 'the older keys monthly and annual still resolve (Vaulter monthly, Pioneer yearly) for the surfaces not yet moved');
   const src = fs.readFileSync(require('./lib/vi').INDEX, 'utf8');
   const links = new Set(src.match(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+/g) || []);
-  ok(links.size === 15, 'fifteen Stripe links in config: the eight from before and the seven new (' + links.size + ')');
+  ok(links.size === 19, 'nineteen Stripe links in config: the eight from before, the seven of 13 Nov, the two Pioneer after-beta links and the two QR no-trial links of 29 Nov (' + links.size + ')');
 
   // ── 5. the return address ──
   const R = await p.evaluate(() => { const seen = []; window.viPaymentReturn = (pl) => seen.push(pl);

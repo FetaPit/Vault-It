@@ -123,6 +123,22 @@ const tb = (a) => a.p_tier + '/' + a.p_billing;
   r = await post(subEv({ items: { data: [{ price: { id: 'price_1UbPbu9mgKf6HntyyTMlEK8Y', recurring: { interval: 'month' } } }] } }));
   ok(tb(last()[1]) === 'pioneer/month', 'subscription: the Pioneer monthly beta price id means Pioneer, monthly');
   r = await post(subEv({ metadata: { tier: 'vaulter', interval: 'year', stage: 'beta' }, items: { data: [{ price: { id: 'price_unlisted', recurring: { interval: 'year' } } }] } }));
+  // 29 Nov 2026 (v0.96 part D2): the after-beta Pioneer links (30-day trial) and the two QR no-trial links, by our own ids with NO metadata on the session
+  for (const [link, want, name] of [
+    ['plink_1Uh0p09mgKf6HntyaH86scPI', 'pioneer/month', 'Pioneer monthly £7.99 (after the beta)'], ['plink_1Uh0p39mgKf6HntynFqotafr', 'pioneer/year', 'Pioneer yearly £59.99 (after the beta)'],
+    ['plink_1Uh1TP9mgKf6Hntyx6kypy0f', 'vaulter/year', 'Vaulter yearly £39.99, no trial (QR)'], ['plink_1Uh1TS9mgKf6HntyNVmaTjUs', 'pioneer/month', 'Pioneer monthly £5.99, no trial (QR)'],
+  ]) {
+    const n0 = calls.length;   // a link we do not know records nothing, so also check that a call was made (last() would be the one before)
+    r = await post(evt('checkout.session.completed', session({ payment_link: link, metadata: {} })));
+    a = last()[1]; ok(r.s === 200 && calls.length === n0 + 1 && tb(a) === want && a.p_plan === null, 'D2 link, ' + name + ': ' + want + ' from the link id alone');
+  }
+  for (const [pid, want] of [['price_1Uh0ok9mgKf6Hnty3y9vobeR', 'pioneer/month'], ['price_1TdPyB9mgKf6HntyvjViAMQg', 'pioneer/year']]) {
+    const n1 = calls.length;
+    r = await post(subEv({ items: { data: [{ price: { id: pid, recurring: { interval: want.endsWith('year') ? 'year' : 'month' } } }] } }));
+    ok(calls.length === n1 + 1 && tb(last()[1]) === want, 'D2 subscription: price id ' + pid.slice(-6) + ' means ' + want + ' with no metadata');
+  }
+  r = await post(subEv({ items: { data: [{ price: { id: 'price_1UbPba9mgKf6HntyQlYl332s', recurring: { interval: 'year' } } }] } }));
+  ok(tb(last()[1]) === 'vaulter/year', 'D2 the Vaulter £39.99 price, shared by the beta link and the no-trial link, stays Vaulter yearly');
   ok(tb(last()[1]) === 'vaulter/year', 'subscription: an unlisted price is read from the subscription’s metadata');
   r = await post(subEv({ items: { data: [{ price: { id: 'price_unlisted', recurring: { interval: 'month' }, metadata: { tier: 'pioneer', interval: 'month' } } }] } }));
   ok(tb(last()[1]) === 'pioneer/month', 'subscription: or from the price’s metadata');

@@ -14,6 +14,13 @@
 //   5  day 31: the wall, "Your free trial has ended. Your figures are kept.", the figures intact and Download my data works
 //   6  after launch, a trial that started before 22 Feb 2027 00:00 UTC keeps the beta prices and beta links; one that started at that moment
 //      does not; a device-side copy cannot grant it (it comes from the server's trial_started_at only)
+//   8  (29 Nov 2026, v0.96 part D2: "No-trial links": the QR user's first charge must land on day 31, not about day 61, because the normal links carry
+//      Stripe's own 30-day trial on top of the QR month) a QR account never gets a link with a Stripe trial, on the wall after the trial and when it
+//      chooses a plan during it: Vaulter monthly monthly_tester, Vaulter yearly vaulter_year_beta_now, Pioneer monthly pioneer_month_beta_now, Pioneer
+//      yearly annual, Lifetime unchanged. The card line, the terms and the lead say it is charged at checkout. A QR account not on beta prices (never
+//      expected: every QR trial starts before 22 Feb 2027) gets no link for a subscription (Coming soon), never a second trial. Everyone else is unchanged.
+//      Hand-worked: a QR user whose trial started 1 Dec 2026 is charged at checkout on day 31, 31 Dec 2026 (Vaulter yearly £39.99 on
+//      vaulter_year_beta_now, no trial); on vaulter_year_beta (30-day trial) the first charge would be 30 Jan 2027, day 61.
 //   7  everyone else is unchanged: a new account with no code meets the questions, then the card wall, and no claim is asked
 // Run: node tests/test_qr_trial.js
 const vi = require('./lib/vi');
@@ -222,8 +229,9 @@ const welcomeThrough = async (p) => {
 
   // ── 6 the beta price honour, after launch (the clock moved to 12 Mar 2027) ──
   const AFTER = Date.parse('2027-03-12T10:00:00Z'), LAUNCH = Date.parse('2027-02-22T00:00:00Z');
-  const prices = (p) => p.evaluate(() => ({ open: VI_BETA_OPEN, honour: viBetaHonour(), vm: viPlanPrice('vaulter_month'), py: viPlanPrice('pioneer_year'), vmLink: viPlanLink('vaulter_month'), pyLink: viPlanLink('pioneer_year'),
-    beta: { vm: VI_STRIPE_LINKS[VI_PLANS.vaulter_month.trialLink], py: VI_STRIPE_LINKS[VI_PLANS.pioneer_year.trialLink] }, after: VI_STRIPE_LINKS[VI_PLANS.vaulter_month.link],
+  const NT = { vm: 'https://buy.stripe.com/aFacMZa1odjj1iB3CC2VG09', vy: 'https://buy.stripe.com/7sYcMZehE2EF5yR6OO2VG0m', pm: 'https://buy.stripe.com/bJebIVa1obbb2mF2yy2VG0n', py: 'https://buy.stripe.com/dRm3cp6Pccff2mFa102VG02' };
+  const prices = (p) => p.evaluate(() => ({ open: VI_BETA_OPEN, honour: viBetaHonour(), vm: viPlanPrice('vaulter_month'), py: viPlanPrice('pioneer_year'), vmLink: viPlanLink('vaulter_month'), pyLink: viPlanLink('pioneer_year'), vyLink: viPlanLink('vaulter_year'), pmLink: viPlanLink('pioneer_month'), foLink: viPlanLink('founder'), foAfter: VI_STRIPE_LINKS.founder_after_beta,
+    terms: viPlanTerms('vaulter_year'), trials: ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].map((k) => viPlanTrial(k)),
     card: (() => { const c = document.querySelector('#plan-wall .wall-plan[data-tier-card="vaulter"] [data-wall-price]'); return c ? c.textContent : ''; })() }));
   for (const [start, want, label] of [[Date.parse('2027-02-10T10:00:00Z'), true, 'started 10 Feb 2027'], [LAUNCH - 1000, true, 'started 21 Feb 2027 23:59:59 UTC'], [LAUNCH, false, 'started 22 Feb 2027 00:00 UTC, at launch']]) {
     const p = await ctxOpen(undefined, { onboarded: true, cfg: { now: AFTER }, trial: { start, ends: AFTER - 3600e3 } }); await go(p, '');
@@ -231,10 +239,11 @@ const welcomeThrough = async (p) => {
     ok(x.open === false && s.walled && s.state === 'plans', '6 ' + label + ': after launch, the trial over, the card wall');
     if (want) {
       ok(x.honour && x.vm === '£3.99' && x.py === '£49.99' && /£3\.99/.test(x.card) && /£5\.99/.test(x.card), '6 ' + label + ': the beta prices (£3.99, £49.99) on the wall (' + JSON.stringify([x.vm, x.py, x.card]) + ')');
-      ok(x.vmLink === x.beta.vm && x.pyLink === x.beta.py && !!x.vmLink, '6 ' + label + ': and the beta links');
+      ok(x.vmLink === NT.vm && x.vyLink === NT.vy && x.pmLink === NT.pm && x.pyLink === NT.py && x.trials.every((t) => t === false), '6 ' + label + ': and the beta links with NO Stripe trial (D2: the QR month was the trial) (' + JSON.stringify([x.vmLink, x.vyLink, x.pmLink, x.pyLink]) + ')');
       ok(/beta prices/.test(s.keep || ''), '6 ' + label + ': the wall says why: "' + s.keep + '"');
     } else {
-      ok(!x.honour && x.vm === '£5.99' && x.vmLink === x.after && !/£3\.99/.test(x.card), '6 ' + label + ': the prices after the beta (' + JSON.stringify([x.vm, x.card]) + ')');
+      ok(!x.honour && x.vm === '£5.99' && !/£3\.99/.test(x.card), '6 ' + label + ': the prices after the beta (' + JSON.stringify([x.vm, x.card]) + ')');
+      ok(x.vmLink === '' && x.vyLink === '' && x.pmLink === '' && x.pyLink === '' && x.foLink === x.foAfter, '6 ' + label + ': a QR account not on beta prices: no subscription link at all (there is no no-trial after-beta link, never a second trial), Lifetime unchanged (' + JSON.stringify([x.vmLink, x.vyLink, x.pmLink, x.pyLink]) + ')');
     }
     await p.context().close();
   }
@@ -244,6 +253,68 @@ const welcomeThrough = async (p) => {
     await go(p, '');
     const s = await look(p), x = await prices(p);
     ok(s.walled && s.state === 'plans' && !x.honour && x.vm === '£5.99', '6 an account with no trial after launch: the after-beta prices; a device-side copy grants neither the trial nor the beta price (' + JSON.stringify([s.state, x.honour, x.vm]) + ')');
+    await p.context().close();
+  }
+
+  // ── 8 D2: a QR account never gets a link with a Stripe trial; everyone else is unchanged ──
+  // the Stripe links that carry a 30-day trial (live, 29 Nov 2026): none of them may ever open for a QR account
+  const TRIAL_LINKS = ['8x2fZbgpMdjjgdv5KK2VG08', '3cI14hc9w1ABe5na102VG0a', 'aFa3cpddAa774uN5KK2VG0d', '8x2cMZflI3IJ0ex1uu2VG0g', '00wfZb2yWcffd1jc982VG0k', 'bJecMZ0qOgvve5n7SS2VG0l'].map((k) => 'https://buy.stripe.com/' + k);
+  const PLANS4 = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'];
+  const planFacts = (p) => p.evaluate((PLANS4) => PLANS4.map((k) => ({ k, link: viPlanLink(k), trial: viPlanTrial(k), terms: viPlanTerms(k), line: viPlanLine(k), price: viPlanPrice(k) })), PLANS4);
+  const wallDom = (p, bill) => p.evaluate(async (bill) => {
+    viWallBilling(bill);
+    const q = (t, a) => { const c = document.querySelector('#plan-wall .wall-plan[data-tier-card="' + t + '"]'); return c ? { line: (c.querySelector('[data-plan-line]') || {}).textContent || '', terms: (c.querySelector('[data-plan-terms]') || {}).textContent || '', cta: (c.querySelector('.wall-cta') || {}).textContent || '', off: !!(c.querySelector('.wall-cta') || {}).disabled } : null; };
+    const opened = []; window.open = (u) => { opened.push(u); };
+    const out = { v: q('vaulter'), p: q('pioneer'), lead: (document.getElementById('wall-lead') || {}).textContent || '', opened };
+    for (const t of ['vaulter', 'pioneer']) { const b = document.querySelector('#plan-wall .wall-plan[data-tier-card="' + t + '"] .wall-cta'); if (b && !b.disabled) b.click(); }
+    return out;
+  }, bill);
+  const NOW_QR = { onboarded: true, trial: { start: Date.now() - 31 * DAY, ends: Date.now() - 1 * DAY } };   // the beta is open (the real clock is before 22 Feb 2027)
+  for (const w of [390, 1100]) {
+    const T = '8 ' + w + ': ';
+    // (a) day 31 in the beta: the wall for a QR account
+    let p = await ctxOpen(w, NOW_QR); await go(p, '');
+    let s = await look(p);
+    ok(s.walled && s.state === 'plans' && s.wallNote === 'Your free trial has ended. Your figures are kept.', T + 'the QR day-31 wall (' + JSON.stringify([s.state, s.wallNote]) + ')');
+    const f = await planFacts(p);
+    ok(f[0].link === NT.vm && f[1].link === NT.vy && f[2].link === NT.pm && f[3].link === NT.py, T + 'the four links are the no-trial links (' + f.map((x) => x.link.slice(-12)).join(', ') + ')');
+    ok(f.every((x) => !TRIAL_LINKS.includes(x.link) && x.trial === false), T + 'none of them is a link that carries a Stripe trial');
+    ok(f.every((x) => /charged at checkout/.test(x.terms) && !/Free for|first charged|day 31|taken now/.test(x.terms) && x.line === 'Charged at checkout. Cancel any time.'), T + 'the terms and the card line say charged at checkout, no "Free for 30 days", no "first charged on day 31" (' + f[1].terms + ' | ' + f[1].line + ')');
+    ok(f[1].price === '£39.99' && f[0].price === '£3.99' && f[2].price === '£5.99' && f[3].price === '£49.99', T + 'the beta prices are what the no-trial links charge (' + f.map((x) => x.price).join(', ') + ')');
+    for (const bill of ['year', 'month']) {
+      const d = await wallDom(p, bill);
+      ok(d.v && d.p && !/Free for/.test(d.v.line + d.p.line + d.v.terms + d.p.terms + d.lead) && /charged at checkout/i.test(d.v.terms) && /charged at checkout/i.test(d.p.terms) && /^Charged at checkout\./.test(d.v.line) && /^Charged at checkout\./.test(d.p.line),
+        T + bill + ': on the wall, line and terms say charged at checkout (' + JSON.stringify([d.v.line, d.p.terms]) + ')');
+      ok(!/Start 30 days free/.test(d.v.cta + d.p.cta) && /pay at checkout/i.test(d.lead) && !/Nothing is charged today/.test(d.lead), T + bill + ': the buttons and the lead do not promise 30 days free (' + JSON.stringify([d.v.cta, d.p.cta, d.lead]) + ')');
+      const want = bill === 'year' ? [NT.vy, NT.py] : [NT.vm, NT.pm];
+      ok(d.opened.length === 2 && d.opened.every((u, i) => u.startsWith(want[i] + '?') && !TRIAL_LINKS.some((t) => u.startsWith(t + '?'))), T + bill + ': the buttons open the no-trial links (' + d.opened.map((u) => u.slice(0, 40)).join(' | ') + ')');
+    }
+    ok(s.fca, T + 'the FCA line stays visible on the QR wall');
+    await p.context().close();
+    // (b) a QR user chooses a plan during the trial (the Back Vault-It cards): the same links
+    p = await ctxOpen(w, { onboarded: true, trial: { start: Date.now() - 5 * DAY, ends: Date.now() + 25 * DAY } }); await go(p, '');
+    s = await look(p);
+    const g = await planFacts(p);
+    ok(!s.walled && g[0].link === NT.vm && g[1].link === NT.vy && g[2].link === NT.pm && g[3].link === NT.py && g.every((x) => !x.trial && /charged at checkout/.test(x.terms)), T + 'during the trial, choosing a plan also uses the no-trial links, charged at checkout (' + g.map((x) => x.link.slice(-12)).join(', ') + ')');
+    const op = await p.evaluate(() => { const o = []; window.open = (u) => { o.push(u); }; showUpgrade('vaulter_year'); showUpgrade('pioneer_year'); showUpgrade('founder'); return o; });
+    ok(op.length === 3 && op[0].startsWith(NT.vy + '?') && op[1].startsWith(NT.py + '?') && op[2].startsWith('https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b?'), T + 'showUpgrade during the trial opens the no-trial links, and the Lifetime link as before (' + op.map((u) => u.slice(-40, -20)).join(' | ') + ')');
+    await p.context().close();
+    // (c) everyone else is unchanged: no QR trial, the trial links and the trial wording
+    p = await ctxOpen(w, { onboarded: true }); await go(p, '');
+    s = await look(p);
+    const h = await planFacts(p);
+    ok(s.walled && h[0].link === 'https://buy.stripe.com/8x2fZbgpMdjjgdv5KK2VG08' && h[1].link === 'https://buy.stripe.com/aFa3cpddAa774uN5KK2VG0d' && h[2].link === 'https://buy.stripe.com/8x2cMZflI3IJ0ex1uu2VG0g' && h[3].link === 'https://buy.stripe.com/3cI14hc9w1ABe5na102VG0a',
+      T + 'a non-QR account in the beta: the 30-day trial links, unchanged (' + h.map((x) => x.link.slice(-12)).join(', ') + ')');
+    ok(h.every((x) => x.trial && /^Free for 30 days, then/.test(x.terms) && /first charged on day 31/.test(x.terms) && x.line === 'Free for 30 days. Cancel any time.'), T + 'and the trial wording is unchanged');
+    const dm = await wallDom(p, 'year');
+    ok(/Start 30 days free/.test(dm.v.cta) && /free for 30 days/i.test(dm.lead), T + 'the buttons and the lead still say 30 days free (' + dm.v.cta + ')');
+    await p.context().close();
+  }
+  {
+    // (d) a QR trial answer with no start date (or none at all) is not a QR account: the trial links stay, nothing is guessed from the device
+    const p = await ctxOpen(undefined, { onboarded: true, figs: { vi_free: { u: UID, until: new Date(Date.now() + 9 * DAY).toISOString(), k: 'trial' } } }); await go(p, '');
+    const h = await planFacts(p);
+    ok(h[1].link === 'https://buy.stripe.com/aFa3cpddAa774uN5KK2VG0d' && h.every((x) => x.trial), '8 a copy of the trial mirror on the device is not a QR account: the trial links stay (the server decides)');
     await p.context().close();
   }
 

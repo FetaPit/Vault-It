@@ -1,6 +1,5 @@
 // ── STRIPE CONFIG ─────────────────────────────────────────
-// Replace placeholder IDs with live ones from your Stripe dashboard.
-// buy.stripe.com links: Product → Share → Buy link
+// Every link here is a live buy.stripe.com Payment Link (Stripe dashboard: Product → Share → Buy link); there are no placeholders left.
 // Stripe Payment Link slugs (live, PT Live Design account). Prices in the app must match what each link charges.
 // Stripe Payment Links (live, created 31 Oct 2026 through the Stripe connector; price ids in docs/OFFER_AND_PRICING.md).
 // Every link sends the buyer back to the app with ?upgraded=1 or ?founded=1. The Lifetime licence links stop after 100 payments (Stripe's own cap).
@@ -25,25 +24,32 @@ var VI_STRIPE_LINKS = {
   pioneer_month:       'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £9.99 a month. After the beta Pioneer monthly is pioneer_month_799 (£7.99)
   pioneer_year_after:  'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £79.99 a year. After the beta Pioneer yearly is pioneer_year_5999 (£59.99)
   founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',   // Lifetime licence £199 once (after the beta), Stripe stops the link after 100 payments
-  // Owner, 28 Nov 2026 (second round): after the beta Pioneer is £7.99 a month and £59.99 a year. Neither link exists yet: owner to paste the
-  // buy.stripe.com link (30 days free, card taken now, metadata tier pioneer + interval month / year, like the 13 Nov links). Until then, with the
-  // beta closed, the Pioneer buttons say "Coming soon" (viPlanLink returns ''), so no wrong price can be charged; during the beta the beta links are used.
-  pioneer_month_799:   '',   // Pioneer £7.99 a month (after the beta): owner to paste the buy.stripe.com link
-  pioneer_year_5999:   ''    // Pioneer £59.99 a year (after the beta): owner to paste the buy.stripe.com link
+  // Owner, 28 Nov 2026 (second round): after the beta Pioneer is £7.99 a month and £59.99 a year. Owner, 29 Nov 2026 ("stripe connected to claude so
+  // you can do that"): both links now exist in live Stripe (made through the Stripe connector, switched OFF until the release): 30-day trial, card taken now,
+  // metadata tier pioneer + interval month / year + stage after_beta. A plan whose slot is ever empty says "Coming soon" (viPlanLink returns '').
+  pioneer_month_799:   'https://buy.stripe.com/00wfZb2yWcffd1jc982VG0k',   // Pioneer £7.99 a month (after the beta): plink_1Uh0p09mgKf6HntyaH86scPI, price_1Uh0ok9mgKf6Hnty3y9vobeR
+  pioneer_year_5999:   'https://buy.stripe.com/bJecMZ0qOgvve5n7SS2VG0l',   // Pioneer £59.99 a year (after the beta): plink_1Uh0p39mgKf6HntynFqotafr, price_1TdPyB9mgKf6HntyvjViAMQg
+  // Owner, 29 Nov 2026 late ("No-trial links"): a QR-trial account's first charge must land on day 31, not about day 61, because the normal links above carry
+  // Stripe's own 30-day trial on top of the QR month. These two are the beta links WITHOUT a trial (charged at checkout; metadata tier, interval, stage beta,
+  // variant qr_no_trial; same prices as vaulter_year_beta and pioneer_month_beta). The other two no-trial links already exist: monthly_tester (Vaulter
+  // monthly) and annual (Pioneer yearly). viPlanLink picks them for a QR account (viQrAccount). There is no no-trial link for the after-beta prices: every QR
+  // trial starts before 22 Feb 2027 and so keeps the beta prices (viBetaHonour); if ever not, the plan says "Coming soon" rather than open a second trial.
+  vaulter_year_beta_now:  'https://buy.stripe.com/7sYcMZehE2EF5yR6OO2VG0m',   // Vaulter £39.99 a year (beta), NO trial: plink_1Uh1TP9mgKf6Hntyx6kypy0f, price_1UbPba9mgKf6HntyQlYl332s
+  pioneer_month_beta_now: 'https://buy.stripe.com/bJebIVa1obbb2mF2yy2VG0n'   // Pioneer £5.99 a month (beta), NO trial: plink_1Uh1TS9mgKf6HntyNVmaTjUs, price_1UbPbu9mgKf6HntyyTMlEK8Y
 };
 // The one source for every plan surface and every plan name (owner, 13 Nov 2026: "Vaulter is always going to be the tier without additional pro features,
 // with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Lifetime licence, owner 12 Nov). Prices from the
 // pricing session's table of 13 Nov (docs/OFFER_AND_PRICING.md), Pioneer after the beta changed on 28 Nov (£7.99 a month, £59.99 a year): price = after
 // the beta, tester = beta price while the beta is open (it closes at launch, 22 Feb 2027).
 // Five plans: vaulter_month, vaulter_year, pioneer_month, pioneer_year, founder. Household is shown as coming soon and has no plan here, so it has no button.
-// link / testerLink / trialLink = the VI_STRIPE_LINKS key that charges it; trialAfter = the after-beta link also takes a card with 30 days free; tierId / billing =
+// link / testerLink / trialLink / noTrialLink = the VI_STRIPE_LINKS key that charges it (noTrialLink: the beta link with no Stripe trial, for a QR-trial account); trialAfter = the after-beta link also takes a card with 30 days free; tierId / billing =
 // what the server records (profiles.tier, profiles.billing); tier = the icon. monthly and annual stay as aliases of vaulter_month and pioneer_year for the
 // surfaces that still say them (Settings, the old paywall, the crowdfund cards, until the cards replace them).
 var VI_PLANS = {
-  vaulter_month: { tierId: 'vaulter', billing: 'month', price: 5.99,  tester: 3.99,  per: ' a month', short: '/mo', link: 'vaulter_month_after', testerLink: 'monthly_tester',    trialLink: 'monthly_trial',      trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
-  vaulter_year:  { tierId: 'vaulter', billing: 'year',  price: 49.99, tester: 39.99, per: ' a year',  short: '/yr', link: 'vaulter_year',        testerLink: 'vaulter_year_beta', trialLink: 'vaulter_year_beta',  trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
-  pioneer_month: { tierId: 'pioneer', billing: 'month', price: 7.99,  tester: 5.99,  per: ' a month', short: '/mo', link: 'pioneer_month_799',   testerLink: 'pioneer_month_beta', trialLink: 'pioneer_month_beta', trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
-  pioneer_year:  { tierId: 'pioneer', billing: 'year',  price: 59.99, tester: 49.99, per: ' a year',  short: '/yr', link: 'pioneer_year_5999',   testerLink: 'annual',            trialLink: 'annual_trial',       trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
+  vaulter_month: { tierId: 'vaulter', billing: 'month', price: 5.99,  tester: 3.99,  per: ' a month', short: '/mo', link: 'vaulter_month_after', testerLink: 'monthly_tester',    trialLink: 'monthly_trial',      noTrialLink: 'monthly_tester',        trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
+  vaulter_year:  { tierId: 'vaulter', billing: 'year',  price: 49.99, tester: 39.99, per: ' a year',  short: '/yr', link: 'vaulter_year',        testerLink: 'vaulter_year_beta', trialLink: 'vaulter_year_beta',  noTrialLink: 'vaulter_year_beta_now',  trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
+  pioneer_month: { tierId: 'pioneer', billing: 'month', price: 7.99,  tester: 5.99,  per: ' a month', short: '/mo', link: 'pioneer_month_799',   testerLink: 'pioneer_month_beta', trialLink: 'pioneer_month_beta', noTrialLink: 'pioneer_month_beta_now', trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
+  pioneer_year:  { tierId: 'pioneer', billing: 'year',  price: 59.99, tester: 49.99, per: ' a year',  short: '/yr', link: 'pioneer_year_5999',   testerLink: 'annual',            trialLink: 'annual_trial',       noTrialLink: 'annual',                trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
   founder:       { tierId: 'founder', billing: 'once',  price: 199,   tester: 99,    per: ' once',    short: ' once', link: 'founder_after_beta', testerLink: 'founder_tester', name: 'Lifetime licence', tier: 'lifetime' }
 };
 VI_PLANS.monthly = VI_PLANS.vaulter_month; VI_PLANS.annual = VI_PLANS.pioneer_year;
@@ -82,13 +88,22 @@ var VI_BETA_OPEN = Date.now() < VI_BETA_CLOSE_T;
 // date is the server's answer (vi_free_access trial_started_at, held in memory for this page only: _viQrStart in paywall/plan-wall.js), never
 // anything kept on the device. Everyone else, and every account while the beta is open, is unchanged.
 function viBetaHonour() { try { return !VI_BETA_OPEN && typeof _viQrStart === 'number' && _viQrStart > 0 && _viQrStart < VI_BETA_CLOSE_T; } catch (e) { return false; } }
+// A QR-trial account (owner, 29 Nov 2026, "No-trial links"): the server said this account had a QR trial (trial_started_at, kind 'trial'; _viQrStart, in memory
+// only, never read from the device). Its month free was the QR trial, so every plan it chooses, on the wall after the trial or during it, uses a link with NO Stripe
+// trial: the first charge lands on day 31 of the account, not about day 61. Everyone else is unchanged.
+function viQrAccount() { try { return typeof _viQrStart === 'number' && _viQrStart > 0; } catch (e) { return false; } }
 function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false') return false; return VI_BETA_OPEN || localStorage.getItem('vi_beta') === 'true'; } catch (e) { return VI_BETA_OPEN; } }
 function viMoney(v) { return '£' + v.toFixed(2).replace(/\.00$/, ''); }   // £5.99, but £99 and £149, not £99.00
 function viPlanTester(plan) { return !!((VI_BETA_OPEN || viBetaHonour()) && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price, except a QR trial that started in the beta: viBetaHonour)
 // the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter)
-function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && (viBetaTester() || viBetaHonour()) && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
+function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays || viQrAccount()) return false; if (viPlanTester(plan)) return !!(P.trialLink && (viBetaTester() || viBetaHonour()) && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
-function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
+function viPlanLink(plan) {
+  var P = VI_PLANS[plan]; if (!P) return '';
+  // a QR-trial account: a no-trial link at the beta price; with no beta price (never expected) there is no no-trial link, so nothing opens ("Coming soon"), never a second trial
+  if (viQrAccount() && P.trialDays) return viPlanTester(plan) && P.noTrialLink ? (VI_STRIPE_LINKS[P.noTrialLink] || '') : '';
+  return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || '';
+}
 // the yearly price shown as a monthly figure, and the saving against twelve months of the same tier's monthly plan at the same stage (beta against beta, after against after).
 // The saving is rounded DOWN to a whole per cent so it is never overstated (owner, 13 Nov: only where true; beta Vaulter 16%, Pioneer 30%; after the beta 30% and 37%,
 // Pioneer at £59.99 against 12 x £7.99 = £95.88). The minimal cards of 28 Nov no longer show it; kept for other surfaces.

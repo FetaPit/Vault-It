@@ -20,9 +20,13 @@
 //   'annual_after_beta' -> that URL; the card shows £59.99/yr alone. The "coming soon" guard is still checked with a link blanked in the page.
 // Owner, 28 Nov 2026 (price cards, second round): after the beta Pioneer is £7.99 a month and £59.99 a year (was £9.99 / £79.99), the beta closes at
 //   launch (22 Feb 2027), and the after-beta price shows struck through, worded "after beta", never "was". The £7.99 and £59.99 links do not exist yet:
-//   pioneer_month_799 and pioneer_year_5999 are empty, so with the beta closed Pioneer opens nothing and says "coming soon" until the owner pastes them.
+//   (SUPERSEDED 29 Nov, see the last note below) pioneer_month_799 and pioneer_year_5999 are empty, so with the beta closed Pioneer opens nothing and says "coming soon" until the owner pastes them.
 //   Hand-worked: beta closed, showUpgrade('annual') -> VI_PLANS.annual.link = 'pioneer_year_5999' -> '' -> "Pioneer is coming soon.", nothing opens.
 //   The Back Vault-It modal carries the card wall's cards (yearly first): Vaulter yearly, Pioneer yearly, Lifetime licence (tests/test_price_cards_minimal.js).
+// Owner, 29 Nov 2026 (v0.96 part D2, "stripe connected to claude so you can do that"): the two after-beta Pioneer links now exist in Stripe (30-day trial,
+//   card taken now): pioneer_month_799 = 00wfZb2yWcffd1jc982VG0k (£7.99 a month), pioneer_year_5999 = bJecMZ0qOgvve5n7SS2VG0l (£59.99 a year). With the beta
+//   closed Pioneer is on sale again: its buttons open those links and the cards say "Free for 30 days". The QR no-trial links are checked in test_qr_trial.js.
+//   Hand-worked: beta closed, showUpgrade('annual') -> VI_PLANS.annual.link = 'pioneer_year_5999' -> https://buy.stripe.com/bJecMZ0qOgvve5n7SS2VG0l.
 // Run: node tests/test_tier_prices.js
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -33,6 +37,8 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
 const L = {
   monthly_trial: 'https://buy.stripe.com/8x2fZbgpMdjjgdv5KK2VG08', monthly_tester: 'https://buy.stripe.com/aFacMZa1odjj1iB3CC2VG09', monthly: 'https://buy.stripe.com/4gM9AN3D0gvv5yR7SS2VG00',
   annual_trial: 'https://buy.stripe.com/3cI14hc9w1ABe5na102VG0a', annual: 'https://buy.stripe.com/dRm3cp6Pccff2mFa102VG02', annual_after_beta: 'https://buy.stripe.com/cNidR3b5s3IJ0ex2yy2VG0c',
+  pioneer_month_799: 'https://buy.stripe.com/00wfZb2yWcffd1jc982VG0k', pioneer_year_5999: 'https://buy.stripe.com/bJecMZ0qOgvve5n7SS2VG0l',
+  vaulter_year_beta_now: 'https://buy.stripe.com/7sYcMZehE2EF5yR6OO2VG0m', pioneer_month_beta_now: 'https://buy.stripe.com/bJebIVa1obbb2mF2yy2VG0n',
   vaulter_year_beta: 'https://buy.stripe.com/aFa3cpddAa774uN5KK2VG0d', vaulter_year: 'https://buy.stripe.com/fZu8wJ0qOcff9P7flk2VG0e', vaulter_month_after: 'https://buy.stripe.com/eVq7sF2yWdjje5n4GG2VG0f', pioneer_month_beta: 'https://buy.stripe.com/8x2cMZflI3IJ0ex1uu2VG0g', pioneer_month: 'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h', pioneer_year_after: 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i', founder_after_beta: 'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',
   founder_tester: 'https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b', founder: 'https://buy.stripe.com/eVq28l0qO6UV3qJc982VG05'
 };
@@ -60,7 +66,7 @@ const seed = () => {
   let P = null; try { P = Function('return ' + plans[1])(); P.monthly = P.vaulter_month; P.annual = P.pioneer_year; } catch (e) {}
   ok(P && P.monthly.price === 5.99 && P.monthly.tester === 3.99 && P.annual.price === 59.99 && P.annual.tester === 49.99 && P.pioneer_month.price === 7.99 && P.pioneer_month.tester === 5.99 && P.founder.price === 199 && P.founder.tester === 99,
     'VI_PLANS: monthly 5.99/3.99, annual (Pioneer yearly) 59.99/49.99, Pioneer monthly 7.99/5.99, founder (Lifetime) 199/99 (' + (plans ? plans[1].slice(0, 120) : 'not found') + ')');
-  ok(/pioneer_month_799:\s*''/.test(src) && /pioneer_year_5999:\s*''/.test(src) && P && P.pioneer_month.link === 'pioneer_month_799' && P.annual.link === 'pioneer_year_5999', 'the £7.99 and £59.99 Pioneer links are empty slots until the owner pastes them (28 Nov), and Pioneer after the beta points at them');
+  ok(/pioneer_month_799:\s*'https:\/\/buy\.stripe\.com\/00wfZb2yWcffd1jc982VG0k'/.test(src) && /pioneer_year_5999:\s*'https:\/\/buy\.stripe\.com\/bJecMZ0qOgvve5n7SS2VG0l'/.test(src) && P && P.pioneer_month.link === 'pioneer_month_799' && P.annual.link === 'pioneer_year_5999', 'the £7.99 and £59.99 Pioneer links are the live after-beta links (29 Nov), and Pioneer after the beta points at them');
   ok(P && P.monthly.name === 'Vaulter' && P.monthly.tier === 'founder' && P.annual.name === 'Pioneer' && P.founder.name === 'Lifetime licence', 'VI_PLANS names: Vaulter (monthly, founder icon), Pioneer (yearly), Lifetime licence');
   ok(!/data-tier-name>Founder<|data-cta="Become a Founder|name: 'Founder'|\? ?'Founder'|Founder at |Founder \(monthly\)|Founder monthly|Everything in Founder|on Founder|plan: Founder|for Founder,|<b>Founder:/.test(src), 'the monthly plan is never shown as "Founder" any more (owner, 5 Nov)');
   ok(!/6oUeV7b5sbbb7GZ6OO2VG03|3cI8wJ0qO9337GZa102VG06|bJe3cpc9w4MN8L31uu2VG07|annual_tester/.test(src), 'the old £3.99, £39.99 and £99 links are no longer in the app');
@@ -167,16 +173,13 @@ const seed = () => {
   for (const [k, want] of Object.entries(SURF)) for (const pl of want) {
     const pr = R[k].prices.filter(x => x.plan === pl);
     ok(pr.length > 0 && pr.every(x => re(X[pl].after).test(x.text) && !/after the beta/.test(x.text) && !re(X[pl].now).test(x.text)), k + ' ' + pl + ' (beta closed): ' + X[pl].after + ' alone (' + pr.map(x => x.text).join(' / ') + ')');
-    if (X[pl].name === 'Pioneer') { const bt = R[k].buttons.filter(x => x.plan === pl); ok(bt.length && bt.every(x => x.disabled && /coming soon/i.test(x.text)), k + ' Pioneer yearly (beta closed): "Coming soon", disabled, until the owner pastes the £59.99 link (' + bt.map(x => x.text).join(' / ') + ')'); }
+    if (X[pl].name === 'Pioneer') { const bt = R[k].buttons.filter(x => x.plan === pl); ok(bt.length && bt.every(x => !x.disabled && !/coming soon/i.test(x.text)), k + ' Pioneer yearly (beta closed): on sale, not "Coming soon" now the £59.99 link exists (' + bt.map(x => x.text).join(' / ') + ')'); }
   }
   C = await clickAll();
   const pio = C.filter(c => X[c.plan].name === 'Pioneer'), rest = C.filter(c => X[c.plan].name !== 'Pioneer');
   ok(rest.length >= 5 && opens(rest, pl => X[pl].full).length === 0, 'beta closed: Vaulter opens £5.99 (or £49.99 a year) and Lifetime £199 (' + opens(rest, pl => X[pl].full).join(' | ') + ')');
-  ok(pio.length >= 3 && pio.every(c => !c.url) && pio.filter(c => c.surf === 'paywall').every(c => /coming soon/i.test(c.toast)), 'beta closed: Pioneer yearly opens nothing (its buttons are disabled; the paywall link says coming soon), its £59.99 link not yet pasted (' + pio.map(c => c.surf + ' ' + (c.url || c.toast || 'nothing')).join(' | ') + ')');
+  ok(pio.length >= 3 && opens(pio, pl => X[pl].full).length === 0, 'beta closed: Pioneer yearly opens the new £59.99 link, bJecMZ0qOgvve5n7SS2VG0l, on every surface (' + pio.map(c => c.surf + ' ' + (c.url || c.toast || 'nothing')).join(' | ') + ')');
   // the "never a dead link" guard still holds for a plan whose link is blanked: nothing opens, the button says so
-  // and once the owner pastes the £59.99 link, Pioneer yearly opens it
-  const PASTE = await p.evaluate(() => { VI_STRIPE_LINKS.pioneer_year_5999 = 'https://buy.stripe.com/test_5999'; viPricePaint(); const o = []; window.open = (u) => { o.push(u); }; showUpgrade('annual'); const b = document.getElementById('camp-cta-pioneer'); const r = { o, dis: b.disabled, txt: b.textContent.trim() }; VI_STRIPE_LINKS.pioneer_year_5999 = ''; viPricePaint(); return r; });
-  ok(PASTE.o.length === 1 && PASTE.o[0].indexOf('https://buy.stripe.com/test_5999?') === 0 && !PASTE.dis && !/coming soon/i.test(PASTE.txt), 'with the £59.99 link pasted, Pioneer yearly opens it (' + PASTE.o.join() + ' / ' + PASTE.txt + ')');
   const S = await p.evaluate(() => { const keep = VI_STRIPE_LINKS.pioneer_year_5999; VI_STRIPE_LINKS.pioneer_year_5999 = ''; viPricePaint(); const b = document.getElementById('camp-cta-pioneer'); const o = []; window.open = (u) => { o.push(u); }; const t = window.showToast; let msg = ''; window.showToast = (m) => { msg = m; }; showUpgrade('annual'); window.showToast = t; const r = { o, msg, dis: b.disabled, txt: b.textContent.trim() }; VI_STRIPE_LINKS.pioneer_year_5999 = keep; viPricePaint(); return r; });
   ok(S.o.length === 0 && /coming soon/i.test(S.msg) && S.dis && /coming soon/i.test(S.txt), 'a plan with its link blanked opens nothing and says coming soon (' + S.msg + ' / ' + S.txt + ')');
 

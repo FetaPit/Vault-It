@@ -46,6 +46,11 @@ const LINK_TIER: Record<string, Tier> = {
   plink_1UbPcg9mgKf6HntyYjN02YOU: T('pioneer', 'month'),  // Pioneer monthly £9.99
   plink_1UbPch9mgKf6Hnty5BRJAvVP: PY,                     // Pioneer yearly £79.99
   plink_1UbPci9mgKf6HntyJ3SnYk84: FO,                     // Founding Member £199 once
+  // 29 Nov 2026 (v0.96 part D2), all OFF in Stripe until the release. The metadata (tier, interval, stage) already says the same: this is the belt and braces.
+  plink_1Uh0p09mgKf6HntyaH86scPI: T('pioneer', 'month'),  // Pioneer monthly £7.99 (after the beta), 30-day trial
+  plink_1Uh0p39mgKf6HntynFqotafr: T('pioneer', 'year'),   // Pioneer yearly £59.99 (after the beta), 30-day trial
+  plink_1Uh1TP9mgKf6Hntyx6kypy0f: T('vaulter', 'year'),   // Vaulter yearly £39.99 (beta), NO trial: for QR-trial accounts (variant qr_no_trial)
+  plink_1Uh1TS9mgKf6HntyNVmaTjUs: T('pioneer', 'month'),  // Pioneer monthly £5.99 (beta), NO trial: for QR-trial accounts (variant qr_no_trial)
 }
 const PRICE_TIER: Record<string, Tier> = {
   price_1TdPy79mgKf6Hnty9GNgtoIp: VM, price_1UWalr9mgKf6Hntyo8fCeWYH: VM, price_1UYB4B9mgKf6HntykphmVwvp: VM,   // monthly (the last is Vaulter £3.99)
@@ -54,6 +59,9 @@ const PRICE_TIER: Record<string, Tier> = {
   price_1UbPba9mgKf6HntyQlYl332s: T('vaulter', 'year'), price_1UbPbs9mgKf6HntyDoAyhjYq: T('vaulter', 'year'), price_1UbPbt9mgKf6HntyB1fL72qQ: VM,
   price_1UbPbu9mgKf6HntyyTMlEK8Y: T('pioneer', 'month'), price_1UbPbv9mgKf6HntyGcpvBozA: T('pioneer', 'month'), price_1UbPbw9mgKf6HntyJ3es3svT: PY,
   price_1UbPbx9mgKf6HntyjUxaM42U: FO,
+  // 29 Nov 2026 (D2): Pioneer after the beta. The no-trial links reuse the two beta prices above (price_1UbPba..., price_1UbPbu...).
+  price_1Uh0ok9mgKf6Hnty3y9vobeR: T('pioneer', 'month'),   // Pioneer £7.99 a month
+  price_1TdPyB9mgKf6HntyvjViAMQg: T('pioneer', 'year'),    // Pioneer £59.99 a year
 }
 // metadata.tier + metadata.interval, as our new links, prices and subscriptions carry them
 // deno-lint-ignore no-explicit-any

@@ -10,13 +10,13 @@
 //   labelled "after beta" (screen readers: "£59.99 after the beta"). The other cards the same way:
 //   Vaulter month 3.99 / 5.99, Pioneer month 5.99 / 7.99, Vaulter year 39.99 / 49.99, Lifetime 99 / 199 (viMoney drops ".00": "£99").
 //   At 2027-02-22T00:00:00Z (launch day, UK midnight, GMT in February) the beta is closed: viPlanTester = false, the card shows the
-//   price alone (Pioneer yearly "£59.99"), nothing struck. Pioneer's after-beta links (pioneer_month_799, pioneer_year_5999) are
-//   empty until the owner pastes them, so viPlanLink = '' and the Pioneer buttons say "Coming soon": no wrong price can be charged.
+//   price alone (Pioneer yearly "£59.99"), nothing struck. Pioneer's after-beta links (pioneer_month_799, pioneer_year_5999) were empty on 28 Nov
+//   ("Coming soon"); since 29 Nov they are the live links (30-day trial, card now), so the Pioneer cards say "Free for 30 days. Cancel any time.".
 //   One second earlier (21 Feb 23:59:59 UTC) the beta prices still show.
 //
 //   1  the wall at 390 and 1100, Night and Daylight, Yearly and Monthly: each paid card shows the beta price and the struck after-beta
 //      price (never "was"), the one line, exactly 3 bullets, one button, and "How billing works" that opens on the full terms
-//   2  the clock after the beta: no struck price anywhere on the wall; the price alone; Pioneer says "Coming soon"
+//   2  the clock after the beta: no struck price anywhere on the wall; the price alone; Pioneer on sale with the new links (29 Nov)
 //   3  edge: one second before the close the beta prices and struck prices still show
 //   4  the Back Vault-It modal shows the same plans, names, prices and bullets as the wall, and on a phone it is reachable
 //      (Settings, "See the plans") and visible, with the FCA line, no sideways scroll
@@ -116,7 +116,7 @@ const openTerms = (p, root) => p.evaluate((root) => { const out = [];
     await ctx.close();
   }
 
-  // ── 2  after the beta: the price alone, nothing struck, Pioneer coming soon until the owner pastes its links ──
+  // ── 2  after the beta: the price alone, nothing struck, Pioneer on sale with the 29 Nov links ──
   for (const w of [390, 1100]) {
     const T = 'after the beta ' + w + ': ';
     const { p, ctx } = await open({ theme: 'dark', w, at: CLOSE });
@@ -126,8 +126,12 @@ const openTerms = (p, root) => p.evaluate((root) => { const out = [];
       const struck = await p.evaluate(() => [...document.querySelectorAll('#plan-wall s, #plan-wall .vi-tier-after')].filter((e) => e.getClientRects().length > 0).length);
       ok(struck === 0 && cards.every((c) => c.struck.length === 0 && !c.sr), T + bill + ': no struck price on the wall (' + struck + ')');
       ok(cards.every((c) => c.now === WANT[c.plan][1]), T + bill + ': each card shows the after-beta price alone (' + cards.map((c) => c.plan + ' ' + c.now).join(', ') + ')');
-      ok(cards.filter((c) => /^pioneer/.test(c.plan)).every((c) => c.btnOff && /Coming soon/.test(c.btnText) && c.line === '' && c.summary === '') && cards.filter((c) => !/^pioneer/.test(c.plan)).every((c) => !c.btnOff),
-        T + bill + ': Pioneer says "Coming soon" with no terms until its £7.99 / £59.99 links exist; Vaulter and Lifetime stay on sale (' + cards.map((c) => c.plan + ' ' + c.btnText).join(', ') + ')');
+      ok(cards.every((c) => !c.btnOff && !/Coming soon/.test(c.btnText)), T + bill + ': every card is on sale now the Pioneer £7.99 / £59.99 links exist (29 Nov), none says "Coming soon" (' + cards.map((c) => c.plan + ' ' + c.btnText).join(', ') + ')');
+      ok(cards.filter((c) => /^pioneer/.test(c.plan)).every((c) => c.line === 'Free for 30 days. Cancel any time.' && c.summary === 'How billing works'),
+        T + bill + ': Pioneer after the beta says "Free for 30 days. Cancel any time." with its terms (the new links carry the 30-day trial)');
+      const lk = await p.evaluate(() => ({ pm: viPlanLink('pioneer_month'), py: viPlanLink('pioneer_year'), tm: viPlanTerms('pioneer_month'), ty: viPlanTerms('pioneer_year') }));
+      ok(lk.pm === 'https://buy.stripe.com/00wfZb2yWcffd1jc982VG0k' && lk.py === 'https://buy.stripe.com/bJecMZ0qOgvve5n7SS2VG0l', T + bill + ': Pioneer opens the new £7.99 monthly and £59.99 yearly links (' + lk.pm + ' / ' + lk.py + ')');
+      ok(/^Free for 30 days, then £7\.99 a month\. Your card is taken now and first charged on day 31/.test(lk.tm) && /^Free for 30 days, then £59\.99 a year\./.test(lk.ty), T + bill + ': and the terms say the same as the link does: card now, first charge on day 31');
     }
     const keep = await p.evaluate(() => { const k = document.getElementById('wall-keep'); return k ? getComputedStyle(k).display : 'none'; });
     ok(keep === 'none', T + 'the beta-price sentence is gone');
