@@ -17,7 +17,7 @@ const PAL = { brick: [0.267, 0.753, 0.725], trim: [0.46, 0.84, 0.80], tile: [0.2
   // three.js is NOT served (the CDN route aborts): the new renderer must draw the house without it; ?house=legacy gets the old files
   async function open(o, w, h, qs, opts) {
     opts = opts || {};
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: opts.dpr || 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: opts.dpr || 1, reducedMotion: opts.reduced ? 'reduce' : 'no-preference', colorScheme: 'dark' });   // Night: the brand book palette (Daylight's golden hour is tests/test_v096_daylight_3d.js)
     if (opts.three) await routeThree(ctx); else await ctx.route(/cdn\.jsdelivr\.net/, r => r.abort());
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     p.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::/.test(m.text())) errs.push('console: ' + m.text()); });

@@ -28,15 +28,24 @@ function hbStill(){
   var sm=hbSceneMode(); HB3DAPP.want=sm;
   var W=Math.max(1,el.clientWidth), H=Math.max(1,el.clientHeight); if(W<4||H<4)return;
   var m=(typeof HB3D!=='undefined'&&HB3D.build&&HB3D.brandPlan)?hb3dModel(sm.type==='custom'?state.houseType:sm.type, sm.floor):null;
-  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m].join('|'); if(cv._key===key)return; cv._key=key;
+  var day=document.documentElement.getAttribute('data-theme')==='light', DY=day&&typeof HB3D!=='undefined'&&HB3D.DAYLIGHT||null;   // v0.96: Daylight draws the 3D's golden hour light (house_gl.js DAYLIGHT)
+  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m,day].join('|'); if(cv._key===key)return; cv._key=key;
   var dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css): cream into soft teal, a low gold sun at the top left
+    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#FFF6DD'); sk.addColorStop(.34,'#F6EFDD'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
+    g.fillStyle=sk; g.fillRect(0,0,W,H);
+    var ks=(H*.55)/(W*.45), sun=g.createRadialGradient(0,0,0,0,0,W*.45); sun.addColorStop(0,'rgba(232,197,106,.42)'); sun.addColorStop(1,'rgba(232,197,106,0)');   // an ellipse 45% wide, 55% high
+    g.save(); g.translate(W*.14,H*.08); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.08/ks,W,H/ks); g.restore();
+  } else {
   var bg=g.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*1.1); bg.addColorStop(0,'#06242A'); bg.addColorStop(.45,'#00131A'); bg.addColorStop(1,'#080808');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
+  }
+  var inkNote=day?'#3A5052':'rgba(182,216,214,.85)';
   var standIn=hb3dOn()&&!(typeof HB3D!=='undefined'&&HB3D._failed);   // v0.7: the still also stands in while the 3D starts (no note then; the 3D takes over)
   var cap=document.getElementById('hb3d-cap'), note=standIn?'':'Still picture: 3D is not available on this device';
-  if(!m){ g.fillStyle='rgba(182,216,214,.8)'; g.font='12px "Share Tech Mono",monospace'; g.fillText(note,14,22); if(cap)cap.textContent=''; return; }
-  var P=HB3D.brandPlan(m), B=HB3D.BRAND_C||{}, L2=sm.mode==='equity'||sm.mode==='complete', p=sm.mode==='site'?0:(L2?1:sm.p);
+  if(!m){ g.fillStyle=day?'#3A5052':'rgba(182,216,214,.8)'; g.font='12px "Share Tech Mono",monospace'; g.fillText(note,14,22); if(cap)cap.textContent=''; return; }
+  var P=HB3D.brandPlan(m), B=(DY&&DY.pal)||HB3D.BRAND_C||{}, L2=sm.mode==='equity'||sm.mode==='complete', p=sm.mode==='site'?0:(L2?1:sm.p);
   var V=HB3D.brandUnits(P,p), R=m.rows, Vc=L2?HB3D.brandColourUnits(P,sm.mode==='complete'?1:(sm.eq||0)):-1;   // Level 2: the equity share is in real colours
   // camera: from the front right and above, as the 3D opens
   var yaw=0.62, pit=0.5, Vx=Math.sin(yaw)*Math.cos(pit), Vy=Math.sin(pit), Vz=Math.cos(yaw)*Math.cos(pit);
@@ -49,7 +58,7 @@ function hbStill(){
   // ground grid: 11 lines each way, strongest in the middle (as the 3D stage)
   var cx=(bb.min[0]+bb.max[0])/2, cz=(bb.min[2]+bb.max[2])/2, big=Math.max(bb.max[0]-bb.min[0],bb.max[2]-bb.min[2],6), E=big*1.25, sp=E/5;
   g.lineWidth=1;
-  for(i=-5;i<=5;i++){var a=0.3*(1-Math.abs(i)/6.5); g.strokeStyle='rgba(68,192,185,'+a.toFixed(3)+')';
+  for(i=-5;i<=5;i++){var a=(day?0.12:0.3)*(1-Math.abs(i)/6.5); g.strokeStyle=(day?'rgba(0,127,123,':'rgba(68,192,185,')+a.toFixed(3)+')';
     var A=PX(cx+i*sp,0,cz-E),Bq=PX(cx+i*sp,0,cz+E),Cq=PX(cx-E,0,cz+i*sp),D=PX(cx+E,0,cz+i*sp); g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(Bq[0],Bq[1]); g.moveTo(Cq[0],Cq[1]); g.lineTo(D[0],D[1]); g.stroke();}
   // the laid parts, as lit boxes (top and the two faces towards the camera), far to near
   var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln];
@@ -97,11 +106,11 @@ function hbStill(){
     // Level 2: the gold paid line round the house; Level 1: the gold slice at the course being laid
     var gy=sm.mode==='equity'&&Vc>0&&Vc<P.N+P.T?(Vc<=P.N?P.top[Vc-1]:P.tileTop[Math.min(P.T-1,Vc-P.N-1)]):(sm.mode==='build'&&p>0&&p<0.97?HB3D.brandStats(m,p).y:null);
     if(gy!=null){var m2=14*0.075, c1=PX(bb.min[0]-m2,gy,bb.min[2]-m2),c2=PX(bb.max[0]+m2,gy,bb.min[2]-m2),c3=PX(bb.max[0]+m2,gy,bb.max[2]+m2),c4=PX(bb.min[0]-m2,gy,bb.max[2]+m2);
-      g.strokeStyle='rgba(232,197,106,.95)'; g.fillStyle='rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
+      g.strokeStyle=day?'rgba(184,134,46,.95)':'rgba(232,197,106,.95)'; g.fillStyle=day?'rgba(232,197,106,.2)':'rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
     var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · '+(sm.neg>0?'NEGATIVE EQUITY '+hbMoney(sm.neg):'YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%'):sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
     g.font='600 13px "Share Tech Mono",monospace'; var tw=g.measureText(tag).width+18, tx=Math.max(14,Math.min(W-tw-14,W/2-tw/2)), ty=18;
     g.fillStyle='#E8C56A'; g.fillRect(tx,ty,tw,24); g.fillStyle='#1A1400'; g.fillText(tag,tx+9,ty+16);
-    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle='rgba(182,216,214,.85)'; g.fillText(note,14,H-14);}
+    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle=inkNote; g.fillText(note,14,H-14);}
   };
   drawSome();
   if(cap){var st=HB3D.brandStats(m,p), nm=(m.name||'').replace(/^./,function(c){return c.toUpperCase();});

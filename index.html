@@ -7324,12 +7324,31 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
 (function (H) {
   'use strict';
   var CH = 0.075, K = 1 / CH;                       // metres -> courses
-  var C = H.BRAND_C;                                // Night palette (THG.dark), kept in Daylight too (owner, 1 Nov)
+  var C = H.BRAND_C;                                // Night palette (THG.dark); Daylight draws DAY.pal below (v0.96, owner 29 Nov)
   var TEAL = [68, 192, 185], GOLD = [232, 197, 106], RAFTER = 'rgba(120,230,222,.85)', WIRE = 'rgba(68,192,185,.34)';
   var TYPE = { brick: 1, roof: 2, trim: 3, frame: 4, glass: 5, door: 6, gold: 7, ctx: 8 };
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+  // ── Daylight 3D environment: "Golden hour lite" (v0.96, owner 29 Nov 2026: "the daylight mode coupled with exising 3d viewport
+  // environment is jarring ... make a comlimentary daylight 3d viewport environment"; option C picked). In Daylight the house stands in
+  // late-afternoon light: a warm cream sky with a low gold sun (CSS, src/app/shell/daylight.css), a light ground pad, a long soft shadow,
+  // a gentle haze on the far side and warmer teal bricks. In Night dl() is null and every draw below is today's, value for value.
+  // pal: the brick uniforms; env: the 2D ground layer (pad, grid, shadow, lines). hbStill() (the still picture) reads the same values.
+  var DAY = { name: 'golden',
+    pal: { brick: [0.344, 0.755, 0.688], trim: [0.62, 0.86, 0.78], tile: [0.2, 0.55, 0.6], frame: [1.0, 0.97, 0.9], glass: [0.55, 0.72, 0.72], glassLit: [0.98, 0.8, 0.45],
+      door: [0.1, 0.3, 0.28], edge: [0.13, 0.2, 0.16], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.62, edgeK: 0.4, front: 0.96, back: 0.05 },
+    env: { pad: [255, 246, 221, 0.85], grid: [0, 127, 123, 0.12], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
+  function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
+  H.DAYLIGHT = DAY;
+  H.daylight = function () { var o = dl(); return o ? o.name : null; };
+  function hull(P) {   // convex hull of screen points (monotone chain)
+    P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i;
+    for (i = 0; i < P.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], P[i]) <= 0) lo.pop(); lo.push(P[i]); }
+    for (i = P.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], P[i]) <= 0) up.pop(); up.push(P[i]); }
+    up.pop(); lo.pop(); return lo.concat(up);
+  }
   var lowerBound = H._lowerBound;
   var mqRM = null;
   function reduced() {
@@ -7376,7 +7395,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     'precision mediump float;',
     'varying vec3 vN; varying vec2 vUV; varying vec2 vFS; varying vec3 vW; varying float vFlash; varying float vAlpha; varying float vType; varying float vSeed; varying float vLast; varying vec3 vCol; varying float vColOn; varying float vPx;',
     'uniform vec3 uBrick; uniform vec3 uTrim; uniform vec3 uTile; uniform vec3 uFrame; uniform vec3 uGlass; uniform vec3 uGlassLit; uniform vec3 uDoor; uniform vec3 uEdge; uniform vec3 uSheen; uniform vec3 uFlashCol;',
-    'uniform float uPulse; uniform float uBuilt; uniform float uSweep; uniform float uSweepOn; uniform float uBack; uniform float uFrontA; uniform float uBackA; uniform float uShMin; uniform float uEdgeK; uniform vec2 uLit; uniform highp float uVc;',
+    'uniform float uPulse; uniform float uBuilt; uniform float uSweep; uniform float uSweepOn; uniform float uBack; uniform float uFrontA; uniform float uBackA; uniform float uShMin; uniform float uEdgeK; uniform vec2 uLit; uniform highp float uVc; uniform vec4 uFog; uniform vec2 uFogR;',
     'void main() {',
     '  vec3 L = normalize(vec3(-0.45, 0.7, 0.55)); float lt = max(0.0, dot(normalize(vN), L)); float sh = uShMin + (1.0 - uShMin) * lt;',
     '  float t = vType; vec3 base;',
@@ -7392,6 +7411,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     '  if (vLast > 0.5) { col = mix(col, vec3(1.0, 0.94, 0.64), 0.88) * (1.08 + 0.3 * uPulse); }',
     '  col *= 0.95 + 0.1 * uPulse;',
     '  float s = 1.0 - clamp(abs(vW.y - uSweep) / 6.0, 0.0, 1.0); col = mix(col, uSheen, s * 0.5 * uSweepOn * (1.0 - vColOn));',
+    '  if (uFog.a > 0.0) col = mix(col, uFog.rgb, uFog.a * smoothstep(uFogR.x, uFogR.y, vPx));',   // Daylight haze, far side paler (uFog.a is 0 in Night, so nothing changes)
     '  float a;',
     '  if (t > 7.5) a = 0.06 * vAlpha;',                                                 // flats: the rest of the block, a faint silhouette
     '  else if (uBack > 0.5) a = uBackA * vAlpha;',
@@ -7444,7 +7464,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   }
 
   // ── GL context and program (one for the stage) ──
-  var UNIFORMS = ['uVP', 'uFocal', 'uNow', 'uLast', 'uFlash', 'uGlaze', 'uVc', 'uBrick', 'uTrim', 'uTile', 'uFrame', 'uGlass', 'uGlassLit', 'uDoor', 'uEdge', 'uSheen', 'uFlashCol', 'uPulse', 'uBuilt', 'uSweep', 'uSweepOn', 'uBack', 'uFrontA', 'uBackA', 'uShMin', 'uEdgeK', 'uLit', 'uExp', 'uPush', 'uPtr', 'uCtr', 'uAsp'];
+  var UNIFORMS = ['uVP', 'uFocal', 'uNow', 'uLast', 'uFlash', 'uGlaze', 'uVc', 'uBrick', 'uTrim', 'uTile', 'uFrame', 'uGlass', 'uGlassLit', 'uDoor', 'uEdge', 'uSheen', 'uFlashCol', 'uPulse', 'uBuilt', 'uSweep', 'uSweepOn', 'uBack', 'uFrontA', 'uBackA', 'uShMin', 'uEdgeK', 'uLit', 'uExp', 'uPush', 'uPtr', 'uCtr', 'uAsp', 'uFog', 'uFogR'];
   var ATTRS = ['aPos', 'aNrm', 'aUV', 'aOff', 'aSize', 'aRot', 'aMeta', 'aCol', 'aTime'];
   // lazy (the house tiles): the shaders compile while the page goes on (KHR_parallel_shader_compile); the caller polls R.pending() in its
   // frames and calls R.finish() once it is false. Asking for the result straight away makes the main thread wait for the whole compile
@@ -7642,6 +7662,8 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     }
     this._onVis = function () { if (!document.hidden) self.wake(); };
     document.addEventListener('visibilitychange', this._onVis);
+    this._onTheme = function () { self._dirty = true; self.wake(); };   // Night <-> Daylight: one fresh frame in the other light (the loop may be asleep)
+    document.addEventListener('vi-theme', this._onTheme);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true; self.stop(); if (self.onLost) self.onLost(); });
     cv.addEventListener('webglcontextrestored', function () {
       try { self.R = makeGL(cv); var g = self.R.gl; g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.enable(g.CULL_FACE); g.depthFunc(g.LEQUAL); } catch (e) { return; }
@@ -7879,33 +7901,37 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     this._cam = null; var cam = this._cam = this._camera();
     // ── 2D underlay ──
     var g = this.g2u, W = this.w, Hh = this.h, dpr = this.dpr, self = this;
+    var D = dl(), EV = D && D.env, CP = D ? D.pal : C, LT = EV ? EV.line : TEAL, GD = EV ? EV.gold : GOLD;   // Daylight (golden hour), else today's Night look
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
     var pt = function (x, y, z) { return self._pt(x, y, z); };
     var c0 = pt(HG.cx, 0, HG.cz), rad = 1.14 * HG.big * c0[3];
     g.save(); g.translate(c0[0], c0[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
-    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7); gr.addColorStop(0, rgba(TEAL, 0.24)); gr.addColorStop(0.6, rgba(TEAL, 0.24 * 0.3)); gr.addColorStop(1, rgba(TEAL, 0));
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7);
+    if (EV) { gr.addColorStop(0, rgba(EV.pad, EV.pad[3])); gr.addColorStop(0.55, rgba(EV.pad, EV.pad[3] * 0.7)); gr.addColorStop(1, rgba(EV.pad, 0)); }   // the floor pad under the model
+    else { gr.addColorStop(0, rgba(TEAL, 0.24)); gr.addColorStop(0.6, rgba(TEAL, 0.24 * 0.3)); gr.addColorStop(1, rgba(TEAL, 0)); }
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad * 1.7, 0, Math.PI * 2); g.fill(); g.restore();
     var E = HG.big * 1.25, sp = E / 5, i;
     g.lineWidth = 1;
     for (i = -5; i <= 5; i++) {
-      g.strokeStyle = rgba(TEAL, 0.30 * (1 - Math.abs(i) / 6.5));
+      g.strokeStyle = EV ? rgba(EV.grid, EV.grid[3] * (1 - Math.abs(i) / 6.5)) : rgba(TEAL, 0.30 * (1 - Math.abs(i) / 6.5));
       var a1 = pt(HG.cx + i * sp, 0, HG.cz - E), b1 = pt(HG.cx + i * sp, 0, HG.cz + E); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
       a1 = pt(HG.cx - E, 0, HG.cz + i * sp); b1 = pt(HG.cx + E, 0, HG.cz + i * sp); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
     }
+    if (EV) this._dlShadow(g, EV, HG, pt);
     var path = function (pts) { g.beginPath(); pts.forEach(function (q, k) { var s = pt(q[0], q[1], q[2]); if (k) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); };
     var sb = seg(p, 0.005, 0.03), fnd = seg(p, 0, 0.03), y0 = HG.y0;
-    if (sb > 0) { g.setLineDash([8, 6]); g.strokeStyle = rgba(TEAL, 0.55 * sb); g.lineWidth = 1.2; path([[HG.x0 - 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z1 + 20], [HG.x0 - 20, y0, HG.z1 + 20]]); g.stroke(); g.setLineDash([]); }
-    if (fnd > 0) { HG.rects.forEach(function (r) { path([[r[0], y0, r[1]], [r[2], y0, r[1]], [r[2], y0, r[3]], [r[0], y0, r[3]]]); g.fillStyle = rgba(TEAL, 0.14 * fnd); g.fill(); g.strokeStyle = rgba(TEAL, 0.75 * fnd); g.lineWidth = 1.4; g.stroke(); }); }
+    if (sb > 0) { g.setLineDash([8, 6]); g.strokeStyle = rgba(LT, 0.55 * sb); g.lineWidth = 1.2; path([[HG.x0 - 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z1 + 20], [HG.x0 - 20, y0, HG.z1 + 20]]); g.stroke(); g.setLineDash([]); }
+    if (fnd > 0) { HG.rects.forEach(function (r) { path([[r[0], y0, r[1]], [r[2], y0, r[1]], [r[2], y0, r[3]], [r[0], y0, r[3]]]); g.fillStyle = rgba(LT, 0.14 * fnd); g.fill(); g.strokeStyle = rgba(LT, 0.75 * fnd); g.lineWidth = 1.4; g.stroke(); }); }
     // the ground ping (E15, owner 1 Nov: gold, every 2.8 s; brand book sizing: grows 75 units, alpha (1 - ping) x (.1 + .4 x seg(p, .5, 1)))
     this._pingA = 0;
     if (p > 0.05 && !this._L2 && !red && !this._soft) {   // reduced motion: no ping (Pedro's spec, section 10)
       var rg = ping * 75 * (HG.big / 120), ra = (1 - ping) * (0.1 + 0.4 * seg(p, 0.5, 1)); this._pingA = ra;
-      path([[HG.x0 - rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z1 + rg], [HG.x0 - rg, y0, HG.z1 + rg]]); g.strokeStyle = rgba(GOLD, ra); g.lineWidth = 2; g.stroke();
+      path([[HG.x0 - rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z1 + rg], [HG.x0 - rg, y0, HG.z1 + rg]]); g.strokeStyle = rgba(GD, ra); g.lineWidth = 2; g.stroke();
     }
-    g.strokeStyle = WIRE; g.lineWidth = 1; g.beginPath();
+    g.strokeStyle = EV ? EV.wire : WIRE; g.lineWidth = 1; g.beginPath();
     HG.wire.forEach(function (e) { var a = pt(e[0], e[1], e[2]), b = pt(e[3], e[4], e[5]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); g.stroke();
     var nT = Math.ceil(seg(p, 0.60, 0.80) * HG.NR);
-    if (nT > 0 && HG.roofs.length) { g.strokeStyle = RAFTER; g.lineWidth = 1.6; g.beginPath();
+    if (nT > 0 && HG.roofs.length) { g.strokeStyle = EV ? EV.rafter : RAFTER; g.lineWidth = 1.6; g.beginPath();
       HG.roofs.forEach(function (list) { for (var r = 0; r < nT; r++) list[r].forEach(function (s) { var a = pt(s[0], s[1], s[2]), b = pt(s[3], s[4], s[5]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); }); g.stroke(); }
     // ── GL: the bricks ──
     gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -7913,12 +7939,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     if (this._stampDirty) { gl.bindBuffer(gl.ARRAY_BUFFER, this._buf.time); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HG.stamp); this._stampDirty = false; }
     gl.uniformMatrix4fv(U.uVP, false, this._vp()); gl.uniform1f(U.uFocal, this._focal() * this.dpr);
     gl.uniform1f(U.uNow, tnow); gl.uniform1f(U.uLast, this._lastIdx); gl.uniform1f(U.uFlash, red ? 0 : 1); gl.uniform1f(U.uGlaze, wa); gl.uniform1f(U.uVc, this._Vc);
-    gl.uniform3fv(U.uBrick, C.brick); gl.uniform3fv(U.uTrim, C.trim); gl.uniform3fv(U.uTile, C.tile); gl.uniform3fv(U.uFrame, C.frame); gl.uniform3fv(U.uGlass, C.glass); gl.uniform3fv(U.uGlassLit, C.glassLit);
-    gl.uniform3fv(U.uDoor, C.door); gl.uniform3fv(U.uEdge, C.edge); gl.uniform3fv(U.uSheen, C.sheen); gl.uniform3fv(U.uFlashCol, C.flash);
+    gl.uniform3fv(U.uBrick, CP.brick); gl.uniform3fv(U.uTrim, CP.trim); gl.uniform3fv(U.uTile, CP.tile); gl.uniform3fv(U.uFrame, CP.frame); gl.uniform3fv(U.uGlass, CP.glass); gl.uniform3fv(U.uGlassLit, CP.glassLit);
+    gl.uniform3fv(U.uDoor, CP.door); gl.uniform3fv(U.uEdge, CP.edge); gl.uniform3fv(U.uSheen, CP.sheen); gl.uniform3fv(U.uFlashCol, CP.flash);
     gl.uniform1f(U.uPulse, pulse); gl.uniform1f(U.uBuilt, built);
     var top = Math.max(P.rows.y1, P.rows.y0 + 1) * K, span = top - HG.y0;
     gl.uniform1f(U.uSweep, HG.y0 + ((tnow * 20) % (span + 40)) - 10); gl.uniform1f(U.uSweepOn, (red || this._soft) ? 0 : 1);
-    gl.uniform1f(U.uShMin, C.shMin); gl.uniform1f(U.uEdgeK, C.edgeK); gl.uniform1f(U.uFrontA, C.front); gl.uniform1f(U.uBackA, C.back); gl.uniform2f(U.uLit, lit, dec);
+    gl.uniform1f(U.uShMin, CP.shMin); gl.uniform1f(U.uEdgeK, CP.edgeK); gl.uniform1f(U.uFrontA, CP.front); gl.uniform1f(U.uBackA, CP.back);
+    var FG = EV && EV.fog, Ff = this._focal() * this.dpr, Rr = HG.big * 0.5;   // Daylight haze; zero (off) in Night
+    if (FG) { gl.uniform4f(U.uFog, FG[0], FG[1], FG[2], FG[3]); gl.uniform2f(U.uFogR, (this.dist - Rr * 0.4) / Ff, (this.dist + Rr * 1.2) / Ff); } else gl.uniform4f(U.uFog, 0, 0, 0, 0); gl.uniform2f(U.uLit, lit, dec);
     var bindGeo = function (name) { gl.bindBuffer(gl.ARRAY_BUFFER, R.geo[name]);
       gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, 32, 0); R.div(A.aPos, 0);
       gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, 32, 12); R.div(A.aNrm, 0);
@@ -7945,18 +7973,35 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
         var g2 = o2.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g2.addColorStop(0, rgba(GOLD, al)); g2.addColorStop(1, rgba(GOLD, 0)); o2.fillStyle = g2; o2.beginPath(); o2.arc(q[0], q[1], r, 0, Math.PI * 2); o2.fill(); });
       o2.restore(); }
     var pa = this._pa;
-    if (pa > 0 && p > 0) { var lv = this._sy * K, mg = 14; o2.save(); o2.shadowColor = rgba(GOLD, 0.8 * pa); o2.shadowBlur = 14;
+    if (pa > 0 && p > 0) { var lv = this._sy * K, mg = 14; o2.save(); o2.shadowColor = rgba(GD, (EV ? 0.35 : 0.8) * pa); o2.shadowBlur = EV ? 6 : 14;
       o2.beginPath(); [[HG.x0 - mg, lv, HG.z0 - mg], [HG.x1 + mg, lv, HG.z0 - mg], [HG.x1 + mg, lv, HG.z1 + mg], [HG.x0 - mg, lv, HG.z1 + mg]].forEach(function (q, k) { var s = pt(q[0], q[1], q[2]); if (k) o2.lineTo(s[0], s[1]); else o2.moveTo(s[0], s[1]); }); o2.closePath();
-      o2.fillStyle = rgba(GOLD, 0.11 * pa); o2.fill(); o2.strokeStyle = rgba(GOLD, 0.95 * pa); o2.lineWidth = 1.6; o2.stroke(); o2.restore(); }
+      o2.fillStyle = rgba(GOLD, (EV ? 0.2 : 0.11) * pa); o2.fill(); o2.strokeStyle = rgba(GD, 0.95 * pa); o2.lineWidth = 1.6; o2.stroke(); o2.restore(); }
     this._dirty = false; this._bDraws++;
     if (this._stats.firstFrameMs == null) this._stats.firstFrameMs = performance.now() - this._stats.t0;
     if (H.perf) H.perf.frame(this);   // ?perf=1 overlay (index.html): one call per drawn frame
     if (this.onRender) this.onRender(this);
   };
+  VP._dlShadow = function (g, EV, HG, pt) {   // Daylight: contact shade and the house's shadow on the ground, cast away from the shader's light
+    var y0 = HG.y0, top = (this._L2 || this._pNow >= 0.999) ? HG.top : Math.max(y0, (this._sy || 0) * K), h = (top - y0) * EV.len, dx = 0.643 * h, dz = -0.786 * h;   // L = (-.45, .7, .55): -Lx/Ly, -Lz/Ly
+    var c = pt(HG.cx, y0, HG.cz), rr = 0.62 * Math.max(HG.x1 - HG.x0, HG.z1 - HG.z0) * c[3];
+    if (EV.ao > 0 && rr > 1) { g.save(); g.translate(c[0], c[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
+      var ga = g.createRadialGradient(0, 0, 0, 0, 0, rr); ga.addColorStop(0, rgba(EV.shadow, EV.ao)); ga.addColorStop(1, rgba(EV.shadow, 0)); g.fillStyle = ga; g.beginPath(); g.arc(0, 0, rr, 0, Math.PI * 2); g.fill(); g.restore(); }
+    if (!(h > 0.5)) return;
+    var hulls = HG.rects.map(function (r) { var q = [];
+      [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].forEach(function (k) { var a = pt(k[0], y0, k[1]), b = pt(k[0] + dx, y0, k[1] + dz); q.push([a[0], a[1]], [b[0], b[1]]); });
+      return hull(q); });
+    var dpr = this.dpr, off = EV.blur ? this.under.width + 200 : 0;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();
+    hulls.forEach(function (H2) { H2.forEach(function (q, k) { var x = q[0] * dpr - off, y = q[1] * dpr; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); });
+    if (EV.blur) { g.shadowColor = rgba(EV.shadow, EV.shadow[3]); g.shadowBlur = EV.blur * dpr; g.shadowOffsetX = off; g.fillStyle = '#000'; }   // soft: only the blurred copy lands on the canvas
+    else g.fillStyle = rgba(EV.shadow, EV.shadow[3]);
+    g.fill('nonzero'); g.restore();
+  };
   VP.dispose = function () {
     this.stop();
     if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect();
     if (this._onVis) document.removeEventListener('visibilitychange', this._onVis);
+    if (this._onTheme) document.removeEventListener('vi-theme', this._onTheme);
     try { var gl = this.R.gl; if (this._buf) { gl.deleteBuffer(this._buf.inst); gl.deleteBuffer(this._buf.time); } var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
     var self = this; [this.under, this.cv, this.over].forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
     this.model = null; this._hg = null;
@@ -12038,6 +12083,35 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
 [data-theme="light"] #nw-zoom-hint{color:var(--muted)!important}
 /* outside brand colours on paper */
 [data-theme="light"] a[href*="wa.me"]{color:#08502C!important}
+/* ── v0.96 Daylight 3D: "Golden hour lite" (owner, 29 Nov 2026, option C picked). The house builder stage gets a warm cream sky with a low
+   gold sun at the top left easing into a soft teal ground; src/hb3d/house_gl.js draws the ground, shadow, haze and warmer bricks to match.
+   Text over the scene takes Daylight ink (the Night token block in tokens.css still wins for every other stage). Night is untouched. ── */
+html[data-theme="light"] #house-scene{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--t1:#0B1F22;--t2:#3A5052;--tx:#0B1F22;
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--stat:#1E4A48;--stext:none;--dglow:none;--popglow:none;--scan:none;
+  --dl-sky:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);
+  background:var(--dl-sky)}
+html[data-theme="light"] #house-scene.hb-brand .hud-bar{border-color:rgba(24,85,80,.22);box-shadow:0 8px 22px -14px rgba(0,90,88,.45)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn{color:#185550}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn::before{border-color:rgba(24,85,80,.22)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty{display:none}
+html[data-theme="light"] #house-scene .hbt-chip-txt small,html[data-theme="light"] #house-scene .hbt-chip-txt b{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}
+html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
+html[data-theme="light"] #hb3d-lead .ld{stroke:rgba(184,134,46,.95)}
+html[data-theme="light"] #hb3d-lead .dot{fill:#B8862E}
+html[data-theme="light"] #hb3d-lead .ring,html[data-theme="light"] #hb3d-lead .ticks{stroke:#B8862E}
+html[data-theme="light"] #hb3d-lead .keys{stroke:#B8862E;filter:none}
+html[data-theme="light"] #hb3d-upglabel,html[data-theme="light"] #hb3d-plotlabel span{text-shadow:none;color:#3A5052}
+/* Net worth in 3D (the net worth card and its progress blocks) shares the stage: the same golden hour sky in Daylight, its own HUD in Daylight
+   ink. The engine (src/app/nw3d/engine.js) draws the ground glow, grid and the loose labels to match; blocks, label plates and figures stay. */
+html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-stage{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--line2:#A2BBB8;
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--scan:none;--dglow:none;--popglow:none;background-color:#F6EFDD;
+  background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible{outline-color:#185550}
 </style>
 <style>
 /* ══ WEALTH ROADMAP: tokens and levelling (owner, 3 Nov 2026; brief docs/creative/wealth-roadmap/BRIEF.md) ══
@@ -17046,15 +17120,24 @@ function hbStill(){
   var sm=hbSceneMode(); HB3DAPP.want=sm;
   var W=Math.max(1,el.clientWidth), H=Math.max(1,el.clientHeight); if(W<4||H<4)return;
   var m=(typeof HB3D!=='undefined'&&HB3D.build&&HB3D.brandPlan)?hb3dModel(sm.type==='custom'?state.houseType:sm.type, sm.floor):null;
-  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m].join('|'); if(cv._key===key)return; cv._key=key;
+  var day=document.documentElement.getAttribute('data-theme')==='light', DY=day&&typeof HB3D!=='undefined'&&HB3D.DAYLIGHT||null;   // v0.96: Daylight draws the 3D's golden hour light (house_gl.js DAYLIGHT)
+  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m,day].join('|'); if(cv._key===key)return; cv._key=key;
   var dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css): cream into soft teal, a low gold sun at the top left
+    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#FFF6DD'); sk.addColorStop(.34,'#F6EFDD'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
+    g.fillStyle=sk; g.fillRect(0,0,W,H);
+    var ks=(H*.55)/(W*.45), sun=g.createRadialGradient(0,0,0,0,0,W*.45); sun.addColorStop(0,'rgba(232,197,106,.42)'); sun.addColorStop(1,'rgba(232,197,106,0)');   // an ellipse 45% wide, 55% high
+    g.save(); g.translate(W*.14,H*.08); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.08/ks,W,H/ks); g.restore();
+  } else {
   var bg=g.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*1.1); bg.addColorStop(0,'#06242A'); bg.addColorStop(.45,'#00131A'); bg.addColorStop(1,'#080808');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
+  }
+  var inkNote=day?'#3A5052':'rgba(182,216,214,.85)';
   var standIn=hb3dOn()&&!(typeof HB3D!=='undefined'&&HB3D._failed);   // v0.7: the still also stands in while the 3D starts (no note then; the 3D takes over)
   var cap=document.getElementById('hb3d-cap'), note=standIn?'':'Still picture: 3D is not available on this device';
-  if(!m){ g.fillStyle='rgba(182,216,214,.8)'; g.font='12px "Share Tech Mono",monospace'; g.fillText(note,14,22); if(cap)cap.textContent=''; return; }
-  var P=HB3D.brandPlan(m), B=HB3D.BRAND_C||{}, L2=sm.mode==='equity'||sm.mode==='complete', p=sm.mode==='site'?0:(L2?1:sm.p);
+  if(!m){ g.fillStyle=day?'#3A5052':'rgba(182,216,214,.8)'; g.font='12px "Share Tech Mono",monospace'; g.fillText(note,14,22); if(cap)cap.textContent=''; return; }
+  var P=HB3D.brandPlan(m), B=(DY&&DY.pal)||HB3D.BRAND_C||{}, L2=sm.mode==='equity'||sm.mode==='complete', p=sm.mode==='site'?0:(L2?1:sm.p);
   var V=HB3D.brandUnits(P,p), R=m.rows, Vc=L2?HB3D.brandColourUnits(P,sm.mode==='complete'?1:(sm.eq||0)):-1;   // Level 2: the equity share is in real colours
   // camera: from the front right and above, as the 3D opens
   var yaw=0.62, pit=0.5, Vx=Math.sin(yaw)*Math.cos(pit), Vy=Math.sin(pit), Vz=Math.cos(yaw)*Math.cos(pit);
@@ -17067,7 +17150,7 @@ function hbStill(){
   // ground grid: 11 lines each way, strongest in the middle (as the 3D stage)
   var cx=(bb.min[0]+bb.max[0])/2, cz=(bb.min[2]+bb.max[2])/2, big=Math.max(bb.max[0]-bb.min[0],bb.max[2]-bb.min[2],6), E=big*1.25, sp=E/5;
   g.lineWidth=1;
-  for(i=-5;i<=5;i++){var a=0.3*(1-Math.abs(i)/6.5); g.strokeStyle='rgba(68,192,185,'+a.toFixed(3)+')';
+  for(i=-5;i<=5;i++){var a=(day?0.12:0.3)*(1-Math.abs(i)/6.5); g.strokeStyle=(day?'rgba(0,127,123,':'rgba(68,192,185,')+a.toFixed(3)+')';
     var A=PX(cx+i*sp,0,cz-E),Bq=PX(cx+i*sp,0,cz+E),Cq=PX(cx-E,0,cz+i*sp),D=PX(cx+E,0,cz+i*sp); g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(Bq[0],Bq[1]); g.moveTo(Cq[0],Cq[1]); g.lineTo(D[0],D[1]); g.stroke();}
   // the laid parts, as lit boxes (top and the two faces towards the camera), far to near
   var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln];
@@ -17115,11 +17198,11 @@ function hbStill(){
     // Level 2: the gold paid line round the house; Level 1: the gold slice at the course being laid
     var gy=sm.mode==='equity'&&Vc>0&&Vc<P.N+P.T?(Vc<=P.N?P.top[Vc-1]:P.tileTop[Math.min(P.T-1,Vc-P.N-1)]):(sm.mode==='build'&&p>0&&p<0.97?HB3D.brandStats(m,p).y:null);
     if(gy!=null){var m2=14*0.075, c1=PX(bb.min[0]-m2,gy,bb.min[2]-m2),c2=PX(bb.max[0]+m2,gy,bb.min[2]-m2),c3=PX(bb.max[0]+m2,gy,bb.max[2]+m2),c4=PX(bb.min[0]-m2,gy,bb.max[2]+m2);
-      g.strokeStyle='rgba(232,197,106,.95)'; g.fillStyle='rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
+      g.strokeStyle=day?'rgba(184,134,46,.95)':'rgba(232,197,106,.95)'; g.fillStyle=day?'rgba(232,197,106,.2)':'rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
     var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · '+(sm.neg>0?'NEGATIVE EQUITY '+hbMoney(sm.neg):'YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%'):sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
     g.font='600 13px "Share Tech Mono",monospace'; var tw=g.measureText(tag).width+18, tx=Math.max(14,Math.min(W-tw-14,W/2-tw/2)), ty=18;
     g.fillStyle='#E8C56A'; g.fillRect(tx,ty,tw,24); g.fillStyle='#1A1400'; g.fillText(tag,tx+9,ty+16);
-    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle='rgba(182,216,214,.85)'; g.fillText(note,14,H-14);}
+    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle=inkNote; g.fillText(note,14,H-14);}
   };
   drawSome();
   if(cap){var st=HB3D.brandStats(m,p), nm=(m.name||'').replace(/^./,function(c){return c.toUpperCase();});
@@ -33414,8 +33497,14 @@ function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgb
 /* build/intro timings, ms (owner, 2 Nov: all 3D build animations were too fast, slowed by 100%: every duration doubled) */
 var NW_D={drop:1400,flash:2000,leave:1800,dropStep:120,subStep:80,stack:1400,stackStep:90,pileMs:1800,goMs:1700,spread:4200,cellStep:140,land:1000};
 var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
-/* Night palette (nwPal dark). 3D viewports keep the Night look in Daylight too (owner, 30 Oct). */
-var PAL={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)"};
+/* Night palette (nwPal dark). 3D viewports keep the Night look in Daylight too (owner, 30 Oct), except the net worth scenes since v0.96 (PAL_D below). */
+var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
+/* v0.96 Daylight (owner, 29 Nov 2026, "Golden hour lite"): the net worth scenes stand in the house builder's golden hour light. Only the ground
+   (cream pad, soft teal grid, a deeper gold line) and the words drawn straight on the sky (month names, TODAY) change, to ink that reads at 4.5:1
+   on it; the blocks, their colours, the label plates, the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css). */
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11]};
+var PAL=PAL_N;
+function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
 function Proj(st,rect){
   var cp=Math.cos(st.pitch),sp=Math.sin(st.pitch),d=st.dist/st.zoom;
   var pos=[d*Math.sin(st.yaw)*cp,st.ty+d*sp,d*Math.cos(st.yaw)*cp];
@@ -33507,7 +33596,7 @@ function covered(){var now=performance.now();if(now-COVER.at>250){COVER.at=now;C
   if(!COVER.mo&&typeof MutationObserver!=='undefined'){COVER.mo=true;try{var mo=new MutationObserver(function(){var was=COVER.on;COVER.at=performance.now();COVER.on=coverRead();if(was&&!COVER.on)COVER.ss.forEach(function(S){S.kick()})});
     ['login-overlay','welcome-overlay'].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']})})}catch(e){}}
   return COVER.on}
-function stage(cv,o,draw){
+function stage(cv,o,draw,day){   /* day: the scene follows Daylight (the net worth scenes); the others keep the Night palette */
   /* sizing, pixel ratio cap, visible-only rendering, frame cap: shared by both scenes */
   var c=cv.getContext("2d"),S={c:c,cw:300,ch:200,dpr:1,vis:false,mid:false,raf:0,last:0};
   /* pixel budget: about 1.6M canvas pixels (a 1500 x 520 stage on a big phone would otherwise be 6M at 2x), 1.25x once LITE */
@@ -33516,7 +33605,7 @@ function stage(cv,o,draw){
   function midNow(){var r=cv.getBoundingClientRect(),vh=window.innerHeight||0,seen=Math.min(r.bottom,vh)-Math.max(r.top,0);return r.height>2&&seen>=Math.min(.55*r.height,.55*vh)}
   function frame(ts){S.raf=0;if(!S.vis||document.hidden||document.body.classList.contains('vi-fb-open'))return;
     if(covered()){clearTimeout(S.cto);S.cto=setTimeout(S.kick,700);return}   /* under the sign-in or the welcome: no drawing; look again in 0.7 s (the observer wakes it sooner) */if(!S.mid&&midNow())S.mid=true;var fps=LITE?30:(o.fps||30);if(S.last&&ts-S.last<1000/fps-2){S.raf=requestAnimationFrame(frame);return}
-    var dt=Math.min(.05,(ts-(S.last||ts))/1000);S.last=ts;c.setTransform(S.dpr,0,0,S.dpr,0,0);c.clearRect(0,0,S.cw,S.ch);var t0=performance.now();draw(ts,dt,S);
+    var dt=Math.min(.05,(ts-(S.last||ts))/1000);S.last=ts;c.setTransform(S.dpr,0,0,S.dpr,0,0);c.clearRect(0,0,S.cw,S.ch);var t0=performance.now();PAL=day&&dayStage()?PAL_D:PAL_N;draw(ts,dt,S);PAL=PAL_N;
     var cost=performance.now()-t0;S.ema=S.ema==null?cost:S.ema*.85+cost*.15;S.n=(S.n||0)+1;if(!LITE&&S.n>12&&S.ema>16){LITE=true;size()}   // frames over ~16 ms of drawing: go lite for good
     if(!S.raf)S.raf=requestAnimationFrame(frame)}   // size() may already have queued the next frame: never run two loops
   /* a canvas that is plainly on screen counts as visible even if the observer has not said so yet (phones, 31 Oct: the scene
@@ -33663,7 +33752,7 @@ function makeNW(cv,o){
   cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!e.buttons)pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerdown",function(e){pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&hover){hover=null;if(o.onPick)o.onPick(null)}});
-  var S=stage(cv,o,draw);
+  var S=stage(cv,o,draw,true);
   return self;
 }
 
@@ -33723,10 +33812,10 @@ function makeTracker(cv,o){
     ground(c,P,st,half,Ln.zMin,Ln.zMax,negNow,ts,rm,sp);
     if(TODAY>=0&&TODAY<N){var tx=(TODAY-mid)*sp+sp/2,y0=-dn-4,y1=up+4,T1=P.pt(tx,y0,Ln.zMin),T2=P.pt(tx,y1,Ln.zMin),T3=P.pt(tx,y1,Ln.zMax),T4=P.pt(tx,y0,Ln.zMax);
       {c.beginPath();c.moveTo(T1[0],T1[1]);c.lineTo(T2[0],T2[1]);c.lineTo(T3[0],T3[1]);c.lineTo(T4[0],T4[1]);c.closePath();c.fillStyle=rgba(PAL.planeF,.06);c.fill();c.setLineDash([5,5]);c.strokeStyle=rgba(PAL.planeS,.7);c.lineWidth=1;c.stroke();c.setLineDash([]);
-        c.fillStyle=rgba(PAL.planeS,1);c.font="11px 'Share Tech Mono',monospace";c.textAlign="center";c.fillText("TODAY",T2[0],T2[1]-6)}}
+        c.fillStyle=rgba(PAL.txtGold,1);c.font="11px 'Share Tech Mono',monospace";c.textAlign="center";c.fillText("TODAY",T2[0],T2[1]-6)}}
     var ls=clamp(cw*.02,9,12);c.font=ls+"px 'Share Tech Mono',monospace";c.textAlign="center";c.fillStyle=PAL.label;
-    var step=Math.max(1,Math.round(cnt/(cw<520?4:7)));for(i=0;i<N;i+=step){if(!shown(i))continue;var q=P.pt((i-mid)*sp,0,Ln.zMax+7);c.fillStyle=i===hover?rgba(PAL.gold,1):PAL.label;c.fillText(D.labels[i],q[0],q[1]+ls)}
-    if(hover>=0&&(hover%step)){q=P.pt((hover-mid)*sp,0,Ln.zMax+7);c.fillStyle=rgba(PAL.gold,1);c.fillText(D.labels[hover],q[0],q[1]+ls)}
+    var step=Math.max(1,Math.round(cnt/(cw<520?4:7)));for(i=0;i<N;i+=step){if(!shown(i))continue;var q=P.pt((i-mid)*sp,0,Ln.zMax+7);c.fillStyle=i===hover?rgba(PAL.txtGold,1):PAL.label;c.fillText(D.labels[i],q[0],q[1]+ls)}
+    if(hover>=0&&(hover%step)){q=P.pt((hover-mid)*sp,0,Ln.zMax+7);c.fillStyle=rgba(PAL.txtGold,1);c.fillText(D.labels[hover],q[0],q[1]+ls)}
     items.forEach(function(g){if(g.y>=0)box(g)});
     c.restore();
     tagBox(c,cw);
@@ -33748,7 +33837,7 @@ function makeTracker(cv,o){
   cv.addEventListener("keydown",function(e){if(e.key==="Home"||e.key==="End"||e.key==="PageUp"||e.key==="PageDown"){var i=cur();i=e.key==="Home"?0:e.key==="End"?N-1:e.key==="PageUp"?Math.max(0,i-1):Math.min(N-1,i+1);hover=i;emit();e.preventDefault()}});
   var ob=orbit(cv,st,{touch:function(){idle=performance.now()},reset:function(){idle=-9999;S.kick()}});
   self.zoom=ob.zoom;self.reset=ob.reset;
-  var S=stage(cv,{fps:o.fps||30,onShow:function(){if(!played)t0=performance.now()}},draw);
+  var S=stage(cv,{fps:o.fps||30,onShow:function(){if(!played)t0=performance.now()}},draw,true);
   return self;
 }
 /* ===== budget in 3D (owner, 31 Oct 2026): where the monthly income goes, as a tree map of £100 blocks =====
