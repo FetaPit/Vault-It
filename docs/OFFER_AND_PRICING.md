@@ -230,18 +230,18 @@ Owner's ask: "let us work out our price point and pricing model, looking at comp
 |---|---|---|
 | **Vaulter monthly** (standard) | £3.99 a month | £5.99 a month |
 | **Vaulter yearly** | £39.99 a year | £49.99 a year |
-| **Pioneer monthly** (Pro) | £5.99 a month | £9.99 a month |
-| **Pioneer yearly** (Pro) | £49.99 a year | £79.99 a year |
+| **Pioneer monthly** (Pro) | £5.99 a month | £7.99 a month (was £9.99 until the owner's 28 Nov change) |
+| **Pioneer yearly** (Pro) | £49.99 a year | £59.99 a year (was £79.99 until the owner's 28 Nov change) |
 | **Partner** | One partner joins free on any paid plan | Free |
 | **Household** (up to 8 people, Pioneer for all, one member buys and invites) | Not on sale until built (coming soon) | £14.99 a month or £119.99 a year |
 | **Founding Member** (one payment, 100 places, Pioneer features) | £99 once | £199 once |
 
-- **The beta closes on 31 December 2026.** That is the last day the beta prices are on sale. The date is shown next to every beta price and is not moved. Anyone who subscribes by then keeps their price for as long as they stay subscribed. On 1 January 2027 the prices above really rise (a time-limited price that does not end is a banned practice, DMCC Act Sch. 20 para 7).
+- **The beta closes at launch, 22 February 2027** (owner, 28 Nov 2026; it was 31 December 2026). 21 February 2027 is the last day the beta prices are on sale. The date is shown on the plans screen and is not moved. Anyone who subscribes by then keeps their price for as long as they stay subscribed. On 22 February 2027 the prices above really rise (a time-limited price that does not end is a banned practice, DMCC Act Sch. 20 para 7).
 - **£39.99 is the Vaulter yearly beta price**, the owner's "limited time discount": it ends with the beta.
 - **Yearly is shown with its total first**: "£49.99 a year, billed once (works out at £4.17 a month)". "Save X%" only where true against the monthly price at the same stage: at beta prices Vaulter yearly saves 16% and Pioneer yearly 30%; after the beta 30% and 33%. No "was" prices, no countdowns.
 - **Trial**: 30 days, card taken up front, first charge on day 31 (unchanged).
 - **Cancelling**: before 1 January 2027, self-serve cancelling online (Stripe customer portal) and a reminder e-mail before day 31 of the trial and before each yearly renewal. The draft subscription rules due to apply from that date say an e-mail address alone is not enough.
-- Pioneer after the beta moves from £59.99 to £79.99 a year, and Founding Member after the beta from £149 to £199. The app's "£59.99 after the beta" wording changes with the plan cards.
+- Pioneer after the beta moves from £59.99 to £79.99 a year, and Founding Member after the beta from £149 to £199. The app's "£59.99 after the beta" wording changes with the plan cards. (Changed again 28 Nov 2026: Pioneer after the beta is £7.99 a month and £59.99 a year; see the 28 Nov section below.)
 
 **Not done yet (each needs the owner's yes on exact names and descriptions before any live Stripe change):**
 1. Stripe: new prices and Payment Links for Vaulter yearly (£39.99 beta, £49.99 after), Pioneer monthly (£5.99 beta, £9.99 after), Pioneer yearly after the beta (£79.99, replacing the £59.99 link …VG0c) and Founding Member after the beta (£199, replacing the £149 link …VG05); a £5.99 Vaulter monthly price on the Vaulter product; the customer portal switched on. The yearly product name and description fix from the 13 Nov "Plan tiers and Stripe product names" queue line goes in the same pass.
@@ -271,7 +271,27 @@ Product text changed (shown at checkout, so also on the existing links of these 
 Nothing was switched off and no existing price changed. **Still to do, in this order:**
 Items 1 and 2 are written and tested on branch `plan-cards` (a87eac7: migration 015 and stripe-webhook; 6c3b0f4: the app) and merged into brand-rollout on 14 Nov 2026. Not live: migration 015, the webhook deploy and the app release wait for the owner's yes, in that order.
 1. Webhook (`supabase/functions/stripe-webhook`) and database: record tier and billing period separately (read `metadata.tier` and `metadata.interval`, and add the seven new link ids and price ids to the maps); the app's Pro check reads the tier, not "yearly".
-2. App: `VI_PLANS` and `VI_STRIPE_LINKS` get Vaulter yearly and Pioneer monthly; the plan cards show the 13 Nov prices and the 31 December 2026 close date.
-3. Then switch the seven links on (the after-beta ones from 1 January 2027 only, or switched on but not linked from the app until then).
-4. On 1 January 2027: switch off the beta links (…VG08, …VG09, …VG0a, …VG02, …VG0b and the new beta links …VG0d and …VG0g), and retire the old after-beta links …VG0c (£59.99 yearly), …VG05 (£149) and …VG00 (£5.99 monthly on the Pioneer product, whose checkout now reads "Vault-It Pioneer", so it must not be used for Vaulter). Founding Member: before switching the £199 link on, set its cap to 100 minus the £99 places sold, so the total stays 100.
+2. App: `VI_PLANS` and `VI_STRIPE_LINKS` get Vaulter yearly and Pioneer monthly; the plan cards show the 13 Nov prices and the close date (31 December 2026 then; 22 February 2027 since 28 Nov).
+3. Then switch the seven links on (the after-beta ones from launch, 22 February 2027, only (1 January 2027 before 28 Nov), or switched on but not linked from the app until then).
+4. At launch, 22 February 2027 (1 January 2027 before the owner's 28 Nov change): switch off the beta links (…VG08, …VG09, …VG0a, …VG02, …VG0b and the new beta links …VG0d and …VG0g), and retire the old after-beta links …VG0c (£59.99 yearly), …VG05 (£149) and …VG00 (£5.99 monthly on the Pioneer product, whose checkout now reads "Vault-It Pioneer", so it must not be used for Vaulter). Founding Member: before switching the £199 link on, set its cap to 100 minus the £99 places sold, so the total stays 100.
 5. Stripe customer portal for self-serve cancelling, and the reminder e-mails, before 1 January 2027.
+
+## Decided by Pete (28 Nov 2026, second round): Pioneer after the beta, the beta close, the minimal price cards
+
+Owner's words: "show the original amount struck out ... we need to reduce the amount of copy to a minimum as its to complex to scan"; "Vaulter £3.99/mo (£5.99 struck), Pioneer £5.99/mo (£7.99 struck) ... keep the yearly option as £49.99. pionerr struck price yearly is 59.99". Second round: after the beta Pioneer drops to £7.99 a month and £59.99 a year (was £9.99 / £79.99); the beta prices end at launch, 22 February 2027, not 31 December 2026; Vaulter yearly £39.99 (£49.99 struck), Lifetime £99 (£199 struck), Household coming soon.
+
+| Plan | Beta price (to 21 Feb 2027) | After the beta (struck on the card during the beta) | Stripe link after the beta |
+|---|---|---|---|
+| Vaulter monthly | £3.99 a month | £5.99 a month | `vaulter_month_after` …VG0f |
+| Vaulter yearly | £39.99 a year | £49.99 a year | `vaulter_year` …VG0e |
+| Pioneer monthly | £5.99 a month | **£7.99 a month** | `pioneer_month_799`: **empty, the owner creates the link** |
+| Pioneer yearly | £49.99 a year | **£59.99 a year** | `pioneer_year_5999`: **empty, the owner creates the link** |
+| Lifetime licence | £99 once | £199 once | `founder_after_beta` …VG0j |
+
+- **The beta closes at launch.** `VI_BETA_OPEN = Date.now() < Date.parse('2027-02-22T00:00:00Z')`: beta prices up to and including 21 February 2027 (UK midnight, GMT in February), full prices on launch day. `VI_BETA_ENDS_ON = '22 February 2027'`; the plans screen says "Beta prices are open until 22 February 2027".
+- **Struck prices, worded as the later price, never "was"**: the card shows "£3.99/mo" then "~~£5.99~~ after beta" (screen readers: "£5.99 after the beta"). Every struck price is one the app really charges after the beta (`VI_PLANS.price`), and it rises on the date shown (DMCC Act Sch. 20 para 7). After the beta nothing is struck. This replaces the 13 Nov "no 'was' prices, nothing struck through" rule.
+- **Minimal card**: name and icon, the price with the struck price, one line ("Free for 30 days. Cancel any time."; Lifetime "One payment."), 3 bullets (`VI_PLAN_POINTS`), one button, and "How billing works" holding the full terms (`viPlanTerms`: card taken now, first charge on day 31, how to cancel). "Works out at", "Save X%" and "Beta price until ..." are off the card.
+- **Back Vault-It modal**: the same cards, toggle, prices and bullets as the wall, and reachable on a phone from Settings, "See the plans".
+- **Links retired in the app (not deleted, still in Stripe)**: …VG0h (Pioneer £9.99 a month) and …VG0i (Pioneer £79.99 a year). No plan uses them.
+- **To do (owner, Stripe, with his yes):** create the £7.99 monthly Pioneer price and Payment Link, and the £59.99 yearly one (owner, 28 Nov: "reuse the £59.99 yearly link"; the older …VG0c link is £59.99 but predates the 13 Nov tier / interval metadata and may not carry the 30-day trial, so check it before reuse), paste them into `pioneer_month_799` and `pioneer_year_5999`, and add their link and price ids to the stripe-webhook maps if it does not read `metadata.tier` / `metadata.interval` for them. Until then, after the beta the Pioneer buttons say "Coming soon"; during the beta the beta links are used, so nothing breaks now.
+

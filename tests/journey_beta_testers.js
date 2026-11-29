@@ -187,7 +187,7 @@ const runPersona = async (b, p) => {
     if (!p.mobile) {   // the only place a Pioneer meets the plan cards: the Back Vault-It button (hidden on a phone, nav.css)
       await page.evaluate(() => { closeSettings(); viShowCampaign(); }); await page.waitForTimeout(700);
       const cm = await page.evaluate(() => { const m = document.getElementById('vi-campaign-modal'); return { open: !!m && !m.classList.contains('hidden'), text: m ? m.innerText : '' }; });
-      ok(cm.open && /3\.99/.test(cm.text) && /49\.99/.test(cm.text) && /£99/.test(cm.text), p.key + ': Back Vault-It opens the plan cards with the beta prices (Vaulter monthly, Pioneer yearly, Lifetime)');
+      ok(cm.open && /£39\.99/.test(cm.text) && /£49\.99/.test(cm.text) && /£99/.test(cm.text), p.key + ': Back Vault-It opens the plan cards with the beta prices (the wall\'s cards since 28 Nov, yearly first: Vaulter £39.99, Pioneer £49.99, Lifetime £99)');
       console.log('note: ' + p.key + ': the Back Vault-It cards offer "START 30 DAYS FREE" to an account already on Pioneer: ' + /START 30 DAYS FREE/i.test(cm.text));
       await shot(page, p, 'back-vault-it'); await page.evaluate(() => { document.getElementById('vi-campaign-modal').classList.add('hidden'); showSettings(); }); await page.waitForTimeout(400);
     }

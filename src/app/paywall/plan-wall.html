@@ -29,9 +29,8 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 #plan-wall .vi-trial{color:var(--gold);font-weight:700}
 .wall-bill-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .wall-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 12px}
-.wall-plan-sub{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 8px}
-.wall-plan-sub b{color:var(--text);font-weight:600}
-.wall-save{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--teal);color:var(--teal-deep,var(--teal));font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;white-space:nowrap}
+/* owner, 28 Nov 2026, the minimal card: one line under the price ("Free for 30 days. Cancel any time." / "One payment.") */
+.wall-plan-line{font-size:14px;line-height:1.45;color:var(--text);margin:0 0 14px}
 .wall-keep{font-size:14px;line-height:1.55;color:var(--text);max-width:64ch;margin:0 0 14px}
 .wall-plan-soon{margin:0 0 18px;padding:14px 16px}
 .wall-plan-soon .wall-plan-terms{margin:4px 0 0;color:var(--muted)}
@@ -45,9 +44,20 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 /* owner, 19 Nov 2026: the price top right of each tile, the first size (1.7rem) with more room around it */
 .wall-plan-price{flex:none;margin-left:auto;padding-left:8px;text-align:right;font-family:var(--font-display);font-weight:800;font-size:1.7rem;line-height:1.15;color:var(--teal)}
 .wall-plan[data-tier-card="founder"] .wall-plan-price{color:var(--gold)}
-.wall-plan-price>span{display:block;font-family:var(--font-body);font-weight:500;font-size:13px;line-height:1.35;color:var(--muted);margin:6px 0 0}
-.wall-plan-price .vi-tier-after{font-size:13px!important;color:var(--muted)!important}
+.wall-plan-price .vi-unit{font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--muted);margin-left:1px}
+/* the after-beta price, struck through and labelled "after beta" (owner, 28 Nov 2026); a figure under 18 px, so Share Tech Mono */
+.wall-plan-price .vi-tier-after{display:block;margin:6px 0 0;font-family:var(--font-mono)!important;font-weight:400;font-size:13px!important;line-height:1.35;color:var(--muted)!important;white-space:nowrap}
+.wall-plan-price .vi-tier-after s{text-decoration-thickness:1.5px}
+.vi-tier-after .vi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wall-plan-terms{font-size:13.5px;line-height:1.5;color:var(--text);margin:0 0 12px}
+/* "How billing works": the full terms behind a small disclosure under the button (owner's picked layout, 28 Nov 2026) */
+.wall-terms{margin:6px 0 0;font-size:13.5px}
+.wall-terms>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.wall-terms>summary::-webkit-details-marker{display:none}
+.wall-terms>summary::after{content:'+';display:inline-block;margin-left:6px;font-family:var(--font-mono)}
+.wall-terms[open]>summary::after{content:'\2212'}
+.wall-terms>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wall-terms .wall-plan-terms{margin:2px 0 0;color:var(--muted)}
 /* owner, 19 Nov 2026: "Make the bullet points more distinct": body-colour text, a teal ringed round tick */
 .wall-plan-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.35;color:var(--text)}
 .wall-plan-list li{display:flex;gap:10px;align-items:flex-start;color:var(--text)}
@@ -91,29 +101,31 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <button type="button" class="wall-bill-btn" data-bill="month" aria-pressed="false" onclick="viWallBilling('month')">Monthly</button>
       </div>
       <div class="wall-plans">
+        <!-- the minimal card (owner, 28 Nov 2026): name and icon, the price with the after-beta price struck, one line, 3 bullets (VI_PLAN_POINTS), one button,
+             "How billing works" holding the full terms. The Back Vault-It modal (offer-modals.html) carries the same cards, painted by the same _viWallCard. -->
         <div class="wall-plan" data-tier-card="vaulter">
           <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="founder" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-founder"/></svg>
             <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="vaulter_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
-          <p class="wall-plan-sub" data-wall-sub></p>
-          <p class="wall-plan-terms" data-plan-terms="vaulter_year"></p>
-          <ul class="wall-plan-list"><li>Full access to Vault-It base app</li><li>All six house types, Levels 1 and 2</li><li>AI screenshot reader, 30 a month</li></ul>
+          <p class="wall-plan-line" data-plan-line="vaulter_year"></p>
+          <ul class="wall-plan-list" data-plan-points="vaulter"></ul>
           <button class="wall-cta" type="button" data-plan="vaulter_year" data-cta="Choose Vaulter" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Vaulter</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="vaulter_year"></p></details>
         </div>
         <div class="wall-plan" data-tier-card="pioneer">
           <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="pioneer" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-pioneer"/></svg>
             <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="pioneer_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
-          <p class="wall-plan-sub" data-wall-sub></p>
-          <p class="wall-plan-terms" data-plan-terms="pioneer_year"></p>
-          <ul class="wall-plan-list"><li>Everything in Vaulter</li><li>The Entrepreneur tab</li><li>Your own 3D house design and AI house model</li><li>House builder Level 3 (coming)</li><li>Early access to new features and roadmap voting</li></ul>
+          <p class="wall-plan-line" data-plan-line="pioneer_year"></p>
+          <ul class="wall-plan-list" data-plan-points="pioneer"></ul>
           <button class="wall-cta" type="button" data-plan="pioneer_year" data-cta="Choose Pioneer" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Pioneer</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="pioneer_year"></p></details>
         </div>
         <div class="wall-plan" data-tier-card="founder">
           <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="lifetime" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg>
-            <div><div class="wall-plan-when">One payment</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-plan-price="founder"></div></div>
-          <p class="wall-plan-sub" data-wall-sub></p>
-          <p class="wall-plan-terms" data-plan-terms="founder"></p>
-          <ul class="wall-plan-list"><li>The whole app for the life of the service, Pioneer features included</li><li>Lifetime badge and name in credits</li><li>Priority requests</li><li>AI screenshot reader, 10 a month</li><li>100 places</li></ul>
+            <div><div class="wall-plan-when">100 places</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="founder"></p>
+          <ul class="wall-plan-list" data-plan-points="founder"></ul>
           <button class="wall-cta wall-cta-gold" type="button" data-plan="founder" data-cta="Get a Lifetime licence" onclick="viWallChoose('founder')">Get a Lifetime licence</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
       <p class="wall-keep" id="wall-keep"></p>

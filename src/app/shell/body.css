@@ -282,7 +282,7 @@ body.vi-wide #nwChart { height: 300px !important; }
    48 px on the paywall, the full card 88 px wide on the crowdfund. The later price sits under the price as "£X after the beta". */
 .vi-tier-ic { display:block; flex:none; width:56px; height:56px; margin:0 0 8px; }
 .vi-tier-lock { display:block; flex:none; box-sizing:border-box; width:56px; height:56px; padding:15px; margin:0 0 8px; border:2px dashed var(--bd); border-radius:50%; color:var(--t3); --vi-sw:1.4; }
-[data-plan-price] .vi-tier-after { display:block; font-family:'DM Sans',sans-serif; font-size:max(.44rem,var(--vi-fs-1)); font-weight:400; letter-spacing:0; opacity:1; color:var(--t2); margin-top:4px; line-height:1.3; }
+[data-plan-price] .vi-tier-after { display:block; font-family:'Share Tech Mono',monospace; font-size:max(.44rem,var(--vi-fs-1)); font-weight:400; letter-spacing:0; opacity:1; color:var(--t2); margin-top:4px; line-height:1.3; }
 .vi-camp-tier .vi-tier-card { width:88px; height:112px; margin:0 0 4px; }
 .vi-plan-off { opacity:.6; cursor:not-allowed !important; }
 /* the terms next to each plan button (I2, owner 4 Nov evening): the alpha trial in full, or charged at checkout; how to cancel */
@@ -362,7 +362,7 @@ body.vi-wide #nwChart { height: 300px !important; }
 }
 #vi-campaign-modal.hidden { display: none; }
 .vi-camp-wrap {
-  width: 100%; max-width: 660px;
+  width: 100%; max-width: 1040px;   /* the card wall's three cards side by side (28 Nov 2026) */
   background: rgb(var(--panel-rgb) / .98);
   border: 1px solid var(--bd); border-radius: 12px;
   overflow: hidden;
@@ -423,7 +423,12 @@ body.vi-wide #nwChart { height: 300px !important; }
   border-radius: 4px; transition: width .6s ease;
 }
 .vi-camp-bar-lbl { font-size:max(.44rem,var(--vi-fs-1)); color:var(--t3); text-align:right; }
-/* Tier cards */
+/* Plan cards: the card wall's own cards and toggle (src/app/paywall/plan-wall.html styles them), since 28 Nov 2026 */
+#vi-campaign-modal .vi-camp-plans { margin-bottom: 16px; }
+#vi-campaign-modal .vi-trial { color: var(--gold); font-weight: 700; }
+.vi-camp-foot { font-size: 13px; color: var(--t3); text-align: center; line-height: 1.6; margin: 0 0 6px; }
+.vi-camp-fca { font-size: 13px; color: var(--muted, var(--t3)); text-align: center; margin: 0; }
+/* Tier cards (the older crowdfund cards; no longer in the markup) */
 .vi-camp-tiers { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
 .vi-camp-tier {
   background: rgb(var(--ink-rgb) / .025);

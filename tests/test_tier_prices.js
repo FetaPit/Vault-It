@@ -18,6 +18,11 @@
 //   in Stripe (cNidR3b5s3IJ0ex2yy2VG0c, price_1TdPyB9mgKf6HntyvjViAMQg, £59.99 a year recurring), so once the beta closes Pioneer yearly
 //   opens it instead of saying "coming soon". Hand-worked: beta closed, not a tester, showUpgrade('annual') -> VI_PLANS.annual.link =
 //   'annual_after_beta' -> that URL; the card shows £59.99/yr alone. The "coming soon" guard is still checked with a link blanked in the page.
+// Owner, 28 Nov 2026 (price cards, second round): after the beta Pioneer is £7.99 a month and £59.99 a year (was £9.99 / £79.99), the beta closes at
+//   launch (22 Feb 2027), and the after-beta price shows struck through, worded "after beta", never "was". The £7.99 and £59.99 links do not exist yet:
+//   pioneer_month_799 and pioneer_year_5999 are empty, so with the beta closed Pioneer opens nothing and says "coming soon" until the owner pastes them.
+//   Hand-worked: beta closed, showUpgrade('annual') -> VI_PLANS.annual.link = 'pioneer_year_5999' -> '' -> "Pioneer is coming soon.", nothing opens.
+//   The Back Vault-It modal carries the card wall's cards (yearly first): Vaulter yearly, Pioneer yearly, Lifetime licence (tests/test_price_cards_minimal.js).
 // Run: node tests/test_tier_prices.js
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -33,13 +38,15 @@ const L = {
 };
 const X = {
   monthly: { now: '£3.99', after: '£5.99', per: 'a month', trial: 'monthly_trial', checkout: 'monthly_tester', full: 'vaulter_month_after', name: 'Vaulter', tier: 'founder' },
-  annual: { now: '£49.99', after: '£79.99', per: 'a year', trial: 'annual_trial', checkout: 'annual', full: 'pioneer_year_after', name: 'Pioneer', tier: 'pioneer' },
+  annual: { now: '£49.99', after: '£59.99', per: 'a year', trial: 'annual_trial', checkout: 'annual', full: 'pioneer_year_5999', name: 'Pioneer', tier: 'pioneer' },
+  vaulter_year: { now: '£39.99', after: '£49.99', per: 'a year', trial: 'vaulter_year_beta', checkout: 'vaulter_year_beta', full: 'vaulter_year', name: 'Vaulter', tier: 'founder' },
   founder: { now: '£99', after: '£199', trial: null, checkout: 'founder_tester', full: 'founder_after_beta', name: 'Lifetime licence', tier: 'lifetime' }
 };
+X.pioneer_year = X.annual;   // the modal's cards use the plan keys, Settings and the paywall the aliases
 const TRIAL = (pl) => 'Free for 30 days, then ' + X[pl].now + ' ' + X[pl].per + '. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.';
 const CANCEL = 'To cancel, email hello@vault-it.co.';
 // (the plans pop-up went with the in-app trial, 12 Nov 2026; the wall's own plan cards are checked in test_card_wall.js)
-const SURF = { settings: ['monthly', 'annual', 'founder'], paywall: ['monthly', 'annual'], camp: ['monthly', 'annual', 'founder'] };
+const SURF = { settings: ['monthly', 'annual', 'founder'], paywall: ['monthly', 'annual'], camp: ['vaulter_year', 'pioneer_year', 'founder'] };
 const ROOT = { settings: '#settings-modal', paywall: '#paywall-modal', camp: '#vi-campaign-modal' };
 const seed = () => {
   localStorage.setItem('vi-theme', 'dark'); localStorage.setItem('vi_declined_demo', 'true');
@@ -51,18 +58,19 @@ const seed = () => {
   // ── 1. the single source ──
   const plans = src.match(/var VI_PLANS = (\{[\s\S]*?\n\});/);
   let P = null; try { P = Function('return ' + plans[1])(); P.monthly = P.vaulter_month; P.annual = P.pioneer_year; } catch (e) {}
-  ok(P && P.monthly.price === 5.99 && P.monthly.tester === 3.99 && P.annual.price === 79.99 && P.annual.tester === 49.99 && P.founder.price === 199 && P.founder.tester === 99,
-    'VI_PLANS: monthly 5.99/3.99, annual (Pioneer yearly) 79.99/49.99, founder (Lifetime) 199/99 (' + (plans ? plans[1].slice(0, 120) : 'not found') + ')');
+  ok(P && P.monthly.price === 5.99 && P.monthly.tester === 3.99 && P.annual.price === 59.99 && P.annual.tester === 49.99 && P.pioneer_month.price === 7.99 && P.pioneer_month.tester === 5.99 && P.founder.price === 199 && P.founder.tester === 99,
+    'VI_PLANS: monthly 5.99/3.99, annual (Pioneer yearly) 59.99/49.99, Pioneer monthly 7.99/5.99, founder (Lifetime) 199/99 (' + (plans ? plans[1].slice(0, 120) : 'not found') + ')');
+  ok(/pioneer_month_799:\s*''/.test(src) && /pioneer_year_5999:\s*''/.test(src) && P && P.pioneer_month.link === 'pioneer_month_799' && P.annual.link === 'pioneer_year_5999', 'the £7.99 and £59.99 Pioneer links are empty slots until the owner pastes them (28 Nov), and Pioneer after the beta points at them');
   ok(P && P.monthly.name === 'Vaulter' && P.monthly.tier === 'founder' && P.annual.name === 'Pioneer' && P.founder.name === 'Lifetime licence', 'VI_PLANS names: Vaulter (monthly, founder icon), Pioneer (yearly), Lifetime licence');
   ok(!/data-tier-name>Founder<|data-cta="Become a Founder|name: 'Founder'|\? ?'Founder'|Founder at |Founder \(monthly\)|Founder monthly|Everything in Founder|on Founder|plan: Founder|for Founder,|<b>Founder:/.test(src), 'the monthly plan is never shown as "Founder" any more (owner, 5 Nov)');
   ok(!/6oUeV7b5sbbb7GZ6OO2VG03|3cI8wJ0qO9337GZa102VG06|bJe3cpc9w4MN8L31uu2VG07|annual_tester/.test(src), 'the old £3.99, £39.99 and £99 links are no longer in the app');
-  ok(/pioneer_year_after:\s*'https:\/\/buy\.stripe\.com\/cNi00da1o1AB0ex0qq2VG0i'/.test(src), 'the £79.99 yearly Pioneer slot (pioneer_year_after) holds the 13 Nov Stripe link');
+  ok(/pioneer_year_after:\s*'https:\/\/buy\.stripe\.com\/cNi00da1o1AB0ex0qq2VG0i'.*RETIRED/.test(src) && /pioneer_month:\s*'https:\/\/buy\.stripe\.com\/cNi28l4H46UV7GZa102VG0h'.*RETIRED/.test(src), 'the £79.99 and £9.99 Pioneer links are kept, marked RETIRED (28 Nov)');
   ok(!/Founding Member|FOUNDING MEMBER/.test(src), 'no "Founding Member" left in the app, in any case');
   // nothing in the built app calls the monthly plan Pioneer any more (comments that tell the history say "both subscriptions were called Pioneer")
   const stale = src.match(/Pioneer at £3\.99|Pioneer £3\.99 a month|Become a Pioneer →" data-cta-trial="Start 30 days free →" onclick="showUpgrade\('monthly'\)/g) || [];
   ok(stale.length === 0, 'no sentence, label or button in the app calls the monthly plan Pioneer (' + stale.slice(0, 4).join(' | ') + ')');
   ok(/Vaulter is the whole app and Pioneer is Pro/.test(src) && /takes payments for Vaulter and Pioneer \(each monthly or yearly\) and the Lifetime licence/.test(src), 'the help answer and the privacy notice name the plans the same way');
-  ok(!/<s>£|\(was £|was £/.test(src), 'no struck-through or "was" prices in the markup');
+  ok(!/\(was £|was £/.test(src), 'no "was" prices in the app (a struck price is the after-beta price, worded "after beta", owner 28 Nov)');
 
   const b = await chromium.launch(); const errs = [];
   const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, colorScheme: 'dark' });
@@ -73,7 +81,8 @@ const seed = () => {
     window.__opened = []; window.open = function (u) { window.__opened.push(u); return null; };
     _supaUser = { id: '11111111-1111-4111-8111-111111111111', email: 't@t.com' };   // every checkout belongs to an account
     showSettings(); showPaywall('assets');
-    document.getElementById('vi-campaign-modal').classList.remove('hidden'); try { viCampaignPrices(); } catch (e) {}
+    document.getElementById('vi-campaign-modal').classList.remove('hidden'); try { viWallBilling('year'); viCampaignPrices(); } catch (e) {}
+    document.querySelectorAll('#vi-campaign-modal details').forEach((d) => { d.open = true; });   // the full terms are behind "How billing works" 
   });
   const read = () => p.evaluate((ROOT) => {
     const out = {}, vis = (el) => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) && getComputedStyle(el).display !== 'none';
@@ -81,11 +90,11 @@ const seed = () => {
       const r = document.querySelector(sel);
       out[k] = {
         buttons: [...r.querySelectorAll('[data-plan]')].map(el => ({ plan: el.dataset.plan, text: el.textContent.trim(), disabled: !!el.disabled || el.getAttribute('aria-disabled') === 'true' })),
-        prices: [...r.querySelectorAll('[data-plan-price]')].map(el => ({ plan: el.dataset.planPrice, text: el.textContent.replace(/\s+/g, ' ').trim(), html: el.innerHTML })),
+        prices: [...r.querySelectorAll('[data-plan-price],[data-wall-price]')].map(el => ({ plan: el.dataset.planPrice || el.closest('.wall-plan').querySelector('[data-plan]').getAttribute('data-plan'), text: el.textContent.replace(/\s+/g, ' ').trim(), html: el.innerHTML })),
         terms: [...r.querySelectorAll('[data-plan-terms]')].map(el => ({ plan: el.dataset.planTerms, text: vis(el) ? el.textContent.replace(/\s+/g, ' ').trim() : '' })),
         icons: [...r.querySelectorAll('svg.vi-tier-ic')].map(el => el.dataset.tier),
         names: [...r.querySelectorAll('[data-tier-name]')].map(el => el.textContent.trim()),
-        pioneer: ((r.querySelector('[data-tier-card="annual"]') || {}).textContent || '').replace(/\s+/g, ' ')
+        pioneer: ((r.querySelector('[data-tier-card="pioneer"]') || {}).textContent || '').replace(/\s+/g, ' ')
       };
     }
     return out;
@@ -111,8 +120,8 @@ const seed = () => {
     ok(want.every(pl => r.buttons.some(x => x.plan === pl)), k + ': a button for each of ' + want.join(', ') + ' (' + r.buttons.map(x => x.plan).join(',') + ')');
     for (const pl of want) {
       const pr = r.prices.filter(x => x.plan === pl);
-      ok(pr.length > 0 && pr.every(x => re(X[pl].now).test(x.text) && new RegExp(X[pl].after.replace(/[.£]/g, '\\$&') + '(?![\\d])[^£]*after the beta').test(x.text) && !/<s>|was £/i.test(x.html)),
-        k + ' ' + pl + ': shows ' + X[pl].now + ' with "' + X[pl].after + ' after the beta" (' + pr.map(x => x.text).join(' / ') + ')');
+      ok(pr.length > 0 && pr.every(x => re(X[pl].now).test(x.text) && new RegExp(X[pl].after.replace(/[.£]/g, '\\$&') + '(?![\\d])[^£]*after the beta').test(x.text) && x.html.indexOf('<s aria-hidden="true">' + X[pl].after + '</s>') > -1 && !/was £/i.test(x.html)),
+        k + ' ' + pl + ': shows ' + X[pl].now + ' with ' + X[pl].after + ' struck, "after beta", never "was" (' + pr.map(x => x.text).join(' / ') + ')');
       const tm = r.terms.filter(x => x.plan === pl);
       if (X[pl].trial) ok(tm.length > 0 && tm.every(x => x.text.includes(TRIAL(pl)) && x.text.includes(CANCEL)), k + ' ' + pl + ': trial terms and how to cancel next to the button (' + tm.map(x => x.text).join(' / ') + ')');
       else ok(tm.length > 0 && tm.every(x => /charged at checkout/i.test(x.text) && !/Free for 30 days/.test(x.text)), k + ' ' + pl + ': Lifetime says it is charged at checkout, no trial (' + tm.map(x => x.text).join(' / ') + ')');
@@ -125,8 +134,8 @@ const seed = () => {
   const ONE = await p.evaluate(() => { const keep = VI_PLANS.monthly.name; VI_PLANS.monthly.name = 'Zzz'; viPricePaint(); try { viWallPaint(); } catch (e) {} _refreshPioneerSettingsUI();
     const o = { cards: [...document.querySelectorAll('[data-plan-name="monthly"]')].map(e => e.textContent), n: document.querySelectorAll('[data-plan-name="monthly"]').length, tierNames: [...document.querySelectorAll('[data-tier-name]')].every(e => e.hasAttribute('data-plan-name')), inactive: document.getElementById('set-pioneer-inactive').textContent, allow: viShotAllowance() };
     VI_PLANS.monthly.name = keep; viPricePaint(); _refreshPioneerSettingsUI(); return o; });
-  ok(ONE.n >= 4 && ONE.cards.every(t => t === 'Zzz') && ONE.tierNames && /Zzz at £3\.99/.test(ONE.inactive) && /30 on Zzz or Pioneer/.test(ONE.allow), 'VI_PLANS is the one source of every plan name: the wall, Settings, the paywall, the crowdfund, the status line and the allowance line follow it (' + ONE.n + ' places)');
-  ok(/House builder Level 3 \(coming\)/.test(R.camp.pioneer) && /Your own 3D house design and AI house model/.test(R.camp.pioneer) && !/Family mode/.test(R.camp.pioneer), 'Pioneer lists the Pro features, with Level 3 as coming, on the crowdfund (family mode is Household now)');
+  ok(ONE.n >= 3 && ONE.cards.every(t => t === 'Zzz') && ONE.tierNames && /Zzz at £3\.99/.test(ONE.inactive) && /30 on Zzz or Pioneer/.test(ONE.allow), 'VI_PLANS is the one source of every plan name: the wall, Settings, the paywall, the crowdfund, the status line and the allowance line follow it (' + ONE.n + ' places)');
+  ok(/The Entrepreneur tab/.test(R.camp.pioneer) && /Your own 3D house design and AI house model/.test(R.camp.pioneer) && !/Family mode/.test(R.camp.pioneer), 'Pioneer lists the Pro features on the crowdfund, 3 bullets since 28 Nov (family mode is Household now)');
   let C = await clickAll();
   const trialKey = (pl) => X[pl].trial || X[pl].checkout;
   ok(C.length >= 8 && opens(C, trialKey).length === 0, 'alpha: Vaulter and Pioneer open the 30-day trial links, Lifetime the £99 link (' + opens(C, trialKey).join(' | ') + ')');
@@ -158,12 +167,17 @@ const seed = () => {
   for (const [k, want] of Object.entries(SURF)) for (const pl of want) {
     const pr = R[k].prices.filter(x => x.plan === pl);
     ok(pr.length > 0 && pr.every(x => re(X[pl].after).test(x.text) && !/after the beta/.test(x.text) && !re(X[pl].now).test(x.text)), k + ' ' + pl + ' (beta closed): ' + X[pl].after + ' alone (' + pr.map(x => x.text).join(' / ') + ')');
-    if (pl === 'annual') { const bt = R[k].buttons.filter(x => x.plan === pl); ok(bt.length && bt.every(x => !x.disabled && !/coming soon/i.test(x.text)), k + ' Pioneer yearly (beta closed): button enabled, no "coming soon" (' + bt.map(x => x.text).join(' / ') + ')'); }
+    if (X[pl].name === 'Pioneer') { const bt = R[k].buttons.filter(x => x.plan === pl); ok(bt.length && bt.every(x => x.disabled && /coming soon/i.test(x.text)), k + ' Pioneer yearly (beta closed): "Coming soon", disabled, until the owner pastes the £59.99 link (' + bt.map(x => x.text).join(' / ') + ')'); }
   }
   C = await clickAll();
-  ok(C.filter(c => c.plan === 'annual').length >= 3 && opens(C, pl => X[pl].full).length === 0, 'beta closed: Vaulter opens £5.99, Pioneer £79.99 and Lifetime £199 (' + opens(C, pl => X[pl].full).join(' | ') + ')');
+  const pio = C.filter(c => X[c.plan].name === 'Pioneer'), rest = C.filter(c => X[c.plan].name !== 'Pioneer');
+  ok(rest.length >= 5 && opens(rest, pl => X[pl].full).length === 0, 'beta closed: Vaulter opens £5.99 (or £49.99 a year) and Lifetime £199 (' + opens(rest, pl => X[pl].full).join(' | ') + ')');
+  ok(pio.length >= 3 && pio.every(c => !c.url) && pio.filter(c => c.surf === 'paywall').every(c => /coming soon/i.test(c.toast)), 'beta closed: Pioneer yearly opens nothing (its buttons are disabled; the paywall link says coming soon), its £59.99 link not yet pasted (' + pio.map(c => c.surf + ' ' + (c.url || c.toast || 'nothing')).join(' | ') + ')');
   // the "never a dead link" guard still holds for a plan whose link is blanked: nothing opens, the button says so
-  const S = await p.evaluate(() => { const keep = VI_STRIPE_LINKS.pioneer_year_after; VI_STRIPE_LINKS.pioneer_year_after = ''; viPricePaint(); const b = document.getElementById('camp-cta-pioneer'); const o = []; window.open = (u) => { o.push(u); }; const t = window.showToast; let msg = ''; window.showToast = (m) => { msg = m; }; showUpgrade('annual'); window.showToast = t; const r = { o, msg, dis: b.disabled, txt: b.textContent.trim() }; VI_STRIPE_LINKS.pioneer_year_after = keep; viPricePaint(); return r; });
+  // and once the owner pastes the £59.99 link, Pioneer yearly opens it
+  const PASTE = await p.evaluate(() => { VI_STRIPE_LINKS.pioneer_year_5999 = 'https://buy.stripe.com/test_5999'; viPricePaint(); const o = []; window.open = (u) => { o.push(u); }; showUpgrade('annual'); const b = document.getElementById('camp-cta-pioneer'); const r = { o, dis: b.disabled, txt: b.textContent.trim() }; VI_STRIPE_LINKS.pioneer_year_5999 = ''; viPricePaint(); return r; });
+  ok(PASTE.o.length === 1 && PASTE.o[0].indexOf('https://buy.stripe.com/test_5999?') === 0 && !PASTE.dis && !/coming soon/i.test(PASTE.txt), 'with the £59.99 link pasted, Pioneer yearly opens it (' + PASTE.o.join() + ' / ' + PASTE.txt + ')');
+  const S = await p.evaluate(() => { const keep = VI_STRIPE_LINKS.pioneer_year_5999; VI_STRIPE_LINKS.pioneer_year_5999 = ''; viPricePaint(); const b = document.getElementById('camp-cta-pioneer'); const o = []; window.open = (u) => { o.push(u); }; const t = window.showToast; let msg = ''; window.showToast = (m) => { msg = m; }; showUpgrade('annual'); window.showToast = t; const r = { o, msg, dis: b.disabled, txt: b.textContent.trim() }; VI_STRIPE_LINKS.pioneer_year_5999 = keep; viPricePaint(); return r; });
   ok(S.o.length === 0 && /coming soon/i.test(S.msg) && S.dis && /coming soon/i.test(S.txt), 'a plan with its link blanked opens nothing and says coming soon (' + S.msg + ' / ' + S.txt + ')');
 
   await b.close();

@@ -61,8 +61,8 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
       const doc = require('fs').readFileSync(require('path').join(__dirname, '..', 'docs', 'OFFER_AND_PRICING.md'), 'utf8');
       ok(!/false: tester prices do change after the beta/.test(doc) && /13 Nov/.test(doc.split('\n').filter(l => /Alpha pricing locked at signup/.test(l)).join(' ')), '3 docs/OFFER_AND_PRICING.md no longer says a subscriber\'s tester price changes after the beta (corrected 13 Nov)');
       // ── 4  the plans screen ──
-      const wall = await p.evaluate(() => document.getElementById('plan-wall').textContent.replace(/\s+/g, ' '));
-      ok(!/editing on/i.test(wall) && /The whole app/.test(wall), '4 the plans screen offers the whole app, with no "editing on"');
+      const wall = await p.evaluate(() => { viWallPaint(); return document.getElementById('plan-wall').textContent.replace(/\s+/g, ' '); });   // the bullets are painted from VI_PLAN_POINTS (28 Nov)
+      ok(!/editing on/i.test(wall) && /Full access to Vault-It base app/.test(wall), '4 the plans screen offers the whole app ("Full access to Vault-It base app", owner 19 Nov), with no "editing on"');
       // ── 5  the help answers ──
       const help = await p.evaluate(() => { const src = document.documentElement.innerHTML; const m = src.match(/q:'How long is the free trial\?'[^}]*a:'([^']*)'/); return m ? m[1] : ''; });
       ok(/30 days free/.test(help) && /card is taken at checkout/.test(help) && /first charged on day 31/.test(help) && !/no card/i.test(help), '5 the help answer on the free period says the card is taken at checkout and first charged on day 31');

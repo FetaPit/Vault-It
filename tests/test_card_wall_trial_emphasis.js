@@ -5,7 +5,7 @@
 //   2  every trial card's terms line has "Free for 30 days" in gold (the sentence itself is unchanged)
 //   3  Yearly tab: gold border and gold text, filled gold when chosen; Monthly tab: teal border and teal text, filled teal when chosen
 //   4  no sideways scroll, no page errors
-//   7  less text (owner, 19 Nov: "cut down on text a little"): the line under the sub title and the "figures are safe" line are short; the full trial terms stay on every card
+//   7  less text (owner, 19 Nov: "cut down on text a little"): the line under the sub title and the "figures are safe" line are short; the full trial terms stay on every card (behind "How billing works" since 28 Nov 2026; the Back Vault-It modal carries the same cards, so the selectors name #plan-wall)
 //   8  Vaulter's first bullet reads "Full access to Vault-It base app"; the bullets are more distinct: body-colour text and a teal ringed tick ("Make the bullet points more distinct")
 //   5  the lead is a larger sub title in Chakra Petch (owner, 19 Nov 2026: "Make the 30 day free trial sentence a larger sub title in Chakra Petch")
 //   6  on every plan card the price sits top right in the card's top row, at its first size (1.7rem) with room around it, clear of the name (owner, 19 Nov: "Move the price top right of each tile", then "First size was right ... more breathing space")
@@ -35,7 +35,7 @@ const MOCK = (sess) => `
       const col = (v) => { const e = document.createElement('i'); e.style.color = 'var(' + v + ')'; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; };
       const lead = document.getElementById('wall-lead'), hot = lead.querySelector('.vi-trial');
       const terms = [].map.call(document.querySelectorAll('#plan-wall .wall-plan-terms[data-plan-terms]'), (t) => { const h = t.querySelector('.vi-trial'); return { key: t.getAttribute('data-plan-terms'), text: t.textContent, hot: h ? h.textContent : '', col: h ? getComputedStyle(h).color : '' }; });
-      const tab = (k) => { const e = document.querySelector('.wall-bill-btn[data-bill="' + k + '"]'), s = getComputedStyle(e); return { pressed: e.getAttribute('aria-pressed'), border: s.borderTopColor, bw: s.borderTopWidth, color: s.color, bg: s.backgroundColor }; };
+      const tab = (k) => { const e = document.querySelector('#plan-wall .wall-bill-btn[data-bill="' + k + '"]'), s = getComputedStyle(e); return { pressed: e.getAttribute('aria-pressed'), border: s.borderTopColor, bw: s.borderTopWidth, color: s.color, bg: s.backgroundColor }; };
       return { gold: col('--gold'), teal: col('--teal'), ongold: col('--on-gold'), ontealc: col('--on-teal'), lead: lead.textContent.replace(/\s+/g, ' ').trim(), hot: hot ? hot.textContent : '', hotCol: hot ? getComputedStyle(hot).color : '', terms, year: tab('year'), month: tab('month'), sideways: document.documentElement.scrollWidth > innerWidth };
     });
     const layout = () => p.evaluate(() => {
@@ -63,7 +63,7 @@ const MOCK = (sess) => `
     const v1 = LA.lis.find((l) => /Vault-It base app|whole app/i.test(l.text));
     ok(!!v1 && v1.text === 'Full access to Vault-It base app' && !LA.lis.some((l) => l.text === 'The whole app'), T + '8 the Vaulter bullet reads "Full access to Vault-It base app" (' + (v1 ? v1.text : 'none') + ')');
     ok(LA.lis.length >= 8 && LA.lis.every((l) => l.color === LA.textCol && l.tickBw >= 1 && l.tickBorder === LA.tealCol && l.tickW >= 16 && l.tickRadius !== '0px'), T + '8 every bullet has body-colour text and a teal ringed round tick (' + LA.lis.length + ' bullets; text ' + (LA.lis[0] && LA.lis[0].color) + ', tick ' + (LA.lis[0] && LA.lis[0].tickW) + 'px, ring ' + (LA.lis[0] && LA.lis[0].tickBw) + 'px)');
-    await p.click('.wall-bill-btn[data-bill="month"]'); await p.waitForTimeout(200);
+    await p.click('#plan-wall .wall-bill-btn[data-bill="month"]'); await p.waitForTimeout(200);
     const LB = await layout();
     ok(LB.cards.every((c) => c.inTop && c.rightGap >= 0 && c.rightGap <= 24 && c.clear && c.inside), T + '6 the same with the monthly cards (' + LB.cards.map((c) => c.text.slice(0, 16)).join(' | ') + ')');
     const B = await grab();

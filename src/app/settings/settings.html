@@ -29,6 +29,8 @@
         <div class="set-tier-terms"><p><b><span data-plan-name="monthly">Vaulter</span> (monthly):</b> <span data-plan-terms="monthly"></span></p><p><b><span data-plan-name="annual">Pioneer</span> (yearly):</b> <span data-plan-terms="annual"></span></p><p><b><span data-plan-name="founder">Lifetime licence</span>:</b> <span data-plan-terms="founder"></span></p></div>
         <div class="set-plan-foot">
           <a class="set-btn primary" id="set-manage-plan" data-manage-plan href="https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00" target="_blank" rel="noopener" aria-label="Manage plan (opens in a new tab)" style="display:none">Manage plan</a>
+          <!-- the plan cards on every screen size: the Back Vault-It button is hidden on a phone (nav.css), so Settings opens the same cards (tester report, 20 Nov 2026) -->
+          <button class="set-btn" type="button" data-plan-buy data-open-plans onclick="closeSettings();viShowCampaign()">See the plans</button>
           <button class="set-btn" type="button" data-plan-buy onclick="closeSettings();showPaywall('assets')">Already paid?</button>
         </div>
         <div class="settings-hint" data-manage-plan style="margin-top:6px;display:none">Manage plan opens a secure Stripe page in a new tab. Enter your email, then the code Stripe sends you, to cancel at the end of the period, update your card or see your invoices.</div>

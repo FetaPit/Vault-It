@@ -12914,63 +12914,41 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
       <p class="vi-camp-sub">Vault-It is the financial operating system you own. Back the build early: lock in your price forever, and help shape what gets built next.</p>
     </div>
     <div class="vi-camp-body">
-      <!-- Tier cards -->
-      <div class="vi-camp-tiers">
-        <!-- Vaulter: the monthly plan (owner, 12 Nov 2026; Founder until 5 Nov, then Pioneer; tier key and icon still 'founder'). Names, prices, terms and buttons are painted from VI_PLANS by viPricePaint() -->
-        <div class="vi-camp-tier" data-tier-card="monthly">
-          <svg class="vi-tier-ic vi-tier-card" data-tier="founder" viewBox="-8 -2 110 140" aria-hidden="true"><use href="#tier-card-founder"/></svg>
-          <div class="vi-camp-tier-badge">Monthly</div>
-          <div class="vi-camp-tier-name" data-tier-name data-plan-name="monthly">Vaulter</div>
-          <div class="vi-camp-tier-price" id="camp-price-vaulter" data-plan-price="monthly">£5.99<span> a month</span></div>
-          <div class="vi-camp-tier-note vi-plan-terms" id="camp-note-vaulter" data-plan-terms="monthly"></div>
-          <ul class="vi-camp-tier-features">
-            <li>Dashboard &amp; KPIs</li>
-            <li>Journey map</li>
-            <li>House builder</li>
-            <li>Debt tracker</li>
-            <li>NW History</li>
-            <li>3D Vault</li>
-          </ul>
-          <button class="vi-camp-tier-cta vi-camp-cta-em" id="camp-cta-vaulter" data-plan="monthly" data-cta="Become a Vaulter →" data-cta-trial="Start 30 days free →" onclick="showUpgrade('monthly'); document.getElementById('vi-campaign-modal').classList.add('hidden')">Become a Vaulter →</button>
+      <!-- Plan cards: the same cards as the card wall (src/app/paywall/plan-wall.html), with the same Yearly / Monthly toggle, painted by the same
+           _viWallCard and viPricePaint from VI_PLANS and VI_PLAN_POINTS, so the modal and the wall always show the same plans, names, prices and
+           bullets (tester report, 20 Nov 2026: "the crowdfund modal shows 3 cards while the wall shows 5 plans, with different Vaulter features"). -->
+      <div class="wall-bill" role="group" aria-label="Billing period">
+        <button type="button" class="wall-bill-btn" data-bill="year" aria-pressed="true" onclick="viWallBilling('year')">Yearly</button>
+        <button type="button" class="wall-bill-btn" data-bill="month" aria-pressed="false" onclick="viWallBilling('month')">Monthly</button>
+      </div>
+      <div class="wall-plans vi-camp-plans">
+        <div class="wall-plan" data-tier-card="vaulter">
+          <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="founder" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-founder"/></svg>
+            <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="vaulter_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="vaulter_year"></p>
+          <ul class="wall-plan-list" data-plan-points="vaulter"></ul>
+          <button class="wall-cta" type="button" id="camp-cta-vaulter" data-plan="vaulter_year" data-cta="Become a Vaulter →" data-cta-trial="Start 30 days free →" onclick="viCampChoose(this.getAttribute('data-plan'))">Become a Vaulter →</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="vaulter_year"></p></details>
         </div>
-        <!-- Pioneer: the yearly plan, Pro (owner, 4 Nov 2026) -->
-        <div class="vi-camp-tier vi-camp-featured" data-tier-card="annual">
-          <svg class="vi-tier-ic vi-tier-card" data-tier="pioneer" viewBox="-8 -2 110 140" aria-hidden="true"><use href="#tier-card-pioneer"/></svg>
-          <div class="vi-camp-tier-badge">Pro</div>
-          <div class="vi-camp-tier-name" data-tier-name data-plan-name="annual">Pioneer</div>
-          <div class="vi-camp-tier-price" id="camp-price-pioneer" data-plan-price="annual">£59.99<span> a year</span></div>
-          <div class="vi-camp-tier-note">Renews at the same price as long as you stay subscribed.</div>
-          <div class="vi-camp-tier-note vi-plan-terms" data-plan-terms="annual"></div>
-          <ul class="vi-camp-tier-features">
-            <li>Everything in Vaulter</li>
-            <li>Entrepreneur tab</li>
-            <li>Your own 3D house design and AI house model</li>
-            <li class="vi-dim">House builder Level 3 (coming)</li>
-            <li>Early access and roadmap voting</li>
-            <li>Backer credit</li>
-          </ul>
-          <button class="vi-camp-tier-cta vi-camp-cta-em" id="camp-cta-pioneer" data-plan="annual" data-cta="Become a Pioneer →" data-cta-trial="Start 30 days free →" onclick="showUpgrade('annual'); document.getElementById('vi-campaign-modal').classList.add('hidden')">Become a Pioneer →</button>
+        <div class="wall-plan" data-tier-card="pioneer">
+          <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="pioneer" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-pioneer"/></svg>
+            <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="pioneer_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="pioneer_year"></p>
+          <ul class="wall-plan-list" data-plan-points="pioneer"></ul>
+          <button class="wall-cta" type="button" id="camp-cta-pioneer" data-plan="pioneer_year" data-cta="Become a Pioneer →" data-cta-trial="Start 30 days free →" onclick="viCampChoose(this.getAttribute('data-plan'))">Become a Pioneer →</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="pioneer_year"></p></details>
         </div>
-        <!-- Lifetime licence: one payment, charged at checkout, 100 places -->
-        <div class="vi-camp-tier vi-camp-gold-tier" data-tier-card="founder">
-          <svg class="vi-tier-ic vi-tier-card" data-tier="lifetime" viewBox="-8 -2 110 140" aria-hidden="true"><use href="#tier-card-lifetime"/></svg>
-          <div class="vi-camp-tier-badge" id="camp-founder-slots">100 places</div>
-          <div class="vi-camp-tier-name" data-tier-name data-plan-name="founder">Lifetime licence</div>
-          <div class="vi-camp-tier-price" id="camp-price-founder" data-plan-price="founder">£149<span> once</span></div>
-          <div class="vi-camp-tier-note">One payment for Pro for the life of the Vault-It service. AI extras have a monthly allowance. 14 days to change your mind.</div>
-          <div class="vi-camp-tier-note vi-plan-terms" data-plan-terms="founder"></div>
-          <ul class="vi-camp-tier-features">
-            <li>Pro for the life of the service</li>
-            <li>Lifetime badge in app</li>
-            <li>Name in credits</li>
-            <li>Priority feature votes</li>
-            <li>Lifetime holders' channel</li>
-            <li>Direct roadmap input</li>
-          </ul>
-          <button class="vi-camp-tier-cta vi-camp-cta-gold" id="camp-cta-founder" data-plan="founder" data-cta="Get a Lifetime licence →" onclick="showUpgrade('founder'); document.getElementById('vi-campaign-modal').classList.add('hidden')">Get a Lifetime licence →</button>
+        <div class="wall-plan" data-tier-card="founder">
+          <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="lifetime" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg>
+            <div><div class="wall-plan-when" id="camp-founder-slots">100 places</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="founder"></p>
+          <ul class="wall-plan-list" data-plan-points="founder"></ul>
+          <button class="wall-cta wall-cta-gold" type="button" id="camp-cta-founder" data-plan="founder" data-cta="Get a Lifetime licence →" onclick="viCampChoose('founder')">Get a Lifetime licence →</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
-      <p style="font-size:max(.44rem,var(--vi-fs-1));color:var(--t3);text-align:center;line-height:1.6">Secure checkout via Stripe · To cancel a subscription, email hello@vault-it.co · One payment for the Lifetime licence<br>Questions? <a href="mailto:hello@vault-it.co" style="color:var(--em)">hello@vault-it.co</a></p>
+      <p class="vi-camp-foot">Secure checkout via Stripe · To cancel a subscription, email hello@vault-it.co · Questions? <a href="mailto:hello@vault-it.co" style="color:var(--em)">hello@vault-it.co</a></p>
+      <p class="vi-camp-fca">Not regulated by the FCA. Not financial advice.</p>
     </div>
   </div>
 </div>
@@ -13070,9 +13048,8 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 #plan-wall .vi-trial{color:var(--gold);font-weight:700}
 .wall-bill-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .wall-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 12px}
-.wall-plan-sub{font-size:13.5px;line-height:1.5;color:var(--muted);margin:0 0 8px}
-.wall-plan-sub b{color:var(--text);font-weight:600}
-.wall-save{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--teal);color:var(--teal-deep,var(--teal));font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;white-space:nowrap}
+/* owner, 28 Nov 2026, the minimal card: one line under the price ("Free for 30 days. Cancel any time." / "One payment.") */
+.wall-plan-line{font-size:14px;line-height:1.45;color:var(--text);margin:0 0 14px}
 .wall-keep{font-size:14px;line-height:1.55;color:var(--text);max-width:64ch;margin:0 0 14px}
 .wall-plan-soon{margin:0 0 18px;padding:14px 16px}
 .wall-plan-soon .wall-plan-terms{margin:4px 0 0;color:var(--muted)}
@@ -13086,9 +13063,20 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 /* owner, 19 Nov 2026: the price top right of each tile, the first size (1.7rem) with more room around it */
 .wall-plan-price{flex:none;margin-left:auto;padding-left:8px;text-align:right;font-family:var(--font-display);font-weight:800;font-size:1.7rem;line-height:1.15;color:var(--teal)}
 .wall-plan[data-tier-card="founder"] .wall-plan-price{color:var(--gold)}
-.wall-plan-price>span{display:block;font-family:var(--font-body);font-weight:500;font-size:13px;line-height:1.35;color:var(--muted);margin:6px 0 0}
-.wall-plan-price .vi-tier-after{font-size:13px!important;color:var(--muted)!important}
+.wall-plan-price .vi-unit{font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--muted);margin-left:1px}
+/* the after-beta price, struck through and labelled "after beta" (owner, 28 Nov 2026); a figure under 18 px, so Share Tech Mono */
+.wall-plan-price .vi-tier-after{display:block;margin:6px 0 0;font-family:var(--font-mono)!important;font-weight:400;font-size:13px!important;line-height:1.35;color:var(--muted)!important;white-space:nowrap}
+.wall-plan-price .vi-tier-after s{text-decoration-thickness:1.5px}
+.vi-tier-after .vi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wall-plan-terms{font-size:13.5px;line-height:1.5;color:var(--text);margin:0 0 12px}
+/* "How billing works": the full terms behind a small disclosure under the button (owner's picked layout, 28 Nov 2026) */
+.wall-terms{margin:6px 0 0;font-size:13.5px}
+.wall-terms>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.wall-terms>summary::-webkit-details-marker{display:none}
+.wall-terms>summary::after{content:'+';display:inline-block;margin-left:6px;font-family:var(--font-mono)}
+.wall-terms[open]>summary::after{content:'\2212'}
+.wall-terms>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wall-terms .wall-plan-terms{margin:2px 0 0;color:var(--muted)}
 /* owner, 19 Nov 2026: "Make the bullet points more distinct": body-colour text, a teal ringed round tick */
 .wall-plan-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.35;color:var(--text)}
 .wall-plan-list li{display:flex;gap:10px;align-items:flex-start;color:var(--text)}
@@ -13132,29 +13120,31 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <button type="button" class="wall-bill-btn" data-bill="month" aria-pressed="false" onclick="viWallBilling('month')">Monthly</button>
       </div>
       <div class="wall-plans">
+        <!-- the minimal card (owner, 28 Nov 2026): name and icon, the price with the after-beta price struck, one line, 3 bullets (VI_PLAN_POINTS), one button,
+             "How billing works" holding the full terms. The Back Vault-It modal (offer-modals.html) carries the same cards, painted by the same _viWallCard. -->
         <div class="wall-plan" data-tier-card="vaulter">
           <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="founder" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-founder"/></svg>
             <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="vaulter_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
-          <p class="wall-plan-sub" data-wall-sub></p>
-          <p class="wall-plan-terms" data-plan-terms="vaulter_year"></p>
-          <ul class="wall-plan-list"><li>Full access to Vault-It base app</li><li>All six house types, Levels 1 and 2</li><li>AI screenshot reader, 30 a month</li></ul>
+          <p class="wall-plan-line" data-plan-line="vaulter_year"></p>
+          <ul class="wall-plan-list" data-plan-points="vaulter"></ul>
           <button class="wall-cta" type="button" data-plan="vaulter_year" data-cta="Choose Vaulter" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Vaulter</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="vaulter_year"></p></details>
         </div>
         <div class="wall-plan" data-tier-card="pioneer">
           <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="pioneer" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-pioneer"/></svg>
             <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="pioneer_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
-          <p class="wall-plan-sub" data-wall-sub></p>
-          <p class="wall-plan-terms" data-plan-terms="pioneer_year"></p>
-          <ul class="wall-plan-list"><li>Everything in Vaulter</li><li>The Entrepreneur tab</li><li>Your own 3D house design and AI house model</li><li>House builder Level 3 (coming)</li><li>Early access to new features and roadmap voting</li></ul>
+          <p class="wall-plan-line" data-plan-line="pioneer_year"></p>
+          <ul class="wall-plan-list" data-plan-points="pioneer"></ul>
           <button class="wall-cta" type="button" data-plan="pioneer_year" data-cta="Choose Pioneer" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Pioneer</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="pioneer_year"></p></details>
         </div>
         <div class="wall-plan" data-tier-card="founder">
           <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="lifetime" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg>
-            <div><div class="wall-plan-when">One payment</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-plan-price="founder"></div></div>
-          <p class="wall-plan-sub" data-wall-sub></p>
-          <p class="wall-plan-terms" data-plan-terms="founder"></p>
-          <ul class="wall-plan-list"><li>The whole app for the life of the service, Pioneer features included</li><li>Lifetime badge and name in credits</li><li>Priority requests</li><li>AI screenshot reader, 10 a month</li><li>100 places</li></ul>
+            <div><div class="wall-plan-when">100 places</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="founder"></p>
+          <ul class="wall-plan-list" data-plan-points="founder"></ul>
           <button class="wall-cta wall-cta-gold" type="button" data-plan="founder" data-cta="Get a Lifetime licence" onclick="viWallChoose('founder')">Get a Lifetime licence</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
       <p class="wall-keep" id="wall-keep"></p>
@@ -14428,6 +14418,8 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <div class="set-tier-terms"><p><b><span data-plan-name="monthly">Vaulter</span> (monthly):</b> <span data-plan-terms="monthly"></span></p><p><b><span data-plan-name="annual">Pioneer</span> (yearly):</b> <span data-plan-terms="annual"></span></p><p><b><span data-plan-name="founder">Lifetime licence</span>:</b> <span data-plan-terms="founder"></span></p></div>
         <div class="set-plan-foot">
           <a class="set-btn primary" id="set-manage-plan" data-manage-plan href="https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00" target="_blank" rel="noopener" aria-label="Manage plan (opens in a new tab)" style="display:none">Manage plan</a>
+          <!-- the plan cards on every screen size: the Back Vault-It button is hidden on a phone (nav.css), so Settings opens the same cards (tester report, 20 Nov 2026) -->
+          <button class="set-btn" type="button" data-plan-buy data-open-plans onclick="closeSettings();viShowCampaign()">See the plans</button>
           <button class="set-btn" type="button" data-plan-buy onclick="closeSettings();showPaywall('assets')">Already paid?</button>
         </div>
         <div class="settings-hint" data-manage-plan style="margin-top:6px;display:none">Manage plan opens a secure Stripe page in a new tab. Enter your email, then the code Stripe sends you, to cancel at the end of the period, update your card or see your invoices.</div>
@@ -15132,7 +15124,7 @@ body.vi-wide #nwChart { height: 300px !important; }
    48 px on the paywall, the full card 88 px wide on the crowdfund. The later price sits under the price as "£X after the beta". */
 .vi-tier-ic { display:block; flex:none; width:56px; height:56px; margin:0 0 8px; }
 .vi-tier-lock { display:block; flex:none; box-sizing:border-box; width:56px; height:56px; padding:15px; margin:0 0 8px; border:2px dashed var(--bd); border-radius:50%; color:var(--t3); --vi-sw:1.4; }
-[data-plan-price] .vi-tier-after { display:block; font-family:'DM Sans',sans-serif; font-size:max(.44rem,var(--vi-fs-1)); font-weight:400; letter-spacing:0; opacity:1; color:var(--t2); margin-top:4px; line-height:1.3; }
+[data-plan-price] .vi-tier-after { display:block; font-family:'Share Tech Mono',monospace; font-size:max(.44rem,var(--vi-fs-1)); font-weight:400; letter-spacing:0; opacity:1; color:var(--t2); margin-top:4px; line-height:1.3; }
 .vi-camp-tier .vi-tier-card { width:88px; height:112px; margin:0 0 4px; }
 .vi-plan-off { opacity:.6; cursor:not-allowed !important; }
 /* the terms next to each plan button (I2, owner 4 Nov evening): the alpha trial in full, or charged at checkout; how to cancel */
@@ -15212,7 +15204,7 @@ body.vi-wide #nwChart { height: 300px !important; }
 }
 #vi-campaign-modal.hidden { display: none; }
 .vi-camp-wrap {
-  width: 100%; max-width: 660px;
+  width: 100%; max-width: 1040px;   /* the card wall's three cards side by side (28 Nov 2026) */
   background: rgb(var(--panel-rgb) / .98);
   border: 1px solid var(--bd); border-radius: 12px;
   overflow: hidden;
@@ -15273,7 +15265,12 @@ body.vi-wide #nwChart { height: 300px !important; }
   border-radius: 4px; transition: width .6s ease;
 }
 .vi-camp-bar-lbl { font-size:max(.44rem,var(--vi-fs-1)); color:var(--t3); text-align:right; }
-/* Tier cards */
+/* Plan cards: the card wall's own cards and toggle (src/app/paywall/plan-wall.html styles them), since 28 Nov 2026 */
+#vi-campaign-modal .vi-camp-plans { margin-bottom: 16px; }
+#vi-campaign-modal .vi-trial { color: var(--gold); font-weight: 700; }
+.vi-camp-foot { font-size: 13px; color: var(--t3); text-align: center; line-height: 1.6; margin: 0 0 6px; }
+.vi-camp-fca { font-size: 13px; color: var(--muted, var(--t3)); text-align: center; margin: 0; }
+/* Tier cards (the older crowdfund cards; no longer in the markup) */
 .vi-camp-tiers { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
 .vi-camp-tier {
   background: rgb(var(--ink-rgb) / .025);
@@ -27127,27 +27124,22 @@ function viPlanGate() {
 function _viWallSay(msg) { var st = document.getElementById('wall-status'); if (st) st.textContent = msg || ''; }
 // names, prices, terms and buttons from the one source (VI_PLANS); who is signed in
 // The cards (owner, 13 Nov 2026): Vaulter and Pioneer each in yearly or monthly (a toggle, yearly first), the Lifetime licence, and Household as coming soon with no button.
-// A yearly price leads with the yearly total, then the monthly figure it works out at; "Save X%" only where it is true (viPlanSave); a beta price carries the date the beta
-// closes beside it and the price after it (never struck through).
+// The minimal card (owner, 28 Nov 2026: "reduce the amount of copy to a minimum as its to complex to scan"): the price now with the after-beta price struck
+// through (viPriceHtml), one line (viPlanLine), 3 bullets (VI_PLAN_POINTS), one button, and the full terms behind "How billing works". The "works out at",
+// "Save X%" and "Beta price until ..." lines are gone from the card: the struck price carries the later price, and the date is in #wall-keep.
+// The same cards sit in the Back Vault-It modal; both are painted here, so they always show the same plans, names, prices and bullets.
 var _viWallBill = 'year';
 function viWallBilling(b) { _viWallBill = b === 'month' ? 'month' : 'year'; viWallPaint(); }
 function _viWallCard(card) {
   var tier = card.getAttribute('data-tier-card'), key = tier === 'founder' ? 'founder' : tier + '_' + _viWallBill, P = VI_PLANS[key]; if (!P) return;
   var q = function (sel) { return card.querySelector(sel); };
-  var beta = viPlanTester(key), sub = q('[data-wall-sub]'), html = [];
-  if (tier !== 'founder') {
-    var nm = q('[data-plan-name]'), tm = q('[data-plan-terms]'), btn = q('[data-plan]'), when = q('[data-wall-when]'), pr = q('[data-wall-price]');
-    if (nm) nm.setAttribute('data-plan-name', key); if (tm) tm.setAttribute('data-plan-terms', key); if (btn) btn.setAttribute('data-plan', key);
-    if (when) when.textContent = P.billing === 'year' ? 'Yearly' : 'Monthly';
-    if (pr) pr.innerHTML = viPlanPrice(key) + '<span>' + P.per + (P.billing === 'year' ? ', billed once' : '') + '</span>';
-    if (P.billing === 'year') { var save = viPlanSave(key); html.push('Works out at <b>' + viPlanPerMonth(key) + ' a month</b>' + (save ? ' <span class="wall-save">Save ' + save + '%</span>' : '')); }
-  }
-  // the Lifetime card already says "£199 after the beta" under its price (viPricePaint), so it only adds the date
-  if (beta) html.push('Beta price until ' + VI_BETA_ENDS_ON + (P.billing === 'once' ? '.' : ', then ' + viMoney(P.price) + P.per + '.'));
-  if (sub) { sub.innerHTML = html.join('<br>'); sub.style.display = html.length ? '' : 'none'; }
+  ['data-plan-name', 'data-plan-line', 'data-plan-terms', 'data-plan'].forEach(function (a) { var el = q('[' + a + ']'); if (el) el.setAttribute(a, key); });
+  var when = q('[data-wall-when]'), pr = q('[data-wall-price]');
+  if (when) when.textContent = P.billing === 'year' ? 'Yearly' : 'Monthly';
+  if (pr) pr.innerHTML = viPriceHtml(key);   // constants only (money and units)
 }
 function viWallPaint() {
-  try { [].forEach.call(document.querySelectorAll('#plan-wall .wall-plan[data-tier-card]'), _viWallCard); } catch (e) {}
+  try { [].forEach.call(document.querySelectorAll('.wall-plans .wall-plan[data-tier-card]'), _viWallCard); } catch (e) {}   // the wall and the Back Vault-It modal
   try { [].forEach.call(document.querySelectorAll('.wall-bill-btn'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-bill') === _viWallBill ? 'true' : 'false'); }); } catch (e) {}
   try { viPricePaint(); } catch (e) {}   // names, prices, terms and buttons, all from VI_PLANS
   try {
@@ -30756,26 +30748,32 @@ window.viTiles3D = {
 var VI_STRIPE_LINKS = {
   monthly_trial:     'https://buy.stripe.com/8x2fZbgpMdjjgdv5KK2VG08',   // Vaulter £3.99 a month, alpha testers: 30-day free trial, card taken now, first charge on day 31
   monthly_tester:    'https://buy.stripe.com/aFacMZa1odjj1iB3CC2VG09',   // Vaulter £3.99 a month, charged at checkout (beta price, not on the alpha trial)
-  monthly:           'https://buy.stripe.com/4gM9AN3D0gvv5yR7SS2VG00',   // RETIRED, no plan uses it (13 Nov 2026): it sits on the Pioneer product. Vaulter after the beta is vaulter_month. Switched off 1 Jan 2027
+  monthly:           'https://buy.stripe.com/4gM9AN3D0gvv5yR7SS2VG00',   // RETIRED, no plan uses it (13 Nov 2026): it sits on the Pioneer product. Vaulter after the beta is vaulter_month. Switched off at launch, 22 Feb 2027
   annual_trial:      'https://buy.stripe.com/3cI14hc9w1ABe5na102VG0a',   // Pioneer £49.99 a year, alpha testers: 30-day free trial, card taken now, first charge on day 31
   annual:            'https://buy.stripe.com/dRm3cp6Pccff2mFa102VG02',   // Pioneer £49.99 a year, charged at checkout (beta price, not on the alpha trial)
-  annual_after_beta: 'https://buy.stripe.com/cNidR3b5s3IJ0ex2yy2VG0c',   // RETIRED, no plan uses it (13 Nov 2026): the £59.99 yearly Pioneer link. Pioneer yearly after the beta is pioneer_year (£79.99). Switched off 1 Jan 2027
+  annual_after_beta: 'https://buy.stripe.com/cNidR3b5s3IJ0ex2yy2VG0c',   // RETIRED, no plan uses it (13 Nov 2026): the older £59.99 yearly Pioneer link (it predates the 13 Nov tier metadata; check its trial before any reuse). Pioneer yearly after the beta is pioneer_year_5999 (£59.99, 28 Nov). Switched off at launch, 22 Feb 2027
   founder_tester:    'https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b',   // Lifetime licence £99 once, charged at checkout, 100 places
-  founder:           'https://buy.stripe.com/eVq28l0qO6UV3qJc982VG05',   // RETIRED, no plan uses it (13 Nov 2026): the £149 Lifetime link. After the beta it is founder_after_beta (£199). Switched off 1 Jan 2027
+  founder:           'https://buy.stripe.com/eVq28l0qO6UV3qJc982VG05',   // RETIRED, no plan uses it (13 Nov 2026): the £149 Lifetime link. After the beta it is founder_after_beta (£199). Switched off at launch, 22 Feb 2027
   // 13 Nov 2026, the plan cards (owner: "Go with plan cards"; docs/OFFER_AND_PRICING.md "Stripe as set up on 13 Nov 2026"). All carry 30 days free, card taken now,
   // first charge on day 31 (Lifetime: no trial), metadata tier + interval for the stripe-webhook, and sit OFF in Stripe until the app that uses them is released.
-  // Beta links are what the beta buys; the after-beta links are in config and are reached only when the beta has closed (31 Dec 2026, VI_BETA_OPEN).
+  // Beta links are what the beta buys; the after-beta links are in config and are reached only when the beta has closed (at launch, 22 Feb 2027, VI_BETA_OPEN).
   vaulter_year_beta:   'https://buy.stripe.com/aFa3cpddAa774uN5KK2VG0d',   // Vaulter £39.99 a year (beta)
   vaulter_year:        'https://buy.stripe.com/fZu8wJ0qOcff9P7flk2VG0e',   // Vaulter £49.99 a year (after the beta)
   vaulter_month_after: 'https://buy.stripe.com/eVq7sF2yWdjje5n4GG2VG0f',   // Vaulter £5.99 a month (after the beta)
   pioneer_month_beta:  'https://buy.stripe.com/8x2cMZflI3IJ0ex1uu2VG0g',   // Pioneer £5.99 a month (beta)
-  pioneer_month:       'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h',   // Pioneer £9.99 a month (after the beta)
-  pioneer_year_after:  'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i',   // Pioneer £79.99 a year (after the beta)
-  founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j'    // Lifetime licence £199 once (after the beta), Stripe stops the link after 100 payments
+  pioneer_month:       'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £9.99 a month. After the beta Pioneer monthly is pioneer_month_799 (£7.99)
+  pioneer_year_after:  'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £79.99 a year. After the beta Pioneer yearly is pioneer_year_5999 (£59.99)
+  founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',   // Lifetime licence £199 once (after the beta), Stripe stops the link after 100 payments
+  // Owner, 28 Nov 2026 (second round): after the beta Pioneer is £7.99 a month and £59.99 a year. Neither link exists yet: owner to paste the
+  // buy.stripe.com link (30 days free, card taken now, metadata tier pioneer + interval month / year, like the 13 Nov links). Until then, with the
+  // beta closed, the Pioneer buttons say "Coming soon" (viPlanLink returns ''), so no wrong price can be charged; during the beta the beta links are used.
+  pioneer_month_799:   '',   // Pioneer £7.99 a month (after the beta): owner to paste the buy.stripe.com link
+  pioneer_year_5999:   ''    // Pioneer £59.99 a year (after the beta): owner to paste the buy.stripe.com link
 };
 // The one source for every plan surface and every plan name (owner, 13 Nov 2026: "Vaulter is always going to be the tier without additional pro features,
 // with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Lifetime licence, owner 12 Nov). Prices from the
-// pricing session's table of 13 Nov (docs/OFFER_AND_PRICING.md): price = after the beta, tester = beta price while the beta is open (it closes 31 Dec 2026).
+// pricing session's table of 13 Nov (docs/OFFER_AND_PRICING.md), Pioneer after the beta changed on 28 Nov (£7.99 a month, £59.99 a year): price = after
+// the beta, tester = beta price while the beta is open (it closes at launch, 22 Feb 2027).
 // Five plans: vaulter_month, vaulter_year, pioneer_month, pioneer_year, founder. Household is shown as coming soon and has no plan here, so it has no button.
 // link / testerLink / trialLink = the VI_STRIPE_LINKS key that charges it; trialAfter = the after-beta link also takes a card with 30 days free; tierId / billing =
 // what the server records (profiles.tier, profiles.billing); tier = the icon. monthly and annual stay as aliases of vaulter_month and pioneer_year for the
@@ -30783,13 +30781,20 @@ var VI_STRIPE_LINKS = {
 var VI_PLANS = {
   vaulter_month: { tierId: 'vaulter', billing: 'month', price: 5.99,  tester: 3.99,  per: ' a month', short: '/mo', link: 'vaulter_month_after', testerLink: 'monthly_tester',    trialLink: 'monthly_trial',      trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
   vaulter_year:  { tierId: 'vaulter', billing: 'year',  price: 49.99, tester: 39.99, per: ' a year',  short: '/yr', link: 'vaulter_year',        testerLink: 'vaulter_year_beta', trialLink: 'vaulter_year_beta',  trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
-  pioneer_month: { tierId: 'pioneer', billing: 'month', price: 9.99,  tester: 5.99,  per: ' a month', short: '/mo', link: 'pioneer_month',       testerLink: 'pioneer_month_beta', trialLink: 'pioneer_month_beta', trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
-  pioneer_year:  { tierId: 'pioneer', billing: 'year',  price: 79.99, tester: 49.99, per: ' a year',  short: '/yr', link: 'pioneer_year_after',  testerLink: 'annual',            trialLink: 'annual_trial',       trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
+  pioneer_month: { tierId: 'pioneer', billing: 'month', price: 7.99,  tester: 5.99,  per: ' a month', short: '/mo', link: 'pioneer_month_799',   testerLink: 'pioneer_month_beta', trialLink: 'pioneer_month_beta', trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
+  pioneer_year:  { tierId: 'pioneer', billing: 'year',  price: 59.99, tester: 49.99, per: ' a year',  short: '/yr', link: 'pioneer_year_5999',   testerLink: 'annual',            trialLink: 'annual_trial',       trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
   founder:       { tierId: 'founder', billing: 'once',  price: 199,   tester: 99,    per: ' once',    short: ' once', link: 'founder_after_beta', testerLink: 'founder_tester', name: 'Lifetime licence', tier: 'lifetime' }
 };
 VI_PLANS.monthly = VI_PLANS.vaulter_month; VI_PLANS.annual = VI_PLANS.pioneer_year;
 // the order the cards show them in
 var VI_PLAN_KEYS = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year', 'founder'];
+// the three bullets on every plan card, the wall and the Back Vault-It modal alike (owner, 28 Nov 2026: "reduce the amount of copy to a minimum", picked
+// layout "3 short bullets"). Chosen from the 19 Nov card lists, shortened, nothing new claimed. Painted as text by viPricePaint into [data-plan-points].
+var VI_PLAN_POINTS = {
+  vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 30 a month'],
+  pioneer: ['Everything in Vaulter', 'The Entrepreneur tab', 'Your own 3D house design and AI house model'],
+  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 10 a month', 'Lifetime badge and name in credits']
+};
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
 // invoice history, no plan switching). This is its hosted login page: the person enters their email and Stripe sends a code. A plain link, no fetch, nothing
@@ -30804,19 +30809,21 @@ function viManagePlanPaint() {
 }
 // The app is in beta, so every account counts as an alpha tester until the profile carries a tester flag (secure paid gateway, queued);
 // a device can also be marked with vi_beta ('false' = not on the alpha trial, still on beta prices while the beta is open).
-// The beta closes on 31 December 2026 (owner, 13 Nov 2026) and the beta links are switched off in Stripe on 1 January 2027, so the app switches to the
-// after-beta prices and links at the same moment, by the clock (UTC midnight = UK midnight in winter). The date is shown beside every beta price.
-var VI_BETA_ENDS_ON = '31 December 2026';
-var VI_BETA_OPEN = Date.now() < Date.parse('2027-01-01T00:00:00Z');
+// The beta closes at launch (owner, 28 Nov 2026: the beta prices end at launch, 22 Feb 2027, not 31 Dec 2026): beta prices are on sale up to and
+// including 21 February 2027 and the beta links are switched off in Stripe on 22 February 2027, so the app switches to the after-beta prices and links at
+// the same moment, by the clock (UTC midnight = UK midnight in February, GMT). The plans screen says the date (#wall-keep).
+var VI_BETA_ENDS_ON = '22 February 2027';
+var VI_BETA_OPEN = Date.now() < Date.parse('2027-02-22T00:00:00Z');
 function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false') return false; return VI_BETA_OPEN || localStorage.getItem('vi_beta') === 'true'; } catch (e) { return VI_BETA_OPEN; } }
 function viMoney(v) { return '£' + v.toFixed(2).replace(/\.00$/, ''); }   // £5.99, but £99 and £149, not £99.00
-function viPlanTester(plan) { return !!(VI_BETA_OPEN && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes 31 Dec 2026; after that everyone sees the full price)
+function viPlanTester(plan) { return !!(VI_BETA_OPEN && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price)
 // the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter)
 function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && viBetaTester() && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
 // the yearly price shown as a monthly figure, and the saving against twelve months of the same tier's monthly plan at the same stage (beta against beta, after against after).
-// The saving is rounded DOWN to a whole per cent so it is never overstated (owner, 13 Nov: only where true; beta Vaulter 16%, Pioneer 30%; after the beta 30% and 33%).
+// The saving is rounded DOWN to a whole per cent so it is never overstated (owner, 13 Nov: only where true; beta Vaulter 16%, Pioneer 30%; after the beta 30% and 37%,
+// Pioneer at £59.99 against 12 x £7.99 = £95.88). The minimal cards of 28 Nov no longer show it; kept for other surfaces.
 function viPlanNow(plan) { var P = VI_PLANS[plan]; return P ? (viPlanTester(plan) ? P.tester : P.price) : 0; }
 function viPlanPerMonth(plan) { var P = VI_PLANS[plan]; return P && P.billing === 'year' ? viMoney(Math.round(viPlanNow(plan) / 12 * 100) / 100) : ''; }
 function viPlanSave(plan) {
@@ -30829,27 +30836,54 @@ function viPlanLabel(plan) {   // for sentences: "£49.99 a year while in beta, 
   var P = VI_PLANS[plan];
   return viPlanTester(plan) ? viMoney(P.tester) + P.per + ' while in beta, ' + viMoney(P.price) + ' after' : viMoney(P.price) + P.per;
 }
-// the terms next to every plan button, plain and in full (UK rules for a free trial that takes a card)
+// the full terms of every plan, plain and in full (UK rules for a free trial that takes a card): behind "How billing works" on each card (28 Nov 2026), next to the buttons in Settings
 function viPlanTerms(plan) {
   var P = VI_PLANS[plan], now = viPlanPrice(plan), cancel = 'To cancel, email ' + VI_CANCEL_EMAIL + '.';
-  if (plan === 'founder') return 'One payment, charged at checkout.';
+  // UK Consumer Contracts Regulations: the 14-day cancellation information must be given for the one-off digital purchase (docs/OFFER_AND_PRICING.md)
+  if (plan === 'founder') return 'One payment for the life of the Vault-It service, charged at checkout. You have 14 days to change your mind: email ' + VI_CANCEL_EMAIL + '.';
   if (viPlanTrial(plan)) return 'Free for ' + P.trialDays + ' days, then ' + now + P.per + '. Your card is taken now and first charged on day ' + (P.trialDays + 1) + '. Cancel before then and you pay nothing. ' + cancel;
   return now + P.per + ', charged at checkout. ' + cancel;
 }
-// paints every plan name ([data-plan-name]), price ([data-plan-price]), terms line ([data-plan-terms]) and button ([data-plan]) on every surface: the price this
-// account pays now, for beta prices the later price as "£X after the beta" (never struck through), and the trial or checkout terms.
+// the price on every plan card and button: the price this account pays now with its unit, and while the beta is open the after-beta price
+// struck through and labelled as a later price, never "was" (owner, 28 Nov 2026: "show the original amount struck out"; every struck price is
+// one the app really charges after the beta, VI_PLANS.price). Screen readers hear "£5.99 after the beta" (the struck pair is hidden from them).
+// Built from constants only (money and units), so it is safe as markup.
+// Hand-worked: Pioneer yearly in the beta -> "£49.99", unit "/yr", then £59.99 struck (an s element) with "after beta"; after the beta "£59.99" and "/yr" alone.
+function viPriceHtml(plan) {
+  var P = VI_PLANS[plan]; if (!P) return '';
+  var h = viPlanPrice(plan) + '<span class="vi-unit">' + P.short + '</span>';
+  if (viPlanTester(plan)) { var later = viMoney(P.price);
+    h += '<span class="vi-tier-after"><s aria-hidden="true">' + later + '</s><span aria-hidden="true"> after beta</span><span class="vi-sr">' + later + ' after the beta</span></span>'; }
+  return h;
+}
+// the one line under the price on a plan card (owner's picked layout, 28 Nov 2026): a trial says "Free for 30 days. Cancel any time.", the Lifetime
+// licence "One payment."; a plan charged at checkout says so; a plan with no link yet has no line (its button says "Coming soon").
+function viPlanLine(plan) {
+  var P = VI_PLANS[plan]; if (!P || !viPlanLink(plan)) return '';
+  if (P.billing === 'once') return 'One payment.';
+  return viPlanTrial(plan) ? 'Free for ' + P.trialDays + ' days. Cancel any time.' : 'Charged at checkout. Cancel any time.';
+}
+// paints every plan name ([data-plan-name]), price ([data-plan-price], viPriceHtml), one line ([data-plan-line]), bullets ([data-plan-points]),
+// terms ([data-plan-terms], inside the card's "How billing works" disclosure [data-plan-terms-box]) and button ([data-plan]) on every surface.
 // A plan with no link yet is disabled and says so.
 function viPricePaint() {
   [].forEach.call(document.querySelectorAll('[data-plan-name]'), function (el) { var P = VI_PLANS[el.getAttribute('data-plan-name')]; if (P) el.textContent = P.name; });
-  [].forEach.call(document.querySelectorAll('[data-plan-price]'), function (el) {
-    var plan = el.getAttribute('data-plan-price'), P = VI_PLANS[plan]; if (!P) return;
-    el.innerHTML = viPlanPrice(plan) + '<span>' + P.short + '</span>' + (viPlanTester(plan) ? '<span class="vi-tier-after">' + viMoney(P.price) + ' after the beta</span>' : '');
+  [].forEach.call(document.querySelectorAll('[data-plan-price]'), function (el) { var plan = el.getAttribute('data-plan-price'); if (VI_PLANS[plan]) el.innerHTML = viPriceHtml(plan); });
+  [].forEach.call(document.querySelectorAll('[data-plan-line]'), function (el) {
+    var plan = el.getAttribute('data-plan-line'); if (!VI_PLANS[plan]) return;
+    var line = viPlanLine(plan); el.style.display = line ? '' : 'none';   // constants only: safe as markup; "Free for 30 days." in gold on the wall (owner, 19 Nov)
+    if (/^Free for \d+ days\./.test(line)) el.innerHTML = line.replace(/^Free for \d+ days\./, '<span class="vi-trial">$&</span>'); else el.textContent = line;
+  });
+  [].forEach.call(document.querySelectorAll('[data-plan-points]'), function (el) {
+    var pts = VI_PLAN_POINTS[el.getAttribute('data-plan-points')]; if (!pts) return;
+    el.textContent = ''; pts.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; el.appendChild(li); });
   });
   [].forEach.call(document.querySelectorAll('[data-plan-terms]'), function (el) {
     var plan = el.getAttribute('data-plan-terms'); if (!VI_PLANS[plan]) return;
     var terms = viPlanLink(plan) ? viPlanTerms(plan) : '';   // built from constants only (money, days, the cancel address): safe as markup
     if (/^Free for \d+ days/.test(terms)) el.innerHTML = terms.replace(/^Free for \d+ days/, '<span class="vi-trial">$&</span>');   // the wall paints .vi-trial in gold
     else el.textContent = terms;
+    var box = el.closest ? el.closest('[data-plan-terms-box]') : null; if (box) box.style.display = terms ? '' : 'none';
   });
   [].forEach.call(document.querySelectorAll('[data-plan]'), function (el) {
     var plan = el.getAttribute('data-plan'); if (!VI_PLANS[plan]) return;
@@ -32063,8 +32097,9 @@ function viCampaignPaint() {   // owner, 3 Nov: the Founding badge says just "N 
   var taken = known ? Math.min(c.founderSlots, Math.max(0, c.founderTaken)) : 0;
   e.textContent = taken > 0 ? (c.founderSlots - taken) + ' of ' + c.founderSlots + ' founding places left' : c.founderSlots + ' founding places · Be one of the first';
 }
-// the crowdfund cards: every price and button comes from VI_PLANS through viPricePaint, so a price change there is the only edit
-function viCampaignPrices() { viPricePaint(); }
+// the crowdfund cards are the card wall's cards (28 Nov 2026): every price, line, bullet and button comes from VI_PLANS through _viWallCard and viPricePaint
+function viCampaignPrices() { try { viWallPaint(); } catch (e) { viPricePaint(); } }
+function viCampChoose(plan) { showUpgrade(plan); document.getElementById('vi-campaign-modal').classList.add('hidden'); }
 // real counts only: the server's campaign_counts() gives backers per plan and nothing personal; until it is live (or offline) the counts stay 0
 function viCampaignLoad() {
   try {

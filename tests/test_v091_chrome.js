@@ -101,16 +101,18 @@ const open = async (b, w, h, theme, o = {}) => {
 
     // E25: crowdfund monthly card (Vaulter, then Founder from 4 Nov evening, Pioneer from 5 Nov, Vaulter again from 12 Nov: the card wall)
     const camp = await p.evaluate(() => { let out0 = ''; const orig = window.open; window.__opened = []; window.open = u => { window.__opened.push(u); return null; };
-      viShowCampaign(); const card = [...document.querySelectorAll('#vi-campaign-modal .vi-camp-tier')].find(x => x.querySelector('[data-plan="monthly"]')); out0 = card && card.querySelector('[data-tier-name]') ? card.querySelector('[data-tier-name]').textContent.trim() : ''; const txt = card.innerText.replace(/\s+/g, ' ');
-      // owner, 4 Nov 2026 (chunk I) replaces the 3 Nov sentence: the tester price, then "£X after the beta"
+      // since 28 Nov 2026 the modal carries the card wall's cards: Monthly on the toggle shows Vaulter monthly; the full terms are behind "How billing works"
+      viShowCampaign(); viWallBilling('month'); document.querySelectorAll('#vi-campaign-modal details').forEach(d => { d.open = true; });
+      const card = [...document.querySelectorAll('#vi-campaign-modal .wall-plan')].find(x => x.querySelector('[data-plan="vaulter_month"]')); out0 = card && card.querySelector('[data-tier-name]') ? card.querySelector('[data-tier-name]').textContent.trim() : ''; const txt = card.innerText.replace(/\s+/g, ' ');
+      // owner, 4 Nov 2026 (chunk I) replaces the 3 Nov sentence: the tester price, then the later price; owner, 28 Nov: struck through, "after beta"
       const P = VI_PLANS.monthly; const f = v => '£' + v.toFixed(2);
-      const out = { name: out0, ok: out0 === 'Vaulter' && txt.indexOf(f(P.tester) + '/mo ' + f(P.price) + ' after the beta') >= 0 && /Free for 30 days, then £3\.99 a month\. Your card is taken now and first charged on day 31\. Cancel before then and you pay nothing\. To cancel, email hello@vault-it\.co\./.test(txt), txt: txt.slice(0, 260) };
-      VI_PLANS.monthly.price = 6.49; VI_PLANS.monthly.tester = 4.49; viShowCampaign(); out.live = document.querySelector('#vi-campaign-modal').innerText.replace(/\s+/g, ' ').indexOf('£4.49/mo £6.49 after the beta') >= 0;
+      const out = { name: out0, ok: out0 === 'Vaulter' && txt.indexOf(f(P.tester) + '/mo') >= 0 && txt.indexOf(f(P.price) + ' after beta') >= 0 && card.querySelector('s').textContent === f(P.price) && /Free for 30 days, then £3\.99 a month\. Your card is taken now and first charged on day 31\. Cancel before then and you pay nothing\. To cancel, email hello@vault-it\.co\./.test(txt), txt: txt.slice(0, 260) };
+      VI_PLANS.monthly.price = 6.49; VI_PLANS.monthly.tester = 4.49; viShowCampaign(); out.live = /£4\.49\s*\/mo/.test(card.innerText) && card.querySelector('s').textContent === '£6.49';
       VI_PLANS.monthly.price = P.price; VI_PLANS.monthly.tester = P.tester;
       const cta = [...card.querySelectorAll('button')].pop(); localStorage.removeItem('vi_beta'); _supaUser = { id: '11111111-1111-4111-8111-111111111111', email: 't@t.com' };   /* every checkout belongs to an account (card wall, 12 Nov) */
       cta.click(); out.tester = window.__opened[0]; localStorage.setItem('vi_beta', 'false'); cta.click(); out.full = window.__opened[1]; localStorage.removeItem('vi_beta');
       out.links = [VI_STRIPE_LINKS.monthly_trial, VI_STRIPE_LINKS.monthly_tester]; out.badge = document.getElementById('camp-founder-slots').textContent; out.stats = !!document.querySelector('#vi-campaign-modal .vi-camp-stats'); return out; });
-    ok(camp.ok, T + 'monthly card is named Vaulter and shows the tester price, "£5.99 after the beta" and the trial terms (owner, 4 Nov evening) ' + camp.txt);
+    ok(camp.ok, T + 'monthly card is named Vaulter and shows the tester price, £5.99 struck "after beta" and the trial terms (owner, 4 Nov evening; 28 Nov) ' + camp.txt);
     ok(camp.live, T + 'both prices come from VI_PLANS (change them and the card follows)');
     ok(camp.tester && camp.tester.indexOf(camp.links[0]) === 0 && camp.full && camp.full.indexOf(camp.links[1]) === 0, T + 'the button opens the 30-day trial link for alpha testers, or the £3.99 charge-at-checkout link otherwise');
     ok(camp.badge === '100 founding places · Be one of the first' && !camp.stats, T + 'no counts yet: the Founding badge says "100 founding places · Be one of the first" and the backer and funded stats are gone (' + camp.badge + ')');

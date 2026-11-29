@@ -1,8 +1,9 @@
 // Plans: links, prices and Settings copy (owner, 30 and 31 Oct 2026; docs/MONETISATION_DECISION.md sections 8 and 9).
 // The plans pop-up with its read-only column went with the in-app trial (card wall, 12 Nov 2026); the plans screen a person
 // chooses from is the wall, tested in test_card_wall.js.
-//   2. beta testers see £3.99 a month, £49.99 a year and £99 Lifetime, each with "£5.99 / £79.99 / £199 after the beta" (owner, 4 Nov, prices of 13 Nov);
-//      without tester status the full prices stand alone
+//   2. beta testers see £3.99 a month, £49.99 a year and £99 Lifetime, each with "£5.99 / £59.99 / £199 after the beta" (owner, 4 Nov, prices of 13 Nov;
+//      Pioneer after the beta £59.99 a year and struck through, worded "after beta", owner 28 Nov); without tester status the full prices stand alone;
+//      Pioneer yearly after the beta opens nothing until the owner pastes its £59.99 link (pioneer_year_5999, empty on 28 Nov)
 //   3. showUpgrade opens the right Stripe link: the 30-day trial links for alpha testers, full-price links otherwise, Lifetime always the capped link;
 //      the account id rides along as client_reference_id and the e-mail is prefilled
 //   4. Settings "Your plan", for an account with no plan recorded on the device, shows the three buttons with the tester prices and the yearly extras
@@ -40,9 +41,9 @@ const seed = (o) => {
   // ── 2. prices, tester view (Settings) ──
   let p = await open({ w: 1100, theme: 'dark' });
   const m = await p.evaluate(() => { showSettings(); return { monthlyHtml: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, annualHtml: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, founderTxt: document.querySelector('#settings-modal [data-plan-price="founder"]').textContent }; });
-  ok(/^£3\.99/.test(m.monthlyHtml) && /£5\.99 after the beta/.test(m.monthlyHtml) && !/<s>/.test(m.monthlyHtml), 'Vaulter (monthly) shows £3.99 for beta testers and "£5.99 after the beta", nothing struck through');
-  ok(/^£49\.99/.test(m.annualHtml) && /£79\.99 after the beta/.test(m.annualHtml) && !/<s>/.test(m.annualHtml), 'Pioneer shows £49.99 for beta testers and "£79.99 after the beta"');
-  ok(/^£99 once£199 after the beta$/.test(m.founderTxt), 'Lifetime licence: £99 once for testers, £199 after the beta (' + m.founderTxt + ')');
+  ok(/^£3\.99/.test(m.monthlyHtml) && /<s aria-hidden="true">£5\.99<\/s>/.test(m.monthlyHtml) && /£5\.99 after the beta/.test(m.monthlyHtml) && !/was £/.test(m.monthlyHtml), 'Vaulter (monthly) shows £3.99 for beta testers with £5.99 struck, "after the beta" for screen readers, never "was"');
+  ok(/^£49\.99/.test(m.annualHtml) && /<s aria-hidden="true">£59\.99<\/s>/.test(m.annualHtml) && /£59\.99 after the beta/.test(m.annualHtml), 'Pioneer shows £49.99 for beta testers with £59.99 struck (28 Nov)');
+  ok(/^£99 once£199 after beta£199 after the beta$/.test(m.founderTxt), 'Lifetime licence: £99 once for testers, £199 struck after the beta (' + m.founderTxt + ')');
 
   // ── 3. links ──
   const L = await p.evaluate(() => { window._supaUser = { id: 'uid-123', email: 't@t.com' }; showUpgrade('monthly'); showUpgrade('annual'); showUpgrade('founder'); return { opened: window.__opened, links: VI_STRIPE_LINKS }; });
@@ -50,17 +51,17 @@ const seed = (o) => {
   ok(L.opened[1].startsWith(L.links.annual_trial + '?'), 'alpha Pioneer opens the £49.99 trial link');
   ok(L.opened[2].startsWith(L.links.founder_tester + '?') && L.links.founder_tester !== L.links.founder, 'Lifetime opens the capped £99 link');
   const set = Object.values(L.links).filter(Boolean);
-  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 15 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i', 'fifteen links set and distinct; the £79.99 yearly Pioneer slot holds the 13 Nov link');
+  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 15 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i' && L.links.pioneer_year_5999 === '' && L.links.pioneer_month_799 === '', 'fifteen links set and distinct; the retired £79.99 link is kept; the £59.99 and £7.99 Pioneer slots are empty until the owner pastes them');
   // not a tester: full prices and links
-  const F = await p.evaluate(() => { VI_BETA_OPEN = false; localStorage.removeItem('vi_beta'); window.__opened = []; viPricePaint(); showUpgrade('monthly'); showUpgrade('annual'); return { m: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, a: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, opened: window.__opened, links: VI_STRIPE_LINKS }; });
-  ok(!/<s>|after/.test(F.m) && /^£5\.99/.test(F.m) && !/<s>|after/.test(F.a) && /^£79\.99/.test(F.a), 'without tester status the full prices stand alone');
-  ok(F.opened.length === 2 && F.opened[0].startsWith(F.links.vaulter_month_after + '?') && F.opened[1].startsWith(F.links.pioneer_year_after + '?') && F.links.pioneer_year_after !== F.links.annual, 'and the full-price links open: £5.99 monthly, £79.99 yearly (' + F.opened.join(' | ') + ')');
+  const F = await p.evaluate(() => { VI_BETA_OPEN = false; localStorage.removeItem('vi_beta'); window.__opened = []; viPricePaint(); showUpgrade('monthly'); showUpgrade('annual'); VI_STRIPE_LINKS.pioneer_year_5999 = 'https://buy.stripe.com/test_5999'; showUpgrade('annual'); VI_STRIPE_LINKS.pioneer_year_5999 = ''; return { m: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, a: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, opened: window.__opened, links: VI_STRIPE_LINKS }; });
+  ok(!/<s>|after/.test(F.m) && /^£5\.99/.test(F.m) && !/<s>|after/.test(F.a) && /^£59\.99/.test(F.a), 'without tester status the full prices stand alone');
+  ok(F.opened.length === 2 && F.opened[0].startsWith(F.links.vaulter_month_after + '?') && F.opened[1].startsWith('https://buy.stripe.com/test_5999?'), 'and the full-price links open: £5.99 monthly; Pioneer yearly nothing until its £59.99 link is pasted, then that link (' + F.opened.join(' | ') + ')');
 
   // ── 4. Settings ──
   const S = await p.evaluate(() => { VI_BETA_OPEN = true; _refreshPioneerSettingsUI(); return { m: document.getElementById('set-plan-monthly').textContent, a: document.getElementById('set-plan-annual').textContent, f: document.getElementById('set-plan-founder').textContent, extras: document.getElementById('set-plan-extras').textContent, txt: document.getElementById('set-pioneer-inactive').textContent, badge: document.getElementById('set-pioneer-badge').textContent }; });
-  ok(S.m === 'Vaulter£3.99/mo£5.99 after the beta' && S.a === 'Pioneer£49.99/yr£79.99 after the beta' && S.f === 'Lifetime licence£99 once£199 after the beta', 'Settings buttons carry the tester prices (' + S.m + ' / ' + S.a + ' / ' + S.f + ')');
+  ok(S.m === 'Vaulter£3.99/mo£5.99 after beta£5.99 after the beta' && S.a === 'Pioneer£49.99/yr£59.99 after beta£59.99 after the beta' && S.f === 'Lifetime licence£99 once£199 after beta£199 after the beta', 'Settings buttons carry the tester prices (' + S.m + ' / ' + S.a + ' / ' + S.f + ')');
   ok(/own 3D house design/.test(S.extras) && /early access/.test(S.extras) && /six preset houses/.test(S.extras) && /Lifetime licence \(one payment, 100 places, beta testers first\)/.test(S.extras) && /Household, for up to 8 people, is coming soon/.test(S.extras), 'Settings names the design tools, the Pioneer extras and the Lifetime terms');
-  ok(/NO PLAN/.test(S.badge) && !/TRIAL|READ-ONLY|DAYS LEFT/.test(S.badge + S.txt) && /Vaulter at £3\.99 a month while in beta, £5\.99 after; Pioneer at £49\.99 a year while in beta, £79\.99 after/.test(S.txt) && !/Founder/.test(S.txt + S.extras), 'Settings status line (no plan on the device) has no trial wording and uses the tester price (' + S.badge + ')');
+  ok(/NO PLAN/.test(S.badge) && !/TRIAL|READ-ONLY|DAYS LEFT/.test(S.badge + S.txt) && /Vaulter at £3\.99 a month while in beta, £5\.99 after; Pioneer at £49\.99 a year while in beta, £59\.99 after/.test(S.txt) && !/Founder/.test(S.txt + S.extras), 'Settings status line (no plan on the device) has no trial wording and uses the tester price (' + S.badge + ')');
   await p.context().close();
 
   await b.close();

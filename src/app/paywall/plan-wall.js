@@ -127,27 +127,22 @@ function viPlanGate() {
 function _viWallSay(msg) { var st = document.getElementById('wall-status'); if (st) st.textContent = msg || ''; }
 // names, prices, terms and buttons from the one source (VI_PLANS); who is signed in
 // The cards (owner, 13 Nov 2026): Vaulter and Pioneer each in yearly or monthly (a toggle, yearly first), the Lifetime licence, and Household as coming soon with no button.
-// A yearly price leads with the yearly total, then the monthly figure it works out at; "Save X%" only where it is true (viPlanSave); a beta price carries the date the beta
-// closes beside it and the price after it (never struck through).
+// The minimal card (owner, 28 Nov 2026: "reduce the amount of copy to a minimum as its to complex to scan"): the price now with the after-beta price struck
+// through (viPriceHtml), one line (viPlanLine), 3 bullets (VI_PLAN_POINTS), one button, and the full terms behind "How billing works". The "works out at",
+// "Save X%" and "Beta price until ..." lines are gone from the card: the struck price carries the later price, and the date is in #wall-keep.
+// The same cards sit in the Back Vault-It modal; both are painted here, so they always show the same plans, names, prices and bullets.
 var _viWallBill = 'year';
 function viWallBilling(b) { _viWallBill = b === 'month' ? 'month' : 'year'; viWallPaint(); }
 function _viWallCard(card) {
   var tier = card.getAttribute('data-tier-card'), key = tier === 'founder' ? 'founder' : tier + '_' + _viWallBill, P = VI_PLANS[key]; if (!P) return;
   var q = function (sel) { return card.querySelector(sel); };
-  var beta = viPlanTester(key), sub = q('[data-wall-sub]'), html = [];
-  if (tier !== 'founder') {
-    var nm = q('[data-plan-name]'), tm = q('[data-plan-terms]'), btn = q('[data-plan]'), when = q('[data-wall-when]'), pr = q('[data-wall-price]');
-    if (nm) nm.setAttribute('data-plan-name', key); if (tm) tm.setAttribute('data-plan-terms', key); if (btn) btn.setAttribute('data-plan', key);
-    if (when) when.textContent = P.billing === 'year' ? 'Yearly' : 'Monthly';
-    if (pr) pr.innerHTML = viPlanPrice(key) + '<span>' + P.per + (P.billing === 'year' ? ', billed once' : '') + '</span>';
-    if (P.billing === 'year') { var save = viPlanSave(key); html.push('Works out at <b>' + viPlanPerMonth(key) + ' a month</b>' + (save ? ' <span class="wall-save">Save ' + save + '%</span>' : '')); }
-  }
-  // the Lifetime card already says "£199 after the beta" under its price (viPricePaint), so it only adds the date
-  if (beta) html.push('Beta price until ' + VI_BETA_ENDS_ON + (P.billing === 'once' ? '.' : ', then ' + viMoney(P.price) + P.per + '.'));
-  if (sub) { sub.innerHTML = html.join('<br>'); sub.style.display = html.length ? '' : 'none'; }
+  ['data-plan-name', 'data-plan-line', 'data-plan-terms', 'data-plan'].forEach(function (a) { var el = q('[' + a + ']'); if (el) el.setAttribute(a, key); });
+  var when = q('[data-wall-when]'), pr = q('[data-wall-price]');
+  if (when) when.textContent = P.billing === 'year' ? 'Yearly' : 'Monthly';
+  if (pr) pr.innerHTML = viPriceHtml(key);   // constants only (money and units)
 }
 function viWallPaint() {
-  try { [].forEach.call(document.querySelectorAll('#plan-wall .wall-plan[data-tier-card]'), _viWallCard); } catch (e) {}
+  try { [].forEach.call(document.querySelectorAll('.wall-plans .wall-plan[data-tier-card]'), _viWallCard); } catch (e) {}   // the wall and the Back Vault-It modal
   try { [].forEach.call(document.querySelectorAll('.wall-bill-btn'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-bill') === _viWallBill ? 'true' : 'false'); }); } catch (e) {}
   try { viPricePaint(); } catch (e) {}   // names, prices, terms and buttons, all from VI_PLANS
   try {
