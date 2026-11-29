@@ -246,6 +246,18 @@ supabase secrets set OWNER_EMAIL=<owner's address> FEEDBACK_DIGEST_KEY=<openssl 
 
 Tests: `tests/test_012.mjs` (database on pglite), `tests/test_feedback_server.js` (both functions, with stubs).
 
+## Trial reminders (trial-reminders)
+
+The QR trial reminder emails, day 23 and day 29 (owner, 28 and 29 Nov 2026), from `hello@vault-it.co` through Resend, the way `send-auth-email` sends. Database side: migration `019_trial_reminders.sql`
+(once-only record, opt-out, four service-role functions). The function has three files: `logic.ts` (who is due: London calendar days from `qr_trials.started_at`; not on a plan, not on the
+free-access list, not opted out, not sent already), `email.ts` (the two emails, prices equal to `VI_PLANS`), `index.ts` (the handler).
+
+- `POST` with header `x-reminders-key` (constant-time check against `TRIAL_REMINDERS_KEY`; without that secret everything is refused) is the daily run, called by pg_cron. `?dry=1` lists who would get what (addresses masked) and sends and records nothing.
+- `GET` or `POST` with `?stop=<user id>.<signature>` is the stop link in every email (also sent as `List-Unsubscribe` with one-click POST). The signature is an HMAC of the user id under `TRIAL_REMINDERS_KEY`. The answer is plain text (Supabase serves HTML from the function address as text).
+- No figures from anyone's vault are read. The emails carry the day reached, what Vault-It is for and the plan prices.
+- Secrets: `TRIAL_REMINDERS_KEY` (new, required), `RESEND_API_KEY` (already set); optional `REMINDER_FROM` (default `Vault-It <hello@vault-it.co>`, which needs the vault-it.co domain verified in Resend), `APP_URL`.
+- Order, each with the owner's yes: apply 019, set the secret, `supabase functions deploy trial-reminders --no-verify-jwt`, a dry run, then the schedule in `docs/TRIAL_REMINDERS_DEPLOY.sql`.
+
 ## Help centre (help-ask; tester-feedback for unanswered questions)
 
 The in-app help (? in the header): guided tour, FAQs and a help chat. Answers come first from the FAQ list and the tester's own
