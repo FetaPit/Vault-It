@@ -1,6 +1,6 @@
 ---
 name: queue-keeper
-description: Checks a proposed task against the owner's work queue (docs/QUEUE.md) before work starts, and after a reply to confirm new asks were added. Use it whenever the owner asks for something new, before starting any task, and before releasing. Read-only. Cheap.
+description: Checks a proposed task against the owner's work queue (docs/QUEUE.md) before work starts, and after a reply to confirm new asks were added. Use it whenever the owner asks for something new, before starting any task, and before releasing. Also runs the weekly stale-claim sweep when asked to "sweep" (STALE-SWEEP mode below). Read-only. Cheap.
 tools: Read, Grep, Bash
 model: haiku
 effort: low
@@ -20,3 +20,9 @@ Steps:
 3. Reply in at most 8 lines: the verdict in capitals first, then the reason and the exact file edits the main session must make before working.
 
 Never argue for skipping: the owner's order wins unless the owner's own words change it. If the owner's message says "release", releasing is itself a queue item: it does not clear the others.
+
+## STALE-SWEEP mode (weekly, or when asked to "sweep the queue")
+1. Run `node scripts/queue-report.js stale` (default 7 days; `--days N` to change). It lists every `[~]` claim whose newest dated text is older than the limit, plus any claim filed outside the Open section, oldest first, each with a proposal: release, check the named branch or commit, move the ask to "Waiting on the owner", or fix the filing.
+2. Cross-check the top 5 against git before proposing: `git branch -r --list '*<branch>*'` and `git log --oneline -3 origin/brand-rollout --grep '<keyword>'`. A claim whose branch is merged is "tick done", not "release".
+3. Reply in at most 12 lines: count, then one line per claim (queue line, where, title, age, proposal). End with "Nothing was changed."
+4. **Never edit a claim, a claim's `[~]` or the queue.** Release and reassign are the owner's call, or a session the owner names. A running session's claim may look stale because it has not touched the line; say "ask the session" rather than "release" when the line names a live branch.
