@@ -19,7 +19,7 @@ const seed=(o)=>`(function(){if(localStorage.getItem('ht3'))return;localStorage.
   ok(!r.svg,'the SVG blueprint engine is gone (no #houseSvg)');
   ok(r.mode==='build'&&Math.abs(r.p-0.4)<0.01,'Level 1 build at 40%');
   ok(/UK bricks/i.test(r.hud)&&/Each brick ≈ £/.test(r.hud),'HUD shows real brick count');
-  ok(/bricks/.test(r.cap),'caption shows bricks laid');
+  ok(!/bricks|row\s*\d/i.test(r.cap),'no brick or row caption over the scene (owner, 29 Nov 2026: shown in the BRICK # pill, the ROW tag and the stats under it)');
   await p.screenshot({path:'shots/hb3d/app_l1.png'});
   ok(errs.length===0,'no errors '+errs.slice(0,3).join(' | '));
   // ── clean shell: no scaffolding / ghosts / landscaping; rows; build % == deposit % funded, exactly

@@ -11198,6 +11198,9 @@ html[data-theme="light"] .cf-chip rect{fill-opacity:1}   /* solid black in Dayli
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
 @media (max-width:699px){.hb-levels{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-18px -4px 12px;padding:2px 12px 4px}.hb-levels::-webkit-scrollbar{display:none}.hb-lv{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}}
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
+/* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
+html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}
+html[data-theme="light"] .hb-undo .hb-undo-btn:hover{background:rgba(24,85,80,.08)!important;color:#0B1F22!important}
 .hb-xp{height:8px;border-radius:99px;background:rgb(var(--ink-rgb) / .07);overflow:hidden;margin:8px 0 6px}
 .hb-xp>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--brass));transition:width .5s}
 .hb-st{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
@@ -13730,12 +13733,13 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
           <button class="hud-btn" id="hud-full" onclick="toggleExpand()" title="Full screen" aria-label="Full screen"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button>
         </div>
       </div>
-      <!-- Lay the bricks sits right under the viewport so the laying is seen (owner, 30 Oct 2026) -->
+      <!-- the controls hint sits directly under the viewport, outside the scene (owner, 29 Nov 2026) -->
+      <div class="vp-key"><span>DRAG · orbit</span> <span>RIGHT-DRAG / 2 FINGERS · pan</span> <span>SCROLL / PINCH · zoom</span></div>
+      <!-- Lay the bricks sits under the controls hint so the laying is seen (owner, 30 Oct 2026) -->
       <div class="hb-lay" id="hb-lay" role="group" aria-label="Lay the bricks">
         <div class="hb-lay-row"><label for="savingsInput" id="hb-add-amt" class="vi-sr">Amount to add to your deposit</label><div class="iw"><span class="sym">£</span><input type="number" id="savingsInput" inputmode="decimal" placeholder="2,000" min="0" step="100" aria-label="Amount to add to your deposit"></div><button class="btn-add" id="btnAdd"><svg class="vi-ic" aria-hidden="true"><use href="#vi-brick-wall"/></svg> Lay the bricks</button></div>
         <div class="hb-brick-line" id="hb-brick-line" aria-live="polite"></div>
       </div>
-      <div class="vp-key">☝ DRAG TO PAN &nbsp;·&nbsp; ✌ DRAG TO ORBIT &nbsp;·&nbsp; ⊕ SCROLL / PINCH TO ZOOM</div>
       <div class="scene-cap" id="sceneCap" style="display:none"></div>
       <!-- House Purchased CTA — shown when deposit goal reached -->
       <div id="house-purchased-banner" style="display:none;text-align:center;padding:16px 20px;background:linear-gradient(135deg,rgb(var(--brass-rgb) / .12),rgb(var(--teal-rgb) / .06));border:1px solid rgb(var(--brass-rgb) / .3);border-radius:10px;margin-top:12px">
@@ -16139,6 +16143,15 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 #hb3d-plotlabel span{display:block;font:400 11px 'Share Tech Mono',monospace;letter-spacing:.08em;color:rgba(232,240,239,.55);margin-top:6px}
 #hb3d-cap{position:absolute;left:34px;bottom:10px;right:72px;color:#a9c0c7;font-size:10.5px;letter-spacing:.05em;text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){#hb3d-cap{font-size:max(9px,var(--vi-fs-1));right:56px;left:26px}#hb3d-upglabel{left:26px;font-size:11px}}
+/* v0.96 (owner, 29 Nov 2026): a taller House Builder viewport, with the controls hint directly under it (the hint is its own line under the scene, outside it).
+   Before: 58vh (min 340 px) below 900 px and 75vh (min 440 px) above, so 522 px at 390x900 and 675 px at 1100x900. Now phone 66svh (420 to 620 px), desktop the window less 200 px (520 to 880 px), so the scene, its hint and the sticky header and footer fit one screen (700 px at 900 px high).
+   Level 1, Level 2 and the still all share #house-scene; the expanded (full screen) card keeps its own sizing. */
+@media(max-width:899px){#houseSceneCard:not(.expanded) #house-scene{height:66vh!important;height:66svh!important;min-height:420px!important;max-height:620px}}
+@media(min-width:900px){#houseSceneCard:not(.expanded) #house-scene{height:calc(100vh - 200px)!important;height:calc(100svh - 200px)!important;min-height:520px!important;max-height:880px}}
+#houseSceneCard>.vp-key{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px}
+#houseSceneCard>.vp-key span{white-space:nowrap}
+#house-scene[data-engine="still"]~.vp-key{display:none!important}
+#houseSceneCard:not(.expanded)>.vp-key{padding:8px 10px 2px;font-size:max(11px,var(--vi-fs-1));line-height:1.5;letter-spacing:.08em}
 /* ── pop-ups can always be left: scrolls inside the screen, close button stays in view ── */
 .paywall-overlay{align-items:flex-start!important;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .paywall-card{margin:auto;max-height:none}
@@ -18908,15 +18921,12 @@ function hb3dPlaceOverlays() {
   }
   var cap = document.getElementById('hb3d-cap');
   if (cap) {
-    var m = v.model, p = sm.mode === 'build' ? v.p : (sm.mode === 'site' ? 0 : 1), st = bri ? HB3D.brandStats(m, p) : m.stats(p);
-    var name = (m.name || '').replace(/^./, function (c) { return c.toUpperCase(); });
-    var what = m.focus ? (sm.mode === 'build' ? 'your floor · ' + st.stage + ' · ' : 'your floor · ') : (sm.mode === 'build' ? st.stage + ' · ' : '');
-    var bInf0 = bri && v.brandInfo ? v.brandInfo() : null;
-    if (bInf0 && (sm.mode === 'equity' || sm.mode === 'complete')) st = { bricksLaid: bInf0.colour, bricksTotal: bInf0.colourTotal, tilesTotal: 0, tilesLaid: 0 };   // Level 2: the bricks in full colour are yours
-    var capStale = !!HB3DAPP.key && HB3DAPP.key.split('|')[0] !== (sm.type === 'custom' ? 'custom' : hb3dType(sm.type));   // the viewer still holds the previous house: never name it under the new selection
-    var capT = (sm.mode === 'site' || capStale) ? '' : (name + ' · ' + what + st.bricksLaid.toLocaleString('en-GB') + ' / ' + st.bricksTotal.toLocaleString('en-GB') + (sm.mode === 'equity' || sm.mode === 'complete' ? ' bricks and tiles yours' : ' bricks') + (st.tilesTotal && !bri ? ' · ' + st.tilesLaid.toLocaleString('en-GB') + ' tiles' : '')
-      + (bri && sm.mode === 'build' ? ' · ' + (window.VI_CURRENCY_SYMBOL || '£') + (HB3D.brandBrickValue(depositTarget(), st.bricksTotal) * (window.VI_CURRENCY_RATE || 1)).toFixed(2) + ' a brick' : ''));
-    var bInf = bri && v.brandInfo ? v.brandInfo() : null; if (capT && bInf && (bInf.reduced || bInf.lite)) capT += bInf.reduced ? ' · animations off: reduced motion is on in your device settings' : ' · lighter animation for this device';
+    // v0.96 (owner, 29 Nov 2026: "remove Victorian mid-terrace row 47 out of 154 ... we already have that elsewhere"): no house type, row or brick count
+    // over the scene any more. The type is the House type chip, the row is the gold ROW tag, the bricks are the BRICK # pill and the stats under the viewport.
+    // Only the honest device note stays (why the animation is off or lighter), as the caption's one line.
+    var m = v.model, p = sm.mode === 'build' ? v.p : (sm.mode === 'site' ? 0 : 1);
+    var bInf = bri && v.brandInfo ? v.brandInfo() : null, capT = '';
+    if (sm.mode !== 'site' && bInf && (bInf.reduced || bInf.lite)) capT = bInf.reduced ? 'Animations off: reduced motion is on in your device settings' : 'Lighter animation for this device';
     hbTxt(cap, capT);
     hbAttr(v.renderer.domElement, 'aria-label', '3D model: ' + (m.name || 'house') + (sm.mode === 'equity' ? ', mortgage ' + Math.round(sm.eq * 100) + '% paid' : sm.mode === 'build' ? ', ' + Math.round(p * 100) + '% built' : ''));
   }
@@ -19044,7 +19054,7 @@ function hb3dRedraw() {
       _orbitMode = true;
       var ob = document.getElementById('hud-orbit-toggle'), oi = document.getElementById('hud-orbit-icon');
       if (ob) ob.classList.add('orbit-active'); if (oi) oi.textContent = '⟳';
-      var key = document.querySelector('#houseSceneCard .vp-key'); if (key) key.textContent = 'DRAG · orbit   ·   RIGHT-DRAG / 2 FINGERS · pan   ·   SCROLL / PINCH · zoom';
+      var key = document.querySelector('#houseSceneCard .vp-key'); if (key) key.innerHTML = '<span>DRAG · orbit</span> <span>RIGHT-DRAG / 2 FINGERS · pan</span> <span>SCROLL / PINCH · zoom</span>';   // three groups that wrap whole, never in the middle of one (v0.96)
     }
     v.start();
     var brandOn = true;   // the brand build is the only house builder (Levels 1 and 2)
