@@ -23,7 +23,7 @@ const seed = () => {
     ok(await p.evaluate(() => !!document.querySelector('#ov-cf-card #cf3d-cv') && document.getElementById('cf-sankey').hidden), w + ': the dashboard Cash Flow tile is the 3D income flow');
     ok(await p.evaluate(() => !!(window.bd3d && bd3d.dashEngine())), w + ': the dashboard 3D engine is running');
     await p.evaluate(() => showTab('budget')); await p.waitForTimeout(800);
-    ok(await p.evaluate(() => document.querySelectorAll('#bd-fz button').length === 3), w + ': flow view has zoom out, fit and in');
+    ok(await p.evaluate(() => [...document.querySelectorAll('#bd-fz button')].map(b => b.dataset.fz).join() === 'out,fit,in,big'), w + ': flow view has zoom out, fit and in, then Enlarge (v0.96)');
     const hs = async () => p.evaluate(() => document.querySelector('#bd-sankey svg').getBoundingClientRect().width);
     const w0 = await hs(); await p.click('#bd-fz [data-fz="out"]'); const w1 = await hs(); await p.click('#bd-fz [data-fz="in"]'); await p.click('#bd-fz [data-fz="in"]'); const w2 = await hs();
     ok(w1 < w0 && w2 > w1, w + ': zoom out shrinks and zoom in grows the flow (' + [w0, w1, w2].map(Math.round) + ')');
