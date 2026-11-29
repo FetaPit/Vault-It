@@ -215,10 +215,11 @@ const probe = p => p.evaluate(() => { const V = _i3dView; if (!V || !V.obj) retu
       ok(up >= 43.5, theme + ' ' + w + ': upload button is at least 44 px high (' + up + ')');
       await p.evaluate(() => i3dOpen('wi', 13));
       await p.waitForFunction(() => window._i3dView && _i3dView.ctl, null, { timeout: 20000 }).catch(() => {});
-      const t = await p.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }; const v = _i3dView.cam.view; return { x: r('#i3d-modal .inv-x'), d: [...document.querySelectorAll('#i3d-modal .i3d-row .dep-btn')].map(b => b.getBoundingClientRect().height), off: v && v.enabled ? v.offsetX : null }; });
+      const t = await p.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }; const v = _i3dView.cam.view; return { x: r('#i3d-modal .inv-x'), d: [...document.querySelectorAll('#i3d-modal .i3d-row .dep-btn')].map(b => b.getBoundingClientRect().height), off: v && v.enabled ? v.offsetX : null, pill: [...document.querySelectorAll('#i3d-stage .hud-bar .hud-btn')].map(b => Math.round(b.getBoundingClientRect().width)) }; });
       ok(t.x[0] >= 43.5 && t.x[1] >= 43.5, theme + ' ' + w + ': close button is 44 px (' + t.x + ')');
       ok(t.d.length >= 2 && t.d.every(h => h >= 43.5), theme + ' ' + w + ': Change and Remove are 44 px high (' + t.d + ')');
-      ok(w === 390 ? t.off === 28 : t.off === null, theme + ' ' + w + ': picture offset clear of the controls only on a narrow stage (' + t.off + ')');
+      // v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the camera pill sits bottom centre, so the picture is not slid aside at any width
+      ok(t.off === null && t.pill.length === 4 && t.pill.every(x => x === 44), theme + ' ' + w + ': the House Builder camera pill (four 44 px buttons), picture not offset (' + t.off + ', ' + t.pill + ')');
       await p.keyboard.press('Escape');
     }
     await p.setViewportSize({ width: 1100, height: 900 });

@@ -57,7 +57,7 @@ const center = (p) => p.evaluate(() => { const e = document.querySelector('#othe
     const d0 = await p.evaluate(dist);
     await p.evaluate(() => { window.__wp = null; document.addEventListener('wheel', (e) => { window.__wp = e.defaultPrevented; }, { passive: true }); });
     await p.mouse.wheel(0, -300); await p.waitForTimeout(300);
-    ok(await p.evaluate(dist) === d0 && await p.evaluate(() => window.__wp === false), 'mouse: the plain wheel over a tile that has not been clicked still scrolls the page (no zoom, not blocked)');
+    ok(Math.abs(await p.evaluate(dist) - d0) < 1e-4 && await p.evaluate(() => window.__wp === false), 'mouse: the plain wheel over a tile that has not been clicked still scrolls the page (no zoom, not blocked)');
     await p.mouse.down(); for (let i = 1; i <= 6; i++) await p.mouse.move(c.x + i * 12, c.y + i * 3); await p.mouse.up(); await p.waitForTimeout(400);
     const dOrbit = await p.evaluate(dist);
     for (let i = 0; i < 6; i++) { await p.mouse.wheel(0, -400); await p.waitForTimeout(80); } await p.waitForTimeout(400);
@@ -84,10 +84,13 @@ const center = (p) => p.evaluate(() => { const e = document.querySelector('#othe
     ok(!!(await p.$('#i3d-modal')), 'mouse: a single click still opens the full viewer');
     { const g = await p.evaluate(() => { const bs = [...document.querySelectorAll('#i3d-modal .i3d-row .dep-btn')], ref = document.createElement('button'); ref.className = 'wi-link-btn'; document.body.appendChild(ref); const rc = getComputedStyle(ref); const out = bs.map(b => { const c = getComputedStyle(b); return { t: b.textContent.trim(), radius: c.borderTopLeftRadius, bw: c.borderTopWidth, bcol: c.borderTopColor, rb: rc.borderTopColor, bg: c.backgroundColor, ff: c.fontFamily, fw: c.fontWeight, fs: parseFloat(c.fontSize), col: c.color, rcol: rc.color, h: Math.round(b.getBoundingClientRect().height) }; }); ref.remove(); return out; });
       ok(g.length >= 2 && g.every(x => parseFloat(x.radius) >= 99 && x.bw === '1px' && x.bcol === x.rb && x.col === x.rcol && /DM Sans/.test(x.ff) && x.fw === '600' && x.fs >= 10 && !/^rgb\(239, 239, 239\)|^rgb\(233, 233, 237\)/.test(x.bg) && x.h >= 24), 'full viewer: Change model and Remove model are the ghost pill of Link to market value (' + g.map(x => x.t + ' ' + x.radius + ' ' + x.bcol + ' ' + x.bg + ' ' + x.fs + 'px h' + x.h).join('; ') + ')'); }
-    { const v = await p.evaluate(() => { const bs = [...document.querySelectorAll('#i3d-modal .inv-ctl button')], r = bs[0].getBoundingClientRect(), cs = getComputedStyle(bs[0]), ac = getComputedStyle(document.getElementById('i3d-auto'));
-        return { n: bs.length, size: Math.round(r.width), radius: cs.borderTopLeftRadius, col: getComputedStyle(document.querySelector('#i3d-modal .inv-ctl')).flexDirection, icons: bs.every(x => x.querySelector('svg use')), glyphs: bs.some(x => /[+\u2212\uFF0B\uFF0D\u27F3\u2302-]/.test(x.textContent.trim())), pressed: document.getElementById('i3d-auto').getAttribute('aria-pressed'), pbc: ac.borderTopColor, tbc: getComputedStyle(bs[1]).borderTopColor }; });
-      ok(v.n === 4 && v.size === 36 && v.radius === '8px' && v.col === 'column' && v.icons && !v.glyphs, 'full viewer: controls match the Net worth HUD (4 icon buttons, 36 px, radius 8, vertical, no text glyphs)');
-      ok(v.pressed !== 'true' || v.pbc !== v.tbc, 'full viewer: the pressed Auto-rotate button has a teal border (' + v.pbc + ' vs ' + v.tbc + ')'); }
+    // v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the House Builder's camera pill replaces the Net worth HUD column
+    await p.addStyleTag({ content: '.i3d-stage .hud-btn::before{transition:none!important}' }); await p.waitForTimeout(100);   // read the settled ring, not its .15 s ease (frames are slow in software GL)
+    { const v = await p.evaluate(() => { const bar = document.querySelector('#i3d-modal .hud-bar'), bs = bar ? [...bar.querySelectorAll('.hud-btn')] : [], r = bs[0] && bs[0].getBoundingClientRect(), a = document.getElementById('i3d-auto');
+        return { n: bs.length, size: r ? Math.round(r.width) : 0, radius: bs[0] ? getComputedStyle(bs[0], '::before').borderTopLeftRadius : '', dir: bar ? getComputedStyle(bar).flexDirection : '', bottom: bar ? getComputedStyle(bar).bottom : '', icons: bs.every(x => x.querySelector('svg use')), glyphs: bs.some(x => /[+\u2212\uFF0B\uFF0D\u27F3\u2302-]/.test(x.textContent.trim())),
+          pressed: a && a.getAttribute('aria-pressed'), active: !!(a && a.classList.contains('orbit-active')), pbc: a ? getComputedStyle(a, '::before').borderTopColor : '', tbc: bs[0] ? getComputedStyle(bs[0], '::before').borderTopColor : '' }; });
+      ok(v.n === 4 && v.size === 44 && v.radius === '50%' && v.dir === 'row' && v.bottom === '12px' && v.icons && !v.glyphs, 'full viewer: controls are the House Builder camera pill (4 icon buttons, 44 px, round, in a row bottom centre, no text glyphs) ' + JSON.stringify(v));
+      ok(v.pressed === 'true' && v.active && v.pbc !== v.tbc, 'full viewer: the pressed orbit button is lit, as on the House Builder (' + v.pbc + ' vs ' + v.tbc + ')'); }
     await ctx.close(); }
   // ── phone and fold: touch ──
   for (const w of [390, 884]) {

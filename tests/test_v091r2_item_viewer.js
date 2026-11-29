@@ -88,11 +88,11 @@ const instrument = p => p.evaluate(() => {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     }
     // R17: the stage is lit teal, the model is lit white
-    // the teal lives in the stage (sky dome, pool of light on the floor, fog), never in a light, so no colour reaches the model
+    // the teal lives in the stage (since v0.96 the House Builder's glow, grid and footprint), never in a light, so no colour reaches the model
     const lit = await p.evaluate(() => { const L = [], E = []; _i3dView.sc.traverse(o => { if (o.isLight) L.push(o.color.getHex()); if (o.userData && o.userData.i3dEnv) E.push(o.userData.i3dEnv); });
       const teal = h => { const r = h >> 16 & 255, g = h >> 8 & 255, b = h & 255; return g > r + 20 && b > r + 10; };
-      return { L, E, envTeal: E.length >= 2 && E.every(teal) && teal(_i3dView.sc.fog.color.clone().convertLinearToSRGB().getHex()), white: L.length >= 3 && L.every(c => c === 0xffffff) }; });
-    ok(lit.envTeal && lit.white, tag + ': the stage glows teal (sky, floor and fog) and every light on the model is white (' + JSON.stringify(lit) + ')');
+      return { L, E, envTeal: E.length >= 2 && E.every(teal) && !_i3dView.sc.fog /* v0.96: the House Builder ground (glow, grid, footprint), no fog */, white: L.length >= 3 && L.every(c => c === 0xffffff) }; });
+    ok(lit.envTeal && lit.white, tag + ': the stage glows teal (the House Builder\'s glow, grid and footprint since v0.96) and every light on the model is white (' + JSON.stringify(lit) + ')');
     ok(run.perFrame <= 1.05 && run.frames >= 30, tag + ': auto-rotate draws the model once a frame (' + run.perFrame.toFixed(2) + ' draws a frame over ' + run.frames + ' frames)');
     ok(run.worst < 250, tag + ': no frame takes longer than 250 ms while it turns (worst ' + run.worst + ' ms)');
     await p.waitForTimeout(2000);

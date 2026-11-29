@@ -17,15 +17,15 @@
 /* Brand build camera rail (brand book .rail + 31 Oct recording): line icons, vertical on the right at desktop, a row top right on phones. The stage keeps the Night look in Daylight too. */
 .hud-btn .hb-ico{display:none}
 /* camera pill (v0.7 E18, owner 1 Nov): one row, bottom centre, 12 px up; buttons drawn 36 px inside a 44 px hit area; 18 px line icons in teal */
-html #house-scene.hb-brand .hud-bar{position:absolute;left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 16px);background:var(--rail-bg);border:1px solid rgba(68,192,185,.3);border-radius:var(--r-pill);box-shadow:none}
-html #house-scene.hb-brand .hud-bar .hud-sep{display:none}
-html #house-scene.hb-brand .hud-btn{position:relative;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;line-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#44c0b9;box-shadow:none}
-html #house-scene.hb-brand .hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(68,192,185,.22);background:var(--rail-btn);transition:border-color .15s,box-shadow .15s}
-html #house-scene.hb-brand .hud-btn svg{position:relative;width:18px;height:18px;display:block}
-html #house-scene.hb-brand .hud-btn:hover::before,html #house-scene.hb-brand .hud-btn:focus-visible::before{border-color:#44c0b9}
-html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active{background:transparent!important;box-shadow:none!important;border:0!important}
-html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before{border-color:#44c0b9;box-shadow:var(--dglow);background:var(--rail-btn)}
-html #house-scene.hb-brand #hb3d-cap{left:14px;right:14px;bottom:72px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#B6D8D6;text-shadow:0 0 8px #000;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;z-index:2}
+html #house-scene.hb-brand .hud-bar,html .i3d-stage .hud-bar{position:absolute;left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 16px);background:var(--rail-bg);border:1px solid rgba(68,192,185,.3);border-radius:var(--r-pill);box-shadow:none}
+html #house-scene.hb-brand .hud-bar .hud-sep,html .i3d-stage .hud-bar .hud-sep{display:none}
+html #house-scene.hb-brand .hud-btn,html .i3d-stage .hud-btn{position:relative;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;line-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#44c0b9;box-shadow:none}
+html #house-scene.hb-brand .hud-btn::before,html .i3d-stage .hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(68,192,185,.22);background:var(--rail-btn);transition:border-color .15s,box-shadow .15s}
+html #house-scene.hb-brand .hud-btn svg,html .i3d-stage .hud-btn svg{position:relative;width:18px;height:18px;display:block}
+html #house-scene.hb-brand .hud-btn:hover::before,html #house-scene.hb-brand .hud-btn:focus-visible::before,html .i3d-stage .hud-btn:hover::before,html .i3d-stage .hud-btn:focus-visible::before{border-color:#44c0b9}
+html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active,html .i3d-stage .hud-btn.hud-toggle.orbit-active{background:transparent!important;box-shadow:none!important;border:0!important}
+html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#44c0b9;box-shadow:var(--dglow);background:var(--rail-btn)}
+html #house-scene.hb-brand #hb3d-cap,html .i3d-stage .i3d-cap{left:14px;right:14px;bottom:72px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#B6D8D6;text-shadow:0 0 8px #000;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;z-index:2}
 @media(max-width:640px){html #house-scene.hb-brand #hb3d-cap{font-size:11px}}
 @media(max-width:599.98px){html #house-scene.hb-brand #hb3d-cap{left:44px}}   /* v0.8 (Pete, 2 Nov): clear of the left-hand controls on phones; caption only */
 /* Simplified / Advanced view (owner, 31 Oct) */

@@ -11516,6 +11516,15 @@ body.i3d-open :not(#i3d-modal,#i3d-modal *){animation-play-state:paused!importan
 .i3d-stage canvas.i3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 .wi-img-area .i3d-live{position:absolute;inset:0;z-index:2}.wi-img-area .i3d-live canvas{width:100%!important;height:100%!important;cursor:grab;display:block;touch-action:pan-y}
 .wi-img-area img.i3d-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;cursor:zoom-in}
+/* v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the House Builder's stage token behind a transparent canvas,
+   its scan lines (nw3d.css), camera pill and caption (daylight.css, the hb-brand rules); the Night stage in both themes, as the House Builder */
+html .inv-stage.i3d-stage,html .wi-img-area .i3d-live{background-color:#080808;background-image:var(--stage-bg)}
+.i3d-stage .i3d-cap{position:absolute;top:12px;bottom:auto!important;pointer-events:none}
+/* the tile's orbit pill is a button (v0.96): a tap turns the model, the next one pauses it; a 44 px hit area round the small pill */
+.wi-img-area .i3d-badge{pointer-events:auto;cursor:pointer;z-index:3;appearance:none;-webkit-appearance:none;margin:0;text-transform:none}
+.wi-img-area .i3d-badge::after{content:"";position:absolute;inset:-12px -6px -12px -6px}
+.wi-img-area .i3d-badge[aria-pressed="true"]{background:rgb(var(--green-rgb) / .34)!important;border-color:var(--green)!important}
+.wi-img-area .i3d-badge:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .i3d-badge{font-size:10px!important;display:inline-flex;align-items:center;gap:4px;border-color:rgb(var(--green-rgb) / .6)!important;background:rgb(var(--green-rgb) / .18)!important;color:var(--green)!important}
 .wi-img-area .i3d-badge{max-width:calc(100% - 62px);line-height:1.25}   /* R17: clear of the expand and remove buttons top right (it wraps on a narrow phone tile) */
 .i3d-btn{font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));font-weight:700;color:var(--green)}
@@ -11941,15 +11950,15 @@ html body #vi-campaign-modal .vi-camp-close{min-width:44px;min-height:44px;displ
 /* Brand build camera rail (brand book .rail + 31 Oct recording): line icons, vertical on the right at desktop, a row top right on phones. The stage keeps the Night look in Daylight too. */
 .hud-btn .hb-ico{display:none}
 /* camera pill (v0.7 E18, owner 1 Nov): one row, bottom centre, 12 px up; buttons drawn 36 px inside a 44 px hit area; 18 px line icons in teal */
-html #house-scene.hb-brand .hud-bar{position:absolute;left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 16px);background:var(--rail-bg);border:1px solid rgba(68,192,185,.3);border-radius:var(--r-pill);box-shadow:none}
-html #house-scene.hb-brand .hud-bar .hud-sep{display:none}
-html #house-scene.hb-brand .hud-btn{position:relative;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;line-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#44c0b9;box-shadow:none}
-html #house-scene.hb-brand .hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(68,192,185,.22);background:var(--rail-btn);transition:border-color .15s,box-shadow .15s}
-html #house-scene.hb-brand .hud-btn svg{position:relative;width:18px;height:18px;display:block}
-html #house-scene.hb-brand .hud-btn:hover::before,html #house-scene.hb-brand .hud-btn:focus-visible::before{border-color:#44c0b9}
-html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active{background:transparent!important;box-shadow:none!important;border:0!important}
-html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before{border-color:#44c0b9;box-shadow:var(--dglow);background:var(--rail-btn)}
-html #house-scene.hb-brand #hb3d-cap{left:14px;right:14px;bottom:72px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#B6D8D6;text-shadow:0 0 8px #000;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;z-index:2}
+html #house-scene.hb-brand .hud-bar,html .i3d-stage .hud-bar{position:absolute;left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 16px);background:var(--rail-bg);border:1px solid rgba(68,192,185,.3);border-radius:var(--r-pill);box-shadow:none}
+html #house-scene.hb-brand .hud-bar .hud-sep,html .i3d-stage .hud-bar .hud-sep{display:none}
+html #house-scene.hb-brand .hud-btn,html .i3d-stage .hud-btn{position:relative;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;line-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#44c0b9;box-shadow:none}
+html #house-scene.hb-brand .hud-btn::before,html .i3d-stage .hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(68,192,185,.22);background:var(--rail-btn);transition:border-color .15s,box-shadow .15s}
+html #house-scene.hb-brand .hud-btn svg,html .i3d-stage .hud-btn svg{position:relative;width:18px;height:18px;display:block}
+html #house-scene.hb-brand .hud-btn:hover::before,html #house-scene.hb-brand .hud-btn:focus-visible::before,html .i3d-stage .hud-btn:hover::before,html .i3d-stage .hud-btn:focus-visible::before{border-color:#44c0b9}
+html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active,html .i3d-stage .hud-btn.hud-toggle.orbit-active{background:transparent!important;box-shadow:none!important;border:0!important}
+html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#44c0b9;box-shadow:var(--dglow);background:var(--rail-btn)}
+html #house-scene.hb-brand #hb3d-cap,html .i3d-stage .i3d-cap{left:14px;right:14px;bottom:72px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#B6D8D6;text-shadow:0 0 8px #000;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;z-index:2}
 @media(max-width:640px){html #house-scene.hb-brand #hb3d-cap{font-size:11px}}
 @media(max-width:599.98px){html #house-scene.hb-brand #hb3d-cap{left:44px}}   /* v0.8 (Pete, 2 Nov): clear of the left-hand controls on phones; caption only */
 /* Simplified / Advanced view (owner, 31 Oct) */
@@ -25522,9 +25531,10 @@ function i3dGrid(half,step,hex,op,y){
    stage (sky, floor, grid, lights), made on the first open and kept. Opening another item, or going from the tile to the full
    viewer, only swaps the model: no new WebGL context, no shaders compiled again, and closing no longer waits for a context to be
    torn down. Only one live view is open at a time; a second one at the same moment (never in normal use) gets its own renderer. */
-var _i3dSh=null;
+var _i3dSh=null,I3D_TURN=24000,I3D_UP=null;   // I3D_TURN: one slow turn of the auto orbit, in ms (owner, 29 Nov 2026: "in slow motion")
 function i3dRenderer(still){
-  var r=new THREE.WebGLRenderer({antialias:!viCoarse(),alpha:false,preserveDrawingBuffer:!!still});
+  var r=new THREE.WebGLRenderer({antialias:!viCoarse(),alpha:!still,preserveDrawingBuffer:!!still});   // v0.96: a live view is transparent over the stage's CSS background (--stage-bg, as the House Builder)
+  if(!still)r.setClearColor(0x000000,0);
   r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.NoToneMapping;   // the model's own colours, not a film curve (owner, 31 Oct)
   r.shadowMap.enabled=!still;r.shadowMap.type=THREE.PCFShadowMap;   // the still preview needs no shadows; the cheaper filter everywhere
   return r;
@@ -25532,7 +25542,7 @@ function i3dRenderer(still){
 function i3dShared(){
   if(_i3dSh)return _i3dSh;
   var S=_i3dSh={r:i3dRenderer(false),sc:new THREE.Scene(),view:null,lost:false};
-  i3dStage(S.sc,false);
+  i3dStageLive(S.sc);
   var cv=S.r.domElement;cv.addEventListener('webglcontextlost',function(e){e.preventDefault();S.lost=true;});
   cv.addEventListener('webglcontextrestored',function(){S.lost=false;if(S.view){S.view._w=0;S.view.kick(400);}});
   return S;
@@ -25547,7 +25557,7 @@ function I3DView(host,obj,opts){
   r.setDrawingBufferSize(w,h,S&&S.lite?1:viGlDpr(host));   // size and pixel ratio in one go: each change reallocates the drawing buffer
   var cv=r.domElement;cv.className='i3d-canvas';cv.setAttribute('role','img');cv.setAttribute('aria-label',opts.label||'3D model');cv.removeAttribute('tabindex');cv.style.touchAction='';
   host.insertBefore(cv,host.firstChild);
-  var sc=this.sc=S?S.sc:new THREE.Scene();if(!S)this._gtex=i3dStage(sc,!!opts.still);
+  var sc=this.sc=S?S.sc:new THREE.Scene();if(!S){if(opts.still)this._gtex=i3dStage(sc,true);else i3dStageLive(sc);}
   this.tinted=i3dStyle(obj);var bb=i3dFit(obj);sc.add(obj);this.obj=obj;
   this._rest(host,w,h,bb,opts);
 }
@@ -25576,19 +25586,69 @@ function i3dStage(sc,still){
   if(!still){var catcher=new THREE.Mesh(new THREE.PlaneBufferGeometry(6,6),new THREE.ShadowMaterial({opacity:0.55,depthWrite:false}));catcher.rotation.x=-Math.PI/2;catcher.position.y=0.001;catcher.renderOrder=-1;catcher.receiveShadow=true;sc.add(catcher);}
   return gtex;
 }
+/* v0.96 (owner, 29 Nov 2026: "This should be in the same style as the house builder viewport"): the tile's live view and the full viewer
+   stand on the House Builder's stage. The sky is the stage's CSS background (--stage-bg, the House Builder's token, behind a transparent
+   canvas) with its scan lines (--scan); the ground is the House Builder's (house_gl.js VP._draw): a teal glow, the 11-line teal grid that
+   fades from the middle, the teal footprint under the item, and the gold ground ping round it every 2.8 s ("a rectangular pulse on the
+   ground plane"). Colours come from the stage's own tokens (--teal-rgb, --gold-rgb), so a change to those reaches both viewers. The still
+   pictures on the tiles keep the stage they were drawn with (i3dStage), so nothing saved is redrawn. The model keeps white light only. */
+var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0.14,0.75],ping:{ms:2800,grow:0.625,a:0.5,band:0.025}};   // the House Builder's numbers (house_gl.js VP._draw, brand.js)
+function i3dStageLive(sc){
+  sc.background=null;sc.fog=null;
+  sc.add(new THREE.HemisphereLight(0xffffff,0x404040,0.9));
+  var key=new THREE.DirectionalLight(0xffffff,1.15);key.position.set(3,6,4);key.castShadow=true;var kms=viCoarse()?512:1024;key.shadow.mapSize.set(kms,kms);key.shadow.bias=-0.0005;
+  key.shadow.camera.left=key.shadow.camera.bottom=-2.5;key.shadow.camera.right=key.shadow.camera.top=2.5;sc.add(key);
+  var fill=new THREE.DirectionalLight(0xffffff,0.35);fill.position.set(-4,3,-2);sc.add(fill);
+  var rim=new THREE.DirectionalLight(0xffffff,0.45);rim.position.set(-2,3,-5);sc.add(rim);
+  var catcher=new THREE.Mesh(new THREE.PlaneBufferGeometry(6,6),new THREE.ShadowMaterial({opacity:0.55,depthWrite:false}));catcher.rotation.x=-Math.PI/2;catcher.position.y=0.001;catcher.renderOrder=-1;catcher.receiveShadow=true;sc.add(catcher);
+}
+function i3dTok(host,name,fb){try{var v=getComputedStyle(host).getPropertyValue(name).trim().split(/[\s,]+/).map(Number);if(v.length>=3&&v.every(isFinite))return [v[0]/255,v[1]/255,v[2]/255];}catch(e){}return fb;}
+var _i3dMq=null;
+function i3dReduced(){try{if(!_i3dMq)_i3dMq=matchMedia('(prefers-reduced-motion: reduce)');return (document.body&&document.body.classList.contains('reduced-motion'))||_i3dMq.matches;}catch(e){return false;}}
+// the House Builder's ground under one model: glow, grid, footprint and ping; returns the group (its own geometry and materials)
+function i3dEnv(host,bb){
+  var E=I3D_ENV,TEAL=i3dTok(host,'--teal-rgb',[68/255,192/255,185/255]),GOLD=i3dTok(host,'--gold-rgb',[232/255,197/255,106/255]),tc=new THREE.Color(TEAL[0],TEAL[1],TEAL[2]);
+  var x0=bb.min.x,x1=bb.max.x,z0=bb.min.z,z1=bb.max.z,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,big=Math.max(w,d,1.6),grp=new THREE.Group();grp.name='i3d-env';
+  var gl=new THREE.Mesh(new THREE.PlaneBufferGeometry(1,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,premultipliedAlpha:true,uniforms:{uC:{value:tc}},
+    vertexShader:'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:'uniform vec3 uC; varying vec2 vUv; void main() { float d = length(vUv - 0.5) * 2.0; float a = d < 0.6 ? mix('+E.glow[0].toFixed(3)+', '+E.glow[1].toFixed(3)+', d / 0.6) : mix('+E.glow[1].toFixed(3)+', 0.0, clamp((d - 0.6) / 0.4, 0.0, 1.0)); gl_FragColor = vec4(uC * a, a); }'}));
+  var gr=E.glowR*big*2;gl.scale.set(gr,gr,1);gl.rotation.x=-Math.PI/2;gl.position.set(cx,0.002,cz);gl.renderOrder=0;grp.add(gl);
+  var ext=big*E.gridE,sp=ext/5,gp=[],gc=[];
+  for(var i=-5;i<=5;i++){var a=E.grid*E.gridK*(1-Math.abs(i)/6.5);gp.push(cx+i*sp,0.003,cz-ext,cx+i*sp,0.003,cz+ext,cx-ext,0.003,cz+i*sp,cx+ext,0.003,cz+i*sp);for(var q=0;q<4;q++)gc.push(TEAL[0]*a,TEAL[1]*a,TEAL[2]*a);}
+  var gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(gp,3));gg.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
+  var grid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));grid.renderOrder=1;grp.add(grid);
+  var rect=function(hw,hd,y){return [cx-hw,y,cz-hd,cx+hw,y,cz-hd,cx+hw,y,cz-hd,cx+hw,y,cz+hd,cx+hw,y,cz+hd,cx-hw,y,cz+hd,cx-hw,y,cz+hd,cx-hw,y,cz-hd];};
+  var fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(rect(w/2,d/2,0.006),3));
+  var foot=new THREE.LineSegments(fg,new THREE.LineBasicMaterial({color:tc,transparent:true,opacity:E.foot[1],depthWrite:false,toneMapped:false}));foot.renderOrder=2;grp.add(foot);
+  var ff=new THREE.Mesh(new THREE.PlaneBufferGeometry(Math.max(w,1e-3),Math.max(d,1e-3)),new THREE.MeshBasicMaterial({color:tc,transparent:true,opacity:E.foot[0],depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));
+  ff.rotation.x=-Math.PI/2;ff.position.set(cx,0.004,cz);ff.renderOrder=2;foot.add(ff);foot.name='footprint';
+  // the ping: a flat gold band (a fixed width, so it reads on a phone where a GL line is one faint pixel) whose rectangle grows from the footprint
+  var pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(24),3).setUsage(THREE.DynamicDrawUsage));pg.setIndex([0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7]);
+  var ping=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:new THREE.Color(GOLD[0],GOLD[1],GOLD[2]),transparent:true,opacity:0,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+  ping.position.set(cx,0.008,cz);ping.renderOrder=3;ping.frustumCulled=false;ping.name='ping';grp.add(ping);
+  ping.userData.set=function(hw,hd){var A=pg.attributes.position.array,t=E.ping.band*big/2,o=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]],n=[[-hw+t,-hd+t],[hw-t,-hd+t],[hw-t,hd-t],[-hw+t,hd-t]];
+    for(var k=0;k<4;k++){A[k*3]=o[k][0];A[k*3+1]=0;A[k*3+2]=o[k][1];A[12+k*3]=n[k][0];A[12+k*3+1]=0;A[12+k*3+2]=n[k][1];}pg.attributes.position.needsUpdate=true;};
+  // one frame of the ping (house_gl: every 2.8 s it grows 75 courses on a house of 120, alpha (1 - ping) x .5); reduced motion: none
+  grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
+  var th=tc.getHex();[gl,grid,foot].forEach(function(o){o.userData.i3dEnv=th;});   // the teal parts of the stage (the model is lit white only)
+  grp.userData.ping=ping;grp.userData.foot=foot;
+  return grp;
+}
 I3DView.prototype._rest=function(host,w,h,bb,opts){
   var self=this,r=this.r,sc=this.sc,cv=r.domElement;
   var cam=this.cam=new THREE.PerspectiveCamera(35,w/h,0.02,100);
   /* on a narrow stage the control column (40 px) sits over the model's right edge: slide the picture left so nothing runs under it */
-  this._vo=function(W,H){if(host.id==='i3d-stage'&&W<520)cam.setViewOffset(W,H,28,0,W,H);else if(cam.view)cam.clearViewOffset();};this._vo(w,h);
+  this._vo=function(){if(cam.view)cam.clearViewOffset();};   // v0.96: the camera pill sits bottom centre (House Builder), so the picture is no longer slid left
   var ty=Math.max(0.3,(bb.max.y)/2);this.home={p:new THREE.Vector3(2.6,1.7+ty*0.4,3.4),t:new THREE.Vector3(0,ty,0)};
   cam.position.copy(this.home.p);cam.lookAt(this.home.t);
   if(opts.still){r.render(sc,cam);return;}
-  var ctl=this.ctl=new THREE.OrbitControls(cam,cv);
+  var env=this.env=i3dEnv(host,bb);sc.add(env);this._ping=env.userData.ping;this._foot=env.userData.foot;env.userData.tick(performance.now());
+  var ctl=this.ctl=new THREE.OrbitControls(cam,cv);if(!I3D_UP)I3D_UP=new THREE.Vector3(0,1,0);
   ctl.target.copy(this.home.t);ctl.enableDamping=true;ctl.dampingFactor=0.09;ctl.rotateSpeed=0.8;ctl.minDistance=1.2;ctl.maxDistance=12;ctl.maxPolarAngle=Math.PI/2-0.03;ctl.screenSpacePanning=true;
   ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
-  var still=false;try{still=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
-  ctl.autoRotate=!still&&opts.auto!==false;ctl.autoRotateSpeed=1.6;
+  /* v0.96 (owner, 29 Nov 2026: "the viewport should automatically be orbiting around the item in slow motion"): one turn in I3D_TURN ms,
+     measured by the clock rather than counted in frames, so a slow phone turns at the same pace. Reduced motion: no orbit until asked. */
+  ctl.autoRotate=opts.orbit===true||(!i3dReduced()&&opts.auto!==false);ctl.autoRotateSpeed=0;
   ctl.addEventListener('start',function(){ctl.autoRotate=false;self.onAuto&&self.onAuto(false);self.kick();});
   ctl.addEventListener('change',function(){self.kick();});
   ctl.update();
@@ -25596,14 +25656,19 @@ I3DView.prototype._rest=function(host,w,h,bb,opts){
   /* F2 (R18 "it should run smooth"): the stage size comes from the ResizeObserver below; reading clientWidth here forced a style and layout
      pass every frame (about 5 ms a frame on a phone, with decorative animations behind the viewer). Without ResizeObserver it reads as before. */
   this._rw=w;this._rh=h;this._w=w;this._h=h;
-  var loop=function(){self.raf=0;if(self.dead||self._lost||(self._sh&&self._sh.lost)||self._off||document.hidden){self._lastT=0;return;}var W=self.ro?self._rw:host.clientWidth,H=self.ro?self._rh:host.clientHeight;if(W&&H&&(W!==self._w||H!==self._h)){self._w=W;self._h=H;r.setDrawingBufferSize(W,H,self._lite?1:viGlDpr(host));cam.aspect=W/H;self._vo(W,H);cam.updateProjectionMatrix();}
-    var moving=ctl.update();var t=performance.now();r.render(sc,cam);
+  var loop=function(){self.raf=0;if(self.dead||self._lost||(self._sh&&self._sh.lost)||self._off||document.hidden){self._lastT=0;self._tT=0;return;}var W=self.ro?self._rw:host.clientWidth,H=self.ro?self._rh:host.clientHeight;if(W&&H&&(W!==self._w||H!==self._h)){self._w=W;self._h=H;r.setDrawingBufferSize(W,H,self._lite?1:viGlDpr(host));cam.aspect=W/H;self._vo(W,H);cam.updateProjectionMatrix();}
+    /* the auto orbit turns the camera here, by the clock (OrbitControls' own auto rotate counts frames and, with damping, keeps drifting
+       after a pause); ctl.autoRotate stays the on/off state, at speed 0 */
+    var t=performance.now(),dt=self._tT?Math.min(500,t-self._tT):1000/60;self._tT=t;
+    if(ctl.autoRotate){var off=cam.position.clone().sub(ctl.target);off.applyAxisAngle(I3D_UP,-2*Math.PI*dt/I3D_TURN);cam.position.copy(ctl.target).add(off);}
+    var moving=ctl.update();var pinging=self.env&&self.env.userData.tick(t);r.render(sc,cam);self._frames=(self._frames||0)+1;
     if(window.VIPERF&&VIPERF.stageFrame)VIPERF.stageFrame(host.id==='i3d-stage'?'Item 3D viewer':'Item 3D tile',r.info.render.calls,r.info.render.triangles);   // v0.9.2: ?perf=1 samples the item viewer's frames too
     if(moving&&self._lastT&&!self._lite){var dt=t-self._lastT;if(dt>2&&dt<500){self._ema=self._ema==null?dt:self._ema*0.9+dt*0.1;self._nf=(self._nf||0)+1;if(self._nf>40&&self._ema>70)self.goLite();}}
     self._lastT=moving?t:0;
     /* R18 (owner, 4 Nov: closing took 5 s): ctl.update() fires 'change', which kicks a frame, so only queue one if none is queued yet.
        Queuing both doubled the draws every frame (2, 4, 8 ...) until the page froze and a tap on X waited behind them. */
-    if((moving||ctl.autoRotate||Date.now()<self._until)&&!self.raf)self.raf=requestAnimationFrame(loop);};
+    if(!(moving||ctl.autoRotate||pinging||Date.now()<self._until))self._tT=0;
+    else if(!self.raf)self.raf=requestAnimationFrame(loop);};   // the ping keeps the stage alive, as on the House Builder (it sleeps off screen and in a hidden tab)
   this._loop=loop;this._off=false;
   if(window.ResizeObserver){this.ro=new ResizeObserver(function(es){var cr=es[es.length-1].contentRect;self._rw=Math.round(cr.width);self._rh=Math.round(cr.height);self.kick();});this.ro.observe(host);}
   if(window.IntersectionObserver){this.io=new IntersectionObserver(function(es){var vis=es[es.length-1].isIntersecting;if(vis===!self._off)return;self._off=!vis;if(vis)self.kick(200);},{threshold:.01});this.io.observe(host);}
@@ -25618,6 +25683,7 @@ I3DView.prototype.reset=function(){var c=this.ctl,d=c.enableDamping;c.enableDamp
   this.cam.position.copy(this.home.p);c.target.copy(this.home.t);c.update();this.kick();};
 I3DView.prototype.dispose=function(){
   this.dead=true;cancelAnimationFrame(this.raf);this.raf=0;try{this.ctl&&this.ctl.dispose();}catch(e){}
+  if(this.env){var env=this.env;this.env=null;this.sc.remove(env);env.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
   try{this.ro&&this.ro.disconnect();this.io&&this.io.disconnect();this._onVis&&document.removeEventListener('visibilitychange',this._onVis);}catch(e){}
   var S=this._sh;
   if(S){   // the shared stage stays for the next open: take the model off it and the canvas off the page; the model is freed unless it is kept for a reopen
@@ -25669,33 +25735,68 @@ function i3dShell(title,sub){
   document.body.appendChild(o);document.body.classList.add('i3d-open');o.focus();return document.getElementById('i3d-body');
 }
 // open the viewer for an item that has a model
+/* v0.96: one way to get an item's model, for the tile and the full viewer: the copy already read, else this device's file, else (a library
+   model) our own copy of it, kept on this device as before. Resolves null when the item's own file is on another device: 3D files stay on
+   the device they were added on, and the cloud copy and a new web address carry only the item's preview picture. */
+async function i3dObj(kind,id,m,live){
+  var obj=i3dCacheGet(kind,id);if(obj&&obj.parent)obj=null;if(obj)return obj;   // read already (the tile's live view, or the last open); one in use elsewhere is read again
+  var ver=i3dVer(kind,id),rec=await i3dGetRec(kind,id),buf=rec&&rec.buf,fmt=(rec&&rec.fmt)||m.fmt||'glb';
+  if(live&&live())return null;
+  if(!buf&&(m.src==='lib'||m.src==='pp')){var lf=await i3dFileOf(m);if(lf){buf=await i3dFetchLib(lf);await i3dPut(kind,id,buf,'glb');ver=i3dVer(kind,id);fmt='glb';}}
+  if(!buf)return null;
+  obj=await i3dParse(buf.slice(0),fmt,kind);i3dCachePut(kind,id,obj,ver);return obj;
+}
+/* a stand-in from our library for an item whose own 3D file is on another device: the best match for its name, else a car for a liability
+   that names a make or a vehicle. It is only shown, never saved on the item or on the device. */
+var I3D_VEHICLE=/\b(car|cars|van|vans|motorbike|motorcycle|scooter|honda|civic|toyota|ford|vauxhall|volkswagen|vw|bmw|audi|mercedes|benz|nissan|kia|hyundai|peugeot|renault|citroen|skoda|seat|fiat|mini|mazda|volvo|tesla|jaguar|land rover|range rover|lexus|suzuki|dacia|mg|porsche|cupra|polestar|subaru|mitsubishi|jeep|alfa)\b/i;
+async function i3dStandin(kind,it){
+  var cat;try{cat=await i3dCatalog();}catch(e){return null;}
+  var toks=i3dNorm(it.name).split(' ').filter(function(w){return w.length>2&&!/^(the|and|for|new|used|type|my|our|old)$/.test(w);}),best=null,bs=0;
+  cat.forEach(function(m){var h=i3dHay(m),hay=h.item+' '+h.title+' ',n=0;toks.forEach(function(t){if(hay.indexOf(' '+t+' ')>-1)n++;});if(n>bs){bs=n;best=m;}});   // whole words of its name in the model's item or title
+  if(best)return {m:best,label:best.item||best.title};
+  if(kind==='li'&&I3D_VEHICLE.test(it.name||'')){var car=cat.find(function(m){return m.set==='cars'&&/^car$/i.test(m.title||'');})||cat.find(function(m){return m.set==='cars';});if(car)return {m:car,label:'a car'};}
+  return null;
+}
+var I3D_ELSEWHERE='Your 3D file is on the device you added it on. Open Vault-It there, or choose a model here.';
+function i3dCap(t){var st=document.getElementById('i3d-stage');if(!st)return;var c=st.querySelector('.i3d-cap');if(!t){if(c)c.remove();return;}
+  if(!c){c=document.createElement('div');c.className='i3d-cap';c.setAttribute('role','status');st.appendChild(c);}c.textContent=t;}
+function i3dAutoUi(on){var b=document.getElementById('i3d-auto');if(!b)return;b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('orbit-active',!!on);
+  b.title=on?'Pause the orbit':(i3dReduced()?'Turn the model (reduced motion: it does not turn by itself)':'Turn the model');b.setAttribute('aria-label',b.title);}
+// open the viewer for an item that has a model
 async function i3dOpen(kind,id){
   i3dLiveStop();
   var it=i3dItem(kind,id);if(!it||!it.model)return i3dPick(kind,id);
   var m=it.model,val=kind==='li'?(typeof depreciatedValue==='function'?depreciatedValue(it):it.value):it.value;
   var body=i3dShell(it.name,'£'+Math.round(val||0).toLocaleString('en-GB')+' · 3D model'+(m.src==='lib'||m.src==='pp'?' from the Vault-It library':' (your file)'));
+  /* v0.96: the House Builder's camera pill (zoom out, zoom in, orbit, reset; the hb-brand .hud-bar and .hud-btn rules) bottom centre */
   body.innerHTML='<div class="inv-stage i3d-stage" id="i3d-stage"><div class="inv-empty" id="i3d-wait">Loading the model…</div>'
-    +'<div class="inv-ctl"><button title="Auto-rotate" id="i3d-auto" aria-pressed="true" onclick="i3dAuto()"><svg class="vi-ic sm" role="img" aria-label="Auto-rotate"><use href="#vi-orbit"/></svg></button><button title="Zoom in" onclick="_i3dView&&_i3dView.zoom(0.8)"><svg class="vi-ic sm" role="img" aria-label="Zoom in"><use href="#vi-zoom-in"/></svg></button><button title="Zoom out" onclick="_i3dView&&_i3dView.zoom(1.25)"><svg class="vi-ic sm" role="img" aria-label="Zoom out"><use href="#vi-zoom-out"/></svg></button><button title="Reset view" onclick="_i3dView&&_i3dView.reset()"><svg class="vi-ic sm" role="img" aria-label="Reset view"><use href="#vi-reset"/></svg></button></div></div>'
+    +'<div class="hud-bar i3d-hud" role="toolbar" aria-label="Camera"><button class="hud-btn" onclick="_i3dView&&_i3dView.zoom(1.25)" title="Zoom out" aria-label="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button><button class="hud-btn" onclick="_i3dView&&_i3dView.zoom(0.8)" title="Zoom in" aria-label="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button><button class="hud-btn hud-toggle" id="i3d-auto" aria-pressed="false" onclick="i3dAuto()" title="Turn the model" aria-label="Turn the model"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg></button><button class="hud-btn" onclick="_i3dView&&_i3dView.reset()" title="Reset view" aria-label="Reset view"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-reset"/></svg></button></div></div>'
     +'<div class="inv-hint">Drag to rotate · pinch or scroll to zoom · two fingers or right-drag to move.'+i3dHintHtml(m)+'</div>'
     +'<div class="i3d-row"><button class="dep-btn" onclick="i3dPick(\''+kind+'\','+id+')">Change model</button><button class="dep-btn" onclick="i3dRemove(\''+kind+'\','+id+')">Remove model</button>'+(kind==='wi'&&(it.photos||0)>=1?'<button class="dep-btn" onclick="i3dClose();invOpenViewer('+id+')">Photos</button>':'')+'</div>';
+  var show=function(obj,opts){var st=document.getElementById('i3d-stage');if(!st)return false;var w=document.getElementById('i3d-wait');w&&w.remove();
+    _i3dView=new I3DView(st,obj,opts);_i3dView.onAuto=i3dAutoUi;i3dAutoUi(_i3dView.ctl.autoRotate);return true;};
   try{
     var obj=null,pre=_i3dReady;_i3dReady=null;
     if(pre&&pre.kind===kind&&pre.id===id)obj=pre.obj;
-    else if((obj=i3dCacheGet(kind,id))&&obj.parent)obj=null;   // read already (the tile's live view, or the last open); one in use elsewhere is read again
-    var ver=i3dVer(kind,id);
-    if(!obj){var rec=await i3dGetRec(kind,id),buf=rec&&rec.buf,fmt=(rec&&rec.fmt)||m.fmt||'glb';
-      if(!buf&&(m.src==='lib'||m.src==='pp')){var lf=await i3dFileOf(m);if(lf){i3dMsg('Loading the model from the library…');buf=await i3dFetchLib(lf);await i3dPut(kind,id,buf,'glb');ver=i3dVer(kind,id);fmt='glb';i3dMsg('');}}
-      if(!buf)throw new Error('The 3D file is on the device you added it from. Upload it again here to see it on this device.');
-      obj=await i3dParse(buf.slice(0),fmt,kind);}
-    i3dCachePut(kind,id,obj,ver);
-    var st=document.getElementById('i3d-stage');if(!st)return;
-    var w=document.getElementById('i3d-wait');w&&w.remove();
-    _i3dView=new I3DView(st,obj,{label:'3D model of '+it.name});
-    _i3dView.onAuto=function(on){var b=document.getElementById('i3d-auto');b&&b.setAttribute('aria-pressed',on?'true':'false');};
-    _i3dView.onAuto(_i3dView.ctl.autoRotate);
-  }catch(e){var w2=document.getElementById('i3d-wait');if(w2)w2.textContent='';i3dMsg(e.message||String(e),true);}
+    if(obj)i3dCachePut(kind,id,obj,i3dVer(kind,id));
+    else{if(m.src==='lib'||m.src==='pp')i3dMsg('Loading the model from the library…');obj=await i3dObj(kind,id,m);i3dMsg('');}
+    if(!document.getElementById('i3d-stage'))return;
+    if(obj){show(obj,{label:'3D model of '+it.name});return;}
+    /* the item's own file is on another device (owner, 29 Nov 2026: the expanded viewport was blank). Never an empty stage: the item's photo,
+       else a library stand-in for its kind, else the saved picture of the model, each with a note inside the stage saying where the file is */
+    var st=document.getElementById('i3d-stage'),pic=function(src,alt,why){var w=document.getElementById('i3d-wait');w&&w.remove();var bar=st.querySelector('.hud-bar');if(bar)bar.hidden=true;
+      var im=document.createElement('img');im.className='inv-prev';im.src=src;im.alt=alt;st.insertBefore(im,st.firstChild);i3dCap(why+' '+I3D_ELSEWHERE);};
+    if(it.image)return pic(it.image,it.name,'This is the item\'s photo.');
+    var sd=await i3dStandin(kind,it),sm=sd&&sd.m,sobj=null;
+    if(sm){try{i3dMsg('Loading a stand-in from the library…');sobj=await i3dParse(await i3dFetchLib(sm.file),'glb',kind);i3dMsg('');}catch(e){sobj=null;i3dMsg('');}}
+    if(!document.getElementById('i3d-stage'))return;
+    if(sobj&&show(sobj,{label:'Stand-in 3D model for '+it.name})){_i3dView.standin=true;i3dCap('Stand-in from the Vault-It library: '+sd.label+'. '+I3D_ELSEWHERE);return;}
+    if(m.thumb)return pic(m.thumb,'Saved picture of the 3D model of '+it.name,'This is the saved picture of your model.');
+    var w0=document.getElementById('i3d-wait');w0&&w0.remove();var b0=st.querySelector('.hud-bar');if(b0)b0.hidden=true;i3dCap(I3D_ELSEWHERE);
+  }catch(e){var w2=document.getElementById('i3d-wait');if(w2)w2.remove();i3dMsg(e.message||String(e),true);
+    var st2=document.getElementById('i3d-stage');if(st2&&m.thumb&&!st2.querySelector('canvas,img')){var im2=document.createElement('img');im2.className='inv-prev';im2.src=m.thumb;im2.alt='Saved picture of the 3D model of '+it.name;st2.insertBefore(im2,st2.firstChild);var b2=st2.querySelector('.hud-bar');if(b2)b2.hidden=true;}}   // never an empty stage
 }
-function i3dAuto(){if(!_i3dView)return;var c=_i3dView.ctl;c.autoRotate=!c.autoRotate;_i3dView.onAuto(c.autoRotate);_i3dView.kick();}
+function i3dAuto(){if(!_i3dView)return;var c=_i3dView.ctl;c.autoRotate=!c.autoRotate;_i3dView._tT=0;_i3dView.onAuto&&_i3dView.onAuto(c.autoRotate);_i3dView.kick();}
 // choose or replace a model
 function i3dPick(kind,id){
   var it=i3dItem(kind,id);if(!it)return;
@@ -25768,32 +25869,48 @@ function i3dPickLib(kind,id,cid){
 function i3dRemove(kind,id){var it=i3dItem(kind,id);if(!it)return;delete it.model;i3dDel(kind,id);i3dClose();saveAL();renderAlTab();}
 // tile markup shared by both lists
 /* the tile's badge: on a touch screen, until the first live view this session, it invites the tap (Pedro's round 2); then plain "3D" */
-function i3dBadge(){return (window._i3dSeen||!window.matchMedia||!matchMedia('(pointer: coarse)').matches)?'3D':'<svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg>3D · tap to turn'}
+/* v0.96 (owner, 29 Nov 2026: "The tap to turn 3D rotation orbit button doesn't work"): the pill was a label the tap went through to the
+   picture. It is now the tile's orbit button: a tap starts the 3D view turning in the tile, the next tap pauses it (aria-pressed follows),
+   and when the item's own 3D file is on another device it opens the full viewer, which says so, instead of doing nothing. */
+function i3dBadgeTxt(){return (window._i3dSeen||!window.matchMedia||!matchMedia('(pointer: coarse)').matches)?'3D':'3D · tap to turn';}
+function i3dBadge(){return '<svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg><span class="i3d-bt">'+i3dBadgeTxt()+'</span>';}
 function i3dTile(kind,it){
   var m=it.model;if(!m||!m.thumb)return '';
-  return '<img class="i3d-thumb" src="'+m.thumb+'" alt="3D model of '+cfEsc(it.name)+'" onclick="i3dTap(\''+kind+'\','+it.id+',this)" onmouseenter="i3dLive(\''+kind+'\','+it.id+',this)"><span class="inv-badge i3d-badge" title="'+cfEsc(i3dCredit(m)||m.t||'')+'">'+i3dBadge()+'</span>';
+  return '<img class="i3d-thumb" src="'+m.thumb+'" alt="3D model of '+cfEsc(it.name)+'" onclick="i3dTap(\''+kind+'\','+it.id+',this)" onmouseenter="i3dLive(\''+kind+'\','+it.id+',this)">'
+    +'<button type="button" class="inv-badge i3d-badge" aria-pressed="false" aria-label="Turn the 3D model of '+cfEsc(it.name)+'" title="'+cfEsc(i3dCredit(m)||m.t||'Turn the 3D model')+'" onclick="i3dBadgeTap(\''+kind+'\','+it.id+',this)">'+i3dBadge()+'</button>';
+}
+function i3dBadgeUi(rec,on){var b=rec&&rec.area&&rec.area.querySelector('.i3d-badge');if(b)b.setAttribute('aria-pressed',on?'true':'false');}
+function i3dBadgeTap(kind,id,btn){
+  var key=kind+':'+id,L=_i3dLive;
+  if(L&&L.key===key&&L.view&&!L.view.dead){var c=L.view.ctl;c.autoRotate=!c.autoRotate;L.view._tT=0;i3dBadgeUi(L,c.autoRotate);L.view.kick();return;}
+  var img=btn.parentNode&&btn.parentNode.querySelector('img.i3d-thumb');
+  if(!img||!viGlOk())return i3dOpen(kind,id);
+  i3dLive(kind,id,img,true,true);
 }
 /* desktop (owner, 31 Oct): an item's 3D model turns in its own tile. Hovering a model tile swaps the still picture for a live view
    (one tile at a time, so only one 3D canvas is ever open); click and drag orbits round the item, a click without a drag opens the
    full viewer. The wheel is left to the page. Touch screens keep the picture and open the viewer on a tap. */
 var _i3dLive=null;
-function i3dLiveStop(){var r=_i3dLive;_i3dLive=null;if(!r)return;try{r.view&&r.view.dispose()}catch(e){}if(r.host)r.host.remove();if(r.img)r.img.style.visibility='';}
+function i3dLiveStop(){var r=_i3dLive;_i3dLive=null;if(!r)return;try{r.view&&r.view.dispose()}catch(e){}if(r.host)r.host.remove();if(r.img)r.img.style.visibility='';i3dBadgeUi(r,false);}
 /* phone (owner, 31 Oct): the first tap on a model tile turns it into the live view (drag to orbit); a tap without a drag opens the full viewer */
 function i3dTap(kind,id,img){
   var live=_i3dLive&&_i3dLive.key===kind+':'+id&&_i3dLive.view;
   if(live||!viGlOk()||!window.matchMedia||!matchMedia('(pointer: coarse)').matches)return i3dOpen(kind,id);
   i3dLive(kind,id,img,true);
 }
-function i3dLive(kind,id,img,force){
+function i3dLive(kind,id,img,force,orbit){
   if(!window.matchMedia||!(force||matchMedia('(hover: hover) and (pointer: fine)').matches)||!viGlOk())return;
   var key=kind+':'+id;if(_i3dLive&&_i3dLive.key===key&&_i3dLive.area.isConnected)return;
   i3dLiveStop();var area=img.parentNode,rec={key:key,area:area,img:img};_i3dLive=rec;
-  var kept=i3dCacheGet(kind,id),ver=i3dVer(kind,id);if(kept&&kept.parent)kept=null;
-  (kept?Promise.resolve(kept):i3dGetRec(kind,id).then(function(r){return _i3dLive===rec&&r?i3dParse(r.buf.slice(0),r.fmt,kind):null})).then(function(obj){
-    if(obj&&_i3dLive===rec)i3dCachePut(kind,id,obj,ver);
-    if(!obj||_i3dLive!==rec||!area.isConnected)return;
-    var host=document.createElement('div');host.className='i3d-live';area.appendChild(host);rec.host=host;
-    var it=i3dItem(kind,id);rec.view=new I3DView(host,obj,{auto:false,label:'3D model of '+(it?it.name:'the item')+'. Drag to turn it round, click to open it.'});
+  var it0=i3dItem(kind,id);if(!it0||!it0.model){_i3dLive=null;return;}
+  i3dObj(kind,id,it0.model,function(){return _i3dLive!==rec;}).then(function(obj){
+    /* nothing to turn here (the item's own file is on another device): a tap opens the full viewer, which shows a photo or a stand-in and
+       says where the file is (v0.96); a hover leaves the picture as it is */
+    if(!obj){if(_i3dLive===rec){_i3dLive=null;if(force)i3dOpen(kind,id);}return;}
+    if(_i3dLive!==rec||!area.isConnected)return;
+    var host=document.createElement('div');host.className='i3d-live';area.insertBefore(host,area.querySelector('.i3d-badge'));rec.host=host;   // under the orbit pill and the expand button
+    var it=i3dItem(kind,id);rec.view=new I3DView(host,obj,{orbit:!!orbit,label:'3D model of '+(it?it.name:'the item')+'. Drag to turn it round, click to open it.'});
+    rec.view.onAuto=function(on){i3dBadgeUi(rec,on);};i3dBadgeUi(rec,rec.view.ctl.autoRotate);
     /* v0.7 (owner, 2 Nov): the tile is a real viewport. One finger or the mouse orbits, two fingers pinch to zoom and drag to pan (the right
        mouse button pans), a double tap or double click puts the camera back, and a single tap or click opens the full viewer. Zoom is clamped
        (I3DView min and max distance) and the pan is held near the model, so it can never be lost. It draws only while something moves.
@@ -25826,8 +25943,8 @@ function i3dLive(kind,id,img,force){
       var gone=function(){if(window._i3dHintDone)return;window._i3dHintDone=true;hint.classList.add('off');setTimeout(function(){hint.remove()},300)};
       setTimeout(gone,4000);host.addEventListener('pointerdown',gone,{once:true})}
     img.style.visibility='hidden';
-    window._i3dSeen=true;[].forEach.call(document.querySelectorAll('.i3d-badge'),function(b){b.textContent='3D'});
-  }).catch(function(){if(_i3dLive===rec)_i3dLive=null;});
+    window._i3dSeen=true;[].forEach.call(document.querySelectorAll('.i3d-badge .i3d-bt'),function(b){b.textContent='3D'});
+  }).catch(function(){if(_i3dLive===rec){_i3dLive=null;if(force)i3dOpen(kind,id);}});
 }
 /* pictures saved by an earlier build (tv below 3: the green tint, then the flat stage before v0.9.1 R17) are redrawn once, from the saved model, in the current look and at 360 px (owner, 31 Oct and 4 Nov) */
 var _i3dRe={run:false,tried:{}};
@@ -33131,7 +33248,7 @@ function nwhRenderMini(){
 .nw3d-hero-in .nw3d-sub,.nw3d-card .nw3d-sub{display:block;font:400 max(.6rem,var(--vi-fs-2))/1.45 var(--font-body);color:var(--muted);margin-top:6px;max-width:60ch}
 .nw3d-stage{position:relative;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background-color:#080808;background-image:var(--stage-bg)}
 .nw3d-stage::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none}
-#house-scene.hb-brand::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none;z-index:1}
+#house-scene.hb-brand::after,.inv-stage.i3d-stage::after,.wi-img-area .i3d-live::after{content:"";position:absolute;inset:0;background-image:var(--scan);background-size:var(--scan-size);pointer-events:none;z-index:1}
 /* 6.8 gamified feedback on the brand build: "+£5 · +4 bricks" floats up, the stage border flashes gold */
 #house-scene .pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 #house-scene .pop{position:absolute;left:50%;bottom:22%;font-family:var(--font-mono);color:var(--gold);font-size:clamp(18px,3vw,28px);text-shadow:var(--popglow);animation:hb-popup 1250ms var(--ease) forwards;white-space:nowrap}
