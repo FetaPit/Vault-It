@@ -71,11 +71,22 @@ Figures marked (check) weren't confirmed against a primary source when this was 
 | Trading allowance | £1,000 (instead of claiming expenses) |
 | Annual Investment Allowance | £1,000,000 |
 | Full expensing (companies only) | 100% on new main-rate plant and machinery |
-| Cars: new, 0g/km CO2 | 100% first-year allowance (check end date) |
-| Cars: 1–50g/km | 18% a year (main pool) |
+| Cars: new, 0g/km CO2 | 100% first-year allowance until 5 April 2027 (31 March 2027 for companies) |
+| Cars: 1–50g/km | 14% a year (main pool). Was 18% before April 2026; Budget 2026 cuts it to 12% from April 2027, check gov.uk |
 | Cars: over 50g/km | 6% a year (special rate pool) |
 | Mileage (car or van) | 45p a mile for first 10,000, then 25p |
 | Mileage (motorbike / bicycle) | 24p / 20p |
+
+Main-pool writing down allowance for other assets is also 14% from April 2026 (12% from April 2027 per Budget 2026). Cars never qualify for the Annual Investment Allowance; vans do.
+
+## Vehicles: company cars and vans (2026/27)
+
+- Car benefit in kind = the car's list price when new × a CO2 percentage. Not what you paid for it. Zero-emission cars 4% (5% in 2027/28). Petrol and diesel run from about 17% to 37%; most older, cheap cars land at 30–37%.
+- The employer pays Class 1A National Insurance at 15% on the benefit, and reports it on a P11D or through payroll.
+- Van benefit charge £4,170 a year, van fuel benefit £798. Nil for zero-emission vans, and nil if private use is insignificant (commuting counts as insignificant for vans).
+- Car fuel benefit multiplier £29,200.
+- Simplified mileage (45p/25p) or actual costs with a business-use share: once you use mileage for a vehicle, stick with it for that vehicle.
+
 | Use of home, sole trader flat rate | 25–50 hrs a month: £10. 51–100 hrs: £18. 101+ hrs: £26 |
 | Use of home, Ltd paying a director | £6 a week tax-free, no receipts needed |
 | Pre-trading costs | Allowable if spent in the 7 years before trading started |
