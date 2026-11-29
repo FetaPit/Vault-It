@@ -197,7 +197,9 @@ function initDemoMode() {
   // loading the demo there used to drop the new sign-in a moment later (found 31 Oct by test_beta_client)
   var session = null; try { session = JSON.parse(localStorage.getItem('vi_session') || 'null'); } catch (e) {}
   var signedIn = !!(session && session.email && session.expiry > Date.now());
-  if (!isDemo && !hasData && !signedIn && loadDemoData()) {
+  // a visitor from the printed QR (?trial=<code>, paywall/plan-wall.js) is signing up: a blank profile, never the sample (owner, 28 Nov 2026)
+  var qrVisit = false; try { qrVisit = typeof viQrTrialCode === 'function' && !!viQrTrialCode(); } catch (e) {}
+  if (!isDemo && !hasData && !signedIn && !qrVisit && loadDemoData()) {
     isDemo = true; try { _viBootDemo = true; } catch (e) {}   // v0.95: this page is on the sample from here on (see the setItem guard)
     // the seed lands after the app's state has loaded: read it back and redraw, so the first visit is not empty until a reload (release chat, 1 Nov)
     try { _reloadAllState(); } catch (e) {}

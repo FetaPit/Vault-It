@@ -75,12 +75,18 @@ function viManagePlanPaint() {
 // including 21 February 2027 and the beta links are switched off in Stripe on 22 February 2027, so the app switches to the after-beta prices and links at
 // the same moment, by the clock (UTC midnight = UK midnight in February, GMT). The plans screen says the date (#wall-keep).
 var VI_BETA_ENDS_ON = '22 February 2027';
-var VI_BETA_OPEN = Date.now() < Date.parse('2027-02-22T00:00:00Z');
+var VI_BETA_CLOSE_T = Date.parse('2027-02-22T00:00:00Z');   // launch: the beta closes at 00:00 UTC on 22 Feb 2027
+var VI_BETA_OPEN = Date.now() < VI_BETA_CLOSE_T;
+// The beta price honour (owner, 28 Nov 2026: "Beta price if they joined before 22 Feb"): an account whose QR free trial (migration 017) started
+// before the beta closed keeps the beta prices and the beta links on the card wall after launch, even when day 31 falls after it. The start
+// date is the server's answer (vi_free_access trial_started_at, held in memory for this page only: _viQrStart in paywall/plan-wall.js), never
+// anything kept on the device. Everyone else, and every account while the beta is open, is unchanged.
+function viBetaHonour() { try { return !VI_BETA_OPEN && typeof _viQrStart === 'number' && _viQrStart > 0 && _viQrStart < VI_BETA_CLOSE_T; } catch (e) { return false; } }
 function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false') return false; return VI_BETA_OPEN || localStorage.getItem('vi_beta') === 'true'; } catch (e) { return VI_BETA_OPEN; } }
 function viMoney(v) { return '£' + v.toFixed(2).replace(/\.00$/, ''); }   // £5.99, but £99 and £149, not £99.00
-function viPlanTester(plan) { return !!(VI_BETA_OPEN && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price)
+function viPlanTester(plan) { return !!((VI_BETA_OPEN || viBetaHonour()) && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price, except a QR trial that started in the beta: viBetaHonour)
 // the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter)
-function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && viBetaTester() && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
+function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && (viBetaTester() || viBetaHonour()) && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
 // the yearly price shown as a monthly figure, and the saving against twelve months of the same tier's monthly plan at the same stage (beta against beta, after against after).

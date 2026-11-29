@@ -129,4 +129,8 @@
    Only changes: remove stars/moon, dark bg
 ════════════════════════════════════════════ */
 #house-tab-inner { padding: 32px 20px 60px; }
+/* the QR free trial's countdown (owner, 28 Nov 2026): small and quiet, a figure under 18 px in Share Tech Mono */
+.ov-qr-trial { margin: 0 0 10px; font-family: 'Share Tech Mono', monospace; font-size: max(.66rem, var(--vi-fs-2)); letter-spacing: .03em; color: var(--t2); }
+.ov-qr-trial::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; vertical-align: 1px; background: var(--brass); transform: rotate(45deg); }
+.ov-qr-trial[hidden] { display: none; }
 </style>

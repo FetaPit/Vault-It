@@ -30,9 +30,12 @@ function viFreeUntil() { var f = _viFreeMirror(); return f && f.until ? f.until 
 // a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Lifetime licence, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
 function viHandSet() { try { return viPaid() && !isFounder() && localStorage.getItem('vi_plan_src') === 'hand'; } catch (e) { return false; } }
 // the Settings line for free access and hand-set plans: "Free access until 22 February 2027." or, with no end date, "Free access."
+// A QR free trial (migration 017, k = 'trial' in the mirror) says "Free trial: 12 days left. It ends on 29 December 2026." (a gentle countdown, no nagging).
 function viFreeLine() {
   var u = viFreeUntil(), d = u ? new Date(u) : null, txt = '';
   if (d && !isNaN(d)) { try { txt = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }); } catch (e) { txt = ''; } }
+  var qu = typeof viQrTrialUntil === 'function' ? viQrTrialUntil() : null;
+  if (qu) return viQrTrialText(viQrDaysLeft(qu, Date.now())) + (txt ? '. It ends on ' + txt + '.' : '.');
   return txt ? 'Free access until ' + txt + '.' : 'Free access.';
 }
 // Paid or hand-set Pioneer, Lifetime, and free access: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).

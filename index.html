@@ -8515,6 +8515,10 @@ html, body { background: var(--bg); color: var(--tx); font-family: var(--font-bo
    Only changes: remove stars/moon, dark bg
 ════════════════════════════════════════════ */
 #house-tab-inner { padding: 32px 20px 60px; }
+/* the QR free trial's countdown (owner, 28 Nov 2026): small and quiet, a figure under 18 px in Share Tech Mono */
+.ov-qr-trial { margin: 0 0 10px; font-family: 'Share Tech Mono', monospace; font-size: max(.66rem, var(--vi-fs-2)); letter-spacing: .03em; color: var(--t2); }
+.ov-qr-trial::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; vertical-align: 1px; background: var(--brass); transform: rotate(45deg); }
+.ov-qr-trial[hidden] { display: none; }
 </style>
 <style>
 /* ── NEW TABS CSS ── */
@@ -11018,6 +11022,8 @@ input:focus, textarea:focus, select:focus {
 /* Google first (owner, 10 Nov 2026): with Google on, its button is the main option and the email Continue turns secondary (viGoogleCheck) */
 .auth-pinlater{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--em);background:rgb(var(--teal-rgb) / .08);font-family:'DM Sans',sans-serif;font-size:max(.62rem,var(--vi-fs-2));line-height:1.45;color:var(--tx)}
 .auth-pinlater[hidden],#auth-pinlater-cancel[hidden]{display:none}
+.auth-qr-trial{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--brass);background:rgb(var(--brass-rgb) / .1);font-family:'Share Tech Mono',monospace;font-size:max(.66rem,var(--vi-fs-2));line-height:1.4;letter-spacing:.02em;color:var(--tx)}
+.auth-qr-trial[hidden]{display:none}
 #auth-email-step.pinlater .auth-intro,#auth-email-step.pinlater .auth-steps,#auth-email-step.pinlater .auth-google,#auth-email-step.pinlater .auth-or{display:none}
 /* the later "set a PIN" card (viPinOfferShow): over the app, under the sign-in overlay */
 .vi-pin-offer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:900;width:min(380px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;background:var(--c2);border:1px solid var(--em);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--tx)}
@@ -12407,6 +12413,8 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
     <!-- Step 1: email -->
     <div id="auth-email-step" class="auth-step active">
       <!-- PIN offered later (owner, 10 Nov 2026): a first PIN needs a fresh sign-in (pin-auth), so "Set a PIN" on a later visit proves the email with a code first -->
+      <!-- The printed QR's free trial (owner, 28 Nov 2026): shown only when this tab arrived with a trial code (viQrTrialPaint) -->
+      <div id="auth-qr-trial" class="auth-qr-trial" hidden>30 days free, no card needed.</div>
       <div id="auth-pinlater-note" class="auth-pinlater" hidden>To set your PIN, first confirm it is you with a code we email you.</div>
       <div class="auth-intro">Track your net worth, clear your debt and build towards your house goal, all in one private vault.</div>
       <!-- Sign up or sign in with Google (owner, 5 Nov 2026): hidden until the Supabase Google provider is switched on (viGoogleCheck) -->
@@ -12599,6 +12607,15 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
   try {
     var params = new URLSearchParams(window.location.search);
     var reset = params.has('reset');
+
+    // The printed QR (owner, 28 Nov 2026): vault-it.co/trial?c=<code> arrives as ?trial=<code>. A plain code (as migration 017's check) is kept
+    // for this tab's sign-up (sessionStorage vi_qr_trial; the server decides, paywall/plan-wall.js) and the code leaves the address bar either way.
+    if (params.has('trial')) {
+      var _qc = params.get('trial') || '';
+      if (/^[A-Za-z0-9_-]{4,40}$/.test(_qc)) { try { sessionStorage.setItem('vi_qr_trial', _qc); } catch (e) {} }
+      params.delete('trial');
+      try { var _qs = params.toString(); history.replaceState(history.state, document.title, location.pathname + (_qs ? '?' + _qs : '') + location.hash); } catch (e) {}
+    }
     if (reset) { localStorage.removeItem('vi_user'); localStorage.removeItem('vi_session'); }
 
     // vault-it.co/demo-a (owner, 8 Nov 2026): the Worker sends it here as ?demo=alex. Nothing in this browser is ever removed
@@ -13051,6 +13068,8 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 /* owner, 28 Nov 2026, the minimal card: one line under the price ("Free for 30 days. Cancel any time." / "One payment.") */
 .wall-plan-line{font-size:14px;line-height:1.45;color:var(--text);margin:0 0 14px}
 .wall-keep{font-size:14px;line-height:1.55;color:var(--text);max-width:64ch;margin:0 0 14px}
+.wall-qr-note{font-size:14px;line-height:1.5;color:var(--text);max-width:64ch;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--brass);background:rgb(var(--brass-rgb) / .1)}
+.wall-qr-note[hidden]{display:none}
 .wall-plan-soon{margin:0 0 18px;padding:14px 16px}
 .wall-plan-soon .wall-plan-terms{margin:4px 0 0;color:var(--muted)}
 .wall-plan{box-sizing:border-box;display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-tile);padding:18px 16px 16px;box-shadow:var(--elev)}
@@ -13113,6 +13132,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       <div class="wall-eyebrow">Plans</div>
       <h1 class="wall-title">Choose a plan to open your vault</h1>
       <p class="wall-lead" id="wall-lead"></p>
+      <p class="wall-qr-note" id="wall-qr-note" role="status" hidden></p>
       <p class="wall-safe">Your figures are safe. You can download them below at any time.</p>
       <!-- Names, prices, terms and buttons are painted from VI_PLANS (src/app/paywall/stripe-config.js) by viWallPaint() and viPricePaint(): never typed here. -->
       <div class="wall-bill" role="group" aria-label="Billing period">
@@ -13274,6 +13294,9 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       </div>
     </div>
   </div>
+
+  <!-- The QR free trial's gentle countdown (owner, 28 Nov 2026): "Free trial: 12 days left", only during a trial (viQrTrialPaint) -->
+  <p id="ov-qr-trial" class="ov-qr-trial" hidden></p>
 
   <!-- KPI Strip -->
   <div class="ov-kpis">
@@ -20226,15 +20249,35 @@ async function _viProfileReadCols(uid) {
 }
 // Free access (migration 016): the server's answer for the signed-in account only, { free, until }. Anything but a clear yes is a no: before the
 // migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
+// Migration 017 adds kind ('list' | 'trial') and trial_started_at (this account's QR trial start, also after it ends): the start is kept in memory
+// only (_viQrStart, the beta price honour); an answer with no start, or no answer, leaves no honour.
 async function _viFreeRead() {
   var r = null; try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {}
   var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
-  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null } : { free: false };
+  if (row && typeof row === 'object') { var ts = row.trial_started_at ? Date.parse(row.trial_started_at) : NaN; _viQrStart = isFinite(ts) ? ts : 0; }
+  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null, kind: row.kind === 'trial' && row.until ? 'trial' : null } : { free: false };
 }
 function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels only; the card wall follows the server's answer in memory)
-  try { if (fr && fr.free) localStorage.setItem('vi_free', JSON.stringify({ u: uid, until: fr.until || null })); else localStorage.removeItem('vi_free'); } catch (e) {}
+  try { if (fr && fr.free) { var m = { u: uid, until: fr.until || null }; if (fr.kind === 'trial') m.k = 'trial'; localStorage.setItem('vi_free', JSON.stringify(m)); } else localStorage.removeItem('vi_free'); } catch (e) {}
   try { viPaidChrome(); } catch (e) {}
   try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}
+  try { viQrTrialPaint(); } catch (e) {}
+}
+// The QR trial claim (migration 017): once, for an account the profile does not open, with the code this tab arrived with. A clear answer
+// (granted or refused) uses the code up; no answer (offline, or a server without 017) keeps it for the next check. The server decides who
+// gets the trial; a refusal only adds one plain line to the card wall (viQrWallNote).
+var _viQrClaimBusy = null;   // one claim at a time: the start-up and the plan check both read the profile, and both wait for the same answer
+function _viQrTrialClaim() {
+  if (_viQrClaimBusy) return _viQrClaimBusy;
+  var code = viQrTrialCode(); if (!code) return Promise.resolve();
+  _viQrClaimBusy = (async function () {
+    var r = null; try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {}
+    var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return;
+    _viQrRefused = row.ok ? '' : String(row.reason || 'code');
+    viQrTrialDrop();
+  })().then(function () { _viQrClaimBusy = null; }, function () { _viQrClaimBusy = null; });
+  return _viQrClaimBusy;
 }
 async function _syncPioneerFromProfile(uid) {
   if (!uid) return null;
@@ -20249,8 +20292,9 @@ async function _syncPioneerFromProfile(uid) {
   var hand = false;
   try {
     hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
-    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { await _viQrTrialClaim(); var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
     else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
+    if (res && res.row && viRowOnPlan(res.row)) viQrTrialDrop();   // on a plan already: a QR code is not needed (the server would refuse it)
   } catch (e) {}
   if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
@@ -26968,9 +27012,12 @@ function viFreeUntil() { var f = _viFreeMirror(); return f && f.until ? f.until 
 // a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Lifetime licence, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
 function viHandSet() { try { return viPaid() && !isFounder() && localStorage.getItem('vi_plan_src') === 'hand'; } catch (e) { return false; } }
 // the Settings line for free access and hand-set plans: "Free access until 22 February 2027." or, with no end date, "Free access."
+// A QR free trial (migration 017, k = 'trial' in the mirror) says "Free trial: 12 days left. It ends on 29 December 2026." (a gentle countdown, no nagging).
 function viFreeLine() {
   var u = viFreeUntil(), d = u ? new Date(u) : null, txt = '';
   if (d && !isNaN(d)) { try { txt = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }); } catch (e) { txt = ''; } }
+  var qu = typeof viQrTrialUntil === 'function' ? viQrTrialUntil() : null;
+  if (qu) return viQrTrialText(viQrDaysLeft(qu, Date.now())) + (txt ? '. It ends on ' + txt + '.' : '.');
   return txt ? 'Free access until ' + txt + '.' : 'Free access.';
 }
 // Paid or hand-set Pioneer, Lifetime, and free access: the top bar stops offering the plans (owner, 26 Nov 2026; tester dan was sold Pioneer again).
@@ -27154,7 +27201,7 @@ function viPlanAnswer(uid, res) {
   _viPlanAt = Date.now();
   viPlanGate();
 }
-function viPlanReset() { if (_viPlanStub()) return; _viPlanState = 'unknown'; _viPlanAt = 0; viPlanGate(); }   // another person signed in on this page
+function viPlanReset() { _viQrStart = 0; _viQrRefused = ''; if (_viPlanStub()) return; _viPlanState = 'unknown'; _viPlanAt = 0; viPlanGate(); }   // another person signed in on this page
 function viPlanNoSession() {   // the app looked for a sign-in and supabase-js has none (or is not answering)
   if (_viPlanStub() || _viPlanState === 'on') return;
   if (_viPlanUid()) { viPlanCheck(); return; }
@@ -27227,7 +27274,11 @@ function viWallPaint() {
       if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time before day ' + (M.trialDays + 1) + ' and you pay nothing.';
       else lead.textContent = 'Every plan opens the whole app. You pay at checkout.'; }
     var keep = document.getElementById('wall-keep');
-    if (keep) { keep.textContent = VI_BETA_OPEN ? 'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.' : ''; keep.style.display = VI_BETA_OPEN ? '' : 'none'; }
+    var keepTxt = VI_BETA_OPEN ? 'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.'
+      : viBetaHonour() ? 'Your free trial started in the beta, so you get the beta prices, kept while you stay subscribed.' : '';
+    if (keep) { keep.textContent = keepTxt; keep.style.display = keepTxt ? '' : 'none'; }
+    var qn = document.getElementById('wall-qr-note'), qt = viQrWallNote();
+    if (qn) { qn.textContent = qt; qn.hidden = !qt; }
     var who = document.getElementById('wall-who'), s = JSON.parse(localStorage.getItem('vi_session') || 'null');
     if (who) who.textContent = s && s.email ? 'Signed in as ' + s.email : '';
   } catch (e) {}
@@ -27250,6 +27301,42 @@ async function viWallExport(btn) {
   btn.disabled = false; btn.textContent = label;
   _viWallSay(!b ? 'Could not prepare your data. Try again.' : b.problems.length ? 'Downloaded, with a note inside the file: ' + b.problems.join(' · ') : 'Downloaded. Check your Downloads folder.');
 }
+// ── The QR-only free trial (migration 017; owner, 28 Nov 2026: only people who arrive by the printed QR get 30 days with no card) ──
+// vault-it.co/trial?c=<code> → the Worker → app/?trial=<code> → the pre-paint script keeps the code for this tab (sessionStorage vi_qr_trial)
+// and cleans the address. The sign-in card says "30 days free, no card needed." and the sample is not loaded (a blank profile). After the
+// sign-in, the profile read (_syncPioneerFromProfile) claims the trial once (vi_start_qr_trial) before it asks vi_free_access, so a granted
+// trial opens the app straight into the welcome questions and the card wall never shows first. The server decides everything: a new account,
+// no plan, a live code. The device keeps nothing that opens the app: vi_free (the mirror of vi_free_access, with k = 'trial') is for labels.
+//   _viQrStart    the server's trial_started_at for this account (ms, 0 = none), in memory only: the beta price honour (viBetaHonour)
+//   _viQrRefused  the server's reason when a claim was refused this page ('code', 'already', 'not_new'): one plain line on the wall
+var _viQrStart = 0, _viQrRefused = '';
+var VI_QR_CODE_RE = /^[A-Za-z0-9_-]{4,40}$/;   // as migration 017's check and the Worker's
+function viQrTrialCode() { try { var c = sessionStorage.getItem('vi_qr_trial') || ''; return VI_QR_CODE_RE.test(c) ? c : ''; } catch (e) { return ''; } }
+function viQrTrialDrop() { try { sessionStorage.removeItem('vi_qr_trial'); } catch (e) {} try { viQrTrialPaint(); } catch (e) {} }
+// viQrDaysLeft: London calendar days from today to the end date (the day the server's ends_at falls on in London). Null for a bad date or clock.
+// Hand-worked: ends 29 Dec 2026 10:00 UTC; on 17 Dec 09:00 UTC → 29 − 17 = 12; at the start, 29 Nov 10:00 UTC → 30; on 29 Dec 09:59 → 0.
+function _viLondonDay(t) {
+  try { var s = new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; } catch (e) { return NaN; }
+}
+function viQrDaysLeft(until, now) {
+  var e = typeof until === 'string' ? Date.parse(until) : NaN; if (!isFinite(e) || !isFinite(now)) return null;
+  var d = Math.round((_viLondonDay(e) - _viLondonDay(now)) / 864e5); return isFinite(d) ? Math.max(0, d) : null;
+}
+function viQrTrialText(n) { return n == null ? 'Free trial' : n === 0 ? 'Free trial: ends today' : 'Free trial: ' + n + (n === 1 ? ' day' : ' days') + ' left'; }
+// the account's in-date trial, from the mirror of the server's answer (labels only): its end date, or null
+function viQrTrialUntil() { try { var f = typeof _viFreeMirror === 'function' ? _viFreeMirror() : null; return f && f.k === 'trial' && f.until ? f.until : null; } catch (e) { return null; } }
+function viQrWallNote() {
+  if (_viQrRefused === 'not_new') return 'This free trial link is for new accounts.';
+  if (_viQrRefused === 'code' || _viQrRefused === 'already') return 'This trial link has ended or was already used.';
+  return _viQrStart ? 'Your free trial has ended. Your figures are kept.' : '';
+}
+// the sign-in card's banner and the small countdown on Overview (constants and a number only)
+function viQrTrialPaint() {
+  var b = document.getElementById('auth-qr-trial'); if (b) b.hidden = !viQrTrialCode();
+  var o = document.getElementById('ov-qr-trial'), u = viQrTrialUntil();
+  if (o) { o.textContent = u ? viQrTrialText(viQrDaysLeft(u, Date.now())) : ''; o.hidden = !u; }
+}
+
 // ── Back from Stripe ──
 function _viPayPending() {   // the remembered return: { plan, t }, for half an hour
   try {
@@ -27305,6 +27392,7 @@ function viPlanBoot() {
   window.addEventListener('pageshow', _viPlanRecheck);
   viPlanGate();
   if (_viPayPending()) _viPayWatch();
+  try { viQrTrialPaint(); } catch (e) {}
 }
 // ── swipe hints: a soft arrow on the edge of any row/diagram that continues off-screen ──
 
@@ -30895,12 +30983,18 @@ function viManagePlanPaint() {
 // including 21 February 2027 and the beta links are switched off in Stripe on 22 February 2027, so the app switches to the after-beta prices and links at
 // the same moment, by the clock (UTC midnight = UK midnight in February, GMT). The plans screen says the date (#wall-keep).
 var VI_BETA_ENDS_ON = '22 February 2027';
-var VI_BETA_OPEN = Date.now() < Date.parse('2027-02-22T00:00:00Z');
+var VI_BETA_CLOSE_T = Date.parse('2027-02-22T00:00:00Z');   // launch: the beta closes at 00:00 UTC on 22 Feb 2027
+var VI_BETA_OPEN = Date.now() < VI_BETA_CLOSE_T;
+// The beta price honour (owner, 28 Nov 2026: "Beta price if they joined before 22 Feb"): an account whose QR free trial (migration 017) started
+// before the beta closed keeps the beta prices and the beta links on the card wall after launch, even when day 31 falls after it. The start
+// date is the server's answer (vi_free_access trial_started_at, held in memory for this page only: _viQrStart in paywall/plan-wall.js), never
+// anything kept on the device. Everyone else, and every account while the beta is open, is unchanged.
+function viBetaHonour() { try { return !VI_BETA_OPEN && typeof _viQrStart === 'number' && _viQrStart > 0 && _viQrStart < VI_BETA_CLOSE_T; } catch (e) { return false; } }
 function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false') return false; return VI_BETA_OPEN || localStorage.getItem('vi_beta') === 'true'; } catch (e) { return VI_BETA_OPEN; } }
 function viMoney(v) { return '£' + v.toFixed(2).replace(/\.00$/, ''); }   // £5.99, but £99 and £149, not £99.00
-function viPlanTester(plan) { return !!(VI_BETA_OPEN && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price)
+function viPlanTester(plan) { return !!((VI_BETA_OPEN || viBetaHonour()) && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price, except a QR trial that started in the beta: viBetaHonour)
 // the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter)
-function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && viBetaTester() && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
+function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && (viBetaTester() || viBetaHonour()) && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
 // the yearly price shown as a monthly figure, and the saving against twelve months of the same tier's monthly plan at the same stage (beta against beta, after against after).
@@ -31272,7 +31366,7 @@ function showPrivacy() {
     _lh('What we hold, and why'),
     '<ul style="margin:0 0 0 16px;padding:0"><li><strong>Your email address</strong>: typed in, or from Google if you choose Continue with Google; to create your account, send you sign-in codes and send service messages about the beta and your account. We do not send marketing unless you opt in.</li>'
       + '<li><strong>Your profile</strong>: your name, phone number, profession and aspirations, goal, and the saving- and spending-style answers from the set-up questions.</li>'
-      + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or a Lifetime licence, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. We never see or store your card details.</li>'
+      + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or a Lifetime licence, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. If you joined with the free trial link from our printed QR code, which link it was and when your trial started and ends. We never see or store your card details.</li>'
       + '<li><strong>The figures you enter</strong>: income, spending, assets, debts, house plans and net-worth history, and anything else you add: notes, small item photos, and the names and contact details of clients or leads if you use that tab (only add other people’s details if you have a good reason to). This is financial information. We use it only to show you your dashboard, roadmap and House Builder and to keep your devices in step. We do not use it for anything else, and we do not sell it. Full-size photos stay on your device.</li>'
       + '<li><strong>Your PIN</strong>: on our server only as a salted, peppered one-way hash; we cannot read it. Your browser keeps just a marker that a PIN is set, not the PIN or anything derived from it.</li>'
       + '<li><strong>Security records</strong>: sign-in times, IP addresses and failed-attempt counters, and short-lived hashed counters that block abuse. We keep these because it is in our legitimate interest, and yours, to keep accounts safe.</li>'
@@ -31316,7 +31410,7 @@ function showTerms() {
     _lh('5. Your data and your feedback'),
     '<p>Your data stays yours. We use it only to run the app for you, as set out in the Privacy Notice. Feedback and ideas you share can be used to improve Vault-It without payment to you.</p>',
     _lh('6. Paid plans'),
-    '<p>Using Vault-It needs a plan: Vaulter or Pioneer (each monthly or yearly) or a Lifetime licence (one payment). Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. The price, the billing period and the date of the first charge are shown before you give your card, and payment is taken by Stripe. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31, and if you cancel before then you pay nothing. A subscription renews until you cancel; a yearly plan is charged once a year and a monthly plan once a month. If you subscribe while the beta is open, you pay a discounted first movers’ price. You keep your discounted first movers’ price forever while you stay subscribed. If you cancel and subscribe again later, the price on sale then applies. You can cancel at any time by emailing hello@vault-it.co. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected.</p>',
+    '<p>Using Vault-It needs a plan: Vaulter or Pioneer (each monthly or yearly) or a Lifetime licence (one payment). Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. If you join with the free trial link from our printed QR code, a new account gets 30 days with no card; after that a plan is needed, nothing you entered is deleted, and if your trial started while the beta was open you get the beta price. The price, the billing period and the date of the first charge are shown before you give your card, and payment is taken by Stripe. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31, and if you cancel before then you pay nothing. A subscription renews until you cancel; a yearly plan is charged once a year and a monthly plan once a month. If you subscribe while the beta is open, you pay a discounted first movers’ price. You keep your discounted first movers’ price forever while you stay subscribed. If you cancel and subscribe again later, the price on sale then applies. You can cancel at any time by emailing hello@vault-it.co. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected.</p>',
     _lh('7. Availability and liability'),
     '<p>The beta is provided “as is”, and we cannot promise it will always be available or error-free. Nothing in these terms limits liability that cannot lawfully be limited, including for death or personal injury caused by negligence, or for fraud, or affects your statutory rights as a consumer. Subject to that, we are not responsible for losses from decisions you make using the app or for data lost during the beta, and our total liability to you is limited to £100 or, if you have paid for a plan, what you paid us in the last 12 months if that is more.</p>',
     _lh('8. Ending'),
@@ -31679,7 +31773,9 @@ function initDemoMode() {
   // loading the demo there used to drop the new sign-in a moment later (found 31 Oct by test_beta_client)
   var session = null; try { session = JSON.parse(localStorage.getItem('vi_session') || 'null'); } catch (e) {}
   var signedIn = !!(session && session.email && session.expiry > Date.now());
-  if (!isDemo && !hasData && !signedIn && loadDemoData()) {
+  // a visitor from the printed QR (?trial=<code>, paywall/plan-wall.js) is signing up: a blank profile, never the sample (owner, 28 Nov 2026)
+  var qrVisit = false; try { qrVisit = typeof viQrTrialCode === 'function' && !!viQrTrialCode(); } catch (e) {}
+  if (!isDemo && !hasData && !signedIn && !qrVisit && loadDemoData()) {
     isDemo = true; try { _viBootDemo = true; } catch (e) {}   // v0.95: this page is on the sample from here on (see the setItem guard)
     // the seed lands after the app's state has loaded: read it back and redraw, so the first visit is not empty until a reload (release chat, 1 Nov)
     try { _reloadAllState(); } catch (e) {}

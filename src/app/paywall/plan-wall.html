@@ -32,6 +32,8 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 /* owner, 28 Nov 2026, the minimal card: one line under the price ("Free for 30 days. Cancel any time." / "One payment.") */
 .wall-plan-line{font-size:14px;line-height:1.45;color:var(--text);margin:0 0 14px}
 .wall-keep{font-size:14px;line-height:1.55;color:var(--text);max-width:64ch;margin:0 0 14px}
+.wall-qr-note{font-size:14px;line-height:1.5;color:var(--text);max-width:64ch;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--brass);background:rgb(var(--brass-rgb) / .1)}
+.wall-qr-note[hidden]{display:none}
 .wall-plan-soon{margin:0 0 18px;padding:14px 16px}
 .wall-plan-soon .wall-plan-terms{margin:4px 0 0;color:var(--muted)}
 .wall-plan{box-sizing:border-box;display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-tile);padding:18px 16px 16px;box-shadow:var(--elev)}
@@ -94,6 +96,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       <div class="wall-eyebrow">Plans</div>
       <h1 class="wall-title">Choose a plan to open your vault</h1>
       <p class="wall-lead" id="wall-lead"></p>
+      <p class="wall-qr-note" id="wall-qr-note" role="status" hidden></p>
       <p class="wall-safe">Your figures are safe. You can download them below at any time.</p>
       <!-- Names, prices, terms and buttons are painted from VI_PLANS (src/app/paywall/stripe-config.js) by viWallPaint() and viPricePaint(): never typed here. -->
       <div class="wall-bill" role="group" aria-label="Billing period">

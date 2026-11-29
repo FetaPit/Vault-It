@@ -1,7 +1,9 @@
 // The in-app 30-day no-card trial is gone (the card wall, chunk 3; docs/briefs/CARD_WALL.md point 3: "viTrialState, the day
 // counter, the banner and the read-only state are replaced by: on a plan (open) or not (wall). A subscription that has ended or
 // failed to renew goes back to the wall; the person's figures stay safe and downloadable."). With a stand-in Supabase:
-//   1  the trial code and its screens are out of the app: no trial clock, countdown banner, read-only state or plans pop-up
+//   1  the trial code and its screens are out of the app: no trial clock, countdown banner, read-only state or plans pop-up. The one
+//      exception (owner, 28 Nov 2026) is the QR-only trial with no card (migration 017, tests/test_qr_trial.js): its gentle countdown is
+//      allowed, and only on lines that belong to it (viQr*, qr-trial, "QR"); every other account keeps the card wall, as checked below
 //   2  an old account whose 30 days would have run out, on a plan: open, editable, no banner, no pop-up; Settings says the plan
 //   3  not on a plan: the wall, and nothing can be added, changed or deleted behind it (the edit lock follows the wall)
 //   4  a plan that ends: back to the wall; the figures are still on the device and Download my data hands them over
@@ -60,7 +62,10 @@ const open_ = (s) => !s.wall && s.nav && s.tab, shut = (s) => s.wall && !s.nav &
   for (const gone of ['viTrialState', 'viTrialDaysLeft', 'viTrialBanner', 'viTrialBoot', 'viShowTrialEnd', 'viCanEdit', 'VI_TRIAL_DAYS', 'trial-banner', 'id="pro-offer-modal"', 'vi_trial_prompt', 'vi_trial_nudge'])
     ok(src.indexOf(gone) < 0, '1 ' + gone + ' is gone from the app');
   ok(!/READ-ONLY|(becomes|turns|is) read-only|read-only until|Keep reading only|>Read-only</.test(src), '1 no "read-only vault" wording is left in the app');
-  ok(!/Your 30 days are up|days left of your free|of your free 30|DAYS LEFT|30 free days|free 30 days end|countdown shows/i.test(src), '1 no trial countdown wording is left in the app');
+  const COUNTDOWN = /Your 30 days are up|days left of your free|of your free 30|DAYS LEFT|30 free days|free 30 days end|countdown shows/i;
+  const notQr = src.split('\n').filter((l) => COUNTDOWN.test(l) && !/viQr|qr-trial|\bQR\b/.test(l));
+  ok(notQr.length === 0, '1 no trial countdown wording is left in the app outside the QR trial (' + notQr.map((l) => l.trim().slice(0, 80)).join(' | ') + ')');
+  ok(src.split('\n').some((l) => COUNTDOWN.test(l) && /viQr|qr-trial|\bQR\b/.test(l)) || !/viQrTrialText/.test(src), '1 (the QR trial\'s countdown is the only one)');
 
   const b = await chromium.launch(); const errs = [];
   const open = async (o, query) => {

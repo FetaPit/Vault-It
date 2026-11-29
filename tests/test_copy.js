@@ -61,9 +61,12 @@ for (const rel of FILES) {
 // ── no "free, no card" promise (comments are dropped first: they tell the history of the trial) ──
 const NO_CARD = /\bno card\b|sign up free|install free|needs no card|never enter a card|free during the beta|free for the whole beta|the free beta|free private beta|join the free|it.s free\b/i;
 const strip = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/[^\n]*/g, '$1');
+// The one exception (owner, 28 Nov 2026): the QR-only trial with no card (migration 017, tests/test_qr_trial.js). Only its sign-in banner and its
+// sentence in the terms and privacy notice may say "no card"; everyone else keeps the card wall and the rule above.
+const QR_OK = /id="auth-qr-trial"[^>]*>30 days free, no card needed\.<|the free trial link from our printed QR code, a new account gets 30 days with no card;/;
 for (const rel of FILES) {
   const file = path.join(ROOT, rel); if (!fs.existsSync(file)) continue;
-  const bad = strip(fs.readFileSync(file, 'utf8')).split('\n').filter(l => NO_CARD.test(l)).map(l => (l.match(new RegExp('.{0,50}(' + NO_CARD.source + ').{0,50}', 'i')) || [l.slice(0, 120)])[0].trim());
+  const bad = strip(fs.readFileSync(file, 'utf8')).split('\n').filter(l => NO_CARD.test(l) && !QR_OK.test(l)).map(l => (l.match(new RegExp('.{0,50}(' + NO_CARD.source + ').{0,50}', 'i')) || [l.slice(0, 120)])[0].trim());
   bad.forEach(t => console.log('FAIL: ' + rel + ' still promises it is free with no card: ' + t));
   if (bad.length) fails += bad.length; else console.log('ok  : ' + rel + ' makes no "free, no card" promise');
 }

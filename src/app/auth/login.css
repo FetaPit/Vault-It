@@ -40,6 +40,8 @@
 /* Google first (owner, 10 Nov 2026): with Google on, its button is the main option and the email Continue turns secondary (viGoogleCheck) */
 .auth-pinlater{margin:0 0 12px;padding:10px 12px;border-left:3px solid var(--em);background:rgb(var(--teal-rgb) / .08);font-family:'DM Sans',sans-serif;font-size:max(.62rem,var(--vi-fs-2));line-height:1.45;color:var(--tx)}
 .auth-pinlater[hidden],#auth-pinlater-cancel[hidden]{display:none}
+.auth-qr-trial{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--brass);background:rgb(var(--brass-rgb) / .1);font-family:'Share Tech Mono',monospace;font-size:max(.66rem,var(--vi-fs-2));line-height:1.4;letter-spacing:.02em;color:var(--tx)}
+.auth-qr-trial[hidden]{display:none}
 #auth-email-step.pinlater .auth-intro,#auth-email-step.pinlater .auth-steps,#auth-email-step.pinlater .auth-google,#auth-email-step.pinlater .auth-or{display:none}
 /* the later "set a PIN" card (viPinOfferShow): over the app, under the sign-in overlay */
 .vi-pin-offer{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:900;width:min(380px,calc(100vw - 32px));box-sizing:border-box;padding:14px 16px;background:var(--c2);border:1px solid var(--em);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);color:var(--tx)}

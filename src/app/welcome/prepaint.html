@@ -7,6 +7,15 @@
   try {
     var params = new URLSearchParams(window.location.search);
     var reset = params.has('reset');
+
+    // The printed QR (owner, 28 Nov 2026): vault-it.co/trial?c=<code> arrives as ?trial=<code>. A plain code (as migration 017's check) is kept
+    // for this tab's sign-up (sessionStorage vi_qr_trial; the server decides, paywall/plan-wall.js) and the code leaves the address bar either way.
+    if (params.has('trial')) {
+      var _qc = params.get('trial') || '';
+      if (/^[A-Za-z0-9_-]{4,40}$/.test(_qc)) { try { sessionStorage.setItem('vi_qr_trial', _qc); } catch (e) {} }
+      params.delete('trial');
+      try { var _qs = params.toString(); history.replaceState(history.state, document.title, location.pathname + (_qs ? '?' + _qs : '') + location.hash); } catch (e) {}
+    }
     if (reset) { localStorage.removeItem('vi_user'); localStorage.removeItem('vi_session'); }
 
     // vault-it.co/demo-a (owner, 8 Nov 2026): the Worker sends it here as ?demo=alex. Nothing in this browser is ever removed

@@ -79,7 +79,7 @@ function viPlanAnswer(uid, res) {
   _viPlanAt = Date.now();
   viPlanGate();
 }
-function viPlanReset() { if (_viPlanStub()) return; _viPlanState = 'unknown'; _viPlanAt = 0; viPlanGate(); }   // another person signed in on this page
+function viPlanReset() { _viQrStart = 0; _viQrRefused = ''; if (_viPlanStub()) return; _viPlanState = 'unknown'; _viPlanAt = 0; viPlanGate(); }   // another person signed in on this page
 function viPlanNoSession() {   // the app looked for a sign-in and supabase-js has none (or is not answering)
   if (_viPlanStub() || _viPlanState === 'on') return;
   if (_viPlanUid()) { viPlanCheck(); return; }
@@ -152,7 +152,11 @@ function viWallPaint() {
       if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time before day ' + (M.trialDays + 1) + ' and you pay nothing.';
       else lead.textContent = 'Every plan opens the whole app. You pay at checkout.'; }
     var keep = document.getElementById('wall-keep');
-    if (keep) { keep.textContent = VI_BETA_OPEN ? 'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.' : ''; keep.style.display = VI_BETA_OPEN ? '' : 'none'; }
+    var keepTxt = VI_BETA_OPEN ? 'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.'
+      : viBetaHonour() ? 'Your free trial started in the beta, so you get the beta prices, kept while you stay subscribed.' : '';
+    if (keep) { keep.textContent = keepTxt; keep.style.display = keepTxt ? '' : 'none'; }
+    var qn = document.getElementById('wall-qr-note'), qt = viQrWallNote();
+    if (qn) { qn.textContent = qt; qn.hidden = !qt; }
     var who = document.getElementById('wall-who'), s = JSON.parse(localStorage.getItem('vi_session') || 'null');
     if (who) who.textContent = s && s.email ? 'Signed in as ' + s.email : '';
   } catch (e) {}
@@ -175,6 +179,42 @@ async function viWallExport(btn) {
   btn.disabled = false; btn.textContent = label;
   _viWallSay(!b ? 'Could not prepare your data. Try again.' : b.problems.length ? 'Downloaded, with a note inside the file: ' + b.problems.join(' · ') : 'Downloaded. Check your Downloads folder.');
 }
+// ── The QR-only free trial (migration 017; owner, 28 Nov 2026: only people who arrive by the printed QR get 30 days with no card) ──
+// vault-it.co/trial?c=<code> → the Worker → app/?trial=<code> → the pre-paint script keeps the code for this tab (sessionStorage vi_qr_trial)
+// and cleans the address. The sign-in card says "30 days free, no card needed." and the sample is not loaded (a blank profile). After the
+// sign-in, the profile read (_syncPioneerFromProfile) claims the trial once (vi_start_qr_trial) before it asks vi_free_access, so a granted
+// trial opens the app straight into the welcome questions and the card wall never shows first. The server decides everything: a new account,
+// no plan, a live code. The device keeps nothing that opens the app: vi_free (the mirror of vi_free_access, with k = 'trial') is for labels.
+//   _viQrStart    the server's trial_started_at for this account (ms, 0 = none), in memory only: the beta price honour (viBetaHonour)
+//   _viQrRefused  the server's reason when a claim was refused this page ('code', 'already', 'not_new'): one plain line on the wall
+var _viQrStart = 0, _viQrRefused = '';
+var VI_QR_CODE_RE = /^[A-Za-z0-9_-]{4,40}$/;   // as migration 017's check and the Worker's
+function viQrTrialCode() { try { var c = sessionStorage.getItem('vi_qr_trial') || ''; return VI_QR_CODE_RE.test(c) ? c : ''; } catch (e) { return ''; } }
+function viQrTrialDrop() { try { sessionStorage.removeItem('vi_qr_trial'); } catch (e) {} try { viQrTrialPaint(); } catch (e) {} }
+// viQrDaysLeft: London calendar days from today to the end date (the day the server's ends_at falls on in London). Null for a bad date or clock.
+// Hand-worked: ends 29 Dec 2026 10:00 UTC; on 17 Dec 09:00 UTC → 29 − 17 = 12; at the start, 29 Nov 10:00 UTC → 30; on 29 Dec 09:59 → 0.
+function _viLondonDay(t) {
+  try { var s = new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' }), m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; } catch (e) { return NaN; }
+}
+function viQrDaysLeft(until, now) {
+  var e = typeof until === 'string' ? Date.parse(until) : NaN; if (!isFinite(e) || !isFinite(now)) return null;
+  var d = Math.round((_viLondonDay(e) - _viLondonDay(now)) / 864e5); return isFinite(d) ? Math.max(0, d) : null;
+}
+function viQrTrialText(n) { return n == null ? 'Free trial' : n === 0 ? 'Free trial: ends today' : 'Free trial: ' + n + (n === 1 ? ' day' : ' days') + ' left'; }
+// the account's in-date trial, from the mirror of the server's answer (labels only): its end date, or null
+function viQrTrialUntil() { try { var f = typeof _viFreeMirror === 'function' ? _viFreeMirror() : null; return f && f.k === 'trial' && f.until ? f.until : null; } catch (e) { return null; } }
+function viQrWallNote() {
+  if (_viQrRefused === 'not_new') return 'This free trial link is for new accounts.';
+  if (_viQrRefused === 'code' || _viQrRefused === 'already') return 'This trial link has ended or was already used.';
+  return _viQrStart ? 'Your free trial has ended. Your figures are kept.' : '';
+}
+// the sign-in card's banner and the small countdown on Overview (constants and a number only)
+function viQrTrialPaint() {
+  var b = document.getElementById('auth-qr-trial'); if (b) b.hidden = !viQrTrialCode();
+  var o = document.getElementById('ov-qr-trial'), u = viQrTrialUntil();
+  if (o) { o.textContent = u ? viQrTrialText(viQrDaysLeft(u, Date.now())) : ''; o.hidden = !u; }
+}
+
 // ── Back from Stripe ──
 function _viPayPending() {   // the remembered return: { plan, t }, for half an hour
   try {
@@ -230,4 +270,5 @@ function viPlanBoot() {
   window.addEventListener('pageshow', _viPlanRecheck);
   viPlanGate();
   if (_viPayPending()) _viPayWatch();
+  try { viQrTrialPaint(); } catch (e) {}
 }

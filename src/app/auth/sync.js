@@ -729,15 +729,35 @@ async function _viProfileReadCols(uid) {
 }
 // Free access (migration 016): the server's answer for the signed-in account only, { free, until }. Anything but a clear yes is a no: before the
 // migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
+// Migration 017 adds kind ('list' | 'trial') and trial_started_at (this account's QR trial start, also after it ends): the start is kept in memory
+// only (_viQrStart, the beta price honour); an answer with no start, or no answer, leaves no honour.
 async function _viFreeRead() {
   var r = null; try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {}
   var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
-  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null } : { free: false };
+  if (row && typeof row === 'object') { var ts = row.trial_started_at ? Date.parse(row.trial_started_at) : NaN; _viQrStart = isFinite(ts) ? ts : 0; }
+  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null, kind: row.kind === 'trial' && row.until ? 'trial' : null } : { free: false };
 }
 function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels only; the card wall follows the server's answer in memory)
-  try { if (fr && fr.free) localStorage.setItem('vi_free', JSON.stringify({ u: uid, until: fr.until || null })); else localStorage.removeItem('vi_free'); } catch (e) {}
+  try { if (fr && fr.free) { var m = { u: uid, until: fr.until || null }; if (fr.kind === 'trial') m.k = 'trial'; localStorage.setItem('vi_free', JSON.stringify(m)); } else localStorage.removeItem('vi_free'); } catch (e) {}
   try { viPaidChrome(); } catch (e) {}
   try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}
+  try { viQrTrialPaint(); } catch (e) {}
+}
+// The QR trial claim (migration 017): once, for an account the profile does not open, with the code this tab arrived with. A clear answer
+// (granted or refused) uses the code up; no answer (offline, or a server without 017) keeps it for the next check. The server decides who
+// gets the trial; a refusal only adds one plain line to the card wall (viQrWallNote).
+var _viQrClaimBusy = null;   // one claim at a time: the start-up and the plan check both read the profile, and both wait for the same answer
+function _viQrTrialClaim() {
+  if (_viQrClaimBusy) return _viQrClaimBusy;
+  var code = viQrTrialCode(); if (!code) return Promise.resolve();
+  _viQrClaimBusy = (async function () {
+    var r = null; try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {}
+    var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return;
+    _viQrRefused = row.ok ? '' : String(row.reason || 'code');
+    viQrTrialDrop();
+  })().then(function () { _viQrClaimBusy = null; }, function () { _viQrClaimBusy = null; });
+  return _viQrClaimBusy;
 }
 async function _syncPioneerFromProfile(uid) {
   if (!uid) return null;
@@ -752,8 +772,9 @@ async function _syncPioneerFromProfile(uid) {
   var hand = false;
   try {
     hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
-    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) { await _viQrTrialClaim(); var fr = await _viFreeRead(); res.free = !!fr.free; viFreeApply(uid, fr); }
     else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
+    if (res && res.row && viRowOnPlan(res.row)) viQrTrialDrop();   // on a plan already: a QR code is not needed (the server would refuse it)
   } catch (e) {}
   if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
