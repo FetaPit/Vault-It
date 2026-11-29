@@ -9,6 +9,7 @@ const ROOT = require('path').join(require('./lib/vi').ROOT, 'supabase/functions/
 const compile = (name) => {
   let src = fs.readFileSync(ROOT + name + '/index.ts', 'utf8');
   src = src.replace(/import \{ createClient \} from [^\n]+\n/, 'const createClient=globalThis.__createClient;\n');
+  src = require('./lib/inline_mail')(src);
   return { src, js: esbuild.transformSync(src, { loader: 'ts', format: 'cjs' }).code };
 };
 const FB = compile('tester-feedback'), DG = compile('feedback-digest');

@@ -1,0 +1,811 @@
+{
+ "note": "Written by tools/model-packs/build_sources.py from tools/model-packs/reuse.txt. Edit that file, not this one. Each override points an item at another model already in the library; tools/fetch-models.mjs applies them after reading the source files.",
+ "overrides": [
+  {
+   "set": "cars",
+   "item": "Lotus Elise",
+   "was": {
+    "id": "bunaVqCTDSZ",
+    "title": "Lotus"
+   },
+   "model": {
+    "id": "dggOiBLYyuR",
+    "title": "Convertible",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Convertible\" by Poly by Google, https://poly.pizza/m/dggOiBLYyuR. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 1671,
+    "tags": [
+     "car",
+     "vehicle"
+    ],
+    "download": "https://static.poly.pizza/c434a5e4-0232-4a96-a008-f1152ff6b4fa.glb",
+    "thumbnail": "https://static.poly.pizza/c434a5e4-0232-4a96-a008-f1152ff6b4fa.webp",
+    "source": "https://poly.pizza/m/dggOiBLYyuR"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Volkswagen Beetle",
+   "was": {
+    "id": "4yufxgZ1QQ2",
+    "title": "Beetle"
+   },
+   "model": {
+    "id": "csi46jKTLGH",
+    "title": "Car",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/csi46jKTLGH. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 14090,
+    "tags": [
+     "automotive",
+     "sedan",
+     "retro",
+     "automobile",
+     "drive"
+    ],
+    "download": "https://static.poly.pizza/e97ece02-d502-46af-86a4-faa73f28e38d.glb",
+    "thumbnail": "https://static.poly.pizza/e97ece02-d502-46af-86a4-faa73f28e38d.webp",
+    "source": "https://poly.pizza/m/csi46jKTLGH"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Toyota Prius",
+   "was": {
+    "id": "csi46jKTLGH",
+    "title": "Car"
+   },
+   "model": {
+    "id": "75h3mi6uHuC",
+    "title": "Car",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/75h3mi6uHuC. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 2050,
+    "tags": [
+     "vehicle",
+     "automobile",
+     "driving"
+    ],
+    "download": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.glb",
+    "thumbnail": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.webp",
+    "source": "https://poly.pizza/m/75h3mi6uHuC"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Vauxhall Insignia",
+   "was": {
+    "id": "EMcTJiXibv",
+    "title": "Racing car"
+   },
+   "model": {
+    "id": "Cz6yDaUcM9",
+    "title": "Car",
+    "licence": "CC0 1.0",
+    "attribution": "\"Car\" by Quaternius, https://poly.pizza/m/Cz6yDaUcM9. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Quaternius",
+    "tris": 2102,
+    "tags": [
+     "Sedan",
+     "Car"
+    ],
+    "download": "https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.glb",
+    "thumbnail": "https://static.poly.pizza/59a67a6c-490e-472e-bae6-5a4d2541f1c7.webp",
+    "source": "https://poly.pizza/m/Cz6yDaUcM9"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Mercedes-Benz C-Class",
+   "was": {
+    "id": "Uj7i2vlmir",
+    "title": "Police Car"
+   },
+   "model": {
+    "id": "1mkmFkAz5v",
+    "title": "Sports Car",
+    "licence": "CC0 1.0",
+    "attribution": "\"Sports Car\" by Quaternius, https://poly.pizza/m/1mkmFkAz5v. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Quaternius",
+    "tris": 2298,
+    "tags": [
+     "Car"
+    ],
+    "download": "https://static.poly.pizza/34db1344-31cc-49ac-bc46-c055f68e39ca.glb",
+    "thumbnail": "https://static.poly.pizza/34db1344-31cc-49ac-bc46-c055f68e39ca.webp",
+    "source": "https://poly.pizza/m/1mkmFkAz5v"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Volkswagen Polo",
+   "was": {
+    "id": "eNH2gURnsVB",
+    "title": "Mini Car !"
+   },
+   "model": {
+    "id": "BG0KAhmGDt",
+    "title": "Car Hatchback",
+    "licence": "CC0 1.0",
+    "attribution": "\"Car Hatchback\" by Kay Lousberg, https://poly.pizza/m/BG0KAhmGDt. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Kay Lousberg",
+    "tris": 1194,
+    "tags": [
+     "Car",
+     "Vehicle",
+     "Sedan"
+    ],
+    "download": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.glb",
+    "thumbnail": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.webp",
+    "source": "https://poly.pizza/m/BG0KAhmGDt"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "BMW 1 Series",
+   "was": {
+    "id": "e9mZ3KfkO6l",
+    "title": "Car"
+   },
+   "model": {
+    "id": "DobtD8JyoW",
+    "title": "Sports Hatchback",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Sports Hatchback\" by ReppenThe303, https://poly.pizza/m/DobtD8JyoW. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "ReppenThe303",
+    "tris": 18302,
+    "tags": [
+     "vehicle",
+     "car",
+     "hatchback",
+     "mazda",
+     "sports car",
+     "drifting car",
+     "stylized "
+    ],
+    "download": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.glb",
+    "thumbnail": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.webp",
+    "source": "https://poly.pizza/m/DobtD8JyoW"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Peugeot 208",
+   "was": {
+    "id": "7tPSW5UYD20",
+    "title": "80s Car"
+   },
+   "model": {
+    "id": "75h3mi6uHuC",
+    "title": "Car",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/75h3mi6uHuC. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 2050,
+    "tags": [
+     "vehicle",
+     "automobile",
+     "driving"
+    ],
+    "download": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.glb",
+    "thumbnail": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.webp",
+    "source": "https://poly.pizza/m/75h3mi6uHuC"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Kia Sportage",
+   "was": {
+    "id": "5zUWP5UsLg-",
+    "title": "CAR Model"
+   },
+   "model": {
+    "id": "xsMtZhBkxL",
+    "title": "SUV",
+    "licence": "CC0 1.0",
+    "attribution": "\"SUV\" by Quaternius, https://poly.pizza/m/xsMtZhBkxL. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Quaternius",
+    "tris": 2444,
+    "tags": [
+     "Sedan",
+     "Car",
+     "Vehicle",
+     "Transportation"
+    ],
+    "download": "https://static.poly.pizza/e5fbf2ee-5c9e-47d5-8ab6-80cacd463baa.glb",
+    "thumbnail": "https://static.poly.pizza/e5fbf2ee-5c9e-47d5-8ab6-80cacd463baa.webp",
+    "source": "https://poly.pizza/m/xsMtZhBkxL"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Hyundai i10",
+   "was": {
+    "id": "7h-gfgCLPVO",
+    "title": "Red Car"
+   },
+   "model": {
+    "id": "BG0KAhmGDt",
+    "title": "Car Hatchback",
+    "licence": "CC0 1.0",
+    "attribution": "\"Car Hatchback\" by Kay Lousberg, https://poly.pizza/m/BG0KAhmGDt. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Kay Lousberg",
+    "tris": 1194,
+    "tags": [
+     "Car",
+     "Vehicle",
+     "Sedan"
+    ],
+    "download": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.glb",
+    "thumbnail": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.webp",
+    "source": "https://poly.pizza/m/BG0KAhmGDt"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Aston Martin DB5",
+   "was": {
+    "id": "coSYdjhglCZ",
+    "title": "Retro car"
+   },
+   "model": {
+    "id": "OyqKvX9xNh",
+    "title": "Sports Car",
+    "licence": "CC0 1.0",
+    "attribution": "\"Sports Car\" by Quaternius, https://poly.pizza/m/OyqKvX9xNh. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Quaternius",
+    "tris": 2216,
+    "tags": [
+     "Car",
+     "Vehicle"
+    ],
+    "download": "https://static.poly.pizza/e6410e19-a88f-4158-bc91-c19fccf85028.glb",
+    "thumbnail": "https://static.poly.pizza/e6410e19-a88f-4158-bc91-c19fccf85028.webp",
+    "source": "https://poly.pizza/m/OyqKvX9xNh"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Seat Leon",
+   "was": {
+    "id": "cvKjiD6ysLh",
+    "title": "Car"
+   },
+   "model": {
+    "id": "DobtD8JyoW",
+    "title": "Sports Hatchback",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Sports Hatchback\" by ReppenThe303, https://poly.pizza/m/DobtD8JyoW. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "ReppenThe303",
+    "tris": 18302,
+    "tags": [
+     "vehicle",
+     "car",
+     "hatchback",
+     "mazda",
+     "sports car",
+     "drifting car",
+     "stylized "
+    ],
+    "download": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.glb",
+    "thumbnail": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.webp",
+    "source": "https://poly.pizza/m/DobtD8JyoW"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Tesla Model 3",
+   "was": {
+    "id": "eRu2kPYOCa7",
+    "title": "Car"
+   },
+   "model": {
+    "id": "1mkmFkAz5v",
+    "title": "Sports Car",
+    "licence": "CC0 1.0",
+    "attribution": "\"Sports Car\" by Quaternius, https://poly.pizza/m/1mkmFkAz5v. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Quaternius",
+    "tris": 2298,
+    "tags": [
+     "Car"
+    ],
+    "download": "https://static.poly.pizza/34db1344-31cc-49ac-bc46-c055f68e39ca.glb",
+    "thumbnail": "https://static.poly.pizza/34db1344-31cc-49ac-bc46-c055f68e39ca.webp",
+    "source": "https://poly.pizza/m/1mkmFkAz5v"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Toyota Yaris",
+   "was": {
+    "id": "OyqKvX9xNh",
+    "title": "Sports Car"
+   },
+   "model": {
+    "id": "75h3mi6uHuC",
+    "title": "Car",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/75h3mi6uHuC. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 2050,
+    "tags": [
+     "vehicle",
+     "automobile",
+     "driving"
+    ],
+    "download": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.glb",
+    "thumbnail": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.webp",
+    "source": "https://poly.pizza/m/75h3mi6uHuC"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Audi A3",
+   "was": {
+    "id": "Gzj704DXdr",
+    "title": "Sports Car"
+   },
+   "model": {
+    "id": "DobtD8JyoW",
+    "title": "Sports Hatchback",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Sports Hatchback\" by ReppenThe303, https://poly.pizza/m/DobtD8JyoW. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "ReppenThe303",
+    "tris": 18302,
+    "tags": [
+     "vehicle",
+     "car",
+     "hatchback",
+     "mazda",
+     "sports car",
+     "drifting car",
+     "stylized "
+    ],
+    "download": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.glb",
+    "thumbnail": "https://static.poly.pizza/61b05999-8b17-4af1-a70c-8725e822f1e5.webp",
+    "source": "https://poly.pizza/m/DobtD8JyoW"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Audi A1",
+   "was": {
+    "id": "HQ0hvRM2XR",
+    "title": "Car"
+   },
+   "model": {
+    "id": "BG0KAhmGDt",
+    "title": "Car Hatchback",
+    "licence": "CC0 1.0",
+    "attribution": "\"Car Hatchback\" by Kay Lousberg, https://poly.pizza/m/BG0KAhmGDt. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Kay Lousberg",
+    "tris": 1194,
+    "tags": [
+     "Car",
+     "Vehicle",
+     "Sedan"
+    ],
+    "download": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.glb",
+    "thumbnail": "https://static.poly.pizza/7dc33135-12c6-4de4-b5f9-cf445fd35994.webp",
+    "source": "https://poly.pizza/m/BG0KAhmGDt"
+   }
+  },
+  {
+   "set": "cars",
+   "item": "Renault Clio",
+   "was": {
+    "id": "Uap8uBrkU8",
+    "title": "Car"
+   },
+   "model": {
+    "id": "75h3mi6uHuC",
+    "title": "Car",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Car\" by Poly by Google, https://poly.pizza/m/75h3mi6uHuC. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 2050,
+    "tags": [
+     "vehicle",
+     "automobile",
+     "driving"
+    ],
+    "download": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.glb",
+    "thumbnail": "https://static.poly.pizza/0455317d-26c3-40cd-8a7d-de547ffdb9df.webp",
+    "source": "https://poly.pizza/m/75h3mi6uHuC"
+   }
+  },
+  {
+   "set": "collectibles",
+   "item": "Mountain bike",
+   "was": {
+    "id": "DN6DCPopeH",
+    "title": "Bike"
+   },
+   "model": {
+    "id": "b6USSQA731J",
+    "title": "Bicycle",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Bicycle\" by Poly by Google, https://poly.pizza/m/b6USSQA731J. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 3712,
+    "tags": [
+     "bike"
+    ],
+    "download": "https://static.poly.pizza/b88ea7fb-e4d2-49fe-a372-448b36fc2a69.glb",
+    "thumbnail": "https://static.poly.pizza/b88ea7fb-e4d2-49fe-a372-448b36fc2a69.webp",
+    "source": "https://poly.pizza/m/b6USSQA731J"
+   }
+  },
+  {
+   "set": "top100",
+   "item": "Bicycle",
+   "was": {
+    "id": "DN6DCPopeH",
+    "title": "Bike"
+   },
+   "model": {
+    "id": "19VoUuA2pcN",
+    "title": "Bicycle",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Bicycle\" by Poly by Google, https://poly.pizza/m/19VoUuA2pcN. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 1714,
+    "tags": [
+     "bike",
+     "pedal",
+     "bike"
+    ],
+    "download": "https://static.poly.pizza/6048701b-fa87-426b-9242-c786ca25fa3a.glb",
+    "thumbnail": "https://static.poly.pizza/6048701b-fa87-426b-9242-c786ca25fa3a.webp",
+    "source": "https://poly.pizza/m/19VoUuA2pcN"
+   }
+  },
+  {
+   "set": "top100",
+   "item": "E-bike",
+   "was": {
+    "id": "eHdEFPwUfCt",
+    "title": "Scooter"
+   },
+   "model": {
+    "id": "19VoUuA2pcN",
+    "title": "Bicycle",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Bicycle\" by Poly by Google, https://poly.pizza/m/19VoUuA2pcN. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 1714,
+    "tags": [
+     "bike",
+     "pedal",
+     "bike"
+    ],
+    "download": "https://static.poly.pizza/6048701b-fa87-426b-9242-c786ca25fa3a.glb",
+    "thumbnail": "https://static.poly.pizza/6048701b-fa87-426b-9242-c786ca25fa3a.webp",
+    "source": "https://poly.pizza/m/19VoUuA2pcN"
+   }
+  },
+  {
+   "set": "top100",
+   "item": "Boat (motor)",
+   "was": {
+    "id": "BgSZXwmm7k",
+    "title": "Sail Boat"
+   },
+   "model": {
+    "id": "9znU2c-dTSR",
+    "title": "Yacht",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Yacht\" by Alex Safayan, https://poly.pizza/m/9znU2c-dTSR. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Alex Safayan",
+    "tris": 1206,
+    "tags": [
+     "sailboat",
+     "boat"
+    ],
+    "download": "https://static.poly.pizza/f8165b16-ce70-4d62-b339-5ee876da756b.glb",
+    "thumbnail": "https://static.poly.pizza/f8165b16-ce70-4d62-b339-5ee876da756b.webp",
+    "source": "https://poly.pizza/m/9znU2c-dTSR"
+   }
+  },
+  {
+   "set": "top100",
+   "item": "Sailing yacht",
+   "was": {
+    "id": "9znU2c-dTSR",
+    "title": "Yacht"
+   },
+   "model": {
+    "id": "BgSZXwmm7k",
+    "title": "Sail Boat",
+    "licence": "CC0 1.0",
+    "attribution": "\"Sail Boat\" by Quaternius, https://poly.pizza/m/BgSZXwmm7k. Licence at https://creativecommons.org/publicdomain/zero/1.0/",
+    "creator": "Quaternius",
+    "tris": 1020,
+    "tags": [
+     "Watercraft",
+     "Vehicle",
+     "Transportation",
+     "Boat"
+    ],
+    "download": "https://static.poly.pizza/b1d42c7e-152a-4d56-a754-cca000a5abad.glb",
+    "thumbnail": "https://static.poly.pizza/b1d42c7e-152a-4d56-a754-cca000a5abad.webp",
+    "source": "https://poly.pizza/m/BgSZXwmm7k"
+   }
+  },
+  {
+   "set": "collectibles",
+   "item": "Ducati Panigale",
+   "was": {
+    "id": "0lBe-ApqJs4",
+    "title": "Motorcycle"
+   },
+   "model": {
+    "id": "dse64pqMKAR",
+    "title": "Motorcycle",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Motorcycle\" by Poly by Google, https://poly.pizza/m/dse64pqMKAR. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 6361,
+    "tags": [
+     "motorbike"
+    ],
+    "download": "https://static.poly.pizza/f7635710-7cfa-4768-ad70-8366ab485358.glb",
+    "thumbnail": "https://static.poly.pizza/f7635710-7cfa-4768-ad70-8366ab485358.webp",
+    "source": "https://poly.pizza/m/dse64pqMKAR"
+   }
+  },
+  {
+   "set": "collectibles",
+   "item": "Royal Enfield Bullet",
+   "was": {
+    "id": "dse64pqMKAR",
+    "title": "Motorcycle"
+   },
+   "model": {
+    "id": "cFvmALDjMKw",
+    "title": "Motorcycle",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Motorcycle\" by Poly by Google, https://poly.pizza/m/cFvmALDjMKw. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 5420,
+    "tags": [
+     "motorcycle",
+     "bike",
+     "vehicle",
+     "wheels"
+    ],
+    "download": "https://static.poly.pizza/5f33b17d-c39b-4b5c-97ef-286d34990b09.glb",
+    "thumbnail": "https://static.poly.pizza/5f33b17d-c39b-4b5c-97ef-286d34990b09.webp",
+    "source": "https://poly.pizza/m/cFvmALDjMKw"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Yamaha upright piano",
+   "was": {
+    "id": "cqH2tjgBeTj",
+    "title": "Piano"
+   },
+   "model": {
+    "id": "1YoE664mJTd",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by Poly by Google, https://poly.pizza/m/1YoE664mJTd. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Poly by Google",
+    "tris": 1264,
+    "tags": [
+     "instrument",
+     "keyboard",
+     "music"
+    ],
+    "download": "https://static.poly.pizza/475b3f98-4f4f-4cd6-9472-e5f8c04cf050.glb",
+    "thumbnail": "https://static.poly.pizza/475b3f98-4f4f-4cd6-9472-e5f8c04cf050.webp",
+    "source": "https://poly.pizza/m/1YoE664mJTd"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Kawai grand piano",
+   "was": {
+    "id": "DcLRWpe0YV",
+    "title": "Piano"
+   },
+   "model": {
+    "id": "7U-93vxPOER",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by jeremy, https://poly.pizza/m/7U-93vxPOER. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "jeremy",
+    "tris": 1936,
+    "tags": [
+     "instrument",
+     "music",
+     "keyboard"
+    ],
+    "download": "https://static.poly.pizza/c217645d-d51f-4b36-8237-7bffe0e49029.glb",
+    "thumbnail": "https://static.poly.pizza/c217645d-d51f-4b36-8237-7bffe0e49029.webp",
+    "source": "https://poly.pizza/m/7U-93vxPOER"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Roland Fantom",
+   "was": {
+    "id": "fOy2zvPJAj-",
+    "title": "Keyboard"
+   },
+   "model": {
+    "id": "DcLRWpe0YV",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by daniele100, https://poly.pizza/m/DcLRWpe0YV. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "daniele100",
+    "tris": 1195,
+    "tags": [
+     "pianoforte",
+     "forte-piano",
+     "pianist",
+     "midi",
+     "midi controller",
+     "piano",
+     "music",
+     "electronic"
+    ],
+    "download": "https://static.poly.pizza/89169ac1-5705-494f-b5f9-1d826ef10565.glb",
+    "thumbnail": "https://static.poly.pizza/89169ac1-5705-494f-b5f9-1d826ef10565.webp",
+    "source": "https://poly.pizza/m/DcLRWpe0YV"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Korg Kronos",
+   "was": {
+    "id": "aPwr5p1dluw",
+    "title": "Keyboard"
+   },
+   "model": {
+    "id": "DcLRWpe0YV",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by daniele100, https://poly.pizza/m/DcLRWpe0YV. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "daniele100",
+    "tris": 1195,
+    "tags": [
+     "pianoforte",
+     "forte-piano",
+     "pianist",
+     "midi",
+     "midi controller",
+     "piano",
+     "music",
+     "electronic"
+    ],
+    "download": "https://static.poly.pizza/89169ac1-5705-494f-b5f9-1d826ef10565.glb",
+    "thumbnail": "https://static.poly.pizza/89169ac1-5705-494f-b5f9-1d826ef10565.webp",
+    "source": "https://poly.pizza/m/DcLRWpe0YV"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Nord Stage",
+   "was": {
+    "id": "4pzLbWshZ9m",
+    "title": "Keyboard"
+   },
+   "model": {
+    "id": "cqH2tjgBeTj",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by Armin Noroozi, https://poly.pizza/m/cqH2tjgBeTj. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Armin Noroozi",
+    "tris": 600,
+    "tags": [
+     "pianoforte",
+     "pianissimo",
+     "forte-piano"
+    ],
+    "download": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.glb",
+    "thumbnail": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.webp",
+    "source": "https://poly.pizza/m/cqH2tjgBeTj"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Yamaha digital piano (P-125)",
+   "was": {
+    "id": "3oFfQCSsUmQ",
+    "title": "Keyboard"
+   },
+   "model": {
+    "id": "cqH2tjgBeTj",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by Armin Noroozi, https://poly.pizza/m/cqH2tjgBeTj. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Armin Noroozi",
+    "tris": 600,
+    "tags": [
+     "pianoforte",
+     "pianissimo",
+     "forte-piano"
+    ],
+    "download": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.glb",
+    "thumbnail": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.webp",
+    "source": "https://poly.pizza/m/cqH2tjgBeTj"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Fender Rhodes",
+   "was": {
+    "id": "1U29qLrhNs3",
+    "title": "Keyboard"
+   },
+   "model": {
+    "id": "cqH2tjgBeTj",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by Armin Noroozi, https://poly.pizza/m/cqH2tjgBeTj. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Armin Noroozi",
+    "tris": 600,
+    "tags": [
+     "pianoforte",
+     "pianissimo",
+     "forte-piano"
+    ],
+    "download": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.glb",
+    "thumbnail": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.webp",
+    "source": "https://poly.pizza/m/cqH2tjgBeTj"
+   }
+  },
+  {
+   "set": "instruments",
+   "item": "Mellotron",
+   "was": {
+    "id": "4GlTQkxc6DR",
+    "title": "Keyboard"
+   },
+   "model": {
+    "id": "cqH2tjgBeTj",
+    "title": "Piano",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Piano\" by Armin Noroozi, https://poly.pizza/m/cqH2tjgBeTj. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "Armin Noroozi",
+    "tris": 600,
+    "tags": [
+     "pianoforte",
+     "pianissimo",
+     "forte-piano"
+    ],
+    "download": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.glb",
+    "thumbnail": "https://static.poly.pizza/9890cff0-8cdd-4e5b-958a-e63484b7f2da.webp",
+    "source": "https://poly.pizza/m/cqH2tjgBeTj"
+   }
+  },
+  {
+   "set": "top100",
+   "item": "Acoustic guitar",
+   "was": {
+    "id": "5Fp8gpomrb",
+    "title": "Guitar"
+   },
+   "model": {
+    "id": "6T31WFHAZR",
+    "title": "Acoustic Guitar",
+    "licence": "CC-BY 3.0",
+    "attribution": "\"Acoustic Guitar\" by J-Toastie, https://poly.pizza/m/6T31WFHAZR. Licence at https://creativecommons.org/licenses/by/3.0",
+    "creator": "J-Toastie",
+    "tris": 11877,
+    "tags": [
+     "Guitar",
+     "Acoustic"
+    ],
+    "download": "https://static.poly.pizza/637134a8-29a0-4e63-ac46-5adfcd5e4f32.glb",
+    "thumbnail": "https://static.poly.pizza/637134a8-29a0-4e63-ac46-5adfcd5e4f32.webp",
+    "source": "https://poly.pizza/m/6T31WFHAZR"
+   }
+  }
+ ]
+}

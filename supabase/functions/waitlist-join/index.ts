@@ -5,11 +5,11 @@
 //   POST {action:'unsubscribe', id, sig}  → leaves the list; the link is signed, so nobody can unsubscribe someone else
 // Every answer to 'join' is the same whether or not the address was already on the list, so the form cannot be used to test addresses.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
-const RESEND_API_KEY        = Deno.env.get('RESEND_API_KEY') ?? ''
 const SUPABASE_URL          = Deno.env.get('SUPABASE_URL') ?? ''
 const SUPABASE_SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-const FROM_EMAIL            = Deno.env.get('FROM_EMAIL') ?? 'Vault-It <onboarding@resend.dev>'
+const FROM_EMAIL            = Deno.env.get('FROM_EMAIL') ?? defaultFrom()
 const SITE_URL              = (Deno.env.get('SITE_URL') ?? 'https://vault-it.co/').replace(/\/?$/, '/')
 const TURNSTILE_SECRET      = Deno.env.get('TURNSTILE_SECRET') ?? ''     // unset = no human check yet
 const TURNSTILE_HOSTS       = (Deno.env.get('WAITLIST_TURNSTILE_HOSTNAMES') ?? 'vault-it.co').split(',').map((h) => h.trim().toLowerCase()).filter(Boolean)
@@ -179,15 +179,11 @@ Vault-It is run by PT Live Design, A57, 11 St Mary's Street, Lincoln LN5 7EQ · 
 async function sendWelcome(admin: ReturnType<typeof createClient>, id: string, email: string): Promise<boolean> {
   try {
     const unsub = await unsubscribeUrl(id)
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: FROM_EMAIL, reply_to: 'hello@vault-it.co', to: [email], subject: 'Why Vault-It exists', html: welcomeHtml(unsub), text: WELCOME_TEXT(unsub),
-        headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
-      }),
+    const res = await sendMail({
+      from: FROM_EMAIL, replyTo: 'hello@vault-it.co', to: [email], subject: 'Why Vault-It exists', html: welcomeHtml(unsub), text: WELCOME_TEXT(unsub),
+      headers: { 'List-Unsubscribe': `<${unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
     })
-    if (!res.ok) { console.error('welcome send failed:', await res.json().catch(() => ({}))); return false }
+    if (!res.ok) return false
     const { error } = await admin.rpc('waitlist_mark_welcome', { p_id: id })
     if (error) console.error('waitlist_mark_welcome failed:', error.message)
     return true
@@ -197,7 +193,7 @@ async function sendWelcome(admin: ReturnType<typeof createClient>, id: string, e
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
-  if (!SUPABASE_SERVICE_KEY || !RESEND_API_KEY) return json({ error: 'not_configured' }, 500)
+  if (!SUPABASE_SERVICE_KEY || !mailConfigured()) return json({ error: 'not_configured' }, 500)
 
   let body: Record<string, unknown>
   try { body = await req.json(); if (!body || typeof body !== 'object') throw new Error('shape') } catch { return json({ error: 'bad_request' }, 400) }
@@ -267,16 +263,12 @@ Deno.serve(async (req: Request) => {
 
   const link = `${SITE_URL}sign-up/confirm?t=${token}`
   const unsub = await unsubscribeUrl(String(id))
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: FROM_EMAIL, to: [email], subject: 'Confirm your place on the Vault-It beta list',
-      html: confirmHtml(email, link, unsub, testing),
-      text: `Confirm your place on the Vault-It beta list: ${link}\n\nThe link works for 7 days. If you did not ask for this, ignore this e-mail.\nRemove me: ${unsub}\n\nVault-It is run by PT Live Design, A57, 11 St Mary's Street, Lincoln LN5 7EQ · hello@vault-it.co\nNot regulated by the FCA. Not financial advice.\n© 2026 PT Live Design. All rights reserved.`,
-      headers: { 'List-Unsubscribe': `<${unsub}>` },
-    }),
+  const res = await sendMail({
+    from: FROM_EMAIL, to: [email], subject: 'Confirm your place on the Vault-It beta list',
+    html: confirmHtml(email, link, unsub, testing),
+    text: `Confirm your place on the Vault-It beta list: ${link}\n\nThe link works for 7 days. If you did not ask for this, ignore this e-mail.\nRemove me: ${unsub}\n\nVault-It is run by PT Live Design, A57, 11 St Mary's Street, Lincoln LN5 7EQ · hello@vault-it.co\nNot regulated by the FCA. Not financial advice.\n© 2026 PT Live Design. All rights reserved.`,
+    headers: { 'List-Unsubscribe': `<${unsub}>` },
   })
-  if (!res.ok) { console.error('Resend error:', await res.json().catch(() => ({}))); return json({ error: 'mail' }, 502) }
+  if (!res.ok) return json({ error: 'mail' }, 502)
   return json({ success: true })
 })

@@ -3,6 +3,7 @@ const fs = require('fs'); const esbuild = require('esbuild'); const crypto = req
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
 let src = fs.readFileSync(require('path').join(require('./lib/vi').ROOT, 'supabase/functions/waitlist-join/index.ts'), 'utf8');
 src = src.replace(/import \{ createClient \} from [^\n]+\n/, 'const createClient=globalThis.__createClient;\n');
+  src = require('./lib/inline_mail')(src);
 const js = esbuild.transformSync(src, { loader: 'ts', format: 'cjs' }).code;
 
 // stand-in database: the three RPCs behave like migration 009 (tested on a real Postgres in test_009.mjs)

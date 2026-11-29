@@ -7,7 +7,7 @@
 //                    The signature is HMAC-SHA256 of the user id under TRIAL_REMINDERS_KEY, so a link cannot be made for someone else.
 //
 // Who is due is decided in logic.ts (London calendar days from the trial start; not on a plan, not on the free-access list, not opted out,
-// not sent already); the emails are rendered in email.ts and sent through Resend from hello@vault-it.co, the way send-auth-email does.
+// not sent already); the emails are rendered in email.ts and sent through the shared mail adapter (Resend by default, Lettermint if MAIL_PROVIDER says so) from hello@vault-it.co, the way send-auth-email does.
 // Each email is claimed in the database before it is sent (trial_reminder_claim: at most once), and the claim is released if the send fails.
 // No figures from anyone's vault are read: only the trial dates, the address and the plan flags.
 //
@@ -18,6 +18,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { selectDue, type Candidate, type Due } from './logic.ts'
 import { renderReminder, SENDER } from './email.ts'
+import { sendMail, mailConfigured } from '../_shared/mail.ts'
 
 const env = (k: string) => Deno.env.get(k) ?? ''
 const MAX_PER_RUN = 100   // the rest goes tomorrow; the catch-up days in logic.ts allow for it
@@ -68,19 +69,11 @@ export async function run(o: { db: Db; now: Date; dry: boolean; send: (m: Messag
   return { dry: false, now: o.now.toISOString(), sent, skipped, failed }
 }
 
-async function viaResend(m: Message): Promise<boolean> {
-  try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: env('REMINDER_FROM') || SENDER, to: [m.to], subject: m.subject, html: m.html, text: m.text,
-        headers: { 'List-Unsubscribe': `<${m.stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
-      }),
-    })
-    if (!r.ok) { console.error('Resend error:', r.status); return false }
-    return true
-  } catch (e) { console.error('Resend unreachable:', String(e).slice(0, 120)); return false }
+async function viaMail(m: Message): Promise<boolean> {
+  return (await sendMail({
+    from: env('REMINDER_FROM') || SENDER, to: [m.to], subject: m.subject, html: m.html, text: m.text,
+    headers: { 'List-Unsubscribe': `<${m.stopUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
+  })).ok
 }
 
 Deno.serve(async (req: Request) => {
@@ -100,7 +93,7 @@ Deno.serve(async (req: Request) => {
   if (!(await same(req.headers.get('x-reminders-key') ?? '', key))) return json({ error: 'auth' }, 401)
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
   const dry = url.searchParams.get('dry') === '1'
-  if (!dry && !env('RESEND_API_KEY')) return json({ error: 'RESEND_API_KEY is not set' }, 500)
-  try { return json(await run({ db, now: new Date(), dry, send: viaResend })) }
+  if (!dry && !mailConfigured()) return json({ error: 'mail provider key is not set' }, 500)
+  try { return json(await run({ db, now: new Date(), dry, send: viaMail })) }
   catch (e) { console.error('run failed:', String(e).slice(0, 160)); return json({ error: 'failed' }, 500) }
 })
