@@ -130,7 +130,7 @@ After any change to `CLAUDE.md`, run the first command and commit both files.
 
 ## 8. Open items for the owner
 
-1. Send the Asus specs (Settings, System, About: processor and RAM; Task Manager, Performance, GPU). They go in the slot in `docs/LOCAL_MODELS.md`.
+1. Asus specs received 29 Nov (in `docs/LOCAL_MODELS.md`). Still needed: Task Manager, Performance, GPU numbers and free disk. App Control for Business is enforced on the laptop and may block installers; tell the next session if anything is blocked.
 2. Say whether Scaleway should be used for EU hosted models in dev sessions (needs Session C's data residency answer first).
 3. Confirm you want the Claude API key route for OpenCode (a separate Anthropic API bill) rather than only the app subscription.
 4. Allow `opencode.ai`, `docs.ollama.com` and `www.scaleway.com` in the cloud environment's network settings if you want a session to check the **UNCONFIRMED** items above.
