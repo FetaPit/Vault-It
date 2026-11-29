@@ -46,6 +46,12 @@ function serve() {   // resolves to 'http://127.0.0.1:PORT'
     const srv = http.createServer((req, res) => {
       let rel; try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end(); }
       if (rel.endsWith('/')) rel += 'index.html';
+      // The page's own request for supabase-js is aborted by blockSupa, but the app's offline worker (sw.js) also fetches it, into its
+      // cache on install, and on the next load hands the page the real library from there, replacing the test's stand-in. Whether
+      // Playwright routes a service worker's own requests depends on its version (1.56, as CI runs, does not; 1.63 does), so a stand-in
+      // test passed here and failed in CI after a reload (test_sign_out_session part 6). The server refuses the file itself, so no
+      // version can cache it. realSupabase(true) still gets it.
+      if (!REAL_SUPA && /^\/vendor\/supabase-js-[^/]*\.js$/.test(rel)) { res.writeHead(404); return res.end('blocked in tests'); }
       const file = path.resolve(ROOT, '.' + rel);
       if (file !== ROOT && !file.startsWith(ROOT + path.sep)) { res.writeHead(403); return res.end(); }
       fs.stat(file, (e, st) => {

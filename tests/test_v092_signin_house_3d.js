@@ -119,7 +119,10 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
     // no new host: the same outside hosts as the page without the scene, given as long (once, on the first size)
     if (w === 1440 && theme === 'dark') {
     const ctx2 = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 }); await routeThree(ctx2); const p2 = await ctx2.newPage(); const hosts2 = new Set();
-    p2.on('request', r => hosts2.add(hostOf(r.url()))); await p2.addInitScript(INIT, { full: false, theme }); await p2.goto(VI.FILE_URL + '?signin3d=0'); await p2.waitForTimeout(Date.now() - tStart + 3000);
+    p2.on('request', r => hosts2.add(hostOf(r.url()))); await p2.addInitScript(INIT, { full: false, theme }); await p2.goto(VI.FILE_URL + '?signin3d=0');
+    // given as long as the scene page had, but no longer than needed: it stops as soon as this page has used every host the scene page used
+    // (a fixed wait of the whole span was 75 to 115 s on a software GPU, the largest single wait in this test, and it grew with the load)
+    { const until = Date.now() + (Date.now() - tStart) + 3000; while (Date.now() < until && [...hosts].some(x => !hosts2.has(x) && x !== 'blob:')) await p2.waitForTimeout(250); }
     const extra = [...hosts].filter(x => !hosts2.has(x) && x !== 'blob:');
     ok(!extra.length, T + 'no outside host beyond what the page already used (' + [...hosts].join(', ') + ')');
     await ctx2.close();

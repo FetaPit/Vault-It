@@ -127,9 +127,26 @@ const center = (p) => p.evaluate(() => { const e = document.querySelector('#othe
     await touch('touchStart', [[c.x - 20, c.y], [c.x + 20, c.y]]); for (let i = 1; i <= 10; i++) { await touch('touchMove', [[c.x - 20 + i * 3, c.y], [c.x + 20 + i * 3, c.y]]); await p.waitForTimeout(20); } await touch('touchEnd', []); await p.waitForTimeout(600);
     const t1 = await p.evaluate(() => _i3dLive.view.ctl.target.toArray());
     ok(Math.hypot(t1[0] - t0[0], t1[1] - t0[1], t1[2] - t0[2]) > 0.05, w + ' touch: two fingers dragging together pan');
-    // double tap resets
-    await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []); await p.waitForTimeout(120); await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []); await p.waitForTimeout(800);
-    ok(await p.evaluate(() => { const v = _i3dLive && _i3dLive.view; return !!v && v.cam.position.distanceTo(v.home.p) < 0.05 && v.ctl.target.distanceTo(v.home.t) < 0.05; }) && !(await p.$('#i3d-modal')), w + ' touch: a double tap puts the camera back (no viewer)');
+    // double tap resets. The tile takes two taps within 340 ms as a double tap (a finger's is about 150 ms). Each dispatched touch here waits
+    // for the page, and the tile now draws all the time (its slow orbit and ground ping, v0.96), so under load a software-GPU frame can land
+    // between the two taps and the page sees them further apart than that: to the page that was two single taps, and it rightly opened the
+    // viewer. Such an attempt is not counted: the viewer is closed, the tile is made live and turned again, and the pair is sent again with the four
+// touches sent at once rather than each waiting for the page (3 tries).
+    // The check itself is unchanged: taps the page saw as a double tap must put the camera back and open no viewer.
+    await p.evaluate(() => { if (window.__ups) return; window.__ups = []; addEventListener('pointerup', () => window.__ups.push(Date.now()), true); });
+    let gap = -1;
+    for (let k = 0; k < 3; k++) {
+      if (k) { await p.evaluate(() => { try { i3dClose(); } catch (e) {} }); await p.waitForTimeout(400);
+        if (!(await p.evaluate(() => !!(window._i3dLive && _i3dLive.view)))) { await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []); await p.waitForTimeout(1500); }
+        await touch('touchStart', [[c.x, c.y]]); for (let i = 1; i <= 8; i++) { await touch('touchMove', [[c.x + i * 8, c.y + i * 3]]); await p.waitForTimeout(20); } await touch('touchEnd', []); await p.waitForTimeout(500); }
+      await p.evaluate(() => { window.__ups.length = 0; });
+      if (!k) { await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []); await p.waitForTimeout(120); await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []); }
+      else await Promise.all([touch('touchStart', [[c.x, c.y]]), touch('touchEnd', []), touch('touchStart', [[c.x, c.y]]), touch('touchEnd', [])]);   // sent together, so no frame lands between them
+      await p.waitForTimeout(800);
+      gap = await p.evaluate(() => window.__ups.length >= 2 ? window.__ups[window.__ups.length - 1] - window.__ups[window.__ups.length - 2] : -1);
+      if (gap >= 0 && gap < 340) break;
+    }
+    ok(gap >= 0 && gap < 340 && await p.evaluate(() => { const v = _i3dLive && _i3dLive.view; return !!v && v.cam.position.distanceTo(v.home.p) < 0.05 && v.ctl.target.distanceTo(v.home.t) < 0.05; }) && !(await p.$('#i3d-modal')), w + ' touch: a double tap puts the camera back (no viewer) (taps ' + gap + ' ms apart as the page saw them)');
     // a vertical swipe that starts ON the tile scrolls the page (it does not orbit)
     { await p.evaluate(() => { document.querySelector('#other-assets-list .wi-img-area').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }); await p.waitForTimeout(400); const cc = await p.evaluate(() => { const e = document.querySelector('#other-assets-list .wi-img-area'), r = e.getBoundingClientRect(); return { x: r.x + r.width / 2 - 20, y: r.y + r.height / 2 + 30 }; }); const yy0 = await p.evaluate(() => scrollY);
       await touch('touchStart', [[cc.x, cc.y]]); for (let i = 1; i <= 10; i++) { await touch('touchMove', [[cc.x, cc.y - i * 25]]); await p.waitForTimeout(16); } await touch('touchEnd', []); await p.waitForTimeout(700);

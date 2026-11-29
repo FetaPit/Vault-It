@@ -9,8 +9,14 @@ const APP = process.env.VI_APP || require('./lib/vi').FILE_URL;
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
 // 1. source: no Syne left in the app parts except the wordmark and logo lockups
 const root = path.join(__dirname, '..', 'src', 'app'), left = [];
-(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(css|html|js)$/.test(f) && !/engine\.generated/.test(f)) fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (/Syne/.test(l) && !/font-logo|auth-logo|cc3-logo|stk-main-logo|#b8902e,#f0d878,var\(--brass\)\);-webkit-backg|Syne's default|fonts\.googleapis/.test(l)) left.push(f + ':' + (i + 1)); }); } })(root);
+// The shared card picture (profile/export-profile.js viDrawCardPng) draws the wordmark lockup on a canvas: Syne is allowed there only as the
+// SYNE face it declares and loads, and the check below holds that face to the words of the wordmark ('Vault' and 'It') and nothing else.
+const CARD_LOCKUP = /SYNE = '"Syne"|document\.fonts\.load\('800 40px "Syne"'\)/;
+(function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(css|html|js)$/.test(f) && !/engine\.generated/.test(f)) fs.readFileSync(p, 'utf8').split('\n').forEach((l, i) => { if (/Syne/.test(l) && !(f === 'export-profile.js' && CARD_LOCKUP.test(l)) && !/font-logo|auth-logo|cc3-logo|stk-main-logo|#b8902e,#f0d878,var\(--brass\)\);-webkit-backg|Syne's default|fonts\.googleapis/.test(l)) left.push(f + ':' + (i + 1)); }); } })(root);
 ok(left.length === 0, 'no Syne left outside wordmark/logo lockups ' + left.slice(0, 5).join(' '));
+{ const src = fs.readFileSync(path.join(root, 'profile', 'export-profile.js'), 'utf8'), at = src.indexOf("+ SYNE;"), rest = at < 0 ? '' : src.slice(at), end = rest.indexOf('x.font =', 1), seg = end < 0 ? rest : rest.slice(0, end);
+  const texts = (seg.match(/fillText\(([^,]+),/g) || []).map(t => t.replace(/^fillText\(/, '').replace(/,$/, '').trim()), uses = (src.match(/\bSYNE\b/g) || []).length;
+  ok(at > -1 && texts.length && texts.every(t => t === "'Vault'" || t === "'It'") && uses === 2, 'share card: the Syne face draws only the wordmark (' + texts.join(', ') + '; SYNE used ' + uses + ' times)'); }
 const tok = fs.readFileSync(path.join(root, 'shell', 'tokens.css'), 'utf8');
 ok(/--font-display:"Chakra Petch"/.test(tok) && /--font-fig:"Chakra Petch Figures"/.test(tok) && /--font-logo:"Syne"/.test(tok), 'tokens: display Chakra Petch, figures Chakra Petch Figures, logo Syne');
 ok((tok.match(/@font-face\{font-family:"Chakra Petch( Figures)?"[^}]*font-display:swap;src:url\(data:font\/woff2;base64,/g) || []).length === 5, 'five embedded woff2 faces, font-display swap');
