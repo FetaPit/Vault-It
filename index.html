@@ -9067,212 +9067,118 @@ body::before {
   .g3, .g4        { grid-template-columns: 1fr; }
 }
 
-/* ── PIONEER CARD (holographic) ── */
-@keyframes holo-cycle {
-  0%   { background-position: 0% 50%;   filter: hue-rotate(0deg)   brightness(1.05); }
-  50%  { background-position: 100% 50%; filter: hue-rotate(200deg) brightness(1.15); }
-  100% { background-position: 0% 50%;   filter: hue-rotate(360deg) brightness(1.05); }
-}
-@keyframes holo-glow {
-  0%,100%{ box-shadow: 0 0 14px 3px rgb(var(--teal-rgb) / .5), 0 0 32px 6px rgb(var(--teal-rgb) / .15); }
-  25%    { box-shadow: 0 0 14px 3px rgba(240,100,200,.5), 0 0 32px 6px rgba(240,100,200,.15); }
-  50%    { box-shadow: 0 0 14px 3px rgba(120,120,255,.5), 0 0 32px 6px rgba(120,120,255,.15); }
-  75%    { box-shadow: 0 0 14px 3px rgb(var(--brass-rgb) / .6),  0 0 32px 6px rgb(var(--brass-rgb) / .18); }
-}
-@keyframes holo-sheen {
-  0%   { background-position: -200% 50%; }
-  100% { background-position:  200% 50%; }
-}
-@keyframes holo-foil {
-  0%   { background-position: 0% 0%;   opacity:.7; }
-  50%  { background-position: 100% 100%; opacity:1; }
-  100% { background-position: 0% 0%;   opacity:.7; }
-}
+/* ── PIONEER CARD (the profile card; v0.96 redesign, option C: a licence for the tier with the wall of the 20 Wealth Roadmap levels) ── */
+/* Markup: renderPioneerCard() / viCardHtml() in profile/export-profile.js. Tier colours: --tc text and labels, --ta fills and rims, --tl the light stop.
+   Night uses the medal colours, Daylight darker values; everything else is theme tokens. Landscape from 420 px wide, the compact side bar card below. */
 @keyframes card-num-pulse {
   0%,100%{ opacity:.9; text-shadow:0 0 8px rgb(var(--brass-rgb) / .4); }
   50%    { opacity:1;  text-shadow:0 0 18px rgb(var(--brass-rgb) / .9),0 0 4px rgb(var(--brass-rgb) / .5); }
 }
-.pioneer-card-wrap {
-  padding: 2px;
-  border-radius: 13px;
-  background: linear-gradient(135deg,var(--teal),var(--brass),#e040fb,#4488ff,var(--green),var(--teal));
-  background-size: 400% 400%;
-  animation: holo-cycle 6s ease infinite, holo-glow 6s ease infinite;
-  margin-top: 12px;
-  position: relative;
+@keyframes vc-foil{to{background-position:100% 0}}
+@keyframes vc-sweep{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes vc-lay{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 12px 1px var(--ta)}}
+#sb-pioneer-card{container:vcard / inline-size;padding-top:30px}   /* room for the edit pencil above the card (a margin would collapse through and take the pencil down with it) */
+.vc{--tc:#44C0B9;--ta:#44C0B9;--tl:#A9ECE8;--vc-sheen:rgba(255,255,255,.07);
+  background:linear-gradient(115deg,var(--ta) 0%,#44C0B9 18%,#C9A84C 36%,#E040FB 56%,#4488FF 76%,var(--ta) 100%);background-size:300% 100%;background-position:35% 0;
+  width:100%;max-width:480px;padding:1.5px;border-radius:18px;box-shadow:var(--glow);box-sizing:border-box;font-family:var(--font-body);text-align:left}
+.vc[data-tier=pioneer]{--tc:#B9A2E0;--ta:#9B7EC8;--tl:#D9C9F2}
+.vc[data-tier=lifetime]{--tc:#E8C56A;--ta:#C9A84C;--tl:#F3E2A8}
+[data-theme="light"] .vc{--tc:#185550;--ta:#007F7B;--tl:#7FD0CB;--vc-sheen:rgba(255,255,255,.55)}
+[data-theme="light"] .vc[data-tier=pioneer]{--tc:#583F81;--ta:#7B5CAD;--tl:#C9B6E8}
+[data-theme="light"] .vc[data-tier=lifetime]{--tc:#5B4A19;--ta:#B8902E;--tl:#F0D878}
+.vc *{box-sizing:border-box}
+.vc-face{position:relative;border-radius:16.5px;background:var(--scan) 0 0/var(--scan-size),var(--surf);background-color:var(--surf);padding:26px 30px 22px;overflow:hidden;isolation:isolate;color:var(--text)}
+.vc-face::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 70% at 92% 14%,color-mix(in srgb,var(--ta) 22%,transparent),transparent 70%);pointer-events:none}
+.vc-face::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 38%,var(--vc-sheen) 50%,transparent 62%) 40% 0/250% 100%;pointer-events:none}
+/* motion only while the card is on screen (viCardWatch) and only when motion is welcome; the browser pauses it in a hidden tab */
+@media (prefers-reduced-motion:no-preference){
+  .vc.is-on{animation:vc-foil 9s linear infinite alternate}
+  .vc.is-on .vc-face::after{animation:vc-sweep 7s ease-in-out infinite}
+  .vc.is-on .vc-wall i.cur{animation:vc-lay 2.8s ease-in-out infinite}
 }
-.pioneer-card {
-  background: linear-gradient(170deg,var(--panel) 0%,var(--panel) 40%,var(--panel) 100%);
-  border-radius: 11px;
-  padding: 0;
-  position: relative;
-  overflow: hidden;
+.vc-cb{position:absolute;width:10px;height:10px;border:0 solid var(--ta);opacity:.6;pointer-events:none}
+.vc-cb.tl{top:9px;left:9px;border-width:1.5px 0 0 1.5px}.vc-cb.tr{top:9px;right:9px;border-width:1.5px 1.5px 0 0}
+.vc-cb.bl{bottom:9px;left:9px;border-width:0 0 1.5px 1.5px}.vc-cb.br{bottom:9px;right:9px;border-width:0 1.5px 1.5px 0}
+.vc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.vc-brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:1;min-width:0}
+.vc .wm{font-size:21px;line-height:1}
+.vc-tier{font:11px/1.2 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tc);white-space:nowrap}
+.vc-medal{display:block;flex:none;height:auto;aspect-ratio:1}
+.vc-medal-sm{display:none;width:48px}
+.vc-medal-lg{width:108px}
+.vc-face .vc-medal{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ta) 45%,transparent))}
+[data-theme="light"] .vc-face .vc-medal{filter:drop-shadow(0 4px 6px rgba(0,60,58,.25))}
+.vc-main{display:grid;grid-template-columns:72px minmax(0,1fr) 108px;gap:22px;align-items:center}
+.vc-main.no-medal{grid-template-columns:72px minmax(0,1fr)}
+.vc-av{width:72px;height:72px;flex:none;border-radius:6px;border:1.5px solid var(--ta);background:linear-gradient(135deg,var(--panel2),var(--track));display:grid;place-items:center;overflow:hidden}
+.vc-av span{font:700 26px/1 var(--font-display);color:var(--tc);letter-spacing:.04em}
+.vc-av img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.vc-id{min-width:0}
+.vc-name{font:700 22px/1.15 var(--font-display);margin:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-lvrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;min-width:0}
+.vc-pill{font:300 12px/1 var(--font-display);letter-spacing:.12em;padding:4px 9px 3px;border:1px solid var(--ta);border-radius:999px;color:var(--tc);white-space:nowrap}
+.vc-lvname{font:700 14px/1.2 var(--font-display);color:var(--tc)}
+.vc-xp{font:11px/1.45 var(--font-mono);color:var(--muted);letter-spacing:.04em;margin-top:10px}
+.vc-nb{white-space:nowrap}
+.vc-lower{display:flex;gap:28px;align-items:center;margin-top:24px}
+/* the wall: 5 courses of 4 bricks, 43 x 18 with a 3 px gap (36 x 15 in the side bar) */
+.vc-wall{--bw:43px;--bh:18px;--bgap:3px;display:flex;flex-direction:column;gap:var(--bgap);flex:none}
+.vc-course{display:flex;gap:var(--bgap)}
+.vc-course.odd{margin-left:calc(var(--bw) / 2 + var(--bgap) / 2)}
+.vc-wall i{display:block;width:var(--bw);height:var(--bh);border-radius:2.5px;background:var(--track);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line2) 70%,transparent)}
+.vc-wall i.on{background:linear-gradient(180deg,color-mix(in srgb,var(--tl) 55%,var(--ta)),var(--ta));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.vc-wall i.next{background:linear-gradient(90deg,color-mix(in srgb,var(--ta) 75%,transparent) var(--p),transparent var(--p));box-shadow:inset 0 0 0 1px var(--ta)}
+.vc-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.vc-lvof{font:11px/1.3 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.vc-arch{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.vc-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 10px 4px 8px;border:1px solid;font:11px/1.2 var(--font-mono);letter-spacing:.02em;white-space:nowrap;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px))}
+.vc-chip>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vc-chip .vi-ic{--vi-sw:1.5;width:14px;height:14px}
+.vc-chip.save{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.vc-chip.spend{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:color-mix(in srgb,var(--teal) 9%,transparent)}
+.vc-chip.ask{color:var(--muted);border-style:dashed;border-color:var(--line2);background:transparent;cursor:pointer;min-height:26px;clip-path:none;border-radius:2px}
+.vc-chip.ask:hover,.vc-chip.ask:focus-visible{color:var(--text);border-color:var(--teal)}
+.vc-chip.ask:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.vc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line2)}
+.vc-num,.vc-numin{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
+.vc-numlbl{font:11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.vc-numval{font:700 24px/1 var(--font-fig);color:var(--text);letter-spacing:.02em;white-space:nowrap;text-shadow:none}
+.vc[data-tier=lifetime] .vc-numval{color:var(--tc)}
+.vc-adopt{display:flex;flex-direction:column;gap:4px}
+.vc-adoptval{font:13px/1 var(--font-mono);letter-spacing:.1em;color:var(--muted)}
+/* the compact card, for the side bar and anything narrower than 420 px */
+@container vcard (max-width:419px){
+  .vc-face{padding:18px 18px 16px}
+  .vc-cb.tl{top:7px;left:7px}.vc-cb.tr{top:7px;right:7px}.vc-cb.bl{bottom:7px;left:7px}.vc-cb.br{bottom:7px;right:7px}
+  .vc-top{margin-bottom:16px}
+  .vc-brand{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px}
+  .vc .wm{font-size:17px}
+  .vc-tier{letter-spacing:.12em}
+  .vc-medal-sm{display:block}
+  .vc-medal-lg{display:none}
+  .vc-main,.vc-main.no-medal{grid-template-columns:52px minmax(0,1fr);gap:6px 12px}
+  .vc-id{display:contents}
+  .vc-av{grid-row:1 / 3;width:52px;height:52px}
+  .vc-av span{font-size:18px}
+  .vc-name{grid-column:2;align-self:end;font-size:17px}
+  .vc-lvrow{grid-column:2;align-self:start;margin-top:0;gap:6px}
+  .vc-xp{grid-column:1 / -1;margin-top:8px}
+  .vc-lower{flex-direction:column;align-items:stretch;gap:12px;margin-top:18px}
+  .vc-wall{--bw:36px;--bh:15px;align-self:center}
+  .vc-side{gap:10px}
+  .vc-foot{margin-top:18px;padding-top:12px}
+  .vc-numval{font-size:19px}
+  .vc-numlbl{letter-spacing:.12em}
 }
-/* Holographic foil rainbow overlay */
-.pioneer-card::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(
-    105deg,
-    rgb(var(--teal-rgb) / .0) 0%,
-    rgb(var(--teal-rgb) / .05) 15%,
-    rgb(var(--brass-rgb) / .07) 25%,
-    rgba(224,64,251,.05) 38%,
-    rgba(68,136,255,.06) 50%,
-    rgb(var(--green-rgb) / .05) 62%,
-    rgb(var(--teal-rgb) / .04) 75%,
-    rgb(var(--teal-rgb) / .0) 100%
-  );
-  background-size: 300% 300%;
-  animation: holo-foil 7s ease infinite;
-  pointer-events: none; z-index: 2; border-radius: 11px;
-}
-/* Scanline texture */
-.pioneer-card::after {
-  content: '';
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 2px,
-    rgb(var(--teal-rgb) / .018) 2px, rgb(var(--teal-rgb) / .018) 3px
-  );
-  pointer-events: none; z-index: 1; border-radius: 11px;
-}
-/* ── Header band ── */
-.pc-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 10px 5px;
-  border-bottom: 1px solid rgb(var(--brass-rgb) / .18);
-  position: relative; z-index: 3;
-  background: linear-gradient(90deg,rgb(var(--panel-rgb) / .95),rgb(var(--panel-rgb) / .95));
-}
-.pc-logo {
-  font-family: 'Chakra Petch', sans-serif; font-size: max(.48rem,var(--vi-fs-0)); font-weight: 900;
-  letter-spacing: .22em; text-transform: uppercase;
-  background: linear-gradient(90deg,#b8902e,#f0d878,var(--brass));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.pc-rarity {
-  display: flex; align-items: center; gap: 4px;
-}
-.pc-rarity-stars { font-size: max(.52rem,var(--vi-fs-1)); letter-spacing: 1px; }
-.pc-rarity-label {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.32rem,var(--vi-fs-1));
-  letter-spacing: .18em; color: var(--go); opacity: .7;
-}
-/* ── Body ── */
-.pc-body {
-  padding: 9px 10px 7px;
-  display: flex; gap: 9px; align-items: flex-start;
-  position: relative; z-index: 3;
-}
-.pc-avatar-wrap {
-  flex-shrink: 0;
-  padding: 2px; border-radius: 7px;
-  background: linear-gradient(135deg,#b8902e,#f0d878,var(--brass),#b8902e);
-  background-size: 200% 200%;
-  animation: holo-cycle 4s ease infinite;
-  box-shadow: 0 0 10px rgb(var(--brass-rgb) / .4);
-}
-.pc-avatar-inner {
-  width: 52px; height: 52px; border-radius: 5px;
-  overflow: hidden; background: var(--panel);
-  display: flex; align-items: center; justify-content: center;
-}
-.pc-avatar-inner img { width:100%; height:100%; object-fit:cover; object-position:50% 0%; display:block; }
-.pc-info { flex: 1; min-width: 0; }
-.pc-name {
-  font-family: 'Chakra Petch', sans-serif; font-weight: 800; font-size: max(.62rem,var(--vi-fs-2));
-  color: #fff; line-height: 1.1; margin-bottom: 3px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.pc-level-row {
-  display: flex; align-items: center; gap: 5px; margin-bottom: 5px;
-}
-.pc-level-badge {
-  font-family: 'Chakra Petch', sans-serif; font-size: max(.34rem,var(--vi-fs-0)); font-weight: 800;
-  letter-spacing: .12em; padding: 2px 6px; border-radius: 3px;
-  text-transform: uppercase;
-}
-.pc-xp-label {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.38rem,var(--vi-fs-1)); color: var(--t2);
-}
-.pc-xp-track {
-  height: 4px; background: rgb(var(--ink-rgb) / .07); border-radius: 2px;
-  overflow: hidden; margin-bottom: 3px;
-}
-.pc-xp-fill {
-  height: 100%; border-radius: 2px;
-  background: linear-gradient(90deg,var(--teal),var(--brass));
-  transition: width .5s ease;
-}
-.pc-xp-meta {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.33rem,var(--vi-fs-1));
-  color: rgb(var(--teal-rgb) / .55); text-align: right;
-}
-/* ── Archetypes row ── */
-.pc-archetypes {
-  display: flex; gap: 4px; padding: 5px 10px 5px;
-  border-top: 1px solid rgb(var(--teal-rgb) / .08);
-  position: relative; z-index: 3; flex-wrap: wrap;
-}
-.pc-archetype {
-  display: inline-block; padding: 2px 7px;
-  background: rgb(var(--teal-rgb) / .07);
-  border: 1px solid rgb(var(--teal-rgb) / .18);
-  font-family: 'Share Tech Mono', monospace; font-size: max(.35rem,var(--vi-fs-1));
-  color: var(--em);
-  clip-path: polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,3px 100%,0 calc(100% - 3px));
-}
-.pc-archetype.gold {
-  background: rgb(var(--brass-rgb) / .07); border-color: rgb(var(--brass-rgb) / .25); color: var(--go);
-}
-/* ── Job / dream ── */
-.pc-roles {
-  padding: 4px 10px 5px;
-  position: relative; z-index: 3;
-  border-top: 1px solid rgb(var(--ink-rgb) / .04);
-}
-/* ── Lifetime licence: badge and member number, in the footer's left block (Lifetime accounts only) ── */
-.pc-life { position: relative; z-index: 3; min-width: 0; }
-.pc-life-badge {
-  display: flex; align-items: center; gap: 5px; margin-bottom: 1px;
-  font-family: 'Share Tech Mono', monospace; font-size: max(.28rem,var(--vi-fs-1));
-  letter-spacing: .12em; text-transform: uppercase; color: var(--go); white-space: nowrap;
-}
-.pc-life-ic { width: 18px; height: 18px; flex: none; display: block; }
-.pc-life-num {
-  font-family: var(--font-fig); font-weight: 700; font-size: max(18px, 1.125rem); line-height: 1.05;
-  letter-spacing: .02em; color: var(--text); white-space: nowrap;
-}
-.pc-share {
-  display: block; width: 100%; margin-top: 8px; cursor: pointer;
-  background: rgb(var(--teal-rgb) / .1); border: 1px solid rgb(var(--teal-rgb) / .3); border-radius: 5px;
-  color: var(--em); font-family: 'Chakra Petch', sans-serif; font-size: max(.5rem,var(--vi-fs-1)); font-weight: 700;
-  padding: 8px 12px; min-height: 36px;
-}
-.pc-share:hover, .pc-share:focus-visible { background: rgb(var(--teal-rgb) / .18); }
+.vc-empty{text-align:center;padding:10px 0;font:max(10.5px,var(--vi-fs-1)) var(--font-mono);color:var(--muted);letter-spacing:.06em}
+/* Share my card (Lifetime accounts only) */
+.pc-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:480px;min-height:40px;margin-top:10px;cursor:pointer;
+  border:1px solid var(--teal-deep);border-radius:8px;background:var(--btn1);color:#fff;font:700 13px var(--font-display);letter-spacing:.04em;padding:8px 12px}
+.pc-share .vi-ic{--vi-sw:1.5;width:16px;height:16px}
+.pc-share:hover{filter:brightness(1.1)}
+.pc-share:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion: reduce) { .pc-share { transition: none; animation: none; } }
-/* ── Adoption number footer ── */
-.pc-footer {
-  border-top: 1px solid rgb(var(--brass-rgb) / .2);
-  padding: 7px 10px 8px;
-  position: relative; z-index: 3;
-  background: linear-gradient(90deg,rgb(var(--panel-rgb) / .9),rgb(var(--panel-rgb) / .9));
-  display: flex; align-items: center; justify-content: space-between;
-}
-.pc-adoption-num {
-  font-family: 'Chakra Petch', sans-serif; font-weight: 900;
-  font-size: .95rem; letter-spacing: .06em;
-  color: #fff; line-height: 1;
-  animation: card-num-pulse 3s ease-in-out infinite;
-}
-.pc-adoption-denom {
-  font-size: max(.5rem,var(--vi-fs-1)); color: rgb(var(--brass-rgb) / .55); font-weight: 400;
-}
-.pc-footer-meta {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.33rem,var(--vi-fs-1));
-  color: rgb(var(--ink-rgb) / .25); letter-spacing: .12em; text-align: right; line-height: 1.6;
-}
 /* sidebar profile select/input styling */
 .sb-select {
   width: 100%; background: var(--c3); border: 1px solid var(--bd);
@@ -11844,7 +11750,6 @@ body.reduced-motion #vt-spot,body.reduced-motion #vt-card,body.reduced-motion .v
 [data-theme="light"] .wm .dot{background:var(--teal-deep);box-shadow:none}
 #topnav .logo.wm{font-size:1.02rem;text-shadow:none!important}
 .auth-logo.wm{font-size:1.9rem;letter-spacing:-.02em!important;justify-content:center;width:100%}
-.pc-logo.wm{font-size:max(.62rem,var(--vi-fs-2))}
 .vi-mark{display:inline-flex;width:26px;height:26px;flex:none;margin-right:6px}   /* clear space: a quarter of the icon each side */
 .vi-mark svg{width:100%;height:100%;display:block}
 .vi-mark-day{display:none}
@@ -11923,26 +11828,6 @@ html body #vi-campaign-modal .vi-camp-close{min-width:44px;min-height:44px;displ
 [data-theme="light"]:not([data-hdr="paper"]) #topnav .vi-mark-day{display:none}
 [data-theme="light"]:not([data-hdr="paper"]) #topnav .wm b{color:var(--teal);-webkit-text-fill-color:var(--teal);text-shadow:var(--tglow)}
 [data-theme="light"]:not([data-hdr="paper"]) #topnav .wm .dot{background:var(--teal);box-shadow:var(--dglow)}
-/* R23: the profile card is credit-card shaped (ID-1, 85.60 x 53.98 mm). The photo sits left and spans the name and role rows, archetypes run on one line, the footer is tight. */
-.pioneer-card-wrap{aspect-ratio:85.6 / 53.98;display:flex}
-.pioneer-card{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto auto;align-content:space-between}
-.pioneer-card .pc-body{display:contents}
-.pioneer-card .pc-header{grid-column:1 / -1;grid-row:1;padding:2px 10px 2px}
-.pioneer-card .pc-avatar-wrap,.pioneer-card .pc-info{position:relative;z-index:3}
-.pioneer-card .pc-avatar-wrap{grid-column:1;grid-row:2 / 4;align-self:center;margin:4px 9px 4px 10px}
-.pioneer-card .pc-info{grid-column:2;grid-row:2;align-self:end;padding:5px 10px 0 0}
-.pioneer-card .pc-roles{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;padding:2px 10px 4px 0;border-top:0;overflow:hidden}
-.pioneer-card .pc-roles>div{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0!important}
-.pioneer-card .pc-archetypes{grid-column:1 / -1;grid-row:4;flex-wrap:nowrap;align-items:center;padding:3px 10px}
-.pioneer-card .pc-footer{grid-column:1 / -1;grid-row:5;padding:3px 10px 4px}
-.pioneer-card .pc-footer-meta{line-height:1.15}
-.pioneer-card .pc-level-badge{display:block;max-width:100%;box-sizing:border-box;letter-spacing:.06em;line-height:1.2;padding:2px 6px}   /* a long rank name wraps to two tight lines rather than being cut */
-.pioneer-card .pc-level-row{min-width:0}
-.pioneer-card .pc-archetype{display:block;line-height:1.3;padding:1px 7px;white-space:nowrap}
-/* R24: more room for the photo (52 px to 72 px), and no holographic effect on it (the card edge keeps its foil): a still brass frame, no hue turn, no glow */
-.pc-avatar-wrap{animation:none;filter:none;box-shadow:none;background:linear-gradient(135deg,#b8902e,#f0d878,var(--brass),#b8902e)}
-.pc-avatar-inner{width:72px;height:72px}
-.pc-name,.pc-adoption-num{color:var(--text)}   /* was white: unreadable on the Daylight card */
 /* R27: one animated switch, a pill with a sun in a sky with clouds (Daylight, knob left) and a moon among stars (Night, knob right). Scoped literals: --gold turns brown in Daylight. */
 #vi-theme-btn{--sw-w:48px;--sw-h:26px;--sw-k:20px;--pad:calc((var(--sw-h) - 2px - var(--sw-k)) / 2);--run:calc(var(--sw-w) - 2px - var(--sw-k) - 2 * var(--pad));
   display:inline-flex;align-items:center;justify-content:center;width:var(--sw-w);height:44px;padding:0;margin:0 0 0 8px;flex:none;background:transparent;border:0;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -31600,160 +31485,205 @@ function applySbProfileMode() {
   }
 }
 
+// ── The profile card (v0.96 redesign, option C; owner 29 Nov 2026: card "A with B's wall", the alpha number "Keep it", "give mor breathing space on cards and
+// reduce size of brick slightly", "I likw this design"). A licence for the account's tier: the wordmark and the tier, the initials (or photo), name, level and XP,
+// the tier medal, a wall of the 20 Wealth Roadmap levels laid up to the current one, the archetypes, and a footer with the old alpha adoption number (only where the
+// account has one), "Member since" (Vaulter, Pioneer) or the server's member number (Lifetime). One markup; the CSS (profile/pioneer-card.css) lays it out as a
+// landscape card from 420 px wide and as the compact side bar card below that. Everything on it comes from the app's own values: nothing is made up.
+var VI_CARD_TIERS = { vaulter: { word: 'Vaulter', medal: 'tier-founder' }, pioneer: { word: 'Pioneer', medal: 'tier-pioneer' }, lifetime: { word: 'Lifetime licence', medal: 'tier-lifetime' } };
+var VI_CARD_ARCH_IC = { 'The Squirrel': 'vi-repeat', 'The Sniper': 'vi-target', 'The Investor': 'vi-trend-base', 'The Tidal Saver': 'vi-water', 'The Minimalist': 'vi-check', 'Experience Seeker': 'vi-ticket', 'Comfort Spender': 'vi-bag', 'Impulse Reactor': 'vi-bolt' };
+var VI_ALPHA_TOTAL = 33;   // the alpha testers' adoption numbers run 001 to 033
+function _vcEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function viCardTier() {   // 'vaulter' | 'pioneer' | 'lifetime' | 'none' (no plan: the sample, or free access)
+  if (viIsLifetimeCard()) return 'lifetime';
+  var t = 'none'; try { t = (typeof viTierId === 'function') ? viTierId() : 'none'; } catch(e) {}
+  return t === 'founder' ? 'lifetime' : (t === 'vaulter' || t === 'pioneer') ? t : 'none';
+}
+function viCardArchName(a) { return String(a || '').replace(/^[^A-Za-z]+/, '').replace(/[<>\u0000-\u001f]/g, '').split(' ').slice(0, 3).join(' ').trim().slice(0, 28); }   // "🐿️ The Squirrel" -> "The Squirrel"
+function viCardAlpha(u) {   // the old alpha adoption number ("007/033"), as the card has always read it: the profile's pioneerNum or vi_pioneer_num. '' when the account has none.
+  var n = (u && u.pioneerNum) || ''; if (!n) { try { n = localStorage.getItem('vi_pioneer_num') || ''; } catch(e) {} }
+  n = String(n).trim(); if (!/^\d{1,3}$/.test(n) || !+n) return '';
+  return String(+n).padStart(3, '0') + '/' + String(VI_ALPHA_TOTAL).padStart(3, '0');
+}
+// The card's facts, for the card and for the shared picture alike.
+function viCardFacts() {
+  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}') || {}; } catch(e) {}
+  var xp = (typeof wrTotalXp === 'function') ? wrTotalXp() : 0;   // the Wealth Roadmap total, as currentLevel() (R22)
+  var lv = (typeof currentLevel === 'function') ? currentLevel() : { n: 'Spare Change', xp: 0 };
+  var nxt = (typeof nextLevel === 'function') ? nextLevel() : null;
+  var total = (typeof LVS !== 'undefined' && LVS.length) ? LVS.length : 20;
+  var n = (typeof LVS !== 'undefined') ? Math.max(1, LVS.findIndex(function(v) { return v.n === lv.n; }) + 1) : 1;
+  var pct = nxt ? Math.max(0, Math.min(100, Math.round((xp - lv.xp) / (nxt.xp - lv.xp) * 100))) : 100;
+  var tier = viCardTier(), free = false; try { free = typeof viFree === 'function' && viFree(); } catch(e) {}
+  var name = String(u.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40);
+  var initials = name.split(/\s+/).filter(Boolean).map(function(w) { return w.charAt(0); }).join('').toUpperCase().slice(0, 2) || '?';
+  var joined = u.joined ? new Date(u.joined).getFullYear() : NaN; if (!(joined > 2000)) joined = new Date().getFullYear();
+  return { name: name, initials: initials, avatar: /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(u.avatar || '') ? u.avatar : '',
+    xp: xp, n: n, total: total, lvName: String(lv.n), next: nxt ? String(nxt.n) : '', toNext: nxt ? Math.max(0, nxt.xp - xp) : 0, pct: pct,
+    tier: tier, word: VI_CARD_TIERS[tier] ? VI_CARD_TIERS[tier].word : (free ? 'Free access' : 'Sample'), medal: VI_CARD_TIERS[tier] ? VI_CARD_TIERS[tier].medal : '',
+    save: viCardArchName(u.saveArch), spend: viCardArchName(u.spendArch), alpha: viCardAlpha(u), since: joined,
+    num: tier === 'lifetime' && typeof viMemberNumberValue === 'function' ? viMemberLabel(viMemberNumberValue()) : '' };
+}
+function viCardAskArch(kind) {   // the "Choose ... archetype" chip opens the profile fields at that question
+  _sbEditMode = true; applySbProfileMode();
+  var b = document.getElementById('sb-edit-btn'); if (b) b.textContent = '✓';
+  var s = document.getElementById(kind === 'spend' ? 'sb-spend-arch' : 'sb-save-arch'); if (s) { try { s.focus(); s.scrollIntoView({ block: 'center' }); } catch(e) {} }
+}
+function viCardHtml(f) {
+  var fmt = function(v) { return Number(v).toLocaleString('en-GB'); };
+  var ic = function(id, cls) { return '<svg class="vi-ic ' + (cls || '') + '" aria-hidden="true"><use href="#' + id + '"/></svg>'; };
+  var medal = function(cls, labelled) { return f.medal ? '<svg class="vc-medal ' + cls + '" viewBox="0 0 100 100"' + (labelled ? ' role="img" aria-label="' + _vcEsc(f.word) + ' tier medal"' : ' aria-hidden="true"') + '><use href="#' + f.medal + '"/></svg>' : ''; };
+  var chip = function(name, kind) {
+    if (name) return '<span class="vc-chip ' + kind + '" aria-label="' + (kind === 'save' ? 'Saving' : 'Spending') + ' archetype: ' + _vcEsc(name) + '">' + (VI_CARD_ARCH_IC[name] ? ic(VI_CARD_ARCH_IC[name]) : '') + '<span>' + _vcEsc(name) + '</span></span>';
+    return '<button type="button" class="vc-chip ask" onclick="viCardAskArch(\'' + kind + '\')">' + ic('vi-plus') + '<span>Choose ' + (kind === 'save' ? 'saving' : 'spending') + ' archetype</span></button>';
+  };
+  var wall = '';   // 5 courses of 4, the bottom course is levels 1 to 4; laid up to the current level, the next brick fills with the XP towards it
+  for (var c = 4; c >= 0; c--) {
+    wall += '<div class="vc-course' + (c % 2 ? ' odd' : '') + '">';
+    for (var k = 0; k < 4; k++) {
+      var i = c * 4 + k, on = i < f.n, nx = i === f.n && !!f.next;
+      wall += '<i class="' + (on ? 'on' : '') + (nx ? ' next' : '') + (i === f.n - 1 ? ' cur' : '') + '"' + (nx ? ' style="--p:' + f.pct + '%"' : '') + '></i>';
+    }
+    wall += '</div>';
+  }
+  var lbl = String(f.num || ''), sp = lbl.lastIndexOf(' ');
+  var right = f.tier === 'lifetime'
+    ? '<div class="vc-num pc-life">' + (lbl ? '<div class="vc-numin" id="pc-life-num">' + (sp > 0 ? '<span class="vc-numlbl">' + _vcEsc(lbl.slice(0, sp)) + '</span> ' : '') + '<span class="vc-numval">' + _vcEsc(lbl.slice(sp + 1)) + '</span></div>' : '') + '</div>'
+    : '<div class="vc-num vc-since"><span class="vc-numlbl">Member since</span> <span class="vc-numval">' + f.since + '</span></div>';
+  return '<article class="vc" data-tier="' + f.tier + '" aria-label="Profile card, ' + _vcEsc(f.name) + ', level ' + f.n + ' ' + _vcEsc(f.lvName) + ', ' + _vcEsc(f.word) + '">' +
+    '<div class="vc-face">' +
+      '<i class="vc-cb tl"></i><i class="vc-cb tr"></i><i class="vc-cb bl"></i><i class="vc-cb br"></i>' +
+      '<header class="vc-top"><div class="vc-brand"><span class="wm" role="img" aria-label="Vault-It">Vault<i class="dot"></i><b>It</b></span><span class="vc-tier">' + _vcEsc(f.word) + '</span></div>' + medal('vc-medal-sm', true) + '</header>' +
+      '<div class="vc-main' + (f.medal ? '' : ' no-medal') + '">' +
+        '<div class="vc-av" aria-hidden="true">' + (f.avatar ? '<img src="' + _vcEsc(f.avatar) + '" alt="">' : '<span>' + _vcEsc(f.initials) + '</span>') + '</div>' +
+        '<div class="vc-id">' +
+          '<div class="vc-name">' + _vcEsc(f.name) + '</div>' +
+          '<div class="vc-lvrow"><span class="vc-pill">LV ' + f.n + '</span><span class="vc-lvname">' + _vcEsc(f.lvName) + '</span></div>' +
+          '<div class="vc-xp">' + fmt(f.xp) + ' XP · ' + (f.next ? '<span class="vc-nb">' + fmt(f.toNext) + ' to ' + _vcEsc(f.next) + '</span>' : 'Max') + '</div>' +
+        '</div>' + medal('vc-medal-lg', false) +
+      '</div>' +
+      '<div class="vc-lower">' +
+        '<div class="vc-wall" role="img" aria-label="' + (f.next ? 'Level ' + f.n + ' of ' + f.total + ': ' + f.pct + ' percent of the way to level ' + (f.n + 1) : 'Level ' + f.n + ' of ' + f.total) + '">' + wall + '</div>' +
+        '<div class="vc-side"><span class="vc-lvof">Level ' + f.n + ' of ' + f.total + '</span><div class="vc-arch">' + chip(f.save, 'save') + chip(f.spend, 'spend') + '</div></div>' +
+      '</div>' +
+      '<footer class="vc-foot">' + (f.alpha ? '<div class="vc-adopt"><span class="vc-numlbl">Alpha</span> <span class="vc-adoptval">' + f.alpha + '</span></div>' : '<span></span>') + right + '</footer>' +
+    '</div>' +
+  '</article>';
+}
+var _vcIO = null;
+function viCardWatch(el) {   // the foil and the brick pulse run only while the card is on screen (the side bar closed = off screen = still)
+  if (!el) return;
+  if (!('IntersectionObserver' in window)) { el.classList.add('is-on'); return; }
+  if (!_vcIO) _vcIO = new IntersectionObserver(function(es) { es.forEach(function(e) { e.target.classList.toggle('is-on', e.isIntersecting); }); });
+  _vcIO.disconnect(); _vcIO.observe(el);
+}
 function renderPioneerCard() {
   var wrap = document.getElementById('sb-pioneer-card');
   if (!wrap) return;
   try {
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     if (!u || !u.name) {
-      wrap.innerHTML = '<div style="text-align:center;padding:10px 0;font-family:\'Share Tech Mono\',monospace;font-size:max(.42rem,var(--vi-fs-1));color:var(--t3);letter-spacing:.08em">COMPLETE PROFILE TO UNLOCK CARD</div>';
+      wrap.innerHTML = '<div class="vc-empty">Complete your profile to unlock your card</div>';
       applySbProfileMode();
       return;
     }
-    // ── Level & XP ──
-    var xp      = (typeof wrTotalXp === 'function') ? wrTotalXp() : 0;   // the Wealth Roadmap total, as currentLevel() (R22)
-    var lv      = (typeof currentLevel === 'function') ? currentLevel() : {n:'Scout',xp:0};
-    var nxt     = (typeof nextLevel   === 'function') ? nextLevel()    : null;
-    var lvIdx   = (typeof LVS !== 'undefined') ? LVS.findIndex(function(v){return v.n===lv.n;}) + 1 : 1;
-    var xpPct   = nxt ? Math.min(100,Math.round((xp-lv.xp)/(nxt.xp-lv.xp)*100)) : 100;
-    var xpToNxt = nxt ? (nxt.xp - xp) : 0;
-    var lvColors= ['#44c0b9','#44c0b9','#44c0b9','#c9a84c','#c9a84c','#e040fb','#e040fb','#f0d878','#f0d878'];
-    var lvColor = lvColors[Math.min(lvIdx-1, lvColors.length-1)] || '#44c0b9';
-    // ── Adoption number ──
-    var pioneerNum = u.pioneerNum || localStorage.getItem('vi_pioneer_num') || '';
-    var ALPHA_TOTAL = 33;
-    var numDisplay = pioneerNum
-      ? String(pioneerNum).padStart(3,'0')
-      : (isPioneer() ? '···' : '- -');
-    var denomDisplay = '/' + String(ALPHA_TOTAL).padStart(3,'0');
-    // ── Avatar ──
-    var initials = (u.name||'?').split(' ').map(function(w){return w[0];}).join('').toUpperCase().slice(0,2);
-    var avatarContent = u.avatar
-      ? '<img src="' + u.avatar + '" alt="' + (u.name||'') + '">'
-      : '<span style="font-size:1.1rem;color:var(--em)">' + initials + '</span>';
-    // ── Rarity ──
-    var pioneer = isPioneer();
-    var rarityStars = pioneer ? '✦✦✦' : '✦';
-    var rarityLabel = pioneer ? 'GENESIS' : 'SAMPLE';   // with the card wall an account in the app is on a plan; without one this card is only seen on the sample
-    var joined = u.joined ? new Date(u.joined).getFullYear() : new Date().getFullYear();
-    var saveArch  = u.saveArch  || '';
-    var spendArch = u.spendArch || '';
-    var job   = u.job   || '';
-    var dream = u.dream || '';
-    wrap.innerHTML =
-      '<div class="pioneer-card-wrap">' +
-        '<div class="pioneer-card">' +
-          // Header band
-          '<div class="pc-header">' +
-            '<span class="pc-logo wm" role="img" aria-label="Vault-It">Vault<i class="dot"></i><b>It</b></span>' +
-            '<div class="pc-rarity">' +
-              '<span class="pc-rarity-stars" style="color:' + lvColor + '">' + rarityStars + '</span>' +
-              '<span class="pc-rarity-label">' + rarityLabel + '</span>' +
-            '</div>' +
-          '</div>' +
-          // Body — avatar + info
-          '<div class="pc-body">' +
-            '<div class="pc-avatar-wrap">' +
-              '<div class="pc-avatar-inner">' + avatarContent + '</div>' +
-            '</div>' +
-            '<div class="pc-info">' +
-              '<div class="pc-name">' + (u.name||'Pioneer') + '</div>' +
-              '<div class="pc-level-row">' +
-                '<span class="pc-level-badge" style="background:' + lvColor + '22;color:' + lvColor + ';border:1px solid ' + lvColor + '55">LV.' + lvIdx + ' · ' + lv.n.toUpperCase() + '</span>' +
-              '</div>' +
-              '<div class="pc-xp-track"><div class="pc-xp-fill" style="width:' + xpPct + '%;background:linear-gradient(90deg,' + lvColor + ',var(--brass))"></div></div>' +
-              '<div class="pc-xp-meta">' + xp.toLocaleString() + ' XP' + (nxt ? ' · ' + xpToNxt.toLocaleString() + ' to ' + nxt.n : ' · MAX') + '</div>' +
-            '</div>' +
-          '</div>' +
-          // Roles
-          (job || dream ? '<div class="pc-roles">' +
-            (job   ? '<div style="font-family:\'Share Tech Mono\',monospace;font-size:max(.38rem,var(--vi-fs-1));color:var(--t2);margin-bottom:1px">▸ ' + job   + '</div>' : '') +
-            (dream ? '<div style="font-family:\'Share Tech Mono\',monospace;font-size:max(.38rem,var(--vi-fs-1));color:var(--go)">◈ ' + dream + '</div>' : '') +
-          '</div>' : '') +
-          // Archetypes
-          (saveArch || spendArch ? '<div class="pc-archetypes">' +
-            (saveArch  ? '<span class="pc-archetype gold">' + saveArch.split(' ').slice(0,3).join(' ') + '</span>' : '') +
-            (spendArch ? '<span class="pc-archetype">' + spendArch.split(' ').slice(0,3).join(' ') + '</span>' : '') +
-          '</div>' : '') +
-          // Adoption number footer (a Lifetime account shows its licence badge and member number in that place: migration 020)
-          '<div class="pc-footer">' +
-            (viIsLifetimeCard() ? viLifeFooterHtml() : '<div>' +
-              '<div style="font-family:\'Share Tech Mono\',monospace;font-size:max(.28rem,var(--vi-fs-1));color:rgb(var(--brass-rgb) / .45);letter-spacing:.14em;margin-bottom:1px">PIONEER · GENESIS</div>' +
-              '<div class="pc-adoption-num">' + numDisplay + '<span class="pc-adoption-denom">' + denomDisplay + '</span></div>' +
-            '</div>') +
-            '<div class="pc-footer-meta">' +
-              'VAULT-IT<br>' +
-              joined + ' · PIONEER<br>' +
-              (pioneer ? '◆ PIONEER' : '◈ ' + lv.n.toUpperCase()) +
-            '</div>' +
-          '</div>' +
-        '</div>' +
-      '</div>' +
-      (viIsLifetimeCard() ? '<button type="button" class="pc-share" onclick="viShareCard()">Share my card</button>' : '');
-    if (viIsLifetimeCard()) { try { viMemberNumberAsk(); } catch(e) {} }
+    var life = viIsLifetimeCard();
+    wrap.innerHTML = viCardHtml(viCardFacts()) +
+      (life ? '<button type="button" class="pc-share" onclick="viShareCard()"><svg class="vi-ic" aria-hidden="true"><use href="#vi-download"/></svg>Share my card</button>' : '');
+    viCardWatch(wrap.querySelector('.vc'));
+    if (life) { try { viMemberNumberAsk(); } catch(e) {} }
     applySbProfileMode();
   } catch(e) { console.warn('[Vault-It] renderPioneerCard error:', e); }
 }
 
 // ── Lifetime licence card (v0.96 Part G, owner 29 Nov 2026) ──
-// A Lifetime account (the server's is_founder, mirrored as vi_founder) gets a "Lifetime licence" badge with the brand book icon and its member number on the card,
+// A Lifetime account (the server's is_founder, mirrored as vi_founder) gets the "Lifetime licence" tier and medal and its member number on the card,
 // and a "Share my card" button. The number comes from the server alone (vi_member_number(), network/own-db.js): 0 reads "Founder #000", buyers "#001" to "#100".
 function viIsLifetimeCard() { try { return typeof isFounder === 'function' && isFounder(); } catch(e) { return false; } }
-function viLifeFooterHtml() {
-  var lbl = (typeof viMemberNumberValue === 'function') ? viMemberLabel(viMemberNumberValue()) : '';
-  return '<div class="pc-life">' +
-    '<span class="pc-life-badge"><svg class="pc-life-ic" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg><span>Lifetime licence</span></span>' +
-    (lbl ? '<div class="pc-life-num" id="pc-life-num">' + lbl + '</div>' : '') +
-  '</div>';
-}
-// What the picture says: the name, the level, the archetypes, the badge and the number. Nothing else (no email, job, figure or XP).
-function viCardFacts() {
-  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}') || {}; } catch(e) {}
-  var lv = (typeof currentLevel === 'function') ? currentLevel() : { n: 'Scout' };
-  var lvIdx = (typeof LVS !== 'undefined') ? LVS.findIndex(function(v){ return v.n === lv.n; }) + 1 : 1;
-  var colors = ['#44c0b9','#44c0b9','#44c0b9','#c9a84c','#c9a84c','#e040fb','#e040fb','#f0d878','#f0d878'];
-  var arch = [u.saveArch, u.spendArch].filter(Boolean).map(function(a){ return String(a).split(' ').slice(0,3).join(' ').replace(/[<>\u0000-\u001f]/g, ''); });
-  return { name: String(u.name || 'Pioneer').replace(/[\u0000-\u001f]/g, '').slice(0, 40), level: 'LV.' + Math.max(1, lvIdx) + ' · ' + String(lv.n).toUpperCase(),
-    color: colors[Math.min(Math.max(lvIdx, 1) - 1, colors.length - 1)] || '#44c0b9', arch: arch.slice(0, 2), badge: 'Lifetime licence', num: viMemberLabel(viMemberNumberValue()) };
-}
-function viLifeIconImage() {   // the brand book Lifetime icon, from the page's own sprite, as a picture (a data address: nothing is fetched)
+function viTierIconImage(id) {   // a brand book tier medal, from the page's own sprite, as a picture (a data address: nothing is fetched)
   return new Promise(function(resolve) {
     try {
-      var sym = document.getElementById('tier-lifetime'), defs = document.getElementById('tier-metal');
+      var sym = id && document.getElementById(id), defs = document.getElementById('tier-metal');
       if (!sym || !defs) return resolve(null);
-      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="200" height="200"><defs>' + defs.parentNode.innerHTML + '</defs>' + sym.innerHTML + '</svg>';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="400" height="400"><defs>' + defs.parentNode.innerHTML + '</defs>' + sym.innerHTML + '</svg>';
       var img = new Image(); img.onload = function() { resolve(img); }; img.onerror = function() { resolve(null); };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     } catch(e) { resolve(null); }
   });
 }
-async function viDrawCardPng() {   // 1200 x 675, still (no animation), drawn on a canvas in this browser; resolves to a PNG Blob
+// The shared picture: 1200 x 675, the card's Night look held still, drawn on a canvas in this browser; resolves to a PNG Blob. What it says: the name and initials,
+// the tier, the level (pill, name, the wall and "Level n of 20"), the archetypes, the alpha number where there is one, and the member number. Nothing else
+// (Part G: no email, job, XP or money figure, and no photo).
+async function viDrawCardPng() {
   var f = viCardFacts(), W = 1200, H = 675;
-  try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('800 60px "Chakra Petch"'), document.fonts.load('700 40px "Chakra Petch Figures"'), document.fonts.load('400 24px "Share Tech Mono"')]); } catch(e) {}
-  var icon = await viLifeIconImage();
+  try { if (document.fonts && document.fonts.load) await Promise.all([document.fonts.load('700 60px "Chakra Petch"'), document.fonts.load('300 30px "Chakra Petch"'), document.fonts.load('700 40px "Chakra Petch Figures"'), document.fonts.load('400 24px "Share Tech Mono"'), document.fonts.load('800 40px "Syne"')]); } catch(e) {}
+  var medal = await viTierIconImage(f.medal);
+  var T = { vaulter: ['#44C0B9', '#44C0B9', '#A9ECE8'], pioneer: ['#B9A2E0', '#9B7EC8', '#D9C9F2'], lifetime: ['#E8C56A', '#C9A84C', '#F3E2A8'] }[f.tier] || ['#44C0B9', '#44C0B9', '#A9ECE8'];
+  var tc = T[0], ta = T[1], tl = T[2];
   var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
-  var CP = '"Chakra Petch","Helvetica Neue",Arial,sans-serif', FIG = '"Chakra Petch Figures","Chakra Petch",Arial,sans-serif', MONO = '"Share Tech Mono",monospace';
-  var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#44c0b9'); g.addColorStop(.3, '#c9a84c'); g.addColorStop(.55, '#e040fb'); g.addColorStop(.78, '#4488ff'); g.addColorStop(1, '#44c0b9');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);                                   // the holographic edge, held still
-  x.fillStyle = '#0b1218'; x.fillRect(8, 8, W - 16, H - 16);
-  var f2 = x.createLinearGradient(0, 0, W, H); f2.addColorStop(0, 'rgba(68,192,185,.10)'); f2.addColorStop(.5, 'rgba(201,168,76,.10)'); f2.addColorStop(1, 'rgba(224,64,251,.08)');
-  x.fillStyle = f2; x.fillRect(8, 8, W - 16, H - 16);
-  x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-  x.font = '800 38px ' + CP; x.fillStyle = '#f0d878'; x.fillText('VAULT', 56, 90);   // the wordmark: Vault, the brick, It
-  var vw = x.measureText('VAULT').width; x.fillStyle = '#c9a84c'; x.fillRect(56 + vw + 8, 70, 22, 12);
-  x.fillStyle = '#44c0b9'; x.fillText('IT', 56 + vw + 38, 90);
-  x.font = '800 92px ' + CP; x.fillStyle = '#ffffff';
-  var name = f.name; while (x.measureText(name).width > W - 112 && name.length > 1) name = name.slice(0, -1); if (name !== f.name) name += '…';
-  x.fillText(name, 56, 250);
-  x.font = '800 34px ' + CP; var lw = x.measureText(f.level).width + 40;           // the level pill
-  x.fillStyle = f.color + '33'; x.fillRect(56, 286, lw, 58); x.strokeStyle = f.color + '99'; x.lineWidth = 2; x.strokeRect(56, 286, lw, 58);
-  x.fillStyle = f.color; x.fillText(f.level, 76, 328);
-  var ax = 56; x.font = '400 30px ' + MONO;                                        // archetypes
-  f.arch.forEach(function(a, i) { var aw = x.measureText(a).width + 36; x.fillStyle = i ? 'rgba(68,192,185,.12)' : 'rgba(201,168,76,.12)'; x.fillRect(ax, 378, aw, 52); x.strokeStyle = i ? 'rgba(68,192,185,.4)' : 'rgba(201,168,76,.45)'; x.lineWidth = 2; x.strokeRect(ax, 378, aw, 52); x.fillStyle = i ? '#44c0b9' : '#c9a84c'; x.fillText(a, ax + 18, 414); ax += aw + 14; });
-  x.fillStyle = 'rgba(201,168,76,.35)'; x.fillRect(56, 470, W - 112, 2);
-  if (icon) x.drawImage(icon, 56, 500, 110, 110);                                  // Lifetime licence badge
-  x.font = '700 40px ' + CP; x.fillStyle = '#f0d878'; x.fillText(f.badge, icon ? 186 : 56, 566);
-  if (f.num) { x.font = '700 72px ' + FIG; x.fillStyle = '#ffffff'; x.textAlign = 'right'; x.fillText(f.num, W - 56, 580); x.textAlign = 'left'; }
+  var CP = '"Chakra Petch","Helvetica Neue",Arial,sans-serif', FIG = '"Chakra Petch Figures","Chakra Petch",Arial,sans-serif', MONO = '"Share Tech Mono",monospace', SYNE = '"Syne","Helvetica Neue",Arial,sans-serif';
+  var rr = function(x0, y0, w, h, r) { x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x0 + w, y0, x0 + w, y0 + h, r); x.arcTo(x0 + w, y0 + h, x0, y0 + h, r); x.arcTo(x0, y0 + h, x0, y0, r); x.arcTo(x0, y0, x0 + w, y0, r); x.closePath(); };
+  var spaced = function(t, x0, y0, sp, align) {   // letter-spaced capitals for the small labels; one fillText call per label
+    try { x.letterSpacing = sp + 'px'; } catch(e) {}
+    x.textAlign = align || 'left'; x.fillText(t, x0, y0); x.textAlign = 'left'; try { x.letterSpacing = '0px'; } catch(e) {}
+  };
+  x.fillStyle = '#080808'; x.fillRect(0, 0, W, H);
+  var g = x.createLinearGradient(0, 0, W, H); [[0, ta], [.18, '#44C0B9'], [.36, '#C9A84C'], [.56, '#E040FB'], [.76, '#4488FF'], [1, ta]].forEach(function(s) { g.addColorStop(s[0], s[1]); });
+  rr(20, 20, W - 40, H - 40, 34); x.fillStyle = g; x.fill();                                    // the holographic rim, held still
+  rr(24, 24, W - 48, H - 48, 31); x.fillStyle = '#0A1018'; x.fill();
+  x.save(); rr(24, 24, W - 48, H - 48, 31); x.clip();
+  var rg = x.createRadialGradient(W * .9, H * .14, 0, W * .9, H * .14, W * .62); rg.addColorStop(0, ta + '3A'); rg.addColorStop(1, ta + '00'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(68,192,185,.05)'; for (var y = 24; y < H; y += 4) x.fillRect(24, y, W - 48, 1);   // the scan lines
+  x.restore();
+  x.strokeStyle = ta; x.globalAlpha = .6; x.lineWidth = 2.5;                                         // corner brackets
+  [[44, 44, 1, 1], [W - 44, 44, -1, 1], [44, H - 44, 1, -1], [W - 44, H - 44, -1, -1]].forEach(function(q) { x.beginPath(); x.moveTo(q[0], q[1] + 20 * q[3]); x.lineTo(q[0], q[1]); x.lineTo(q[0] + 20 * q[2], q[1]); x.stroke(); });
+  x.globalAlpha = 1; x.textBaseline = 'alphabetic';
+  // header: the wordmark (Vault in the text colour, the brick, It in teal) and the tier
+  x.font = '800 44px ' + SYNE; x.fillStyle = '#E8E8E8'; x.fillText('Vault', 86, 116);
+  var vw = x.measureText('Vault').width; x.fillStyle = '#44C0B9'; rr(86 + vw + 4, 100, 14, 8, 2); x.fill(); x.fillText('It', 86 + vw + 22, 116);
+  x.font = '400 22px ' + MONO; x.fillStyle = tc; spaced(f.word.toUpperCase(), W - 86, 112, 4, 'right');
+  // identity: the initials tile, the name, the level pill and name
+  rr(86, 166, 132, 132, 10); x.fillStyle = '#0A1A1C'; x.fill(); x.lineWidth = 3; x.strokeStyle = ta; x.stroke();
+  x.font = '700 50px ' + CP; x.fillStyle = tc; x.textAlign = 'center'; x.fillText(f.initials, 152, 250); x.textAlign = 'left';
+  x.font = '700 54px ' + CP; x.fillStyle = '#E8E8E8';
+  var name = f.name || 'Vault-It member', maxW = W - 86 - 260 - 258; while (x.measureText(name).width > maxW && name.length > 1) name = name.slice(0, -1); if (name !== (f.name || 'Vault-It member')) name += '…';
+  x.fillText(name, 258, 214);
+  var pill = 'LV ' + f.n; x.font = '300 24px ' + CP; var pw = x.measureText(pill).width + 36;
+  rr(258, 236, pw, 40, 20); x.lineWidth = 2; x.strokeStyle = ta; x.stroke(); x.fillStyle = tc; x.fillText(pill, 276, 264);
+  x.font = '700 30px ' + CP; x.fillStyle = tc; x.fillText(f.lvName, 258 + pw + 18, 266);
+  if (medal) { x.save(); x.shadowColor = ta + '73'; x.shadowBlur = 24; x.drawImage(medal, W - 86 - 220, 146, 220, 220); x.restore(); }
+  // the wall of the 20 levels
+  var bw = 88, bh = 34, gap = 6, wx = 86, wy = 344;
+  for (var cr = 4; cr >= 0; cr--) {
+    var row = 4 - cr, off = cr % 2 ? (bw / 2 + gap / 2) : 0;
+    for (var k = 0; k < 4; k++) {
+      var i = cr * 4 + k, bx = wx + off + k * (bw + gap), by = wy + row * (bh + gap);
+      rr(bx, by, bw, bh, 5);
+      if (i < f.n) { var bg = x.createLinearGradient(0, by, 0, by + bh); bg.addColorStop(0, tl); bg.addColorStop(1, ta); x.fillStyle = bg; x.fill(); }
+      else { x.fillStyle = '#13202A'; x.fill(); x.lineWidth = 2; x.strokeStyle = i === f.n && f.next ? ta : 'rgba(21,48,47,.9)'; x.stroke();
+        if (i === f.n && f.next && f.pct > 0) { x.save(); rr(bx, by, bw, bh, 5); x.clip(); x.fillStyle = ta + 'BF'; x.fillRect(bx, by, bw * f.pct / 100, bh); x.restore(); } }
+    }
+  }
+  // beside the wall: Level n of 20 and the archetype chips
+  var sx = wx + 4 * (bw + gap) + bw / 2 + 56;
+  x.font = '400 22px ' + MONO; x.fillStyle = '#9AA0A6'; spaced(('Level ' + f.n + ' of ' + f.total).toUpperCase(), sx, 376, 3);
+  var ay = 402; x.font = '400 24px ' + MONO;
+  [[f.save, '#E8C56A'], [f.spend, '#44C0B9']].forEach(function(a) {
+    if (!a[0]) return; var aw = x.measureText(a[0]).width + 40;
+    x.fillStyle = a[1] + '17'; x.fillRect(sx, ay, aw, 48); x.lineWidth = 2; x.strokeStyle = a[1] + '73'; x.strokeRect(sx, ay, aw, 48);
+    x.fillStyle = a[1]; x.fillText(a[0], sx + 20, ay + 32); ay += 62;
+  });
+  // the footer: the alpha number (small) and the member number
+  x.fillStyle = '#15302F'; x.fillRect(86, 566, W - 172, 2);
+  if (f.alpha) { x.font = '400 18px ' + MONO; x.fillStyle = '#9AA0A6'; spaced('ALPHA', 86, 602, 3); x.font = '400 24px ' + MONO; spaced(f.alpha, 86, 632, 2); }
+  var lbl = String(f.num || ''), sp = lbl.lastIndexOf(' ');
+  if (f.tier === 'lifetime' && lbl) {
+    if (sp > 0) { x.font = '400 18px ' + MONO; x.fillStyle = '#9AA0A6'; spaced(lbl.slice(0, sp).toUpperCase(), W - 86, 602, 3, 'right'); }
+    x.font = '700 44px ' + FIG; x.fillStyle = tc; x.textAlign = 'right'; x.fillText(lbl.slice(sp + 1), W - 86, 640); x.textAlign = 'left';
+  } else if (f.tier !== 'lifetime') {
+    x.font = '400 18px ' + MONO; x.fillStyle = '#9AA0A6'; spaced('MEMBER SINCE', W - 86, 602, 3, 'right');
+    x.font = '700 44px ' + FIG; x.fillStyle = '#E8E8E8'; x.textAlign = 'right'; x.fillText(String(f.since), W - 86, 640); x.textAlign = 'left';
+  }
   return new Promise(function(resolve) { c.toBlob(function(b) { resolve(b); }, 'image/png'); });
 }
 var _viShareBusy = false;

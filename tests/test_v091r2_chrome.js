@@ -1,4 +1,4 @@
-// v0.9.1 round 2, chunk A (chrome): R1 wordmark in proportion + swinging dial, R23/R24 profile card (credit-card ratio, bigger photo, no foil on the photo),
+// v0.9.1 round 2, chunk A (chrome): R1 wordmark in proportion + swinging dial, R23/R24 profile card (nothing cut off, the photo, no foil on the photo; the credit-card ratio went with the v0.96 redesign),
 // R25 Daylight page background off white with a faint teal (was: more saturated beige), R26 Night header in Daylight (?hdr=paper keeps the paper one), R27 animated Night/Daylight switch.
 // Run: node tests/test_v091r2_chrome.js   (VI_INDEX points the test at another checkout, as in test_v091_chrome.js)
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
@@ -43,24 +43,27 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     ok(new Set(m.angs.map(Math.abs)).size >= 3 && m.angs.every(a => Math.abs(a) <= 60), T + 'by varying degrees, never more than 60 (' + m.angs.join(', ') + ')');
     ok(await p.evaluate(() => { const d = document.documentElement; return d.scrollWidth <= d.clientWidth + 1; }), T + 'no sideways scroll with the bigger wordmark');
 
-    // ── R23/R24: the sidebar profile card ──
+    // ── R23/R24, as redesigned in v0.96 (option C, owner 29 Nov 2026: "I likw this design"): the side bar profile card. The credit-card ratio went with the
+    //    redesign (the card is now as tall as its wall needs); still checked: nothing cut off with any rank name, the photo shows, no foil on the photo, the edge keeps it
     if (w >= 1024 || w === 390) {
-      if (w === 390) await p.evaluate(() => { try { toggleSidebar(); } catch (e) {} });
+      const opened = await p.evaluate(() => { const sb = document.getElementById('left-sidebar'); if (sb && !sb.classList.contains('open')) { try { toggleSidebar(); return true; } catch (e) {} } return false; });
+      await p.waitForTimeout(500);
       const c = await p.evaluate(() => {
-        renderPioneerCard(); const card = document.querySelector('#sb-pioneer-card .pioneer-card'), wrap = document.querySelector('#sb-pioneer-card .pioneer-card-wrap');
-        const av = document.querySelector('#sb-pioneer-card .pc-avatar-wrap'), inn = document.querySelector('#sb-pioneer-card .pc-avatar-inner'), img = inn.querySelector('img');
-        const wr = wrap.getBoundingClientRect(), cs = getComputedStyle(av), ir = inn.getBoundingClientRect();
-        return { ratio: wr.width / wr.height, w: Math.round(wr.width), h: Math.round(wr.height), over: card.scrollHeight - card.clientHeight, photo: Math.round(ir.width), photoH: Math.round(ir.height), img: !!img,
-          anim: cs.animationName, filter: cs.filter, ishadow: getComputedStyle(inn).filter, imgFilter: getComputedStyle(img).filter, imgAnim: getComputedStyle(img).animationName };
+        renderPioneerCard(); const f = document.querySelector('#sb-pioneer-card .vc-face'), av = f.querySelector('.vc-av'), img = av.querySelector('img'), ar = av.getBoundingClientRect();
+        return { over: f.scrollHeight - f.clientHeight, overW: f.scrollWidth - f.clientWidth, photo: Math.round(ar.width), photoH: Math.round(ar.height), img: !!img,
+          anim: getComputedStyle(av).animationName, filter: getComputedStyle(av).filter, imgFilter: img ? getComputedStyle(img).filter : 'none', imgAnim: img ? getComputedStyle(img).animationName : 'none' };
       });
       const lv = await p.evaluate(() => { const out = []; for (const n of [0, 745, 4000, 20000, 90000]) { try { const w = wrState(); w.s = { 'firstLog.0': n }; w.q = {}; w.m = {}; w.h = {}; } catch (e) {} renderPioneerCard();
-        const card = document.querySelector('#sb-pioneer-card .pioneer-card'), bd = card.querySelector('.pc-level-badge'); const ar = card.querySelector('.pc-archetypes').getBoundingClientRect(), ft = card.querySelector('.pc-footer').getBoundingClientRect(); const chipCut = [...card.querySelectorAll('.pc-archetype')].some(c => { const r = c.getBoundingClientRect(); return r.bottom > ar.bottom + 0.5 || r.bottom > ft.top + 0.5 || c.scrollHeight > c.clientHeight + 1 || r.right > ar.right; }); out.push({ n, name: bd.textContent, over: card.scrollHeight - card.clientHeight + (chipCut ? 99 : 0), bh: 0 }); } return out; });
-      ok(lv.every(r => r.over <= 1), T + 'with every rank name the card holds its shape and nothing is cut off (' + lv.map(r => r.name + ' ' + r.over + '/' + r.bh).join('; ') + ')');
-      ok(c.ratio >= 1.5 && c.ratio <= 1.68, T + 'profile card is credit-card shaped, 85.60 x 53.98 = 1.586 (' + c.w + ' x ' + c.h + ' = ' + c.ratio.toFixed(2) + ')');
-      ok(c.over <= 1, T + 'nothing is cut off inside the shorter card (overflow ' + c.over + ' px)');
-      ok(c.photo >= 64 && c.photoH >= 64, T + 'the profile photo has more room, at least 64 px (' + c.photo + ' x ' + c.photoH + ')');
+        const f = document.querySelector('#sb-pioneer-card .vc-face'), fr = f.getBoundingClientRect();
+        const cut = [...f.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < fr.left - 0.5 || r.right > fr.right + 0.5 || r.bottom > fr.bottom + 0.5 || (e.children.length === 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible')); }).length;
+        out.push({ n, name: f.querySelector('.vc-lvname').textContent, over: f.scrollHeight - f.clientHeight + f.scrollWidth - f.clientWidth + cut * 99 }); } return out; });
+      ok(lv.every(r => r.over <= 1), T + 'with every rank name the card holds and nothing is cut off (' + lv.map(r => r.name + ' ' + r.over).join('; ') + ')');
+      ok(c.over <= 1 && c.overW <= 1, T + 'nothing is cut off inside the card (overflow ' + c.over + ' / ' + c.overW + ' px)');
+      ok(c.img && c.photo >= 48 && c.photoH >= 48, T + 'the profile photo shows in the tile (' + c.photo + ' x ' + c.photoH + ')');
       ok(c.anim === 'none' && c.filter === 'none' && c.imgFilter === 'none' && c.imgAnim === 'none', T + 'no holographic effect on the photo (animation ' + c.anim + ', filter ' + c.filter + ')');
-      ok(await p.evaluate(() => getComputedStyle(document.querySelector('#sb-pioneer-card .pioneer-card-wrap')).animationName !== 'none'), T + 'the card itself keeps its holographic edge');
+      await p.evaluate(() => document.querySelector('#sb-pioneer-card .vc').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400);   // the foil runs while the card is in view
+      ok(await p.evaluate(() => getComputedStyle(document.querySelector('#sb-pioneer-card .vc')).animationName !== 'none'), T + 'the card itself keeps its holographic edge while it is on screen');
+      if (opened && w >= 1024) { await p.evaluate(() => { try { toggleSidebar(); } catch (e) {} }); await p.waitForTimeout(300); }
     }
 
     // ── R25 / R26: Daylight page background, header ──
