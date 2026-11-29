@@ -396,6 +396,11 @@ function viFcNote(f, ahead) {
   }
   var tx = document.getElementById('nw-fc-txt'); (tx || el).textContent = t; el.hidden = !t;
 }
+/* v0.96 Daylight colour tune (owner, 29 Nov 2026: the net worth over time categories "more distinct and complimentary to the daylight mode"):
+   in Daylight the series take the net worth category colours (--nwc-* in shell/daylight.css, the same as Net worth in 3D); Night has no
+   --nwc-* tokens, so it reads the brand tokens exactly as before. */
+function nwcCss(k,tok){var v=viLight()?getComputedStyle(document.documentElement).getPropertyValue('--nwc-'+k).trim():'';return v||viCss(tok);}
+function nwcRgba(k,tok,a){var v=viLight()?getComputedStyle(document.documentElement).getPropertyValue('--nwc-'+k+'-rgb').trim():'';return v?'rgb('+v+' / '+a+')':viRgba(tok,a);}
 function drawChart() {
   var canvas = document.getElementById('nwChart');
   if (!canvas) return;
@@ -666,10 +671,10 @@ function drawChart() {
   var showIncome = !chartState||!chartState.metrics||chartState.metrics.income;
   var showNW     = !chartState||!chartState.metrics||chartState.metrics.nw;
 
-  if (showDebt)   drawLine(ptCoords('debt'),  viRgba('red',.4), 1.5, viRgba('red',.04));
-  if (showDebt)   drawLine(ptCoords('debt'),  viCss('red'), 2);
-  if (showIncome) drawLine(ptCoords('income'),viCss('gold'), 1.8, viRgba('gold',.05));
-  if (showNW)     drawLine(ptCoords('nw'),    viCss('teal'), 2.5, viRgba('teal',.07));
+  if (showDebt)   drawLine(ptCoords('debt'),  nwcRgba('debt','red',.4), 1.5, nwcRgba('debt','red',.04));
+  if (showDebt)   drawLine(ptCoords('debt'),  nwcCss('debt','red'), 2);
+  if (showIncome) drawLine(ptCoords('income'),nwcCss('inc','gold'), 1.8, nwcRgba('inc','gold',.05));
+  if (showNW)     drawLine(ptCoords('nw'),    nwcCss('nw','teal'), 2.5, nwcRgba('nw','teal',.07));
 
   // ── Forecast (dashed): from the Budget, see viForecast ──
   viFcNote(fc, PROJ_MO);
@@ -689,12 +694,12 @@ function drawChart() {
 
     ctx.save(); ctx.setLineDash([6,4]); ctx.globalAlpha=0.65; ctx.lineWidth=1.5;
     if (showNW) {
-      ctx.strokeStyle=viRgba('teal',.6); ctx.beginPath();
+      ctx.strokeStyle=nwcRgba('nw','teal',.6); ctx.beginPath();
       projPts_nw.forEach(function(pt,i){i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     }
     if (showDebt) {
-      ctx.strokeStyle=viRgba('red',.6); ctx.beginPath();
+      ctx.strokeStyle=nwcRgba('debt','red',.6); ctx.beginPath();
       projPts_dt.forEach(function(pt,i){i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     }
@@ -705,7 +710,7 @@ function drawChart() {
   if (showNW) {
     points.forEach(function(p,i){
       ctx.beginPath(); ctx.arc(xp(i), yp(p.nw), 4, 0, Math.PI*2);
-      ctx.fillStyle=viCss('teal'); ctx.fill();
+      ctx.fillStyle=nwcCss('nw','teal'); ctx.fill();
       ctx.strokeStyle='rgba(8,8,8,0.8)'; ctx.lineWidth=1.5; ctx.stroke();
     });
   }
