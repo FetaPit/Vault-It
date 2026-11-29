@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poly Pizza picks</title>
+<style>
+  :root { --bg:#0b0b0b; --fg:#eee; --mut:#999; --line:#2a2a2a; --acc:#44C0B9; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.4 system-ui, sans-serif; }
+  header { position:sticky; top:0; z-index:2; background:#111; border-bottom:1px solid var(--line); padding:10px 16px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  header b { color:var(--acc); }
+  select, button, input { background:#1c1c1c; color:var(--fg); border:1px solid #444; border-radius:6px; padding:6px 10px; font:inherit; }
+  button.go { background:var(--acc); color:#000; border-color:var(--acc); font-weight:600; }
+  .row { border-bottom:1px solid var(--line); padding:10px 16px; }
+  .row h3 { margin:0 0 6px; font-size:15px; } .row h3 small { color:var(--mut); font-weight:400; }
+  .cands { display:flex; gap:8px; overflow-x:auto; }
+  .c { flex:0 0 168px; border:2px solid transparent; border-radius:8px; background:#161616; cursor:pointer; padding:4px; }
+  .c.on { border-color:var(--acc); }
+  .c img { width:160px; height:94px; object-fit:cover; border-radius:5px; display:block; background:#222; }
+  .c div { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .c .m { color:var(--mut); }
+  .done h3::after { content:" ✓"; color:var(--acc); }
+</style>
+</head>
+<body>
+<header>
+  <b>Poly Pizza picks</b>
+  <select id="grp"></select>
+  <input id="q" type="search" placeholder="Filter items…">
+  <span id="count"></span>
+  <button class="go" id="save">Download picks.json</button>
+  <span style="color:var(--mut)">Tap the model that matches each item. Tap again to clear. Nothing is picked for you.</span>
+</header>
+<main id="main"></main>
+<script src="shortlist.js"></script>
+<script>
+  var items = window.SHORTLIST || [], picks = {};
+  try { picks = JSON.parse(localStorage.getItem('pp-picks') || '{}'); } catch (e) {}
+  var grp = document.getElementById('grp'), q = document.getElementById('q'), main = document.getElementById('main');
+  ['all'].concat(Array.from(new Set(items.map(function (i) { return i.set; })))).forEach(function (g) { var o = document.createElement('option'); o.value = o.textContent = g; grp.appendChild(o); });
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function draw() {
+    var g = grp.value, t = q.value.trim().toLowerCase();
+    var list = items.filter(function (i) { return (g === 'all' || i.set === g) && (!t || (i.item + ' ' + i.kind).toLowerCase().indexOf(t) > -1); });
+    main.innerHTML = list.map(function (i) {
+      return '<div class="row' + (picks[i.n] ? ' done' : '') + '" data-n="' + i.n + '"><h3>' + esc(i.item) + ' <small>' + esc(i.set + ' / ' + i.kind) + (i.standin ? ' · stand-in' : '') + '</small></h3><div class="cands">' +
+        i.cands.map(function (c) {
+          return '<div class="c' + (picks[i.n] === c.id ? ' on' : '') + '" data-id="' + c.id + '"><img loading="lazy" src="' + esc(c.thumb) + '" alt=""><div>' + esc(c.title) + '</div><div class="m">' + esc(c.by) + ' · ' + (c.lic.indexOf('CC0') === 0 ? 'CC0' : 'CC-BY') + ' · ' + (c.tris / 1000).toFixed(1) + 'k' + '' + '</div></div>';
+        }).join('') + '</div></div>';
+    }).join('');
+    document.getElementById('count').textContent = Object.keys(picks).length + ' picked of ' + items.length;
+  }
+  main.addEventListener('click', function (e) {
+    var c = e.target.closest('.c'); if (!c) return;
+    var row = c.closest('.row'), n = row.dataset.n;
+    if (picks[n] === c.dataset.id) delete picks[n]; else picks[n] = c.dataset.id;
+    try { localStorage.setItem('pp-picks', JSON.stringify(picks)); } catch (e2) {}
+    row.querySelectorAll('.c').forEach(function (x) { x.classList.toggle('on', picks[n] === x.dataset.id); });
+    row.classList.toggle('done', !!picks[n]);
+    document.getElementById('count').textContent = Object.keys(picks).length + ' picked of ' + items.length;
+  });
+  grp.onchange = draw; q.oninput = draw;
+  document.getElementById('save').onclick = function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(picks, null, 1)], { type: 'application/json' }));
+    a.download = 'picks.json'; a.click();
+  };
+  draw();
+</script>
+</body>
+</html>

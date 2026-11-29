@@ -1,0 +1,337 @@
+# Poly Haven picks (polyhaven.com, all CC0).  ph_id | set | group | kind | Item | extra tags (comma separated)
+# Every model here was looked at as a rendered thumbnail before it was listed (28 Nov 2026).
+# A 7th column of 1 marks a close-match stand-in for a named make or model.
+# The same ph_id may appear twice (e.g. once as an asset, once as a liability): one file, two catalogue entries.
+
+# ── Furniture ──
+ArmChair_01 | assets | assets | Furniture | Victorian armchair | armchair, antique chair
+GreenChair_01 | assets | assets | Furniture | Accent chair | chair, velvet chair
+modern_arm_chair_01 | assets | assets | Furniture | Modern armchair | armchair, chair
+mid_century_lounge_chair | assets | assets | Furniture | Mid-century lounge chair | eames, recliner, lounge chair
+Rockingchair_01 | assets | assets | Furniture | Rocking chair | chair
+WoodenChair_01 | assets | assets | Furniture | Gothic high-back chair | carved chair, hall chair
+dining_chair_02 | assets | assets | Furniture | Dining chair | dining chairs, chair
+gallinera_chair | assets | assets | Furniture | Carved wooden chair | chair
+painted_wooden_chair_01 | assets | assets | Furniture | Painted wooden chair | chair, shabby chic
+SchoolChair_01 | assets | assets | Furniture | School chair | chair, kids chair
+bar_chair_round_01 | assets | assets | Furniture | Bar stool | stool, breakfast bar
+metal_stool_01 | assets | assets | Furniture | Metal stool | stool, workshop stool
+wooden_stool_01 | assets | assets | Furniture | Wooden stool | stool
+folding_wooden_stool | assets | assets | Furniture | Folding stool | stool, camping stool
+painted_wooden_stool | assets | assets | Furniture | Painted stool | stool
+Ottoman_01 | assets | assets | Furniture | Ottoman footstool | footstool, pouffe
+Sofa_01 | assets | assets | Furniture | Sofa (classic) | couch, settee
+sofa_02 | assets | assets | Furniture | Sofa (two-seater) | couch, settee, loveseat
+sofa_03 | assets | assets | Furniture | Sofa (three-seater) | couch, settee
+painted_wooden_sofa | assets | assets | Furniture | Wooden settle | bench, settee
+painted_wooden_bench | assets | assets | Furniture | Wooden bench | bench, hallway bench
+vintage_day_bed | assets | assets | Furniture | Day bed | daybed, chaise longue, sofa bed
+GothicBed_01 | assets | assets | Furniture | Four-poster bed | bed, king size bed, gothic bed
+old_bed_frame | assets | assets | Furniture | Metal bed frame | bed, single bed
+ClassicNightstand_01 | assets | assets | Furniture | Bedside table | nightstand, bedside cabinet
+painted_wooden_nightstand | assets | assets | Furniture | Painted bedside table | nightstand
+ClassicConsole_01 | assets | assets | Furniture | Console table | hall table
+CoffeeTable_01 | assets | assets | Furniture | Coffee table (classic) | table
+coffee_table_round_01 | assets | assets | Furniture | Round coffee table | table
+modern_coffee_table_01 | assets | assets | Furniture | Modern coffee table | table
+modern_coffee_table_02 | assets | assets | Furniture | Designer coffee table | table, black coffee table
+gothic_coffee_table | assets | assets | Furniture | Carved coffee table | table
+industrial_coffee_table | assets | assets | Furniture | Industrial coffee table | table
+dining_table | assets | assets | Furniture | Dining table (farmhouse) | kitchen table, table
+gallinera_table | assets | assets | Furniture | Carved wooden table | table, low table
+round_wooden_table_01 | assets | assets | Furniture | Round dining table | table, bistro table
+WoodenTable_01 | assets | assets | Furniture | Wooden table | kitchen table
+WoodenTable_02 | assets | assets | Furniture | Carved side table | wooden table, stool
+painted_wooden_table | assets | assets | Furniture | Painted table | kitchen table
+small_wooden_table_01 | assets | assets | Furniture | Small wooden table | occasional table
+side_table_01 | assets | assets | Furniture | Side table | lamp table, end table
+side_table_tall_01 | assets | assets | Furniture | Tall side table | plant stand
+SchoolDesk_01 | assets | assets | Furniture | School desk | desk, kids desk
+metal_office_desk | assets | assets | Furniture | Metal office desk | desk, office
+GothicCabinet_01 | assets | assets | Furniture | Gothic cabinet | cupboard, dresser
+GothicCommode_01 | assets | assets | Furniture | Commode chest | chest of drawers, sideboard
+modern_wooden_cabinet | assets | assets | Furniture | Modern sideboard | cabinet, tv stand
+painted_wooden_cabinet | assets | assets | Furniture | Painted cupboard | cabinet, kitchen dresser
+painted_wooden_cabinet_02 | assets | assets | Furniture | Painted cabinet | cupboard
+vintage_cabinet_01 | assets | assets | Furniture | Display cabinet | china cabinet, vitrine
+drawer_cabinet | assets | assets | Furniture | Drawer cabinet | chest of drawers, apothecary
+vintage_wooden_drawer_01 | assets | assets | Furniture | Vintage drawers | chest of drawers, dresser
+wooden_bookshelf_worn | assets | assets | Furniture | Wooden bookshelf | bookcase, shelves
+wooden_display_shelves_01 | assets | assets | Furniture | Display shelves | shelving unit, bookcase
+painted_wooden_shelves | assets | assets | Furniture | Painted shelves | shelving unit
+Shelf_01 | assets | assets | Furniture | White shelving unit | bookcase, shelves
+steel_frame_shelves_01 | assets | assets | Furniture | Garage shelving | racking, storage shelves
+worn_metal_rack | assets | assets | Furniture | Metal rack | racking, storage
+ornate_mirror_01 | assets | assets | Furniture | Ornate mirror | gilt mirror, wall mirror
+throw_pillows_01 | assets | assets | Furniture | Cushions | throw pillows, soft furnishings
+vintage_suitcase | assets | assets | Furniture | Vintage suitcase | luggage, trunk
+
+# ── Lighting ──
+Chandelier_01 | assets | assets | Lighting | Chandelier | ceiling light, crystal chandelier
+Chandelier_03 | assets | assets | Lighting | Candle chandelier | ceiling light
+modern_ceiling_lamp_01 | assets | assets | Lighting | Ceiling light | pendant, lamp
+hanging_industrial_lamp | assets | assets | Lighting | Pendant light | industrial lamp, ceiling light
+desk_lamp_arm_01 | assets | assets | Lighting | Desk lamp | anglepoise, table lamp
+industrial_pipe_lamp | assets | assets | Lighting | Pipe lamp | table lamp, steampunk lamp
+industrial_wall_lamp | assets | assets | Lighting | Wall light | sconce, lamp
+Lantern_01 | assets | assets | Lighting | Lantern | camping lantern, storm lantern
+wooden_lantern_01 | assets | assets | Lighting | Wooden lantern | garden lantern, candle lantern
+pastic_torch_6v | assets | assets | Lighting | Torch | flashlight
+
+# ── Appliances and electronics ──
+electric_stove | assets | assets | Appliance | Electric cooker | oven, stove, hob
+vintage_microwave | assets | assets | Appliance | Microwave (retro) | microwave oven
+vintage_electric_kettle | assets | assets | Appliance | Kettle | electric kettle
+ceiling_fan | assets | assets | Appliance | Ceiling fan | fan
+exterior_aircon_unit | assets | assets | Appliance | Air conditioning unit | heat pump, air conditioner, aircon
+scandinavian_masonry_heater | assets | assets | Appliance | Masonry heater | wood burner, stove, fireplace
+barrel_stove | assets | assets | Appliance | Barrel stove | oil drum burner, incinerator
+Camera_01 | technology | assets | Electronics | Camera | dslr, digital camera
+gamepad | technology | assets | Electronics | Game controller | gamepad, controller, xbox, playstation
+gaming_console | technology | assets | Electronics | Games console (retro) | console, video games
+security_camera_01 | technology | assets | Electronics | Security camera | cctv
+metal_detector | technology | assets | Electronics | Metal detector | detectorist
+Megaphone_01 | technology | assets | Electronics | Megaphone | loudhailer
+projector_screen | technology | assets | Electronics | Projector screen | home cinema
+television_02 | technology | assets | Electronics | Television (CRT) | tv, old tv
+
+# ── Tools and workshop ──
+Drill_01 | assets | assets | Tools | Cordless drill | power drill, drill
+cross_pein_hammer | assets | assets | Tools | Hammer | tools
+sledgehammer_01 | assets | assets | Tools | Sledgehammer | hammer
+wooden_hammer_01 | assets | assets | Tools | Mallet | hammer
+adjustable_wrench | assets | assets | Tools | Adjustable spanner | wrench, spanner
+combination_wrench | assets | assets | Tools | Spanner | wrench
+pipe_wrench | assets | assets | Tools | Pipe wrench | stilsons, plumbing
+ratchet_wrench | assets | assets | Tools | Socket wrench | ratchet, socket set
+pliers | assets | assets | Tools | Pliers | tools
+bolt_cutters_01 | assets | assets | Tools | Bolt cutters | tools
+screwdrivers_02 | assets | assets | Tools | Screwdriver set | screwdriver
+handsaw_wood | assets | assets | Tools | Hand saw | saw
+rusted_hacksaw | assets | assets | Tools | Hacksaw | saw
+hand_plane_no4 | assets | assets | Tools | Hand plane | woodworking, plane
+vintage_hand_drill | assets | assets | Tools | Hand drill | brace, vintage tools
+crowbar_01 | assets | assets | Tools | Crowbar | pry bar
+hatchet | assets | assets | Tools | Hatchet | axe
+wooden_axe_03 | assets | assets | Tools | Axe | felling axe, log splitter
+picke_dirty_01 | assets | assets | Tools | Pickaxe | pick
+measuring_tape_01 | assets | assets | Tools | Tape measure | measuring tape
+metal_toolbox | assets | assets | Tools | Metal toolbox | toolbox, tools
+metal_tool_chest | assets | assets | Tools | Tool chest | tool cabinet, mechanics chest
+tool_cart | assets | assets | Tools | Tool trolley | tool cart, workshop
+old_drill_press | assets | assets | Tools | Pillar drill | drill press, workshop
+portable_generator | assets | assets | Tools | Generator | portable generator
+portable_welding_cart | assets | assets | Tools | Welder | welding, gas bottles
+ladder_sectioned_01 | assets | assets | Tools | Extension ladder | ladder
+wooden_ladder | assets | assets | Tools | Wooden ladder | step ladder, ladder
+hand_truck | assets | assets | Tools | Sack truck | hand truck, trolley
+tire_pump | assets | assets | Tools | Foot pump | tyre pump, bike pump
+propane_torch | assets | assets | Tools | Blowtorch | plumbing torch
+retro_multimeter | assets | assets | Tools | Multimeter | electrician, tester
+magnifying_glass_01 | assets | assets | Tools | Magnifying glass | loupe
+binoculars | assets | assets | Tools | Binoculars | bird watching
+industrial_microscope | assets | assets | Tools | Microscope | science, lab
+plastic_broom | assets | assets | Tools | Broom | brush
+
+# ── Garden ──
+garden_gnome | assets | assets | Garden | Garden gnome | gnome, ornament
+garden_hose_wall_mounted_01 | assets | assets | Garden | Garden hose | hose reel
+garden_sprinkler_01 | assets | assets | Garden | Garden sprinkler | sprinkler, irrigation
+watering_can_metal_01 | assets | assets | Garden | Watering can | garden
+rusted_spade_01 | assets | assets | Garden | Garden spade | shovel, spade
+trowel_01 | assets | assets | Garden | Trowel | garden tools
+planter_box_01 | assets | assets | Garden | Planter | window box, flower box
+planter_box_03 | assets | assets | Garden | Wooden planter | raised bed, planter box
+planter_pot_clay | assets | assets | Garden | Terracotta pot | plant pot, flower pot
+potted_plant_04 | assets | assets | Garden | Houseplant | potted plant, succulent
+stone_fire_pit | assets | assets | Garden | Fire pit | fire pit, campfire
+wooden_picnic_table | assets | assets | Garden | Picnic table | garden table, bench
+outdoor_table_chair_set_01 | assets | assets | Garden | Patio table and chairs | garden furniture, bistro set
+plastic_monobloc_chair_01 | assets | assets | Garden | Garden chair (plastic) | patio chair
+concrete_cat_statue | assets | assets | Garden | Garden statue (cat) | ornament, statue
+large_iron_gate | assets | assets | Garden | Iron gates | driveway gates, gate
+wooden_bucket_01 | assets | assets | Garden | Wooden bucket | pail
+wicker_basket_01 | assets | assets | Garden | Wicker basket | log basket, basket
+Barrel_01 | assets | assets | Garden | Oil drum | barrel, water butt
+propane_tank | assets | assets | Garden | Gas bottle | propane, calor gas, lpg
+metal_jerrycan | assets | assets | Garden | Jerry can | fuel can, petrol can
+rubber_boots | assets | assets | Garden | Wellington boots | wellies, boots
+
+# ── Kitchen and dining ──
+brass_pan_01 | assets | assets | Kitchen | Brass pan | frying pan, cookware
+brass_pot_01 | assets | assets | Kitchen | Brass cooking pot | cookware, pot
+pot_enamel_01 | assets | assets | Kitchen | Enamel pot | casserole, cookware
+tea_set_01 | assets | assets | Kitchen | Tea set | teapot, cups, china
+jug_01 | assets | assets | Kitchen | Jug | pitcher
+wooden_bowl_01 | assets | assets | Kitchen | Wooden bowl | fruit bowl
+wooden_cutting_board | assets | assets | Kitchen | Chopping board | cutting board
+plastic_thermos | assets | assets | Kitchen | Flask | thermos
+wine_bottles_01 | assets | assets | Kitchen | Wine bottles | wine, bottles
+
+# ── Sport, leisure, family, health ──
+football | assets | assets | Sport | Football | soccer ball, ball
+american_football | assets | assets | Sport | American football | nfl, ball
+baseball_bat | assets | assets | Sport | Baseball bat | rounders bat
+baseball_01 | assets | assets | Sport | Baseball | ball
+dartboard | assets | assets | Sport | Dartboard | darts
+life_jacket | assets | assets | Sport | Life jacket | buoyancy aid, sailing
+lifebuoy | assets | assets | Sport | Lifebuoy | life ring, boat
+chess_set | assets | assets | Sport | Chess set | chess, board game
+sungka_board | assets | assets | Sport | Mancala board | sungka, board game
+rubber_duck_toy | assets | assets | Family | Rubber duck | bath toy, toy
+wheelchair_01 | assets | assets | Health | Wheelchair | mobility
+vintage_crutches_01 | assets | assets | Health | Crutches | mobility aid
+medical_box | assets | assets | Health | First aid kit | medical kit
+round_spectacles | assets | assets | Health | Glasses | spectacles, eyeglasses
+
+# ── Business ──
+CashRegister_01 | assets | assets | Business | Cash register | till, shop
+CoffeeCart_01 | assets | assets | Business | Coffee cart | coffee stall, market stall, cafe
+BarberShopChair_01 | assets | assets | Business | Barber chair | salon, barber
+standing_chalkboard_01 | assets | assets | Business | A-board sign | chalkboard, pavement sign
+industrial_storage_cart | assets | assets | Business | Storage trolley | catering trolley, cart
+cardboard_box_01 | assets | assets | Business | Stock (boxes) | cardboard box, inventory, parcel
+wooden_crate_01 | assets | assets | Business | Wooden crate | crate, stock
+plastic_crate_02 | assets | assets | Business | Plastic crate | crate, storage
+vintage_stapler | assets | assets | Business | Stapler | office, stationery
+stationery_supplies | assets | assets | Business | Stationery | office supplies, pens
+
+# ── Vehicles (the few Poly Haven has) ──
+covered_car | vehicles | vehicles | Car | Car in storage (covered) | car cover, classic car, project car
+dutch_ship_medium | vehicles | vehicles | Water | Tall ship | sailing ship, galleon
+old_tyre | vehicles | vehicles | Parts | Tyre | tire, spare wheel
+rusted_wheel_rim_01 | vehicles | vehicles | Parts | Wheel rim | alloy wheel, steel wheel
+ocean_buoy | vehicles | vehicles | Water | Mooring buoy | buoy, mooring
+
+# ── Collectibles: antiques ──
+vintage_grandfather_clock_01 | collectibles | collectibles | Antiques | Longcase clock | grandfather clock
+mantel_clock_01 | collectibles | collectibles | Antiques | Mantel clock | carriage clock, antique clock
+alarm_clock_01 | collectibles | collectibles | Antiques | Alarm clock (vintage) | clock
+vintage_telephone_wall_clock | collectibles | collectibles | Antiques | Telephone wall clock | novelty clock
+wall_clock | collectibles | collectibles | Antiques | Wall clock | clock
+vintage_oil_lamp | collectibles | collectibles | Antiques | Oil lamp | paraffin lamp, hurricane lamp
+brass_candleholders | collectibles | collectibles | Antiques | Brass candlesticks | candle holders
+wooden_candlestick | collectibles | collectibles | Antiques | Wooden candlestick | candle holder
+brass_diya_lantern | collectibles | collectibles | Antiques | Brass diya lamp | lantern, indian brass
+brass_goblets | collectibles | collectibles | Antiques | Brass goblets | chalice, goblet
+brass_vase_01 | collectibles | collectibles | Antiques | Brass vase (ornate) | vase
+brass_vase_02 | collectibles | collectibles | Antiques | Brass vase | vase
+metal_jug | collectibles | collectibles | Antiques | Milk churn | dairy, enamel churn
+antique_ceramic_vase_01 | collectibles | collectibles | Antiques | Antique ceramic vase | vase, porcelain
+ceramic_vase_01 | collectibles | collectibles | Antiques | Ceramic vase | vase, pottery
+ceramic_vase_03 | collectibles | collectibles | Antiques | Tall white vase | vase, ceramic, studio pottery
+carved_wooden_plate | collectibles | collectibles | Antiques | Carved wooden plate | charger, treen
+seadogs_compass | collectibles | collectibles | Antiques | Brass compass | nautical, compass
+vintage_binocular | collectibles | collectibles | Antiques | Vintage binoculars | field glasses, opera glasses
+vintage_microscope | collectibles | collectibles | Antiques | Brass microscope | scientific instrument
+pocket_watch | collectibles | collectibles | Watches | Pocket watch | fob watch, hunter
+vintage_pocket_watch | collectibles | collectibles | Watches | Vintage pocket watch | fob watch
+digital_wrist_watch | collectibles | collectibles | Watches | Digital watch | casio, g-shock, wristwatch
+vintage_lighter | collectibles | collectibles | Antiques | Petrol lighter | zippo, lighter
+cigarette_case | collectibles | collectibles | Antiques | Cigarette case | silver case
+treasure_chest | collectibles | collectibles | Antiques | Treasure chest | chest, trunk, coffer
+spinning_wheel_01 | collectibles | collectibles | Antiques | Spinning wheel | textile, antique
+chinese_cabinet | collectibles | collectibles | Antiques | Chinese cabinet | oriental furniture, lacquer
+chinese_armchair | collectibles | collectibles | Antiques | Chinese armchair | oriental furniture, ming chair
+chinese_commode | collectibles | collectibles | Antiques | Chinese chest | oriental furniture
+chinese_console_table | collectibles | collectibles | Antiques | Chinese altar table | oriental furniture, console
+chinese_screen_panels | collectibles | collectibles | Antiques | Folding screen | room divider, oriental
+chinese_sofa | collectibles | collectibles | Antiques | Chinese settee | oriental furniture
+chinese_stool | collectibles | collectibles | Antiques | Chinese stool | oriental furniture
+chinese_tea_table | collectibles | collectibles | Antiques | Chinese tea table | oriental furniture
+chinese_chandelier | collectibles | collectibles | Antiques | Chinese lantern light | palace lantern
+book_encyclopedia_set_01 | collectibles | collectibles | Books | Encyclopaedia set | books, leather bound
+postcard_set_01 | collectibles | collectibles | Books | Postcard collection | postcards, ephemera
+lambis_shell | collectibles | collectibles | Natural | Seashell | conch, shell collection
+
+# ── Collectibles: arms and militaria ──
+antique_katana_01 | collectibles | collectibles | Arms | Katana | samurai sword, sword
+katana_stand_01 | collectibles | collectibles | Arms | Katana stand | sword stand
+antique_estoc | collectibles | collectibles | Arms | Antique sword | estoc, rapier
+wooden_handle_saber | collectibles | collectibles | Arms | Sabre | cavalry sword, sword
+ornate_medieval_dagger | collectibles | collectibles | Arms | Medieval dagger | dagger, knife
+ornate_medieval_mace | collectibles | collectibles | Arms | Medieval mace | mace
+ornate_war_hammer | collectibles | collectibles | Arms | War hammer | medieval weapon
+kite_shield | collectibles | collectibles | Arms | Kite shield | shield, medieval
+cannon_01 | collectibles | collectibles | Arms | Cannon | artillery, naval cannon
+wooden_military_crate | collectibles | collectibles | Militaria | Military crate | ammo crate, militaria
+ammo_box | collectibles | collectibles | Militaria | Ammo tin | ammo box, militaria
+
+# ── Collectibles: art and sculpture ──
+marble_bust_01 | collectibles | collectibles | Art | Marble bust | bust, sculpture
+gothic_statue | collectibles | collectibles | Art | Gothic statue | sculpture, statue
+horse_statue_01 | collectibles | collectibles | Art | Horse statue | bronze, sculpture
+horse_head | collectibles | collectibles | Art | Horse head sculpture | sculpture
+lion_head | collectibles | collectibles | Art | Lion head sculpture | sculpture
+bull_head | collectibles | collectibles | Art | Bull head sculpture | sculpture
+bronze_whale_statue | collectibles | collectibles | Art | Bronze whale | bronze sculpture
+bronze_shark_statue | collectibles | collectibles | Art | Bronze shark | bronze sculpture
+bronze_ray_statue | collectibles | collectibles | Art | Bronze ray | bronze sculpture
+carved_wooden_elephant | collectibles | collectibles | Art | Carved wooden elephant | carving, figurine
+fancy_picture_frame_01 | collectibles | collectibles | Art | Gilt-framed painting | picture frame, painting
+fancy_picture_frame_02 | collectibles | collectibles | Art | Ornate picture frame | painting, frame
+hanging_picture_frame_01 | collectibles | collectibles | Art | Picture frame (black) | print, frame
+hanging_picture_frame_02 | collectibles | collectibles | Art | Framed print | picture, poster
+standing_picture_frame_01 | collectibles | collectibles | Art | Photo frame | photograph, frame
+
+# ── Collectibles: tech, music, memorabilia ──
+Television_01 | collectibles | collectibles | Tech | Vintage television | retro tv, crt
+classic_laptop | collectibles | collectibles | Tech | Retro laptop | vintage computer, laptop
+boombox | collectibles | collectibles | Music | Boombox | ghetto blaster, radio cassette
+cassette_player | collectibles | collectibles | Music | Cassette deck | tape player, hi-fi
+portable_cassette_player | collectibles | collectibles | Music | Personal cassette player | walkman
+vintage_radio_transceiver | collectibles | collectibles | Tech | Vintage radio set | ham radio, transceiver
+filmstrip_projector_8mm | collectibles | collectibles | Cameras | 8mm film projector | cine projector
+vintage_video_camera | collectibles | collectibles | Cameras | Vintage video camera | camcorder, cine camera
+vintage_flashlight | collectibles | collectibles | Tech | Vintage torch | flashlight
+wine_barrel_01 | collectibles | collectibles | Wine and spirits | Wine or whisky barrel | cask, whisky cask, barrel
+Ukulele_01 | instruments | instruments | Strings | Ukulele | uke, guitar
+
+# ── Liabilities (a fitting object for the debt) ──
+lightbulb_01 | liabilities | liabilities | Bills | Energy bill | electricity, light bulb, utilities
+lightbulb_led | liabilities | liabilities | Bills | Electricity bill | energy, led bulb, utilities
+propane_tank | liabilities | liabilities | Bills | Gas bill | heating, lpg
+exterior_aircon_unit | liabilities | liabilities | Home improvement | Heat pump finance | air con, boiler upgrade
+scandinavian_masonry_heater | liabilities | liabilities | Home improvement | Wood burner finance | log burner, stove
+electric_stove | liabilities | liabilities | Home improvement | Kitchen finance | cooker, kitchen
+large_iron_gate | liabilities | liabilities | Home improvement | Driveway and gates loan | driveway
+ladder_sectioned_01 | liabilities | liabilities | Home improvement | Roof repair loan | roofing, building work
+sledgehammer_01 | liabilities | liabilities | Home improvement | Renovation loan | building work, extension
+sofa_03 | liabilities | liabilities | Finance | Sofa finance | furniture finance, dfs
+GothicBed_01 | liabilities | liabilities | Finance | Bed finance | furniture finance
+gaming_console | liabilities | liabilities | Finance | Console on finance | buy now pay later, klarna
+Camera_01 | liabilities | liabilities | Finance | Camera finance | buy now pay later
+cardboard_box_01 | liabilities | liabilities | Finance | Catalogue debt | online shopping, buy now pay later, parcel
+vintage_suitcase | liabilities | liabilities | Finance | Holiday loan | travel, holiday
+alarm_clock_01 | liabilities | liabilities | Loans | Payday loan | short-term loan
+mousetrap | liabilities | liabilities | Loans | Debt trap | high-cost credit, doorstep loan
+treasure_chest | liabilities | liabilities | Loans | Family loan | bank of mum and dad, iou
+CashRegister_01 | liabilities | liabilities | Business | Merchant cash advance | business loan, till
+CoffeeCart_01 | liabilities | liabilities | Business | Start-up loan | business loan
+tool_cart | liabilities | liabilities | Business | Equipment finance | asset finance, tools
+portable_generator | liabilities | liabilities | Business | Plant hire owed | equipment lease
+clipboard | liabilities | liabilities | Tax | Tax bill | hmrc, income tax, vat
+office_notepads | liabilities | liabilities | Tax | Unpaid invoices | supplier debt, invoice
+wheelchair_01 | liabilities | liabilities | Care | Care fees | care home
+vintage_crutches_01 | liabilities | liabilities | Care | Medical bill | private healthcare
+medical_box | liabilities | liabilities | Care | Vet or medical bill | vet bill, healthcare
+round_spectacles | liabilities | liabilities | Care | Optician or dental finance | glasses, dental
+old_tyre | liabilities | liabilities | Vehicle finance | Car repair bill | tyres, mot, garage
+covered_car | liabilities | liabilities | Vehicle finance | Car finance (off the road) | pcp, hp, car loan
+metal_jerrycan | liabilities | liabilities | Vehicle finance | Fuel card | petrol, diesel
+security_camera_01 | liabilities | liabilities | Fines | Speeding fine | penalty, speed camera
+WetFloorSign_01 | liabilities | liabilities | Fines | Penalty notice | fine, warning
+
+# ── Packs, 29 Nov 2026: named makes on Poly Haven models (close-match stand-ins) ──
+gaming_console | technology | assets | Gaming | PlayStation 5 | games console, sony, ps5 | 1
+gaming_console | technology | assets | Gaming | Xbox Series X | games console, microsoft | 1
+gaming_console | collectibles | collectibles | Consoles | Sony PlayStation 2 | ps2, retro console | 1
+gaming_console | collectibles | collectibles | Consoles | Xbox 360 | retro console | 1
+digital_wrist_watch | technology | assets | Wearables | Apple Watch | smartwatch | 1
+digital_wrist_watch | technology | assets | Wearables | Fitbit | fitness tracker, smartwatch | 1
+digital_wrist_watch | technology | assets | Wearables | Garmin watch | sports watch, smartwatch | 1
+digital_wrist_watch | collectibles | collectibles | Watches | Casio G-Shock | digital watch | 1
+digital_wrist_watch | collectibles | collectibles | Watches | Casio F-91W | digital watch | 1
+Camera_01 | collectibles | collectibles | Cameras | Canon AE-1 | film slr, 35mm | 1
+Camera_01 | collectibles | collectibles | Cameras | Pentax K1000 | film slr, 35mm | 1
+classic_laptop | technology | assets | Retro | Vintage laptop | retro computer, 1990s laptop |

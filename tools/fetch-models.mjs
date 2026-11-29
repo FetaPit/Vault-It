@@ -4,7 +4,10 @@
 //
 //   node tools/fetch-models.mjs [--dry] [--set cars,top100] [--only gold-bar,sofa] [--compress] [--retries 3] [--no-sketchfab]
 //
-// Sources: models/catalog.source.json (top 100) plus models/catalog.source.<set>.json (cars, instruments, collectibles).
+// Sources: models/catalog.source.json (top 100) plus models/catalog.source.<set>.json (cars, instruments, collectibles) and
+// models/catalog.source.reuse.json (more items on models already shipped; written by tools/model-packs/build_sources.py).
+// Bundled packs: models/catalog.bundled.<pack>.json lists models that were converted by tools/model-packs/ (Poly Haven and
+// public CC0 / CC-BY packs) and whose .glb is already in models/glb. They are complete catalogue records and are merged as they are.
 // If models/sketchfab.candidates.json has an item with a candidate marked "approved": true, that Sketchfab model is
 // downloaded instead of the Poly Pizza pick (needs SKETCHFAB_TOKEN; see tools/search-sketchfab.mjs). Sketchfab's download
 // endpoint must offer a GLB; if it only offers a glTF zip the file is reported as failed with the model page to convert by hand.
@@ -42,6 +45,15 @@ let targets = [];
 for (const f of srcFiles) {
   const src = JSON.parse(await readFile(join(OUT, f), 'utf8'));
   for (const m of src.models) targets.push({ ...m, set: m.set || src.set || 'top100', provider: 'polypizza' });
+}
+// Reviewed overrides (models/catalog.overrides.json): an item whose search pick was the wrong object is pointed at a
+// better model that is already in the library. Applied here so a fresh search-models.mjs run does not bring the old pick back.
+const ovPath = join(OUT, 'catalog.overrides.json');
+if (existsSync(ovPath)) {
+  for (const o of JSON.parse(await readFile(ovPath, 'utf8')).overrides || []) {
+    const t = targets.find(x => x.set === o.set && x.item === o.item);
+    if (t) Object.assign(t, o.model, { standin: true, standinFor: o.item, match: 'stand-in' });
+  }
 }
 if (SETS) targets = targets.filter(m => SETS.has(m.set));
 // Approved Sketchfab picks replace the Poly Pizza pick for the same item.
@@ -95,22 +107,27 @@ await mkdir(join(OUT, 'thumb'), { recursive: true });
 const catalogPath = join(OUT, 'catalog.json');
 let prev = [];
 try { if (existsSync(catalogPath)) prev = JSON.parse(await readFile(catalogPath, 'utf8')).models || []; } catch { console.warn('catalog.json unreadable, starting fresh'); }
-const key = m => `${m.set || 'top100'}:${m.id}`; // one model can serve items in several sets
+const slugOf = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const key = m => m.uid || `${m.set || 'top100'}:${slugOf(m.item)}`; // one entry per item in a set; one model can serve many items
 const byId = new Map(prev.map(m => [key(m), m]));
+const onDisk = new Map(); // model id -> files already in models/, whichever item they were fetched for
+for (const m of prev) if (m.file && !onDisk.has(m.id) && existsSync(join(OUT, m.file))) onDisk.set(m.id, { file: m.file, thumb: m.thumb, bytes: m.bytes });
 const fileById = new Map(); // model id -> files already fetched this run, shared between items
 const failed = [];
 let done = 0, skipped = 0, bytes = 0;
 
 for (const m of targets) {
   if (ONLY && !ONLY.has(m.slug)) continue;
-  const have = byId.get(key(m));
+  const had = byId.get(key(m));
+  const have = had && had.id === m.id ? had : null; // the item kept its name but was pointed at another model: not the same record
   const entryBase = {
-    id: m.id, uid: `${m.set || 'top100'}:${m.item.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`, // unique per catalogue entry (one model can serve several items, so id repeats)
+    id: m.id, uid: `${m.set || 'top100'}:${slugOf(m.item)}`, // unique per catalogue entry (one model can serve several items, so id repeats)
     set: m.set, item: m.item, title: m.title, rank: m.rank, group: m.group, kind: m.kind, tags: m.tags, tris: m.tris,
     standin: !!m.standin, ...(m.standinFor ? { standinFor: m.standinFor } : {}), provider: m.provider,
     licence: m.licence, creator: m.creator, source: m.source, attribution: m.attribution,
   };
   if (have && existsSync(join(OUT, have.file))) { byId.set(key(m), { ...have, ...entryBase }); skipped++; console.log(`have   ${m.slug}`); continue; }
+  if (onDisk.has(m.id)) { byId.set(key(m), { ...entryBase, ...onDisk.get(m.id) }); skipped++; console.log(`share  ${m.slug}  (model ${m.id} is already in models/)`); continue; }
   if (DRY) { console.log(`dry    ${m.slug}  ${m.provider}  ${m.licence}  ${m.tris} tris${m.standin ? '  stand-in' : ''}  ${m.download || m.source}`); continue; }
 
   const shared = fileById.get(m.id);
@@ -149,11 +166,24 @@ for (const m of targets) {
 
 // Only entries whose file really exists go in the catalogue.
 const live = new Set(targets.map(key));
-const models = [...byId.values()].filter(m => (SETS || ONLY ? true : live.has(key(m))) && m.file && existsSync(join(OUT, m.file))).sort((a, b) => a.set.localeCompare(b.set) || a.rank - b.rank);
+// Bundled packs (tools/model-packs/): complete records whose files are already in models/. They never download anything here.
+const packs = [];
+for (const f of (await readdir(OUT)).filter(f => /^catalog\.bundled(\.[a-z0-9-]+)?\.json$/.test(f)).sort()) {
+  const p = JSON.parse(await readFile(join(OUT, f), 'utf8'));
+  packs.push({ ...p, models: (p.models || []).filter(m => (!SETS || SETS.has(m.set)) && m.file && existsSync(join(OUT, m.file))) });
+}
+const bundledIds = new Set(packs.flatMap(p => p.models.map(key)));
+const fetched = [...byId.values()].filter(m => !bundledIds.has(key(m)) && (SETS || ONLY ? true : live.has(key(m))) && m.file && existsSync(join(OUT, m.file)));
+const models = [...fetched, ...packs.flatMap(p => p.models)].sort((a, b) => a.set.localeCompare(b.set) || a.rank - b.rank);
+const clash = models.map(key).filter((k, i, a) => a.indexOf(k) !== i);
+if (clash.length) { console.error(`Two catalogue entries share a uid: ${[...new Set(clash)].join(', ')}`); process.exit(2); }
 if (!DRY && models.length) {
-  await writeFile(catalogPath, JSON.stringify({ generated: new Date().toISOString(), source: 'https://poly.pizza', count: models.length, models }, null, 1) + '\n');
+  await writeFile(catalogPath, JSON.stringify({ generated: new Date().toISOString(), source: 'https://poly.pizza', sources: ['https://poly.pizza', ...packs.map(p => p.url)], count: models.length, models }, null, 1) + '\n');
+  const line = m => `- ${m.attribution || `"${m.title}" by ${m.creator}, ${m.source}`} (${m.licence})`;
+  const uniq = a => [...new Set(a)]; // one model can serve many items: credit it once
   const credits = ['# 3D model credits', '', 'Models from [Poly Pizza](https://poly.pizza), licensed CC0 or CC-BY. CC-BY models must keep this credit.', '',
-    ...models.map(m => `- ${m.attribution || `"${m.title}" by ${m.creator}, ${m.source}`} (${m.licence})`)].join('\n');
+    ...uniq(fetched.sort((a, b) => a.set.localeCompare(b.set) || a.rank - b.rank).map(line)),
+    ...packs.filter(p => p.models.length).flatMap(p => ['', `## ${p.name}`, '', `Models from [${p.name}](${p.url}). ${p.note}`, '', ...uniq(p.models.map(line))])].join('\n');
   await writeFile(join(OUT, 'CREDITS.md'), credits + '\n');
 }
 console.log(`\n${DRY ? 'dry run: ' : ''}${done} downloaded (${(bytes / 1048576).toFixed(1)} MB), ${skipped} already present, ${failed.length} failed, ${models.length} in catalogue`);
