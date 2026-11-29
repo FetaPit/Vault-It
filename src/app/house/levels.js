@@ -127,10 +127,27 @@ function hbBadgeToasts(p){
 }
 // ── v0.9.1 E26: the deposit's account (owner, 3 Nov: "select what type of account they have that money in. And treat it separately to
 // the cash and savings ... pull the icon for the bank plus the interest rate ... include amount invested so the user knows which is the
-// 25% government bonus ... give the option for the new bank account"). A note on the deposit only (owner's Q5): it never changes
-// state.saved, the bricks, the levels or Cash and savings, and the bonus is a separate estimate that is never added to saved.
-// state.depAcct = {type, name, rate (AER %, absent = none), paidIn (£ the user put in, absent = none)}; each new deposit copies
-// {t, n, r} as deposit.acct. Old saves have neither and load as they are.
+// 25% government bonus ... give the option for the new bank account"). A note on the deposit (owner's Q5): the type, name, rate and
+// paid in never change state.saved, the bricks, the levels or Cash and savings (the balance to date does, since v0.96, below).
+// state.depAcct = {type, name, rate (AER %, absent = none), paidIn (£ the user put in since opening, absent = none)}; each new
+// deposit copies {t, n, r} as deposit.acct. Old saves have none of these and load as they are.
+// v0.96 (owner, 29 Nov 2026): "ask more accurate questions, and that you don't need to calculate anything. Just ask, what is the
+// amount that you've paid in total over since opening, in brackets, surrender amount ... Then just say ask the total amount to date,
+// total updated balance to date. If they've already provided that, then you don't need to ask that again."
+// So the form asks two questions and the card shows the answers exactly as typed; the old bonus estimate (paid in x 25%,
+// which assumed one tax year) is gone. Hand-worked: paid in £5,540, saved total £8,445 -> "Paid in since opening: £5,540 ·
+// Balance to date: £8,445", nothing derived. A figure already known is not asked again: a stored paid in, and the balance (the
+// saved total, which the onboarding pot and Lay the bricks fill).
+// v0.96 owner's answers (29 Nov 2026): the bracket: "Drop the bracket"; a typed balance to date: "Yes, update the saved total"
+// (this replaces the 3 Nov rule that the account note never changes the saved total). A balance that differs from the saved total
+// becomes the saved total, logged as one dated adjustment, so the history still adds up to it:
+//   saved £5,540, typed £8,445 -> deposits gets {amount: 2905, date: today, note: HB_ADJ_NOTE, adj: 1}, saved = 5,540 + 2,905 = £8,445.
+//   typed £8,000 later with saved £12,045 -> {amount: -4045, ...}, saved £8,000. Equal (to the penny) -> nothing. The figure is
+//   never negative (refused), so the saved total never goes below £0.
+// Bricks, levels, badges and net worth follow the saved total exactly as for a logged deposit. XP: a logged deposit earns the house
+// milestones' XP (hbMsXp); an adjustment is money the person did not newly save here, so each milestone it passes is latched at 0 XP
+// (hbMsNoXp: paid once, never later) and reads "Balance update". No habit contribution is recorded. Net worth badges still follow
+// net worth, as for a balance typed in Assets. The balance is not stored on the account: the saved total is the balance.
 var HB_DEP_TYPES=[['lisa_cash','Lifetime ISA (cash)'],['lisa_ss','Lifetime ISA (stocks and shares)'],['cash_isa','Cash ISA'],['ss_isa','Stocks and shares ISA'],
   ['savings','Savings account'],['linked','Linked to another account'],['ftb_isa','First Time Buyer ISA (not open yet)']];
 // Lifetime ISA rules, from gov.uk/lifetime-isa ("How it works", "Buying your first home", "Withdrawing your money"), checked 3 Nov 2026:
@@ -143,15 +160,23 @@ var HB_FCA='Guidance, not advice. Not regulated by the FCA. Not financial advice
 function hbDepTypeName(t){var r=HB_DEP_TYPES.filter(function(x){return x[0]===t;})[0];return r?r[1]:'Account';}
 function hbDepIsLisa(t){return t==='lisa_cash'||t==='lisa_ss';}
 function hbGbp0(v){return '£'+Math.round(v).toLocaleString('en-GB');}   // the gov.uk rules are in pounds, so these stay in pounds
+// the person's own figures, shown as typed: whole pounds stay whole, pence stay (rounded half up to the penny once, here)
+function hbGbpAsTyped(v){var p=Math.round((+v||0)*100);return '£'+(p/100).toLocaleString('en-GB',{minimumFractionDigits:p%100?2:0,maximumFractionDigits:2});}
+function hbDepNum(v){return v!=null&&v!==''&&isFinite(+v)&&+v>=0;}
+function hbDepBal(){var s=+state.saved;return isFinite(s)&&s>0?s:null;}   // the balance to date (the saved total), or null when nothing is known
+var HB_Q_PAID='How much have you paid in, in total, since opening?',HB_Q_BAL='What is the total balance to date?',HB_ADJ_NOTE='Balance update from your provider';
 function hbDepAcctHtml(){
   var a=state.depAcct,hd='<div class="hb-sub-lbl hb-da-hd"><svg class="vi-ic" aria-hidden="true"><use href="#vi-bank"/></svg> Deposit account</div>';
-  if(!a||!a.type)return '<div class="hb-dacct" id="hb-dacct">'+hd+'<p class="hb-da-q">Where is this deposit held? Note the account to see its logo and rate here. Your saved total and bricks stay the same.</p><button type="button" class="stk-btn" onclick="hbOpenDepAcct()">Add the account</button></div>';
+  if(!a||!a.type)return '<div class="hb-dacct" id="hb-dacct">'+hd+'<p class="hb-da-q">Where is this deposit held? Note the account to see its logo and rate here.</p><button type="button" class="stk-btn" onclick="hbOpenDepAcct()">Add the account</button></div>';
   var nm=String(a.name||'').trim(),sub=(nm?hbEsc(hbDepTypeName(a.type)):'')+(a.rate!=null?(nm?' <span class="hb-da-rate">· ':'<span class="hb-da-rate">')+hbEsc(a.rate)+'% AER</span>':''),out='<div class="hb-dacct on" id="hb-dacct">'+hd
     +'<div class="hb-da-row">'+hbBankLogo(nm)+'<div class="hb-da-txt"><b>'+hbEsc(nm||hbDepTypeName(a.type))+'</b><span>'+sub+'</span></div><button type="button" class="stk-btn" onclick="hbOpenDepAcct()">Edit</button></div>';
+  var figs=[],bal=hbDepBal();
+  if(hbDepNum(a.paidIn))figs.push('Paid in since opening: <b>'+hbGbpAsTyped(a.paidIn)+'</b>');
+  if(bal!=null)figs.push('Balance to date: <b>'+hbGbpAsTyped(bal)+'</b>');
+  if(figs.length)out+='<div class="hb-da-figs">'+figs.join(' · ')+'</div>';
   if(hbDepIsLisa(a.type)){
-    var paid=+a.paidIn>0?+a.paidIn:0,tgt=+state.target||0;
-    out+=paid>0?'<div class="hb-da-bonus"><b>Estimated 25% bonus: '+hbGbp0(paid*HB_LISA.bonus)+'</b> on the '+hbGbp0(paid)+' you paid in. The government pays it through your provider. An estimate, not added to your saved total'+(paid>HB_LISA.limit?', and lower if you paid in more than '+hbGbp0(HB_LISA.limit)+' in a tax year':'')+'.</div>'
-      :'<div class="hb-da-bonus">Add the amount you paid in to see the estimated 25% bonus. It is not added to your saved total.</div>';
+    var tgt=+state.target||0;
+    if(!hbDepNum(a.paidIn))out+='<div class="hb-da-q">Tap Edit to add what you have paid in, in total, since opening.</div>';
     out+='<div class="hb-da-rules">Lifetime ISA rules (gov.uk): you can pay in up to '+hbGbp0(HB_LISA.limit)+' a tax year and the bonus is 25% of it. For a first home the price must be '+hbGbp0(HB_LISA.cap)+' or less'+(tgt>HB_LISA.cap?' (your target is '+hbGbp0(tgt)+')':'')+'. Taking money out for anything else usually costs a 25% withdrawal charge.</div>';
   }
   return out+'<div class="hb-da-fca">'+HB_FCA+'</div></div>';
@@ -166,12 +191,13 @@ function hbOpenDepAcct(){
   o=document.createElement('div');o.id='hbd-ov';o.className='hbc-ov';
   o.innerHTML='<div class="hbc" style="width:min(520px,100%)" role="dialog" aria-label="Deposit account"><div class="hbc-hd"><span>Where your deposit is held</span><span class="hbd-x" onclick="hbCloseDepAcct()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();hbCloseDepAcct();}" role="button" tabindex="0" aria-label="Close">×</span></div>'
     +'<div class="hbc-body" style="grid-template-columns:1fr"><div id="hbd-in">'
-    +'<p class="hbc-note full" style="margin:0 0 4px">A note on your house deposit. It does not change your saved total, your bricks or Cash and savings.</p>'
+    +'<p class="hbc-note full" style="margin:0 0 4px">A note on your house deposit. A new balance to date updates your saved total and bricks, logged as a balance update with no XP. Cash and savings stay the same.</p>'
     +'<div class="full"><label for="hbd-type">Account type</label><select id="hbd-type">'+opts+'</select></div>'
     +'<div class="full"><label for="hbd-name">Bank or provider</label><input id="hbd-name" type="text" maxlength="60" value="'+hbEsc(a.name||'')+'" placeholder="e.g. your bank or app"></div>'
     +'<div><label for="hbd-rate">Interest rate % AER</label><input id="hbd-rate" type="number" min="0" max="100" step="0.01" value="'+(a.rate!=null?a.rate:'')+'" placeholder="as your provider quotes"></div>'
-    +'<div><label for="hbd-paid">Amount you paid in £</label><input id="hbd-paid" type="number" min="0" step="1" value="'+(a.paidIn!=null?a.paidIn:'')+'" placeholder="your own money"></div>'
-    +'<p class="hbc-note full" style="margin:0">For a Lifetime ISA, the amount you paid in shows the estimated 25% government bonus. The First Time Buyer ISA has not opened yet.</p>'
+    +hbDepQ('paid',HB_Q_PAID,'Paid in since opening',hbDepNum(a.paidIn)?+a.paidIn:null)
+    +hbDepQ('bal',HB_Q_BAL,'Balance to date',hbDepBal())
+    +'<p class="hbc-note full" style="margin:0">Use the figures your provider shows. The First Time Buyer ISA has not opened yet.</p>'
     +'<div class="full" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn-add-data" id="hbd-save" onclick="hbSaveDepAcct()">Save the account</button>'
     +(state.depAcct?'<button type="button" class="stk-btn" id="hbd-clear" onclick="hbClearDepAcct()">Remove</button>':'')+'<button type="button" class="stk-btn" onclick="hbCloseDepAcct()">Cancel</button></div>'
     +'<div class="hbc-note full">'+HB_FCA+'</div>'
@@ -179,15 +205,37 @@ function hbOpenDepAcct(){
   document.body.appendChild(o);
   var f=document.getElementById('hbd-type');if(f)f.focus();
 }
+// one question: asked when its figure is not known; when it is, the figure shows with Edit, which asks it again prefilled
+function hbDepQ(id,q,lbl,v){var k=v!=null;
+  return (k?'<div class="full hbd-known" id="hbd-'+id+'-known"><span>'+lbl+': <b>'+hbGbpAsTyped(v)+'</b></span><button type="button" class="stk-btn" onclick="hbDepAsk(\''+id+'\')" aria-label="Edit '+lbl.toLowerCase()+'">Edit</button></div>':'')
+    +'<div class="full" id="hbd-'+id+'-q"'+(k?' hidden':'')+'><label for="hbd-'+id+'">'+q+'</label><input id="hbd-'+id+'" type="number" min="0" step="0.01" value="'+(k?v:'')+'" placeholder="in £"></div>';
+}
+function hbDepAsk(id){var k=document.getElementById('hbd-'+id+'-known'),q=document.getElementById('hbd-'+id+'-q'),i=document.getElementById('hbd-'+id);if(k)k.remove();if(q)q.hidden=false;if(i)try{i.focus();}catch(e){}}
 function hbCloseDepAcct(){var o=document.getElementById('hbd-ov');if(o)o.remove();}
 function hbSaveDepAcct(){if(viBlockEdit())return;
   var g=function(id){var e=document.getElementById('hbd-'+id);return e?String(e.value).trim():'';};
   var t=g('type'),ok=HB_DEP_TYPES.some(function(x){return x[0]===t&&t!=='ftb_isa';});
   if(!ok){toast('Choose an account type');return;}
-  var a={type:t,name:g('name').slice(0,60)},rs=g('rate'),ps=g('paid');
+  var a={type:t,name:g('name').slice(0,60)},rs=g('rate'),ps=g('paid'),bs=g('bal');
   if(rs!==''){var r=parseFloat(rs);if(!(isFinite(r)&&r>=0&&r<=100)){toast('Enter the rate as a percentage, for example 4.5');return;}a.rate=Math.round(r*100)/100;}
   if(ps!==''){var v=parseFloat(ps);if(!(isFinite(v)&&v>=0)){toast('Enter the amount you paid in');return;}a.paidIn=Math.round(v*100)/100;}
-  state.depAcct=a;save();hbCloseDepAcct();updateUI();toast('Deposit account saved');
+  // a known figure that was not edited sits prefilled in its hidden field, so it saves as it was (equal to the penny: no adjustment)
+  var nb=null,s0=+state.saved;if(!isFinite(s0))s0=0;
+  if(bs!==''){var bv=parseFloat(bs);if(!(isFinite(bv)&&bv>=0)){toast('Enter the balance to date in pounds, for example 8445');return;}
+    if(Math.round(bv*100)!==Math.round(s0*100)&&state.houseMode!=='purchased')nb=Math.round(bv*100)/100;}   // after the purchase the deposit is spent: nothing to update
+  state.depAcct=a;
+  if(nb!==null)hbDepAdjust(nb,s0,a);
+  save();hbCloseDepAcct();updateUI();
+  toast(nb!==null?'Balance updated. Your saved total is now '+hbGbpAsTyped(nb):'Deposit account saved');
+}
+// the saved total becomes the balance to date (nb >= 0), with the difference logged as one dated adjustment; no XP, no habit credit
+function hbDepAdjust(nb,s0,a){
+  var p0=pct();try{hbMsXp(p0);}catch(e){}   // first settle the XP the saved total has already earned, so only what the adjustment passes is latched at 0
+  var dep={amount:Math.round((nb-s0)*100)/100,date:new Date().toLocaleDateString('en-GB'),note:HB_ADJ_NOTE,adj:1};
+  if(a&&a.type){dep.acct={t:a.type,n:a.name||''};if(a.rate!=null)dep.acct.r=a.rate;}
+  state.saved=Math.max(0,nb);if(!Array.isArray(state.deposits))state.deposits=[];state.deposits.push(dep);
+  try{hbMsNoXp(pct());}catch(e){}
+  try{prevP=pct();}catch(e){}   // like the onboarding pot: the bricks move to the new total without the milestone celebration
 }
 function hbClearDepAcct(){if(viBlockEdit())return;delete state.depAcct;save();hbCloseDepAcct();updateUI();toast('Deposit account removed');}
 // L2 / L3 panels

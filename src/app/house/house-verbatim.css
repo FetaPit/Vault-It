@@ -174,7 +174,7 @@
 .log-list::-webkit-scrollbar{width:2px}
 .log-list::-webkit-scrollbar-thumb{background:rgba(212,168,67,.25);border-radius:2px}
 .log-entry{font-size:max(.58rem,var(--vi-fs-2));color:#D4C5A9;opacity:.55;display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgb(var(--ink-rgb) / .04)}
-.log-entry .la{color:var(--teal);opacity:1}
+.log-entry .la{color:var(--teal);opacity:1;white-space:nowrap;flex:none}   /* v0.96: a signed figure never breaks after its + or − (QC, 29 Nov) */
 .btn-reset{background:transparent;border:1px solid var(--red);border-radius:6px;color:var(--red);font-family:var(--font-mono);font-size:max(.7rem,var(--vi-fs-3));min-height:44px;padding:10px 12px;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;width:100%;margin-top:12px}
 .btn-reset:hover{background:rgba(224,92,92,.1)}
 .scene-cap{text-align:center;margin-top:14px;font-size:max(.58rem,var(--vi-fs-2));color:#D4C5A9;opacity:.38;letter-spacing:.2em;text-transform:uppercase}
