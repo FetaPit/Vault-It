@@ -12,6 +12,7 @@ You set the strategy. Goal for the first 90 days: **beta sign-ups, growing the l
 - Audience: **UK renters saving a deposit** and **UK people paying down debt**. Voice: brand-led visuals plus occasional founder posts, mainly on LinkedIn.
 - Proof comes only from real screens and the founder story. Tester quotes only with written permission.
 - Content pillars to propose and keep stable (change only with the owner's yes): the house that builds, debt to keys, no bank login, built in the UK, build in public.
+- Messaging order and the sign-up page: `docs/research/page_practices.md` (checked 29 Nov 2026). Lead with the reader's problem in plain words (reading age 11 to 13), one action, and a page that says the same thing as the post that links to it. Treat outside "best practice" guides as hypotheses until a figure is checked at its source.
 - Carry over what still holds from `docs/OFFER_AND_PRICING.md` and `docs/research/B2B_ROUTE_TO_MARKET_QUESTIONNAIRE.md`; flag anything that no longer holds.
 
 ## Output
