@@ -105,3 +105,38 @@
 .bd-p100-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff))}
 .bd-p100-row b{font:700 max(.78rem,var(--vi-fs-3)) 'Share Tech Mono',monospace;text-align:right;color:var(--tx)}
 
+
+/* ── v0.96 (owner, 29 Nov 2026): hover, focus and tap details plus an enlarged view for "Where your income flows". Theme tokens only. ── */
+.cf-nd{outline:none}
+.cf-scroll svg .cf-nd,.cf-scroll svg .cf-ln{cursor:pointer}
+@media (hover:hover){#bd-sankey svg,#bd-sankey svg .cf-nd,#bd-sankey svg .cf-ln{cursor:zoom-in}}
+svg.cf-hov .cf-nd:not(.cf-on){opacity:.3}
+svg.cf-hov .cf-ln:not(.cf-on){opacity:.14}
+svg.cf-hov .cf-ln.cf-on{fill-opacity:.62}
+.cf-scroll svg.cf-hov .cf-ln,.cf-big-body svg.cf-hov .cf-ln{animation:none}
+.cf-nd:focus-visible .cf-bar{stroke:var(--tx);stroke-width:2.5;stroke-opacity:1}
+.cf-nd:focus-visible .cf-chip rect{stroke-opacity:1;stroke-width:2}
+@media (prefers-reduced-motion:no-preference){body:not(.reduced-motion) .cf-nd,body:not(.reduced-motion) .cf-ln{transition:opacity .15s}}
+.cf-tip{position:fixed;z-index:3200;max-width:min(280px,calc(100vw - 16px));pointer-events:none;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;padding:9px 12px;border-radius:8px;
+  background:rgb(var(--panel-rgb));color:var(--tx);border:1px solid var(--line2);box-shadow:0 6px 22px rgb(0 0 0 / .35)}
+.cf-tip[hidden]{display:none}
+.cf-tip-sw{width:10px;height:10px;border-radius:3px;grid-row:1}
+.cf-tip-nm{font:700 max(.82rem,14px) 'DM Sans',sans-serif;overflow-wrap:anywhere}
+.cf-tip-v,.cf-tip-p{grid-column:2;font:max(.8rem,13px) 'Share Tech Mono',monospace;color:var(--tx)}
+.cf-tip-p{color:var(--t2)}
+.cf-big{position:fixed;inset:0;z-index:3150;background:rgb(0 0 0 / .66);display:flex;align-items:stretch;justify-content:stretch;padding:10px}
+.cf-big[hidden]{display:none}
+.cf-big-card{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:12px;background:rgb(var(--panel-rgb));border:1px solid var(--line2);overflow:hidden}
+.cf-big-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border-bottom:1px solid var(--line2);flex:none}
+.cf-big-hd .ov-chart-title{flex:1;min-width:0;white-space:nowrap}
+.cf-big-hint{order:3;flex:1 0 100%;font:max(.7rem,11px) 'Share Tech Mono',monospace;color:var(--t2)}
+.cf-big-hint[hidden]{display:none}
+.cf-big-x{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--tx);font:700 max(.62rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.cf-big-x .vi-ic{width:14px;height:14px}
+.cf-big-x:hover{border-color:var(--teal)}
+.cf-big-x:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cf-big-body{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px}
+.cf-big-body svg.cf-big-svg{display:block;flex:none;margin:auto;max-width:none}
+html.cf-big-open,html.cf-big-open body{overflow:hidden}
+@media (min-width:900px){.cf-big{padding:2vh 1.5vw}}
+@media (prefers-reduced-motion:reduce){.cf-big,.cf-big *,.cf-nd,.cf-ln{animation:none!important;transition:none!important}}
