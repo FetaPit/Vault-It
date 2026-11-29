@@ -9,7 +9,7 @@
 // worker never caches models/. The old Poly Pizza live search is gone; items saved with it ('pp') open from our copy.
 // ═══════════════════════════════════════════════════════════════
 var I3D_BASE='models/';   // our own library, served with the app (same origin)
-var I3D_SETS=[['all','All'],['top100','Top 100'],['cars','Cars'],['instruments','Instruments'],['collectibles','Collectibles']];
+var I3D_SETS=[['all','All'],['top100','Top 100'],['assets','Home'],['cars','Cars'],['vehicles','Vehicles'],['technology','Technology'],['instruments','Instruments'],['collectibles','Collectibles'],['liabilities','Liabilities']];   // one chip per set in models/catalog.json (packs, 29 Nov 2026)
 var _i3dCat=null,_i3dCatP=null,_i3dQ={set:'all'};
 // the catalogue (a few hundred small records), fetched when the picker opens
 function i3dCatalog(){
