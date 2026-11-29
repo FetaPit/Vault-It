@@ -7,6 +7,7 @@ const ROOT = __dirname + '/../supabase/functions/';
 const load = (name) => {
   let src = fs.readFileSync(ROOT + name + '/index.ts', 'utf8');
   src = src.replace(/import \{ createClient \} from [^\n]+\n/, 'const createClient=globalThis.__createClient;\n');
+  src = require('./lib/inline_mail')(src);
   const m = { exports: {} };
   new Function('module', 'exports', 'Deno', 'require', esbuild.transformSync(src, { loader: 'ts', format: 'cjs' }).code)(m, m.exports, { env: { get: () => undefined }, serve() {} }, require);
   return { src, ex: m.exports };

@@ -1,3 +1,5 @@
+> E-mail goes through `_shared/mail.ts`: Resend by default, Lettermint when the `MAIL_PROVIDER=lettermint` secret is set (`LETTERMINT_API_TOKEN`). Switch-over, DNS and rollback: `docs/LETTERMINT.md`.
+
 # Vault-It — Supabase Edge Functions
 
 ## send-auth-email
