@@ -25086,8 +25086,10 @@ function i3dHintHtml(m){
   if(m.lic==='CC-BY')h+='<br><span class="i3d-credit">'+cfEsc(i3dCredit(m))+'</span>';
   else if(m.src==='lib'||m.src==='pp')h+='<br><span class="i3d-credit">"'+cfEsc(m.t)+'" by '+cfEsc(m.by)+' (CC0)</span>';
   if(m.standin)h+='<br><span class="i3d-credit">Close match: a stand-in for '+cfEsc(m.standinFor||'this item')+', not the exact model.</span>';
+  if(m.red&&m.red.from&&m.red.to)h+='<br><span class="i3d-credit">Reduced to fit: your file was '+i3dMB(m.red.from)+' MB, now '+i3dMB(m.red.to)+' MB (fewer triangles, smaller textures).</span>';
   return h;
 }
+function i3dMB(n){var v=n/1e6;return v>=10?String(Math.round(v)):v.toFixed(1);}
 function i3dItem(kind,id){return ((kind==='li'?alState.liabilities:alState.otherAssets)||[]).find(function(x){return x.id===id;});}
 function i3dKey(kind,id){return 'm:'+kind+':'+id;}
 function i3dPut(kind,id,buf,fmt){i3dCacheDrop(i3dKey(kind,id),true);return invTx('readwrite',function(s){return s.put({glb:buf,fmt:fmt||'glb',updated:Date.now()},i3dKey(kind,id));});}   // the bytes stay under `glb` (old records); `fmt` says which format they are
@@ -25423,14 +25425,96 @@ function i3dCredits(kind,id){
   fetch(I3D_BASE+'CREDITS.md',{credentials:'omit'}).then(function(r){if(!r.ok)throw 0;return r.text();})
     .then(function(t){var e=document.getElementById('i3d-credits');if(e)e.innerHTML=i3dMd(t);},function(){var e=document.getElementById('i3d-credits');if(e)e.innerHTML='<div class="i3d-msg bad">Could not load the credits. Try again later.</div>';});
 }
+/* Files over 25 MB (owner, 29 Nov 2026: "crunch all models above 25mb to 25mb or below, reducing polycount" and texture pixel size):
+   reduced on this device until they fit, then saved as one .glb. 25 MB is also the host's limit for one file, so the library and an
+   upload keep to the same line. Triangles: each mesh's vertices are snapped to a grid and the triangles that flatten are dropped
+   (quick enough for a phone; texture seams are kept apart). Textures: the exporter redraws them at the size given. Skinned or morphing
+   meshes are left as they are. The exporter comes from the same jsDelivr three@0.128.0 path as the file readers. */
+var I3D_CAP=25e6,I3D_CRUNCH_MAX=150e6;   // bytes: the most one model may weigh; the most a device is asked to read and reduce
+function i3dTris(obj){var n=0;obj.traverse(function(o){var g=o.isMesh&&o.geometry;if(g&&g.attributes&&g.attributes.position)n+=(g.index?g.index.count:g.attributes.position.count)/3;});return Math.round(n);}
+// one geometry snapped to cells of side cs: {geo, tris}
+function i3dSnap(geo,cs){
+  var P=geo.attributes.position,U=geo.attributes.uv,C=geo.attributes.color,I=geo.index,bb=geo.boundingBox,mn=bb.min;
+  var nx=Math.floor((bb.max.x-mn.x)/cs)+2,ny=Math.floor((bb.max.y-mn.y)/cs)+2,nv=P.count,cell=new Float64Array(nv);
+  for(var i=0;i<nv;i++)cell[i]=Math.floor((P.getX(i)-mn.x)/cs)+nx*(Math.floor((P.getY(i)-mn.y)/cs)+ny*Math.floor((P.getZ(i)-mn.z)/cs));
+  var rep=new Map(),seen=new Map(),pos=[],uv=[],col=[],idx=[],cn=C?C.itemSize:0;
+  function vert(i){
+    var c=cell[i],k=c;
+    if(U){var u=U.getX(i),v=U.getY(i);k=c*65536+(Math.floor((u-Math.floor(u))*255)<<8)+Math.floor((v-Math.floor(v))*255);}   // a seam in the texture stays a seam
+    var n=seen.get(k);if(n!==undefined)return n;
+    var r=rep.get(c);if(r===undefined){r=i;rep.set(c,i);}
+    n=pos.length/3;seen.set(k,n);pos.push(P.getX(r),P.getY(r),P.getZ(r));
+    if(U)uv.push(U.getX(i),U.getY(i));
+    if(C){col.push(C.getX(i),C.getY(i),C.getZ(i));if(cn>3)col.push(C.getW(i));}
+    return n;
+  }
+  var total=I?I.count:nv,groups=geo.groups&&geo.groups.length?geo.groups:[{start:0,count:total,materialIndex:0}],out=[];
+  groups.forEach(function(g){
+    var s0=idx.length,end=Math.min(total,g.start+g.count);
+    for(var t=g.start;t+2<end;t+=3){
+      var a=I?I.getX(t):t,b=I?I.getX(t+1):t+1,c=I?I.getX(t+2):t+2;
+      if(cell[a]===cell[b]||cell[b]===cell[c]||cell[a]===cell[c])continue;   // flattened by the grid
+      idx.push(vert(a),vert(b),vert(c));
+    }
+    out.push({start:s0,count:idx.length-s0,materialIndex:g.materialIndex});
+  });
+  var ng=new THREE.BufferGeometry();
+  ng.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  if(U)ng.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  if(C)ng.setAttribute('color',new THREE.Float32BufferAttribute(col,cn));
+  ng.setIndex(pos.length/3>65535?new THREE.Uint32BufferAttribute(idx,1):new THREE.Uint16BufferAttribute(idx,1));
+  if(geo.groups&&geo.groups.length)out.forEach(function(g){ng.addGroup(g.start,g.count,g.materialIndex);});
+  ng.computeVertexNormals();
+  return {geo:ng,tris:idx.length/3};
+}
+// a geometry with about `target` triangles (never more than 10% over); the same geometry back when it is already there
+function i3dThin(geo,target){
+  var P=geo.attributes.position,have=(geo.index?geo.index.count:P.count)/3;
+  if(have<=target||have<12)return geo;
+  if(!geo.boundingBox)geo.computeBoundingBox();
+  var bb=geo.boundingBox,span=Math.max(bb.max.x-bb.min.x,bb.max.y-bb.min.y,bb.max.z-bb.min.z)||1;
+  var n=Math.max(2,Math.sqrt(target/2)),best=null;   // cells along the longest side; a flat sheet keeps about 2 n n triangles
+  for(var pass=0;pass<5;pass++){
+    var r=i3dSnap(geo,span/n);
+    if(r.tris<=target*1.1&&(!best||r.tris>best.tris))best=r;
+    if(r.tris<=target*1.1&&r.tris>=target*0.75)break;
+    n=Math.max(2,n*Math.sqrt(target/Math.max(1,r.tris))*(r.tris>target?0.95:1));
+  }
+  return (best||i3dSnap(geo,span/2)).geo;
+}
+// an object already read -> {buf (a .glb of I3D_CAP bytes or less), tris:[before, after]}; throws when it cannot be made to fit
+async function i3dCrunch(obj,say){
+  var tick=function(){return new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,0)})})};
+  await i3dScript('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js',function(){return !!THREE.GLTFExporter;});
+  if(!THREE.GLTFExporter)throw new Error('The 3D file writer is unavailable. Check the connection and try again.');
+  var parts=[];obj.traverse(function(o){var g=o.isMesh&&o.geometry;
+    if(g&&g.attributes&&g.attributes.position&&!o.isSkinnedMesh&&!(g.morphAttributes&&Object.keys(g.morphAttributes).length))parts.push({o:o,g:g,t:(g.index?g.index.count:g.attributes.position.count)/3});});
+  var total=i3dTris(obj),tris=Math.min(total,250000),tex=1024;
+  for(var pass=1;pass<=7;pass++){
+    say('That file is over 25 MB. Reducing it to fit (step '+pass+')…');await tick();
+    var k=tris/Math.max(1,total);
+    parts.forEach(function(p){p.o.geometry=k<0.98?i3dThin(p.g,Math.max(12,Math.round(p.t*k))):p.g;});
+    await tick();
+    var buf=await new Promise(function(res,rej){try{new THREE.GLTFExporter().parse(obj,function(r){r instanceof ArrayBuffer?res(r):rej(new Error('the file writer gave no file'));},{binary:true,maxTextureSize:tex,onlyVisible:false});}catch(e){rej(e);}});
+    if(buf.byteLength<=I3D_CAP)return {buf:buf,tris:[total,i3dTris(obj)]};
+    if(tris<=3000&&tex<=256)break;
+    var over=buf.byteLength/I3D_CAP;
+    tex=Math.max(256,tex/2);tris=Math.max(3000,Math.round(tris/Math.max(1.5,over*1.2)));
+  }
+  throw new Error('That file could not be reduced to 25 MB on this device. Export a lighter file and try again.');
+}
 function i3dUpload(kind,id,input){
   var f=input.files&&input.files[0];if(!f)return;
   var ext=i3dExt(f.name);input.value='';
   if(!I3D_EXT[ext]){i3dMsg('That file type is not supported. Use .glb, .gltf, .stl, .obj, .fbx or .3mf.',true);return;}
-  if(f.size>25*1048576){i3dMsg('That file is over 25 MB. Try a smaller file.',true);return;}
-  i3dMsg('Reading '+f.name+'…');
-  f.arrayBuffer().then(function(buf){return i3dSave(kind,id,buf,{src:'file',fmt:ext,t:f.name.replace(/\.[a-z0-9]+$/i,'')});})
-    .then(function(){i3dOpen(kind,id);},function(e){i3dMsg(e.message||String(e),true);});
+  if(f.size>I3D_CRUNCH_MAX){i3dMsg('That file is over 150 MB, which is too big to reduce on this device. Export a lighter file and try again.',true);return;}
+  var big=f.size>I3D_CAP,meta={src:'file',fmt:ext,t:f.name.replace(/\.[a-z0-9]+$/i,'')};
+  i3dMsg(big?'That file is over 25 MB. Reading it so it can be reduced to fit…':'Reading '+f.name+'…');
+  f.arrayBuffer().then(function(buf){
+    if(!big)return i3dSave(kind,id,buf,meta);
+    return i3dParse(buf,ext,kind).then(function(obj){return i3dCrunch(obj,i3dMsg);})
+      .then(function(r){return i3dSave(kind,id,r.buf,Object.assign(meta,{fmt:'glb',red:{from:f.size,to:r.buf.byteLength,tris:r.tris}}));});
+  }).then(function(){i3dOpen(kind,id);},function(e){i3dMsg(e.message||String(e),true);});
 }
 function i3dPickLib(kind,id,cid){
   if(_i3dBusy)return;var m=(_i3dCat||[]).find(function(x){return x.uid===cid;});if(!m)return;

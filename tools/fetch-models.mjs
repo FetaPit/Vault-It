@@ -33,6 +33,7 @@ const val = (n, d) => { const i = argv.indexOf('--' + n); return i > -1 ? argv[i
 const DRY = flag('dry'), COMPRESS = flag('compress'), RETRIES = +val('retries', 3);
 const ONLY = val('only', '') ? new Set(val('only').split(',')) : null;
 const sha = buf => createHash('sha1').update(buf).digest('hex').slice(0, 10);
+const CAP = 25e6; // bytes. No model may be heavier (owner, 29 Nov 2026; it is also the host's limit for one file). Reduce one with tools/model-packs/convert.js.
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const HOSTS = new Set(['static.poly.pizza']); // Poly Pizza download host. Build-time only; the app loads from our own R2 domain.
 const SF_TOKEN = process.env.SKETCHFAB_TOKEN;
@@ -147,6 +148,7 @@ for (const m of targets) {
     catch { console.log(`warn   ${m.slug}  compression failed, keeping the original`); }
   }
   const buf = await readFile(tmp);
+  if (buf.length > CAP) { await rm(tmp, { force: true }); failed.push(m.slug); console.log(`FAIL   ${m.slug}  ${(buf.length / 1e6).toFixed(1)} MB is over the 25 MB cap: reduce it with tools/model-packs/convert.js, or pick a lighter model  (${m.source})`); continue; }
   const name = `${m.slug}-${sha(buf)}`;
   const file = `glb/${name}.glb`;
   await rename(tmp, join(OUT, file));
@@ -175,6 +177,9 @@ for (const f of (await readdir(OUT)).filter(f => /^catalog\.bundled(\.[a-z0-9-]+
 const bundledIds = new Set(packs.flatMap(p => p.models.map(key)));
 const fetched = [...byId.values()].filter(m => !bundledIds.has(key(m)) && (SETS || ONLY ? true : live.has(key(m))) && m.file && existsSync(join(OUT, m.file)));
 const models = [...fetched, ...packs.flatMap(p => p.models)].sort((a, b) => a.set.localeCompare(b.set) || a.rank - b.rank);
+const heavy = [];
+for (const f of new Set(models.map(m => m.file))) { const n = (await stat(join(OUT, f))).size; if (n > CAP) heavy.push(`${f} (${(n / 1e6).toFixed(1)} MB)`); }
+if (heavy.length) { console.error(`Over the 25 MB cap, so no catalogue was written: ${heavy.join(', ')}. Reduce them with tools/model-packs/convert.js.`); process.exit(2); }
 const clash = models.map(key).filter((k, i, a) => a.indexOf(k) !== i);
 if (clash.length) { console.error(`Two catalogue entries share a uid: ${[...new Set(clash)].join(', ')}`); process.exit(2); }
 if (!DRY && models.length) {

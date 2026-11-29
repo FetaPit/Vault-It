@@ -1,6 +1,7 @@
 // v0.9.1 E29: inventory items take .glb, single-file .gltf, .stl, .obj, .fbx and .3mf (one file per item).
 // Each previews and survives a reload; an old record that only has `glb` still opens; STL is tinted with the item's colour;
-// a file over 25 MB or a wrong type shows a one-line error; no host outside the jsDelivr three@0.128.0 path is used.
+// an unreadable file or a wrong type shows a one-line error (a readable file over 25 MB is reduced to fit: tests/test_i3d_upload_crunch.js);
+// no host outside the jsDelivr three@0.128.0 path is used.
 // Run: node tests/test_v091_inventory_files.js
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -191,11 +192,11 @@ const probe = p => p.evaluate(() => { const V = _i3dView; if (!V || !V.obj) retu
       const li = await probe(p); ok(li && li.col === 'a84444', theme + ': liability STL is tinted with the liability colour (' + (li && li.col) + ')');
       await p.keyboard.press('Escape');
     }
-    // oversize and wrong type: one-line error, nothing saved
-    for (const [nm, buf, re] of [['huge.stl', Buffer.alloc(26 * 1048576), /over 25 MB/], ['notes.pdf', Buffer.from('%PDF-1.4'), /not supported|\.glb/], ['photo.jpg', Buffer.from([255, 216, 255]), /not supported|\.glb/]]) {
+    // unreadable (and over 25 MB, so it is read to be reduced first) and wrong type: one-line error, nothing saved
+    for (const [nm, buf, re] of [['huge.stl', Buffer.alloc(26 * 1048576), /Could not read that \.stl file/], ['notes.pdf', Buffer.from('%PDF-1.4'), /not supported|\.glb/], ['photo.jpg', Buffer.from([255, 216, 255]), /not supported|\.glb/]]) {
       await p.evaluate(() => { const it = i3dItem('wi', 14); delete it.model; i3dDel('wi', 14); i3dPick('wi', 14); });
       await p.setInputFiles('#i3d-modal input[type=file]', { name: nm, mimeType: 'application/octet-stream', buffer: buf });
-      await p.waitForTimeout(500);
+      await p.waitForFunction(() => /bad/.test((document.getElementById('i3d-msg') || {}).className || ''), null, { timeout: 30000 }).catch(() => {});
       const m = await p.evaluate(() => { const e = document.getElementById('i3d-msg'); return { t: e.textContent, bad: /bad/.test(e.className) }; });
       ok(m.bad && re.test(m.t) && !/\n/.test(m.t), theme + ': ' + nm + ' shows a one-line error (' + m.t + ')');
       ok(await p.evaluate(() => !i3dItem('wi', 14).model && !document.querySelector('#i3d-modal canvas')), theme + ': ' + nm + ' saved nothing');

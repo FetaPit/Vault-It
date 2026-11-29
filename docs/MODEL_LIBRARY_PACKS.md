@@ -91,6 +91,16 @@ node tools/fetch-models.mjs
 
 Checks: `tests/test_v091_model_library_all.js` attaches every catalogue entry in the real app; `tests/test_model_library_sets.js` covers the chips.
 
+## The 25 MB rule (29 November 2026)
+
+Owner: "we need to crunch all models above 25mb to 25mb or below, reducing polycount" and texture pixel size. 25 MB is also the host's limit for one file (Cloudflare Workers static assets: 25 MiB). No model in the library is near it (the largest is 3.6 MB), so nothing was reduced; the rule is now enforced in three places:
+
+- **Library build.** `tools/model-packs/convert.js` converts a model again with fewer triangles and smaller textures until it is 25 MB or less, and fails it if it cannot. `tools/fetch-models.mjs` fails a download over 25 MB and writes no catalogue if any listed file is over. `tests/test_model_library_cap.js` checks every file in `models/glb`.
+- **A user's own upload.** The item picker used to refuse a 3D file over 25 MB. It now reduces it on the device and saves a `.glb` of 25 MB or less (`src/app/assets/item-3d.js`, `i3dCrunch`): each mesh's vertices are snapped to a grid and the triangles that flatten are dropped (at most about 250,000 triangles are kept), and textures are redrawn at 1024 px, then smaller if needed. The viewer says "Reduced to fit: your file was 43 MB, now 17 MB". A file of 25 MB or less is saved exactly as uploaded. A file over 150 MB is refused as too big to reduce on a device. The file never leaves the device; the only download is the three.js file writer, from the same jsDelivr path as the file readers. `tests/test_i3d_upload_crunch.js` covers it.
+- Tried on a real 43 MB model (Khronos "A Beautiful Game", 1.5 million triangles): 17 MB and 237,000 triangles in about 20 seconds on a desktop. A phone will be slower, and a very large file can still run a phone out of memory; that has not been tried on a real phone.
+
+Not changed: the House Builder "your own design" upload keeps its own 60 MB rule.
+
 ## Filling the rest from Poly Pizza (owner's laptop)
 
 Poly Pizza is where the missing vehicles, phones, smartwatches, brass and the like are. Two things stop a cloud session: the API key ran out of calls on 28 Nov (about 1,550 searches, "no more calls left"), and `static.poly.pizza` answers automated downloads with a browser check. The laptop is not affected by the second.
