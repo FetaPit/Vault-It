@@ -24,8 +24,9 @@ const MON = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11
 for (const l of L) {
   if (l.startsWith('## ')) { sec = l.slice(3); continue; }
   const m = l.match(/^- \[([ ~x])\]\s*(.*)$/); if (!m || /^Done/.test(sec)) continue;
-  let body = m[2]; const claim = body.match(/^\(([^)]*)\)\s*/); const claimTxt = claim ? claim[1] : ''; if (claim) body = body.slice(claim[0].length);
-  const title = body.split(/ \((?:owner|Owner)[,:]/)[0].split(/\. |: /)[0].slice(0, 160).trim();
+  let body = m[2]; let claimTxt = ''; let g;
+  while ((g = body.match(/^\(((?:[^()]|\([^()]*\))*)\)\s*/))) { claimTxt += (claimTxt ? ', ' : '') + g[1]; body = body.slice(g[0].length); }
+  const title = body.split(/ \((?:owner|Owner)[,:]/)[0].split(/\. (?=[A-Z])/)[0].replace(/\*\*/g, '').slice(0, 170).trim();
   const quote = (body.match(/"([^"]{8,300})"/) || [])[1] || null;
   let last = '';
   for (const d of body.matchAll(/\b(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g)) { const iso = `2026-${String(MON[d[2]]).padStart(2,'0')}-${String(d[1]).padStart(2,'0')}`; if (iso > last) last = iso; }
