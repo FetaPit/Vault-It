@@ -197,17 +197,7 @@ async function loadCommunityProfiles() {   // founders who opted in: first name,
   }).join('') + '</div>';
 }
 
-// ── Share profile URL ─────────────────────────────────────────
-function shareNetworkProfile() {
-  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}'); } catch(e) {}
-  var num = localStorage.getItem('vi_founder_num') || '?';
-  var url = window.location.origin + window.location.pathname + '?pioneer=' + encodeURIComponent(u.email || '') + '&num=' + num;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(function() { showToast('Profile URL copied to clipboard'); }).catch(function() { prompt('Copy your profile URL:', url); });
-  } else {
-    prompt('Copy your profile URL:', url);
-  }
-}
+// (The "Share Profile URL" link was removed 29 Nov 2026: it put the email address in a ?pioneer= link that nothing opened. The Lifetime card has "Share my card", a picture with no email.)
 
 // ── Main render ───────────────────────────────────────────────
 function renderNetworkTab() {

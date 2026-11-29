@@ -107,3 +107,29 @@ async function viDirectoryRead() {   // [{ first_name, archetype, level }] or nu
   if (!r || r.error) { if (r && r.error && _viOwnDbMissing(r.error)) _viOwnDbMissed = true; return null; }
   return Array.isArray(r.data) ? r.data : null;
 }
+
+// ── Lifetime member number (migration 020, owner 29 Nov 2026) ─────────────
+// The card of a Lifetime account shows the number the server gave it: 0 is the owner ("Founder #000"), buyers are 1 to 100 in order of payment.
+// It is asked of vi_member_number() (the signed-in account's own number, or null) and kept in memory for this page only: never in localStorage, so a
+// number on a device can never be made up or left behind for another account. No answer, no number: the card then shows the badge alone.
+var _viMemNum = { uid: null, n: null, state: 'idle', at: 0 };   // state: idle | asking | done | failed
+function viMemberNumberValue() {   // the number for the signed-in account, or null
+  var uid = _supaUser && _supaUser.id;
+  return (uid && _viMemNum.uid === uid && _viMemNum.state === 'done' && typeof _viMemNum.n === 'number') ? _viMemNum.n : null;
+}
+function viMemberLabel(n) {   // 0 -> "Founder #000", 7 -> "#007"; anything that is not a whole number 0 to 100 -> ''
+  if (typeof n !== 'number' || n !== Math.floor(n) || n < 0 || n > 100) return '';
+  return (n === 0 ? 'Founder ' : '') + '#' + String(n).padStart(3, '0');
+}
+async function viMemberNumberAsk() {   // once per account per page (a failed try again after a minute); draws the card again when the answer is in
+  var uid = _supaUser && _supaUser.id; if (!uid || window._viDeleted) return;
+  if (_viMemNum.uid !== uid) _viMemNum = { uid: uid, n: null, state: 'idle', at: 0 };
+  if (_viMemNum.state === 'asking' || _viMemNum.state === 'done' || (_viMemNum.state === 'failed' && Date.now() - _viMemNum.at < 60000)) return;
+  _viMemNum.state = 'asking';
+  var r = null; try { r = await _withTimeout(_rpc('vi_member_number', {}), 9000, null); } catch (e) {}
+  if (!_supaUser || _supaUser.id !== uid) return;   // signed out or another account meanwhile
+  if (!r || r.error) { _viMemNum.state = 'failed'; _viMemNum.at = Date.now(); if (r && r.error && _viOwnDbMissing(r.error)) _viMemNum.at = Date.now() + 36e5; return; }   // no 020 yet: not again this hour
+  var n = Array.isArray(r.data) ? r.data[0] : r.data;
+  _viMemNum.n = (typeof n === 'number' || (typeof n === 'string' && /^\d+$/.test(n))) ? Number(n) : null; _viMemNum.state = 'done';
+  try { renderPioneerCard(); } catch (e) {}
+}

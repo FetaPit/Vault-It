@@ -163,6 +163,26 @@
   position: relative; z-index: 3;
   border-top: 1px solid rgb(var(--ink-rgb) / .04);
 }
+/* ── Lifetime licence: badge and member number, in the footer's left block (Lifetime accounts only) ── */
+.pc-life { position: relative; z-index: 3; min-width: 0; }
+.pc-life-badge {
+  display: flex; align-items: center; gap: 5px; margin-bottom: 1px;
+  font-family: 'Share Tech Mono', monospace; font-size: max(.28rem,var(--vi-fs-1));
+  letter-spacing: .12em; text-transform: uppercase; color: var(--go); white-space: nowrap;
+}
+.pc-life-ic { width: 18px; height: 18px; flex: none; display: block; }
+.pc-life-num {
+  font-family: var(--font-fig); font-weight: 700; font-size: max(18px, 1.125rem); line-height: 1.05;
+  letter-spacing: .02em; color: var(--text); white-space: nowrap;
+}
+.pc-share {
+  display: block; width: 100%; margin-top: 8px; cursor: pointer;
+  background: rgb(var(--teal-rgb) / .1); border: 1px solid rgb(var(--teal-rgb) / .3); border-radius: 5px;
+  color: var(--em); font-family: 'Chakra Petch', sans-serif; font-size: max(.5rem,var(--vi-fs-1)); font-weight: 700;
+  padding: 8px 12px; min-height: 36px;
+}
+.pc-share:hover, .pc-share:focus-visible { background: rgb(var(--teal-rgb) / .18); }
+@media (prefers-reduced-motion: reduce) { .pc-share { transition: none; animation: none; } }
 /* ── Adoption number footer ── */
 .pc-footer {
   border-top: 1px solid rgb(var(--brass-rgb) / .2);
