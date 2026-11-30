@@ -11,7 +11,18 @@ try: print(json.load(sys.stdin).get("tool_input",{}).get("command",""))
 except Exception: print("")' 2>/dev/null)
 else cmd=$(printf '%s' "$input" | sed 's/\\"/"/g'); fi
 printf '%s' "$cmd" | grep -qE '(^|[;&| "])git( -C [^ ]+)? commit\b' || exit 0
-cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
+# Judge the tree the commit really runs in (30 Nov 2026: commits made in a git worktree under /tmp slipped through, because the
+# gate looked at the project folder): start from the hook input's cwd, then follow `git -C <dir>` or the last `cd <dir>` in the command.
+base=""; [ -n "$PY" ] && base=$(printf '%s' "$input" | $PY -c 'import json,sys
+try: print(json.load(sys.stdin).get("cwd",""))
+except Exception: print("")' 2>/dev/null)
+cd "${base:-${CLAUDE_PROJECT_DIR:-.}}" 2>/dev/null || cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
+tgt=$(printf '%s' "$cmd" | grep -oE 'git -C [^ ;&|]+' | head -1 | sed -E 's/^git -C //')
+[ -z "$tgt" ] && tgt=$(printf '%s' "$cmd" | grep -oE '(^|[;&|(] *)cd +[^ ;&|)]+' | tail -1 | sed -E 's/^.*cd +//')
+tgt=${tgt//\"/}; tgt=${tgt//\'/}; tgt=${tgt/#\~/$HOME}
+if [ -n "$tgt" ]; then cd "$tgt" 2>/dev/null || { echo "QC gate: cannot open $tgt to check the staged change" >&2; exit 2; }; fi
+git rev-parse --show-toplevel >/dev/null 2>&1 || exit 0
+cd "$(git rev-parse --show-toplevel)" || exit 0
 app=$(git diff --cached --name-only 2>/dev/null | grep -E '^(index\.html|landing\.html|recover\.html|sw\.js|manifest\.webmanifest|src/|site/|worker/|supabase/)')
 [ -z "$app" ] && exit 0
 if printf '%s' "$cmd" | grep -qE ' (-a|--all|-am)\b'; then
