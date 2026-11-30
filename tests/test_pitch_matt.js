@@ -66,10 +66,10 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     const w = await p.evaluate(() => { const e = document.querySelector('#cover .wm'); return e ? e.querySelector('span') && getComputedStyle(e.querySelector('span')).color : ''; });
     ok(w === 'rgb(68, 192, 185)', 'the wordmark: -It is teal: ' + w); }
   { const sam = await p.evaluate(() => document.getElementById('scale').innerText);
-    ok(/Sam/.test(sam) && /August 2035/.test(sam) && /9\.7/.test(sam), 'slide 3 ties its sum to Sam: ' + /Sam/.test(sam));
+    ok(/Sam/.test(sam) && /August 2035/.test(sam) && /9 yrs 8 mths/.test(sam), 'slide 3 ties its sum to Sam: ' + /Sam/.test(sam));
     ok(/Why now/i.test(sam) && /2029/.test(sam), 'slide 3 says why now');
-    ok(/163,916/.test(sam) && /2\.7m/.test(sam) && /4\.7m/.test(sam) && /1 in 7/.test(sam) && /2 yrs 1 mth/.test(sam) && /7 yrs 7 mths/.test(sam), 'slide 3 infographics: 8.4m as 1 in 7, StepChange 163,916, 2.7m of 4.7m, the 9.7 years split in two steps');
-    const g3 = await p.evaluate(() => { const s = document.getElementById('scale'); const f = s.querySelector('.foot').getBoundingClientRect().top; const last = [...s.querySelectorAll('.pt')].pop().getBoundingClientRect().bottom; return { people: s.querySelectorAll('.ico')[0].children.length, houses: s.querySelectorAll('.ico')[1].children.length, clear: last <= f + 1 }; });
+    ok(/163,916/.test(sam) && /2\.7m/.test(sam) && /4\.7m/.test(sam) && /1 in 7/.test(sam) && /2 yrs 1 mth/.test(sam) && /7 yrs 7 mths/.test(sam) && /Clear £9,999 debt/.test(sam), 'slide 3 infographics: 8.4m as 1 in 7, StepChange 163,916, 2.7m of 4.7m, the 9.7 years split in two steps');
+    const g3 = await p.evaluate(() => { const s = document.getElementById('scale'); const f = s.querySelector('.foot').getBoundingClientRect().top; const last = [...s.querySelectorAll('.cols')].pop().getBoundingClientRect().bottom; return { people: s.querySelectorAll('.ico')[0].children.length, houses: s.querySelectorAll('.ico')[1].children.length, clear: last <= f + 1 }; });
     ok(g3.people === 7 && g3.houses === 10, 'slide 3 icon rows: 7 people, 10 houses'); ok(g3.clear, 'slide 3 text clears the footer'); }
   { const g = await p.evaluate(() => ({ bars: [...document.querySelectorAll('#growth [data-rev]')].map((e) => e.dataset.rev + ':' + Math.round(e.getBoundingClientRect().height)),
       txt: document.getElementById('growth').innerText }));
@@ -119,6 +119,23 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
       return { still: d.classList.contains('still'), bad: out }; });
     ok(r.still, 'reduced motion shows the walkthrough still'); ok(r.bad.length === 0, 'the still walkthrough has no text under 28 px on the slide: ' + r.bad.slice(0, 4));
     await rc.close(); }
+  // 30 Nov edits: keys on a ring, level 2 teal, base and best captions, founder and ask tiles
+  { const ec = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const ep = await ec.newPage(); await ep.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await ep.evaluate(() => document.fonts.ready);
+    const e = await ep.evaluate(() => { const q = (s) => document.querySelector(s); const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 20 && r.height > 20; };
+      return { keys: vis(q('#sam svg.keys')), l2: q('#solution .pt[data-ch="level2"]') && getComputedStyle(q('#solution .pt[data-ch="level2"]')).borderLeftColor, caps: [...document.querySelectorAll('#growth .bw .fig em.ph')].filter(vis).length,
+        mail: !!q('#ask a[href="mailto:hello@vault-it.co"]'), photo: vis(q('#ask .prof img[src$="founder.jpg"]')), prof: document.querySelectorAll('#ask .card.prof').length, ask2: !!q('#ask .card.gold'), icon: vis(q('#ask .card.prof .ask-wm')) && vis(q('#ask .card.prof img[src$="logo-mid.png"]')),
+        i3: [...document.querySelectorAll('#scale .ico')].map((r) => [...r.children].map((c) => { const b = c.getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); }).filter((v, i, a) => v === a[0]).length === r.children.length) };
+    });
+    ok(e.keys, 'slide 2: two gold keys on a ring'); ok(e.l2 === 'rgb(42, 157, 150)', 'slide 4: Level 2 in a deeper teal: ' + e.l2); ok(e.caps === 6, 'slide 6: Base and Best captions on all six bars: ' + e.caps);
+    ok(e.mail && e.photo, 'slide 8: founder photo and hello@ as a link'); ok(e.prof === 2 && e.ask2, 'slide 8: the second ask, the founder and the Vault-It tile are separate tiles'); ok(e.icon, 'slide 8: icon beside the wordmark');
+    ok(e.i3[0] && e.i3[1], 'slide 3: every person icon and every house icon is the same size');
+    await ec.close(); }
+  { const wc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const wp = await wc.newPage(); await wp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' });
+    const w = await wp.evaluate(() => ({ s3: document.getElementById('scale').innerText, s5: document.getElementById('whopays').innerText, s8: document.getElementById('ask').innerText }));
+    ok(/private renting households in England/.test(w.s3) && /58% of private renters/.test(w.s3) && !/6 in 10/.test(w.s3), 'slide 3: 2.7m is private renting households in England, 58% expect to buy');
+    ok(/about 32 months in the base case/.test(w.s8) && !/at least 32/.test(w.s8), 'slide 8: about 32 months, in the base case, not a guarantee');
+    ok(/Partners would pay/.test(w.s5) && /WOULD TAKE A YEAR OFF/i.test(w.s5) && !/Partners pay/.test(w.s5), 'slide 5: partner payments and the year saved are not stated as delivered');
+    await wc.close(); }
   // print: the PDF layout must apply (an unclosed media block once swallowed it)
   { const pc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const pp = await pc.newPage(); await pp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await pp.emulateMedia({ media: 'print' });
     const pr2 = await pp.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => { const r = f.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
