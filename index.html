@@ -284,7 +284,6 @@ html,body{overflow-x:clip}
 .vi-ic.g{--vi-sw:1.5;width:1.15em;height:1.15em;vertical-align:-.2em}
 .vi-ic.flip{transform:rotate(90deg)}
 .vi-ic.nx{transform:rotate(-90deg)}
-.footer-version{display:none}
 </style>
 <script>
 // Integrity hashes for every outside script (29 Nov 2026, security): the browser refuses a file whose bytes differ, so a
@@ -12367,6 +12366,10 @@ html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,25
 [data-theme="dark"] #sidebar-toggle span:last-child{opacity:1!important}
 /* footer separators (decorative middots) */
 [data-theme="dark"] .footer-copy>span[style*="opacity:.4"]{opacity:1!important}
+/* the full Wealth Roadmap is Pro (viRoadmapGate, achievements.js): a Vaulter sees the gate in place of the path, next steps, side quests and levels; level card and badges stay */
+#tab-achievements.vi-wr-locked #wr-roadmap-slot,#tab-achievements.vi-wr-locked .wr-pro{display:none!important}
+html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
+#ov-roadmap-gate .pro-gate-overlay,#wr-pro-gate .pro-gate-overlay{position:static;inset:auto;z-index:auto;margin:0 auto 16px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
 <body>
@@ -13478,6 +13481,13 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 
   <!-- Financial Freedom Roadmap, full width. One card: it moves into the Wealth Roadmap tab while that tab is open (owner, 3 Nov: "mirrored on the dashboard") -->
   <div style="margin-top:16px" id="ov-roadmap-slot">
+    <div id="ov-roadmap-gate" style="display:none">
+      <div class="pro-gate-overlay" style="padding:24px 20px">
+        <div class="pro-gate-title">Financial Freedom Roadmap</div>
+        <div class="pro-gate-sub" style="margin-bottom:16px">Part of Pioneer.</div>
+        <button class="pro-gate-btn" onclick="showSettings()">Your plan</button>
+      </div>
+    </div>
     <div class="ov-chart-card fire-roadmap-card" id="fire-roadmap-card">
       <div class="fire-rm-header">
         <div>
@@ -14324,10 +14334,17 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       <div class="ov-chart-card wr-card" id="wr-rank"></div>
       <div class="ov-chart-card wr-card wr-pro"><div class="ov-chart-title">Next steps</div><div id="wr-next"></div></div>
     </div>
+    <div id="wr-pro-gate" style="display:none">
+      <div class="pro-gate-overlay" style="padding:24px 20px">
+        <div class="pro-gate-title">Full Wealth Roadmap</div>
+        <div class="pro-gate-sub" style="margin-bottom:16px">Part of Pioneer: the 30-stage roadmap, next steps, side quests and the level ladder. Your level, XP and badges stay open on every plan.</div>
+        <button class="pro-gate-btn" onclick="showSettings()">Your plan</button>
+      </div>
+    </div>
     <div id="wr-roadmap-slot"></div>
     <div class="ov-chart-card wr-card wr-pro"><div class="ov-chart-title">Side quests</div><p class="wr-note">Habits that count in any order. Saving streaks come from the House Builder; the monthly ones reset each month, up to 25 XP a month.</p><div class="wr-grid" id="wr-quests"></div></div>
     <div class="ov-chart-card wr-card wr-pro"><div class="ov-chart-title">Levels</div><div class="wr-ladder" id="wr-ladder"></div></div>
-    <div class="ov-chart-card wr-card wr-pro">
+    <div class="ov-chart-card wr-card">
       <div class="wr-coll-hd"><div class="ov-chart-title">Badge tokens</div><div class="wr-tiers" id="wr-tiers"></div></div>
       <div class="wr-grid" id="wr-collection" data-f="all"></div>
     </div>
@@ -14520,7 +14537,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         </div>
         <div id="set-pioneer-active" style="display:none;font-size:max(.66rem,var(--vi-fs-2));color:var(--gr);margin-bottom:10px;line-height:1.5"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-check"/></svg> <span id="set-plan-line">Your plan is active. Thank you for backing Vault-It.</span></div>
         <div id="set-pioneer-inactive" style="font-size:max(.66rem,var(--vi-fs-2));color:var(--t2);margin-bottom:8px;line-height:1.5"></div>
-        <div id="set-plan-extras" class="settings-hint" style="margin-bottom:10px;line-height:1.55">Vaulter, monthly or yearly, is the whole app with the six preset houses. Pioneer, monthly or yearly, is Pro: it adds the Entrepreneur tab, your own 3D house design and the AI house model, early access to new features and roadmap voting, with house builder Level 3 coming. The Lifetime licence (one payment, 100 places, beta testers first) is Pioneer for the life of the service. Household, for up to 8 people, is coming soon.</div>
+        <div id="set-plan-extras" class="settings-hint" style="margin-bottom:10px;line-height:1.55">Vaulter, monthly or yearly, is the base app: budget, debts and payoff, assets and liabilities, net worth now and over time, Net worth in 3D, live stock and portfolio prices, house builder Levels 1 and 2, the deposit tracker, badges, export and sync, with 10 screenshot reads a month. Pioneer, monthly or yearly, is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, early access to new features and roadmap voting. House builder Level 3, your own 3D house design and the AI house model are coming later. The Lifetime licence (one payment, 100 places, beta testers first) is Pioneer for the life of the service. Household, for up to 8 people, is coming soon.</div>
         <div class="set-tiers">
           <button type="button" class="set-tier" id="set-plan-monthly" data-plan="monthly" onclick="showUpgrade('monthly')"><svg class="vi-tier-ic" data-tier="founder" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-founder"/></svg><span class="set-tier-name" data-tier-name data-plan-name="monthly">Vaulter</span><span class="set-tier-price" data-plan-price="monthly">£5.99<span>/mo</span></span><span class="set-tier-cta" data-cta=""></span></button>
           <button type="button" class="set-tier" id="set-plan-annual" data-plan="annual" onclick="showUpgrade('annual')"><svg class="vi-tier-ic" data-tier="pioneer" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-pioneer"/></svg><span class="set-tier-name" data-tier-name data-plan-name="annual">Pioneer</span><span class="set-tier-price" data-plan-price="annual">£59.99<span>/yr</span></span><span class="set-tier-cta" data-cta=""></span></button>
@@ -27802,7 +27819,17 @@ function renderAchievements(){
       return '<button type="button" class="wr-chip wr-tier t-'+k+(f===k?' on':'')+'" onclick="wrFilter(\''+k+'\')">'+WR_TIERS[k].n+' '+all.filter(function(b){return un.indexOf(b.id)>-1;}).length+'/'+all.length+'</button>';}).join('');}
   if(cEl)cEl.innerHTML=BADGES.map(function(b){var u=un.indexOf(b.id)>-1,tier=wrXpTier(b.xp||50);
     return '<div class="wr-tok t-'+tier+(u?' got':'')+'">'+wrTokSvg({tier:tier,st:u?'own':'lock',ic:WR_BADGE_IC[b.id]||'vi-gem',chip:u?'':'lock',tl:'+'+(b.xp||50),name:b.name},160,b.name+(u?', earned':', locked'))+'<b>'+b.name+'</b><small>+'+(b.xp||50)+' XP · '+WR_TIERS[tier].n+'</small><span>'+(u?'Earned':b.desc)+'</span></div>';}).join('');
-  if(!_isPro()){document.querySelectorAll('#tab-achievements .wr-pro').forEach(function(e){e.style.filter='blur(5px)';e.style.pointerEvents='none';});}
+  viRoadmapGate();
+}
+// The full Wealth Roadmap is a Pro feature (owner, 30 Nov 2026): the roadmap path, next steps, side quests and the level ladder. Pioneer, Lifetime, the testers who keep
+// Pro and free access see them; a Vaulter sees the gate in their place. Level, XP and the badges are open on every plan. Only the screen is covered: XP still counts and
+// nothing saved is changed. Called from renderAchievements and viBizGate (so a plan change from the server repaints it).
+function viRoadmapGate(){
+  var locked=false;try{locked=typeof viPro==='function'&&!viPro()&&typeof viPaid==='function'&&viPaid();}catch(e){}
+  var g=document.getElementById('wr-pro-gate');if(g)g.style.display=locked?'':'none';
+  var og=document.getElementById('ov-roadmap-gate');if(og)og.style.display=locked?'':'none';   // the dashboard copy of the roadmap card is Pro too (owner, 30 Nov 2026)
+  document.documentElement.classList.toggle('vi-roadmap-locked',locked);
+  var t=document.getElementById('tab-achievements');if(t)t.classList.toggle('vi-wr-locked',locked);
 }
 function wrFilter(k){var c=document.getElementById('wr-collection');if(c)c.setAttribute('data-f',k);renderAchievements();}
 // ═══════════════════════════════════════════════════════════════
@@ -28114,7 +28141,7 @@ function viBilling() {
   try { var b = localStorage.getItem('vi_billing'); if (b === 'month' || b === 'year' || b === 'once') return b; } catch (e) {}
   var p = viPlan(); return p === 'monthly' ? 'month' : p === 'founder' ? 'once' : 'year';
 }
-// viPro(): the Pro features (your own 3D house design, the AI house model, the Entrepreneur tab) belong to Pioneer, to a Lifetime licence, and to the beta testers who
+// viPro(): the Pro features (the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, and later Level 3, your own 3D house design and the AI house model) belong to Pioneer, to a Lifetime licence, and to the beta testers who
 // were on Vaulter when the tiers split and keep them while they stay subscribed (owner, 13 Nov: "Gate, testers keep"; profiles.pro_kept, set by migration 015). A server
 // that cannot say which tier an account is on (no tier column yet) takes nothing away: Pro stays open for every plan until it can.
 // Not the same as _isPro() (welcome.js), which means "on a plan, the whole app" for everything else.
@@ -28125,8 +28152,9 @@ function viPro() {
   try { return localStorage.getItem('vi_pro_kept') === 'true'; } catch (e) { return false; }
 }
 function viCan(f) { if (f === 'design' || f === 'aimodel') return viPro(); return true; }
-// the AI screenshot reader's monthly allowance, as the server applies it (supabase/functions/portfolio-vision): 3 with no plan, 30 Vaulter or Pioneer, 10 Lifetime
-function viShotAllowance() { var t = viTier(); return t === 'founder' ? '10 screenshot reads a month' : (t === 'monthly' || t === 'yearly') ? '30 screenshot reads a month' : '3 screenshot reads a month (30 on ' + VI_PLANS.monthly.name + ' or ' + VI_PLANS.annual.name + ')'; }
+// the AI screenshot reader's monthly allowance, as the server applies it (supabase/functions/portfolio-vision; owner, 30 Nov 2026): 3 with no plan, 10 on Vaulter,
+// 30 on Pro (Pioneer, Lifetime, or a tester who keeps Pro)
+function viShotAllowance() { return viTierId() === 'none' ? '3 screenshot reads a month (10 on ' + VI_PLANS.monthly.name + ', 30 on ' + VI_PLANS.annual.name + ')' : viPro() ? '30 screenshot reads a month' : '10 screenshot reads a month'; }
 // a design tool: true (and it says why) when this account may not use it
 function viGateDesign(f) {
   if (viBlockEdit()) return true;
@@ -31882,6 +31910,7 @@ function viBizGate() {
   var bizGate = document.getElementById('pro-gate-biz');
   if (bizGate) bizGate.style.display = locked ? '' : 'none';
   var tab = document.getElementById('tab-biz'); if (tab) tab.classList.toggle('vi-biz-locked', locked);
+  try { if (typeof viRoadmapGate === 'function') viRoadmapGate(); } catch (e) {}   // the Wealth Roadmap's Pro parts follow the same check
 }
 function updateProGate() {
   var tl = document.getElementById('pro-gate-tasklist');
@@ -32181,9 +32210,9 @@ var VI_PLAN_KEYS = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_y
 // the three bullets on every plan card, the wall and the Back Vault-It modal alike (owner, 28 Nov 2026: "reduce the amount of copy to a minimum", picked
 // layout "3 short bullets"). Chosen from the 19 Nov card lists, shortened, nothing new claimed. Painted as text by viPricePaint into [data-plan-points].
 var VI_PLAN_POINTS = {
-  vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 30 a month'],
-  pioneer: ['Everything in Vaulter', 'The Entrepreneur tab', 'Your own 3D house design and AI house model'],
-  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 10 a month', 'Lifetime badge and name in credits']
+  vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 10 a month'],
+  pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
+  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
@@ -33311,7 +33340,7 @@ function nwhSave(d){if(viBlockEdit())return; try{ localStorage.setItem(NWH_KEY,J
 function nwhFmt(n){ return (n>=0?'£':'-£')+Math.abs(Math.round(n)).toLocaleString(); }
 
 function openNwHistory(){
-  if(!_isPro()){ showUpgrade('annual'); return; }
+  // Net worth over time is in every plan (owner, 30 Nov 2026), so there is no plan check here
   document.getElementById('nwh-modal').style.display='flex';
   var data=nwhLoad();
   if(!data||!data.setupDone){ _nwhWizData={}; nwhRenderWizard(0); }
@@ -33772,7 +33801,7 @@ function nwhRenderMini(){
 <div id="app-footer">
   <div class="ft-strip"><span class="vi-fca">Not regulated by the FCA. Not financial advice.</span><button type="button" class="ft-more" aria-expanded="true" aria-controls="ft-body"><span>Less</span><svg class="vi-ic" aria-hidden="true"><use href="#vi-chevron"/></svg></button></div>
   <div class="ft-body" id="ft-body">
-  <span class="footer-copy"><span class="footer-cr">© 2026 PT Live Design. All rights reserved.</span> <button onclick="showPrivacy()" style="background:none;border:none;color:var(--t3);font-family:'Share Tech Mono',monospace;font-size:max(.42rem,var(--vi-fs-1));cursor:pointer;letter-spacing:.08em;text-transform:uppercase;padding:0 4px">Privacy notice</button><span style="color:var(--t3);opacity:.4">·</span><button onclick="showTerms()" style="background:none;border:none;color:var(--t3);font-family:'Share Tech Mono',monospace;font-size:max(.42rem,var(--vi-fs-1));cursor:pointer;letter-spacing:.08em;text-transform:uppercase;padding:0 4px">Beta terms</button></span>
+  <span class="footer-copy"><span class="footer-cr">© 2026 PT Live Design. All rights reserved.</span> <button onclick="showPrivacy()" style="background:none;border:none;color:var(--t3);font-family:'Share Tech Mono',monospace;font-size:max(.42rem,var(--vi-fs-1));cursor:pointer;letter-spacing:.08em;text-transform:uppercase;padding:0 4px">Privacy notice</button><span style="color:var(--t3);opacity:.4">·</span><button onclick="showTerms()" style="background:none;border:none;color:var(--t3);font-family:'Share Tech Mono',monospace;font-size:max(.42rem,var(--vi-fs-1));cursor:pointer;letter-spacing:.08em;text-transform:uppercase;padding:0 4px">Beta terms</button> <span class="footer-version">v0.96</span></span>
   <span class="footer-logo"><span class="vi-mark ft-mark" aria-hidden="true"><span class="vi-mark-night"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="#080808" stroke="#44C0B9" stroke-width="14"/><polygon points="60,76 88,76 120,126.2 152,76 180,76 120,170" fill="#44C0B9"/></svg></span><span class="vi-mark-day"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" fill="#FFFFFF" stroke="#006B67" stroke-width="14"/><polygon points="60,76 88,76 120,126.2 152,76 180,76 120,170" fill="#006B67"/></svg></span></span> PT Live Design</span>
   <span class="footer-version">Vault-It v0.9.2 Alpha · build flow-dash-1</span>
   <span class="vi-disc">Vault-It helps you track and plan your money. Forecasts, dates and values are estimates from what you enter and public prices, and may be wrong. Speak to a regulated adviser before big money decisions.</span>
@@ -35071,11 +35100,11 @@ var KB=[
   {c:'Assets and tracking',q:'How do live prices work?',k:'live prices crypto gold silver metals shares stocks refresh',a:'Crypto prices come from CoinGecko, metals from metals.live and shares from Yahoo Finance via our server. Turn them on and refresh in Settings, Connections.',act:[{l:'Open Settings',fn:'showSettings'}]},
   {c:'Assets and tracking',q:'Can I connect my bank?',k:'bank open banking monzo starling barclays connect broker',a:'Not yet. For now, enter balances by hand in Assets and liabilities. Share holdings can be read from a screenshot of your investing app.'},
   {c:'Assets and tracking',q:'What is net worth?',k:'net worth own owe assets liabilities difference',a:'Everything you own (cash, savings, shares, metals, crypto, valuables, deposit saved) minus everything you owe. It shows on Overview.',act:[{l:'Show me',show:'ov-kpis'}]},
-  {c:'Assets and tracking',q:'What is the Wealth Roadmap and XP?',k:'xp level badge points reward streak achievements roadmap token free month',a:'The Wealth Roadmap tab shows the same roadmap as the Overview, plus your level. Each of the 30 stages has up to three steps, and every step earns XP. Badges and saving habits are side quests that count in any order. Twenty levels run from Spare Change to Vault Legend. Reach Level 8 and use Vault-It on 30 different days to claim a free month.'},
+  {c:'Assets and tracking',q:'What is the Wealth Roadmap and XP?',k:'xp level badge points reward streak achievements roadmap token free month',a:'The Wealth Roadmap tab shows the same roadmap as the Overview, plus your level (the full roadmap, next steps, side quests and level ladder are part of Pioneer; your level and badges are in every plan). Each of the 30 stages has up to three steps, and every step earns XP. Badges and saving habits are side quests that count in any order. Twenty levels run from Spare Change to Vault Legend. Reach Level 8 and use Vault-It on 30 different days to claim a free month.'},
 
   {c:'Plans and trial',q:'How long is the free trial?',k:'trial free 30 days how long card charged first payment',a:'The monthly and yearly plans start with 30 days free. Your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing. The Lifetime licence is one payment, charged at checkout.'},
   {c:'Plans and trial',q:'What happens if my plan ends?',k:'plan ends ended cancel cancelled failed payment renew locked wall trial',a:'Vault-It closes and shows the plans screen until you choose a plan again. Nothing you entered is deleted: it stays on your device and in your account, and Download my data works from the plans screen.'},
-  {c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro founder vaulter pioneer monthly yearly lifetime licence trial cancel plan subscription upgrade',a:'Vaulter is the whole app and Pioneer is Pro (it adds the Entrepreneur tab, your own 3D house design and the AI house model, and early access); each comes monthly or yearly, and yearly costs less. There is also a one-off Lifetime licence, and Household for up to 8 people is coming soon. Every Vaulter and Pioneer plan starts with 30 days free: the card is taken at checkout and first charged on day 31. To change or cancel, open Settings, Your plan, and choose Manage plan, or email hello@vault-it.co. Beta testers pay a lower price; each plan shows its price after the beta too. The plans screen shows the prices before you choose, and Settings, <b>Your plan</b>, shows the plan you are on.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro founder vaulter pioneer monthly yearly lifetime licence trial cancel plan subscription upgrade',a:'Vaulter is the base app, including net worth over time, Net worth in 3D and live prices, with 10 screenshot reads a month. Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month and early access. Level 3, your own 3D house design and the AI house model are coming later. Each plan comes monthly or yearly, and yearly costs less. There is also a one-off Lifetime licence, which is Pioneer for the life of the service, and Household for up to 8 people is coming soon. Every Vaulter and Pioneer plan starts with 30 days free: the card is taken at checkout and first charged on day 31. To change or cancel, open Settings, Your plan, and choose Manage plan, or email hello@vault-it.co. Beta testers pay a lower price; each plan shows its price after the beta too. The plans screen shows the prices before you choose, and Settings, <b>Your plan</b>, shows the plan you are on.',act:[{l:'Open Settings',fn:'showSettings'}]},
 
   {c:'Settings and feedback',q:'How do I send feedback or report a bug?',k:'bug feedback report problem issue idea suggestion broken',a:'Tap <b>Feedback</b> (bottom right, on every screen). Write a sentence and press Send. It adds the screen you are on and a picture of it with every figure hidden. Pete reads every one.',act:[{l:'Send feedback',fn:'viFbOpen'}]},
   {c:'Settings and feedback',q:'Where are Settings?',k:'settings find open menu',a:'Open the side panel (the tab on the left edge of the screen) and tap <b>Settings</b> at the bottom.',act:[{l:'Open Settings',fn:'showSettings'}]},

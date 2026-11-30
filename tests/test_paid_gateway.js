@@ -79,7 +79,7 @@ const UNPAID = { is_pioneer: false, is_founder: false, plan: null, paid_until: n
   ok(!s.paid && s.pioneer === null && s.founder === null && s.plan === null && s.pro === false && s.tier !== 'founder', 'a device that claims Founding Member is set back to the profile (unpaid) (' + JSON.stringify(s) + ')');
   await p.evaluate(async () => { window.__prof = { is_pioneer: true, is_founder: true, plan: 'founder', paid_until: null, is_beta: false, stripe_synced_at: '2026-11-01T12:00:00Z' }; await _syncPioneerFromProfile('u1'); });
   s = await state(p);
-  ok(s.paid && s.founder === 'true' && s.tier === 'founder' && /^10 /.test(await p.evaluate(() => viShotAllowance())), 'a founder profile makes the device a Founding Member (allowance 10)');
+  ok(s.paid && s.founder === 'true' && s.tier === 'founder' && /^30 /.test(await p.evaluate(() => viShotAllowance())), 'a founder profile makes the device a Founding Member (allowance 30, as Pro)');
   await p.evaluate(async () => { window.__prof = Object.assign({}, window.__prof, { is_pioneer: false, is_founder: false, plan: null }); await _syncPioneerFromProfile('u1'); });
   ok(!(await state(p)).paid, 'and a profile cleared by Pete (reconciled) clears the device too');
 

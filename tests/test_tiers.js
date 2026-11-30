@@ -75,7 +75,7 @@ const seed = (o) => {
   await p.context().close();
   p = await open({ paid: true, plan: 'founder', founder: true });
   pl = await p.evaluate(() => ({ plan: viPlan(), tier: viTier(), allow: viShotAllowance() }));
-  ok(pl.plan === 'founder' && pl.tier === 'founder' && /^10 /.test(pl.allow), 'a Founding Member reads as founder; allowance 10');
+  ok(pl.plan === 'founder' && pl.tier === 'founder' && /^30 /.test(pl.allow), 'a Founding Member reads as founder; allowance 30 (Lifetime is Pro)');
   await p.context().close();
   p = await open({ paid: true, plan: 'monthly' });
   pl = await p.evaluate(() => ({ tier: viTier(), can: viCan('design') }));

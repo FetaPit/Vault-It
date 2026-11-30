@@ -58,9 +58,9 @@ var VI_PLAN_KEYS = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_y
 // the three bullets on every plan card, the wall and the Back Vault-It modal alike (owner, 28 Nov 2026: "reduce the amount of copy to a minimum", picked
 // layout "3 short bullets"). Chosen from the 19 Nov card lists, shortened, nothing new claimed. Painted as text by viPricePaint into [data-plan-points].
 var VI_PLAN_POINTS = {
-  vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 30 a month'],
-  pioneer: ['Everything in Vaulter', 'The Entrepreneur tab', 'Your own 3D house design and AI house model'],
-  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 10 a month', 'Lifetime badge and name in credits']
+  vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 10 a month'],
+  pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
+  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,

@@ -226,6 +226,16 @@ function renderAchievements(){
       return '<button type="button" class="wr-chip wr-tier t-'+k+(f===k?' on':'')+'" onclick="wrFilter(\''+k+'\')">'+WR_TIERS[k].n+' '+all.filter(function(b){return un.indexOf(b.id)>-1;}).length+'/'+all.length+'</button>';}).join('');}
   if(cEl)cEl.innerHTML=BADGES.map(function(b){var u=un.indexOf(b.id)>-1,tier=wrXpTier(b.xp||50);
     return '<div class="wr-tok t-'+tier+(u?' got':'')+'">'+wrTokSvg({tier:tier,st:u?'own':'lock',ic:WR_BADGE_IC[b.id]||'vi-gem',chip:u?'':'lock',tl:'+'+(b.xp||50),name:b.name},160,b.name+(u?', earned':', locked'))+'<b>'+b.name+'</b><small>+'+(b.xp||50)+' XP · '+WR_TIERS[tier].n+'</small><span>'+(u?'Earned':b.desc)+'</span></div>';}).join('');
-  if(!_isPro()){document.querySelectorAll('#tab-achievements .wr-pro').forEach(function(e){e.style.filter='blur(5px)';e.style.pointerEvents='none';});}
+  viRoadmapGate();
+}
+// The full Wealth Roadmap is a Pro feature (owner, 30 Nov 2026): the roadmap path, next steps, side quests and the level ladder. Pioneer, Lifetime, the testers who keep
+// Pro and free access see them; a Vaulter sees the gate in their place. Level, XP and the badges are open on every plan. Only the screen is covered: XP still counts and
+// nothing saved is changed. Called from renderAchievements and viBizGate (so a plan change from the server repaints it).
+function viRoadmapGate(){
+  var locked=false;try{locked=typeof viPro==='function'&&!viPro()&&typeof viPaid==='function'&&viPaid();}catch(e){}
+  var g=document.getElementById('wr-pro-gate');if(g)g.style.display=locked?'':'none';
+  var og=document.getElementById('ov-roadmap-gate');if(og)og.style.display=locked?'':'none';   // the dashboard copy of the roadmap card is Pro too (owner, 30 Nov 2026)
+  document.documentElement.classList.toggle('vi-roadmap-locked',locked);
+  var t=document.getElementById('tab-achievements');if(t)t.classList.toggle('vi-wr-locked',locked);
 }
 function wrFilter(k){var c=document.getElementById('wr-collection');if(c)c.setAttribute('data-f',k);renderAchievements();}

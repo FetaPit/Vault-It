@@ -75,7 +75,7 @@ const seed = () => {
   // nothing in the built app calls the monthly plan Pioneer any more (comments that tell the history say "both subscriptions were called Pioneer")
   const stale = src.match(/Pioneer at £3\.99|Pioneer £3\.99 a month|Become a Pioneer →" data-cta-trial="Start 30 days free →" onclick="showUpgrade\('monthly'\)/g) || [];
   ok(stale.length === 0, 'no sentence, label or button in the app calls the monthly plan Pioneer (' + stale.slice(0, 4).join(' | ') + ')');
-  ok(/Vaulter is the whole app and Pioneer is Pro/.test(src) && /takes payments for Vaulter and Pioneer \(each monthly or yearly\) and the Lifetime licence/.test(src), 'the help answer and the privacy notice name the plans the same way');
+  ok(/Vaulter is the base app/.test(src) && /Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap/.test(src) && /takes payments for Vaulter and Pioneer \(each monthly or yearly\) and the Lifetime licence/.test(src), 'the help answer and the privacy notice name the plans the same way');
   ok(!/\(was £|was £/.test(src), 'no "was" prices in the app (a struck price is the after-beta price, worded "after beta", owner 28 Nov)');
 
   const b = await chromium.launch(); const errs = [];
@@ -140,8 +140,8 @@ const seed = () => {
   const ONE = await p.evaluate(() => { const keep = VI_PLANS.monthly.name; VI_PLANS.monthly.name = 'Zzz'; viPricePaint(); try { viWallPaint(); } catch (e) {} _refreshPioneerSettingsUI();
     const o = { cards: [...document.querySelectorAll('[data-plan-name="monthly"]')].map(e => e.textContent), n: document.querySelectorAll('[data-plan-name="monthly"]').length, tierNames: [...document.querySelectorAll('[data-tier-name]')].every(e => e.hasAttribute('data-plan-name')), inactive: document.getElementById('set-pioneer-inactive').textContent, allow: viShotAllowance() };
     VI_PLANS.monthly.name = keep; viPricePaint(); _refreshPioneerSettingsUI(); return o; });
-  ok(ONE.n >= 3 && ONE.cards.every(t => t === 'Zzz') && ONE.tierNames && /Zzz at £3\.99/.test(ONE.inactive) && /30 on Zzz or Pioneer/.test(ONE.allow), 'VI_PLANS is the one source of every plan name: the wall, Settings, the paywall, the crowdfund, the status line and the allowance line follow it (' + ONE.n + ' places)');
-  ok(/The Entrepreneur tab/.test(R.camp.pioneer) && /Your own 3D house design and AI house model/.test(R.camp.pioneer) && !/Family mode/.test(R.camp.pioneer), 'Pioneer lists the Pro features on the crowdfund, 3 bullets since 28 Nov (family mode is Household now)');
+  ok(ONE.n >= 3 && ONE.cards.every(t => t === 'Zzz') && ONE.tierNames && /Zzz at £3\.99/.test(ONE.inactive) && /10 on Zzz, 30 on Pioneer/.test(ONE.allow), 'VI_PLANS is the one source of every plan name: the wall, Settings, the paywall, the crowdfund, the status line and the allowance line follow it (' + ONE.n + ' places)');
+  ok(/The Entrepreneur tab/.test(R.camp.pioneer) && /full Wealth Roadmap/.test(R.camp.pioneer) && /30 a month/.test(R.camp.pioneer) && !/own 3D house design|AI house model|Family mode/.test(R.camp.pioneer), 'Pioneer lists the Pro features on the crowdfund, 3 bullets (the own design and AI house model are coming later; family mode is Household)');
   let C = await clickAll();
   const trialKey = (pl) => X[pl].trial || X[pl].checkout;
   ok(C.length >= 8 && opens(C, trialKey).length === 0, 'alpha: Vaulter and Pioneer open the 30-day trial links, Lifetime the £99 link (' + opens(C, trialKey).join(' | ') + ')');

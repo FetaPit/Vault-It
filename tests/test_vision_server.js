@@ -46,7 +46,14 @@ const img={media_type:'image/jpeg',data:'QUJD'};
   spent=29; r=await call({images:[img,img]}); ok(r.s===429&&r.b.error==='limit'&&r.b.allowance===30&&anthropicCalls===calls0,'Pioneer: 30 a month, blocks before any model call');
   plan={is_pioneer:false,is_founder:false}; spent=2; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===3,'free: 3 a month');
   spent=2; r=await call({images:[img]}); ok(r.s===200,'free: the 3rd read is allowed');
-  plan={is_pioneer:true,is_founder:true}; spent=9; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===10,'Founding Member: 10 a month (claiming founder never raises the allowance)');
+  plan={is_pioneer:true,is_founder:true}; spent=29; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===30,'Lifetime (is_founder, no tier column): 30 a month, as Pro (owner, 30 Nov 2026)');
+  // Pro split (owner, 30 Nov 2026): 10 reads a month on Vaulter, 30 on Pro (Pioneer, and a tester who keeps Pro). Lifetime is Pro and gets 30 too (owner, 30 Nov 2026).
+  plan={is_pioneer:true,is_founder:false,tier:'vaulter',pro_kept:false}; spent=9; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===10,'Vaulter: 10 a month');
+  spent=8; r=await call({images:[img,img]}); ok(r.s===200,'Vaulter: the 10th read is allowed');
+  plan={is_pioneer:true,is_founder:false,tier:'vaulter',pro_kept:true}; spent=29; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===30,'Vaulter with pro_kept (a tester who keeps Pro): 30 a month');
+  plan={is_pioneer:true,is_founder:false,tier:'pioneer',pro_kept:false}; spent=29; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===30,'Pioneer: 30 a month');
+  plan={is_pioneer:true,is_founder:true,tier:'founder',pro_kept:false}; spent=29; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===30,'Lifetime (tier founder): 30 a month (Lifetime is Pro; owner, 30 Nov 2026)');
+  plan={is_pioneer:false,is_founder:false,tier:'vaulter',pro_kept:true}; spent=2; r=await call({images:[img,img]}); ok(r.s===429&&r.b.allowance===3,'a plan that has ended: the free allowance, whatever the tier says');
   plan=null; spent=3; r=await call({images:[img]}); ok(r.s===429&&r.b.allowance===3,'unknown plan: the free allowance');
   env.ANTHROPIC_API_KEY=''; new Function('require','module','exports',js)(require,{exports:{}},{}); r=await call({images:[img]}); ok(r.s===503&&r.b.error==='not_configured','no API key → 503 not_configured');
   r=await call(null,'good','GET'); ok(r.s===405,'GET refused');

@@ -13,7 +13,7 @@ function nwhSave(d){if(viBlockEdit())return; try{ localStorage.setItem(NWH_KEY,J
 function nwhFmt(n){ return (n>=0?'£':'-£')+Math.abs(Math.round(n)).toLocaleString(); }
 
 function openNwHistory(){
-  if(!_isPro()){ showUpgrade('annual'); return; }
+  // Net worth over time is in every plan (owner, 30 Nov 2026), so there is no plan check here
   document.getElementById('nwh-modal').style.display='flex';
   var data=nwhLoad();
   if(!data||!data.setupDone){ _nwhWizData={}; nwhRenderWizard(0); }
