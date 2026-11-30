@@ -1,8 +1,9 @@
 // House type tiles, circle only, and the selector lag (owner, 19 Nov 2026, phone check of 5b58a99: "the icons for each house are based on
 // the old design, we need to make the circle the whole design remove the outer card"; 14 Nov, Change house type grid: "Remove the card
 // from the outside and just focus on the circle, circle kind of medallion"; 19 Nov: "the house selector dialogue box also slows the tool down").
-//   1. welcome picker (#w-htypes): no card round a tile (no border, no fill); the icon box is a circle (square box, 50% radius) holding the
-//      3D house; the 3D canvas is masked to the circles; the name sits under the circle
+//   1. welcome picker (#w-htypes): no card round a tile (no border, no fill); since 30 Nov 2026 (owner: "instead of circle containers, add
+//      them in their own rectangular viewport") the icon box is a 4:3 rectangle holding the recorded house (tests/test_home_picker_clips.js
+//      covers the clips); the name sits under it
 //   2. House builder Change house type (#htypes): no card round a type (no border, no fill) and its icon is the round medallion only
 //      (no token card shape); the picked one is marked on the circle; price and name under it
 //   3. lag: while the welcome (house selector) or sign-in is in front, the Overview net worth scene behind it draws no frames; it draws
@@ -33,21 +34,21 @@ const noCard = (el) => { const s = getComputedStyle(el); const bw = ['Top', 'Rig
     await p.goto(APP); await p.waitForTimeout(1500);
     await p.addStyleTag({ content: HIDE + '#login-overlay{display:none!important}' });
     await p.evaluate(() => document.getElementById('w-htypes').scrollIntoView({ block: 'center' }));
-    const t0 = Date.now(); while (Date.now() - t0 < 20000) { const n = await p.evaluate(() => viTiles3D.info().live.length); if (n >= 6) break; await p.waitForTimeout(300); }
+    const t0 = Date.now(); while (Date.now() - t0 < 10000) { const n = await p.evaluate(() => viHomeClips.info().tiles.filter(t => t.shot).length); if (n >= 6) break; await p.waitForTimeout(300); }
 
     // 1 welcome picker
     const W = await p.evaluate(() => { const ts = [...document.querySelectorAll('#w-htypes .w-ht')], R = e => e.getBoundingClientRect();
       const cv = document.querySelector('#w-htypes canvas.w-ht-cv'), mk = cv ? getComputedStyle(cv).webkitMaskImage || getComputedStyle(cv).maskImage : '';
-      return { n: ts.length, card: ts.map(x => window.__noCard(x)), circle: ts.every(x => { const i = x.querySelector('.ico'), r = R(i), s = getComputedStyle(i); return Math.abs(r.width - r.height) < 1.5 && r.width >= 64 && (s.borderTopLeftRadius === '50%' || parseFloat(s.borderTopLeftRadius) >= r.width / 2 - 1); }),
-        name: ts.every(x => R(x.querySelector('.nm')).top >= R(x.querySelector('.ico')).bottom - 1), live: ts.filter(x => x.classList.contains('live')).length,
+      return { n: ts.length, card: ts.map(x => window.__noCard(x)), rect: ts.every(x => { const i = x.querySelector('.ico'), r = R(i), s = getComputedStyle(i); return Math.abs(r.width / r.height - 4 / 3) < 0.03 && r.width >= 64 && parseFloat(s.borderTopLeftRadius) < r.height * 0.2; }),
+        name: ts.every(x => R(x.querySelector('.nm')).top >= R(x.querySelector('.ico')).bottom - 1), shot: ts.filter(x => x.classList.contains('shot')).length,
         mask: (mk.match(/radial-gradient/g) || []).length, w: Math.round(R(ts[0].querySelector('.ico')).width), dbg: ts.map(x => { const r = R(x.querySelector('.ico')); return Math.round(r.width) + 'x' + Math.round(r.height) + '/' + getComputedStyle(x.querySelector('.ico')).borderTopLeftRadius; }).join(' ') }; });
     ok(W.n === 6 && W.card.every(Boolean), T + '1 welcome: no card round any tile (no border, no fill, no shadow) ' + JSON.stringify(W.card));
-    ok(W.circle, T + '1 welcome: each icon box is a circle (' + W.w + ' px) ' + W.dbg);
-    ok(W.name, T + '1 welcome: the name sits under the circle');
-    ok(W.live === 6 && W.mask === 6, T + '1 welcome: the 3D houses are live and the canvas is masked to the six circles (' + W.live + ' live, ' + W.mask + ' circles)');
+    ok(W.rect, T + '1 welcome: each icon box is a 4:3 rectangle (owner, 30 Nov: "instead of circle containers ... their own rectangular viewport"; ' + W.w + ' px) ' + W.dbg);
+    ok(W.name, T + '1 welcome: the name sits under the viewport');
+    ok(W.shot === 6 && W.mask === 0, T + '1 welcome: each viewport shows its recorded house (still loaded), no live 3D canvas (' + W.shot + ' stills, ' + W.mask + ' masks)');
     await p.click('#w-htypes .w-ht[data-type="semi"]'); await p.waitForTimeout(150);
     const pk = await p.evaluate(() => ({ h: _wHouse, ring: getComputedStyle(document.querySelector('#w-htypes .w-ht.on .ico')).boxShadow }));
-    ok(pk.h === 'semi' && pk.ring !== 'none', T + '1 welcome: a tap picks (wPickHouse) and the picked circle is ringed');
+    ok(pk.h === 'semi' && pk.ring !== 'none', T + '1 welcome: a tap picks (wPickHouse) and the picked viewport is ringed');
 
     // 3 lag: the Overview scene behind the welcome holds still, and draws again after
     const behind = await p.evaluate(() => { const c = document.querySelector('canvas[id^="nw3d"]'); return c ? c.id : ''; });

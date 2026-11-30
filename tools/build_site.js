@@ -10,6 +10,8 @@ const SITE = {
   app:     [['index.html', 'index.html'], ['recover.html', 'recover.html'], ['sw.js', 'sw.js'], ['manifest.webmanifest', 'manifest.webmanifest'], ['logo.png', 'logo.png'], ['og-image.png', 'og-image.png'],
            ['img/signin-house-bg-night.webp', 'img/signin-house-bg-night.webp'], ['img/signin-house-bg-day.webp', 'img/signin-house-bg-day.webp'],   // the sign-in house still (v0.9.2)
            ['img/founder.jpg', 'img/founder.jpg'],   // Meet the founder (12 Nov 2026): a copy of site/founder.jpg, served from the app's own address
+           // the welcome's "Which home are you saving for?" clips (owner, 30 Nov 2026; made by tools/render_home_clips.js): six homes, Night and Daylight, WebM + MP4 + still
+           ...['terraced', 'semi', 'detached', 'mansion', 'flat', 'apartment'].flatMap(t => ['night', 'day'].flatMap(th => ['webm', 'mp4', 'webp'].map(x => ['img/homes/' + t + '-' + th + '.' + x, 'img/homes/' + t + '-' + th + '.' + x]))),
            // supabase-js 2.50.0, the exact npm file (dist/umd/supabase.js, the hash the page pins), served from the app's own address since v0.96 so the
            // sign-in and the plan question never wait on another host; its MIT licence travels with it
            ['vendor/supabase-js-2.50.0.js', 'vendor/supabase-js-2.50.0.js'], ['vendor/supabase-js-2.50.0.LICENSE', 'vendor/supabase-js-2.50.0.LICENSE']],

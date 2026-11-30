@@ -20,6 +20,7 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (/\/models\//.test(url.pathname)) return;   // the 3D model library (models/glb is large): never precached or cached here, fetched only when someone picks a model
+  if (/\.(webm|mp4)$/.test(url.pathname)) return;   // video (the welcome's house clips): the browser streams it with range requests, which a cache cannot answer (Safari will not play a whole-file answer); the browser's own cache keeps it. Their stills are cached below as usual
   if (url.pathname.endsWith('/version.json')) return;   // always live: the app uses it to spot a new release
   var page = req.mode === 'navigate' || /\/(index|recover)\.html$/.test(url.pathname);
   if (page) {

@@ -73,7 +73,7 @@
   },
   {
    "file": "welcome/house-tiles.css",
-   "anchor": "/* ── HOUSE TYPE TILES IN 3D (onboarding",
+   "anchor": "/* ── HOUSE TYPE TILES: rectangular viewports",
    "offset": 0
   },
   {
@@ -553,7 +553,7 @@
   },
   {
    "file": "welcome/house-tiles.js",
-   "anchor": "// ── HOUSE TYPE TILES IN 3D (welcome",
+   "anchor": "// ── HOUSE TYPE TILES: recorded clips",
    "offset": 0
   },
   {
