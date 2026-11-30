@@ -69,7 +69,7 @@ const idbHas = (p, key) => p.evaluate(k => invTx('readonly', s => s.get(k)).then
     await p.evaluate(() => i3dAuto()); ok(await p.evaluate(() => _i3dView.ctl.autoRotate === false && document.getElementById('i3d-auto').getAttribute('aria-pressed') === 'false'), theme + ': auto-rotate toggles off');
     await p.keyboard.press('Escape'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => !document.getElementById('i3d-modal') && !window._i3dView), theme + ': Escape closes and frees the viewer');
-    ok(await p.evaluate(() => { const i = document.querySelector('#other-assets-list img.i3d-thumb'); return !!i && /^data:image\/jpeg/.test(i.src); }), theme + ': wealth tile shows the model preview');
+    ok(await p.evaluate(() => { const i = document.querySelector('#other-assets-list img.i3d-thumb'); return !!i && (/^data:image\/jpeg/.test(i.src) || (i.classList.contains('i3d-day') && /^data:image\/(webp|png)/.test(i.src))); }), theme + ': wealth tile shows the model preview (Daylight: redrawn in the golden hour light, v0.96 Daylight pass)');
     await p.evaluate(() => document.querySelector('#other-assets-list img.i3d-thumb').click()); await p.waitForFunction(() => window._i3dView, null, { timeout: 15000 }).catch(() => {});
     ok(await p.evaluate(() => !!window._i3dView), theme + ': tapping the preview opens the viewer'); await p.evaluate(() => i3dClose());
     // 2. library test path on the liability (?modeltest=1 sets the flag for this browser)

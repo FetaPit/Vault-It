@@ -160,9 +160,9 @@ function i3dGrid(half,step,hex,op,y){
    viewer, only swaps the model: no new WebGL context, no shaders compiled again, and closing no longer waits for a context to be
    torn down. Only one live view is open at a time; a second one at the same moment (never in normal use) gets its own renderer. */
 var _i3dSh=null,I3D_TURN=24000,I3D_UP=null;   // I3D_TURN: one slow turn of the auto orbit, in ms (owner, 29 Nov 2026: "in slow motion")
-function i3dRenderer(still){
-  var r=new THREE.WebGLRenderer({antialias:!viCoarse(),alpha:!still,preserveDrawingBuffer:!!still});   // v0.96: a live view is transparent over the stage's CSS background (--stage-bg, as the House Builder)
-  if(!still)r.setClearColor(0x000000,0);
+function i3dRenderer(still,clear){
+  var r=new THREE.WebGLRenderer({antialias:!viCoarse(),alpha:!still||!!clear,preserveDrawingBuffer:!!still});   // v0.96: a live view is transparent over the stage's CSS background (--stage-bg, as the House Builder); so is the Daylight still (clear)
+  if(!still||clear)r.setClearColor(0x000000,0);
   r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.NoToneMapping;   // the model's own colours, not a film curve (owner, 31 Oct)
   r.shadowMap.enabled=!still;r.shadowMap.type=THREE.PCFShadowMap;   // the still preview needs no shadows; the cheaper filter everywhere
   return r;
@@ -179,13 +179,13 @@ function I3DView(host,obj,opts){
   opts=opts||{};var self=this;
   var w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
   var S=!opts.still&&viGlOk()?i3dShared():null;if(S&&S.view&&!S.view.dead)S=null;   // the shared stage is taken: this one has its own
-  var r=this.r=S?S.r:i3dRenderer(!!opts.still);this._sh=S;
+  var r=this.r=S?S.r:i3dRenderer(!!opts.still,!!opts.day);this._sh=S;
   if(S){S.view=this;if(S.lite)this._lite=true;}
   else{r.domElement.addEventListener('webglcontextlost',function(e){e.preventDefault();self._lost=true;});r.domElement.addEventListener('webglcontextrestored',function(){self._lost=false;});}
   r.setDrawingBufferSize(w,h,S&&S.lite?1:viGlDpr(host));   // size and pixel ratio in one go: each change reallocates the drawing buffer
   var cv=r.domElement;cv.className='i3d-canvas';cv.setAttribute('role','img');cv.setAttribute('aria-label',opts.label||'3D model');cv.removeAttribute('tabindex');cv.style.touchAction='';
   host.insertBefore(cv,host.firstChild);
-  var sc=this.sc=S?S.sc:new THREE.Scene();if(!S){if(opts.still)this._gtex=i3dStage(sc,true);else i3dStageLive(sc);}
+  var sc=this.sc=S?S.sc:new THREE.Scene();if(!S){if(opts.still&&!opts.day)this._gtex=i3dStage(sc,true);else i3dStageLive(sc);}
   this.tinted=i3dStyle(obj);var bb=i3dFit(obj);sc.add(obj);this.obj=obj;
   this._rest(host,w,h,bb,opts);
 }
@@ -277,7 +277,7 @@ I3DView.prototype._rest=function(host,w,h,bb,opts){
   this._vo=function(){if(cam.view)cam.clearViewOffset();};   // v0.96: the camera pill sits bottom centre (House Builder), so the picture is no longer slid left
   var ty=Math.max(0.3,(bb.max.y)/2);this.home={p:new THREE.Vector3(2.6,1.7+ty*0.4,3.4),t:new THREE.Vector3(0,ty,0)};
   cam.position.copy(this.home.p);cam.lookAt(this.home.t);
-  if(opts.still){r.render(sc,cam);return;}
+  if(opts.still){if(opts.day){var de=this.env=i3dEnv(host,bb);de.userData.ping.visible=false;sc.add(de);}r.render(sc,cam);return;}   // the Daylight still stands on the live view's golden hour ground, without the ping
   var env=this.env=i3dEnv(host,bb);sc.add(env);this._ping=env.userData.ping;this._foot=env.userData.foot;env.userData.tick(performance.now());
   var ctl=this.ctl=new THREE.OrbitControls(cam,cv);if(!I3D_UP)I3D_UP=new THREE.Vector3(0,1,0);
   ctl.target.copy(this.home.t);ctl.enableDamping=true;ctl.dampingFactor=0.09;ctl.rotateSpeed=0.8;ctl.minDistance=1.2;ctl.maxDistance=12;ctl.maxPolarAngle=Math.PI/2-0.03;ctl.screenSpacePanning=true;
@@ -345,6 +345,31 @@ function i3dThumb(obj){
   var d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:360px';document.body.appendChild(d);
   try{var v=new I3DView(d,obj,{still:true});var url=v.r.domElement.toDataURL('image/jpeg',0.78);v.sc.remove(obj);v.dispose();return url;}finally{d.remove();}
 }
+/* v0.96 Daylight pass (owner, 30 Nov 2026: "all of the assets and liabilities viewports, they need to be daylight, even the preview"): in
+   Daylight a tile's still picture is drawn again on this device in the golden hour light: the model on the live view's Daylight ground, over a
+   transparent background, so the tile's Daylight sky (shell/daylight.css, img.i3d-day) shows through. It is kept in memory for this visit only and
+   never saved: the item keeps its saved picture, which Night shows as before. A model this device cannot read keeps its saved picture. */
+function i3dDayThumb(obj){
+  var d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px;top:0;width:360px;height:360px';document.body.appendChild(d);
+  try{var v=new I3DView(d,obj,{still:true,day:true}),c=v.r.domElement,url=c.toDataURL('image/webp',0.86);if(url.indexOf('data:image/webp')!==0)url=c.toDataURL('image/png');v.sc.remove(obj);v.dispose();return url;}finally{d.remove();}
+}
+var _i3dDay={pics:{},run:false,tried:{}};
+function i3dDayKey(kind,it){var m=it.model||{};return kind+':'+it.id+':'+(m.at||'')+':'+(m.cloud&&m.cloud.h||m.f||m.id||'');}
+function i3dThumbOf(im){var m=(im.getAttribute('onclick')||'').match(/i3dTap\('(wi|li)',(\d+)/);return m?{kind:m[1],id:+m[2]}:null;}
+function i3dDayPaint(){
+  var day=!!i3dDayEnv(),need=[];
+  [].forEach.call(document.querySelectorAll('img.i3d-thumb'),function(im){var k=i3dThumbOf(im),it=k&&i3dItem(k.kind,k.id);if(!it||!it.model||!it.model.thumb)return;
+    var key=i3dDayKey(k.kind,it),pic=day&&_i3dDay.pics[key];
+    if(pic){if(im.getAttribute('src')!==pic)im.src=pic;im.classList.add('i3d-day');}
+    else{if(im.classList.contains('i3d-day')){im.src=it.model.thumb;im.classList.remove('i3d-day');}if(day&&!_i3dDay.tried[key])need.push([k.kind,it,key]);}});
+  if(!need.length||_i3dDay.run||!window.THREE||!viGlOk())return;_i3dDay.run=true;
+  (async function(){
+    for(var i=0;i<need.length;i++){var kind=need[i][0],it=need[i][1],key=need[i][2];_i3dDay.tried[key]=1;if(!i3dDayEnv())break;
+      try{var obj=await i3dObj(kind,it.id,it.model);if(obj&&!obj.parent)_i3dDay.pics[key]=i3dDayThumb(obj);}catch(e){}}
+    _i3dDay.run=false;i3dDayPaint();
+  })();
+}
+document.addEventListener('vi-theme',function(){try{i3dDayPaint();}catch(e){}});
 // save a model (ArrayBuffer) on an item
 async function i3dSave(kind,id,buf,meta){
   var it=i3dItem(kind,id);if(!it)return;
@@ -632,7 +657,7 @@ function i3dWarm(){
     S.r.setDrawingBufferSize(1,1,1);S.r.render(S.sc,cam);S.sc.remove(grp);g.dispose();}catch(e){}};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:5000});else setTimeout(go,800);
 }
-(function(){var _rat=window.renderAlTab;if(typeof _rat==='function')window.renderAlTab=renderAlTab=function(){i3dLiveStop();var r=_rat.apply(this,arguments);try{setTimeout(i3dRefreshThumbs,400);setTimeout(i3dWarm,600)}catch(e){}return r};})();
+(function(){var _rat=window.renderAlTab;if(typeof _rat==='function')window.renderAlTab=renderAlTab=function(){i3dLiveStop();var r=_rat.apply(this,arguments);try{setTimeout(i3dRefreshThumbs,400);setTimeout(i3dDayPaint,450);setTimeout(i3dWarm,600)}catch(e){}return r};})();
 
 /* ═══ Model sync (v0.96; owner, 29 Nov 2026: "If a user uploads a 3d model it needs to be accessible on all logins and devices"; "25 MB per model",
    bigger files stay on that device with a note). A 3D file the user uploads (src 'file', up to 25 MB) is copied, while they are signed in, to their

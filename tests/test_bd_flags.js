@@ -13,7 +13,8 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
 const src = require('fs').readFileSync(__dirname + '/test_nw3d.js', 'utf8');
 const seed = eval('(' + src.slice(src.indexOf('const seed = (o) =>') + 'const seed = '.length, src.indexOf('// WCAG AA')).trim().replace(/;$/, '') + ')');
 const EXP = [{ id: 3, name: 'Rent', amount: 700, type: 'ce' }, { id: 4, name: 'Council tax', amount: 140, type: 'ce' }, { id: 5, name: 'Groceries', amount: 260, type: 've' }, { id: 6, name: 'Gym', amount: 35, type: 'cn' }, { id: 7, name: 'Takeaways', amount: 90, type: 'vn' }, { id: 8, name: 'House deposit', amount: 500, type: 'sv' }, { id: 9, name: 'ISA', amount: 150, type: 'iv' }];
-const CORAL = [229, 83, 95];   // --coral #E5535F, Night (the stage is Night in both themes)
+const CORAL = [229, 83, 95];   // --coral #E5535F, Night
+const CORAL_D = [200, 35, 74];   // --cat-ce #C8234A: since the v0.96 Daylight pass (owner, 30 Nov 2026) the stage and the budget groups follow Daylight
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 (async () => {
   const b = await chromium.launch(); const errs = [];
@@ -39,7 +40,7 @@ const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b
     const F = r.flags, R = r.rects, C = F.filter(f => f.chip);
     ok(F.length === R.length && R.every(x => F.some(f => f.group === x.group)), T + 'every group has its flag post (' + F.length + ' of ' + R.length + ')');
     const ce = F.find(f => f.group === 'ce');
-    ok(ce && ce.col.join(',') === CORAL.join(',') && ce.name === 'Committed essential' && ce.chip && !ce.amountOnly, T + 'committed essential flies --coral, the owner\'s dark red, and keeps its name on every width (' + (ce && ce.col) + ')');
+    ok(ce && ce.col.join(',') === (theme === 'light' ? CORAL_D : CORAL).join(',') && ce.name === 'Committed essential' && ce.chip && !ce.amountOnly, T + 'committed essential flies --coral, the owner\'s dark red, and keeps its name on every width (' + (ce && ce.col) + ')');
     ok(F.every((f, i) => { const k = R.findIndex(x => x.group === f.group); return f.amount === r.fmt[k] && (f.amountOnly || f.name.length > 2); }), T + 'each chip names its group and its monthly total');
     ok(C.length === F.length, T + 'every post carries its chip (' + C.length + ' of ' + F.length + ')');
     ok(C.every(f => f.chip.x >= 0 && f.chip.y >= 0 && f.chip.x + f.chip.w <= r.cw + 0.5), T + 'every chip is inside the stage');
@@ -49,8 +50,8 @@ const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b
     ok(C.every(f => Math.abs(f.chip.y + f.chip.h - f.dot[1]) < 0.01 && (Math.abs(f.chip.x - f.dot[0]) < 0.01 || Math.abs(f.chip.x + f.chip.w - f.dot[0]) < 0.01)), T + 'every chip\'s corner sits exactly on its own post\'s dot, no gap, never slid off it');
     ok(F.every(f => f.raise >= 0 && f.raise <= 3), T + 'a crowded chip is raised at most three chip heights (' + F.map(f => f.raise).join(',') + ')');
     ok(F.every(f => Math.abs(f.worldTop - 3 * f.blockH) < 1e-6), T + 'posts rise to two block heights above the blocks');
-    ok(C.length && C.every(f => f.style.fill === 'rgba(8,8,8,0.88)' && f.style.stroke === 0.5 && f.style.radius === 4 && f.style.padX === 6 && f.style.padY === 4 && /600 11px/.test(f.style.nameFont) && /DM Sans/.test(f.style.nameFont) && /10\.5px/.test(f.style.amtFont) && /Share Tech Mono/.test(f.style.amtFont) && f.style.nameCol === '#E8E8E8' && f.style.post === 1 && f.style.dot === 3),
-      T + 'chip, post and dot follow the spec (DM Sans 600 11 name, Share Tech Mono 10.5 amount, #080808 at .88, radius 4)');
+    ok(C.length && C.every(f => f.style.fill === (theme === 'light' ? 'rgba(248,251,250,.9)' : 'rgba(8,8,8,0.88)') && f.style.stroke === 0.5 && f.style.radius === 4 && f.style.padX === 6 && f.style.padY === 4 && /600 11px/.test(f.style.nameFont) && /DM Sans/.test(f.style.nameFont) && /10\.5px/.test(f.style.amtFont) && /Share Tech Mono/.test(f.style.amtFont) && f.style.nameCol === (theme === 'light' ? '#0B1F22' : '#E8E8E8') && f.style.post === 1 && f.style.dot === 3),
+      T + 'chip, post and dot follow the spec (DM Sans 600 11 name, Share Tech Mono 10.5 amount, #080808 at .88, radius 4; Daylight: a paper chip with an ink name)');
     const O = r.outlines || [];
     ok(O.length === R.length && O.every(o => o.lineWidth === 1.5 && o.alpha === 0.95 && o.fill === 0.08 && o.inset === 0.3 && o.afterBlocks), T + 'each group is ring-fenced: 1.5 px outline at .95 over the blocks, fill .08, inset .3');
     ok(O.every(o => o.group === 'iv' ? JSON.stringify(o.dash) === '[6,4]' : !(o.dash && o.dash.length)), T + 'Investments is ring-fenced with a dashed line (6 on, 4 off), the rest solid (Pedro round 1)');

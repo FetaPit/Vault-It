@@ -250,7 +250,8 @@ function hbtPaint(){
   document.querySelectorAll('#w-htypes .w-ht .ico').forEach(function(ic){if(!ic.firstChild)ic.innerHTML=hbTypeMedal(ic.parentNode.dataset.type,56);});
   var c=document.getElementById('hbt-chip');
   if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','House type: '+nm+'. Open the snapshot and change it');
-    if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeSlate(t,60,'done');if(s){ct.innerHTML=s;ct.setAttribute('data-t',t);}}}
+    // the slate and the round medallion both sit in the chip; CSS picks one (owner, 30 Nov: Daylight phone and tablet show the circle alone, smaller)
+    if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeSlate(t,60,'done');if(s){ct.innerHTML='<span class="hbt-chip-sl">'+s+'</span><span class="hbt-chip-med">'+hbTypeMedal(t,44)+'</span>';ct.setAttribute('data-t',t);}}}
   var ti=document.getElementById('hbt-title'),ht=document.querySelector('#hbt-pan .hbt-hd-tok');if(ti)ti.textContent=nm;
   if(ht&&ht.getAttribute('data-t')!==t){var s2=hbTypeSlate(t,52,'done');if(s2){ht.innerHTML=s2;ht.setAttribute('data-t',t);}}
 }

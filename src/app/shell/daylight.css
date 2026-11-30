@@ -117,20 +117,28 @@ html[data-theme="light"] #hb3d-lead .keys{stroke:#B8862E;filter:none}
 html[data-theme="light"] #hb3d-upglabel,html[data-theme="light"] #hb3d-plotlabel span{text-shadow:none;color:#3A5052}
 /* Net worth in 3D (the net worth card and its progress blocks) shares the stage: the same golden hour sky in Daylight, its own HUD in Daylight
    ink. The engine (src/app/nw3d/engine.js) draws the ground glow, grid and the loose labels to match; blocks, label plates and figures stay. */
-html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-stage{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--line2:#A2BBB8;
+html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-stage,html[data-theme="light"] #cf3d-stage,html[data-theme="light"] #bd3d-stage{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--line2:#A2BBB8;
   --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--scan:none;--dglow:none;--popglow:none;background-color:#F6EFDD;
   background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
-html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
-html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
-html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible{outline-color:#185550}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button,html[data-theme="light"] #cf3d-stage .nw3d-hud button,html[data-theme="light"] #bd3d-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover,html[data-theme="light"] #cf3d-stage .nw3d-hud button:hover,html[data-theme="light"] #bd3d-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible,html[data-theme="light"] #cf3d-stage .nw3d-hud button:focus-visible,html[data-theme="light"] #bd3d-stage .nw3d-hud button:focus-visible{outline-color:#185550}
 /* v0.96 colour tune (owner, 29 Nov 2026: "change the colours of the networth 3d builder and networth over time catogories so they are more
    distinct and complimentary to the daylight mode. Keep the catagory colours within the same shade like red, for debt etc. But tweak the
    valhes so it looks classier and more clear"): Daylight category colours, each in its Night hue family, deeper and calmer, every pair at least
    12 apart (CIEDE2000) and each at least 3:1 on the golden hour sky and on paper. Read by Net worth in 3D (nw3d/app.js), its progress blocks
    (nw3d/engine.js PAL_D, the same values) and Net worth over time (overview.js drawChart and its legend). Night has none of these. */
-html[data-theme="light"]{--nwc-cash-rgb:74 138 62;--nwc-bizcash-rgb:176 82 46;--nwc-deposit-rgb:29 107 110;--nwc-stocks-rgb:30 100 70;--nwc-metals-rgb:142 120 38;
-  --nwc-crypto-rgb:58 126 156;--nwc-inv-rgb:110 86 160;--nwc-debt-rgb:176 48 60;--nwc-debt2-rgb:122 31 43;--nwc-liabval-rgb:176 108 20;--nwc-owed-rgb:47 90 158;
-  --nwc-other-rgb:106 108 110;--nwc-nw-rgb:29 107 110;--nwc-inc-rgb:142 120 38;--nwc-nw:#1D6B6E;--nwc-debt:#B0303C;--nwc-inc:#8E7826}
+html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--nwc-deposit-rgb:0 134 138;--nwc-stocks-rgb:6 107 87;--nwc-metals-rgb:149 124 0;
+  --nwc-crypto-rgb:28 130 190;--nwc-inv-rgb:122 79 208;--nwc-debt-rgb:215 38 61;--nwc-debt2-rgb:154 23 48;--nwc-liabval-rgb:184 106 0;--nwc-owed-rgb:47 95 207;
+  --nwc-other-rgb:107 112 117;--nwc-nw-rgb:0 134 138;--nwc-inc-rgb:149 124 0;--nwc-nw:#00868A;--nwc-debt:#D7263D;--nwc-inc:#957C00;
+  --cat-ce:#C8234A;--cat-ve:#D0561A;--cat-cn:#AA7300;--cat-vn:#858000;--cat-sv:#1A8C4D;--cat-iv:#0F8A82;
+  --cat-ce-tx:#C42349;--cat-ve-tx:#A54A1C;--cat-cn-tx:#845F08;--cat-vn-tx:#686908;--cat-sv-tx:#177444;--cat-iv-tx:#0E726D}
+/* v0.96 Daylight pass (owner, 30 Nov 2026: "adjust the X values and make them more clear and vibrant to suit daylight mode ... The non-committed
+   expenses, committed expenses, variable ... the budget colour scheme, also needs to change just to daylight mode"): the net worth categories above
+   keep their hue families with more colour, and the six budget groups get their own Daylight colours (--cat-*, read through CF_GROUPS in
+   shell/state.js wherever a group shows: bars, chips, tiles, the flow and the 3D blocks) plus a deeper text colour each (--cat-*-tx, >= 4.5:1 on
+   paper and on the golden hour sky). Every fill is >= 3:1 on the sky and on paper, the blocks' lit top face included; every pair of net worth
+   categories is >= CIEDE2000 13 apart, every pair of budget groups >= 15. Night has none of these. */
 /* the Liabilities and Wealth inventory viewers (the full viewer and the tile's live view) stand in the House Builder's golden hour light in
    Daylight (owner: "the same style as the house builder viewport"); item-3d.js I3D_ENV.day draws the ground to match. The saved still pictures
    on the tiles keep the stage they were drawn with. */
@@ -139,4 +147,23 @@ html[data-theme="light"] .inv-stage.i3d-stage,html[data-theme="light"] .wi-img-a
 html[data-theme="light"] .i3d-stage .i3d-cap{text-shadow:none}
 html[data-theme="light"] .i3d-stage .inv-empty{color:#3A5052}
 html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,251,250,.92);color:#0B1F22;border:1px solid rgba(24,85,80,.18)}
+/* v0.96 Daylight pass (owner, 30 Nov 2026: "not all of the viewports are in daylight mode ... the cache tab, that viewport needs to be daylight"):
+   the cash and precious metals stages stand in the House Builder's golden hour light in Daylight too (cash-metals-3d.js draws the floor to match).
+   The account flags become paper plates with ink text; the amount keeps its brand colour, deepened toward the ink so it reads on paper. */
+html[data-theme="light"] .scene.v3-on{color-scheme:light;--scan:none;--dglow:none;--popglow:none;--teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--text:#0B1F22;--muted:#3A5052;
+  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);
+  background:var(--stage-bg);background-color:#F6EFDD}
+html[data-theme="light"] .scene.v3-on::after,html[data-theme="light"] .scene.v3-on::before{background-image:none}
+html[data-theme="light"] .scene.v3-on .v3-chip{background:rgba(248,251,250,.95);color:#0B1F22;box-shadow:0 4px 12px -8px rgba(0,60,58,.45)}
+html[data-theme="light"] .scene.v3-on .v3-chip-s,html[data-theme="light"] .scene.v3-on .v3-chip-r{color:#3A5052;opacity:1}
+html[data-theme="light"] .scene.v3-on .v3-chip-a{color:color-mix(in srgb,var(--bc) 55%,#0B1F22)}
+/* the tile's still picture redrawn in Daylight (item-3d.js i3dDayPaint) is transparent round the model and its ground: the golden hour sky is behind it */
+html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#F6EFDD;background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
+/* on the Daylight tile picture the "3D" badge and the expand button are paper with deep teal, as the House Builder's controls (Night unchanged) */
+html[data-theme="light"] .wi-img-area .i3d-badge{background:rgba(248,251,250,.92)!important;color:#185550!important;border-color:rgba(24,85,80,.35)!important}
+html[data-theme="light"] .wi-img-area .i3d-badge[aria-pressed="true"]{background:#DDEFE8!important;border-color:#185550!important}
+html[data-theme="light"] .wi-img-area .inv-exp{background:rgba(248,251,250,.92);color:#185550;border-color:rgba(24,85,80,.35)}
+html[data-theme="light"] .wi-img-area .inv-exp:hover{background:#FFFFFF;border-color:#185550}
+html[data-theme="light"] .wi-tile .wi-del{background:rgba(248,251,250,.92);color:#B0202E;border:1px solid rgba(176,32,46,.35)}
+html[data-theme="light"] .wi-tile .wi-del:hover{background:#FFFFFF;color:#8E1823;border-color:#B0202E}
 </style>

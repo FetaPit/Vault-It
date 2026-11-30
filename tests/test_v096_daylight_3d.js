@@ -60,8 +60,9 @@ const SKY = ['#FFF6DD', '#F6EFDD', '#E7EFEA', '#DCEAE6'];
 const C_PAL = { brick: [0.4, 0.79, 0.73], tile: [0.29, 0.62, 0.66], edge: [0.22, 0.38, 0.35], fog: [0.93, 0.92, 0.85, 0.38], shMin: 0.74, edgeK: 0.3 };   // v0.96 colour tune: lighter shading
 const N_PAL = { brick: [0.267, 0.753, 0.725], tile: [0.2, 0.62, 0.74], edge: [0.01, 0.1, 0.1], shMin: 0.5, edgeK: 0.62 };   // Night (hb3d/brand.js BRAND_C), unchanged
 // the Daylight category colours (shell/daylight.css --nwc-*) and the Night tokens they replace in Daylight (tokens.css, the stage block)
-const NWC = { cash: '#4A8A3E', bizcash: '#B0522E', deposit: '#1D6B6E', stocks: '#1E6446', metals: '#8E7826', crypto: '#3A7E9C', inv: '#6E56A0', debt: '#B0303C', liabval: '#B06C14', owed: '#2F5A9E', other: '#6A6C6E' };
-const NWC_SERIES = { nw: '#1D6B6E', debt: '#B0303C', inc: '#8E7826' }, NWC_DEBT2 = '#7A1F2B';
+// v0.96 Daylight pass (owner, 30 Nov 2026: "make them more clear and vibrant to suit daylight mode"): the same hue families with more colour
+const NWC = { cash: '#2A8D38', bizcash: '#D4501E', deposit: '#00868A', stocks: '#066B57', metals: '#957C00', crypto: '#1C82BE', inv: '#7A4FD0', debt: '#D7263D', liabval: '#B86A00', owed: '#2F5FCF', other: '#6B7075' };
+const NWC_SERIES = { nw: '#00868A', debt: '#D7263D', inc: '#957C00' }, NWC_DEBT2 = '#9A1730';
 const NIGHT_CAT = { cash: '#3ECF8E', deposit: '#44C0B9', debt: '#E05C5C' };
 const PAPER = '#F8FBFA', PLATE_ON = { r: 223, g: 226, b: 225, a: 1 };   // the Daylight label plate (paper at .9) at its darkest, over black
 // CIEDE2000 (Sharma, Wu and Dalal 2005), sRGB D65
@@ -234,7 +235,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
 
   // ── 5. the Daylight category colours (v0.96 colour tune): distinct, readable, in use; Night as before ──
   const keys = Object.keys(NWC);
-  ok(keys.every(k => nd.tokens[k] === [hex(NWC[k]).r, hex(NWC[k]).g, hex(NWC[k]).b].join(' ')) && nd.tokens.debt2 === '122 31 43', 'Daylight: the category colours are the tuned ones (' + keys.map(k => k + ' ' + NWC[k]).join(', ') + ')');
+  ok(keys.every(k => nd.tokens[k] === [hex(NWC[k]).r, hex(NWC[k]).g, hex(NWC[k]).b].join(' ')) && nd.tokens.debt2 === '154 23 48', 'Daylight: the category colours are the tuned ones (' + keys.map(k => k + ' ' + NWC[k]).join(', ') + ')');
   ok(Object.values(nn.tokens).every(v => v === ''), 'Night: no Daylight category colours on the stage (' + JSON.stringify(nn.tokens).slice(0, 60) + ')');
   let worstDE = { d: 99 }; for (let i = 0; i < keys.length; i++) for (let j = i + 1; j < keys.length; j++) { const dd = de00(hex(NWC[keys[i]]), hex(NWC[keys[j]])); if (dd < worstDE.d) worstDE = { d: dd, p: keys[i] + '/' + keys[j] }; }
   ok(worstDE.d >= DE_MIN, 'Daylight: every pair of categories is at least CIEDE2000 ' + DE_MIN + ' apart (closest ' + worstDE.p + ' ' + worstDE.d.toFixed(1) + ')');

@@ -267,7 +267,7 @@ function cfBuildSvg(m,big){
   });
   // -- nodes
   // every label is a black chip (v0.7 E4 labels, owner 1 Nov; Pedro C4): #080808 at .88, 1 px stroke in the category colour at .5, 4 px radius, 4 px 6 px padding;
-  // name DM Sans 600 11 px #E8E8E8, amount Share Tech Mono 10.5 px in the category colour. Sized from measured text, so it needs no layout; black in Daylight too.
+  // name DM Sans 600 11 px #E8E8E8, amount Share Tech Mono 10.5 px in the category colour. Sized from measured text, so it needs no layout. Daylight (v0.96 Daylight pass): a paper chip, ink name (cashflow.css).
   var _cx2=null;try{_cx2=document.createElement('canvas').getContext('2d');}catch(e){}
   function tw(t,f){try{_cx2.font=f;var w=_cx2.measureText(t).width;if(w>0)return w;}catch(e){}return String(t).length*(/mono/i.test(f)?6.5:6.3);}
   function chip(x,cy,anchor,name,amt,col,nameCol){
@@ -283,7 +283,7 @@ function cfBuildSvg(m,big){
     var h=Math.max(4,s.amt*k),nin='';
     nin+='<rect class="cf-bar" x="'+XS+'" y="'+sy.toFixed(1)+'" width="'+nodeW+'" height="'+h.toFixed(1)+'" style="fill:'+s.col+'" fill-opacity=""'+(s.dash?.5:.9)+'"/>';
     nin+=lead(XS,XS-6,sy+h/2,s.col);
-    nin+=chip(XS-8,sy+Math.max(h/2,MINSLOT/2),'end',cfShort(s.name,24),cfMoney(s.amt)+' ('+pct(s.amt)+')',s.dash?'rgb(138,147,166)':s.col);
+    nin+=chip(XS-8,sy+Math.max(h/2,MINSLOT/2),'end',cfShort(s.name,24),cfMoney(s.amt)+' ('+pct(s.amt)+')',s.dash?'var(--cf-short,rgb(138,147,166))':s.col);
     out+=nd('s'+si,s.name,s.amt,s.col,0,'',nin);   // Shortfall: an rgb() grey, which Daylight does not remap, so its chip keeps the Night colour
     sy+=Math.max(s.amt*k,MINSLOT)+gapSrc;
   });
@@ -640,7 +640,7 @@ function bdRenderMortgage(){
   if(!bdMortgageShown()){host.innerHTML='';return;}
   var L=bdMortgageLines(),pay=bdMortgagePay(),rate=window.VI_CURRENCY_RATE||1,over=bdMortgageOverPay(),left=bdState().left;
   var val=L.length===1&&pay>0?String(Math.round(pay*rate*100)/100):'';
-  var h='<div class="ov-chart-card bd-mtg" id="bd-mtg"><div class="bd-mtg-hd"><span class="bd-mtg-ic">'+bdIcon('house',22,'var(--coral)')+'</span><b>Mortgage</b><span class="bd-mtg-sub">· per month</span>'+(pay>0?'<span class="bd-mtg-sum">'+cfMoney(pay)+'</span>':'')+'</div>'
+  var h='<div class="ov-chart-card bd-mtg" id="bd-mtg"><div class="bd-mtg-hd"><span class="bd-mtg-ic">'+bdIcon('house',22,'var(--cat-ce,var(--coral))')+'</span><b>Mortgage</b><span class="bd-mtg-sub">· per month</span>'+(pay>0?'<span class="bd-mtg-sum">'+cfMoney(pay)+'</span>':'')+'</div>'
     +'<p class="bd-mtg-ex">Your monthly mortgage payment. The House Builder uses it to show how much of your home you own.</p>';
   if(L.length>1)h+='<p class="bd-mtg-note">From '+L.length+' Budget lines. Edit them in Rent / Mortgage below.</p>';
   else h+='<div class="bd-mtg-row"><label class="bd-mtg-lbl" for="bd-mtg-amt">Monthly payment</label><input type="number" id="bd-mtg-amt" class="al-inp" min="0" step="0.01" inputmode="decimal" placeholder="£/mo" value="'+cfEsc(val)+'" onkeydown="if(event.key===\'Enter\')bdSaveMortgage()"><button type="button" class="btn-add-data" id="bd-mtg-save" onclick="bdSaveMortgage()">'+(L.length?'Save':'Add mortgage')+'</button></div>';

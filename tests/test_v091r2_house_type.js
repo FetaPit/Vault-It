@@ -57,7 +57,8 @@ const OVL = '#welcome-overlay{display:none!important}';
         txt: c.textContent.replace(/\s+/g, ' ').trim(), slate: !!c.querySelector('svg.wt-svg'), bar: hit(cr, br), guide: hit(cr, gr), tag: c.tagName,
         expanded: c.getAttribute('aria-expanded'), h: cr.height, small,
         bg: getComputedStyle(c).backgroundColor, bgi: getComputedStyle(c).backgroundImage, bw: ['Top','Right','Bottom','Left'].map(x => getComputedStyle(c)['border' + x + 'Width']).join(','), bsh: getComputedStyle(c).boxShadow, bf: getComputedStyle(c).backdropFilter,
-        tok: (() => { const k = c.querySelector('svg.wt-svg'); return k ? k.getBoundingClientRect().width : 0; })() };
+        tok: (() => { const k = [...c.querySelectorAll('svg.wt-svg')].find(x => x.getBoundingClientRect().width > 0); return k ? k.getBoundingClientRect().width : 0; })(),
+        slateVis: !!(c.querySelector('.hbt-chip-sl') && c.querySelector('.hbt-chip-sl').getBoundingClientRect().width > 0), medVis: !!(c.querySelector('.hbt-chip-med svg.hbt-medal') && c.querySelector('.hbt-chip-med svg.hbt-medal').getBoundingClientRect().width > 0) };
     });
     ok(chip && chip.inScene && chip.vis && chip.tag === 'BUTTON', t + 'R13 a chip button sits in the viewport');
     ok(chip && chip.dr >= 0 && chip.dr <= 24 && chip.dt >= 0 && chip.dt <= 24, t + 'R13 chip is top right (' + (chip && chip.dr) + ',' + (chip && chip.dt) + ')');
@@ -67,7 +68,10 @@ const OVL = '#welcome-overlay{display:none!important}';
 
     // owner, 29 Nov: "remove the background card on the house builder section and make icon larger": the chip floats, no card; icon 34 -> 60 px
     ok(chip && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(chip.bg) && chip.bgi === 'none' && /^0px(,0px){3}$/.test(chip.bw) && chip.bsh === 'none' && (!chip.bf || chip.bf === 'none'), t + 'chip has no background, border, shadow or blur (' + (chip && [chip.bg, chip.bw, chip.bsh, chip.bf]) + ')');
-    ok(chip && chip.tok >= 56, t + 'chip icon is larger, at least 56 px wide (was 34) (' + (chip && chip.tok) + ')');
+    // owner, 30 Nov: "the icon in the top right of the House Builder tab needs to be smaller on tablet and mobile and not be on a slate, just be the circle":
+    // phone and tablet, Night and Daylight, show the round medallion alone (as in the Change house type grid), smaller; desktop keeps the 60 px slate
+    if (w < 1024) ok(chip && chip.medVis && !chip.slateVis && chip.tok >= 36 && chip.tok <= 48 && chip.h >= 44, t + 'chip shows the circle alone, no slate, smaller (' + (chip && [chip.tok, chip.slateVis, chip.medVis, chip.h]) + ')');
+    else ok(chip && chip.tok >= 56 && chip.slateVis && !chip.medVis, t + 'chip icon is larger, at least 56 px wide (was 34) (' + (chip && chip.tok) + ')');
 
     // R13 + R14: tap opens the panel
     await p.click('#hbt-chip').catch(() => {}); await p.waitForTimeout(400);

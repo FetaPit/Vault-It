@@ -146,7 +146,7 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 .bd-mtg-hd b{font-weight:700}
 .bd-mtg-ic{display:inline-flex}
 .bd-mtg-sub{color:var(--t3);font-family:'DM Sans',sans-serif;font-size:max(.55rem,var(--vi-fs-1))}
-.bd-mtg-sum{margin-left:auto;font-family:'Share Tech Mono',monospace;color:var(--coral)}
+.bd-mtg-sum{margin-left:auto;font-family:'Share Tech Mono',monospace;color:var(--cat-ce-tx,var(--coral))}
 .bd-mtg-ex,.bd-mtg-note{margin:6px 0 0;font-size:max(.55rem,var(--vi-fs-1));line-height:1.5;color:var(--t2)}
 .bd-mtg-note{color:var(--t3)}
 .bd-mtg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}

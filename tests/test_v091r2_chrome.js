@@ -69,12 +69,15 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     // ── R25 / R26: Daylight page background, header ──
     const d = await p.evaluate(() => { const nav = getComputedStyle(document.getElementById('topnav')), body = getComputedStyle(document.body);
       const q = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width ? getComputedStyle(e).color : null; };
-      return { navBg: nav.backgroundColor, body: body.backgroundColor, tab: q('#topnav .tab-btn .nav-tab-label') || q('#topnav .tab-btn'), nw: q('#nav-nw'), wm: q('#topnav .logo.wm'), hdr: document.documentElement.getAttribute('data-hdr') }; });
+      return { navBg: nav.backgroundColor, body: body.backgroundColor, tab: q('#topnav .tab-btn .nav-tab-label') || q('#topnav .tab-btn'), nw: q('#nav-nw'), wm: q('#topnav .logo.wm'), hdr: document.documentElement.getAttribute('data-hdr') , icons: [...document.querySelectorAll('#vi-tabs .tab-btn:not([hidden])')].map(t => { let e = t.parentElement, bg = null; while (e && !bg) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) bg = c; e = e.parentElement; } return [t.dataset.tab, getComputedStyle(t.querySelector('.vi-ic')).color, bg]; }), wmB: getComputedStyle(document.querySelector('#topnav .logo.wm')).color, wmIt: getComputedStyle(document.querySelector('#topnav .logo.wm b')).color }; });
     if (theme === 'light') {
       const s = hsl(d.body);
       ok(s.s >= 0.1 && s.s <= 0.25 && s.l >= 0.93 && s.l <= 0.97, T + 'Daylight page background is off white with a faint teal (owner, 29 Nov: #F1F5F4) (' + d.body + ', S ' + s.s.toFixed(2) + ', L ' + s.l.toFixed(2) + ')');
-      ok(d.navBg === 'rgb(8, 8, 8)', T + 'the Daylight header is the Night header, dark (' + d.navBg + ')');
-      ok(d.tab && contrast(d.tab, d.navBg) >= 4.5 && contrast(d.nw, d.navBg) >= 4.5 && contrast(d.wm, d.navBg) >= 4.5, T + 'header text reads on the dark bar (tab ' + d.tab + ', net worth ' + d.nw + ', wordmark ' + d.wm + ')');
+      // owner, 30 Nov 2026: "the icons on the top, the menu tab, create a daylight version of those" (replaces R26, the Night header in Daylight)
+      ok(d.navBg !== 'rgb(8, 8, 8)' && hsl(d.navBg).l > 0.9, T + 'the Daylight header is light (' + d.navBg + ')');
+      ok(d.tab && contrast(d.tab, d.navBg) >= 4.5 && contrast(d.nw, d.navBg) >= 4.5 && contrast(d.wm, d.navBg) >= 4.5, T + 'header text reads on the light bar (tab ' + d.tab + ', net worth ' + d.nw + ', wordmark ' + d.wm + ')');
+      ok(d.icons.length >= 7 && d.icons.every(x => contrast(x[1], x[2]) >= 3), T + 'every tab icon keeps its colour role and reads on the light tab bar, AA 3:1 (' + d.icons.map(x => x[0] + ' ' + contrast(x[1], x[2]).toFixed(1)).join(', ') + ')');
+      ok(d.wmB === 'rgb(11, 31, 34)' && (([r, g, bl]) => g > r * 2 && bl > r * 2)(d.wmIt.match(/[\d.]+/g).map(Number)) && contrast(d.wmIt, d.navBg) >= 4.5, T + 'wordmark: Vault in ink, It in teal (' + d.wmB + ', ' + d.wmIt + ')');
     } else ok(d.navBg === 'rgb(8, 8, 8)' && !d.hdr, T + 'Night header is unchanged (' + d.navBg + ')');
     ok(p.errs.length === 0, T + 'no page errors ' + p.errs.slice(0, 1));
 
@@ -128,10 +131,10 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     await ctx.close();
   }
 
-  // ?hdr=paper keeps the paper header in Daylight, so the owner can compare
-  { const p = await open(b, 1100, 900, 'light', { q: '?hdr=paper' });
+  // ?hdr=night shows the old Night header in Daylight (R26), so the owner can compare
+  { const p = await open(b, 1100, 900, 'light', { q: '?hdr=night' });
     const nb = await p.evaluate(() => getComputedStyle(document.getElementById('topnav')).backgroundColor);
-    ok(nb !== 'rgb(8, 8, 8)' && hsl(nb).l > 0.6, '?hdr=paper keeps the paper header in Daylight (' + nb + ')');
+    ok(nb === 'rgb(8, 8, 8)', '?hdr=night shows the Night header in Daylight (' + nb + ')');
     await p.context().close(); }
 
   // reduced motion: the dial stays still, the switch has no transition, the card has no animation on the photo

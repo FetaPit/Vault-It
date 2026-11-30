@@ -25,7 +25,7 @@ function labColD(col){var k=col.join(","),h=LABD[k];if(h)return h;
 /* build/intro timings, ms (owner, 2 Nov: all 3D build animations were too fast, slowed by 100%: every duration doubled) */
 var NW_D={drop:1400,flash:2000,leave:1800,dropStep:120,subStep:80,stack:1400,stackStep:90,pileMs:1800,goMs:1700,spread:4200,cellStep:140,land:1000};
 var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
-/* Night palette (nwPal dark). 3D viewports keep the Night look in Daylight too (owner, 30 Oct), except the net worth scenes since v0.96 (PAL_D below). */
+/* Night palette (nwPal dark). Since the v0.96 Daylight pass (owner, 30 Nov 2026: every viewport in Daylight) every scene here takes PAL_D in Daylight. */
 var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
 /* v0.96 Daylight (owner, 29 Nov 2026, "Golden hour lite"): the net worth scenes stand in the house builder's golden hour light. Only the ground
    (cream pad, soft teal grid, a deeper gold line) and the words drawn straight on the sky (month names, TODAY) change, to ink that reads at 4.5:1
@@ -34,7 +34,7 @@ var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,
    shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
    (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
    (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
-var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[29,107,110],debt:[176,48,60],inc:[142,120,38],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[149,124,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
   plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
 var PAL=PAL_N;
 function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
@@ -106,10 +106,13 @@ function drawBox(c,P,g,PL,col,fillA,edgeA,edgeK){
     c.beginPath();c.moveTo(s[0][0],s[0][1]);for(var k=1;k<4;k++)c.lineTo(s[k][0],s[k][1]);c.closePath();
     c.fillStyle=rgba(cc,fillA);c.fill();c.strokeStyle=rgba(mix(col,PAL.edgeMix,edgeK),edgeA);c.lineWidth=1;c.stroke()});
 }
-function ground(c,P,st,halfX,z0,z1,red,ts,rm,spacing){
-  var i,c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
+function glowPad(c,P,st,halfX,z0,z1){
+  var c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
   var R=c0[3]*Math.max(70,halfX*1.15),gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,rgba(PAL.glow,PAL.glowA));gr.addColorStop(1,rgba(PAL.glow,0));
   c.fillStyle=gr;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.restore();
+}
+function ground(c,P,st,halfX,z0,z1,red,ts,rm,spacing,noGlow){   /* noGlow: the caller drew the glow already (glowPad), under what hangs below the floor */
+  var i;if(!noGlow)glowPad(c,P,st,halfX,z0,z1);
   c.lineWidth=1;var nx=Math.ceil((halfX+12)/spacing),gz0=z0-12,gz1=z1+12,A,B;
   for(i=-nx;i<=nx;i++){c.strokeStyle=rgba(PAL.grid,PAL.gridA*(1-Math.abs(i)/(nx+1.5)));A=P.pt(i*spacing,0,gz0);B=P.pt(i*spacing,0,gz1);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
   for(var z=Math.ceil(gz0/spacing)*spacing;z<=gz1;z+=spacing){c.strokeStyle=rgba(PAL.grid,PAL.gridA*.8);A=P.pt(-nx*spacing,0,z);B=P.pt(nx*spacing,0,z);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
@@ -257,9 +260,12 @@ function makeNW(cv,o){
     boxes=boxes.filter(function(b){return !(b.leave&&ts-b.leave>=900)});
     function paint(g){var col=g.fl>0?mix(g.col,PAL.flash,g.fl):g.col;if(hover===g.k)col=mix(col,PAL.flash,.45);drawBox(c,P,g,PL,col,(PAL.fa+.08*PL)*g.al,(.62+.3*PL)*g.al,PAL.edgeK)}
     c.save();
+    /* v0.96 Daylight pass (Pedro: the debts hanging below read 1.5:1 under the cream glow): in Daylight the glow goes down first, under the
+       debt blocks, so what you owe keeps its colour through the floor; Night paints as before */
+    var DYg=PAL===PAL_D;if(DYg)glowPad(c,P,st,box.x,box.z0,box.z1);
     items.forEach(function(g){if(g.dir<0)paint(g)});
     var red=net<0;
-    ground(c,P,st,box.x,box.z0,box.z1,red,ts,rm,12);
+    ground(c,P,st,box.x,box.z0,box.z1,red,ts,rm,12,DYg);
     /* column names on the floor, staggered when they would collide: the back row's behind the stacks, the front row's in front */
     var lf=clamp(cw*.022,10,12),lines={};
     function names(back){c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="alphabetic";
@@ -502,13 +508,14 @@ function makeTreeMap(cv,o){
       cx.fillStyle=rgba(r.g.col,1);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1});
     todo.forEach(function(t){var r=t.r,c=t.c,a=t.a,o=t.o,name=t.name,amt=t.amt,nw=t.nw,rise=t.rise;
       if(t.none){flags.push({group:r.g.key,name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:null,raise:0,amountOnly:true,worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:null});return}
-      cx.globalAlpha=a;cx.beginPath();if(cx.roundRect)cx.roundRect(c.x+.5,c.y+.5,c.w-1,c.h-1,4);else cx.rect(c.x+.5,c.y+.5,c.w-1,c.h-1);cx.fillStyle='rgba(8,8,8,0.88)';cx.fill();cx.strokeStyle=rgba(r.g.col,.5);cx.lineWidth=1;cx.stroke();
+      var DY=PAL===PAL_D,CF=DY?PAL.plate:'rgba(8,8,8,0.88)',CN=DY?PAL.hoverInk:'#E8E8E8',CA=DY?labColD(r.g.col):rgba(r.g.col,1);   /* Daylight (owner, 30 Nov 2026: "the budget ... viewport needs to be daylight"): the chip is a paper plate, ink name, the amount in its group colour deepened to 4.5:1 */
+      cx.globalAlpha=a;cx.beginPath();if(cx.roundRect)cx.roundRect(c.x+.5,c.y+.5,c.w-1,c.h-1,4);else cx.rect(c.x+.5,c.y+.5,c.w-1,c.h-1);cx.fillStyle=CF;cx.fill();cx.strokeStyle=rgba(r.g.col,.5);cx.lineWidth=1;cx.stroke();
       cx.textBaseline='middle';cx.textAlign='left';var ty=c.y+c.h/2+.5,tx=c.x+PX;
       var im=icoImg(cfIcon(r.g.key),rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
-      if(!c.only){cx.font=NF;cx.fillStyle='#E8E8E8';cx.fillText(name+' \u00b7 ',tx,ty);tx+=nw}
-      cx.font=AF;cx.fillStyle=rgba(r.g.col,1);cx.fillText(amt,tx,ty);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1;   // the dot again on the chip's corner, so the anchor shows
+      if(!c.only){cx.font=NF;cx.fillStyle=CN;cx.fillText(name+' \u00b7 ',tx,ty);tx+=nw}
+      cx.font=AF;cx.fillStyle=CA;cx.fillText(amt,tx,ty);cx.fillStyle=rgba(r.g.col,1);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1;   // the dot again on the chip's corner, so the anchor shows
       flags.push({group:r.g.key,icon:cfIcon(r.g.key),name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
-        worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:{fill:'rgba(8,8,8,0.88)',stroke:.5,radius:4,padX:PX,padY:PY,nameFont:NF,amtFont:AF,nameCol:'#E8E8E8',post:1,dot:3}})});
+        worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:{fill:CF,stroke:.5,radius:4,padX:PX,padY:PY,nameFont:NF,amtFont:AF,nameCol:CN,amtCol:CA,post:1,dot:3}})});
     self._flags=flags;
     var lf=clamp(cw*.02,9,12);   // the caption's size (it was set by the floor labels this replaces)
     tag(cx,cw,"MONTHLY INCOME",fmt(total),false,null);
@@ -526,7 +533,7 @@ function makeTreeMap(cv,o){
   cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!e.buttons)pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerdown",function(e){pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&hover){hover=null;if(o.onPick)o.onPick(null);S.kick()}});
-  var S=stage(cv,o,draw);self._narrow=S.cw<520;
+  var S=stage(cv,o,draw,true);self._narrow=S.cw<520;   /* v0.96 Daylight pass (owner, 30 Nov 2026): the cash flow and budget tree map stand in the golden hour light too */
   return self;
 }
 window.ViNW3D={nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
