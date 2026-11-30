@@ -234,6 +234,8 @@ function renderAchievements(){
 function viRoadmapGate(){
   var locked=false;try{locked=typeof viPro==='function'&&!viPro()&&typeof viPaid==='function'&&viPaid();}catch(e){}
   var g=document.getElementById('wr-pro-gate');if(g)g.style.display=locked?'':'none';
+  var og=document.getElementById('ov-roadmap-gate');if(og)og.style.display=locked?'':'none';   // the dashboard copy of the roadmap card is Pro too (owner, 30 Nov 2026)
+  document.documentElement.classList.toggle('vi-roadmap-locked',locked);
   var t=document.getElementById('tab-achievements');if(t)t.classList.toggle('vi-wr-locked',locked);
 }
 function wrFilter(k){var c=document.getElementById('wr-collection');if(c)c.setAttribute('data-f',k);renderAchievements();}

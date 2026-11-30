@@ -86,8 +86,8 @@ function viPro() {
 }
 function viCan(f) { if (f === 'design' || f === 'aimodel') return viPro(); return true; }
 // the AI screenshot reader's monthly allowance, as the server applies it (supabase/functions/portfolio-vision; owner, 30 Nov 2026): 3 with no plan, 10 on Vaulter,
-// 30 on Pro (Pioneer, or a tester who keeps Pro), 10 on a Lifetime licence (the owner has not raised it: Lifetime is Pro but keeps the smaller allowance)
-function viShotAllowance() { var t = viTierId(); return t === 'none' ? '3 screenshot reads a month (10 on ' + VI_PLANS.monthly.name + ', 30 on ' + VI_PLANS.annual.name + ')' : t === 'founder' ? '10 screenshot reads a month' : viPro() ? '30 screenshot reads a month' : '10 screenshot reads a month'; }
+// 30 on Pro (Pioneer, Lifetime, or a tester who keeps Pro)
+function viShotAllowance() { return viTierId() === 'none' ? '3 screenshot reads a month (10 on ' + VI_PLANS.monthly.name + ', 30 on ' + VI_PLANS.annual.name + ')' : viPro() ? '30 screenshot reads a month' : '10 screenshot reads a month'; }
 // a design tool: true (and it says why) when this account may not use it
 function viGateDesign(f) {
   if (viBlockEdit()) return true;

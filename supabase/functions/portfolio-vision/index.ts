@@ -10,7 +10,7 @@
 // shares-from-value maths happen in the app via the stock-quotes function.
 //
 // Secrets: ANTHROPIC_API_KEY (required), VISION_MODEL (optional, default claude-sonnet-5-5),
-//          VISION_MONTHLY_FREE / VISION_MONTHLY_VAULTER / VISION_MONTHLY_PIONEER / VISION_MONTHLY_FOUNDER (optional, defaults 3 / 10 / 30 / 10).
+//          VISION_MONTHLY_FREE / VISION_MONTHLY_VAULTER / VISION_MONTHLY_PIONEER / VISION_MONTHLY_FOUNDER (optional, defaults 3 / 10 / 30 / 30).
 // Deploy with --no-verify-jwt (the function checks the user's token itself).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
@@ -21,7 +21,7 @@ const API_KEY      = Deno.env.get('ANTHROPIC_API_KEY') ?? ''
 const MODEL        = Deno.env.get('VISION_MODEL') ?? 'claude-sonnet-5-5'
 const WORKSPACE    = Deno.env.get('ANTHROPIC_WORKSPACE_ID') ?? ''   // only needed when the API key is not scoped to one workspace
 const cap = (k: string, d: number) => { const n = parseInt(Deno.env.get(k) ?? '', 10); return n >= 0 ? n : d }
-const MONTHLY = { free: cap('VISION_MONTHLY_FREE', 3), vaulter: cap('VISION_MONTHLY_VAULTER', 10), pioneer: cap('VISION_MONTHLY_PIONEER', 30), founder: cap('VISION_MONTHLY_FOUNDER', 10) }
+const MONTHLY = { free: cap('VISION_MONTHLY_FREE', 3), vaulter: cap('VISION_MONTHLY_VAULTER', 10), pioneer: cap('VISION_MONTHLY_PIONEER', 30), founder: cap('VISION_MONTHLY_FOUNDER', 30) }
 const MAX_IMAGES   = 4
 const MAX_B64      = 2_800_000            // ≈ 2 MB per image after base64
 const TYPES        = ['image/jpeg', 'image/png', 'image/webp']
@@ -113,7 +113,7 @@ async function handle(req: Request): Promise<Response> {
   }
 
   // Allowance by plan (owner, 30 Nov 2026: 10 reads a month on Vaulter, 30 on Pro). Pro = Pioneer, or a tester who keeps Pro (profiles.pro_kept, migration 015).
-  // Lifetime (is_founder) stays at 10: the smaller allowance, so claiming it never gains anything. A server row with no tier (before migration 015) is treated as
+  // Lifetime (is_founder) is Pro and gets 30 too (owner, 30 Nov 2026: raised from 10). A server row with no tier (before migration 015) is treated as
   // Pioneer, as it was, so nothing is taken away from an account the server cannot place.
   let max = MONTHLY.free
   try {

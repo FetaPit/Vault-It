@@ -191,6 +191,7 @@
 [data-theme="dark"] .footer-copy>span[style*="opacity:.4"]{opacity:1!important}
 /* the full Wealth Roadmap is Pro (viRoadmapGate, achievements.js): a Vaulter sees the gate in place of the path, next steps, side quests and levels; level card and badges stay */
 #tab-achievements.vi-wr-locked #wr-roadmap-slot,#tab-achievements.vi-wr-locked .wr-pro{display:none!important}
-#wr-pro-gate .pro-gate-overlay{position:static;inset:auto;z-index:auto;margin:0 auto 16px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center}
+html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
+#ov-roadmap-gate .pro-gate-overlay,#wr-pro-gate .pro-gate-overlay{position:static;inset:auto;z-index:auto;margin:0 auto 16px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center}
 </style>
 </head>
