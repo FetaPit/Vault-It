@@ -45,8 +45,8 @@ async function tap(p, sel) {
   { // A: welcome picker, tiles in view (the sign-in house is behind the welcome)
     const p = await page(b, { signin: true });
     await p.evaluate(() => document.getElementById('w-htypes').scrollIntoView({ block: 'center' }));
-    const t0 = Date.now(); let I; while (Date.now() - t0 < 30000) { I = await p.evaluate(() => viTiles3D.info()); if (I.live.length >= 6) break; await p.waitForTimeout(300); }
-    out.welcome = { liveAfterMs: Date.now() - t0, live: I.live.length, mainThreadStartMs: Math.round((I.stats.ctorMs || 0) + (I.stats.loadMs || 0)), open: await window4s(p), tap: await tap(p, '#w-htypes .w-ht[data-type="detached"]') };
+    const t0 = Date.now(); let I; while (Date.now() - t0 < 30000) { I = await p.evaluate(() => viHomeClips.info()); if (I.tiles.filter(x => x.playing).length >= 6) break; await p.waitForTimeout(300); }   // recorded clips since 30 Nov 2026
+    out.welcome = { playingAfterMs: Date.now() - t0, playing: I.tiles.filter(x => x.playing).length, open: await window4s(p), tap: await tap(p, '#w-htypes .w-ht[data-type="detached"]') };
     out.welcome.afterTap = await window4s(p);
     await p.context().close();
   }
