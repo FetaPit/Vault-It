@@ -113,12 +113,12 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     await p.context().close();
   }
 
-  // first visit follows the device; the stored choice beats the device
-  for (const [scheme, want] of [['light', 'light'], ['dark', 'dark']]) {
+  // first visit is Night whatever the device says (owner, 30 Nov 2026; before that it followed the device); the stored choice beats the device
+  for (const [scheme, want] of [['light', 'dark'], ['dark', 'dark']]) {
     const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, colorScheme: scheme }); const p = await ctx.newPage();
     await p.addInitScript(() => { localStorage.setItem('vi_declined_demo', 'true'); }); await p.goto(INDEX); await p.waitForTimeout(700);
     const got = await p.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.getElementById('vi-theme-btn').getAttribute('aria-checked')]);
-    ok(got[0] === want && got[1] === (want === 'dark' ? 'true' : 'false'), 'first visit on a ' + scheme + ' device starts in ' + want + ' with the switch to match (' + got + ')');
+    ok(got[0] === want && got[1] === (want === 'dark' ? 'true' : 'false'), 'first visit (no saved choice) on a ' + scheme + ' device starts in ' + want + ' with the switch to match (' + got + ')');
     await ctx.close();
   }
   {

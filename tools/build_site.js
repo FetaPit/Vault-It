@@ -61,7 +61,12 @@ for (const [site, files] of Object.entries(SITE)) {
   fs.writeFileSync(path.join(dir, 'robots.txt'), ROBOTS[site]);
   fs.writeFileSync(path.join(dir, '404.html'), '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Vault-It</title><body style="margin:0;background:#04090f;color:#9bb0bd;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center"><div><div style="font-size:2rem;color:#44c0b9;margin-bottom:8px">404</div>That page does not exist. <a style="color:#44c0b9" href="/">Back to Vault-It</a></div>');
 }
-fs.writeFileSync(path.join(OUT, 'app', 'version.json'), JSON.stringify({ sha: sha(), built: new Date().toISOString() }) + '\n');
+function gitOut(args) { try { return cp.execSync('git ' + args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { return ''; } }
+// version.json: the commit, when it was built, and (when known) the branch and a version name (VI_VERSION_NAME, else the nearest tag), shown in Settings
+const stamp = { sha: sha(), built: new Date().toISOString() };
+const branch = process.env.WORKERS_CI_BRANCH || gitOut('rev-parse --abbrev-ref HEAD'); if (branch && branch !== 'HEAD') stamp.branch = branch;
+const vname = process.env.VI_VERSION_NAME || gitOut('describe --tags --abbrev=0'); if (vname) stamp.name = vname;
+fs.writeFileSync(path.join(OUT, 'app', 'version.json'), JSON.stringify(stamp) + '\n');
 // the service worker's cache is named after the commit, so a release never serves a stale shell
 const swPath = path.join(OUT, 'app', 'sw.js'); fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace('__SW_VERSION__', sha().slice(0, 12)));
 const list = (d) => fs.readdirSync(path.join(OUT, d), { recursive: true }).map(String).filter((f) => !/^models[\\/](glb|thumb)[\\/]/.test(f)).sort().join(', ');

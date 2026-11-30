@@ -131,3 +131,24 @@ function checkStreak() {
   }
 }
 
+
+// The build on screen (owner, 30 Nov 2026: "make sure it doesn't happen again"): Settings, Help and app tour shows the short commit, the
+// version name when the build has one, and the branch, read from this build's own version.json (tools/build_site.js writes it). A file
+// opened straight from disk, or a build with no stamp, says "local build". Same address as the app, so no outside host.
+function viBuildText(v) {
+  if (!v || !v.sha || v.sha === 'unknown') return 'local build';
+  var t = (v.name ? v.name + ' · ' : '') + String(v.sha).slice(0, 7);
+  if (v.branch) t += ' · ' + v.branch;
+  return t;
+}
+function viBuildPaint(v) {
+  var el = document.getElementById('set-build'); if (!el) return;
+  var t = viBuildText(v); el.textContent = 'Build: ' + t; el.setAttribute('data-build', t === 'local build' ? 'local' : 'stamped');
+}
+(function () {
+  var go = function () {
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { viBuildPaint(null); return; }
+    try { fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(viBuildPaint, function () { viBuildPaint(null); }); } catch (e) { viBuildPaint(null); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
