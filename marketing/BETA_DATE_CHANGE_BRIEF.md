@@ -14,6 +14,7 @@ This is a production change, so it goes through the normal route: a branch off `
 | `pioneer_year_after` (cNi00d…) | Pioneer yearly £79.99, 30 days free | Off | Switch on 1 Mar 2027 |
 | Other after-beta links (Vaulter £5.99/£49.99, Pioneer £9.99, Lifetime £199) | | Off | Switch on 1 Mar 2027 |
 | Beta links (Vaulter £3.99/£39.99, Pioneer £5.99, Lifetime £99) | | On | Switch off 1 Mar 2027 (was 1 Jan) |
+| Business card no-card trial (`marketing/card-trial/`) | £3.99 beta, £5.99 after | Off until released | 1 Mar 2027: beta card link off, £5.99 card link on |
 
 ## Code changes
 

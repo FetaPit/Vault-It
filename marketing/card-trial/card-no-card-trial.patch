@@ -73,10 +73,10 @@ index d953b072..3b05f501 100644
        else lead.textContent = 'Every plan opens the whole app. You pay at checkout.'; }
      var keep = document.getElementById('wall-keep');
 diff --git a/src/app/paywall/stripe-config.js b/src/app/paywall/stripe-config.js
-index 6c9eaa26..bd7bbc17 100644
+index 6c9eaa26..802c03f9 100644
 --- a/src/app/paywall/stripe-config.js
 +++ b/src/app/paywall/stripe-config.js
-@@ -24,7 +24,11 @@ var VI_STRIPE_LINKS = {
+@@ -24,7 +24,14 @@ var VI_STRIPE_LINKS = {
    pioneer_month_beta:  'https://buy.stripe.com/8x2cMZflI3IJ0ex1uu2VG0g',   // Pioneer £5.99 a month (beta)
    pioneer_month:       'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h',   // Pioneer £9.99 a month (after the beta)
    pioneer_year_after:  'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i',   // Pioneer £79.99 a year (after the beta)
@@ -85,30 +85,35 @@ index 6c9eaa26..bd7bbc17 100644
 +  // 30 Nov 2026, the business card's no-card trial (owner: "30 day free trial without putting in card details and only asked at the end"; Vaulter monthly, pause on day 30).
 +  // plink_1UhRCk9mgKf6Hntyt33l5wQq: Vaulter £3.99 a month, 30 days free, payment_method_collection if_required (no card at checkout), trial end with no card = pause.
 +  // Metadata tier vaulter / interval month, so the stripe-webhook reads it without a change. Opened only by viCardTrial (below). OFF in Stripe until this is released.
-+  vaulter_month_card:  'https://buy.stripe.com/28E9ANehE5QRbXf5KK2VG0o'
++  vaulter_month_card:  'https://buy.stripe.com/28E9ANehE5QRbXf5KK2VG0o',
++  // After the beta the card's trial carries on at the full price (owner, 30 Nov 2026: "keep it going after beta at full price").
++  // plink_1UhTkc9mgKf6HntyfgRuqI6V: Vaulter £5.99 a month (price_1UbPbt9mgKf6HntyB1fL72qQ), the same no-card 30 days and pause. OFF in Stripe until the beta closes.
++  vaulter_month_card_after: 'https://buy.stripe.com/cNiaER2yWbbb4uN3CC2VG0p'
  };
  // The one source for every plan surface and every plan name (owner, 13 Nov 2026: "Vaulter is always going to be the tier without additional pro features,
  // with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Lifetime licence, owner 12 Nov). Prices from the
-@@ -54,9 +58,16 @@ function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false')
+@@ -54,9 +61,18 @@ function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false')
  function viMoney(v) { return '£' + v.toFixed(2).replace(/\.00$/, ''); }   // £5.99, but £99 and £149, not £99.00
  function viPlanTester(plan) { return !!(VI_BETA_OPEN && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes 31 Dec 2026; after that everyone sees the full price)
  // the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter)
 -function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && viBetaTester() && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
 +// The business card's no-card trial: someone who came from vault-it.co/pete (app.vault-it.co/?trial=card, remembered as vi_trial_src) gets Vaulter monthly free
-+// for 30 days with no card, while the beta is open and only before the account has any Stripe record (vi_stripe_seen, mirrored from stripe_synced_at).
++// for 30 days with no card, only before the account has any Stripe record (vi_stripe_seen, mirrored from stripe_synced_at). It runs in and after the beta:
++// the beta link at £3.99 while the beta is open, the full-price link (£5.99) after it.
 +// After it (a card added, or a pause on day 30) every plan is charged at checkout: no second free trial (viCardDone).
 +function _viFromCard() { try { return localStorage.getItem('vi_trial_src') === 'card'; } catch (e) { return false; } }
 +function _viStripeSeen() { try { return localStorage.getItem('vi_stripe_seen') === 'true'; } catch (e) { return true; } }
-+function viCardTrial() { return !!(VI_BETA_OPEN && VI_STRIPE_LINKS.vaulter_month_card && _viFromCard() && !_viStripeSeen()); }
++function _viCardLink() { return VI_STRIPE_LINKS[VI_BETA_OPEN ? 'vaulter_month_card' : 'vaulter_month_card_after'] || ''; }
++function viCardTrial() { return !!(_viCardLink() && _viFromCard() && !_viStripeSeen()); }
 +function viCardDone() { return _viFromCard() && _viStripeSeen(); }
 +function viPlanTrial(plan) { if (viCardDone()) return false; var P = VI_PLANS[plan]; if (!P || !P.trialDays) return false; if (viPlanTester(plan)) return !!(P.trialLink && viBetaTester() && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
  function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 -function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
-+function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; if (plan === 'vaulter_month' && viCardTrial()) return VI_STRIPE_LINKS.vaulter_month_card; return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
++function viPlanLink(plan) { var P = VI_PLANS[plan]; if (!P) return ''; if (plan === 'vaulter_month' && viCardTrial()) return _viCardLink(); return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || ''; }
  // the yearly price shown as a monthly figure, and the saving against twelve months of the same tier's monthly plan at the same stage (beta against beta, after against after).
  // The saving is rounded DOWN to a whole per cent so it is never overstated (owner, 13 Nov: only where true; beta Vaulter 16%, Pioneer 30%; after the beta 30% and 33%).
  function viPlanNow(plan) { var P = VI_PLANS[plan]; return P ? (viPlanTester(plan) ? P.tester : P.price) : 0; }
-@@ -75,6 +86,7 @@ function viPlanLabel(plan) {   // for sentences: "£49.99 a year while in beta,
+@@ -75,6 +91,7 @@ function viPlanLabel(plan) {   // for sentences: "£49.99 a year while in beta,
  function viPlanTerms(plan) {
    var P = VI_PLANS[plan], now = viPlanPrice(plan), cancel = 'To cancel, email ' + VI_CANCEL_EMAIL + '.';
    if (plan === 'founder') return 'One payment, charged at checkout.';
@@ -118,10 +123,10 @@ index 6c9eaa26..bd7bbc17 100644
  }
 diff --git a/tests/test_card_trial.js b/tests/test_card_trial.js
 new file mode 100644
-index 00000000..21143085
+index 00000000..2be24dc0
 --- /dev/null
 +++ b/tests/test_card_trial.js
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,81 @@
 +// The business card's no-card trial (owner, 30 Nov 2026: "QR code business card that gives users 30 day free trial without putting in card details
 +// and only asked at the end"; chose Vaulter monthly, pause on day 30 with the figures kept). vault-it.co/pete links to app.vault-it.co/?trial=card.
 +//   1. ?trial=card is remembered on the device (vi_trial_src) and taken out of the address
@@ -130,14 +135,14 @@ index 00000000..21143085
 +//   3. once the account has any Stripe record (stripe_synced_at), the no-card trial is not offered again, and after a pause every plan is charged at checkout
 +//      (no second free trial with a card)
 +//   4. everyone else is unchanged: Vaulter monthly stays the 30-days-free link that takes a card
-+//   5. after the beta the no-card trial is gone
++//   5. after the beta the no-card trial carries on at the full price, on its own link (owner, 30 Nov 2026: "keep it going after beta at full price")
 +//   6. the Stripe return (?upgraded=1&plan=vaulter_monthly&trial=card) still waits for the server's record
 +// Run: node tests/test_card_trial.js
 +require('./lib/vi');
 +const { chromium } = require('playwright');
 +const APP = process.env.VI_APP || require('./lib/vi').FILE_URL;
 +let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
-+const CARD = 'https://buy.stripe.com/28E9ANehE5QRbXf5KK2VG0o';
++const CARD = 'https://buy.stripe.com/28E9ANehE5QRbXf5KK2VG0o', CARD_AFTER = 'https://buy.stripe.com/cNiaER2yWbbb4uN3CC2VG0p';
 +const seed = () => {
 +  localStorage.setItem('vi-theme', 'dark'); localStorage.setItem('vi_declined_demo', 'true'); localStorage.setItem('vi_tester_note', '1');
 +  localStorage.setItem('vi_session', JSON.stringify({ email: 't@t.com', expiry: Date.now() + 1e10 }));
@@ -183,8 +188,13 @@ index 00000000..21143085
 +
 +  // 5. after the beta
 +  const s5 = await p.evaluate(() => { localStorage.setItem('vi_trial_src', 'card'); localStorage.removeItem('vi_stripe_seen'); VI_BETA_OPEN = false;
-+    const r = { on: viCardTrial(), link: viPlanLink('vaulter_month') }; VI_BETA_OPEN = true; return r; });
-+  ok(s5.on === false && s5.link !== CARD, 'after the beta the no-card trial is gone');
++    const r = { on: viCardTrial(), link: viPlanLink('vaulter_month'), terms: viPlanTerms('vaulter_month'), year: viPlanLink('vaulter_year') };
++    localStorage.setItem('vi_stripe_seen', 'true'); r.doneLink = viPlanLink('vaulter_month'); r.full = VI_STRIPE_LINKS.vaulter_month_after; r.doneTrial = viPlanTrial('vaulter_month');
++    localStorage.removeItem('vi_stripe_seen'); VI_BETA_OPEN = true; return r; });
++  ok(s5.on === true && s5.link === CARD_AFTER, 'after the beta the no-card trial carries on, on the full-price link');
++  ok(/^Free for 30 days, no card needed\./.test(s5.terms) && /£5\.99 a month/.test(s5.terms), 'after the beta its terms give the full price: ' + s5.terms);
++  ok(s5.year !== CARD_AFTER && s5.year !== CARD, 'after the beta it is still only Vaulter monthly');
++  ok(s5.doneLink === s5.full && s5.doneTrial === false, 'after the beta, once used, Vaulter monthly is the full-price link with no second free trial');
 +
 +  // 6. the Stripe return still waits for the server
 +  const p2 = await ctx.newPage(); p2.on('pageerror', (e) => errs.push(e.message));
@@ -213,7 +223,7 @@ index cf0f6e81..9b45a036 100644
    const paths = links.map((h) => new URL(h, 'https://vault-it.co/pete').pathname);
    ok(['/pitch-Eligent', '/sign-up', '/'].every((x) => paths.includes(x)), 'links to the pitch deck, the beta sign-up and vault-it.co: ' + JSON.stringify(paths));
 diff --git a/tests/test_plan_tiers.js b/tests/test_plan_tiers.js
-index 8b670978..649f68f9 100644
+index 8b670978..c1f76c80 100644
 --- a/tests/test_plan_tiers.js
 +++ b/tests/test_plan_tiers.js
 @@ -112,7 +112,7 @@ const seed = () => {
@@ -221,12 +231,12 @@ index 8b670978..649f68f9 100644
    const src = fs.readFileSync(require('./lib/vi').INDEX, 'utf8');
    const links = new Set(src.match(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+/g) || []);
 -  ok(links.size === 15, 'fifteen Stripe links in config: the eight from before and the seven new (' + links.size + ')');
-+  ok(links.size === 16, 'sixteen Stripe links in config: the eight from before, the seven of 13 Nov and the business card\'s no-card trial of 30 Nov (' + links.size + ')');
++  ok(links.size === 17, 'seventeen Stripe links in config: the eight from before, the seven of 13 Nov and the business card\'s two no-card trial links of 30 Nov (' + links.size + ')');
  
    // ── 5. the return address ──
    const R = await p.evaluate(() => { const seen = []; window.viPaymentReturn = (pl) => seen.push(pl);
 diff --git a/tests/test_plans.js b/tests/test_plans.js
-index 390c3968..08bf8b2a 100644
+index 390c3968..6c59168f 100644
 --- a/tests/test_plans.js
 +++ b/tests/test_plans.js
 @@ -24,7 +24,7 @@ const seed = (o) => {
@@ -234,7 +244,7 @@ index 390c3968..08bf8b2a 100644
    ok(!/Continue on free tier|Always free\. Core tools forever|free lifetime/i.test(src), 'no free-tier or free-lifetime promise is left in the app');
    const links = src.match(/https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+/g) || [];
 -  ok(new Set(links).size === 15, 'fifteen distinct Stripe links in the app (the eight from before and the seven of 13 Nov) (' + new Set(links).size + ')');
-+  ok(new Set(links).size === 16, 'sixteen distinct Stripe links in the app (the eight from before, the seven of 13 Nov and the no-card trial of 30 Nov) (' + new Set(links).size + ')');
++  ok(new Set(links).size === 17, 'seventeen distinct Stripe links in the app (the eight from before, the seven of 13 Nov and the two no-card trial links of 30 Nov) (' + new Set(links).size + ')');
  
    const b = await chromium.launch(); const errs = [];
    const open = async (o) => {
@@ -243,7 +253,7 @@ index 390c3968..08bf8b2a 100644
    ok(L.opened[2].startsWith(L.links.founder_tester + '?') && L.links.founder_tester !== L.links.founder, 'Lifetime opens the capped £99 link');
    const set = Object.values(L.links).filter(Boolean);
 -  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 15 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i', 'fifteen links set and distinct; the £79.99 yearly Pioneer slot holds the 13 Nov link');
-+  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 16 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i', 'sixteen links set and distinct; the £79.99 yearly Pioneer slot holds the 13 Nov link');
++  ok(set.every(u => /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u)) && new Set(set).size === 17 && L.links.pioneer_year_after === 'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i', 'seventeen links set and distinct; the £79.99 yearly Pioneer slot holds the 13 Nov link');
    // not a tester: full prices and links
    const F = await p.evaluate(() => { VI_BETA_OPEN = false; localStorage.removeItem('vi_beta'); window.__opened = []; viPricePaint(); showUpgrade('monthly'); showUpgrade('annual'); return { m: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, a: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, opened: window.__opened, links: VI_STRIPE_LINKS }; });
    ok(!/<s>|after/.test(F.m) && /^£5\.99/.test(F.m) && !/<s>|after/.test(F.a) && /^£79\.99/.test(F.a), 'without tester status the full prices stand alone');
