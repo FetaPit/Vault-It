@@ -65,7 +65,8 @@ function gitOut(args) { try { return cp.execSync('git ' + args, { cwd: ROOT, std
 // version.json: the commit, when it was built, and (when known) the branch and a version name (VI_VERSION_NAME, else the nearest tag), shown in Settings
 const stamp = { sha: sha(), built: new Date().toISOString() };
 const branch = process.env.WORKERS_CI_BRANCH || gitOut('rev-parse --abbrev-ref HEAD'); if (branch && branch !== 'HEAD') stamp.branch = branch;
-const vname = process.env.VI_VERSION_NAME || gitOut('describe --tags --abbrev=0'); if (vname) stamp.name = vname;
+const vfile = (() => { try { return fs.readFileSync(path.join(__dirname, '..', 'VERSION'), 'utf8').trim(); } catch (e) { return ''; } })();   // VERSION file (docs/VERSIONING.md), e.g. v0.96
+const vname = process.env.VI_VERSION_NAME || vfile || gitOut('describe --tags --abbrev=0'); if (vname) stamp.name = vname;
 fs.writeFileSync(path.join(OUT, 'app', 'version.json'), JSON.stringify(stamp) + '\n');
 // the service worker's cache is named after the commit, so a release never serves a stale shell
 const swPath = path.join(OUT, 'app', 'sw.js'); fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace('__SW_VERSION__', sha().slice(0, 12)));
