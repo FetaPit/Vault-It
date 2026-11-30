@@ -84,5 +84,5 @@ Pete
 1. **Brick maths.** "A few pounds a brick" comes from the demo house (£32,000 deposit, £3.62 a brick on the 1930s semi). Change it if you pick another example.
 2. **Closures.** Money Dashboard (2023) and Moneyhub consumer app (31 Jul 2026) are from `docs/OFFER_AND_PRICING.md` research. Worth a quick check before it goes live.
 3. **"Best of 2027".** Written as an ambition, not a claim. Do not change it to "the best" or "#1" without an award or review to back it: the ASA treats that as a claim you have to prove.
-4. **Price.** Matches the live landing page (Vaulter £3.99/mo while beta is open, to 31 Dec 2026). Update if Stripe changes or the beta closes before you publish.
+4. **Price.** Beta prices run to 28 Feb 2027 (Vaulter from £3.99/mo), then full prices from 1 Mar 2027. Publish after the date change in `marketing/BETA_DATE_CHANGE_BRIEF.md` is live, so the article and the landing page agree.
 5. **Substack setup.** Tags: personal finance, budgeting, first-time buyers, debt, fintech, UK. Turn on "Send as email". Pin it to the top of the publication.

@@ -17,7 +17,7 @@ Everything needed to launch Vault-It on Substack and pitch it to 50 finance blog
 ## Before you send anything: 5 checks
 
 1. **Put the press kit on a public link.** The Claude artifact is private until you share it (Share menu, "anyone with the link"). Better long term: host `press/epk.html` and `press/assets/` at `vault-it.co/press`. That is a production release, so it is your call. Until then, attach the PDF.
-2. **Confirm prices.** The press kit uses the live landing page: Vaulter £3.99/mo or £39.99/yr, Pioneer £5.99/mo or £49.99/yr to 31 Dec 2026, then £5.99/£49.99 and £9.99/£79.99. `docs/briefs/PITCH_DECK_V2.md` says Stripe has Pioneer at £59.99/yr. Pick one and fix the other.
+2. **Release the beta date change first.** Decided 30 Nov: beta prices run to 28 Feb 2027, then Pioneer yearly goes to £79.99 (not £59.99). Stripe was checked the same day: both live Pioneer yearly links charge £49.99 and the £59.99 link is off. The app and landing page still say 31 Dec 2026, so ship `BETA_DATE_CHANGE_BRIEF.md` before any email goes out. The press kit already shows the new dates.
 3. **Reviewer accounts.** The pitch offers free Pioneer access to reviewers. Make sure you can comp an account quickly (a Stripe coupon or a manual Pioneer flag).
 4. **Check the two market facts** in the article and award answers: Money Dashboard closed 2023, Moneyhub consumer app closed 31 Jul 2026.
 5. **Demo link works** on a phone: vault-it.co/demo-a.
