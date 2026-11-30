@@ -35,6 +35,19 @@ Most 2027 round-ups get refreshed in January to March, so December and January s
 
 Keep it to about 10 sends a day from pete@ptlive.design so Gmail does not flag the account. Log every send in `outreach/tracker.csv`.
 
+## What's already set up
+
+- **20 Gmail drafts** in pete@ptlive.design, one per target with a published email (week 1 and 2 sends). Nothing has been sent. Each uses your signature and links the demo. No attachment, so they don't trip spam filters: send the PDF or press kit link when someone replies.
+- **Before sending, read 4 drafts with personal lines I wrote for you:** Humble Penny, Clare Seal, Meaningful Money, That Girl In Debt. Keep only what's true. The "I read your guide" openers are also worth a quick look at their page first.
+- `outreach/tracker.csv` gives every one of the 50 a next action: draft ready, contact form (paste template 5), social DM, hold, or award entry.
+
+## What the research changed
+
+- **Big lists need app store reviews.** NerdWallet (1,000+ reviews), Forbes Advisor UK (600+ at 4 stars) and PCMag (public price) won't list a web app in private beta. Pitch them a feature now, and the list after public launch.
+- **Several UK sites reject promotion.** Skint Dad, Be Clever With Your Cash, Household Money Saving and Debt Camel only take genuine news. The drafts are written that way. Don't follow up more than twice.
+- **US lists are on hold.** The app is UK and GBP only, so they're a weak fit until that changes.
+- **Awards:** UK FinTech Awards close 22 Jan 2027 (£350). Webby final deadline 18 Dec 2026 (confirm on their site). British Bank Awards are decided by customer reviews, so they need real users first.
+
 ## Rules for every message
 
 - Spell it Vault-It. Tagline: Get out of the red and into your home.
