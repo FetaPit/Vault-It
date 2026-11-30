@@ -12,7 +12,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 (async () => {
   // source guard: old copy and the old dial icon are gone from every part
   const root = path.join(__dirname, '..', 'src', 'app'); const bad = [];
-  (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(html|js|css)$/.test(f) && !/\.generated\./.test(f)) { const t = fs.readFileSync(p, 'utf8'); if (/OWN IT . OUTRIGHT|VAULT<span|id="vaultGlow"/i.test(t)) bad.push(path.relative(root, p)); } } })(root);
+  (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.(html|js|css)$/.test(f) && !/\.generated\./.test(f)) { const t = fs.readFileSync(p, 'utf8'); if (/OWN IT . OUTRIGHT|VAULT<span|id="vaultGlow\d*"/i.test(t)) bad.push(path.relative(root, p)); } } })(root);
   ok(!bad.length, 'no old "own it outright" copy, VAULT<span> wordmark or dial icon in src/app ' + bad.join(','));
   const b = await chromium.launch(); const errs = [];
   for (const theme of ['dark', 'light']) for (const w of [320, 390, 1100]) {

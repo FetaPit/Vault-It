@@ -60,3 +60,9 @@ body.reduced-motion #app-footer, body.reduced-motion #app-footer * { transition:
   letter-spacing: .08em;
 }
 
+
+/* Footer brand mark (30 Nov 2026): the nav mark at 14 px, replacing the old dial icon */
+.footer-logo .vi-mark.ft-mark{width:14px;height:14px;margin-right:0;vertical-align:middle}
+.footer-logo .vi-mark.ft-mark svg{width:100%;height:100%;display:block}
+[data-theme="light"] .footer-logo .ft-mark .vi-mark-night{display:block}   /* the footer bar stays dark in Daylight, as the header does */
+[data-theme="light"] .footer-logo .ft-mark .vi-mark-day{display:none}
