@@ -74,7 +74,7 @@ function viBilling() {
   try { var b = localStorage.getItem('vi_billing'); if (b === 'month' || b === 'year' || b === 'once') return b; } catch (e) {}
   var p = viPlan(); return p === 'monthly' ? 'month' : p === 'founder' ? 'once' : 'year';
 }
-// viPro(): the Pro features (your own 3D house design, the AI house model, the Entrepreneur tab) belong to Pioneer, to a Lifetime licence, and to the beta testers who
+// viPro(): the Pro features (the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, and later Level 3, your own 3D house design and the AI house model) belong to Pioneer, to a Lifetime licence, and to the beta testers who
 // were on Vaulter when the tiers split and keep them while they stay subscribed (owner, 13 Nov: "Gate, testers keep"; profiles.pro_kept, set by migration 015). A server
 // that cannot say which tier an account is on (no tier column yet) takes nothing away: Pro stays open for every plan until it can.
 // Not the same as _isPro() (welcome.js), which means "on a plan, the whole app" for everything else.
@@ -85,8 +85,9 @@ function viPro() {
   try { return localStorage.getItem('vi_pro_kept') === 'true'; } catch (e) { return false; }
 }
 function viCan(f) { if (f === 'design' || f === 'aimodel') return viPro(); return true; }
-// the AI screenshot reader's monthly allowance, as the server applies it (supabase/functions/portfolio-vision): 3 with no plan, 30 Vaulter or Pioneer, 10 Lifetime
-function viShotAllowance() { var t = viTier(); return t === 'founder' ? '10 screenshot reads a month' : (t === 'monthly' || t === 'yearly') ? '30 screenshot reads a month' : '3 screenshot reads a month (30 on ' + VI_PLANS.monthly.name + ' or ' + VI_PLANS.annual.name + ')'; }
+// the AI screenshot reader's monthly allowance, as the server applies it (supabase/functions/portfolio-vision; owner, 30 Nov 2026): 3 with no plan, 10 on Vaulter,
+// 30 on Pro (Pioneer, or a tester who keeps Pro), 10 on a Lifetime licence (the owner has not raised it: Lifetime is Pro but keeps the smaller allowance)
+function viShotAllowance() { var t = viTierId(); return t === 'none' ? '3 screenshot reads a month (10 on ' + VI_PLANS.monthly.name + ', 30 on ' + VI_PLANS.annual.name + ')' : t === 'founder' ? '10 screenshot reads a month' : viPro() ? '30 screenshot reads a month' : '10 screenshot reads a month'; }
 // a design tool: true (and it says why) when this account may not use it
 function viGateDesign(f) {
   if (viBlockEdit()) return true;
