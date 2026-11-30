@@ -1,0 +1,312 @@
+<title>Vault-It Press Kit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Press kit for Vault-It, the UK money app that turns your house deposit into a 3D house, brick by brick.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Share+Tech+Mono&family=Syne:wght@600;700;800&display=swap">
+<style>
+/* Layout: one reading column of facts, with a wide gallery band. Vault-It Night by default, Daylight for light viewers. */
+:root{
+  color-scheme:dark;
+  --bg:#080808; --panel:#080D14; --panel2:#0A1A1C; --line:#15302F; --line-soft:#102221;
+  --text:#E8E8E8; --muted:#9AA0A6; --teal:#44C0B9; --teal-deep:#007F7B; --gold:#E8C56A; --red:#E05C5C;
+  --on-teal:#00181A; --on-gold:#1A1400;
+  --scan:repeating-linear-gradient(0deg,rgba(68,192,185,.05) 0 1px,transparent 1px 4px);
+  --font-display:"Syne","Helvetica Neue",Arial,sans-serif;
+  --font-body:"DM Sans","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#F3F7F6; --panel:#FFFFFF; --panel2:#EAF2F1; --line:#9FC4C1; --line-soft:#C5DAD8;
+    --text:#0B1F22; --muted:#3F5658; --teal:#297B76; --teal-deep:#006B67; --gold:#8B6A15; --red:#D62929;
+    --on-teal:#FFFFFF; --on-gold:#FFFFFF;
+    --scan:linear-gradient(rgba(0,127,123,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,127,123,.06) 1px,transparent 1px);
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F3F7F6; --panel:#FFFFFF; --panel2:#EAF2F1; --line:#9FC4C1; --line-soft:#C5DAD8;
+  --text:#0B1F22; --muted:#3F5658; --teal:#297B76; --teal-deep:#006B67; --gold:#8B6A15; --red:#D62929;
+  --on-teal:#FFFFFF; --on-gold:#FFFFFF;
+  --scan:linear-gradient(rgba(0,127,123,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,127,123,.06) 1px,transparent 1px);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+a{color:var(--teal)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1040px;margin:0 auto}
+.col{max-width:720px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:1.6rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0}
+.label{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.muted{color:var(--muted)}
+section{display:grid;gap:20px;padding-block:44px;border-top:1px solid var(--line-soft)}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:36px;align-items:center;padding-block:40px 44px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.brand img{width:44px;height:44px}
+.brand span{font-family:var(--font-display);font-weight:800;font-size:1.35rem;letter-spacing:.01em}
+.brand b{color:var(--teal)}
+.hero h1{font-size:clamp(2.1rem,5vw,3.3rem);font-weight:800;letter-spacing:-.01em}
+.hero h1 .red{color:var(--red)}
+.hero h1 .home{color:var(--gold)}
+.lede{font-size:1.12rem;color:var(--muted);margin-top:16px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;
+  padding:11px 16px;border-radius:999px;text-decoration:none;border:1px solid var(--teal);color:var(--teal)}
+.btn.primary{background:var(--teal);color:var(--on-teal)}
+.hero-shot{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--panel2)}
+.hero-shot img{display:block;width:100%;height:auto}
+.hero-shot figcaption{position:absolute;left:12px;bottom:12px;font-family:var(--font-mono);font-size:.75rem;letter-spacing:.06em;
+  background:var(--gold);color:var(--on-gold);padding:5px 10px;border-radius:6px}
+
+/* Fact sheet */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.fact{padding:14px 16px;border-bottom:1px solid var(--line-soft);border-right:1px solid var(--line-soft);display:grid;gap:2px;min-width:0}
+.fact dt{font-family:var(--font-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fact dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+
+/* Copy blocks */
+.blurbs{display:grid;gap:14px}
+.blurb{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px;display:grid;gap:10px}
+.blurb header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.copy{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--teal);
+  border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.copy[data-done]{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+
+/* Differentiators */
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.diff div{display:grid;gap:6px;align-content:start;padding-top:14px;border-top:2px solid var(--gold)}
+
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:6px}
+
+/* Gallery */
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gallery figure{margin:0;display:grid;gap:6px;min-width:0}
+.gallery img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}
+.gallery .tall img{aspect-ratio:390/600}
+.gallery figcaption{font-size:.85rem;color:var(--muted)}
+.gallery a{display:block}
+
+/* Pricing table */
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line-soft)}
+th{font-family:var(--font-mono);font-weight:400;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+
+/* Founder */
+.founder{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:start}
+.founder img{width:150px;height:150px;border-radius:50%;border:2px solid var(--line);object-fit:cover}
+blockquote{margin:0;padding-left:16px;border-left:2px solid var(--gold);font-size:1.05rem}
+
+/* Brand */
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{display:flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px}
+.sw i{width:18px;height:18px;border-radius:50%;display:block;border:1px solid var(--line)}
+.marks{display:flex;flex-wrap:wrap;gap:14px}
+.marks figure{margin:0;display:grid;gap:6px;justify-items:center;padding:16px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.marks .night{background:#080808}
+.marks .day{background:#F3F7F6}
+.marks img{width:96px;height:96px}
+.marks figcaption{font-size:.8rem;color:var(--muted)}
+
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.contact div{display:grid;gap:4px}
+.sel{font-family:var(--font-mono);user-select:all}
+footer{padding-top:28px;border-top:1px solid var(--line-soft);display:grid;gap:8px;font-size:.88rem;color:var(--muted)}
+footer strong{color:var(--text)}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr}
+  .diff{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gallery{grid-template-columns:1fr}
+  .founder{grid-template-columns:1fr}
+}
+@media print{
+  body{padding-block:0}
+  .cta,.copy{display:none}
+  section{break-inside:avoid-page;padding-block:24px}
+  .gallery{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <div class="brand"><img src="assets/vault-it-logo-mark-full.svg" alt=""><span>Vault<b>·</b>It</span></div>
+      <p class="label">Press kit · Updated 30 Nov 2026</p>
+      <h1 style="margin-top:10px">Get out of the <span class="red">red</span> and into your <span class="home">home</span>.</h1>
+      <p class="lede">Vault-It is a UK money app that puts your debts, savings, house deposit and net worth on one honest map, then turns every pound you save towards your deposit into bricks on a 3D house.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://vault-it.co/demo-a">Try the demo, no sign-up</a>
+        <a class="btn" href="https://vault-it.co">vault-it.co</a>
+      </div>
+    </div>
+    <figure class="hero-shot" style="margin:0">
+      <img src="assets/screens/mobile-house.jpg" alt="Vault-It House Builder on a phone: a 1930s semi-detached house half built in teal bricks, row 55 of 146, 57.8% of deposit." width="780" height="1688" style="aspect-ratio:390/560;object-fit:cover;object-position:top">
+      <figcaption>Row 55 of 146 · £3.62 a brick</figcaption>
+    </figure>
+  </header>
+
+  <section aria-labelledby="facts-h">
+    <h2 id="facts-h">Fact sheet</h2>
+    <dl class="facts">
+      <div class="fact"><dt>Product</dt><dd>Vault-It</dd></div>
+      <div class="fact"><dt>Category</dt><dd>Personal finance: budgeting, debt payoff, net worth, house deposit</dd></div>
+      <div class="fact"><dt>Made in</dt><dd>Lincoln, UK</dd></div>
+      <div class="fact"><dt>Company</dt><dd>PT Live Design</dd></div>
+      <div class="fact"><dt>Founder</dt><dd>Pete Thickett</dd></div>
+      <div class="fact"><dt>Stage</dt><dd>Private beta</dd></div>
+      <div class="fact"><dt>Platforms</dt><dd>Web app on phone, tablet and computer. Adds to the home screen like an app</dd></div>
+      <div class="fact"><dt>Bank connection</dt><dd>None. You type your numbers in</dd></div>
+      <div class="fact"><dt>Data</dt><dd>Stored in the EU (Frankfurt). Encrypted in transit and at rest</dd></div>
+      <div class="fact"><dt>Business model</dt><dd>Paid plans. No data selling, no ad trackers</dd></div>
+      <div class="fact"><dt>Free trial</dt><dd>30 days on every plan</dd></div>
+      <div class="fact"><dt>Demo</dt><dd><a href="https://vault-it.co/demo-a">vault-it.co/demo-a</a></dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="desc-h">
+    <h2 id="desc-h">Descriptions to copy</h2>
+    <p class="muted col">Use as written or cut to fit. Please keep "Vault-It" spelled with a hyphen.</p>
+    <div class="blurbs">
+      <article class="blurb">
+        <header><span class="label">One line</span><button class="copy" type="button" data-copy="d1">Copy</button></header>
+        <p id="d1">Vault-It is a UK money app that turns every pound you save towards your deposit into bricks on a 3D house.</p>
+      </article>
+      <article class="blurb">
+        <header><span class="label">50 words</span><button class="copy" type="button" data-copy="d2">Copy</button></header>
+        <p id="d2">Vault-It is a UK personal finance app for people going from debt to their own front door. It puts debts, budget, savings and net worth on one map, plans your debt payoff, and builds a to-scale 3D house brick by brick as you save your deposit. No bank login needed.</p>
+      </article>
+      <article class="blurb">
+        <header><span class="label">100 words</span><button class="copy" type="button" data-copy="d3">Copy</button></header>
+        <p id="d3">Vault-It is a UK personal finance app built for the whole climb: debt, then deposit, then keys. It brings your income, spending, debts, savings and house deposit into one place, with a debt payoff planner (snowball or avalanche), a budget diagram showing where every pound goes, and a roadmap of stages from debt to owning your home. Its signature feature is the House Builder: pick a house and a deposit target, and every pound you save lays to-scale bricks on a 3D model, so you see exactly what one more brick costs. You type your numbers in. No bank login.</p>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="diff-h">
+    <h2 id="diff-h">What makes it different</h2>
+    <div class="diff">
+      <div><h3>Your deposit, as a house</h3><p class="muted">Every pound saved lays bricks on a to-scale 3D house, laid in Flemish bond. The last brick glows gold. The rest of the house waits as a wireframe, so the goal is always in view.</p></div>
+      <div><h3>Starts in the red</h3><p class="muted">Most money apps start with people who already have money. Vault-It starts with debt: a payoff plan and a debt-free date come before the deposit.</p></div>
+      <div><h3>No bank login</h3><p class="muted">Nothing is connected to your bank. You type your figures in, so there is no open banking link to worry about, and you can download or delete everything yourself.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="feat-h">
+    <h2 id="feat-h">Features in the beta</h2>
+    <ul class="plain col">
+      <li><strong>Overview.</strong> Net worth, assets and debts at a glance, with a 3D view: what you own stands on a gold line, what you owe hangs below it.</li>
+      <li><strong>Budget and cash flow.</strong> Income and spending by category, with a flow diagram of where the money goes each month.</li>
+      <li><strong>House Builder.</strong> Terraced, semi, detached, flat and more. The house rises as you save and fills in as you pay the mortgage down.</li>
+      <li><strong>Assets and liabilities.</strong> Cash, shares and funds, precious metals, crypto and possessions, next to what you owe.</li>
+      <li><strong>Debt tracker.</strong> Every debt in one list, a payoff order you choose and a projected debt-free date.</li>
+      <li><strong>Wealth roadmap.</strong> Stages from clearing debt to owning your home, with milestones and XP as you reach them.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="shots-h">
+    <h2 id="shots-h">Screenshots</h2>
+    <p class="muted col">Real screens from the app, shown with the sample household from the public demo. Tap any image for the full-size file (2880 × 1800 desktop, 780 × 1688 phone).</p>
+    <div class="gallery">
+      <figure><a href="assets/screens/desktop-overview.jpg"><img src="assets/screens/desktop-overview.jpg" alt="Overview with net worth in 3D" loading="lazy"></a><figcaption>Overview: net worth in 3D</figcaption></figure>
+      <figure><a href="assets/screens/desktop-house.jpg"><img src="assets/screens/desktop-house.jpg" alt="House Builder on desktop" loading="lazy"></a><figcaption>House Builder</figcaption></figure>
+      <figure><a href="assets/screens/desktop-budget.jpg"><img src="assets/screens/desktop-budget.jpg" alt="Budget with income flow diagram" loading="lazy"></a><figcaption>Budget: where the money goes</figcaption></figure>
+      <figure><a href="assets/screens/desktop-debt.jpg"><img src="assets/screens/desktop-debt.jpg" alt="Debt tracker with avalanche plan" loading="lazy"></a><figcaption>Debt tracker</figcaption></figure>
+      <figure><a href="assets/screens/desktop-assets.jpg"><img src="assets/screens/desktop-assets.jpg" alt="Assets and liabilities" loading="lazy"></a><figcaption>Assets and liabilities</figcaption></figure>
+      <figure><a href="assets/screens/desktop-roadmap.jpg"><img src="assets/screens/desktop-roadmap.jpg" alt="Wealth roadmap with levels and milestones" loading="lazy"></a><figcaption>Wealth roadmap</figcaption></figure>
+      <figure class="tall"><a href="assets/screens/mobile-overview.jpg"><img src="assets/screens/mobile-overview.jpg" alt="Overview on a phone" loading="lazy"></a><figcaption>Overview on a phone</figcaption></figure>
+      <figure class="tall"><a href="assets/screens/mobile-house.jpg"><img src="assets/screens/mobile-house.jpg" alt="House Builder on a phone" loading="lazy"></a><figcaption>House Builder on a phone</figcaption></figure>
+      <figure class="tall"><a href="assets/og-image.png"><img src="assets/og-image.png" alt="Vault-It social card" loading="lazy" style="object-fit:contain"></a><figcaption>Social card, 1200 × 630</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="price-h">
+    <h2 id="price-h">Pricing</h2>
+    <p class="muted col">Every plan starts with 30 days free. The card is taken when you choose a plan and first charged on day 31.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Plan</th><th>Beta price (to 31 Dec 2026)</th><th>From 1 Jan 2027</th></tr></thead>
+        <tbody>
+          <tr><td>Vaulter</td><td>£3.99 a month or £39.99 a year</td><td>£5.99 a month or £49.99 a year</td></tr>
+          <tr><td>Pioneer (Pro features)</td><td>£5.99 a month or £49.99 a year</td><td>£9.99 a month or £79.99 a year</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted col">Reviewers: ask for free Pioneer access and we will set it up the same day.</p>
+  </section>
+
+  <section aria-labelledby="founder-h">
+    <h2 id="founder-h">The founder</h2>
+    <div class="founder">
+      <img src="assets/founder.jpg" alt="Pete Thickett" width="150" height="150">
+      <div style="display:grid;gap:14px" class="col">
+        <p>Pete Thickett is a product designer based in Lincoln. He runs PT Live Design, a product design studio, and built Vault-It after failing to find a money app that showed the whole road from debt to a home of his own.</p>
+        <blockquote>"I could not see where my contributions were going, or what value I actually owned. I wanted to see what I am working towards, and exactly how much I need to put in to lay one more brick. I could not find that, so I made Vault-It."</blockquote>
+        <p class="muted">Pete Thickett, founder</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="brand-h">
+    <h2 id="brand-h">Brand</h2>
+    <ul class="plain col">
+      <li>Name: <strong>Vault-It</strong>. Tagline: <strong>Get out of the red and into your home.</strong></li>
+      <li>Please show "Not regulated by the FCA. Not financial advice." alongside any review.</li>
+    </ul>
+    <div class="marks">
+      <figure class="night"><img src="assets/vault-it-logo-mark-full.svg" alt="Vault-It mark for dark backgrounds"><figcaption style="color:#9AA0A6">Mark, Night (SVG)</figcaption></figure>
+      <figure class="day"><img src="assets/vault-it-logo-mark-full-daylight.svg" alt="Vault-It mark for light backgrounds"><figcaption style="color:#3F5658">Mark, Daylight (SVG)</figcaption></figure>
+      <figure class="night" style="align-content:center"><img src="assets/lockup.png" alt="Vault-It wordmark lockup" style="width:200px;height:auto"><figcaption style="color:#9AA0A6">Lockup (PNG)</figcaption></figure>
+    </div>
+    <div class="swatches" aria-label="Brand colours">
+      <span class="sw"><i style="background:#44C0B9"></i>Teal #44C0B9</span>
+      <span class="sw"><i style="background:#E8C56A"></i>Gold #E8C56A</span>
+      <span class="sw"><i style="background:#E05C5C"></i>Red #E05C5C</span>
+      <span class="sw"><i style="background:#080808"></i>Night #080808</span>
+      <span class="sw"><i style="background:#F3F7F6"></i>Daylight #F3F7F6</span>
+    </div>
+    <p class="muted">Type: Syne for headings, DM Sans for text, Share Tech Mono for numbers.</p>
+  </section>
+
+  <section aria-labelledby="contact-h">
+    <h2 id="contact-h">Press contact</h2>
+    <div class="contact">
+      <div><span class="label">Email</span><span class="sel">hello@vault-it.co</span></div>
+      <div><span class="label">Founder</span><span>Pete Thickett</span></div>
+      <div><span class="label">Website</span><a href="https://vault-it.co">vault-it.co</a></div>
+      <div><span class="label">Live demo</span><a href="https://vault-it.co/demo-a">vault-it.co/demo-a</a></div>
+    </div>
+    <p class="muted col">Happy to do a quick demo call, answer questions in writing or set up a reviewer account.</p>
+  </section>
+
+  <footer>
+    <strong>Not regulated by the FCA. Not financial advice.</strong>
+    <p>Vault-It is a tracking and planning tool. Forecasts, dates and values are estimates from the figures you enter and public prices. Speak to a regulated adviser before big money decisions.</p>
+    <p>Vault-It is a product of PT Live Design, A57, 11 St Mary's Street, Lincoln LN5 7EQ. © 2026 PT Live Design.</p>
+  </footer>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var el=document.getElementById(b.dataset.copy), t=el.textContent.trim();
+    var done=function(){b.textContent='Copied';b.setAttribute('data-done','');setTimeout(function(){b.textContent='Copy';b.removeAttribute('data-done')},1800)};
+    var fallback=function(){var r=document.createRange();r.selectNodeContents(el);var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected, press copy'};
+    try{navigator.clipboard.writeText(t).then(done,fallback)}catch(e){fallback()}
+  });
+});
+</script>
