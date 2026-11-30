@@ -14593,6 +14593,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <button class="set-btn primary" id="set-tour-replay" type="button" onclick="viTourReplay()">Replay the app tour</button>
         <button class="set-btn" type="button" onclick="closeSettings();viHelpOpen('faq')">Open help and FAQs</button>
       </div>
+      <div class="settings-hint" id="set-build" data-build="local" style="margin-top:10px;font-family:'Share Tech Mono',monospace;letter-spacing:.04em">Build: local build</div>
     </div>
 
     <!-- 4. Live prices: one switch for the free feeds (crypto from CoinGecko, metals, stocks and funds through the stock-quotes function). Typed prices are never changed. -->
@@ -32957,6 +32958,27 @@ function checkStreak() {
   }
 }
 
+
+// The build on screen (owner, 30 Nov 2026: "make sure it doesn't happen again"): Settings, Help and app tour shows the short commit, the
+// version name when the build has one, and the branch, read from this build's own version.json (tools/build_site.js writes it). A file
+// opened straight from disk, or a build with no stamp, says "local build". Same address as the app, so no outside host.
+function viBuildText(v) {
+  if (!v || !v.sha || v.sha === 'unknown') return 'local build';
+  var t = (v.name ? v.name + ' · ' : '') + String(v.sha).slice(0, 7);
+  if (v.branch) t += ' · ' + v.branch;
+  return t;
+}
+function viBuildPaint(v) {
+  var el = document.getElementById('set-build'); if (!el) return;
+  var t = viBuildText(v); el.textContent = 'Build: ' + t; el.setAttribute('data-build', t === 'local build' ? 'local' : 'stamped');
+}
+(function () {
+  var go = function () {
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { viBuildPaint(null); return; }
+    try { fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(viBuildPaint, function () { viBuildPaint(null); }); } catch (e) { viBuildPaint(null); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
 // ── TASK 1: DEMO MODE ────────────────────────────────────────────
 // Every key that holds a person's saved data, or shows this device has been used by someone. Kept in one place: the demo
 // seed may load only when none of these holds anything (v0.9.1: a device with pos_al1 but no pos_ov1 used to boot as empty,
