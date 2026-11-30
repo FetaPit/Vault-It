@@ -95,8 +95,10 @@ function viQrAccount() { try { return typeof _viQrStart === 'number' && _viQrSta
 function viBetaTester() { try { if (localStorage.getItem('vi_beta') === 'false') return false; return VI_BETA_OPEN || localStorage.getItem('vi_beta') === 'true'; } catch (e) { return VI_BETA_OPEN; } }
 function viMoney(v) { return '£' + v.toFixed(2).replace(/\.00$/, ''); }   // £5.99, but £99 and £149, not £99.00
 function viPlanTester(plan) { return !!((VI_BETA_OPEN || viBetaHonour()) && VI_PLANS[plan] && VI_PLANS[plan].tester); }   // beta prices: while the beta is open (it closes at launch, 22 Feb 2027; after that everyone sees the full price, except a QR trial that started in the beta: viBetaHonour)
-// the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter)
-function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays || viQrAccount()) return false; if (viPlanTester(plan)) return !!(P.trialLink && (viBetaTester() || viBetaHonour()) && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
+// the 30-day trial: alpha testers on the beta links, and every account on the after-beta links that take a card with 30 days free (trialAfter).
+// A plan whose beta link for everyone is its trial link (Vaulter yearly, Pioneer monthly: testerLink === trialLink) carries the trial for every device, so the
+// card says so (owner, 30 Nov 2026, "fix it": QC follow-up (b), it said "charged at checkout" to devices with vi_beta=false). The link opened is unchanged.
+function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays || viQrAccount()) return false; if (viPlanTester(plan)) return !!(P.trialLink && (viBetaTester() || viBetaHonour() || P.testerLink === P.trialLink) && VI_STRIPE_LINKS[P.trialLink]); return !!(P.trialAfter && VI_STRIPE_LINKS[P.link]); }
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 function viPlanLink(plan) {
   var P = VI_PLANS[plan]; if (!P) return '';

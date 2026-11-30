@@ -45,7 +45,7 @@ const L = {
 const X = {
   monthly: { now: '£3.99', after: '£5.99', per: 'a month', trial: 'monthly_trial', checkout: 'monthly_tester', full: 'vaulter_month_after', name: 'Vaulter', tier: 'founder' },
   annual: { now: '£49.99', after: '£59.99', per: 'a year', trial: 'annual_trial', checkout: 'annual', full: 'pioneer_year_5999', name: 'Pioneer', tier: 'pioneer' },
-  vaulter_year: { now: '£39.99', after: '£49.99', per: 'a year', trial: 'vaulter_year_beta', checkout: 'vaulter_year_beta', full: 'vaulter_year', name: 'Vaulter', tier: 'founder' },
+  vaulter_year: { now: '£39.99', after: '£49.99', per: 'a year', trial: 'vaulter_year_beta', checkout: 'vaulter_year_beta', full: 'vaulter_year', name: 'Vaulter', tier: 'founder', alwaysTrial: true },   // its one beta link carries the trial, so every device sees the trial words (30 Nov 2026, tests/test_plan_trial_honest.js)
   founder: { now: '£99', after: '£199', trial: null, checkout: 'founder_tester', full: 'founder_after_beta', name: 'Lifetime licence', tier: 'lifetime' }
 };
 X.pioneer_year = X.annual;   // the modal's cards use the plan keys, Settings and the paywall the aliases
@@ -161,7 +161,7 @@ const seed = () => {
   R = await read();
   for (const [k, want] of Object.entries(SURF)) for (const pl of want) {
     const pr = R[k].prices.filter(x => x.plan === pl), tm = R[k].terms.filter(x => x.plan === pl);
-    ok(pr.every(x => re(X[pl].now).test(x.text)) && tm.every(x => !/Free for 30 days/.test(x.text)), k + ' ' + pl + ' (not alpha): ' + X[pl].now + ', no trial wording (' + tm.map(x => x.text).join(' / ') + ')');
+    ok(pr.every(x => re(X[pl].now).test(x.text)) && tm.every(x => X[pl].alwaysTrial ? /Free for 30 days/.test(x.text) : !/Free for 30 days/.test(x.text)), k + ' ' + pl + ' (not alpha): ' + X[pl].now + (X[pl].alwaysTrial ? ', trial wording (its link carries the trial)' : ', no trial wording') + ' (' + tm.map(x => x.text).join(' / ') + ')');
   }
   C = await clickAll();
   ok(opens(C, pl => X[pl].checkout).length === 0, 'not alpha: every button opens the charge-at-checkout link (' + opens(C, pl => X[pl].checkout).join(' | ') + ')');
