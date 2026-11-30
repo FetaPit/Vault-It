@@ -68,30 +68,38 @@ Entity terms to keep pairing with the name: *debt-free*, *house deposit*, *Lifet
 
 ---
 
-## 5. Target queries: "write for next year"
+## 5. Top 10 articles to write (UK data, 30 Nov 2026)
 
-Publish these now as 2027 pages (on our site *and* as LinkedIn versions). Answer in the first two lines, then show the working.
+UK Google volumes from SE Ranking. Top 10 results pulled live from Google UK. **KD** = keyword difficulty, out of 100. Every one of these shows an AI Overview, so answer-first pages matter.
 
-| Query | Format |
-| --- | --- |
-| best debt payoff app UK 2027 | Comparison, honest, us included |
-| how long to save a house deposit UK 2027 | Calculator + table by salary |
-| Lifetime ISA rules 2027 | Plain explainer, answer first |
-| debt snowball vs avalanche UK 2027 | Worked example in £ |
-| first-time buyer deposit UK 2027 average | Data page (feeds Zenodo note) |
-| how to pay off mortgage early UK 2027 | Stage 5 → 6 guide |
-| best net worth tracker UK 2027 | Comparison |
-| am I in too much debt to buy a house UK | Stage 0 → 1 guide |
+| # | Article | Volume/mo | KD | Who ranks now | Our opening | Stage |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | **Mortgage overpayment calculator UK 2027** | 60,500 | 84 | Small new tool sites (countingutils, reckonia, auxitool). No big brands | Huge volume, weak field. Add "mortgage-free date" + house visual | 6 |
+| 2 | **Mortgage affordability calculator: how much can I borrow 2027** | 8,100 | 64 | An obscure EU site is #1. MSE at #3 | Factor in debts. Show what clearing debt unlocks | 3 to 4 |
+| 3 | **Lifetime ISA rules 2027** | 2,400 (rising) | 67 | Top results dated 2016 and 2017 | Stale SERP. One fresh, clear page wins | 2 to 3 |
+| 4 | **How to pay off your mortgage early (UK)** | 480 | 14 | Small adviser blogs, YouTube | Easy win. Worked £ examples | 5 to 6 |
+| 5 | **Can I get a mortgage with a CCJ?** | 480 | 5 | YouTube, Facebook and Reddit are in the top 10 | Easiest on the list. Parasite-friendly | 0 to 1 |
+| 6 | **Average first-time buyer deposit UK 2027** | 390 | 34 | Data from 2023. A Facebook post ranks | Fresh data page. Same data → Zenodo note | 2 |
+| 7 | **House deposit calculator** | 480 | 30 | Rightmove #1, then thin calculators and Play Store apps | The House Builder *is* this. Watch your house build as you save | 2 to 3 |
+| 8 | **How to save for a house deposit (when you're in debt)** | 480 | 19 | Banks dominate. Reddit is #2 | Banks skip the debt step. We lead with it. Reddit play | 1 to 2 |
+| 9 | **Overpay mortgage or invest? (UK)** | 260 | 11 | Two Facebook posts in the top 3 | Pure parasite play: Facebook + LinkedIn post. Buffett/Munger angle | 5 to 6 |
+| 10 | **Debt payoff calculator UK: snowball vs avalanche** | 260 | 42 | Small tool sites (debt.tools, payoffplan) | Debt Tracker already does it. Add debt-free date | 0 to 1 |
 
-Rule: one page per real question. No near-duplicates.
+Reserves: *mortgage free* (260, KD 5), *debt free* (590, KD 45), *can I get a mortgage with debt* (170, KD 17).
 
----
+**What the data says**
+- The calculator SERPs (#1, #2, #7, #10) are full of small, new sites. Big volume, beatable. Vault·It already has the maths
+- Facebook, YouTube and Reddit rank on page one for #5, #6, #8 and #9. The reel's parasite play works here. Post there as well as on our site
+- #3 and #6 are stale. A "2027" page beats them on freshness alone
+- Skip the head terms *lifetime isa* (49,500, KD 87) and *how much can I borrow* (27,100, KD 89) for now. Banks and gov.uk own them
+
+**Order to ship:** 5, 4, 9, 3, 6 first (quick wins), then calculators 10, 7, 1, 2.
 
 ## 6. Channel plan
 
 **LinkedIn (Pete's profile)**
 - 2 posts a week, under 330 words, first line *is* the answer
-- Pull from the query list above. End with "Building Vault·It to fix this" + link
+- Pull from the top 10 above. End with "Building Vault·It to fix this" + link
 - Repurpose each into a carousel later
 
 **Reddit**
@@ -115,9 +123,9 @@ Rule: one page per real question. No near-duplicates.
 | Week | Do |
 | --- | --- |
 | 1 | Tech fixes (section 3). Lock the one-liner. Start Reddit karma building |
-| 2 | 3 static 2027 pages live. 2 LinkedIn posts. 10 Reddit replies |
-| 3 | 3 more pages. 2 LinkedIn posts. Publish Zenodo note |
-| 4 | Last 2 pages. 2 LinkedIn posts. First AI visibility check (below) |
+| 2 | Articles 5, 4, 9 live. 2 LinkedIn posts. 10 Reddit replies |
+| 3 | Articles 3, 6 live. 2 LinkedIn posts. Publish Zenodo note |
+| 4 | Calculator pages 10, 7 live. 2 LinkedIn posts. First AI visibility check |\n| 5 to 6 | Calculator pages 1, 2 live |
 
 ---
 
