@@ -5,6 +5,7 @@ set -euo pipefail
 [ "${CLAUDE_CODE_REMOTE:-}" = "true" ] || exit 0
 
 cd "${CLAUDE_PROJECT_DIR:-$(pwd)}"
+git config core.hooksPath "$(pwd)/.githooks" 2>/dev/null || true   # git-level QC gate on every commit, in every worktree (30 Nov 2026)
 npm install --no-audit --no-fund --loglevel=error
 
 # the tests open file:///home/user/Vault-It/index.html
