@@ -53,8 +53,25 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   const founder = (await page.textContent('#founder')).replace(/\s+/g, ' ');
   ok(!/built every line|UK developer|myself|a designer|founder in Lincoln/i.test(founder) && /see what I am working towards/i.test(founder) && /one more brick/i.test(founder) && /visual feedback/i.test(founder), 'founder block does not brag about building and says why it was made (owner, 1 Nov)');
   ok(!/Buffett|Munger|Stevenson|Squibb|bypass=/.test(await page.content()), 'no links to the demo with the celebrity advisor cards');
-  // owner (30 Oct): the hero is the brand book's demo, so the form sits after it; the sticky header button jumps to it
-  ok(await page.evaluate(() => { const a = document.querySelector('header a.btn[href="#join"]'), f = document.getElementById('join'); return !!a && !!f && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Join the beta button on screen that jumps to the form');
+  // no waitlist (owner, 30 Nov 2026): every call to action starts the 30-day trial in the app, carrying the campaign tags
+  ok(!/join the beta|beta list|waitlist|waiting list/i.test(full), 'no "Join the beta" or waitlist wording is left (30 Nov 2026)');
+  const ctas = await page.evaluate(() => [...document.querySelectorAll('a.js-trial')].map((a) => ({ pos: a.dataset.cta, href: a.href, text: a.textContent.trim() })));
+  ok(['header', 'hero', 'after-house', 'after-how', 'after-pricing', 'sticky', 'final'].every((p) => ctas.some((c) => c.pos === p)), 'a sign-up point in the header, hero, after the 3D house, after how it works, after pricing, a sticky bar and the final section: ' + ctas.map((c) => c.pos).join(', '));
+  ok(ctas.every((c) => { const u = new URL(c.href); return u.origin === 'https://app.vault-it.co' && u.searchParams.get('utm_source') === 'meta' && u.searchParams.get('utm_medium') === 'paid' && u.searchParams.get('utm_campaign') === 'beta-oct' && u.searchParams.get('utm_content') === c.pos && !c.href.includes('fbclid'); }), 'every trial button goes to app.vault-it.co (sign-up, plans, card) with the visitor\'s campaign tags and its own position');
+  ok(ctas.every((c) => /Start (30 days )?free/.test(c.text)), 'the trial buttons all say Start 30 days free');
+  ok(full.includes('30 days free, then £3.99 a month. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.'), 'the agreed trial wording (docs/OFFER_AND_PRICING.md) is on the page');
+  ok(await page.evaluate(() => { const a = document.querySelector('header a.btn.js-trial'); return !!a && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Start 30 days free button on screen');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.go')].every((g) => !!g.querySelector('.trustline a[href="/trust"]') && /No bank login/.test(g.textContent) && /Stripe/.test(g.textContent))), 'next to every card ask: no bank login, card handled by Stripe, and a link to the trust page');
+  ok(await page.evaluate(() => document.getElementById('data').getBoundingClientRect().top < document.getElementById('how').getBoundingClientRect().top), 'the security proof sits high on the page, before how it works');
+  ok(await page.evaluate(() => { const t = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']); const f = JSON.parse(document.querySelector('script[data-ld="2"]').textContent); return t.join() === 'Organization,SoftwareApplication,FAQPage' && f.mainEntity.length === document.querySelectorAll('#faq details').length; }), 'JSON-LD: Organization, SoftwareApplication and an FAQPage that matches the questions on the page');
+  ok(/one stage at a time/.test(full), 'the one-line positioning is on the page');
+  ok(await page.evaluate(() => /Chakra Petch/.test(getComputedStyle(document.querySelector('h2')).fontFamily) && /Chakra Petch/.test(getComputedStyle(document.querySelector('.btn')).fontFamily) && /^"?Syne/.test(getComputedStyle(document.querySelector('header .wm')).fontFamily) && /Chakra Petch Figures/.test(getComputedStyle(document.querySelector('.plan-price')).fontFamily)), 'brand book type: Chakra Petch headlines and buttons, Syne only for the wordmark, Chakra Petch Figures for prices');
+  await page.evaluate(() => document.fonts.ready); ok(await page.evaluate(() => document.fonts.check('700 20px "Chakra Petch"')), 'Chakra Petch loads from this site (no outside font host for it)');
+  await page.evaluate(() => document.getElementById('plans').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => document.body.classList.contains('mbar-on') && document.getElementById('mbar').getBoundingClientRect().top < innerHeight), 'the sticky Start free bar shows on a phone once the hero button has scrolled away');
+  await page.evaluate(() => document.getElementById('join-end').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => !document.body.classList.contains('mbar-on')), 'the sticky bar steps aside at the final call to action');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(200);
   ok(await page.evaluate(() => document.getElementById('marketing').checked === false && document.getElementById('testing').checked === true), 'the marketing box starts unticked');
   ok(await page.evaluate(() => !!document.querySelector('label[for=email]')), 'the email field has a label');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling on a phone');
@@ -112,13 +129,30 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   // the root address serves the same page
   ({ ctx, page } = await page0(1366, 860));
   await page.goto(BASE + '/', { waitUntil: 'load' });
-  ok(/Join the beta list/.test(await page.textContent('#go')), 'vault-it.co/ serves the same page');
+  ok(/Email me the link/.test(await page.textContent('#go')) && /Start 30 days free/.test(await page.textContent('header')), 'vault-it.co/ serves the same page');
   await page.screenshot({ path: path.join(ROOT, 'shots', 'signup_desktop.png'), fullPage: false });
   await page.screenshot({ path: path.join(ROOT, 'shots', 'signup_desktop_full.png'), fullPage: true });
   await page.fill('#email', 'home@example.com');
   await Promise.all([page.waitForURL('**/sign-up/thanks'), page.click('#go')]);
   ok(page.posts[0].source === 'home', 'sign-ups from the home address are told apart from /sign-up');
   await ctx.close();
+
+  // ── after the beta closes (1 Jan 2027, the app's own clock) every call to action names the full price, as the plan cards do
+  ({ ctx, page } = await page0(390, 844));
+  await page.clock.install({ time: new Date('2027-01-02T12:00:00Z') });
+  await page.goto(BASE + '/', { waitUntil: 'load' });
+  { const t = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,#faq').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ' '); });
+    ok(!/£3\.99/.test(t) && /30 days free, then £5\.99 a month\. Your card is taken now/.test(t) && /Then £5\.99 a month/.test(t) && !/at the beta price/.test(t), 'after 31 Dec 2026 the trial asks say £5.99 a month and no beta price is left outside the questions'); }
+  await ctx.close();
+
+  // ── the trust page (DRAFT copy, owner approval pending), llms.txt and the sitemap
+  ({ ctx, page } = await page0(390, 844));
+  await page.goto(BASE + '/trust', { waitUntil: 'load' });
+  { const t = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+    ok(/What we never hold/.test(t) && /Not regulated by the FCA\. Not financial advice\./.test(t) && /We are not certified/.test(t) && !/\[|\]/.test(t) && !/\bcertified\b(?! )|compliant|\bsecure\b/i.test(t.replace('We are not certified.', '')), 'vault-it.co/trust: the draft copy without any [bracketed] line or banned word, with the FCA line');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the trust page does not scroll sideways'); }
+  await ctx.close();
+  ok(fs.existsSync(path.join(DIST, 'landing', 'llms.txt')) && /one stage at a time/.test(fs.readFileSync(path.join(DIST, 'landing', 'llms.txt'), 'utf8')) && /Sitemap: https:\/\/vault-it\.co\/sitemap\.xml/.test(fs.readFileSync(path.join(DIST, 'landing', 'robots.txt'), 'utf8')) && /vault-it\.co\/trust/.test(fs.readFileSync(path.join(DIST, 'landing', 'sitemap.xml'), 'utf8')), 'llms.txt, robots.txt with the sitemap, and sitemap.xml are published on vault-it.co');
 
   // ── the "are you human" check must never leave a tester stuck (owner, 31 Oct): a widget that errors, fails to
   // load or stays silent for 8 s shows "could not load" and the form still sends, without a token.
