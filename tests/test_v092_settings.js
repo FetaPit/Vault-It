@@ -107,7 +107,7 @@ const seed = (o) => {
       return { a, b, c, hdr: !!document.getElementById('vi-theme-btn') }; });
     ok(T.a.attr === 'light' && T.a.st === 'light' && T.a.act, 'Daylight sets the theme and remembers it');
     ok(T.b.attr === 'dark' && T.b.st === 'dark', 'Night sets it back');
-    ok(T.c.st === null && T.c.act, 'Follow my device forgets the saved choice (the device decides)');
+    ok(T.c.st === 'auto' && T.c.act, 'Follow my device is saved as an explicit choice (owner, 30 Nov 2026: no saved choice now means Night)');
     ok(T.hdr, 'header theme button is still there');
     // live prices off stops automatic refreshes, Refresh still works
     const calls = await p.evaluate(async () => { let n = 0; const of = window.fetch; window.fetch = function () { n++; return Promise.resolve(new Response('{}', { status: 200 })); };

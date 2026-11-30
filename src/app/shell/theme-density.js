@@ -19,17 +19,17 @@ function viToggleTheme(){
 }
 document.addEventListener('DOMContentLoaded',viSyncTheme);
 // v0.9.2 Settings: Night, Daylight or follow my device. Reuses viToggleTheme (storage, redraws, event); the header switch is untouched.
-function viThemeChoice(){var v=null;try{v=localStorage.getItem('vi-theme');}catch(e){}return v==='light'||v==='dark'?v:'auto';}
+function viThemeChoice(){var v=null;try{v=localStorage.getItem('vi-theme');}catch(e){}return v==='light'||v==='auto'?v:'dark';}   // owner, 30 Nov 2026: no saved choice means Night; 'auto' (follow my device) is only ever an explicit choice
 function viThemePaint(){var r=document.getElementById('set-theme');if(!r)return;var c=viThemeChoice();[].forEach.call(r.children,function(b){b.classList.toggle('active',b.getAttribute('data-val')===c);b.setAttribute('aria-pressed',b.getAttribute('data-val')===c?'true':'false');});}
 function viSetTheme(choice){
   var want=choice;
   if(choice==='auto'){want=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
   if(viTheme()!==want)viToggleTheme();
-  if(choice==='auto'){try{localStorage.removeItem('vi-theme');}catch(e){}}   // no saved choice: the device decides, as on a first visit
+  if(choice==='auto'){try{localStorage.setItem('vi-theme','auto');}catch(e){}}   // saved as 'auto': the device decides, until Night or Daylight is chosen
   viThemePaint();
 }
 document.addEventListener('vi-theme',viThemePaint);
-try{if(window.matchMedia){var _vmq=matchMedia('(prefers-color-scheme: light)');var _vmf=function(){if(viThemeChoice()==='auto'){var w=_vmq.matches?'light':'dark';if(viTheme()!==w)viToggleTheme();try{localStorage.removeItem('vi-theme');}catch(e){}viThemePaint();}};if(_vmq.addEventListener)_vmq.addEventListener('change',_vmf);}}catch(e){}
+try{if(window.matchMedia){var _vmq=matchMedia('(prefers-color-scheme: light)');var _vmf=function(){if(viThemeChoice()==='auto'){var w=_vmq.matches?'light':'dark';if(viTheme()!==w)viToggleTheme();try{localStorage.setItem('vi-theme','auto');}catch(e){}viThemePaint();}};if(_vmq.addEventListener)_vmq.addEventListener('change',_vmf);}}catch(e){}
 // R27: nothing animates on first paint; the switch starts to slide only once the page has loaded and the state is set
 window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){var b=document.getElementById('vi-theme-btn');if(b)b.classList.add('vi-th-anim');});});});
 

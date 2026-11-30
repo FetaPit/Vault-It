@@ -7,9 +7,9 @@
 <meta name="description" content="Vault-It turns every pound you save into a brick. Track net worth, clear debt and save your deposit, one stage at a time. Get out of the red and into your home.">
 <meta name="theme-color" content="#080808">
 <script>
-// Theme: Night is the default; the first visit follows the device, then the choice is remembered (never by time of day)
+// Theme: Night is the default (no saved choice = Night); only an explicit "follow my device" asks the device; never by time of day
 (function(){try{var t=localStorage.getItem("vi-theme");
-if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)t="light";
+if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";   /* no saved choice = Night (owner, 30 Nov 2026); only an explicit "follow my device" asks the device */
 document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");
 // Daylight shows the Night header bar (owner, 4 Nov, R26); ?hdr=paper or localStorage vi-hdr=paper keeps the paper one so the two can be compared
 var h=(location.search.match(/[?&]hdr=(\w+)/)||[])[1]||localStorage.getItem("vi-hdr");if(h==="paper")document.documentElement.setAttribute("data-hdr","paper")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();
@@ -33703,17 +33703,17 @@ function viToggleTheme(){
 }
 document.addEventListener('DOMContentLoaded',viSyncTheme);
 // v0.9.2 Settings: Night, Daylight or follow my device. Reuses viToggleTheme (storage, redraws, event); the header switch is untouched.
-function viThemeChoice(){var v=null;try{v=localStorage.getItem('vi-theme');}catch(e){}return v==='light'||v==='dark'?v:'auto';}
+function viThemeChoice(){var v=null;try{v=localStorage.getItem('vi-theme');}catch(e){}return v==='light'||v==='auto'?v:'dark';}   // owner, 30 Nov 2026: no saved choice means Night; 'auto' (follow my device) is only ever an explicit choice
 function viThemePaint(){var r=document.getElementById('set-theme');if(!r)return;var c=viThemeChoice();[].forEach.call(r.children,function(b){b.classList.toggle('active',b.getAttribute('data-val')===c);b.setAttribute('aria-pressed',b.getAttribute('data-val')===c?'true':'false');});}
 function viSetTheme(choice){
   var want=choice;
   if(choice==='auto'){want=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
   if(viTheme()!==want)viToggleTheme();
-  if(choice==='auto'){try{localStorage.removeItem('vi-theme');}catch(e){}}   // no saved choice: the device decides, as on a first visit
+  if(choice==='auto'){try{localStorage.setItem('vi-theme','auto');}catch(e){}}   // saved as 'auto': the device decides, until Night or Daylight is chosen
   viThemePaint();
 }
 document.addEventListener('vi-theme',viThemePaint);
-try{if(window.matchMedia){var _vmq=matchMedia('(prefers-color-scheme: light)');var _vmf=function(){if(viThemeChoice()==='auto'){var w=_vmq.matches?'light':'dark';if(viTheme()!==w)viToggleTheme();try{localStorage.removeItem('vi-theme');}catch(e){}viThemePaint();}};if(_vmq.addEventListener)_vmq.addEventListener('change',_vmf);}}catch(e){}
+try{if(window.matchMedia){var _vmq=matchMedia('(prefers-color-scheme: light)');var _vmf=function(){if(viThemeChoice()==='auto'){var w=_vmq.matches?'light':'dark';if(viTheme()!==w)viToggleTheme();try{localStorage.setItem('vi-theme','auto');}catch(e){}viThemePaint();}};if(_vmq.addEventListener)_vmq.addEventListener('change',_vmf);}}catch(e){}
 // R27: nothing animates on first paint; the switch starts to slide only once the page has loaded and the state is set
 window.addEventListener('load',function(){requestAnimationFrame(function(){requestAnimationFrame(function(){var b=document.getElementById('vi-theme-btn');if(b)b.classList.add('vi-th-anim');});});});
 

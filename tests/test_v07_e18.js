@@ -15,7 +15,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     const night = scheme === 'dark';
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: 'reduce', colorScheme: scheme }); await routeThree(ctx); const p = await ctx.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message));
-    await p.addInitScript(() => { localStorage.setItem('vi_declined_demo', 'true'); });
+    await p.addInitScript((sc) => { localStorage.setItem('vi_declined_demo', 'true'); localStorage.setItem('vi-theme', sc); }, scheme);   // a saved choice: with none the app now starts in Night whatever the device says (owner, 30 Nov 2026)
     await p.goto(APP + '?bypass=websummit'); await p.waitForTimeout(1500);
     await p.addStyleTag({ content: '#welcome-overlay,#login-overlay{display:none!important}' });
     await p.evaluate(() => showTab('house')); await p.waitForFunction(() => window.HB3D && HB3D.viewer && HB3D.viewer.model, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500);
