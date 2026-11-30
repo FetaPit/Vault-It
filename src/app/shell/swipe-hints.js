@@ -25,8 +25,8 @@ function viMarkTurn() {
 }
 (function () {
   var go = function () {
-    var n = document.querySelector('.vi-mark-night'), d = document.querySelector('.vi-mark-day'); if (!n || !d) return;
-    n.innerHTML = viMarkSVG(false); d.innerHTML = viMarkSVG(true);
+    var ns = document.querySelectorAll('.vi-mark-night'), ds = document.querySelectorAll('.vi-mark-day'); if (!ns.length || !ds.length) return;
+    [].forEach.call(ns, function (n) { n.innerHTML = viMarkSVG(false); }); [].forEach.call(ds, function (d) { d.innerHTML = viMarkSVG(true); });   // every mark: the header's and the welcome card's
     setTimeout(viMarkTurn, 450); setTimeout(viMarkTurn, 1450); setTimeout(viMarkTurn, 2450);   // opening: three turns, then it rests
     setInterval(function () { if (!document.hidden) viMarkTurn(); }, 15000);
   };

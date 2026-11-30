@@ -214,3 +214,23 @@
 #tab-biz.vi-biz-locked > div > :not(#pro-gate-biz) { display: none !important; }
 #tab-biz.vi-biz-locked .pro-gate-overlay { margin: 0 auto; max-width: 420px; text-align: center; display: flex; flex-direction: column; align-items: center; }
 
+
+/* Welcome header brand (owner, 30 Nov 2026): the nav's mark and wordmark, then the tagline with the neon red / gold strokes
+   (brand/vault-it-tagline-neon.css, copied here). No inline styles on these, so nav.css's 12px rule for .welcome-head children does not apply. */
+.welcome-icon{display:flex;justify-content:center;margin-bottom:12px}
+.vi-mark.vi-mark-lg{width:72px;height:72px;margin:0}
+.welcome-wm{font-size:1.9rem;margin-bottom:6px;justify-content:center}
+.welcome-tag{font-family:var(--font-display);font-weight:600;font-size:max(14px,var(--vi-fs-2));line-height:1.35;color:var(--tx);margin-bottom:14px;text-wrap:balance}
+.vi-neon{position:relative;display:inline-block;isolation:isolate}
+.vi-neon::before,.vi-neon::after{content:attr(data-t);position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;color:transparent}
+.vi-neon::before{z-index:-1;-webkit-text-stroke:var(--neon-w,.065em) transparent;-webkit-background-clip:text;background-clip:text}
+.vi-neon::after{z-index:-2;-webkit-text-stroke:var(--neon-w,.065em) var(--neon-glow);filter:blur(.07em);opacity:.85}
+.vi-neon-red{--neon-glow:#FF2E4D;color:#FF4D63}
+.vi-neon-red::before{background-image:linear-gradient(#FF4D63,#FF4D63)}
+.vi-neon-gold{--neon-glow:#F2C94C;color:#E8C56A}
+.vi-neon-gold::before{background-image:linear-gradient(100deg,#B8862E 0%,#F5DC4A 38%,#FFF1B0 52%,#E8C56A 68%,#B8862E 100%)}
+/* Daylight: AA on white, darker fills and no glow */
+[data-theme="light"] .vi-neon-red{color:#B3121F}
+[data-theme="light"] .vi-neon-gold{color:#7A5A00}
+[data-theme="light"] .vi-neon::before,[data-theme="light"] .vi-neon::after{display:none}
+@media(max-height:720px){.vi-mark.vi-mark-lg{width:48px;height:48px}}
