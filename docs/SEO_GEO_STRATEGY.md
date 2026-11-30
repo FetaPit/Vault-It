@@ -40,21 +40,20 @@
 
 Parasite tactics send people *somewhere*. Right now that somewhere is hard for Google and AI to read.
 
-Found in the current build:
+Checked on `release/pioneer-v2` (the live build at vault-it.co and app.vault-it.co):
 
 - No `robots.txt`, `sitemap.xml` or `llms.txt`
-- No structured data (zero JSON-LD)
-- `og-image.png` is referenced but missing, so every share shows a blank card
-- Whole product is one ~550KB JS app. Crawlers and AI bots see very little text
+- No structured data (zero JSON-LD) on `index.html` or `landing.html`
+- `og-image.png` is there
+- The app is one large JS file. Crawlers and AI bots see very little text, so the static pages in section 5 do the ranking
 
 To do:
 
 1. Add `robots.txt` (allow GPTBot, ClaudeBot, PerplexityBot, Google-Extended) and `sitemap.xml`
 2. Add `llms.txt`: one plain page saying what Vault·It is, who it's for, the 7 stages
 3. Add JSON-LD: `SoftwareApplication`, `Organization`, `FAQPage`
-4. Make the `og-image.png`
-5. Ship a few static, plain-HTML pages alongside the app (see section 5). These are what actually rank and get cited
-6. Move to a proper domain when ready. `github.io` subfolders cap how far this goes
+4. Ship a few static, plain-HTML pages alongside the app (see section 5). These are what actually rank and get cited
+5. Keep everything on vault-it.co. If GitHub Pages still serves the old `main` build at fetapit.github.io, switch it off so Google doesn't index a stale copy
 
 ---
 
@@ -135,7 +134,8 @@ Reserves: *mortgage free* (260, KD 5), *debt free* (590, KD 45), *can I get a mo
 - **Google Search Console:** impressions on the 2027 queries
 - **AI check, monthly:** ask ChatGPT, Gemini, Perplexity and Claude "best app to get out of debt and buy a house UK". Log whether Vault·It is named
 - **Referrals:** reddit.com, linkedin.com, zenodo.org in analytics
-- **Waitlist sign-ups** by source
+- **Trial starts** by source (UTM on every link)
+- **"Email me my plan" sign-ups** from the calculators
 
 ---
 
@@ -145,3 +145,14 @@ Reserves: *mortgage free* (260, KD 5), *debt free* (590, KD 45), *can I get a mo
 - No "advice" language. Say "guide", "tool", "example", not "you should invest in…"
 - Keep the advisory board framing clearly aspirational. Don't imply endorsement in any public post
 - No bulk-generated pages. Quality beats count in finance
+
+---
+
+## 10. Funnel: no waitlist (decided 30 Nov 2026)
+
+The MVP is live and the 30-day trial is open, so nobody needs to wait.
+
+- **In the app:** Upgrade already goes straight to Stripe (`showUpgrade()`). Nothing to change. `submitWaitlist()` is leftover code nothing calls. Safe to delete
+- **Homepage and /sign-up:** swap "Join the beta list" for **"Start 30 days free"** → app.vault-it.co sign-up → plans screen → card. The same path the business card QR leads to
+- **Calculators:** main button "Start 30 days free". Second button **"Email me my plan"**, which reuses the `waitlist-join` function (double opt-in, consent record, signed unsubscribe, rate limits). No new backend needed
+- **Before running ads:** upgrade Resend (the free 100 emails a day is shared with sign-in codes)
