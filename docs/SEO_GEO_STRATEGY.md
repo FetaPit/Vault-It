@@ -125,7 +125,8 @@ Reserves: *mortgage free* (260, KD 5), *debt free* (590, KD 45), *can I get a mo
 | 1 | Tech fixes (section 3). Lock the one-liner. Start Reddit karma building |
 | 2 | Articles 5, 4, 9 live. 2 LinkedIn posts. 10 Reddit replies |
 | 3 | Articles 3, 6 live. 2 LinkedIn posts. Publish Zenodo note |
-| 4 | Calculator pages 10, 7 live. 2 LinkedIn posts. First AI visibility check |\n| 5 to 6 | Calculator pages 1, 2 live |
+| 4 | Calculator pages 10, 7 live. 2 LinkedIn posts. First AI visibility check |
+| 5 to 6 | Calculator pages 1, 2 live |
 
 ---
 
