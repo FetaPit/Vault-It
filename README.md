@@ -15,3 +15,7 @@ Open `vault-it-brand-book.html` in a browser first. It is the visual and behavio
 | `vault-it-tokens.json`, `tailwind.vault-it.js` | Same tokens for other toolchains. Only if needed |
 
 `CLAUDE_ADDENDUM.md` is text to **append** to the repo's existing `CLAUDE.md`. Do not replace that file.
+
+## Marketing
+
+`marketing/growth-playbook.md` is the growth plan. `marketing/brain/` is the brand brain. The `vi-` skills in `.claude/skills/` run the content pipeline. Start at `marketing/README.md`.
