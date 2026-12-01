@@ -20,9 +20,10 @@
   function fixed(){ try{ return getComputedStyle(f).position==='fixed'; }catch(e){ return false; } }
   function atEnd(){ var d=document.documentElement; return window.scrollY+window.innerHeight>=d.scrollHeight-4; }
   function mark(open){ if(more){ more.setAttribute('aria-expanded',open?'true':'false'); more.firstChild.textContent=open?'Less':'More'; more.setAttribute('aria-label',open?'Show less of the footer':'Show the full footer'); } }
-  function show(){ f.classList.remove('vi-ft-min'); mark(true); }
+  function shift(v){ try{ document.documentElement.style.setProperty('--ft-shift',v); }catch(e){} }
+  function show(){ f.classList.remove('vi-ft-min'); shift('0px'); mark(true); }
   function hide(){ if(!fixed()||pinned||atEnd()||f.matches(':focus-within')||!strip){ show(); return; }
-    f.style.setProperty('--ft-hide',Math.max(0,f.offsetHeight-strip.offsetHeight-parseFloat(getComputedStyle(f).paddingTop||0))+'px'); f.classList.add('vi-ft-min'); mark(false); }
+    f.style.setProperty('--ft-hide',Math.max(0,f.offsetHeight-strip.offsetHeight-parseFloat(getComputedStyle(f).paddingTop||0))+'px'); f.classList.add('vi-ft-min'); shift(f.style.getPropertyValue('--ft-hide')||'0px'); mark(false); }
   function later(){ clearTimeout(tm); tm=setTimeout(hide,1200); }
   window.addEventListener('scroll',function(){ if(!fixed()) return; pinned=false; show(); later(); },{passive:true});
   window.addEventListener('resize',function(){ if(f.classList.contains('vi-ft-min')) hide(); });

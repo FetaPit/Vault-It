@@ -11289,14 +11289,14 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .stk-pie.add{border-style:dashed;color:var(--em)}
 
 /* ── House Builder levels ── */
-.hb-levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-18px 0 22px}
+.hb-levels{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:10px 0 22px}   /* more room between the pills, and between the title and them (owner, 1 Dec 2026, batch E) */
 .hb-lv{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;border:1px solid rgb(var(--teal-rgb) / .25);background:rgb(var(--panel-rgb) / .7);color:var(--muted);font-family:'Chakra Petch',sans-serif;font-weight:300;font-size:max(.58rem,var(--vi-fs-2));letter-spacing:.04em;cursor:pointer}
 .hb-lv b{font-family:'Share Tech Mono',monospace;font-weight:400;opacity:.7}
 .hb-lv.on{border-color:var(--brass);color:#f1d98b;background:rgb(var(--brass-rgb) / .12);box-shadow:0 0 14px rgb(var(--brass-rgb) / .18)}
 .hb-lv.done{border-color:rgb(var(--green-rgb) / .5);color:var(--green)}
 .hb-lv.lock{opacity:.45;cursor:not-allowed}
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
-@media (max-width:699px){.hb-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-18px 0 12px;padding:2px 0 4px;overflow:visible}.hb-lv{flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px 6px;border-radius:16px;text-align:center;white-space:normal;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;min-height:44px}}   /* the three levels fit side by side on a phone, every name whole, none cut off (owner via coordinator, 1 Dec 2026: "Delete th" at 390) */
+@media (max-width:699px){.hb-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 14px;padding:2px 0 4px;overflow:visible}.hb-lv{flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px 6px;border-radius:16px;text-align:center;white-space:normal;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;min-height:44px}}   /* the three levels fit side by side on a phone, every name whole, none cut off (owner via coordinator, 1 Dec 2026: "Delete th" at 390) */
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
 /* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
 html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}
@@ -13834,8 +13834,8 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
     <div class="hbt-hd"><span class="hbt-hd-tok" aria-hidden="true"></span><div class="hbt-hd-txt"><div class="hbt-eyebrow">Your house</div><h2 class="hbt-title" id="hbt-title">Terraced</h2></div><button type="button" class="hbt-x" id="hbt-close" aria-label="Close" onclick="hbtClose()"><svg class="vi-ic" aria-hidden="true"><use href="#vi-close"/></svg></button></div>
     <div class="hbt-sec"><div class="hbt-sub">Build status</div><div class="hbt-status" id="hbt-status"></div></div>
     <div class="hbt-sec"><div class="hbt-sub">Snapshot</div><div id="hbt-stats"></div></div>
-    <div class="hbt-sec"><div class="hbt-sub">Change house type</div><p class="hbt-note">Your savings and bricks laid stay the same. Each type keeps its own price, set in Your house plan.</p>
-    <div class="htypes hbt-types" id="htypes" role="group" aria-label="House type">
+    <div class="hbt-sec"><div class="hbt-sub">Change home type</div><p class="hbt-note">Your savings and bricks laid stay the same. Each type keeps its own price, set in Your house plan.</p>
+    <div class="htypes hbt-types" id="htypes" role="group" aria-label="Home type">
       <button type="button" class="hbtn active" data-type="terraced" aria-pressed="true"><span class="ico" aria-hidden="true"></span><span class="nm">Terraced</span><span class="pr" id="pr-terraced">£0</span></button>
       <button type="button" class="hbtn" data-type="semi" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="nm">Semi-detached</span><span class="pr" id="pr-semi">£0</span></button>
       <button type="button" class="hbtn" data-type="detached" aria-pressed="false"><span class="ico" aria-hidden="true"></span><span class="nm">Detached</span><span class="pr" id="pr-detached">£0</span></button>
@@ -13865,17 +13865,17 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
         <canvas id="hbStill" role="img" aria-label="Still picture of your house" style="width:100%;height:100%;display:block"></canvas>
 
         <div id="house-pro-lock" style="position:absolute;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgb(var(--panel-rgb) / .82);backdrop-filter:blur(6px);text-align:center;padding:24px">
-          <div style="font-size:1.8rem;margin-bottom:10px">🔒</div>
+          <div style="margin-bottom:10px;color:var(--gold)"><svg class="vi-ic" aria-hidden="true" style="width:34px;height:34px"><use href="#vi-lock"/></svg></div>
           <div style="font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:.82rem;color:var(--tx);margin-bottom:6px">Your house fills as you save</div>
           <div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);line-height:1.6;max-width:260px;margin-bottom:16px">Every deposit adds bricks. Watch your home being built in real time. Pro only.</div>
           <button onclick="showUpgrade('annual')" style="padding:9px 22px;background:linear-gradient(135deg,var(--go),var(--go2));border:none;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));color:#080808;font-family:'Chakra Petch',sans-serif;font-weight:800;font-size:max(.6rem,var(--vi-fs-2));cursor:pointer;letter-spacing:.06em">Upgrade to Pro →</button>
         </div>
-        <!-- the chosen house type, top right of the viewport; tap for the snapshot and to change it (v0.9.1 round 2, R13) -->
-        <button type="button" class="hbt-chip" id="hbt-chip" aria-haspopup="dialog" aria-expanded="false" aria-controls="hbt-pan" onclick="hbtOpen()"><span class="hbt-chip-tok" aria-hidden="true"></span><span class="hbt-chip-txt"><small>House type</small><b id="hbt-chip-nm">Terraced</b></span><svg class="vi-ic hbt-chip-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button>
+        <!-- the chosen home type, top right of the viewport (batch E: top right again, the words to the left of the pictogram, "Home type"); tap for the snapshot and to change it (v0.9.1 round 2, R13) -->
+        <button type="button" class="hbt-chip" id="hbt-chip" aria-haspopup="dialog" aria-expanded="false" aria-controls="hbt-pan" onclick="hbtOpen()"><span class="hbt-chip-tok" aria-hidden="true"></span><span class="hbt-chip-txt"><small>Home type</small><b id="hbt-chip-nm">Terraced</b></span><svg class="vi-ic hbt-chip-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button>
         <div class="pops" id="hb-pops" aria-hidden="true"></div>
         <!-- HUD control buttons — inside scene, positioned correctly relative to it -->
         <div class="hud-bar" id="hud-bar-house" role="toolbar" aria-label="Camera">
-          <button class="hud-btn hud-toggle" id="hud-eye" onclick="houseToggleLabels()" aria-pressed="true" title="Hide the labels" aria-label="Hide the labels"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-eye"/></svg></button>
+          <button class="hud-btn" id="hud-info" onclick="hbOpenInfo()" aria-haspopup="dialog" title="How to use this tile" aria-label="How to use this tile"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-info"/></svg></button>
           <button class="hud-btn" id="hud-zoom-out" onclick="houseZoomOut()" title="Zoom out" aria-label="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button>
           <button class="hud-btn" id="hud-zoom-in" onclick="houseZoomIn()" title="Zoom in" aria-label="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button>
           <button class="hud-btn hud-toggle" id="hud-orbit-toggle" onclick="toggleOrbitMode()" title="Switch what a drag does: turn or move the view" aria-label="Switch what a drag does: turn or move the view"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg></button>
@@ -14234,7 +14234,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
       <button type="button" class="btn-add-data debt-add-bottom" id="debt-add-bottom" onclick="showDebtForm()">+ Add debt</button>
       <div id="debt-map-confirm"></div>
     </div>
-    <button type="button" id="debt-fab" class="debt-fab" aria-label="Add debt" onclick="showDebtForm()"><svg class="vi-ic" aria-hidden="true"><use href="#vi-plus"/></svg></button>
+    <button type="button" id="debt-fab" class="debt-fab" aria-label="Add debt" onclick="showDebtForm()"><svg class="vi-ic" aria-hidden="true"><use href="#vi-plus"/></svg><span>Add debt</span></button>
     <!-- Debt charts (owner, 31 Oct): the tree map first, then one tile with the histogram and the donut behind a toggle -->
     <div class="ov-chart-card debt-charts" id="debt-charts-tree" style="margin-top:16px">
         <div class="ov-chart-hd" style="margin-bottom:10px"><span class="ov-chart-title">Debts by size</span></div>
@@ -15904,7 +15904,7 @@ body #nwChart,body.vi-compact #nwChart,body.vi-wide #nwChart{height:clamp(240px,
 /* v0.8 (owner, 2 Nov): "It should stay bottom right." Fixed there on every tab and width, above the footer or the phone tab bar; nothing moves it */
 #vi-fb-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* it never moves, but fades out while it sits over a 3D viewer's controls (Pedro's review of v0.8 E2) */
-#vi-fb-btn{transition:opacity .24s var(--ease,ease)}
+#vi-fb-btn{transition:opacity .24s var(--ease,ease),transform .24s var(--ease,ease);transform:translateY(var(--ft-shift,0px))}
 /* owner, 19 Nov 2026: the button must always be tappable. Over 3D controls it dims, it never stops taking taps. */
 #vi-fb-btn.vi-fb-fade{opacity:.45}
 @media (prefers-reduced-motion:reduce){#vi-fb-btn{transition:none}}
@@ -16082,6 +16082,14 @@ html[data-theme="light"] .debt-flip{background:rgba(255,255,255,.6);color:#3A505
   .debt-mbtn b{font-size:inherit}.debt-mbtn small{display:none}
   .debt-add-bottom{padding:4px 10px}
 }
+/* batch E (owner, 1 Dec 2026): Add debt is a floating pill at every width, above the Feedback button; both follow the footer down */
+.debt-fab{display:inline-flex!important;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(var(--footer-h,30px) + 12px + 44px + 10px)!important;z-index:440;width:auto!important;height:44px!important;min-width:44px;padding:0 16px!important;border-radius:22px!important;gap:8px;align-items:center;justify-content:center;font:600 13px 'Chakra Petch',sans-serif;transform:translateY(var(--ft-shift,0px));transition:transform .24s var(--ease,ease)}
+.debt-fab span{display:inline}
+.debt-fab .vi-ic{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.debt-fab{transition:none}}
+body.reduced-motion .debt-fab{transition:none}
+body:has(#vi-help.open) .debt-fab,body:has(.vi-pop:not([hidden])) .debt-fab,body:has(#cc-max) .debt-fab,body:has(#vi-fb:not([hidden])) .debt-fab,body.vi-pop-open .debt-fab{visibility:hidden}
+.debt-fab{border:1px solid rgb(var(--red-rgb,220 60 60) / .7)!important}
 /* ═══ Budget: income | expenditure split, tiles side by side, colour-coded, collapsible ═══ */
 .cf-legend{gap:4px 6px!important;margin:8px 0 4px!important;font-family:'DM Sans',sans-serif!important}
 /* v0.8 (owner, 2 Nov; Pedro's spec A): a compact key, one marker per group (its icon in the group colour), 22 px pills */
@@ -16293,7 +16301,7 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 .hb-stx6 b{font-size:18px;line-height:1.2;max-width:100%}
 .hb-stx6 .hb-txt>span{font-size:11.5px;line-height:1.3;color:var(--t2)}
 .hb-stx6 .hb-txt{display:flex;flex-direction:column;align-items:inherit;min-width:0;max-width:100%}
-.hb-pg-tl .hb-pg-ms{margin-top:14px}
+.hb-pg-tl .hb-pg-ms{margin-top:0}
 #hb-hud .mss{display:flex;flex-direction:column;gap:0;margin-top:8px}
 #hb-hud .ms{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0 6px 0;min-height:36px;min-width:0;border:0;border-radius:0;background:none;opacity:1;color:var(--t2);font-size:13px}
 #hb-hud .ms::before{content:'';position:absolute;left:9px;top:-50%;height:100%;width:0;border-left:2px dashed rgb(var(--ink-rgb) / .3)}
@@ -16354,8 +16362,6 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 @container (min-width:900px){
   .hb-pg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .hb-pg-main,.hb-pg-side{grid-column:1}
-  .hb-pg-tl{grid-column:2;grid-row:1/3}
-  .hb-pg-tl .hb-pg-ms{margin-top:0}
   .hb-pg-note,.hb-pg-next{font-size:13px}
   #hb-hud .card-lbl,#hb-hud .card-lbl .vi-dim{font-size:12.5px}
   #hb-hud .ms-lbl b{font-size:20px}
@@ -16434,7 +16440,39 @@ html[data-theme="light"] .hb-laymora-ic .lm-l{stroke:#60480B}
 .hb-tip .hb-tip-ttl{display:inline-block;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:bottom;color:var(--gold);font-size:clamp(10.5px,2.8vw,14px)}
 @media(max-width:380px){.hb-tip .hb-tip-ic{display:none}.hb-tip .hb-tip-ttl{max-width:100%}}
 html[data-theme="light"] .hb-tip .hb-tip-ttl{color:#60480B}
-#house-scene.hb-labels-off .pops,#house-scene.hb-labels-off #hb3d-cap,#house-scene.hb-labels-off #sceneCap{display:none!important}
+/* batch E (owner, 1 Dec 2026) */
+.hb-lv .hb-lv-ic{width:20px;height:20px;--vi-sw:1.5;flex:none;color:currentColor}
+.hb-lv.lock .hb-lv-ic{color:var(--muted)}
+/* item 5: the Laymora line in a gold corner-bracket frame, a light stroke on the four corners only */
+.hb-powered{width:fit-content;max-width:100%;margin:10px auto 0;padding:7px 16px;--bk:rgb(var(--gold-rgb) / .7);--bl:7px;--bt:1px;position:relative;
+  background:linear-gradient(var(--bk),var(--bk)) left top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left top/var(--bt) var(--bl) no-repeat,
+  linear-gradient(var(--bk),var(--bk)) right top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) right top/var(--bt) var(--bl) no-repeat,
+  linear-gradient(var(--bk),var(--bk)) left bottom/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left bottom/var(--bt) var(--bl) no-repeat,
+  linear-gradient(var(--bk),var(--bk)) right bottom/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) right bottom/var(--bt) var(--bl) no-repeat}
+html[data-theme="light"] .hb-powered{--bk:rgb(96 72 11 / .75)}
+/* item 6: the home type control top right: the pictogram at the far right, the words to its left, whole on a phone */
+#hbt-chip{left:auto;right:6px;padding:0 0 0 10px;max-width:calc(100% - 12px)}
+#hbt-chip .hbt-chip-txt{order:0}
+#hbt-chip .hbt-chip-chev{order:1}
+#hbt-chip .hbt-chip-tok{order:2}
+.hb-info{width:min(480px,100%);margin:auto}
+.hb-info-body{padding:6px 18px 18px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.hb-info h3{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:14px;color:var(--gold);margin:14px 0 4px}
+.hb-info p{margin:0}
+.hb-info ul{margin:0;padding-left:18px}.hb-info li{margin:5px 0}
+.hb-info .hbd-x{background:none;border:0;color:var(--text);min-width:44px;min-height:44px;font-size:22px;cursor:pointer;display:inline-grid;place-items:center}
+.hb-info-ft{margin-top:16px;display:flex;justify-content:flex-end}.hb-info-ft .btn-add-data{min-height:44px}
+html[data-theme="light"] .hb-info h3{color:#60480B}
+/* batch E: Deposit account (left) and Milestones (right), one row, same height, every width */
+#hb-hud .hb-twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-top:14px}
+#hb-hud .hb-twin .hb-dacct{margin-top:0;height:100%;box-sizing:border-box}
+#hb-hud .hb-twin .hb-pg-tl{padding:12px 14px;border:1px solid rgb(var(--teal-rgb) / .22);border-radius:10px;background:rgb(var(--teal-rgb) / .04);min-width:0;box-sizing:border-box}
+@media (max-width:420px){#hb-hud .hb-twin{gap:8px}#hb-hud .hb-twin .hb-dacct,#hb-hud .hb-twin .hb-pg-tl{padding:10px}}
+.hb-lv-ico{position:relative;display:inline-grid}
+.hb-lv .hb-lv-lk{position:absolute;right:-7px;bottom:-5px;width:12px;height:12px;color:var(--gold);background:var(--bg,#080808);border-radius:50%;padding:1px}
+html[data-theme="light"] .hb-lv .hb-lv-lk{color:#60480B;background:#fff}
+/* Deposit account first, Milestones below, under 400 px (coordinator plan, 1 Dec 2026: side by side failed at 390) */
+@media (max-width:399px){#hb-hud .hb-twin{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>
 // ═══════════════════════════════════════════════════════════════
@@ -17668,7 +17706,7 @@ function hbtPaint(){
   });
   document.querySelectorAll('#w-htypes .w-ht .ico').forEach(function(ic){if(!ic.firstChild)ic.innerHTML=hbTypeMedal(ic.parentNode.dataset.type,56);});
   var c=document.getElementById('hbt-chip');
-  if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','House type: '+nm+'. Open the snapshot and change it');
+  if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','Home type: '+nm+'. Open the snapshot and change it');
     // the round medallion alone, no slate, small, right of the words (owner, 30 Nov 2026, second phone check: "the icon top right of the viewport smaller")
     if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeMedal(t,38);if(s){ct.innerHTML='<span class="hbt-chip-med">'+s+'</span>';ct.setAttribute('data-t',t);}}}
   var ti=document.getElementById('hbt-title'),ht=document.querySelector('#hbt-pan .hbt-hd-tok');if(ti)ti.textContent=nm;
@@ -18003,11 +18041,11 @@ function hbPayMortgage(vBase){if(viBlockEdit())return;
 }
 function hbUndoPurchase(){if(viBlockEdit())return;
   if(state.houseMode!=='purchased')return;
-  if(!confirm('Not bought yet? This takes the house back to Level 1 (saving for the deposit). Your savings log, house type, price and deposit % are kept.'))return;
+  if(!confirm('Not bought yet? This takes the house back to Level 1 (saving for the deposit). Your savings log, home type, price and deposit % are kept.'))return;
   hbBackup();hbClearPurchase();prevP=0;save();updateUI();updateKPIs();toast('Back to Level 1: saving for your deposit');
 }
 document.getElementById('btnReset').addEventListener('click',()=>{
-  if(!confirm('Reset the house builder? This clears your savings log and takes the house back to Level 1. Your house type, price and deposit % are kept.'))return;
+  if(!confirm('Reset the house builder? This clears your savings log and takes the house back to Level 1. Your home type, price and deposit % are kept.'))return;
   hbBackup();state.saved=0;state.deposits=[];hbClearPurchase();prevP=0;save();updateUI();updateKPIs();drawChart();toast('Tracker reset. Start saving!');
 });
 
@@ -18030,7 +18068,8 @@ const HB_MS_XP=[20,40,60,80,100,125,150,175,200,300];
 // HOUSE BUILDER — LEVELS, GHOST BUILD, GAMIFICATION
 // L1 First Deposit (ghost) → L2 Delete the Mortgage → L3 Upgrade
 // ═══════════════════════════════════════════════════════════════
-var HB_LEVELS=[{n:1,name:'First Deposit',ic:'🧱'},{n:2,name:'Delete the Mortgage',ic:'🏠'},{n:3,name:'Upgrade',ic:'🚀'}];
+var HB_LEVELS=[{n:1,name:'First Deposit',ic:'vi-brick-wall'},{n:2,name:'Delete the Mortgage',ic:'vi-mortgage'},{n:3,name:'Upgrade',ic:'vi-rocket'}];   // the brand pack's own icons (owner, 1 Dec 2026, batch E): brick wall, mortgage, level; the pack's lock when locked
+function hbLvIc(id,lk){return '<span class="hb-lv-ico"><svg class="vi-ic hb-lv-ic" aria-hidden="true"><use href="#'+id+'"/></svg>'+(lk?'<svg class="vi-ic hb-lv-lk" aria-hidden="true"><use href="#vi-lock"/></svg>':'')+'</span>';}   // the level's own icon, a small pack lock on its corner when locked (batch E)
 var HB_BADGES=[[.01,'Site cleared'],[.05,'Foundations'],[.10,'10%'],[.25,'Quarter'],[.50,'Halfway'],[.75,'Three-quarters'],[1,'Deposit ready']];
 function hbLevel(){return state.houseMode==='purchased'?2:1;}   // Level 3 is locked for everyone (owner, 1 Nov 2026: Pro, after the MVP); state.level3 is kept as saved
 function hbView(){var v=+state.viewLevel,c=hbLevel();return(v>=1&&v<=c)?v:c;}
@@ -18061,8 +18100,8 @@ function hbRenderLevels(){
   var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
-    if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>🔒</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
-    return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+(l.n>cur?'🔒':l.ic)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
+    if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>'+hbLvIc('vi-rocket',1)+'</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
+    return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+hbLvIc(l.ic,l.n>cur)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
   }).join('');
 }
 // which brick row the deposit has reached (3D engine only): row n of N, £ per row, £ left to finish the row you are on
@@ -18134,10 +18173,10 @@ function hbRenderHUD(){
       +'</div>'
       +'<div class="hb-pg-note">'+(_bi?'Each brick ≈ '+_sym+(perBrick*_rate).toFixed(2)+' · real 215 × 102.5 × 65 mm bricks, laid course by course':'Counting bricks…')+'</div>'
       +'</div>'
-      +'<div class="hb-pg-tl"><div class="hb-sub-lbl hb-pg-ms">'+_ic('milestone')+' Milestones</div>'
-      +'<div class="mss">'+_mss+'</div></div>'
       +'</div>'
-      +hbDepAcctHtml()
+      +'<div class="hb-twin">'+hbDepAcctHtml()
+      +'<div class="hb-pg-tl"><div class="hb-sub-lbl hb-pg-ms">'+_ic('milestone')+' Milestones</div>'
+      +'<div class="mss">'+_mss+'</div></div></div>'
       +'<div style="margin-top:12px"><button class="btn-add-data" onclick="hbOpenCalc()">Preview your mortgage</button></div>'
       +tip;
     try{hbWriteStats();}catch(e){}
@@ -19693,12 +19732,41 @@ window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && _isE
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { _updateHUD(); }); else _updateHUD();
 
 
-/* the eye: show or hide the labels over the House Builder viewport (owner, 1 Dec 2026, batch B9: "an eye symbol where the minus sign is"; function confirmed by the coordinator: show or hide the house labels) */
-function houseToggleLabels() {
-  var sc = document.getElementById('house-scene'), b = document.getElementById('hud-eye'); if (!sc || !b) return;
-  var off = sc.classList.toggle('hb-labels-off'), u = b.querySelector('use');
-  b.setAttribute('aria-pressed', off ? 'false' : 'true'); var _l = off ? 'Show the labels' : 'Hide the labels'; b.title = _l; b.setAttribute('aria-label', _l);
-  if (u) u.setAttribute('href', off ? '#vi-eye-off' : '#vi-eye');
+/* the "i" button (owner, 1 Dec 2026, batch E: "I mean I for information"): how to use the tile and how to operate the 3D viewport, in a dialog.
+   Focus moves in and stays in (Tab and Shift+Tab loop), Escape or the backdrop closes it and the focus goes back to the button. Nothing moves or fades, so
+   reduced motion needs no special case. */
+function hbOpenInfo() {
+  var old = document.getElementById('hb-info-ov'); if (old) old.remove();
+  var from = document.activeElement, o = document.createElement('div'); o.id = 'hb-info-ov'; o.className = 'hbc-ov';
+  o.innerHTML = '<div class="hbc hb-info" role="dialog" aria-modal="true" aria-labelledby="hb-info-t" tabindex="-1">'
+    + '<div class="hbc-hd"><span id="hb-info-t">How to use this tile</span><button type="button" class="hbd-x" id="hb-info-x" aria-label="Close">&times;</button></div>'
+    + '<div class="hb-info-body">'
+    + '<h3>Build your home</h3><p>Add what you save and your home builds, brick by brick. Type an amount under the viewport and choose Lay the bricks. Your deposit goal sets how many bricks the home needs.</p>'
+    + '<h3>Home type</h3><p>Tap Home type, top right of the viewport, to see a snapshot of your build and to change the type of home. Your savings stay the same.</p>'
+    + '<h3>The 3D viewport</h3><ul>'
+    + '<li><b>Drag</b> to turn the home, up and down too.</li>'
+    + '<li><b>Two fingers</b>, or right-drag with a mouse, to move the view.</li>'
+    + '<li><b>Pinch</b> or <b>scroll</b> to zoom in and out. The plus and minus buttons zoom too.</li>'
+    + '<li>The <b>drag mode</b> button switches what a drag does: turn the home or move the view.</li>'
+    + '<li><b>Expand</b> fills the screen. The same button, or Escape, brings it back.</li></ul>'
+    + '<div class="hb-info-ft"><button type="button" class="btn-add-data" id="hb-info-ok">Got it</button></div>'
+    + '</div></div>';
+  function close() { document.removeEventListener('keydown', key, true); o.remove(); try { if (from && from.focus) from.focus(); } catch (e) {} }
+  function key(e) {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
+    if (e.key !== 'Tab') return;
+    var f = [].filter.call(o.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.getClientRects().length > 0; });
+    if (!f.length) { e.preventDefault(); return; }
+    var first = f[0], last = f[f.length - 1], a = document.activeElement;
+    if (!o.contains(a)) { e.preventDefault(); first.focus(); }
+    else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+  o.addEventListener('click', function (e) { if (e.target === o) close(); });
+  document.body.appendChild(o);
+  document.addEventListener('keydown', key, true);
+  o.querySelector('#hb-info-x').addEventListener('click', close); o.querySelector('#hb-info-ok').addEventListener('click', close);
+  o.querySelector('#hb-info-ok').focus();
 }
 // ── METALS VIEWPORT STATE & CONTROLS ──────────────────────────────
 var _mPanX=0, _mPanY=0, _mAngle=0, _mIsExpanded=false, _mZoom=1;
@@ -34145,9 +34213,10 @@ function nwhRenderMini(){
   function fixed(){ try{ return getComputedStyle(f).position==='fixed'; }catch(e){ return false; } }
   function atEnd(){ var d=document.documentElement; return window.scrollY+window.innerHeight>=d.scrollHeight-4; }
   function mark(open){ if(more){ more.setAttribute('aria-expanded',open?'true':'false'); more.firstChild.textContent=open?'Less':'More'; more.setAttribute('aria-label',open?'Show less of the footer':'Show the full footer'); } }
-  function show(){ f.classList.remove('vi-ft-min'); mark(true); }
+  function shift(v){ try{ document.documentElement.style.setProperty('--ft-shift',v); }catch(e){} }
+  function show(){ f.classList.remove('vi-ft-min'); shift('0px'); mark(true); }
   function hide(){ if(!fixed()||pinned||atEnd()||f.matches(':focus-within')||!strip){ show(); return; }
-    f.style.setProperty('--ft-hide',Math.max(0,f.offsetHeight-strip.offsetHeight-parseFloat(getComputedStyle(f).paddingTop||0))+'px'); f.classList.add('vi-ft-min'); mark(false); }
+    f.style.setProperty('--ft-hide',Math.max(0,f.offsetHeight-strip.offsetHeight-parseFloat(getComputedStyle(f).paddingTop||0))+'px'); f.classList.add('vi-ft-min'); shift(f.style.getPropertyValue('--ft-hide')||'0px'); mark(false); }
   function later(){ clearTimeout(tm); tm=setTimeout(hide,1200); }
   window.addEventListener('scroll',function(){ if(!fixed()) return; pinned=false; show(); later(); },{passive:true});
   window.addEventListener('resize',function(){ if(f.classList.contains('vi-ft-min')) hide(); });
@@ -35464,7 +35533,7 @@ var KB=[
   {c:'Budget and debts',q:'How is my debt-free date worked out?',k:'debt free date when clear calculate',a:'Minimum payments on every debt, plus your spare monthly surplus on the highest-rate debt first, with interest added each month.'},
   {c:'Budget and debts',q:'Where can I get free debt help?',k:'struggling help support debt charity stepchange',a:'Free, confidential help: <b>StepChange</b>, <b>National Debtline</b> and <b>MoneyHelper</b>. If you are struggling, talk to one of them before taking on new credit.'},
 
-  {c:'House builder',q:'How does the house builder work?',k:'3d bricks build ghost colour levels house',a:'Pick a house type, price and deposit. <b>Level 1</b>: the house is drawn as a ghost and bricks go down as you save your deposit. When you buy, <b>Level 2</b> starts: enter your mortgage and the house fills with colour as your share grows.',act:[{l:'Show me',show:'house'}]},
+  {c:'House builder',q:'How does the house builder work?',k:'3d bricks build ghost colour levels house',a:'Pick a home type, price and deposit. <b>Level 1</b>: the house is drawn as a ghost and bricks go down as you save your deposit. When you buy, <b>Level 2</b> starts: enter your mortgage and the house fills with colour as your share grows.',act:[{l:'Show me',show:'house'}]},
   {c:'House builder',q:'How do I add savings to my house?',k:'deposit lay bricks add saved money towards',a:'In House builder, use <b>Lay the bricks</b> each time you put money towards your deposit.',act:[{l:'Show me',show:'house-save'}]},
   {c:'House builder',q:'How big a deposit do I need?',k:'deposit size percent 10 5 how much need',a:'In House builder you set your deposit as a percentage of the home\'s price. It starts at 20% and you can change it there. The roadmap on Overview plans with its own deposit figure, shown on its Deposit card. Many UK lenders accept 5%, but a bigger deposit usually means a better rate. A regulated mortgage adviser can tell you what lenders would offer you.'},
   {c:'House builder',q:'Does a Lifetime ISA help?',k:'lisa isa bonus government 25',a:'If you add a cash account with the type <b>LISA</b>, your deposit forecast includes the 25% government bonus (up to about £83 a month). Check the LISA rules on gov.uk first.'},

@@ -43,16 +43,13 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     ok(r.nm === 'Laymora' && r.nmCol === r.teal, t + ': "Laymora" is teal');
     ok(r.order && r.icW >= 18, t + ': the L mark sits after the words (' + Math.round(r.icW) + ' px)');
     ok(r.nBricks === 4 && r.nPaths === 12 && r.gold.every((g) => /^rgb/.test(g) && g !== 'none'), t + ': the L is four bricks, the left-facing face of each with a gold stroke (' + r.nBricks + ' bricks, ' + r.nPaths + ' faces)');
-    ok(r.chipL >= 0 && r.chipL <= 14 && r.chipT >= 0 && r.chipT <= 8, t + ': the house type control is top left, close to the top (' + Math.round(r.chipL) + ', ' + Math.round(r.chipT) + ')');
+    ok(r.sceneR - r.chipR >= 0 && r.sceneR - r.chipR <= 14 && r.chipT >= 0 && r.chipT <= 8, t + ': the home type control is top right, close to the top (batch E reversed batch B) (' + Math.round(r.sceneR - r.chipR) + ', ' + Math.round(r.chipT) + ')');
     ok(!r.nmTrunc && r.nmTxt === 'Terraced', t + ': the whole name shows, no ellipsis ("' + r.nmTxt + '")');
     ok(Math.abs(r.tokW - (w < 600 ? 42 : 48)) < 1.5, t + ': the house pictogram is 25% bigger (' + Math.round(r.tokW) + ' px)');
     ok(!r.guide, t + ': the guide panel is gone');
-    ok(r.ids.join(',') === 'hud-eye,hud-zoom-out,hud-zoom-in,hud-orbit-toggle,hud-full' && r.sizes.every((s) => s[0] >= 44 && s[1] >= 44), t + ': the bar is eye, minus, plus, drag mode, expand, no reset, 44 px targets (' + r.ids.join(',') + ')');
+    ok(r.ids.join(',') === 'hud-info,hud-zoom-out,hud-zoom-in,hud-orbit-toggle,hud-full' && r.sizes.every((s) => s[0] >= 44 && s[1] >= 44), t + ': the bar is info, minus, plus, drag mode, expand, no reset, 44 px targets (' + r.ids.join(',') + ')');
     ok(Math.abs(r.fullIc - 15.3) < .6 && r.bigIc > 17, t + ': only the expand icon is 15% smaller (' + r.fullIc.toFixed(1) + ' vs ' + r.bigIc.toFixed(1) + ' px)');
     ok(!r.hint, t + ': no controls hint under the viewport');
-    // the eye hides and shows the labels
-    const e1 = await p.evaluate(() => { const sc = document.getElementById('house-scene'), e = document.getElementById('hud-eye'); const pops = document.getElementById('hb-pops'); const a = getComputedStyle(pops).display; e.click(); const off = getComputedStyle(pops).display; const pr = e.getAttribute('aria-pressed'), ic = e.querySelector('use').getAttribute('href'); e.click(); return { a, off, pr, ic, back: getComputedStyle(pops).display, pr2: e.getAttribute('aria-pressed'), ic2: e.querySelector('use').getAttribute('href') }; });
-    ok(e1.off === 'none' && e1.pr === 'false' && e1.ic === '#vi-eye-off' && e1.back === e1.a && e1.pr2 === 'true' && e1.ic2 === '#vi-eye', t + ': the eye hides the labels and shows them again');
     // expand: the icon flips to the inward arrows
     const f = await p.evaluate(() => { const bn = document.getElementById('hud-full'), g = () => bn.querySelector('use').getAttribute('href'); const a = g(); bn.click(); const b2 = g(), l = bn.getAttribute('aria-label'); bn.click(); return { a, b2, l, c: g() }; });
     ok(f.a === '#vi-fullscreen' && f.b2 === '#vi-collapse' && /Close/.test(f.l) && f.c === '#vi-fullscreen', t + ': expanded shows the collapse icon (' + f.a + ' > ' + f.b2 + ' > ' + f.c + ')');

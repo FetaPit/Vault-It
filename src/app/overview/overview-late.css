@@ -136,7 +136,7 @@ body #nwChart,body.vi-compact #nwChart,body.vi-wide #nwChart{height:clamp(240px,
 /* v0.8 (owner, 2 Nov): "It should stay bottom right." Fixed there on every tab and width, above the footer or the phone tab bar; nothing moves it */
 #vi-fb-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 /* it never moves, but fades out while it sits over a 3D viewer's controls (Pedro's review of v0.8 E2) */
-#vi-fb-btn{transition:opacity .24s var(--ease,ease)}
+#vi-fb-btn{transition:opacity .24s var(--ease,ease),transform .24s var(--ease,ease);transform:translateY(var(--ft-shift,0px))}
 /* owner, 19 Nov 2026: the button must always be tappable. Over 3D controls it dims, it never stops taking taps. */
 #vi-fb-btn.vi-fb-fade{opacity:.45}
 @media (prefers-reduced-motion:reduce){#vi-fb-btn{transition:none}}

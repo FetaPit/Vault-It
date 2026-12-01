@@ -53,7 +53,7 @@ const OVL = '#welcome-overlay{display:none!important}';
       if (!c) return null; const R = e => e.getBoundingClientRect(), cr = R(c), sr = R(s), br = R(bar), gr = g ? R(g) : null;
       const hit = (a, b2) => b2 && !(a.right <= b2.left || a.left >= b2.right || a.bottom <= b2.top || a.top >= b2.bottom);
       const small = []; c.querySelectorAll('*').forEach(e => { if (!e.children.length && e.textContent.trim() && getComputedStyle(e).display !== 'none') { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 11.5) small.push(f); } });
-      return { inScene: s.contains(c), vis: cr.width > 0 && cr.height > 0 && getComputedStyle(c).visibility !== 'hidden', dl: cr.left - sr.left, dt: cr.top - sr.top,
+      return { inScene: s.contains(c), vis: cr.width > 0 && cr.height > 0 && getComputedStyle(c).visibility !== 'hidden', dl: sr.right - cr.right, dt: cr.top - sr.top,
         txt: c.textContent.replace(/\s+/g, ' ').trim(), slate: !!c.querySelector('svg.wt-svg'), bar: hit(cr, br), guide: hit(cr, gr), tag: c.tagName,
         expanded: c.getAttribute('aria-expanded'), h: cr.height, small,
         bg: getComputedStyle(c).backgroundColor, bgi: getComputedStyle(c).backgroundImage, bw: ['Top','Right','Bottom','Left'].map(x => getComputedStyle(c)['border' + x + 'Width']).join(','), bsh: getComputedStyle(c).boxShadow, bf: getComputedStyle(c).backdropFilter,
@@ -61,7 +61,7 @@ const OVL = '#welcome-overlay{display:none!important}';
         slateVis: !!(c.querySelector('.hbt-chip-sl') && c.querySelector('.hbt-chip-sl').getBoundingClientRect().width > 0), medVis: !!(c.querySelector('.hbt-chip-med svg.hbt-medal') && c.querySelector('.hbt-chip-med svg.hbt-medal').getBoundingClientRect().width > 0) };
     });
     ok(chip && chip.inScene && chip.vis && chip.tag === 'BUTTON', t + 'R13 a chip button sits in the viewport');
-    ok(chip && chip.dl >= 0 && chip.dl <= 24 && chip.dt >= 0 && chip.dt <= 24, t + 'R13 chip is top left (owner, 1 Dec 2026, batch B5) (' + (chip && chip.dl) + ',' + (chip && chip.dt) + ')');
+    ok(chip && chip.dl >= 0 && chip.dl <= 24 && chip.dt >= 0 && chip.dt <= 24, t + 'R13 chip is top right (owner, 1 Dec 2026, batch E, reversing B5) (' + (chip && chip.dl) + ',' + (chip && chip.dt) + ')');
     ok(chip && /Semi-detached/i.test(chip.txt) && chip.slate, t + 'R13 chip shows the chosen type as a slate (' + (chip && chip.txt) + ')');
     ok(chip && !chip.bar && !chip.guide && chip.h >= 44, t + 'R13 chip clear of camera bar and guide, 44 px tap target (' + (chip && chip.h) + ')');
     ok(chip && chip.expanded === 'false' && chip.small.length === 0, t + 'R13 chip aria-expanded false, no text under 11.5 px (' + (chip && chip.small) + ')');

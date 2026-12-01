@@ -54,7 +54,7 @@
 .hb-stx6 b{font-size:18px;line-height:1.2;max-width:100%}
 .hb-stx6 .hb-txt>span{font-size:11.5px;line-height:1.3;color:var(--t2)}
 .hb-stx6 .hb-txt{display:flex;flex-direction:column;align-items:inherit;min-width:0;max-width:100%}
-.hb-pg-tl .hb-pg-ms{margin-top:14px}
+.hb-pg-tl .hb-pg-ms{margin-top:0}
 #hb-hud .mss{display:flex;flex-direction:column;gap:0;margin-top:8px}
 #hb-hud .ms{position:relative;display:flex;align-items:center;gap:12px;padding:6px 0 6px 0;min-height:36px;min-width:0;border:0;border-radius:0;background:none;opacity:1;color:var(--t2);font-size:13px}
 #hb-hud .ms::before{content:'';position:absolute;left:9px;top:-50%;height:100%;width:0;border-left:2px dashed rgb(var(--ink-rgb) / .3)}
@@ -115,8 +115,6 @@
 @container (min-width:900px){
   .hb-pg{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:28px;align-items:start}
   .hb-pg-main,.hb-pg-side{grid-column:1}
-  .hb-pg-tl{grid-column:2;grid-row:1/3}
-  .hb-pg-tl .hb-pg-ms{margin-top:0}
   .hb-pg-note,.hb-pg-next{font-size:13px}
   #hb-hud .card-lbl,#hb-hud .card-lbl .vi-dim{font-size:12.5px}
   #hb-hud .ms-lbl b{font-size:20px}
@@ -195,5 +193,37 @@ html[data-theme="light"] .hb-laymora-ic .lm-l{stroke:#60480B}
 .hb-tip .hb-tip-ttl{display:inline-block;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:clip;vertical-align:bottom;color:var(--gold);font-size:clamp(10.5px,2.8vw,14px)}
 @media(max-width:380px){.hb-tip .hb-tip-ic{display:none}.hb-tip .hb-tip-ttl{max-width:100%}}
 html[data-theme="light"] .hb-tip .hb-tip-ttl{color:#60480B}
-#house-scene.hb-labels-off .pops,#house-scene.hb-labels-off #hb3d-cap,#house-scene.hb-labels-off #sceneCap{display:none!important}
+/* batch E (owner, 1 Dec 2026) */
+.hb-lv .hb-lv-ic{width:20px;height:20px;--vi-sw:1.5;flex:none;color:currentColor}
+.hb-lv.lock .hb-lv-ic{color:var(--muted)}
+/* item 5: the Laymora line in a gold corner-bracket frame, a light stroke on the four corners only */
+.hb-powered{width:fit-content;max-width:100%;margin:10px auto 0;padding:7px 16px;--bk:rgb(var(--gold-rgb) / .7);--bl:7px;--bt:1px;position:relative;
+  background:linear-gradient(var(--bk),var(--bk)) left top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left top/var(--bt) var(--bl) no-repeat,
+  linear-gradient(var(--bk),var(--bk)) right top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) right top/var(--bt) var(--bl) no-repeat,
+  linear-gradient(var(--bk),var(--bk)) left bottom/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left bottom/var(--bt) var(--bl) no-repeat,
+  linear-gradient(var(--bk),var(--bk)) right bottom/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) right bottom/var(--bt) var(--bl) no-repeat}
+html[data-theme="light"] .hb-powered{--bk:rgb(96 72 11 / .75)}
+/* item 6: the home type control top right: the pictogram at the far right, the words to its left, whole on a phone */
+#hbt-chip{left:auto;right:6px;padding:0 0 0 10px;max-width:calc(100% - 12px)}
+#hbt-chip .hbt-chip-txt{order:0}
+#hbt-chip .hbt-chip-chev{order:1}
+#hbt-chip .hbt-chip-tok{order:2}
+.hb-info{width:min(480px,100%);margin:auto}
+.hb-info-body{padding:6px 18px 18px;font-size:13.5px;line-height:1.55;color:var(--text)}
+.hb-info h3{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:14px;color:var(--gold);margin:14px 0 4px}
+.hb-info p{margin:0}
+.hb-info ul{margin:0;padding-left:18px}.hb-info li{margin:5px 0}
+.hb-info .hbd-x{background:none;border:0;color:var(--text);min-width:44px;min-height:44px;font-size:22px;cursor:pointer;display:inline-grid;place-items:center}
+.hb-info-ft{margin-top:16px;display:flex;justify-content:flex-end}.hb-info-ft .btn-add-data{min-height:44px}
+html[data-theme="light"] .hb-info h3{color:#60480B}
+/* batch E: Deposit account (left) and Milestones (right), one row, same height, every width */
+#hb-hud .hb-twin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch;margin-top:14px}
+#hb-hud .hb-twin .hb-dacct{margin-top:0;height:100%;box-sizing:border-box}
+#hb-hud .hb-twin .hb-pg-tl{padding:12px 14px;border:1px solid rgb(var(--teal-rgb) / .22);border-radius:10px;background:rgb(var(--teal-rgb) / .04);min-width:0;box-sizing:border-box}
+@media (max-width:420px){#hb-hud .hb-twin{gap:8px}#hb-hud .hb-twin .hb-dacct,#hb-hud .hb-twin .hb-pg-tl{padding:10px}}
+.hb-lv-ico{position:relative;display:inline-grid}
+.hb-lv .hb-lv-lk{position:absolute;right:-7px;bottom:-5px;width:12px;height:12px;color:var(--gold);background:var(--bg,#080808);border-radius:50%;padding:1px}
+html[data-theme="light"] .hb-lv .hb-lv-lk{color:#60480B;background:#fff}
+/* Deposit account first, Milestones below, under 400 px (coordinator plan, 1 Dec 2026: side by side failed at 390) */
+@media (max-width:399px){#hb-hud .hb-twin{grid-template-columns:minmax(0,1fr)}}
 </style>

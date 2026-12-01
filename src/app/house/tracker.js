@@ -249,7 +249,7 @@ function hbtPaint(){
   });
   document.querySelectorAll('#w-htypes .w-ht .ico').forEach(function(ic){if(!ic.firstChild)ic.innerHTML=hbTypeMedal(ic.parentNode.dataset.type,56);});
   var c=document.getElementById('hbt-chip');
-  if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','House type: '+nm+'. Open the snapshot and change it');
+  if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','Home type: '+nm+'. Open the snapshot and change it');
     // the round medallion alone, no slate, small, right of the words (owner, 30 Nov 2026, second phone check: "the icon top right of the viewport smaller")
     if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeMedal(t,38);if(s){ct.innerHTML='<span class="hbt-chip-med">'+s+'</span>';ct.setAttribute('data-t',t);}}}
   var ti=document.getElementById('hbt-title'),ht=document.querySelector('#hbt-pan .hbt-hd-tok');if(ti)ti.textContent=nm;
@@ -584,11 +584,11 @@ function hbPayMortgage(vBase){if(viBlockEdit())return;
 }
 function hbUndoPurchase(){if(viBlockEdit())return;
   if(state.houseMode!=='purchased')return;
-  if(!confirm('Not bought yet? This takes the house back to Level 1 (saving for the deposit). Your savings log, house type, price and deposit % are kept.'))return;
+  if(!confirm('Not bought yet? This takes the house back to Level 1 (saving for the deposit). Your savings log, home type, price and deposit % are kept.'))return;
   hbBackup();hbClearPurchase();prevP=0;save();updateUI();updateKPIs();toast('Back to Level 1: saving for your deposit');
 }
 document.getElementById('btnReset').addEventListener('click',()=>{
-  if(!confirm('Reset the house builder? This clears your savings log and takes the house back to Level 1. Your house type, price and deposit % are kept.'))return;
+  if(!confirm('Reset the house builder? This clears your savings log and takes the house back to Level 1. Your home type, price and deposit % are kept.'))return;
   hbBackup();state.saved=0;state.deposits=[];hbClearPurchase();prevP=0;save();updateUI();updateKPIs();drawChart();toast('Tracker reset. Start saving!');
 });
 

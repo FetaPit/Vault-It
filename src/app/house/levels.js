@@ -2,7 +2,8 @@
 // HOUSE BUILDER — LEVELS, GHOST BUILD, GAMIFICATION
 // L1 First Deposit (ghost) → L2 Delete the Mortgage → L3 Upgrade
 // ═══════════════════════════════════════════════════════════════
-var HB_LEVELS=[{n:1,name:'First Deposit',ic:'🧱'},{n:2,name:'Delete the Mortgage',ic:'🏠'},{n:3,name:'Upgrade',ic:'🚀'}];
+var HB_LEVELS=[{n:1,name:'First Deposit',ic:'vi-brick-wall'},{n:2,name:'Delete the Mortgage',ic:'vi-mortgage'},{n:3,name:'Upgrade',ic:'vi-rocket'}];   // the brand pack's own icons (owner, 1 Dec 2026, batch E): brick wall, mortgage, level; the pack's lock when locked
+function hbLvIc(id,lk){return '<span class="hb-lv-ico"><svg class="vi-ic hb-lv-ic" aria-hidden="true"><use href="#'+id+'"/></svg>'+(lk?'<svg class="vi-ic hb-lv-lk" aria-hidden="true"><use href="#vi-lock"/></svg>':'')+'</span>';}   // the level's own icon, a small pack lock on its corner when locked (batch E)
 var HB_BADGES=[[.01,'Site cleared'],[.05,'Foundations'],[.10,'10%'],[.25,'Quarter'],[.50,'Halfway'],[.75,'Three-quarters'],[1,'Deposit ready']];
 function hbLevel(){return state.houseMode==='purchased'?2:1;}   // Level 3 is locked for everyone (owner, 1 Nov 2026: Pro, after the MVP); state.level3 is kept as saved
 function hbView(){var v=+state.viewLevel,c=hbLevel();return(v>=1&&v<=c)?v:c;}
@@ -33,8 +34,8 @@ function hbRenderLevels(){
   var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
-    if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>🔒</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
-    return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+(l.n>cur?'🔒':l.ic)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
+    if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>'+hbLvIc('vi-rocket',1)+'</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
+    return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+hbLvIc(l.ic,l.n>cur)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
   }).join('');
 }
 // which brick row the deposit has reached (3D engine only): row n of N, £ per row, £ left to finish the row you are on
@@ -106,10 +107,10 @@ function hbRenderHUD(){
       +'</div>'
       +'<div class="hb-pg-note">'+(_bi?'Each brick ≈ '+_sym+(perBrick*_rate).toFixed(2)+' · real 215 × 102.5 × 65 mm bricks, laid course by course':'Counting bricks…')+'</div>'
       +'</div>'
-      +'<div class="hb-pg-tl"><div class="hb-sub-lbl hb-pg-ms">'+_ic('milestone')+' Milestones</div>'
-      +'<div class="mss">'+_mss+'</div></div>'
       +'</div>'
-      +hbDepAcctHtml()
+      +'<div class="hb-twin">'+hbDepAcctHtml()
+      +'<div class="hb-pg-tl"><div class="hb-sub-lbl hb-pg-ms">'+_ic('milestone')+' Milestones</div>'
+      +'<div class="mss">'+_mss+'</div></div></div>'
       +'<div style="margin-top:12px"><button class="btn-add-data" onclick="hbOpenCalc()">Preview your mortgage</button></div>'
       +tip;
     try{hbWriteStats();}catch(e){}

@@ -1,6 +1,6 @@
 // v0.7 E18 (owner, 1 Nov: "Build your dream home buttons: smaller, on brand, moved to the bottom of the viewport"; ASK 1 answer: the camera buttons).
 // Pedro A3: #hud-bar-house bottom centre, 12 px up, one row; pill (--rail-bg, 1 px teal border, pill radius); buttons drawn 36 px in a 44 px hit area;
-// 18 px sprite icons in teal (vi-eye, vi-zoom-out, vi-zoom-in, vi-orbit, vi-fullscreen; the reset button was removed and the expand icon is 15% smaller, owner 1 Dec 2026, batch B); no emoji fallbacks; orbit on = teal border + glow;
+// 18 px sprite icons in teal (vi-info, vi-zoom-out, vi-zoom-in, vi-orbit, vi-fullscreen; the reset button was removed and the expand icon is 15% smaller, owner 1 Dec 2026, batch B); no emoji fallbacks; orbit on = teal border + glow;
 // nothing over the caption. Run: node tests/test_v07_e18.js
 // The teal above is Night's (the browser asks for a dark scheme). Daylight's house stage is "Golden hour lite" (owner, 29 Nov 2026, option C;
 // shell/daylight.css): the same pill in the stage's own Daylight teal (--teal-rgb, deep teal ink on paper) with its glow token (--dglow, off),
@@ -44,7 +44,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     if (!night) ok(tl.join() !== '68,192,185' && same(r.border) && alpha(r.border) < 1, t + '1 px border in the stage\'s Daylight teal, Golden hour lite (' + r.border + ', --teal-rgb ' + r.tealRgb + ')');
     ok(r.hit && r.draw, t + 'buttons 44 px hit area, 36 px drawn');
     ok(r.ico, t + 'icons 18 px, the expand icon 15% smaller (15.3 px)');
-    ok(['#vi-eye', '#vi-zoom-out', '#vi-zoom-in', '#vi-orbit', '#vi-fullscreen'].every(h => r.icons.includes(h)) && !r.icons.includes('#vi-reset'), t + 'sprite icons (eye first, no reset, batch B) ' + r.icons.join(','));
+    ok(['#vi-info', '#vi-zoom-out', '#vi-zoom-in', '#vi-orbit', '#vi-fullscreen'].every(h => r.icons.includes(h)) && !r.icons.includes('#vi-reset'), t + 'sprite icons (eye first, no reset, batch B) ' + r.icons.join(','));
     ok(!/[\u{1F300}-\u{1FAFF}✳-➿↺⟳⛶⊕✕✵+−]/u.test(r.text) && r.text === '', t + 'no emoji or glyph fallbacks (text "' + r.text + '")');
     if (night) ok(/68, ?192, ?185/.test(r.orbBorder) && r.orbShadow !== 'none', t + 'orbit on: teal border and glow');
     else ok(same(r.orbBorder) && alpha(r.orbBorder) === 1 && ((r.dglow === 'none') === (r.orbShadow === 'none')), t + 'orbit on: solid Daylight teal border, glow as the stage\'s --dglow (' + r.orbBorder + ', ' + r.orbShadow + ', --dglow ' + r.dglow + ')');

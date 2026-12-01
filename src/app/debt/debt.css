@@ -96,3 +96,11 @@ html[data-theme="light"] .debt-flip{background:rgba(255,255,255,.6);color:#3A505
   .debt-mbtn b{font-size:inherit}.debt-mbtn small{display:none}
   .debt-add-bottom{padding:4px 10px}
 }
+/* batch E (owner, 1 Dec 2026): Add debt is a floating pill at every width, above the Feedback button; both follow the footer down */
+.debt-fab{display:inline-flex!important;position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(var(--footer-h,30px) + 12px + 44px + 10px)!important;z-index:440;width:auto!important;height:44px!important;min-width:44px;padding:0 16px!important;border-radius:22px!important;gap:8px;align-items:center;justify-content:center;font:600 13px 'Chakra Petch',sans-serif;transform:translateY(var(--ft-shift,0px));transition:transform .24s var(--ease,ease)}
+.debt-fab span{display:inline}
+.debt-fab .vi-ic{width:20px;height:20px}
+@media (prefers-reduced-motion:reduce){.debt-fab{transition:none}}
+body.reduced-motion .debt-fab{transition:none}
+body:has(#vi-help.open) .debt-fab,body:has(.vi-pop:not([hidden])) .debt-fab,body:has(#cc-max) .debt-fab,body:has(#vi-fb:not([hidden])) .debt-fab,body.vi-pop-open .debt-fab{visibility:hidden}
+.debt-fab{border:1px solid rgb(var(--red-rgb,220 60 60) / .7)!important}
