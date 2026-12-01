@@ -18,7 +18,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     ok(c.canvas && c.svg === 'none', theme + ': cash is a 3D scene (the old drawing is hidden)');
     // v0.96 Daylight pass (owner, 30 Nov 2026: "the cache tab, that viewport needs to be daylight"): Night keeps the 31 Oct black stage; Daylight stands in the golden hour light
     if (theme === 'dark') ok(c.bg === 'none' && c.alpha === 0 && c.hostBg === 'rgb(8, 8, 8)' && c.fog === '080808' && c.grid && c.deco, theme + ': the Net worth in 3D stage: black stage through a clear canvas, glowing grid, gold-edged plinth (owner, 31 Oct)');
-    else ok(c.bg === 'none' && c.alpha === 0 && c.hostBg === 'rgb(246, 239, 221)' && c.fog === 'e7efea' && c.grid && c.deco, theme + ': the golden hour stage through a clear canvas, fog into the sky, grid and gold-edged plinth (owner, 30 Nov 2026)');
+    else ok(c.bg === 'none' && c.alpha === 0 && c.hostBg === 'rgb(249, 236, 205)' && c.fog === 'c5d5cd' && c.grid && c.deco, theme + ': the golden hour stage through a clear canvas, fog into the sky, grid and gold-edged plinth (owner, 30 Nov 2026)');
     // v0.9.1 E12: one gold plate per account (plus one for physical cash), each with its own chip (v0.9.1 cash 3D look: Budget-style chips, the total a corner tag)
     ok(c.tags.length === 3 && c.tags[0][0] === 'Savings' && c.tags[0][1] === '£2,000' && c.tags[1][0] === 'Physical cash' && c.tags[1][1] === '£347', theme + ': a chip on every plate (' + JSON.stringify(c.tags) + ')');
     ok(c.tags[2][0] === 'Total cash · £1 coins' && c.tags[2][1] === '£2,347', theme + ': the total is the gold corner tag (' + JSON.stringify(c.tags[2]) + ')');

@@ -224,11 +224,15 @@ var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0
 /* v0.96 Daylight colour tune: in Daylight the ground is the House Builder's golden hour one (house_gl.js DAYLIGHT.env): a cream pad instead of
    the teal glow, the soft deep teal grid (alpha .12, fading from the middle), the deep teal footprint and the deeper gold ping, drawn over the
    golden hour sky (shell/daylight.css). Additive light vanishes on a light sky, so in Daylight they blend normally. Night is unchanged. */
-I3D_ENV.day={pad:[244,248,244],glow:[0.70,0.45],grid:[0,127,123],gridA:0.34,line:[0,107,103],gold:[184,134,46],
+I3D_ENV.day={pad:[244,248,244],glow:[0.70,0.45],grid:[11,95,91],gridA:0.5,line:[0,107,103],gold:[184,134,46],
   /* v0.96 round 2 (owner, 1 Dec 2026, items 55 and 56; Pedro's plan): a cooler pad and a grid at .34 so the floor and grid read (the cream pad and
      a .12 grid measured 1.17:1, invisible); a far horizon as at Night: a 30 m ground disc and a sky band pale only near the horizon, with fog that
      melts the floor into it, so the CSS sky still shows above */
   disc:[227,236,232],hz:[220,233,229],hi:[234,243,246],fog:[10,27]};
+/* v0.96 batch F (owner, 1 Dec 2026: "too white ... a darker teal, so the ground plane's more apparent ... more orange, more darker yellow ...
+   make the horizons quite clear"): the grid a darker teal (#0B5F5B) at .5, and the far ground melts into a cool teal haze (#C5D5CD) under a
+   warm gold sky band (#F3D69C), so the horizon is a clear line. The pad, footprint and model are as before. */
+I3D_ENV.day.hz=[197,213,205];I3D_ENV.day.hi=[243,214,156];I3D_ENV.day.disc=[234,215,170];   // the ground out to the horizon: warm sand, as the cash stage
 function i3dDayEnv(){try{return document.documentElement.getAttribute('data-theme')==='light'?I3D_ENV.day:null;}catch(e){return null;}}
 function i3dStageLive(sc){
   sc.background=null;sc.fog=null;
@@ -271,12 +275,12 @@ function i3dEnv(host,bb){
   grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
   var th=tc.getHex();(DY?[grid,foot]:[gl,grid,foot]).forEach(function(o){o.userData.i3dEnv=o===grid&&DY?new THREE.Color(GRID[0],GRID[1],GRID[2]).getHex():th;});   // the teal parts of the stage (the model is lit white only); Daylight's pad is cream
   if(DY){var lin=function(c){return new THREE.Color(c[0]/255,c[1]/255,c[2]/255).convertSRGBToLinear();};
-    var disc=new THREE.Mesh(new THREE.CircleBufferGeometry(30,64),new THREE.MeshBasicMaterial({color:lin(DY.disc),fog:true,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(cx,-0.002,cz);disc.renderOrder=-1;disc.name='horizon-ground';grp.add(disc);
-    var sg=new THREE.SphereBufferGeometry(60,32,16),sp=sg.attributes.position,sc4=new Float32Array(sp.count*4),hz=lin(DY.hz),hi=lin(DY.hi),tc4=new THREE.Color();
-    for(var vi=0;vi<sp.count;vi++){var yy=sp.getY(vi)/60,k=Math.max(0,Math.min(1,yy/0.28));tc4.copy(hz).lerp(hi,k);sc4[vi*4]=tc4.r;sc4[vi*4+1]=tc4.g;sc4[vi*4+2]=tc4.b;sc4[vi*4+3]=yy<=0?0.9:0.9*(1-k);}
+    var disc=new THREE.Mesh(new THREE.CircleBufferGeometry(30,64),new THREE.MeshBasicMaterial({color:lin(DY.disc),fog:true,depthWrite:false,transparent:true}));disc.rotation.x=-Math.PI/2;disc.position.set(cx,-0.002,cz);disc.renderOrder=-1;disc.name='horizon-ground';grp.add(disc);
+    var sg=new THREE.SphereBufferGeometry(60,32,64),sp=sg.attributes.position,sc4=new Float32Array(sp.count*4),hz=new THREE.Color(DY.hz[0]/255,DY.hz[1]/255,DY.hz[2]/255),hi=lin(DY.hi),tc4=new THREE.Color();   // batch F: the haze as shown (#C5D5CD), as the cash stage's fog
+    for(var vi=0;vi<sp.count;vi++){var yy=sp.getY(vi)/60,k=Math.max(0,Math.min(1,yy/0.28));tc4.copy(yy>=-1e-3?hi:hz);sc4[vi*4]=tc4.r;sc4[vi*4+1]=tc4.g;sc4[vi*4+2]=tc4.b;sc4[vi*4+3]=yy<-1e-3?0.5:0.9*(1-k);}   // batch F: the haze below the horizon lighter, so the line reads without a heavy band
     sg.setAttribute('color',new THREE.BufferAttribute(sc4,4));
     var dome=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true,transparent:true,fog:false,depthWrite:false}));dome.position.set(cx,0,cz);dome.renderOrder=-2;dome.name='horizon-sky';grp.add(dome);
-    grp.userData.fog=new THREE.Fog(lin(DY.hz),DY.fog[0],DY.fog[1]);}
+    grp.userData.fog=new THREE.Fog(hz.clone(),DY.fog[0],DY.fog[1]);}
   grp.userData.day=!!DY;
   grp.userData.ping=ping;grp.userData.foot=foot;
   return grp;

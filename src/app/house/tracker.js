@@ -32,11 +32,11 @@ function hbStill(){
   var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m,day].join('|'); if(cv._key===key)return; cv._key=key;
   var dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
-  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css): cream into soft teal, a low gold sun at the top left
-    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#FFF6DD'); sk.addColorStop(.34,'#F6EFDD'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
+  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css; v0.96 batch F, owner 1 Dec: "more orange, more darker yellow"): deep gold into soft teal, a low orange sun at the top left
+    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#F7E4B8'); sk.addColorStop(.3,'#F9ECCD'); sk.addColorStop(.48,'#F9F1DF'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
     g.fillStyle=sk; g.fillRect(0,0,W,H);
-    var ks=(H*.55)/(W*.45), sun=g.createRadialGradient(0,0,0,0,0,W*.45); sun.addColorStop(0,'rgba(232,197,106,.42)'); sun.addColorStop(1,'rgba(232,197,106,0)');   // an ellipse 45% wide, 55% high
-    g.save(); g.translate(W*.14,H*.08); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.08/ks,W,H/ks); g.restore();
+    var ks=(H*.6)/(W*.5), sun=g.createRadialGradient(0,0,0,0,0,W*.5); sun.addColorStop(0,'rgba(214,128,36,.3)'); sun.addColorStop(1,'rgba(214,128,36,0)');   // an ellipse 50% wide, 60% high
+    g.save(); g.translate(W*.14,H*.06); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.06/ks,W,H/ks); g.restore();
   } else {
   var bg=g.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*1.1); bg.addColorStop(0,'#06242A'); bg.addColorStop(.45,'#00131A'); bg.addColorStop(1,'#080808');
   g.fillStyle=bg; g.fillRect(0,0,W,H);

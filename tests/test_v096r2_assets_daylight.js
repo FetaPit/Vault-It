@@ -58,7 +58,7 @@ const seed = () => {
   ok(d.day === true, 'Daylight after the switch: the open tile view rebuilt its ground in the Daylight look (' + d.day + ')');
   ok(d.glow === 'f4f8f4' && d.gridA >= 0.3 * (1 - 5 / 6.5) - 1e-6, 'Daylight: a cooler pad (#F4F8F4) and a grid at .34 so the floor reads (' + d.glow + ', centre-line alpha ' + d.gridA + ')');
   ok(d.horizon && d.fog, 'Daylight: a far horizon: ground disc, sky band and fog');
-  ok(d.bg && !/0\.42\)/.test(d.bg) && /0\.16\)/.test(d.bg), 'Daylight: the stage sky is less yellow, gold glow .16 not .42 (' + String(d.bg).slice(0, 70) + ')');
+  ok(d.bg && !/0\.42\)/.test(d.bg) && /214, 128, 36, 0\.3\)/.test(d.bg), 'Daylight: the stage sky is the batch F golden hour (owner, 1 Dec, after item 55: "more orange"), an orange sun at .3 (' + String(d.bg).slice(0, 70) + ')');
   await p.evaluate(() => { try { i3dLiveStop(); } catch (e) {} renderAlTab(); }); await p.waitForTimeout(3500);
   const d2 = await read();
   ok(d2.thumbs.length && d2.thumbs.every(Boolean), 'Daylight: every tile picture is redrawn in the Daylight light (' + d2.thumbs.join(',') + ')');

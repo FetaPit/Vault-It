@@ -7340,9 +7340,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   var DAY = { name: 'golden',
     pal: { brick: [0.4, 0.79, 0.73], trim: [0.66, 0.88, 0.81], tile: [0.29, 0.62, 0.66], frame: [1.0, 0.97, 0.9], glass: [0.6, 0.76, 0.76], glassLit: [0.98, 0.8, 0.45],
       door: [0.14, 0.36, 0.34], edge: [0.22, 0.38, 0.35], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.74, edgeK: 0.3, front: 0.96, back: 0.05 },
-    env: { pad: [255, 246, 221, 0.85], grid: [0, 127, 123, 0.12], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
+    env: { pad: [255, 246, 221, 0.85], grid: [11, 95, 91, 0.36], hz: [197, 213, 205], hi: [243, 214, 156], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
   function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
+  // v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker on all the viewports ... a darker teal, so the ground plane's more
+  // apparent ... make the horizons quite clear"): in Daylight the grid is #0B5F5B at .36 and a horizon is drawn where the ground meets the sky:
+  // a cool teal haze (hz) below the line, a warm gold band (hi) above it, both fading out. H.horizonY() is its height on screen (null at Night).
   H.DAYLIGHT = DAY;
+  var HZY = null;
+  H.horizonY = function () { return HZY; };
   H.daylight = function () { var o = dl(); return o ? o.name : null; };
   function hull(P) {   // convex hull of screen points (monotone chain)
     P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
@@ -7906,6 +7911,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     var D = dl(), EV = D && D.env, CP = D ? D.pal : C, LT = EV ? EV.line : TEAL, GD = EV ? EV.gold : GOLD;   // Daylight (golden hour), else today's Night look
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
     var pt = function (x, y, z) { return self._pt(x, y, z); };
+    HZY = null;
+    if (EV && EV.hz) {   // Daylight: the horizon (batch F)
+      var cf = cam.f, fl = Math.hypot(cf[0], cf[2]) || 1, hq = pt(cam.pos[0] + cf[0] / fl * 1e6, 0, cam.pos[2] + cf[2] / fl * 1e6), hy = hq[1]; HZY = Math.round(hy);
+      if (hy > -Hh * 0.4 && hy < Hh * 1.2) {
+        var hu = g.createLinearGradient(0, hy - Hh * 0.22, 0, hy); hu.addColorStop(0, rgba(EV.hi, 0)); hu.addColorStop(1, rgba(EV.hi, 0.95)); g.fillStyle = hu; g.fillRect(0, hy - Hh * 0.22, W, Hh * 0.22);
+        var hd = g.createLinearGradient(0, hy, 0, hy + Hh * 0.45); hd.addColorStop(0, rgba(EV.hz, 0.95)); hd.addColorStop(1, rgba(EV.hz, 0)); g.fillStyle = hd; g.fillRect(0, hy, W, Hh * 0.45);
+      }
+    }
     var c0 = pt(HG.cx, 0, HG.cz), rad = 1.14 * HG.big * c0[3];
     g.save(); g.translate(c0[0], c0[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
     var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7);
@@ -12233,7 +12246,7 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
    Text over the scene takes Daylight ink (the Night token block in tokens.css still wins for every other stage). Night is untouched. ── */
 html[data-theme="light"] #house-scene{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--t1:#0B1F22;--t2:#3A5052;--tx:#0B1F22;
   --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--stat:#1E4A48;--stext:none;--dglow:none;--popglow:none;--scan:none;
-  --dl-sky:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);
+  --dl-sky:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%);
   background:var(--dl-sky)}
 html[data-theme="light"] #house-scene.hb-brand .hud-bar,html[data-theme="light"] .i3d-stage .hud-bar{border-color:rgba(24,85,80,.22);box-shadow:0 8px 22px -14px rgba(0,90,88,.45)}
 html[data-theme="light"] #house-scene.hb-brand .hud-btn,html[data-theme="light"] .i3d-stage .hud-btn{color:#185550}
@@ -12243,7 +12256,6 @@ html[data-theme="light"] #house-scene.hb-brand #hb3d-cap,html[data-theme="light"
 html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty,html[data-theme="light"] .i3d-stage .i3d-cap:empty{display:none}
 html[data-theme="light"] #house-scene .hbt-chip-txt small{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
 html[data-theme="light"] #house-scene .hbt-chip-txt b{color:var(--gold);text-shadow:0 0 6px rgba(255,255,255,.9)}   /* the type in thin gold (#60480B on the golden hour sky, >= 4.5:1) */
-html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}
 html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
 html[data-theme="light"] #hb3d-lead .ld{stroke:rgba(184,134,46,.95)}
 html[data-theme="light"] #hb3d-lead .dot{fill:#B8862E}
@@ -12253,8 +12265,8 @@ html[data-theme="light"] #hb3d-upglabel,html[data-theme="light"] #hb3d-plotlabel
 /* Net worth in 3D (the net worth card and its progress blocks) shares the stage: the same golden hour sky in Daylight, its own HUD in Daylight
    ink. The engine (src/app/nw3d/engine.js) draws the ground glow, grid and the loose labels to match; blocks, label plates and figures stay. */
 html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-stage,html[data-theme="light"] #cf3d-stage,html[data-theme="light"] #bd3d-stage{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--line2:#A2BBB8;
-  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--scan:none;--dglow:none;--popglow:none;background-color:#F6EFDD;
-  background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--scan:none;--dglow:none;--popglow:none;background-color:#F9ECCD;
+  background-image:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%)}
 html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button,html[data-theme="light"] #cf3d-stage .nw3d-hud button,html[data-theme="light"] #bd3d-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
 html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover,html[data-theme="light"] #cf3d-stage .nw3d-hud button:hover,html[data-theme="light"] #bd3d-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
 html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible,html[data-theme="light"] #cf3d-stage .nw3d-hud button:focus-visible,html[data-theme="light"] #bd3d-stage .nw3d-hud button:focus-visible{outline-color:#185550}
@@ -12278,7 +12290,7 @@ html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--
    Daylight (owner: "the same style as the house builder viewport"); item-3d.js I3D_ENV.day draws the ground to match. The saved still pictures
    on the tiles keep the stage they were drawn with. */
 html[data-theme="light"] .inv-stage.i3d-stage,html[data-theme="light"] .wi-img-area .i3d-live{--scan:none;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--dglow:none;
-  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.16) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FBF6E8 0%,#EEF2EC 34%,#E3EEEA 64%,#D8E8E4 100%);background-color:#EEF2EC}   /* round 2, item 55: less yellow (owner, 1 Dec 2026) */
+  --stage-bg:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%);background-color:#F9ECCD}   /* round 2, item 55: less yellow (owner, 1 Dec 2026) */
 html[data-theme="light"] .i3d-stage .i3d-cap{text-shadow:none}
 html[data-theme="light"] .i3d-stage .inv-empty{color:#3A5052}
 html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,251,250,.92);color:#0B1F22;border:1px solid rgba(24,85,80,.18)}
@@ -12286,15 +12298,15 @@ html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,25
    the cash and precious metals stages stand in the House Builder's golden hour light in Daylight too (cash-metals-3d.js draws the floor to match).
    The account flags become paper plates with ink text; the amount keeps its brand colour, deepened toward the ink so it reads on paper. */
 html[data-theme="light"] .scene.v3-on{color-scheme:light;--scan:none;--dglow:none;--popglow:none;--teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--text:#0B1F22;--muted:#3A5052;
-  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);
-  background:var(--stage-bg);background-color:#F6EFDD}
-html[data-theme="light"] .scene.v3-on .v3-host{background-color:#F6EFDD}
+  --stage-bg:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%);
+  background:var(--stage-bg);background-color:#F9ECCD}
+html[data-theme="light"] .scene.v3-on .v3-host{background-color:#F9ECCD}
 html[data-theme="light"] .scene.v3-on::after,html[data-theme="light"] .scene.v3-on::before{background-image:none}
 html[data-theme="light"] .scene.v3-on .v3-chip{background:rgba(248,251,250,.95);color:#0B1F22;box-shadow:0 4px 12px -8px rgba(0,60,58,.45)}
 html[data-theme="light"] .scene.v3-on .v3-chip-s,html[data-theme="light"] .scene.v3-on .v3-chip-r{color:#3A5052;opacity:1}
 html[data-theme="light"] .scene.v3-on .v3-chip-a{color:color-mix(in srgb,var(--bc) 55%,#0B1F22)}
 /* the tile's still picture redrawn in Daylight (item-3d.js i3dDayPaint) is transparent round the model and its ground: the golden hour sky is behind it */
-html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#EEF2EC;background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.16) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FBF6E8 0%,#EEF2EC 34%,#E3EEEA 64%,#D8E8E4 100%)}
+html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#F9ECCD;background-image:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%)}
 /* on the Daylight tile picture the "3D" badge and the expand button are paper with deep teal, as the House Builder's controls (Night unchanged) */
 html[data-theme="light"] .wi-img-area .i3d-badge{background:rgba(248,251,250,.92)!important;color:#185550!important;border-color:rgba(24,85,80,.35)!important}
 html[data-theme="light"] .wi-img-area .i3d-badge[aria-pressed="true"]{background:#DDEFE8!important;border-color:#185550!important}
@@ -12302,6 +12314,11 @@ html[data-theme="light"] .wi-img-area .inv-exp{background:rgba(248,251,250,.92);
 html[data-theme="light"] .wi-img-area .inv-exp:hover{background:#FFFFFF;border-color:#185550}
 html[data-theme="light"] .wi-tile .wi-del{background:rgba(248,251,250,.92);color:#B0202E;border:1px solid rgba(176,32,46,.35)}
 html[data-theme="light"] .wi-tile .wi-del:hover{background:#FFFFFF;color:#8E1823;border-color:#B0202E}
+/* v0.96 batch F (owner, 1 Dec 2026: "when it says total cache, change that to a teal box so it stands out above it"): in Daylight the scene
+   readouts (the cash and metals total) are a deep teal box with light ink. Net worth in 3D draws its tag in the
+   same teal (nw3d/engine.js). Night keeps the gold box. */
+html[data-theme="light"] .scene.v3-on .v3-total{background:#185550;color:#F8FBFA;box-shadow:0 6px 16px -8px rgba(11,31,34,.55)}
+html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}   /* the House Builder row tag stays gold for now (owner being asked, 1 Dec) */
 </style>
 <style>
 /* ══ WEALTH ROADMAP: tokens and levelling (owner, 3 Nov 2026; brief docs/creative/wealth-roadmap/BRIEF.md) ══
@@ -17491,11 +17508,11 @@ function hbStill(){
   var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m,day].join('|'); if(cv._key===key)return; cv._key=key;
   var dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
-  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css): cream into soft teal, a low gold sun at the top left
-    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#FFF6DD'); sk.addColorStop(.34,'#F6EFDD'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
+  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css; v0.96 batch F, owner 1 Dec: "more orange, more darker yellow"): deep gold into soft teal, a low orange sun at the top left
+    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#F7E4B8'); sk.addColorStop(.3,'#F9ECCD'); sk.addColorStop(.48,'#F9F1DF'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
     g.fillStyle=sk; g.fillRect(0,0,W,H);
-    var ks=(H*.55)/(W*.45), sun=g.createRadialGradient(0,0,0,0,0,W*.45); sun.addColorStop(0,'rgba(232,197,106,.42)'); sun.addColorStop(1,'rgba(232,197,106,0)');   // an ellipse 45% wide, 55% high
-    g.save(); g.translate(W*.14,H*.08); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.08/ks,W,H/ks); g.restore();
+    var ks=(H*.6)/(W*.5), sun=g.createRadialGradient(0,0,0,0,0,W*.5); sun.addColorStop(0,'rgba(214,128,36,.3)'); sun.addColorStop(1,'rgba(214,128,36,0)');   // an ellipse 50% wide, 60% high
+    g.save(); g.translate(W*.14,H*.06); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.06/ks,W,H/ks); g.restore();
   } else {
   var bg=g.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*1.1); bg.addColorStop(0,'#06242A'); bg.addColorStop(.45,'#00131A'); bg.addColorStop(1,'#080808');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
@@ -24606,18 +24623,23 @@ V3Scene.prototype.frame=function(keep){
   this.R=R;var size=Math.ceil(R*7/10)*10,cell=Math.max(5,Math.ceil(size/160/5)*5),div=Math.round(size/cell);   /* owner, 31 Oct: a shorter draw distance, so the scene is lighter; the grid fades out in the fog, no hard edge */
   /* v0.96 Daylight pass (owner, 30 Nov 2026: "the cache tab, that viewport needs to be daylight"): in Daylight the floor is the House Builder's
      golden hour one (house_gl.js DAYLIGHT.env, as the item viewers): a cream pad, the soft deep teal grid, a deeper gold edge, and fog that melts
-     into the sky (shell/daylight.css) instead of into black. Coins, bars and their figures do not change. Night is unchanged. */
-  var DY=v3Day();this._day=DY;this.sc.fog.color.set(DY?0xE7EFEA:0x080808);
-  var g=this.grid=new THREE.GridHelper(size,div,DY?0x007F7B:0x44C0B9,DY?0x007F7B:0x44C0B9);g.material.transparent=true;g.material.opacity=DY?0.2:0.3;g.material.depthWrite=false;g.material.fog=true;g.material.toneMapped=false;g.position.set(c.x,0.01,c.z);this.sc.add(g);
+     into the sky (shell/daylight.css) instead of into black. Coins, bars and their figures do not change. Night is unchanged.
+     v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker ... a darker teal, so the ground plane's more apparent ... make the
+     horizons quite clear ... just make the bounding rectangle a darker stroke of gold. Keep the plane the same color"): in Daylight the grid is
+     #0B5F5B at .42, the ground is an opaque disc that fogs into a cool teal haze (#C5D5CD), so it ends in a clear horizon against the warm sky,
+     and the bounding rectangle is #8A6414. The pad fill and the contact shadow inside it keep their colour. */
+  var DY=v3Day();this._day=DY;this.sc.fog.color.set(DY?0xC5D5CD:0x080808);
+  var g=this.grid=new THREE.GridHelper(size,div,DY?0x0B5F5B:0x44C0B9,DY?0x0B5F5B:0x44C0B9);g.material.transparent=true;g.material.opacity=DY?0.42:0.3;g.material.depthWrite=false;g.material.fog=true;g.material.toneMapped=false;g.position.set(c.x,0.01,c.z);this.sc.add(g);
   /* the same floor as Net worth in 3D: a teal glow under the items and a gold-edged plinth round them */
   if(this.deco){this.sc.remove(this.deco);this.deco.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&!(o.material.map.userData&&o.material.map.userData.keep))o.material.map.dispose();o.material.dispose();}});}
   var deco=this.deco=new THREE.Group(),pad=Math.max(2,R*0.08),px0=box.min.x-pad,px1=box.max.x+pad,pz0=box.min.z-pad,pz1=box.max.z+pad;
-  var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.getContext('2d'),rg=gx.createRadialGradient(64,64,0,64,64,64),gk=DY?'_glowD':'_glow';rg.addColorStop(0,DY?'rgba(255,246,221,.85)':'rgba(68,192,185,.22)');rg.addColorStop(1,DY?'rgba(255,246,221,0)':'rgba(68,192,185,0)');gx.fillStyle=rg;gx.fillRect(0,0,128,128);
+  var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.getContext('2d'),rg=gx.createRadialGradient(64,64,0,64,64,64),gk=DY?'_glowDF':'_glow';rg.addColorStop(0,DY?'rgba(244,224,176,.6)':'rgba(68,192,185,.22)');rg.addColorStop(1,DY?'rgba(244,224,176,0)':'rgba(68,192,185,0)');   /* batch F: Daylight's glow darker, sand (owner: "if we make the daylight glow darker") */gx.fillStyle=rg;gx.fillRect(0,0,128,128);
   var glow=new THREE.Mesh(new THREE.PlaneBufferGeometry(R*3.2,R*3.2),new THREE.MeshBasicMaterial({map:V3_KEEP[gk]||(V3_KEEP[gk]=(function(t){t.userData={keep:true};return t;})(new THREE.CanvasTexture(gc))),transparent:true,depthWrite:false,fog:false,toneMapped:false}));glow.rotation.x=-Math.PI/2;glow.position.set(c.x,0.004,c.z);deco.add(glow);
-  var fill=new THREE.Mesh(new THREE.PlaneBufferGeometry(px1-px0,pz1-pz0),new THREE.MeshBasicMaterial({color:DY?0xFFF6DD:0x0b2a2c,transparent:true,opacity:DY?0.7:0.55,depthWrite:false,toneMapped:false}));fill.rotation.x=-Math.PI/2;fill.position.set((px0+px1)/2,0.008,(pz0+pz1)/2);deco.add(fill);
-  var edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px0,0.02,pz0),new THREE.Vector3(px1,0.02,pz0),new THREE.Vector3(px1,0.02,pz1),new THREE.Vector3(px0,0.02,pz1)]),new THREE.LineBasicMaterial({color:DY?0xB8862E:0xE8C56A,transparent:true,opacity:0.95,toneMapped:false}));deco.add(edge);
+  var fill=new THREE.Mesh(new THREE.PlaneBufferGeometry(px1-px0,pz1-pz0),new THREE.MeshBasicMaterial({color:DY?0xFFF6DD:0x0b2a2c,transparent:true,opacity:DY?0.7:0.55,depthWrite:false,toneMapped:false,fog:!DY}));   /* batch F: in Daylight the plane keeps its colour at any distance (no haze on it) */fill.rotation.x=-Math.PI/2;fill.position.set((px0+px1)/2,0.008,(pz0+pz1)/2);deco.add(fill);
+  var edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px0,0.02,pz0),new THREE.Vector3(px1,0.02,pz0),new THREE.Vector3(px1,0.02,pz1),new THREE.Vector3(px0,0.02,pz1)]),new THREE.LineBasicMaterial({color:DY?0x8A6414:0xE8C56A,transparent:true,opacity:0.95,toneMapped:false}));deco.add(edge);
+  if(DY){var hd=new THREE.Mesh(new THREE.CircleBufferGeometry(R*4.2,96),new THREE.MeshBasicMaterial({color:new THREE.Color(0xE8D4A0).convertSRGBToLinear(),fog:true,depthWrite:false,toneMapped:false}));hd.rotation.x=-Math.PI/2;hd.position.set(c.x,-0.01,c.z);hd.renderOrder=-1;hd.name='v3-horizon';deco.add(hd);}   // batch F: the Daylight ground, out to the horizon: sand #E8D4A0 as shown (the renderer encodes sRGB, so the colour goes in linear)
   this.sc.add(deco);
-  this.sc.fog.near=R*2.2;this.sc.fog.far=R*5;
+  this.sc.fog.near=R*2.2;this.sc.fog.far=DY?R*4.2:R*5;   // Daylight (batch F): the haze reaches its full colour at the disc's edge, the horizon, with the warm sky above it
   var sun=this.sun;sun.position.set(c.x+R*.9,R*1.4,c.z+R*1.1);sun.target.position.copy(c);var sc=sun.shadow.camera,e=R*3;sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=1;sc.far=R*40;sc.updateProjectionMatrix();   // wide enough that the floor near the camera is never left in false shadow
   var t0=new THREE.Vector3(c.x,s.y*0.3,c.z),p0=new THREE.Vector3(c.x+R*1.05,R*1.0+s.y,c.z+R*1.45),dir=p0.clone().sub(t0),cam=this.cam;
   // fit everything (labels too) inside the narrower of the two view angles, so a phone held upright sees the whole scene
@@ -26471,11 +26493,15 @@ var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0
 /* v0.96 Daylight colour tune: in Daylight the ground is the House Builder's golden hour one (house_gl.js DAYLIGHT.env): a cream pad instead of
    the teal glow, the soft deep teal grid (alpha .12, fading from the middle), the deep teal footprint and the deeper gold ping, drawn over the
    golden hour sky (shell/daylight.css). Additive light vanishes on a light sky, so in Daylight they blend normally. Night is unchanged. */
-I3D_ENV.day={pad:[244,248,244],glow:[0.70,0.45],grid:[0,127,123],gridA:0.34,line:[0,107,103],gold:[184,134,46],
+I3D_ENV.day={pad:[244,248,244],glow:[0.70,0.45],grid:[11,95,91],gridA:0.5,line:[0,107,103],gold:[184,134,46],
   /* v0.96 round 2 (owner, 1 Dec 2026, items 55 and 56; Pedro's plan): a cooler pad and a grid at .34 so the floor and grid read (the cream pad and
      a .12 grid measured 1.17:1, invisible); a far horizon as at Night: a 30 m ground disc and a sky band pale only near the horizon, with fog that
      melts the floor into it, so the CSS sky still shows above */
   disc:[227,236,232],hz:[220,233,229],hi:[234,243,246],fog:[10,27]};
+/* v0.96 batch F (owner, 1 Dec 2026: "too white ... a darker teal, so the ground plane's more apparent ... more orange, more darker yellow ...
+   make the horizons quite clear"): the grid a darker teal (#0B5F5B) at .5, and the far ground melts into a cool teal haze (#C5D5CD) under a
+   warm gold sky band (#F3D69C), so the horizon is a clear line. The pad, footprint and model are as before. */
+I3D_ENV.day.hz=[197,213,205];I3D_ENV.day.hi=[243,214,156];I3D_ENV.day.disc=[234,215,170];   // the ground out to the horizon: warm sand, as the cash stage
 function i3dDayEnv(){try{return document.documentElement.getAttribute('data-theme')==='light'?I3D_ENV.day:null;}catch(e){return null;}}
 function i3dStageLive(sc){
   sc.background=null;sc.fog=null;
@@ -26518,12 +26544,12 @@ function i3dEnv(host,bb){
   grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
   var th=tc.getHex();(DY?[grid,foot]:[gl,grid,foot]).forEach(function(o){o.userData.i3dEnv=o===grid&&DY?new THREE.Color(GRID[0],GRID[1],GRID[2]).getHex():th;});   // the teal parts of the stage (the model is lit white only); Daylight's pad is cream
   if(DY){var lin=function(c){return new THREE.Color(c[0]/255,c[1]/255,c[2]/255).convertSRGBToLinear();};
-    var disc=new THREE.Mesh(new THREE.CircleBufferGeometry(30,64),new THREE.MeshBasicMaterial({color:lin(DY.disc),fog:true,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(cx,-0.002,cz);disc.renderOrder=-1;disc.name='horizon-ground';grp.add(disc);
-    var sg=new THREE.SphereBufferGeometry(60,32,16),sp=sg.attributes.position,sc4=new Float32Array(sp.count*4),hz=lin(DY.hz),hi=lin(DY.hi),tc4=new THREE.Color();
-    for(var vi=0;vi<sp.count;vi++){var yy=sp.getY(vi)/60,k=Math.max(0,Math.min(1,yy/0.28));tc4.copy(hz).lerp(hi,k);sc4[vi*4]=tc4.r;sc4[vi*4+1]=tc4.g;sc4[vi*4+2]=tc4.b;sc4[vi*4+3]=yy<=0?0.9:0.9*(1-k);}
+    var disc=new THREE.Mesh(new THREE.CircleBufferGeometry(30,64),new THREE.MeshBasicMaterial({color:lin(DY.disc),fog:true,depthWrite:false,transparent:true}));disc.rotation.x=-Math.PI/2;disc.position.set(cx,-0.002,cz);disc.renderOrder=-1;disc.name='horizon-ground';grp.add(disc);
+    var sg=new THREE.SphereBufferGeometry(60,32,64),sp=sg.attributes.position,sc4=new Float32Array(sp.count*4),hz=new THREE.Color(DY.hz[0]/255,DY.hz[1]/255,DY.hz[2]/255),hi=lin(DY.hi),tc4=new THREE.Color();   // batch F: the haze as shown (#C5D5CD), as the cash stage's fog
+    for(var vi=0;vi<sp.count;vi++){var yy=sp.getY(vi)/60,k=Math.max(0,Math.min(1,yy/0.28));tc4.copy(yy>=-1e-3?hi:hz);sc4[vi*4]=tc4.r;sc4[vi*4+1]=tc4.g;sc4[vi*4+2]=tc4.b;sc4[vi*4+3]=yy<-1e-3?0.5:0.9*(1-k);}   // batch F: the haze below the horizon lighter, so the line reads without a heavy band
     sg.setAttribute('color',new THREE.BufferAttribute(sc4,4));
     var dome=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true,transparent:true,fog:false,depthWrite:false}));dome.position.set(cx,0,cz);dome.renderOrder=-2;dome.name='horizon-sky';grp.add(dome);
-    grp.userData.fog=new THREE.Fog(lin(DY.hz),DY.fog[0],DY.fog[1]);}
+    grp.userData.fog=new THREE.Fog(hz.clone(),DY.fog[0],DY.fog[1]);}
   grp.userData.day=!!DY;
   grp.userData.ping=ping;grp.userData.foot=foot;
   return grp;
@@ -34388,9 +34414,24 @@ var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],inc:[70,255,90],
    shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
    (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
    (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
-var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[0,150,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[0,150,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[11,95,91],gridA:.42,planeS:[138,100,20],planeF:[232,197,106],planeFA:.2,hz:[197,213,205],hi:[243,214,156],tagBg:[24,85,80],tagInk:"#F8FBFA",blur:6,label:"#3A5052",txtGold:[96,72,11],
   plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
-var PAL=PAL_N;
+/* v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker ... a darker teal ... make the horizons quite clear ... when it says total
+   cache, change that to a teal box ... just make the bounding rectangle a darker stroke of gold. Keep the plane the same color"): in Daylight the
+   grid is #0B5F5B at .42, the gold plane's stroke is #8A6414 (its fill unchanged), the ground ends in a cool teal haze against a warm gold band
+   at the horizon (horizon() below), and the tags are a teal box (tagBg) with light ink. Night (PAL_N) has none of these. */
+var PAL=PAL_N,HZ=null;
+/* Daylight only: the horizon, where the ground plane meets the sky. A far point straight ahead on the ground gives its height on screen; above
+   it a warm band (hi) fades up into the CSS sky, below it the teal haze (hz) fades down into the ground, so the line between them is clear. */
+function horizon(c,P){
+  if(!PAL.hz){HZ=null;return}
+  var p=P.pos,l=Math.hypot(p[0],p[2])||1,q=P.pt(p[0]-p[0]/l*1e6,0,p[2]-p[2]/l*1e6),y=q[1],cv=c.canvas,W=cv.clientWidth||cv.width,H=cv.clientHeight||cv.height;HZ=Math.round(y);
+  if(y<-H*.4||y>H*1.2)return;
+  c.save();
+  var up=c.createLinearGradient(0,y-H*.22,0,y);up.addColorStop(0,rgba(PAL.hi,0));up.addColorStop(1,rgba(PAL.hi,.95));c.fillStyle=up;c.fillRect(-W,y-H*.22,W*3,H*.22);
+  var dn=c.createLinearGradient(0,y,0,y+H*.45);dn.addColorStop(0,rgba(PAL.hz,.95));dn.addColorStop(1,rgba(PAL.hz,0));c.fillStyle=dn;c.fillRect(-W,y,W*3,H*.45);
+  c.restore();
+}
 function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
 function Proj(st,rect){
   var cp=Math.cos(st.pitch),sp=Math.sin(st.pitch),d=st.dist/st.zoom;
@@ -34461,7 +34502,7 @@ function drawBox(c,P,g,PL,col,fillA,edgeA,edgeK){
     c.fillStyle=rgba(cc,fillA);c.fill();c.strokeStyle=rgba(mix(col,PAL.edgeMix,edgeK),edgeA);c.lineWidth=1;c.stroke()});
 }
 function glowPad(c,P,st,halfX,z0,z1){
-  var c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
+  horizon(c,P);var c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
   var R=c0[3]*Math.max(70,halfX*1.15),gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,rgba(PAL.glow,PAL.glowA));gr.addColorStop(1,rgba(PAL.glow,0));
   c.fillStyle=gr;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.restore();
 }
@@ -34521,11 +34562,11 @@ function cfIcon(k){return CF_ICO[k]||"vi-coin"}
 function tag(c,cw,l1,l2,red,anchor){
   var fs=clamp(cw*.026,11,17);
   c.font=fs+"px 'Share Tech Mono',monospace";var w1=c.measureText(l1).width;c.font=(fs*1.5)+"px 'Share Tech Mono',monospace";var w2=c.measureText(l2).width;
-  var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6,tx=cw-tw-14,ty=14,CS=red?PAL.red:PAL.planeS;
+  var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6,tx=cw-tw-14,ty=14,TB=!red&&PAL.tagBg,CS=red?PAL.red:TB||PAL.planeS;   /* TB: Daylight's teal box (batch F) */
   c.save();if(anchor){c.strokeStyle=rgba(CS,.9);c.lineWidth=1.2;c.beginPath();c.moveTo(anchor[0],anchor[1]);c.lineTo(tx+tw*.5,ty+th);c.stroke();
     c.fillStyle=rgba(CS,1);c.beginPath();c.arc(anchor[0],anchor[1],3,0,Math.PI*2);c.fill()}
-  c.shadowColor=rgba(CS,.55);c.shadowBlur=LITE?0:18;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=red?"#E05C5C":"#E8C56A";c.fill();c.restore();
-  c.fillStyle=red?"#1A0606":"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";c.font=fs+"px 'Share Tech Mono',monospace";c.fillText(l1,tx+fs*.75,ty+fs*1.15);
+  c.shadowColor=rgba(CS,.55);c.shadowBlur=LITE?0:18;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=red?"#E05C5C":TB?rgba(TB,1):"#E8C56A";c.fill();c.restore();
+  c.fillStyle=red?"#1A0606":TB?PAL.tagInk:"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";c.font=fs+"px 'Share Tech Mono',monospace";c.fillText(l1,tx+fs*.75,ty+fs*1.15);
   c.font=(fs*1.5)+"px 'Share Tech Mono',monospace";c.fillText(l2,tx+fs*.75,ty+fs*2.9);
 }
 
@@ -34717,8 +34758,8 @@ function makeTracker(cv,o){
     if(!N)return;var i=cur(),fs=clamp(cw*.024,10,15),fc=i>TODAY;
     var rows=[(fc?"FORECAST  ":"")+D.labels[i]];if(sel.nw)rows.push("NET WORTH  "+fmt(D.nw[i]));if(sel.debt)rows.push("DEBT       "+fmt(D.debt[i]||0));if(sel.inc&&!fc)rows.push("INCOME     "+fmt(D.inc[i]||0));
     c.font=fs+"px 'Share Tech Mono',monospace";var tw=0;rows.forEach(function(r){tw=Math.max(tw,c.measureText(r).width)});tw+=fs*1.5;var th=fs*(rows.length*1.25+.9),tx=14,ty=12;
-    c.save();c.shadowColor=rgba(PAL.planeS,.5);c.shadowBlur=16;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle="#E8C56A";c.fill();c.restore();
-    c.fillStyle="#1A1400";c.textAlign="left";c.textBaseline="alphabetic";rows.forEach(function(r,k){c.fillText(r,tx+fs*.75,ty+fs*(1.25*k+1.3))});
+    var TB=PAL.tagBg;c.save();c.shadowColor=rgba(TB||PAL.planeS,.5);c.shadowBlur=16;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=TB?rgba(TB,1):"#E8C56A";c.fill();c.restore();
+    c.fillStyle=TB?PAL.tagInk:"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";rows.forEach(function(r,k){c.fillText(r,tx+fs*.75,ty+fs*(1.25*k+1.3))});
   }
   /* tap or hover a month to read it */
   function pick(ex,ey){var r=cv.getBoundingClientRect(),mx=ex-r.left,my=ey-r.top,best=-1,bd=1e9,P=self._P;if(!P)return;
@@ -34891,7 +34932,7 @@ function makeTreeMap(cv,o){
   var S=stage(cv,o,draw,true);self._narrow=S.cw<520;   /* v0.96 Daylight pass (owner, 30 Nov 2026): the cash flow and budget tree map stand in the golden hour light too */
   return self;
 }
-window.ViNW3D={nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
+window.ViNW3D={pal:function(){return {N:PAL_N,D:PAL_D}},horizon:function(){return HZ},nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
 })();
 </script>
 <script id="vi-nw3d-app">

@@ -34,9 +34,24 @@ var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],inc:[70,255,90],
    shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
    (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
    (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
-var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[0,150,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[0,150,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[11,95,91],gridA:.42,planeS:[138,100,20],planeF:[232,197,106],planeFA:.2,hz:[197,213,205],hi:[243,214,156],tagBg:[24,85,80],tagInk:"#F8FBFA",blur:6,label:"#3A5052",txtGold:[96,72,11],
   plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
-var PAL=PAL_N;
+/* v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker ... a darker teal ... make the horizons quite clear ... when it says total
+   cache, change that to a teal box ... just make the bounding rectangle a darker stroke of gold. Keep the plane the same color"): in Daylight the
+   grid is #0B5F5B at .42, the gold plane's stroke is #8A6414 (its fill unchanged), the ground ends in a cool teal haze against a warm gold band
+   at the horizon (horizon() below), and the tags are a teal box (tagBg) with light ink. Night (PAL_N) has none of these. */
+var PAL=PAL_N,HZ=null;
+/* Daylight only: the horizon, where the ground plane meets the sky. A far point straight ahead on the ground gives its height on screen; above
+   it a warm band (hi) fades up into the CSS sky, below it the teal haze (hz) fades down into the ground, so the line between them is clear. */
+function horizon(c,P){
+  if(!PAL.hz){HZ=null;return}
+  var p=P.pos,l=Math.hypot(p[0],p[2])||1,q=P.pt(p[0]-p[0]/l*1e6,0,p[2]-p[2]/l*1e6),y=q[1],cv=c.canvas,W=cv.clientWidth||cv.width,H=cv.clientHeight||cv.height;HZ=Math.round(y);
+  if(y<-H*.4||y>H*1.2)return;
+  c.save();
+  var up=c.createLinearGradient(0,y-H*.22,0,y);up.addColorStop(0,rgba(PAL.hi,0));up.addColorStop(1,rgba(PAL.hi,.95));c.fillStyle=up;c.fillRect(-W,y-H*.22,W*3,H*.22);
+  var dn=c.createLinearGradient(0,y,0,y+H*.45);dn.addColorStop(0,rgba(PAL.hz,.95));dn.addColorStop(1,rgba(PAL.hz,0));c.fillStyle=dn;c.fillRect(-W,y,W*3,H*.45);
+  c.restore();
+}
 function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
 function Proj(st,rect){
   var cp=Math.cos(st.pitch),sp=Math.sin(st.pitch),d=st.dist/st.zoom;
@@ -107,7 +122,7 @@ function drawBox(c,P,g,PL,col,fillA,edgeA,edgeK){
     c.fillStyle=rgba(cc,fillA);c.fill();c.strokeStyle=rgba(mix(col,PAL.edgeMix,edgeK),edgeA);c.lineWidth=1;c.stroke()});
 }
 function glowPad(c,P,st,halfX,z0,z1){
-  var c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
+  horizon(c,P);var c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
   var R=c0[3]*Math.max(70,halfX*1.15),gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,rgba(PAL.glow,PAL.glowA));gr.addColorStop(1,rgba(PAL.glow,0));
   c.fillStyle=gr;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.restore();
 }
@@ -167,11 +182,11 @@ function cfIcon(k){return CF_ICO[k]||"vi-coin"}
 function tag(c,cw,l1,l2,red,anchor){
   var fs=clamp(cw*.026,11,17);
   c.font=fs+"px 'Share Tech Mono',monospace";var w1=c.measureText(l1).width;c.font=(fs*1.5)+"px 'Share Tech Mono',monospace";var w2=c.measureText(l2).width;
-  var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6,tx=cw-tw-14,ty=14,CS=red?PAL.red:PAL.planeS;
+  var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6,tx=cw-tw-14,ty=14,TB=!red&&PAL.tagBg,CS=red?PAL.red:TB||PAL.planeS;   /* TB: Daylight's teal box (batch F) */
   c.save();if(anchor){c.strokeStyle=rgba(CS,.9);c.lineWidth=1.2;c.beginPath();c.moveTo(anchor[0],anchor[1]);c.lineTo(tx+tw*.5,ty+th);c.stroke();
     c.fillStyle=rgba(CS,1);c.beginPath();c.arc(anchor[0],anchor[1],3,0,Math.PI*2);c.fill()}
-  c.shadowColor=rgba(CS,.55);c.shadowBlur=LITE?0:18;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=red?"#E05C5C":"#E8C56A";c.fill();c.restore();
-  c.fillStyle=red?"#1A0606":"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";c.font=fs+"px 'Share Tech Mono',monospace";c.fillText(l1,tx+fs*.75,ty+fs*1.15);
+  c.shadowColor=rgba(CS,.55);c.shadowBlur=LITE?0:18;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=red?"#E05C5C":TB?rgba(TB,1):"#E8C56A";c.fill();c.restore();
+  c.fillStyle=red?"#1A0606":TB?PAL.tagInk:"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";c.font=fs+"px 'Share Tech Mono',monospace";c.fillText(l1,tx+fs*.75,ty+fs*1.15);
   c.font=(fs*1.5)+"px 'Share Tech Mono',monospace";c.fillText(l2,tx+fs*.75,ty+fs*2.9);
 }
 
@@ -363,8 +378,8 @@ function makeTracker(cv,o){
     if(!N)return;var i=cur(),fs=clamp(cw*.024,10,15),fc=i>TODAY;
     var rows=[(fc?"FORECAST  ":"")+D.labels[i]];if(sel.nw)rows.push("NET WORTH  "+fmt(D.nw[i]));if(sel.debt)rows.push("DEBT       "+fmt(D.debt[i]||0));if(sel.inc&&!fc)rows.push("INCOME     "+fmt(D.inc[i]||0));
     c.font=fs+"px 'Share Tech Mono',monospace";var tw=0;rows.forEach(function(r){tw=Math.max(tw,c.measureText(r).width)});tw+=fs*1.5;var th=fs*(rows.length*1.25+.9),tx=14,ty=12;
-    c.save();c.shadowColor=rgba(PAL.planeS,.5);c.shadowBlur=16;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle="#E8C56A";c.fill();c.restore();
-    c.fillStyle="#1A1400";c.textAlign="left";c.textBaseline="alphabetic";rows.forEach(function(r,k){c.fillText(r,tx+fs*.75,ty+fs*(1.25*k+1.3))});
+    var TB=PAL.tagBg;c.save();c.shadowColor=rgba(TB||PAL.planeS,.5);c.shadowBlur=16;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=TB?rgba(TB,1):"#E8C56A";c.fill();c.restore();
+    c.fillStyle=TB?PAL.tagInk:"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";rows.forEach(function(r,k){c.fillText(r,tx+fs*.75,ty+fs*(1.25*k+1.3))});
   }
   /* tap or hover a month to read it */
   function pick(ex,ey){var r=cv.getBoundingClientRect(),mx=ex-r.left,my=ey-r.top,best=-1,bd=1e9,P=self._P;if(!P)return;
@@ -537,6 +552,6 @@ function makeTreeMap(cv,o){
   var S=stage(cv,o,draw,true);self._narrow=S.cw<520;   /* v0.96 Daylight pass (owner, 30 Nov 2026): the cash flow and budget tree map stand in the golden hour light too */
   return self;
 }
-window.ViNW3D={nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
+window.ViNW3D={pal:function(){return {N:PAL_N,D:PAL_D}},horizon:function(){return HZ},nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
 })();
 </script>

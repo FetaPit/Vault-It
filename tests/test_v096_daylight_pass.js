@@ -21,7 +21,7 @@ const hex = h => ({ r: parseInt(h.substr(1, 2), 16), g: parseInt(h.substr(3, 2),
 const lum = c => [c.r, c.g, c.b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
 const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
 const same = (a, b, t) => a && b && Math.abs(a.r - b.r) <= t && Math.abs(a.g - b.g) <= t && Math.abs(a.b - b.b) <= t;
-const SKY = ['#FFF6DD', '#F6EFDD', '#E7EFEA', '#DCEAE6'];
+const SKY = ['#F7E4B8', '#F9ECCD', '#F9F1DF', '#E7EFEA', '#DCEAE6'];   // v0.96 batch F: the warmer golden hour
 const skyIn = img => !!img && SKY.every(h => { const c = hex(h); return img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); });
 // the budget groups: Night tokens (tokens.css, Daylight block before this pass) and the new Daylight fills and text colours (shell/daylight.css)
 // v0.96 round 2 (owner, 30 Nov night: 'toned down ... more distinct'): Pedro's computed set, docs/briefs/v096-round2-plan.md
@@ -128,11 +128,11 @@ const seed = theme => {
   ok(D.bud.chip && same(parse(D.bud.chip), hex('#F8FBFA'), 1) && same(parse(D.bud.ctext), hex('#0B1F22'), 1), 'Daylight: the "where your income flows" labels are paper chips with ink names (' + D.bud.chip + ', ' + D.bud.ctext + ')');
   ok(N.bud.chip && same(parse(N.bud.chip), hex('#080808'), 1), 'Night: the flow labels stay black (' + N.bud.chip + ')');
   // 2. cash
-  ok(D.cash && skyIn(D.cash.img) && D.cash.day === true && D.cash.fog === 'e7efea' && D.cash.grid === '007f7b', 'Daylight: the cash coins stage stands in the golden hour light (' + JSON.stringify(D.cash) + ')');
+  ok(D.cash && skyIn(D.cash.img) && D.cash.day === true && D.cash.fog === 'c5d5cd' && D.cash.grid === '0b5f5b', 'Daylight: the cash coins stage stands in the golden hour light (' + JSON.stringify(D.cash) + ')');
   ok(D.cash && (!D.cash.chip || (/248, 251, 250/.test(D.cash.chip) && same(parse(D.cash.chipTx), hex('#0B1F22'), 1))), 'Daylight: the cash account flags are paper with ink text (' + (D.cash && D.cash.chip) + ')');
   ok(N.cash && !skyIn(N.cash.img) && N.cash.day === false && N.cash.fog === '080808' && N.cash.grid === '44c0b9', 'Night: the cash stage is today\'s (' + JSON.stringify(N.cash) + ')');
   // 3. item tile still picture
-  ok(D.tile && D.tile.saved && D.tile.day && !D.tile.same && /0\.16\)/.test(D.tile.bg) && (D.tile.corner[3] < 20 || (Math.abs(D.tile.corner[0] - 220) < 12 && Math.abs(D.tile.corner[1] - 233) < 12 && Math.abs(D.tile.corner[2] - 229) < 12)),   /* round 2, items 55 and 56: the cooler sky (gold .16), and the horizon band may show in the corner */ 'Daylight: the Liabilities tile picture is redrawn on the golden hour ground, sky behind, saved picture kept (' + JSON.stringify(D.tile) + ')');
+  ok(D.tile && D.tile.saved && D.tile.day && !D.tile.same && /214, 128, 36, 0\.3\)/.test(D.tile.bg) && (D.tile.corner[3] < 20 || [[197, 213, 205], [243, 214, 156]].some(h => Math.abs(D.tile.corner[0] - h[0]) < 14 && Math.abs(D.tile.corner[1] - h[1]) < 14 && Math.abs(D.tile.corner[2] - h[2]) < 14)),   /* batch F: the warmer sky, and the haze or the warm band may show in the corner */   /* round 2, items 55 and 56: the cooler sky (gold .16), and the horizon band may show in the corner */ 'Daylight: the Liabilities tile picture is redrawn on the golden hour ground, sky behind, saved picture kept (' + JSON.stringify(D.tile) + ')');
   ok(N.tile && N.tile.saved && !N.tile.day && N.tile.same && N.tile.corner[3] === 255 && N.tile.corner[0] < 40, 'Night: the tile shows the saved picture as before (' + JSON.stringify(N.tile && N.tile.corner) + ')');
   // 5. header and tab bar
   ok(D.nav.bg && lum(parse(D.nav.bg)) > .7, 'Daylight: the header bar is light (' + D.nav.bg + ')');

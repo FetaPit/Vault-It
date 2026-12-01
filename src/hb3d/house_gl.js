@@ -37,9 +37,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   var DAY = { name: 'golden',
     pal: { brick: [0.4, 0.79, 0.73], trim: [0.66, 0.88, 0.81], tile: [0.29, 0.62, 0.66], frame: [1.0, 0.97, 0.9], glass: [0.6, 0.76, 0.76], glassLit: [0.98, 0.8, 0.45],
       door: [0.14, 0.36, 0.34], edge: [0.22, 0.38, 0.35], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.74, edgeK: 0.3, front: 0.96, back: 0.05 },
-    env: { pad: [255, 246, 221, 0.85], grid: [0, 127, 123, 0.12], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
+    env: { pad: [255, 246, 221, 0.85], grid: [11, 95, 91, 0.36], hz: [197, 213, 205], hi: [243, 214, 156], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
   function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
+  // v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker on all the viewports ... a darker teal, so the ground plane's more
+  // apparent ... make the horizons quite clear"): in Daylight the grid is #0B5F5B at .36 and a horizon is drawn where the ground meets the sky:
+  // a cool teal haze (hz) below the line, a warm gold band (hi) above it, both fading out. H.horizonY() is its height on screen (null at Night).
   H.DAYLIGHT = DAY;
+  var HZY = null;
+  H.horizonY = function () { return HZY; };
   H.daylight = function () { var o = dl(); return o ? o.name : null; };
   function hull(P) {   // convex hull of screen points (monotone chain)
     P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
@@ -603,6 +608,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     var D = dl(), EV = D && D.env, CP = D ? D.pal : C, LT = EV ? EV.line : TEAL, GD = EV ? EV.gold : GOLD;   // Daylight (golden hour), else today's Night look
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
     var pt = function (x, y, z) { return self._pt(x, y, z); };
+    HZY = null;
+    if (EV && EV.hz) {   // Daylight: the horizon (batch F)
+      var cf = cam.f, fl = Math.hypot(cf[0], cf[2]) || 1, hq = pt(cam.pos[0] + cf[0] / fl * 1e6, 0, cam.pos[2] + cf[2] / fl * 1e6), hy = hq[1]; HZY = Math.round(hy);
+      if (hy > -Hh * 0.4 && hy < Hh * 1.2) {
+        var hu = g.createLinearGradient(0, hy - Hh * 0.22, 0, hy); hu.addColorStop(0, rgba(EV.hi, 0)); hu.addColorStop(1, rgba(EV.hi, 0.95)); g.fillStyle = hu; g.fillRect(0, hy - Hh * 0.22, W, Hh * 0.22);
+        var hd = g.createLinearGradient(0, hy, 0, hy + Hh * 0.45); hd.addColorStop(0, rgba(EV.hz, 0.95)); hd.addColorStop(1, rgba(EV.hz, 0)); g.fillStyle = hd; g.fillRect(0, hy, W, Hh * 0.45);
+      }
+    }
     var c0 = pt(HG.cx, 0, HG.cz), rad = 1.14 * HG.big * c0[3];
     g.save(); g.translate(c0[0], c0[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
     var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7);

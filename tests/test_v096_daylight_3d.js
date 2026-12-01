@@ -56,7 +56,7 @@ const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .0
 const same = (a, b, t) => a && b && Math.abs(a.r - b.r) <= t && Math.abs(a.g - b.g) <= t && Math.abs(a.b - b.b) <= t;
 const near = (a, b) => a && b && a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-3);
 // option C, as the owner saw it on sheet_c (src/hb3d/house_gl.js DAYLIGHT and src/app/shell/daylight.css)
-const SKY = ['#FFF6DD', '#F6EFDD', '#E7EFEA', '#DCEAE6'];
+const SKY = ['#F7E4B8', '#F9ECCD', '#F9F1DF', '#E7EFEA', '#DCEAE6'];   // v0.96 batch F: the warmer golden hour
 const C_PAL = { brick: [0.4, 0.79, 0.73], tile: [0.29, 0.62, 0.66], edge: [0.22, 0.38, 0.35], fog: [0.93, 0.92, 0.85, 0.38], shMin: 0.74, edgeK: 0.3 };   // v0.96 colour tune: lighter shading
 const N_PAL = { brick: [0.267, 0.753, 0.725], tile: [0.2, 0.62, 0.74], edge: [0.01, 0.1, 0.1], shMin: 0.5, edgeK: 0.62 };   // Night (hb3d/brand.js BRAND_C), unchanged
 // the Daylight category colours (shell/daylight.css --nwc-*) and the Night tokens they replace in Daylight (tokens.css, the stage block)
@@ -133,7 +133,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   // ── 1. Daylight, Level 1, 1100 px: the golden hour stage, the engine in it, and dark ink that reads on what is behind it ──
   let p = await house(1100, 'light', semi), d = await looks(p);
   ok(d.day === 'golden', 'Daylight: the 3D engine draws the golden hour environment (' + d.day + ')');
-  ok(SKY.every(h => { const c = hex(h); return d.img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); }) && /rgba\(232, 197, 106, 0\.42\)/.test(d.img), 'Daylight: the stage sky is cream into soft teal with the gold sun (' + d.img.slice(0, 90) + '...)');
+  ok(SKY.every(h => { const c = hex(h); return d.img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); }) && /rgba\(214, 128, 36, 0\.3\)/.test(d.img), 'Daylight: the stage sky is cream into soft teal with the gold sun (' + d.img.slice(0, 90) + '...)');
   ok(near(d.u.uBrick, C_PAL.brick) && near(d.u.uTile, C_PAL.tile) && near(d.u.uEdge, C_PAL.edge), 'Daylight: the lighter teal brick, tile and edge uniforms (brick ' + JSON.stringify(d.u.uBrick) + ', tile ' + JSON.stringify(d.u.uTile) + ', edge ' + JSON.stringify(d.u.uEdge) + ')');
   ok(Math.abs(d.u.uShMin - C_PAL.shMin) < 1e-3 && Math.abs(d.u.uEdgeK - C_PAL.edgeK) < 1e-3, 'Daylight: lighter house shading, the shaded side at ' + d.u.uShMin + ' (was .62) and a softer bevel ' + d.u.uEdgeK + ' (was .4)');
   { const L = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; ok(L(d.u.uBrick) > L([0.344, 0.755, 0.688]) && d.u.uBrick[1] > d.u.uBrick[0] && d.u.uBrick[2] > d.u.uBrick[0], 'Daylight: the brick is lighter and still teal (' + JSON.stringify(d.u.uBrick) + ')'); }
@@ -161,7 +161,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   // the still picture (no 3D on the device) follows Daylight: golden sky at the top, soft teal at the bottom
   const still = await p.evaluate(() => { const cv = document.getElementById('hbStill'); cv._key = null; hbStill(); const g = cv.getContext('2d'), W = cv.width, H = cv.height;
     return { top: Array.from(g.getImageData(Math.round(W * .7), 2, 1, 1).data), bot: Array.from(g.getImageData(2, H - 3, 1, 1).data) }; });
-  ok(same({ r: still.top[0], g: still.top[1], b: still.top[2] }, hex('#FFF6DD'), 6) && still.bot[1] > still.bot[0], 'Daylight: the still picture has the golden hour sky (top ' + still.top.slice(0, 3) + ', bottom ' + still.bot.slice(0, 3) + ')');
+  ok(same({ r: still.top[0], g: still.top[1], b: still.top[2] }, hex('#F7E4B8'), 6) && still.bot[1] > still.bot[0], 'Daylight: the still picture has the golden hour sky (top ' + still.top.slice(0, 3) + ', bottom ' + still.bot.slice(0, 3) + ')');
   // the still's shaded faces follow the 3D's shMin: the same house drawn at the old .5 shading comes out darker
   const stillSh = await p.evaluate(async () => { const cv = document.getElementById('hbStill'), P = HB3D.DAYLIGHT.pal, keep = P.shMin;
     const dark = async () => { cv._key = null; hbStill(); await new Promise(r => setTimeout(r, 400)); const g = cv.getContext('2d'), d = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0, s = 0;
@@ -186,7 +186,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   // ── 3. Night, 1100 px: exactly today's values ──
   p = await house(1100, 'dark', semi); const n = await looks(p);
   ok(n.day == null, 'Night: no Daylight environment');
-  ok(n.img === 'none' || !/255, 246, 221/.test(n.img), 'Night: the stage has no golden hour sky (' + n.img.slice(0, 60) + ')');
+  ok(n.img === 'none' || !/247, 228, 184/.test(n.img), 'Night: the stage has no golden hour sky (' + n.img.slice(0, 60) + ')');
   ok(near(n.u.uBrick, [0.267, 0.753, 0.725]) && (!n.u.uFog || n.u.uFog.every(x => x === 0)), 'Night: the brick uniform is today\'s and the haze is off (' + JSON.stringify(n.u.uBrick) + ', fog ' + JSON.stringify(n.u.uFog) + ')');
   ok(near(n.u.uTile, N_PAL.tile) && near(n.u.uEdge, N_PAL.edge) && Math.abs(n.u.uShMin - N_PAL.shMin) < 1e-3 && Math.abs(n.u.uEdgeK - N_PAL.edgeK) < 1e-3, 'Night: tile, edge, shading and bevel unchanged (' + JSON.stringify([n.u.uTile, n.u.uEdge, n.u.uShMin, n.u.uEdgeK]) + ')');
   ok(n.pad && n.pad[1] > n.pad[0], 'Night: the ground glow is today\'s teal (' + JSON.stringify(n.pad) + ')');
@@ -213,7 +213,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
     const r = await q.evaluate(() => { const s = id => { const e = document.getElementById(id); return e ? getComputedStyle(e) : null; }, h = s('nw3d-hero-stage'), t = s('nw3d-trk-stage'), btn = document.querySelector('#nw3d-hero-stage .nw3d-hud button');
       const pick = re => { const x = window.__txt.filter(o => re.test(o.t)); return x.length ? x[x.length - 1] : null; };
       return { hero: h && h.backgroundImage, trk: t && t.backgroundImage, teal: h && h.getPropertyValue('--teal').trim(), btn: btn && getComputedStyle(btn).color, btnBg: btn && getComputedStyle(btn).backgroundColor,
-        today: pick(/^TODAY$/), month: window.__txt.filter(o => o.id === 'nw3d-trk-cv' && /^[A-Z][a-z]{2} '\d\d$/.test(o.t) && !/^#1a1400$/i.test(o.f)).slice(-1)[0] || null, /* the month names on the floor, not the gold read-out box */ texts: Array.from(new Set(window.__txt.filter(o => o.id === 'nw3d-trk-cv').map(o => o.t + '|' + o.f))).slice(0, 12), tag: pick(/^(NET WORTH|OUT OF THE RED|IN THE RED)$/), fig: pick(/£/), n: window.__txt.length,
+        today: pick(/^TODAY$/), month: window.__txt.filter(o => o.id === 'nw3d-trk-cv' && /^[A-Z][a-z]{2} '\d\d$/.test(o.t) && !/^#(1a1400|f8fbfa)$/i.test(o.f)).slice(-1)[0] || null, /* the month names on the floor, not the read-out box (gold at Night, teal in Daylight since batch F) */ texts: Array.from(new Set(window.__txt.filter(o => o.id === 'nw3d-trk-cv').map(o => o.t + '|' + o.f))).slice(0, 12), tag: pick(/^(NET WORTH|OUT OF THE RED|IN THE RED)$/), fig: pick(/£/), n: window.__txt.length,
         cols: nw3d.sceneData().cols.map(c => ({ key: c.key, short: c.short, col: c.col, segs: c.segs ? c.segs.map(x => x.col) : null })), plates: Array.from(window.__plate), trkFill: Array.from(window.__trkFill),
         names: window.__txt.filter(o => o.id === 'nw3d-hero-cv' && !/£|^(NET WORTH|OUT OF THE RED|IN THE RED)$/.test(o.t)).map(o => o.t + '|' + o.f).filter((x, i, a) => a.indexOf(x) === i),
         tokens: Object.fromEntries(['cash', 'bizcash', 'deposit', 'stocks', 'metals', 'crypto', 'inv', 'debt', 'debt2', 'liabval', 'owed', 'other', 'nw', 'inc'].map(k => [k, h.getPropertyValue('--nwc-' + k + '-rgb').trim()])) };
@@ -228,8 +228,8 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   ok(nd.teal.toUpperCase() === '#185550' && same(parse(nd.btn), hex('#185550'), 1) && cr(parse(nd.btn), over(parse(nd.btnBg), hex('#FFF6DD'))) >= 4.5, 'Daylight: the net worth zoom buttons are #185550 on white (' + nd.btn + ' on ' + nd.btnBg + ')');
   ok(nd.month && /^#3a5052$/i.test(nd.month.f) && Math.min(...SKY.map(h => cr(hex('#3A5052'), hex(h)))) >= 4.5, 'Daylight: month names on the sky are #3A5052, >= 4.5:1 (' + (nd.month && nd.month.t + ' ' + nd.month.f) + ')');
   ok(nd.today && /^#60480b$/i.test(nd.today.f) && Math.min(...SKY.map(h => cr(hex('#60480B'), hex(h)))) >= 4.5, 'Daylight: TODAY on the sky is #60480B, >= 4.5:1 (' + (nd.today && nd.today.f) + ')');
-  ok(nd.tag && nn.tag && nd.tag.f === nn.tag.f && nd.fig && nn.fig && nd.fig.t === nn.fig.t && nd.fig.f === nn.fig.f, 'the figures and the gold tag are the same in both lights (' + (nd.fig && nd.fig.t + ' ' + nd.fig.f) + ')');
-  ok(!/255, 246, 221/.test(nn.hero || '') && nn.teal.toUpperCase() === '#44C0B9', 'Night: Net worth in 3D keeps today\'s stage (' + nn.teal + ')');
+  ok(nd.tag && nn.tag && /^#f8fbfa$/i.test(nd.tag.f) && /^#1a1400$/i.test(nn.tag.f) && nd.fig && nn.fig && nd.fig.t === nn.fig.t, 'the figures are the same in both lights; the tag is a teal box with light ink in Daylight (batch F), gold at Night (' + (nd.fig && nd.fig.t + ' ' + nd.fig.f) + ')');
+  ok(!/247, 228, 184/.test(nn.hero || '') && nn.teal.toUpperCase() === '#44C0B9', 'Night: Net worth in 3D keeps today\'s stage (' + nn.teal + ')');
   ok(nn.month && /168,\s*176,\s*176/.test(nn.month.f) && nn.today && /^#e8c56a$/i.test(nn.today.f), 'Night: month names and TODAY are today\'s colours (' + (nn.month && nn.month.f) + ', ' + (nn.today && nn.today.f) + ')');
 
 
@@ -253,7 +253,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   ok(['cash', 'deposit'].every(k => nByKey[k] && hx({ r: nByKey[k].col[0], g: nByKey[k].col[1], b: nByKey[k].col[2] }) === NIGHT_CAT[k]) && hx({ r: nn.cols.find(c => c.key === 'debt:loan').col[0], g: nn.cols.find(c => c.key === 'debt:loan').col[1], b: nn.cols.find(c => c.key === 'debt:loan').col[2] }) === NIGHT_CAT.debt,
     'Night: Net worth in 3D keeps today\'s colours (' + JSON.stringify(nn.cols.map(c => c.key + ' ' + c.col)) + ')');
   // the names on the floor: paper plates in Daylight, each name >= 4.5:1 on the plate at its darkest (the "House deposit" plate QC flagged)
-  ok(nd.plates.length && nd.plates.every(x => /248, 251, 250, 0\.9/.test(x)), 'Daylight: the name plates are paper (' + nd.plates.join(' ') + ')');
+  ok(nd.plates.filter(x => !/CanvasGradient/.test(x)).length && nd.plates.filter(x => !/CanvasGradient/.test(x)).every(x => /248, 251, 250, 0\.9/.test(x)),   /* the horizon (batch F) is a gradient fill, not a plate */ 'Daylight: the name plates are paper (' + nd.plates.join(' ') + ')');
   const nm = nd.names.map(x => { const [t, f] = x.split('|'); return { t, f, c: cr(rgbOf(f), PLATE_ON) }; }), dep = nm.find(x => /House deposit/.test(x.t)), nmW = nm.length ? nm.reduce((a, b) => a.c < b.c ? a : b) : null;
   ok(dep && dep.c >= 4.5, 'Daylight: "House deposit" reads at >= 4.5:1 on its plate (' + (dep && dep.f + ', ' + dep.c.toFixed(2)) + ':1)');
   ok(nmW && nmW.c >= 4.5, 'Daylight: every name on the floor >= 4.5:1 on its plate (lowest ' + (nmW && nmW.t + ' ' + nmW.c.toFixed(2)) + ':1; ' + nm.map(x => x.t + ' ' + x.f).join(', ') + ')');
@@ -291,12 +291,12 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
     await q.context().close(); return r;
   };
   const iD = await item('light'), iN = await item('dark');
-  ok(iD.img && ['#FBF6E8', '#EEF2EC', '#E3EEEA', '#D8E8E4'].every(h => { const c = hex(h); return iD.img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); }) && /rgba\(232, 197, 106, 0\.16\)/.test(iD.img) && iD.scan === 'none',   /* round 2, item 55 (owner, 1 Dec 2026): less yellow */ 'Daylight: the item viewer stands in the House Builder\'s golden hour sky, no scan lines (' + (iD.img || '').slice(0, 70) + '...)');
-  ok(iD.day === true && iD.env.glow === 'f4f8f4' && iD.env.foot === '006b67' && iD.env.ping && iD.env.ping.c === 'b8862e' && iD.env.ping.blend === 1 && iD.env.grid && iD.env.grid.blend === 1 && iD.env.grid.a === 4 && Math.abs(iD.env.grid.c[3] - 0.34 * (1 - 5 / 6.5)) < 1e-3,
+  ok(iD.img && ['#F7E4B8', '#F9ECCD', '#F9F1DF', '#E7EFEA', '#DCEAE6'].every(h => { const c = hex(h); return iD.img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); }) && /rgba\(214, 128, 36, 0\.3\)/.test(iD.img) && iD.scan === 'none',   /* batch F (owner, 1 Dec 2026, after round 2 item 55): the warmer golden hour on every viewport */ 'Daylight: the item viewer stands in the House Builder\'s golden hour sky, no scan lines (' + (iD.img || '').slice(0, 70) + '...)');
+  ok(iD.day === true && iD.env.glow === 'f4f8f4' && iD.env.foot === '006b67' && iD.env.ping && iD.env.ping.c === 'b8862e' && iD.env.ping.blend === 1 && iD.env.grid && iD.env.grid.blend === 1 && iD.env.grid.a === 4 && Math.abs(iD.env.grid.c[3] - 0.5 * (1 - 5 / 6.5)) < 1e-3,   /* batch F: the darker teal grid at .5 */
     'Daylight: the item ground is the House Builder\'s golden hour one: cream pad, soft teal grid, deep teal footprint, deeper gold ping (' + JSON.stringify(iD.env) + ')');
   ok(same(parse(iD.btn), hex('#185550'), 1) && same(parse(iD.btnBg), hex('#FFFFFF'), 1) && cr(parse(iD.btn), hex('#FFFFFF')) >= 4.5, 'Daylight: the item camera pill is the House Builder\'s, white with #185550 icons (' + iD.btn + ' on ' + iD.btnBg + ')');
   if (iD.cap) ok(same(parse(iD.cap), hex('#1E4A48'), 1) && cr(parse(iD.cap), over(parse(iD.capBg), hex('#FFF6DD'))) >= 4.5, 'Daylight: the item caption is dark ink on a paper strip (' + iD.cap + ' on ' + iD.capBg + ')');
-  ok(iN.day === false && iN.env.glow === '44c0b9' && iN.env.grid && iN.env.grid.blend === 2 && iN.env.grid.a === 3 && iN.env.ping && iN.env.ping.c === 'e8c56a' && iN.env.ping.blend === 2 && !/255, 246, 221/.test(iN.img || '') && iN.scan !== 'none' && same(parse(iN.btn), hex('#44C0B9'), 1),
+  ok(iN.day === false && iN.env.glow === '44c0b9' && iN.env.grid && iN.env.grid.blend === 2 && iN.env.grid.a === 3 && iN.env.ping && iN.env.ping.c === 'e8c56a' && iN.env.ping.blend === 2 && !/247, 228, 184/.test(iN.img || '') && iN.scan !== 'none' && same(parse(iN.btn), hex('#44C0B9'), 1),
     'Night: the item viewer keeps today\'s stage, teal glow and additive grid (' + JSON.stringify(iN.env) + ', ' + iN.btn + ')');
 
   ok(!errs.length, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');

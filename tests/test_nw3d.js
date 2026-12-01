@@ -192,7 +192,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
       ok(fca, 'the FCA line is still visible');
       // v0.96 (owner, 29 Nov 2026, "Golden hour lite"): the net worth scene takes the house builder's Daylight stage and ink (was: Night in Daylight, 30 Oct)
       const day = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById('nw3d-hero-stage')); return { teal: cs.getPropertyValue('--teal').trim(), img: cs.backgroundImage }; });
-      ok(day.teal.toUpperCase() === '#185550' && /255, 246, 221/.test(day.img), 'the 3D viewport stands in the Daylight golden hour stage (' + day.teal + ')');
+      ok(day.teal.toUpperCase() === '#185550' && /247, 228, 184/.test(day.img), 'the 3D viewport stands in the Daylight golden hour stage (' + day.teal + ')');
     }
     await p.context().close();
   }
