@@ -140,4 +140,19 @@ html .inv-stage.i3d-stage,html .wi-img-area .i3d-live{background-color:#080808;b
 .inv-add{flex:0 0 74px;height:74px;border-radius:8px;border:1px dashed rgb(var(--blue-rgb) / .5);color:#9bd0ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.1rem;cursor:pointer;text-align:center}
 .inv-add span{font-family:'Chakra Petch',sans-serif;font-size:max(.42rem,var(--vi-fs-1));font-weight:700}
 .inv-add:hover{background:rgb(var(--blue-rgb) / .1)}
+/* batch C (owner, 1 Dec 2026): Wealth inventory and Liabilities tiles in one shape. Expand bottom right in the House Builder's circular style and icon, bigger; the
+   photo / search / icon / 3D tools always on show under the viewport; the red X stays top right. */
+.wi-img-area .inv-exp{top:auto;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;border:1px solid rgb(var(--teal-rgb) / .4);background:rgb(var(--panel-rgb) / .82);color:var(--teal);font-size:0;display:grid;place-items:center;padding:0}
+.wi-img-area .inv-exp .vi-ic{width:21px;height:21px;--vi-sw:1.4}
+.wi-img-area .inv-exp:hover,.wi-img-area .inv-exp:focus-visible{border-color:var(--teal);background:rgb(var(--teal-rgb) / .22)}
+.wi-img-area .inv-exp:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wi-tools{display:flex;gap:4px;padding:6px 6px 2px;justify-content:center}
+.wi-tool{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border-radius:8px;border:1px solid rgb(var(--teal-rgb) / .35);background:rgb(var(--teal-rgb) / .1);color:var(--teal);cursor:pointer;font:700 12px 'Share Tech Mono',monospace}
+.wi-tool .vi-ic{width:18px;height:18px;--vi-sw:1.4}
+.wi-tool:hover,.wi-tool:focus-visible{background:rgb(var(--teal-rgb) / .22);border-color:var(--teal)}
+.wi-tool:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.wi-tool.i3d-btn{color:var(--teal)}
+.wi-tile .wi-img-area .iso-cap{display:none}   /* no name label in the viewport: the name and the price are on the tile (owner, 1 Dec 2026, batch C; the viewport shows the picture only) */
+.wi-tile{container-type:inline-size}
+@container (max-width:215px){.wi-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wi-tool{min-width:44px}}   /* four 44 px buttons do not fit a narrow tile: two by two, every one 44 x 44 or more */
 </style>

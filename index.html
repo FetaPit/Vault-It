@@ -11296,7 +11296,7 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .hb-lv.done{border-color:rgb(var(--green-rgb) / .5);color:var(--green)}
 .hb-lv.lock{opacity:.45;cursor:not-allowed}
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
-@media (max-width:699px){.hb-levels{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-18px -4px 12px;padding:2px 12px 4px}.hb-levels::-webkit-scrollbar{display:none}.hb-lv{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}}
+@media (max-width:699px){.hb-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-18px 0 12px;padding:2px 0 4px;overflow:visible}.hb-lv{flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px 6px;border-radius:16px;text-align:center;white-space:normal;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;min-height:44px}}   /* the three levels fit side by side on a phone, every name whole, none cut off (owner via coordinator, 1 Dec 2026: "Delete th" at 390) */
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
 /* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
 html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}
@@ -11748,6 +11748,21 @@ html .inv-stage.i3d-stage,html .wi-img-area .i3d-live{background-color:#080808;b
 .inv-add{flex:0 0 74px;height:74px;border-radius:8px;border:1px dashed rgb(var(--blue-rgb) / .5);color:#9bd0ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.1rem;cursor:pointer;text-align:center}
 .inv-add span{font-family:'Chakra Petch',sans-serif;font-size:max(.42rem,var(--vi-fs-1));font-weight:700}
 .inv-add:hover{background:rgb(var(--blue-rgb) / .1)}
+/* batch C (owner, 1 Dec 2026): Wealth inventory and Liabilities tiles in one shape. Expand bottom right in the House Builder's circular style and icon, bigger; the
+   photo / search / icon / 3D tools always on show under the viewport; the red X stays top right. */
+.wi-img-area .inv-exp{top:auto;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;border:1px solid rgb(var(--teal-rgb) / .4);background:rgb(var(--panel-rgb) / .82);color:var(--teal);font-size:0;display:grid;place-items:center;padding:0}
+.wi-img-area .inv-exp .vi-ic{width:21px;height:21px;--vi-sw:1.4}
+.wi-img-area .inv-exp:hover,.wi-img-area .inv-exp:focus-visible{border-color:var(--teal);background:rgb(var(--teal-rgb) / .22)}
+.wi-img-area .inv-exp:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wi-tools{display:flex;gap:4px;padding:6px 6px 2px;justify-content:center}
+.wi-tool{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border-radius:8px;border:1px solid rgb(var(--teal-rgb) / .35);background:rgb(var(--teal-rgb) / .1);color:var(--teal);cursor:pointer;font:700 12px 'Share Tech Mono',monospace}
+.wi-tool .vi-ic{width:18px;height:18px;--vi-sw:1.4}
+.wi-tool:hover,.wi-tool:focus-visible{background:rgb(var(--teal-rgb) / .22);border-color:var(--teal)}
+.wi-tool:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.wi-tool.i3d-btn{color:var(--teal)}
+.wi-tile .wi-img-area .iso-cap{display:none}   /* no name label in the viewport: the name and the price are on the tile (owner, 1 Dec 2026, batch C; the viewport shows the picture only) */
+.wi-tile{container-type:inline-size}
+@container (max-width:215px){.wi-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wi-tool{min-width:44px}}   /* four 44 px buttons do not fit a narrow tile: two by two, every one 44 x 44 or more */
 </style>
 <style id="vi-nav">
 /* ── Brand menu bar: icon carries the tab colour, thin neon outline on the selected tab only ── */
@@ -12566,7 +12581,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
 <symbol id="vi-connections" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><circle cx='8' cy='3' r='1.5'/><circle cx='3' cy='13' r='1.5'/><circle cx='13' cy='13' r='1.5'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><circle cx='8' cy='3' r='1.5'/><circle cx='3' cy='13' r='1.5'/><circle cx='13' cy='13' r='1.5'/><line x1='7.1' y1='4.4' x2='3.9' y2='11.6'/><line x1='8.9' y1='4.4' x2='12.1' y2='11.6'/><line x1='4.5' y1='13' x2='11.5' y2='13'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r="10.5" stroke-dasharray="1.5 2.6"/></g></symbol>
 <symbol id="vi-network" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><polygon points='8,1 10.5,6 16,6.9 12,10.7 12.9,16 8,13.4 3.1,16 4,10.7 0,6.9 5.5,6'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><polygon points='8,1 10.5,6 16,6.9 12,10.7 12.9,16 8,13.4 3.1,16 4,10.7 0,6.9 5.5,6'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="10.5" stroke-dasharray="1.5 2.6"/></g></symbol>
 <symbol id="vi-metals" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><rect x='2' y='5.5' width='12' height='5' rx='1'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><rect x='2' y='5.5' width='12' height='5' rx='1'/><line x1='5.5' y1='5.5' x2='5.5' y2='10.5'/><line x1='8' y1='5.5' x2='8' y2='10.5'/><line x1='10.5' y1='5.5' x2='10.5' y2='10.5'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M5 9.8h2M17 14.2h2"/></g></symbol>
-<symbol id="vi-crypto" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".24" stroke="none"><circle cx="12" cy="12" r="10"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx="12" cy="12" r="10"/></g><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.45)"><path d="M9.6 6.8V17.2"/><path d="M9.6 6.8h3.3a2.45 2.45 0 0 1 0 4.9H9.6"/><path d="M9.6 11.7h3.9a2.75 2.75 0 0 1 0 5.5H9.6"/><path d="M11.6 5v1.8M13.6 5v1.8M11.6 17.2V19M13.6 17.2V19"/></g></symbol>
+<symbol id="vi-crypto" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".24" stroke="none"><circle cx="12" cy="12" r="10"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx="12" cy="12" r="10"/></g><g transform="rotate(14 12 12) translate(12 12) scale(.74) translate(-12 -12)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.45)"><path d="M9.6 6.8V17.2"/><path d="M9.6 6.8h3.3a2.45 2.45 0 0 1 0 4.9H9.6"/><path d="M9.6 11.7h3.9a2.75 2.75 0 0 1 0 5.5H9.6"/><path d="M11.6 5v1.8M13.6 5v1.8M11.6 17.2V19M13.6 17.2V19"/></g></symbol>
 <symbol id="vi-cash" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><rect x='1' y='4' width='14' height='8' rx='1.5'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><rect x='1' y='4' width='14' height='8' rx='1.5'/><circle cx='8' cy='8' r='2'/><circle cx='3.5' cy='8' r='.5' fill='currentColor' stroke='none'/><circle cx='12.5' cy='8' r='.5' fill='currentColor' stroke='none'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M5 8h2M17 16h2"/></g></symbol>
 <symbol id="vi-cube" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M8 1.5l6 3v6L8 14l-6-3.5v-6z'/><polyline points='2,4.5 8,7.5 14,4.5'/><line x1='8' y1='7.5' x2='8' y2='14'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="11.3" r=".7"/><path d="M12 3.2v1.4"/></g></symbol>
 <symbol id="vi-candles" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><rect x='4.5' y='8' width='5' height='8' rx='1'/><rect x='14.5' y='10' width='5' height='6' rx='1'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M7 4v16M17 8v12'/><rect x='4.5' y='8' width='5' height='8' rx='1'/><rect x='14.5' y='10' width='5' height='6' rx='1'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M2 6h20M2 19h20" stroke-dasharray="1 2.4"/></g></symbol>
@@ -18046,8 +18061,8 @@ function hbRenderLevels(){
   var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
-    if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>🔒</span>Level 3 · '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
-    return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+(l.n>cur?'🔒':l.ic)+'</span>Level '+l.n+' · '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
+    if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>🔒</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
+    return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+(l.n>cur?'🔒':l.ic)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
   }).join('');
 }
 // which brick row the deposit has reached (3D engine only): row n of N, £ per row, £ left to finish the row you are on
@@ -25306,32 +25321,24 @@ function renderAlTab(){
           imgHtml=generateAssetISO(l.name,viItemIcon(iconDisplay),'liab');
         }
         imgHtml+=i3dTile('li',l);
-        if(l.model||imgSrc)imgHtml+='<button class="inv-exp" title="Expand: open the full viewer" aria-label="Expand '+cfEsc(l.name)+' to the full viewer" onclick="liExpand('+l.id+')">⤢</button>';
+        imgHtml+=wiExpandHtml(l,'liExpand('+l.id+')');
         var dv=depreciatedValue(l);
         return'<div class="wi-tile">'
           +'<div class="wi-img-area">'
           +imgHtml
           +'</div>'
-          // Buttons UNDER the image
-          +'<div style="display:flex;gap:4px;padding:5px 6px 2px;justify-content:center">'
-          +'<label class="dep-btn" title="Upload photo" style="cursor:pointer;flex:1;text-align:center"><svg class="vi-ic wi-bi" role="img" aria-label="Upload photo"><use href="#vi-camera"/></svg><input type="file" accept="image/*" style="display:none" onchange="liabUpload('+l.id+',this)"></label>'
-          +'<button class="dep-btn" onclick="liabSearch('+l.id+')" title="Search image" style="flex:1"><svg class="vi-ic wi-bi" role="img" aria-label="Search image"><use href="#vi-search"/></svg></button>'
-          +'<button class="dep-btn" onclick="wiIcon('+l.id+',\'liab\')" title="Set icon" style="flex:1"><svg class="vi-ic wi-bi" role="img" aria-label="Set icon"><use href="#vi-palette"/></svg></button>'
-          +'<button class="dep-btn i3d-btn" onclick="i3dPick(\'li\','+l.id+')" title="3D model" aria-label="3D model" style="flex:1">3D</button>'
-          +'</div>'
+          +wiToolsHtml('li',l)
           +'<div class="wi-info">'
-          +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px">'
-          +'<div class="wi-title" style="font-size:max(.55rem,var(--vi-fs-1))">'+l.name+'</div>'
-          +'<div class="li-val" title="Value today, counts towards net worth" style="font-family:\'Share Tech Mono\',monospace;font-size:max(.52rem,var(--vi-fs-1));color:var(--amber);font-weight:700;text-align:right;flex-shrink:0">'+gbpFmt(dv)+'</div>'
-          +'</div>'
+          +'<div class="wi-name" title="'+cfEsc(l.name)+'">'+l.name+'</div>'
+          +'<div class="wi-val li-val" title="Value today, counts towards net worth" style="color:var(--amber);font-weight:700">'+gbpFmt(dv)+'</div>'
           +'<div class="wi-sub li-kind">Loses value, has running costs, earns no income</div>'
           +(l.runningCost>0?'<div class="wi-sub">'+gbpFmt(l.runningCost)+'/mo running costs</div>':'')
           +i3dItemCredit(l)
           +(l.depRate>0?'<div class="wi-sub" style="color:var(--re)">↓'+l.depRate+'%/yr</div>':'')
           +(l.est&&l.est.v>0?'<div class="wi-sub" style="font-size:max(.55rem,var(--vi-fs-1))">'+(l.est.srcs&&l.est.srcs.length?'Estimate from '+cfEsc(l.est.srcs.join(', '))+': '+cfEsc(wiMoney(l.est.lo))+' to '+cfEsc(wiMoney(l.est.hi))+', '+cfEsc(l.est.cond||'good')+' condition':'Value set from a second-hand estimate, '+cfEsc(wiMoney(l.est.v)))+'</div>':'')
           +'<button class="wi-link-btn" type="button" onclick="wiLiabOpen('+l.id+')" aria-label="Second-hand prices for '+cfEsc(l.name)+'">Second-hand prices</button>'
-          +'<button class="data-item-del" style="margin-top:4px;width:100%" onclick="delLiability('+l.id+')"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-close"/></svg> Remove</button>'
           +'</div>'
+          +wiDelHtml(l,'delLiability('+l.id+')')
           +'</div>';
       }).join('')+'</div>';
     }
@@ -25353,24 +25360,19 @@ function renderAlTab(){
         }
         var i3=i3dTile('wi',a);if(i3){imgHtml+=i3;spin=false;}
         if(spin)imgHtml+='<canvas class="inv-spin" data-id="'+a.id+'" aria-label="3D view of '+cfEsc(a.name)+'. Drag to rotate"></canvas><span class="inv-badge">3D · '+a.photos+'</span>';
-        if((a.photos||0)>=1||imgSrc||a.model)imgHtml+='<button class="inv-exp" title="Expand: open the full viewer" aria-label="Expand '+cfEsc(a.name)+' to the full viewer" onclick="'+(a.model?'i3dOpen(\'wi\','+a.id+')':'invOpenViewer('+a.id+')')+'">⤢</button>';
+        imgHtml+=wiExpandHtml(a,a.model?'i3dOpen(\'wi\','+a.id+')':'invOpenViewer('+a.id+')');
         return '<div class="wi-tile">'
           +'<div class="wi-img-area">'
           +imgHtml
-          +'<div class="wi-img-overlay">'
-          +'<label class="wi-img-btn" title="Add photos: several angles make a 3D view"><svg class="vi-ic wi-bi" role="img" aria-label="Add photos"><use href="#vi-camera"/></svg><input type="file" accept="image/*" multiple style="display:none" onchange="wiUpload('+a.id+',this)"></label>'
-          +'<button class="wi-img-btn" onclick="wiSearch('+a.id+')" title="Search image"><svg class="vi-ic wi-bi" role="img" aria-label="Search image"><use href="#vi-search"/></svg></button>'
-          +'<button class="wi-img-btn" onclick="wiIcon('+a.id+')" title="Pick icon"><svg class="vi-ic wi-bi" role="img" aria-label="Pick icon"><use href="#vi-palette"/></svg></button>'
-          +'<button class="wi-img-btn i3d-btn" onclick="i3dPick(\'wi\','+a.id+')" title="3D model" aria-label="3D model">3D</button>'
           +'</div>'
-          +'</div>'
+          +wiToolsHtml('wi',a)
           +'<div class="wi-info">'
-          +'<div class="wi-name" title="'+a.name+'">'+a.name+'</div>'
+          +'<div class="wi-name" title="'+cfEsc(a.name)+'">'+a.name+'</div>'
           +'<div class="wi-val">'+wiMoney(wiValue(a))+'</div>'
           +i3dItemCredit(a)
           +wiLinkHtml(a)
           +'</div>'
-          +'<button class="wi-del" onclick="delOtherAsset('+a.id+')"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>'
+          +wiDelHtml(a,'delOtherAsset('+a.id+')')
           +'</div>';
       }).join('')+'</div>';
       try{invHydrate();}catch(e){console.error('[Vault-It] invHydrate',e);}
@@ -25664,6 +25666,26 @@ function addOtherAsset(){if(viBlockEdit())return;
   saveAL();renderAlTab();updateKPIs();
 }
 function delOtherAsset(id){if(viBlockEdit())return;try{i3dCloudDrop((i3dItem('wi',id)||{}).model);}catch(e){}alState.otherAssets=alState.otherAssets.filter(function(a){return a.id!==id;});try{if(_invOpen===id)invCloseViewer();invDel(id);i3dDel('wi',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
+
+
+/* Wealth inventory and Liabilities tiles share one shape (owner, 1 Dec 2026, batch C): the viewport with the red X top right and the expand button
+   bottom right (the House Builder's icon), the photo / image search / icon / 3D tools on every tile all the time, then the name, the value and the
+   details. The tools are also how a photo or model is changed, so nothing has to be deleted and added again. */
+function wiToolsHtml(kind,it){
+  var li=kind==='li',id=it.id,n=cfEsc(it.name);
+  return '<div class="wi-tools" role="group" aria-label="Photo and 3D tools for '+n+'">'
+    +'<label class="dep-btn wi-tool" title="'+(li?'Upload photo':'Add photos: several angles make a 3D view')+'"><svg class="vi-ic wi-bi" role="img" aria-label="Add photos"><use href="#vi-camera"/></svg><input type="file" accept="image/*"'+(li?'':' multiple')+' style="display:none" onchange="'+(li?'liabUpload('+id+',this)':'wiUpload('+id+',this)')+'"></label>'
+    +'<button type="button" class="dep-btn wi-tool" onclick="'+(li?'liabSearch':'wiSearch')+'('+id+')" title="Search image" aria-label="Search image"><svg class="vi-ic wi-bi" role="img" aria-label="Search image"><use href="#vi-search"/></svg></button>'
+    +'<button type="button" class="dep-btn wi-tool" onclick="wiIcon('+id+(li?',\'liab\'':'')+')" title="'+(li?'Set icon':'Pick icon')+'" aria-label="'+(li?'Set icon':'Pick icon')+'"><svg class="vi-ic wi-bi" role="img" aria-label="Icon"><use href="#vi-palette"/></svg></button>'
+    +'<button type="button" class="dep-btn wi-tool i3d-btn" onclick="i3dPick(\''+kind+'\','+id+')" title="3D model" aria-label="3D model">3D</button>'
+    +'</div>';
+}
+function wiExpandHtml(it,call){
+  return '<button type="button" class="inv-exp" title="Full screen" aria-label="Expand '+cfEsc(it.name)+' to full size" onclick="'+call+'"><svg class="vi-ic" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button>';
+}
+function wiDelHtml(it,call){
+  return '<button type="button" class="wi-del" title="Remove" aria-label="Remove '+cfEsc(it.name)+'" onclick="'+call+'"><svg class="vi-ic g" role="img" aria-label="Remove"><use href="#vi-close"/></svg></button>';
+}
 
 // ═══════════════════════════════════════════════════════════════
 // WEALTH INVENTORY — multi-photo 3D viewer (photo turntable)
@@ -26105,10 +26127,9 @@ function invHydrate(){
 function liExpand(id){
   var l=(alState.liabilities||[]).find(function(x){return x.id===id;});if(!l)return;
   if(l.model)return i3dOpen('li',id);
-  if(!l.image)return;
   invCloseViewer();var o=document.createElement('div');o.id='inv-modal';o.className='inv-modal';o.setAttribute('tabindex','-1');
   o.addEventListener('keydown',function(e){if(e.key==='Escape')invCloseViewer();});
-  o.innerHTML='<div class="inv-card"><div class="inv-hd"><div><div class="inv-t">'+cfEsc(l.name)+'</div><div class="inv-s">'+gbpFmt(depreciatedValue(l))+'</div></div><button class="inv-x" onclick="invCloseViewer()" title="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button></div><div class="inv-stage"><img class="inv-prev" src="'+cfEsc(l.image)+'" alt="'+cfEsc(l.name)+'"></div></div>';
+  o.innerHTML='<div class="inv-card"><div class="inv-hd"><div><div class="inv-t">'+cfEsc(l.name)+'</div><div class="inv-s">'+gbpFmt(depreciatedValue(l))+'</div></div><button class="inv-x" onclick="invCloseViewer()" title="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button></div><div class="inv-stage">'+(l.image?'<img class="inv-prev" src="'+cfEsc(l.image)+'" alt="'+cfEsc(l.name)+'">':generateAssetISO(l.name,viItemIcon(l.svgIcon||null),'liab'))+'</div></div>';   // every Liabilities viewport has the expand button (owner, 1 Dec 2026, batch C): with no photo or model it opens the item's own picture large
   document.body.appendChild(o);o.focus();
 }
 async function invOpenViewer(id){

@@ -6,7 +6,7 @@
 .hb-lv.done{border-color:rgb(var(--green-rgb) / .5);color:var(--green)}
 .hb-lv.lock{opacity:.45;cursor:not-allowed}
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
-@media (max-width:699px){.hb-levels{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:-18px -4px 12px;padding:2px 12px 4px}.hb-levels::-webkit-scrollbar{display:none}.hb-lv{flex:0 0 auto;scroll-snap-align:start;white-space:nowrap}}
+@media (max-width:699px){.hb-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-18px 0 12px;padding:2px 0 4px;overflow:visible}.hb-lv{flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px 6px;border-radius:16px;text-align:center;white-space:normal;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;min-height:44px}}   /* the three levels fit side by side on a phone, every name whole, none cut off (owner via coordinator, 1 Dec 2026: "Delete th" at 390) */
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
 /* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
 html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}

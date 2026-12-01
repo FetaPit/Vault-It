@@ -438,10 +438,9 @@ function invHydrate(){
 function liExpand(id){
   var l=(alState.liabilities||[]).find(function(x){return x.id===id;});if(!l)return;
   if(l.model)return i3dOpen('li',id);
-  if(!l.image)return;
   invCloseViewer();var o=document.createElement('div');o.id='inv-modal';o.className='inv-modal';o.setAttribute('tabindex','-1');
   o.addEventListener('keydown',function(e){if(e.key==='Escape')invCloseViewer();});
-  o.innerHTML='<div class="inv-card"><div class="inv-hd"><div><div class="inv-t">'+cfEsc(l.name)+'</div><div class="inv-s">'+gbpFmt(depreciatedValue(l))+'</div></div><button class="inv-x" onclick="invCloseViewer()" title="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button></div><div class="inv-stage"><img class="inv-prev" src="'+cfEsc(l.image)+'" alt="'+cfEsc(l.name)+'"></div></div>';
+  o.innerHTML='<div class="inv-card"><div class="inv-hd"><div><div class="inv-t">'+cfEsc(l.name)+'</div><div class="inv-s">'+gbpFmt(depreciatedValue(l))+'</div></div><button class="inv-x" onclick="invCloseViewer()" title="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button></div><div class="inv-stage">'+(l.image?'<img class="inv-prev" src="'+cfEsc(l.image)+'" alt="'+cfEsc(l.name)+'">':generateAssetISO(l.name,viItemIcon(l.svgIcon||null),'liab'))+'</div></div>';   // every Liabilities viewport has the expand button (owner, 1 Dec 2026, batch C): with no photo or model it opens the item's own picture large
   document.body.appendChild(o);o.focus();
 }
 async function invOpenViewer(id){

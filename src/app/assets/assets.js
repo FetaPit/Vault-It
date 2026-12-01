@@ -33,32 +33,24 @@ function renderAlTab(){
           imgHtml=generateAssetISO(l.name,viItemIcon(iconDisplay),'liab');
         }
         imgHtml+=i3dTile('li',l);
-        if(l.model||imgSrc)imgHtml+='<button class="inv-exp" title="Expand: open the full viewer" aria-label="Expand '+cfEsc(l.name)+' to the full viewer" onclick="liExpand('+l.id+')">⤢</button>';
+        imgHtml+=wiExpandHtml(l,'liExpand('+l.id+')');
         var dv=depreciatedValue(l);
         return'<div class="wi-tile">'
           +'<div class="wi-img-area">'
           +imgHtml
           +'</div>'
-          // Buttons UNDER the image
-          +'<div style="display:flex;gap:4px;padding:5px 6px 2px;justify-content:center">'
-          +'<label class="dep-btn" title="Upload photo" style="cursor:pointer;flex:1;text-align:center"><svg class="vi-ic wi-bi" role="img" aria-label="Upload photo"><use href="#vi-camera"/></svg><input type="file" accept="image/*" style="display:none" onchange="liabUpload('+l.id+',this)"></label>'
-          +'<button class="dep-btn" onclick="liabSearch('+l.id+')" title="Search image" style="flex:1"><svg class="vi-ic wi-bi" role="img" aria-label="Search image"><use href="#vi-search"/></svg></button>'
-          +'<button class="dep-btn" onclick="wiIcon('+l.id+',\'liab\')" title="Set icon" style="flex:1"><svg class="vi-ic wi-bi" role="img" aria-label="Set icon"><use href="#vi-palette"/></svg></button>'
-          +'<button class="dep-btn i3d-btn" onclick="i3dPick(\'li\','+l.id+')" title="3D model" aria-label="3D model" style="flex:1">3D</button>'
-          +'</div>'
+          +wiToolsHtml('li',l)
           +'<div class="wi-info">'
-          +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:4px">'
-          +'<div class="wi-title" style="font-size:max(.55rem,var(--vi-fs-1))">'+l.name+'</div>'
-          +'<div class="li-val" title="Value today, counts towards net worth" style="font-family:\'Share Tech Mono\',monospace;font-size:max(.52rem,var(--vi-fs-1));color:var(--amber);font-weight:700;text-align:right;flex-shrink:0">'+gbpFmt(dv)+'</div>'
-          +'</div>'
+          +'<div class="wi-name" title="'+cfEsc(l.name)+'">'+l.name+'</div>'
+          +'<div class="wi-val li-val" title="Value today, counts towards net worth" style="color:var(--amber);font-weight:700">'+gbpFmt(dv)+'</div>'
           +'<div class="wi-sub li-kind">Loses value, has running costs, earns no income</div>'
           +(l.runningCost>0?'<div class="wi-sub">'+gbpFmt(l.runningCost)+'/mo running costs</div>':'')
           +i3dItemCredit(l)
           +(l.depRate>0?'<div class="wi-sub" style="color:var(--re)">↓'+l.depRate+'%/yr</div>':'')
           +(l.est&&l.est.v>0?'<div class="wi-sub" style="font-size:max(.55rem,var(--vi-fs-1))">'+(l.est.srcs&&l.est.srcs.length?'Estimate from '+cfEsc(l.est.srcs.join(', '))+': '+cfEsc(wiMoney(l.est.lo))+' to '+cfEsc(wiMoney(l.est.hi))+', '+cfEsc(l.est.cond||'good')+' condition':'Value set from a second-hand estimate, '+cfEsc(wiMoney(l.est.v)))+'</div>':'')
           +'<button class="wi-link-btn" type="button" onclick="wiLiabOpen('+l.id+')" aria-label="Second-hand prices for '+cfEsc(l.name)+'">Second-hand prices</button>'
-          +'<button class="data-item-del" style="margin-top:4px;width:100%" onclick="delLiability('+l.id+')"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-close"/></svg> Remove</button>'
           +'</div>'
+          +wiDelHtml(l,'delLiability('+l.id+')')
           +'</div>';
       }).join('')+'</div>';
     }
@@ -80,24 +72,19 @@ function renderAlTab(){
         }
         var i3=i3dTile('wi',a);if(i3){imgHtml+=i3;spin=false;}
         if(spin)imgHtml+='<canvas class="inv-spin" data-id="'+a.id+'" aria-label="3D view of '+cfEsc(a.name)+'. Drag to rotate"></canvas><span class="inv-badge">3D · '+a.photos+'</span>';
-        if((a.photos||0)>=1||imgSrc||a.model)imgHtml+='<button class="inv-exp" title="Expand: open the full viewer" aria-label="Expand '+cfEsc(a.name)+' to the full viewer" onclick="'+(a.model?'i3dOpen(\'wi\','+a.id+')':'invOpenViewer('+a.id+')')+'">⤢</button>';
+        imgHtml+=wiExpandHtml(a,a.model?'i3dOpen(\'wi\','+a.id+')':'invOpenViewer('+a.id+')');
         return '<div class="wi-tile">'
           +'<div class="wi-img-area">'
           +imgHtml
-          +'<div class="wi-img-overlay">'
-          +'<label class="wi-img-btn" title="Add photos: several angles make a 3D view"><svg class="vi-ic wi-bi" role="img" aria-label="Add photos"><use href="#vi-camera"/></svg><input type="file" accept="image/*" multiple style="display:none" onchange="wiUpload('+a.id+',this)"></label>'
-          +'<button class="wi-img-btn" onclick="wiSearch('+a.id+')" title="Search image"><svg class="vi-ic wi-bi" role="img" aria-label="Search image"><use href="#vi-search"/></svg></button>'
-          +'<button class="wi-img-btn" onclick="wiIcon('+a.id+')" title="Pick icon"><svg class="vi-ic wi-bi" role="img" aria-label="Pick icon"><use href="#vi-palette"/></svg></button>'
-          +'<button class="wi-img-btn i3d-btn" onclick="i3dPick(\'wi\','+a.id+')" title="3D model" aria-label="3D model">3D</button>'
           +'</div>'
-          +'</div>'
+          +wiToolsHtml('wi',a)
           +'<div class="wi-info">'
-          +'<div class="wi-name" title="'+a.name+'">'+a.name+'</div>'
+          +'<div class="wi-name" title="'+cfEsc(a.name)+'">'+a.name+'</div>'
           +'<div class="wi-val">'+wiMoney(wiValue(a))+'</div>'
           +i3dItemCredit(a)
           +wiLinkHtml(a)
           +'</div>'
-          +'<button class="wi-del" onclick="delOtherAsset('+a.id+')"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>'
+          +wiDelHtml(a,'delOtherAsset('+a.id+')')
           +'</div>';
       }).join('')+'</div>';
       try{invHydrate();}catch(e){console.error('[Vault-It] invHydrate',e);}
@@ -391,4 +378,24 @@ function addOtherAsset(){if(viBlockEdit())return;
   saveAL();renderAlTab();updateKPIs();
 }
 function delOtherAsset(id){if(viBlockEdit())return;try{i3dCloudDrop((i3dItem('wi',id)||{}).model);}catch(e){}alState.otherAssets=alState.otherAssets.filter(function(a){return a.id!==id;});try{if(_invOpen===id)invCloseViewer();invDel(id);i3dDel('wi',id);}catch(e){}saveAL();renderAlTab();updateKPIs();}
+
+
+/* Wealth inventory and Liabilities tiles share one shape (owner, 1 Dec 2026, batch C): the viewport with the red X top right and the expand button
+   bottom right (the House Builder's icon), the photo / image search / icon / 3D tools on every tile all the time, then the name, the value and the
+   details. The tools are also how a photo or model is changed, so nothing has to be deleted and added again. */
+function wiToolsHtml(kind,it){
+  var li=kind==='li',id=it.id,n=cfEsc(it.name);
+  return '<div class="wi-tools" role="group" aria-label="Photo and 3D tools for '+n+'">'
+    +'<label class="dep-btn wi-tool" title="'+(li?'Upload photo':'Add photos: several angles make a 3D view')+'"><svg class="vi-ic wi-bi" role="img" aria-label="Add photos"><use href="#vi-camera"/></svg><input type="file" accept="image/*"'+(li?'':' multiple')+' style="display:none" onchange="'+(li?'liabUpload('+id+',this)':'wiUpload('+id+',this)')+'"></label>'
+    +'<button type="button" class="dep-btn wi-tool" onclick="'+(li?'liabSearch':'wiSearch')+'('+id+')" title="Search image" aria-label="Search image"><svg class="vi-ic wi-bi" role="img" aria-label="Search image"><use href="#vi-search"/></svg></button>'
+    +'<button type="button" class="dep-btn wi-tool" onclick="wiIcon('+id+(li?',\'liab\'':'')+')" title="'+(li?'Set icon':'Pick icon')+'" aria-label="'+(li?'Set icon':'Pick icon')+'"><svg class="vi-ic wi-bi" role="img" aria-label="Icon"><use href="#vi-palette"/></svg></button>'
+    +'<button type="button" class="dep-btn wi-tool i3d-btn" onclick="i3dPick(\''+kind+'\','+id+')" title="3D model" aria-label="3D model">3D</button>'
+    +'</div>';
+}
+function wiExpandHtml(it,call){
+  return '<button type="button" class="inv-exp" title="Full screen" aria-label="Expand '+cfEsc(it.name)+' to full size" onclick="'+call+'"><svg class="vi-ic" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button>';
+}
+function wiDelHtml(it,call){
+  return '<button type="button" class="wi-del" title="Remove" aria-label="Remove '+cfEsc(it.name)+'" onclick="'+call+'"><svg class="vi-ic g" role="img" aria-label="Remove"><use href="#vi-close"/></svg></button>';
+}
 
