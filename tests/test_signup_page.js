@@ -61,7 +61,7 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   ok(ctas.every((c) => /Start (30 days )?free/.test(c.text)), 'the trial buttons all say Start 30 days free');
   ok(full.includes('30 days free, then £3.99 a month. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.'), 'the agreed trial wording (docs/OFFER_AND_PRICING.md) is on the page');
   ok(await page.evaluate(() => { const a = document.querySelector('header a.btn.js-trial'); return !!a && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Start 30 days free button on screen');
-  ok(await page.evaluate(() => [...document.querySelectorAll('.go')].every((g) => !!g.querySelector('.trustline a[href="/trust"]') && /No bank login/.test(g.textContent) && /Stripe/.test(g.textContent))), 'next to every card ask: no bank login, card handled by Stripe, and a link to the trust page');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.go')].every((g) => !!g.querySelector('.trustline a[href="/privacy"]') && /No bank login/.test(g.textContent) && /Stripe/.test(g.textContent))), 'next to every card ask: no bank login, card handled by Stripe, and a link to what we hold (the privacy notice until the trust page is approved)');
   ok(await page.evaluate(() => document.getElementById('data').getBoundingClientRect().top < document.getElementById('how').getBoundingClientRect().top), 'the security proof sits high on the page, before how it works');
   ok(await page.evaluate(() => { const t = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']); const f = JSON.parse(document.querySelector('script[data-ld="2"]').textContent); return t.join() === 'Organization,SoftwareApplication,FAQPage' && f.mainEntity.length === document.querySelectorAll('#faq details').length; }), 'JSON-LD: Organization, SoftwareApplication and an FAQPage that matches the questions on the page');
   ok(/one stage at a time/.test(full), 'the one-line positioning is on the page');
@@ -147,12 +147,14 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
 
   // ── the trust page (DRAFT copy, owner approval pending), llms.txt and the sitemap
   ({ ctx, page } = await page0(390, 844));
-  await page.goto(BASE + '/trust', { waitUntil: 'load' });
+  // The trust page is a DRAFT held back from the site (owner, 1 Dec 2026): check the draft file itself, and that it is not published.
+  ok(!fs.existsSync(path.join(DIST, 'landing', 'trust.html')), 'the DRAFT trust page is not published until the owner approves it');
+  await page.goto('file://' + path.join(__dirname, '..', 'site', 'trust.html'), { waitUntil: 'load' });
   { const t = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
-    ok(/What we never hold/.test(t) && /Not regulated by the FCA\. Not financial advice\./.test(t) && /We are not certified/.test(t) && !/\[|\]/.test(t) && !/\bcertified\b(?! )|compliant|\bsecure\b/i.test(t.replace('We are not certified.', '')), 'vault-it.co/trust: the draft copy without any [bracketed] line or banned word, with the FCA line');
+    ok(/What we never hold/.test(t) && /Not regulated by the FCA\. Not financial advice\./.test(t) && /We are not certified/.test(t) && !/\[|\]/.test(t) && !/\bcertified\b(?! )|compliant|\bsecure\b/i.test(t.replace('We are not certified.', '')), 'trust page draft (site/trust.html): the draft copy without any [bracketed] line or banned word, with the FCA line');
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the trust page does not scroll sideways'); }
   await ctx.close();
-  ok(fs.existsSync(path.join(DIST, 'landing', 'llms.txt')) && /one stage at a time/.test(fs.readFileSync(path.join(DIST, 'landing', 'llms.txt'), 'utf8')) && /Sitemap: https:\/\/vault-it\.co\/sitemap\.xml/.test(fs.readFileSync(path.join(DIST, 'landing', 'robots.txt'), 'utf8')) && /vault-it\.co\/trust/.test(fs.readFileSync(path.join(DIST, 'landing', 'sitemap.xml'), 'utf8')), 'llms.txt, robots.txt with the sitemap, and sitemap.xml are published on vault-it.co');
+  ok(fs.existsSync(path.join(DIST, 'landing', 'llms.txt')) && /one stage at a time/.test(fs.readFileSync(path.join(DIST, 'landing', 'llms.txt'), 'utf8')) && /Sitemap: https:\/\/vault-it\.co\/sitemap\.xml/.test(fs.readFileSync(path.join(DIST, 'landing', 'robots.txt'), 'utf8')) && /vault-it\.co\/privacy/.test(fs.readFileSync(path.join(DIST, 'landing', 'sitemap.xml'), 'utf8')) && !/vault-it\.co\/trust/.test(fs.readFileSync(path.join(DIST, 'landing', 'sitemap.xml'), 'utf8')), 'llms.txt, robots.txt with the sitemap, and sitemap.xml are published on vault-it.co');
 
   // ── the "are you human" check must never leave a tester stuck (owner, 31 Oct): a widget that errors, fails to
   // load or stays silent for 8 s shows "could not load" and the form still sends, without a token.
