@@ -19,14 +19,14 @@ If the BRICK loop is not tested by Wednesday, swap in a reserve and move this to
 
 | Day | Post | Pillar | Format | Goal | Angle | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Fri 11 | Two people, one deposit. "One has £20,000. One has nothing. Here's the wall." Ends on a question, not an answer | Build it | Reel | Share | Pain first | To write. Amber: we do not say who owns what |
-| Sun 13 | Building Vault·It, episode 1. What a tester asked for and what got built | Behind it | Reel, voice over | Follow | The app proving it live | Needs one real tester request from Pete |
-| Mon 14 | Payday. Ten minutes. Five numbers | See it | Carousel | Save | Result first | To write |
-| Wed 16 | "A money app that never asks for your bank login." | See it | Reel | Lead, BRICK | Contrarian | To write |
+| Fri 11 | What a £24,000 deposit builds. Foundations, 14,465 bricks, then the roof. Sample figures | Build it | Reel | Save | Result first | Script in `week-2.md` |
+| Sun 13 | Build log. "Two people, one deposit. Should I build it?" Says plainly there is no shared view today | Behind it | Reel | A comment | Pain first | Script in `week-2.md`. Amber: Pete's call |
+| Mon 14 | Payday. Ten minutes. Five numbers | See it | Carousel | Save | Result first | Script in `week-2.md` |
+| Wed 16 | "A money app that never asks for your bank login." | See it | Reel | Lead, BRICK | Contrarian | Script in `week-2.md`. **Only after the BRICK loop is tested** |
 
 One lead post a week. No goal twice in a row. No angle twice in a row.
 
-Friday's post comes from the UK accounts scan: a couple and an uneven deposit was the breakout subject. See `../brain/sessions/2026-12-01-uk-money-accounts.md`.
+Sunday's post comes from the UK accounts scan: a couple and an uneven deposit was the breakout subject. See `../brain/sessions/2026-12-01-uk-money-accounts.md`. Vault·It has no joint or household view, so it runs as a question about whether to build one, not as a demo. With no tester requests yet, it is also the first build log.
 
 ## After these two weeks
 
@@ -43,24 +43,19 @@ Friday's post comes from the UK accounts scan: a couple and an uneven deposit wa
 
 **Session 2, by Thursday 10 December.**
 
-1. House builder, three screens for the carousel: empty plot, half built, complete.
-2. House builder at the £24,000 deposit complete, as a full wall.
-3. One real change in the app, before and after, for the build log.
-4. The sign up screen, to show there is no bank step.
-5. Voice overs for the three week B reels.
+The shot list at the end of `week-2.md`, plus three house builder screens for the 7 December carousel: empty plot, half built, complete.
 
 ## In reserve
 
 1. "Before you look." For people avoiding their balance. Clear it, carousel, save.
 2. "If you've ever felt like you're saving and getting nowhere, watch this." See it, reel, follow.
-3. The maths nobody shows you. "A 20% deposit on £120,000 is £24,000. Here it is as a wall." Build it, reel, save. Sample figures.
-4. Brick by brick, episode 1. One real deposit goes in. See it, reel, follow.
-5. "What's a 5% deposit, in bricks?" Build it, reel, save. Sample figures.
+3. Brick by brick, episode 1. One real deposit goes in. See it, reel, follow.
+4. "What's a 5% deposit, in bricks?" Build it, reel, save. Sample figures.
 
 ## Needs from Pete
 
-- One real tester request for the build log on 13 December. If there is none yet, it becomes "what I'm building this week".
-- A yes on each week B script once written.
+- A yes, no or changes on each script in `week-2.md`. Sunday the 13th is the one to look at.
+- The 7 December carousel, "Meet the house builder", is still to write.
 
 ## Dates to check
 

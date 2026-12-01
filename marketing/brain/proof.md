@@ -22,8 +22,9 @@ Source: vault-it.co, read 1 December 2026. Re-read the page before quoting any o
 
 Source: `vault-it-3d-engine.js` in this repo, run on 1 December 2026. **Check each figure on screen in the live app before it goes in a post.** The live app has more than one house type and may count differently.
 
-- The house in the engine has 14,465 bricks.
-- Bricks are laid across 77% of the deposit. The first 3% is groundwork and lays none.
+- The house in the engine has 14,465 bricks. The brand handover in this repo gives the same figure.
+- 77% of the deposit buys the brickwork. The first 3% is foundations and lays no bricks. The last 20% is roof tiles, glass and finish.
+- There is no joint or household view. Vault·It is one person's map. Never show or imply a shared one.
 - On a £24,000 deposit (20% of £120,000), one brick is about £1.28. £5 lays 3 or 4 bricks, £50 lays 39 and £500 lays 391.
 
 ## Channels

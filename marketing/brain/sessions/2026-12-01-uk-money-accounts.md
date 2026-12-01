@@ -55,7 +55,9 @@ For us, both stop before the answer. We draw the picture and ask the question. W
 | "If you've ever felt like you're saving and getting nowhere, watch this." Then the house going up | See it, follow | Green |
 | "Would you rather: one big day, or 1,956 bricks?" £2,500 on the sample house | Build it, share | Amber. Must not read as mocking how people spend. A straight question, no verdict |
 
-On the sample house, £20,000 of a £24,000 deposit lays every brick. The last £4,000 is the roof, windows and lights. Check on screen before use.
+On the sample house, £20,000 of a £24,000 deposit lays every brick and starts the roof. The last £4,000 finishes the roof tiles, the glass and the finish. Check on screen before use.
+
+Vault·It has no joint or household view. So the first idea runs as a build log question, "should I build a shared view?", not as a demo. See `posts/week-2.md`.
 
 ## What this cannot tell us
 
