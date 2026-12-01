@@ -66,12 +66,12 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     // Pedro's final review: pill branded on desktop, drops with the footer even under the sync banner, Milestones header at the floor
     const x = await p.evaluate(async () => { showTab('debt'); await new Promise((r) => setTimeout(r, 300)); const fab = document.getElementById('debt-fab'), cs = getComputedStyle(fab);
       const probe = (v, prop) => { const d = document.createElement('i'); d.style[prop] = v; document.body.appendChild(d); const c = getComputedStyle(d)[prop]; d.remove(); return c; };
-      const bg = cs.backgroundColor, col = cs.color; const bn = document.createElement('div'); bn.id = 'sync-banner'; document.body.appendChild(bn); document.documentElement.style.setProperty('--ft-shift', '30px'); await new Promise((r) => setTimeout(r, 400));
+      const bg = cs.backgroundColor, col = cs.color; const bn = document.createElement('div'); bn.id = 'sync-banner'; document.body.appendChild(bn); document.documentElement.style.setProperty('--ft-shift', '30px'); await new Promise((r) => setTimeout(r, 900));
       const tr = [getComputedStyle(fab).transform, getComputedStyle(document.getElementById('vi-fb-btn')).transform]; bn.remove(); document.documentElement.style.removeProperty('--ft-shift');
       showTab('house'); await new Promise((r) => setTimeout(r, 600)); const ms = document.querySelector('#hb-hud .hb-twin .hb-pg-ms');
       return { bgOk: bg === probe('var(--panel)', 'backgroundColor'), colOk: col === probe('var(--red)', 'color'), tr, msFs: ms ? parseFloat(getComputedStyle(ms).fontSize) : 0 }; });
     ok(x.bgOk && x.colOk, t + ': the Add debt pill is branded (panel fill, red text) at every width');
-    ok(x.tr.every((v) => v === 'none'), t + ': under the sync banner both floating buttons stay put when the footer folds (' + x.tr.join(' | ') + ')');
+    ok(x.tr.every((v) => v === 'none' || v === 'matrix(1, 0, 0, 1, 0, 0)'), t + ': under the sync banner both floating buttons stay put when the footer folds (' + x.tr.join(' | ') + ')');
     ok(x.msFs >= 10.5, t + ': the Milestones header is at the type floor (' + x.msFs + ' px)');
     ok(errs.length === 0, t + ': no page errors ' + errs.slice(0, 2).join(' '));
     await ctx.close();
