@@ -56,7 +56,7 @@ Skip any email whose job is already done. If they have laid bricks, email 3 beco
 
 ## Stalled
 
-- **Signed up, not confirmed.** One reminder after three days. Unconfirmed requests are deleted after 30 days, as the site says.
+- **Signed up, not confirmed.** Nothing. The site promises one email to confirm and no more. Unconfirmed requests are deleted after 30 days.
 - **Confirmed, no numbers after three days.** "Made-up figures are fine. Two minutes."
 - **Numbers in, no house target.** "Pick a house. See what one brick costs."
 - **Quiet for 30 days.** One email. "Still on the climb?" Then leave them be.

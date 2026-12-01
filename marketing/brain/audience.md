@@ -4,7 +4,7 @@ UK adults who want out of the red and into a home of their own.
 
 These six personas are **inferred**, not measured. They follow the pattern in the Moom Health playbook: a pain, a trigger and a reason to buy. `vi-research` replaces guesses with real words from comments, replies and tester emails.
 
-Start with personas 1 and 2.
+Start with personas 1 and 2. Bring persona 4 forward: on 1 December 2026 the top post on two of four UK money accounts we scanned was about a couple and a deposit.
 
 ## 1. The deposit builder
 
@@ -67,4 +67,5 @@ Real phrases from real people, with where they came from and the date. Empty unt
 
 | Phrase | Persona | Source | Date |
 | --- | --- | --- | --- |
-| | | | |
+| "My girlfriend has 20,000 pounds for our deposit. I have nothing." | 4 | A viewer's dilemma read out in a @financielle reel | 16 Oct 2026 |
+| "If you've ever felt like you're doing everything..." | 1, 3 | Opening line of a @nischa.me reel | 23 Mar 2026 |

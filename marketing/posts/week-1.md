@@ -1,6 +1,6 @@
 # Week one: three reels
 
-Drafts for Pete's yes. Nothing here has been posted.
+**Approved by Pete on 1 December 2026.** Reel 1 is voice over the app, not to camera. Nothing here has been posted. Account: @vaultit.co.
 
 Run through the content factory on 1 December 2026. Facts are from `brain/proof.md` (vault-it.co, read 1 December 2026). Each reel is modelled on a shape from `brain/sessions/2026-12-01-two-reel-teardown.md`. The words are ours.
 
@@ -12,12 +12,11 @@ Run through the content factory on 1 December 2026. Facts are from `brain/proof.
 | 2 | Debt, as blocks | Clear it | Share | Second |
 | 3 | What £50 does | See it | Lead, with BRICK | Third, and only after the BRICK loop has been tested |
 
-## What I need from you
+## Still to do
 
-1. A yes, a no or changes on each script.
-2. Reel 1: on camera, or your voice over the app? Both versions are below.
-3. One screen recording session. The shot list is at the end.
-4. The real brick count for a £50 deposit on the sample house, read off the screen. It fills the gap in reel 3.
+1. One screen recording session. The shot list is at the end.
+2. Check the brick count on screen. The 3D engine in this repo lays 39 bricks for £50 on the sample house, once the groundwork is done. If the live app shows a different number, say that number.
+3. Wire and test the BRICK loop before reel 3. See `../lead-loop.md`.
 
 ---
 
@@ -35,13 +34,13 @@ Run through the content factory on 1 December 2026. Facts are from `brain/proof.
 0.3s  First words: "Your whole money picture"
 1.3s  The claim lands word by word: "on one screen."
       The six parts of the app fan out and lock into a row.
-3.0s  Cut to Pete, or stay on the app for the voice only version.
+3.0s  Stay on the app. Voice over throughout.
 CHECKS 1 ✓ 2 ✓ 3 ✓ 4 ✓ 5 ✓ 6 ✓ 7 ✓ 8 ✓
 ```
 
 Two more to test against it:
 
-- "I couldn't see what I actually owned. So I built this." (starts on Pete)
+- "I couldn't see what I actually owned. So I built this." (starts on the house, mid build)
 - "A money app that never asks for your bank login." (starts on a "Connect your bank" button crumbling)
 
 **Boxes**
@@ -65,7 +64,7 @@ Two more to test against it:
 | 1 | 0 to 3 | Your whole money picture, on one screen. | Your whole money picture. One screen. | Overview. "Bank logins: 0" counter |
 | 2 | 3 to 5 | It's called Vault·It. | Vault·It | The mark |
 | 3 | 5 to 16 | Your net worth. Where the money goes each month. Every debt in one list. What you own. The next step on the road. And a house that goes up as you save. | 1 of 6, up to 6 of 6 | Each screen for about two seconds. The counter fills |
-| 4 | 16 to 21 | I'm Pete. I couldn't see where my money was going, or what I actually owned. So I made this. | Made by someone who needed it | Pete to camera, or his hands on the laptop |
+| 4 | 16 to 21 | I'm Pete. I couldn't see where my money was going, or what I actually owned. So I made this. | Made by someone who needed it | The house builder, a few courses up, slowly turning |
 | 5 | 21 to 25 | You type your numbers in. It never asks for your bank login. | Bank login: never | A switch that stays off |
 | 6 | 25 to 27 | You can see the whole climb. | The whole climb | The roadmap, start to finish |
 | 7 | 27 to 31 | It's in beta. Follow, and watch it get built. | Follow the build | The house, mid build. Compliance line at the foot |
@@ -87,7 +86,7 @@ Two more to test against it:
 
 **First comment:** What would you want to see on one screen? #firsttimebuyer #housedeposit #savingforahouse #debtfreejourneyuk #moneyuk #buildinpublic
 
-**Alt text:** Screens from the Vault·It app showing net worth, budget, debts and a 3D house being built, with the founder speaking.
+**Alt text:** Screens from the Vault·It app showing net worth, budget, debts and a 3D house being built, with the founder's voice over.
 
 **Compliance: green.** The six parts match the site's list. Data wording matches the site. No price, no promise, no comparison. Sample figures must be labelled on any screen that shows numbers.
 
@@ -177,10 +176,10 @@ Two more to test against it:
 **Hook, picked**
 
 ```
-0.0s  An empty plot, slowly turning. A counter: "Bricks: 0".
+0.0s  The house with its first courses laid, slowly turning. A brick counter.
       A chapter bar across the top: House, Deposit, Bricks, Keys. "House" is lit.
 0.3s  First words: "Your deposit, in bricks."
-1.3s  +£50 is tapped. Bricks drop on to the plot. The counter races and locks.
+1.3s  +£50 is tapped. 39 bricks drop on to the wall. The counter races and locks.
       The claim lands word by word: "This is what £50 does."
 3.0s  Into the body.
 CHECKS 1 ✓ 2 ✓ 3 ✓ 4 ✓ 5 ✓ 6 ✓ 7 ✓ 8 ✓
@@ -209,21 +208,21 @@ Two more to test against it:
 
 | # | Secs | Spoken | On screen text | Shown |
 | --- | --- | --- | --- | --- |
-| 1 | 0 to 3 | Your deposit, in bricks. This is what £50 does. | This is what £50 does | Empty plot. +£50. Bricks land |
+| 1 | 0 to 3 | Your deposit, in bricks. This is what £50 does. | This is what £50 does | The first courses. +£50. Bricks land |
 | 2 | 3 to 8 | Saving for a house is hard to stick at when you can't see it going anywhere. | Hard to see. Hard to stick at | Our own mock savings figure, sitting still |
 | 3 | 8 to 10 | So here's how this works. | How it works | Chapter bar: "House" lit |
 | 4 | 10 to 17 | Pick a house and a price. This one's £120,000 with a 20% deposit. Sample figures. | £120,000. 20% deposit. Sample figures | House picker. Price typed in. Bar: "Deposit" lit |
 | 5 | 17 to 24 | Every time you save, you add it. Five pounds. Fifty. Five hundred. And the bricks go on. | +£5. +£50. +£500 | Each button tapped. The wall grows. Bar: "Bricks" lit |
-| 6 | 24 to 29 | Fifty pounds isn't a house. It's [n] bricks. But you can see them. | [n] bricks | Close on the new bricks |
+| 6 | 24 to 29 | Fifty pounds isn't a house. It's 39 bricks. But you can see them. | 39 bricks | Close on the new bricks |
 | 7 | 29 to 33 | And when the deposit's done, it keeps going. The house fills in as you pay the mortgage down. | Level 2: delete the mortgage | Bar: "Keys" lit. The house filling in |
 | 8 | 33 to 36 | It's a planning tool. The numbers are estimates from what you type in. No bank login. | Estimates from the figures you enter. No bank login | The app, wide |
 | 9 | 36 to 40 | Comment BRICK and I'll send you the calculator. | Comment BRICK | A comment box with BRICK being typed. "Sent". Compliance line at the foot |
 
-`[n]` is the real count from your recording. If it is not on screen, the line becomes "It's a few bricks."
+39 is what the 3D engine in this repo lays for £50 on this house: 14,465 bricks in all, laid across 77% of a £24,000 deposit. The first 3% of the deposit, £720 here, is groundwork and lays none, so the reel starts with the groundwork done. Check the number on screen. If the live app shows a different one, say that one.
 
 **Voice over**
 
-> Your deposit, in bricks. This is what £50 does. Saving for a house is hard to stick at when you can't see it going anywhere. So here's how this works. Pick a house and a price. This one's £120,000 with a 20% deposit. Sample figures. Every time you save, you add it. Five pounds. Fifty. Five hundred. And the bricks go on. Fifty pounds isn't a house. It's [n] bricks. But you can see them. And when the deposit's done, it keeps going. The house fills in as you pay the mortgage down. It's a planning tool. The numbers are estimates from what you type in. No bank login. Comment BRICK and I'll send you the calculator.
+> Your deposit, in bricks. This is what £50 does. Saving for a house is hard to stick at when you can't see it going anywhere. So here's how this works. Pick a house and a price. This one's £120,000 with a 20% deposit. Sample figures. Every time you save, you add it. Five pounds. Fifty. Five hundred. And the bricks go on. Fifty pounds isn't a house. It's 39 bricks. But you can see them. And when the deposit's done, it keeps going. The house fills in as you pay the mortgage down. It's a planning tool. The numbers are estimates from what you type in. No bank login. Comment BRICK and I'll send you the calculator.
 
 **Caption**
 
@@ -240,7 +239,7 @@ Two more to test against it:
 
 **Alt text:** A 3D house being built brick by brick in the Vault·It app as deposit amounts are added.
 
-**Compliance: green, with two conditions.** The brick count is the real one from the recording. The BRICK loop is live and tested before this goes out. The sample house and deposit are the ones on vault-it.co. No promise, no advice, no price.
+**Compliance: green, with two conditions.** The brick count matches what the screen shows in the recording. The BRICK loop is live and tested before this goes out. The sample house and deposit are the ones on vault-it.co. No promise, no advice, no price.
 
 ---
 
@@ -253,10 +252,9 @@ Use sample figures throughout and keep a "Sample figures" label in frame.
 3. **Roadmap,** scrolled start to finish.
 4. **Net worth scene** with £3,000 of debt. Pay off £100 three times, then enough to clear one whole block.
 5. **Debt tracker** list, switched between the two payoff orders. Hold on the projected date.
-6. **House builder** from an empty plot. Sample house at £120,000 with a 20% deposit. Tap +£5, +£50, +£500 with a pause after each. Note the brick count after the £50.
+6. **House builder.** Sample house at £120,000 with a 20% deposit. Tap +£500 twice first, to get past the groundwork. Then +£5, +£50, +£500 with a pause after each. Note how many bricks the £50 adds.
 7. **House builder** at level 2, filling in.
-8. **Pete to camera,** if you are doing it: the line in reel 1, beat 4. Same spot, plain background.
-9. **Voice overs,** all three, in one go.
+8. **Voice overs,** all three, in one go.
 
 Record at phone size, upright. Both reels we studied ran on bright backgrounds, so try Daylight first. Check the text is large enough to read at arm's length.
 

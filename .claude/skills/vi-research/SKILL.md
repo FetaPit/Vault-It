@@ -19,7 +19,7 @@ Every connector call can stop and ask Pete to approve it. Keep them few.
 - Before starting, say how many approvals the job needs and what it will cost.
 - Put the whole job in one script and run it once. Never step through it call by call.
 - If a call fails, fix the script and rerun the one job. Do not patch it with a string of small calls.
-- A reel teardown is two approvals and about half a US cent a reel.
+- A reel teardown or an account scan is two approvals and about half a US cent a reel or account.
 
 ## Mode 1: demand
 
@@ -62,8 +62,12 @@ If only a link is given, run the whole teardown as **one background job**, not s
 
 `reel_teardown.py`, next to this file, does it in two connector calls:
 
-1. **Start.** In the Composio sandbox notebook, paste the script with `URLS` filled in. It strips tracking parameters, pulls the post, the transcript and the account's recent posts, downloads the video, reads on-screen text by OCR and measures motion and cuts. Several reels go in the same job.
-2. **Collect.** About a minute later, read `/tmp/teardown/report.txt`. If the last line is not `DONE`, read it once more.
+1. **Start.** In the Composio sandbox notebook, run the script with `URLS` filled in. It strips tracking parameters, pulls the post, the transcript and the account's recent posts in that one call, then reads the video in the background: on-screen text by OCR, motion and cuts. Several reels go in the same job.
+2. **Collect.** A few minutes later, read `/tmp/teardown/report.txt` with the sandbox's bash tool. Numbers and transcripts are there at once. Video reading adds about a minute a reel.
+
+For mode 2, fill in `HANDLES` instead. It scans each account for its median and top posts and reads its best one. Both lists can run in the same job.
+
+Connector calls only work while the notebook cell is running. Never move them into a background thread.
 
 The report judges the reel against its own account's median, as in mode 2.
 

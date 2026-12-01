@@ -7,6 +7,9 @@ Everything for growing the audience lives here and in `.claude/skills/`.
 | `growth-playbook.md` | Start here. What we learned and the plan |
 | `brain/` | The brand brain: voice, audience, pillars, real proof, offers, winners. Every skill reads it first |
 | `brain/sessions/` | Short notes saved when you say "wrap up" |
+| `posts/` | Scripts ready to record, and the calendar |
+| `emails/` | The welcome flow and nudges, ready to load |
+| `lead-loop.md` | Setting up and testing the BRICK comment loop |
 | `../.claude/skills/vi-*` | Twelve skills that run the content pipeline |
 | `NOTICE.md` | Credit and licence for the Ootto skills these are adapted from |
 

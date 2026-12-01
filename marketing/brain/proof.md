@@ -18,6 +18,18 @@ Source: vault-it.co, read 1 December 2026. Re-read the page before quoting any o
 - Runs in a modern browser on phone, tablet or computer. Can be added to the home screen.
 - Projections are estimates from the figures you enter.
 
+## The house, in numbers
+
+Source: `vault-it-3d-engine.js` in this repo, run on 1 December 2026. **Check each figure on screen in the live app before it goes in a post.** The live app has more than one house type and may count differently.
+
+- The house in the engine has 14,465 bricks.
+- Bricks are laid across 77% of the deposit. The first 3% is groundwork and lays none.
+- On a £24,000 deposit (20% of £120,000), one brick is about £1.28. £5 lays 3 or 4 bricks, £50 lays 39 and £500 lays 391.
+
+## Channels
+
+- Instagram: @vaultit.co
+
 ## Price and trial
 
 Source: vault-it.co, read 1 December 2026. Prices change. Check before every use.

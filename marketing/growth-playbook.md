@@ -12,6 +12,7 @@ Written 1 December 2026. Review monthly.
 | Ootto blog, "The only way to grow your Instagram with Claude in 2026" | A step by step Instagram method run through Claude |
 | github.com/Ootto-AI/claude-content-skills | The free MIT skills behind that method |
 | Two Instagram reels, from @brainbiteshqq and @signalservice.co | Breakout posts from two small AI tools accounts, torn down beat by beat |
+| Four UK money accounts on Instagram | Each account's own median and its breakout posts. See `brain/sessions/2026-12-01-uk-money-accounts.md` |
 
 Not read: the five Miro funnel maps linked from the PDFs. They need a logged in browser.
 
@@ -159,7 +160,7 @@ Tester emails go to people who ticked testers. News goes to people who ticked ne
 
 Start with four posts a week: three reels and one carousel. One batch session a week. Ten minutes a day on comments. Most reels are screen recordings of the app, which is cheap to make and proves itself.
 
-Raise the count when a week's batch takes under two hours. The two accounts we studied post about ten times a week and about one post in six breaks out, so attempts matter. Aim for daily once the set up is quick.
+Raise the count when a week's batch takes under two hours. The two AI tools accounts we studied post about ten times a week and about one post in six breaks out, so attempts matter. The UK money accounts we scanned post one to four times a week, so four already keeps pace. Go daily only if it stays easy.
 
 When a post wins, make the next three on the same shape with a new topic.
 
@@ -177,7 +178,7 @@ Leading signs: 3 second hold, saves and shares per reach, keyword comments, link
 
 No outside benchmarks. Weeks one and two set our own median. A winner is three times that.
 
-One outside marker to hold loosely: the two breakout reels we studied got two to four keyword comments per 100 plays. Their ordinary posts got about one or less.
+Outside markers to hold loosely. The two AI tools breakouts we studied got two to four keyword comments per 100 plays. UK money accounts get far fewer: medians of 0.04 to 0.64, and about 0.8 on the one keyword post we found. Expect BRICK to pull under one per 100 plays at first.
 
 ## Next 90 days
 

@@ -8,9 +8,12 @@ How to run it
           HANDLES filled in, or load it from the repo's raw link and exec it.
           It makes every connector call in that one cell, which can take up to
           a minute, then reads the videos in the background.
-  Call 2 (COMPOSIO_REMOTE_BASH_TOOL), two to four minutes later:
+  Call 2 (COMPOSIO_REMOTE_BASH_TOOL), a few minutes later:
           cat /tmp/teardown/report.txt
-          If the last line is not DONE, wait and read it once more.
+          The numbers, captions and transcripts are there as soon as call 1
+          returns. Video reading adds about a minute per reel, more for long
+          ones. If the last line is not DONE and you need the on-screen text,
+          wait and read it once more.
 
 The sandbox helper (run_composio_tool) only answers while a cell is running.
 Calls made from a background thread after the cell returns hang for good. That
@@ -487,7 +490,10 @@ def main(urls, handles, call):
 
 
 if 'run_composio_tool' in globals() and (URLS or HANDLES):
-    _job = gather(URLS, HANDLES, globals()['run_composio_tool'])
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()):  # the helper prints a long preview per call
+        _job = gather(URLS, HANDLES, globals()['run_composio_tool'])
     threading.Thread(target=finish, args=_job, daemon=True).start()
     print('scraped %d reels and %d accounts. Videos are being read in the background.'
           % (len(_job[1]), len(_job[2])))
