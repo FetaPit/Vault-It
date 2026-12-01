@@ -385,6 +385,7 @@ The single list of instructed work. Every session reads it at start and before e
 - [x] (cloud, Research, done 1 Dec: verdict in chat, not bought) ScoreApp 50% offer (owner, 1 Dec 2026: "Should we get this offer. Research score app and if it is good value and reputable"): reputable, but skip the Starter deal for now; try the free plan after v0.96 if a quiz lead magnet is wanted.
 
 ## Waiting on the owner
+- [ ] (Admin) Upload the Cobble accountants meeting notes (owner, 1 Dec 2026: "Remind me to upload notes from cobbles"); reminder set for 2 Dec 09:00. Then turn them into SEIS, FCA and setup actions.
 - [ ] (Admin, funding) Apply to CoFound Solo (owner, 30 Nov 2026: "https://cofoundpartners.com/solo/apply I need to one to apply to here"). $500K for 10%, solo founders in the US, Canada or UK. The web form needs a browser; email route solo@cofoundpartners.com. Gmail draft written (owner fills the account number, deck and demo links, then sends). Check with the accountant on 1 Dec how a US investor sits with the SEIS plan and the Vault It Ltd set-up.
 - [ ] (Admin, finance) Cancel the Entrepreneurs Circle membership (owner, 30 Nov 2026: "remind me to cancel enterprise circel membership"). Reminder set for 1 Dec 09:07 London. No renewal date found in his mail; check the notice period when cancelling.
 
