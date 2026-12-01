@@ -44,3 +44,15 @@ function removeOnboardingDebt(){if(viBlockEdit())return;
 }
 function deleteDebt(id){if(viBlockEdit())return;debtState.debts=debtState.debts.filter(function(d){return d.id!==id;});saveDebtState();renderDebtTab();updateKPIs();}
 // (29 Nov 2026) The unused Clearbit card-logo table is gone: it would have told Clearbit which banks and lenders a person uses.
+
+/* The floating Add debt pill steps aside while the in-page Add debt button is on screen (coordinator, 1 Dec 2026, batch E follow-up).
+   Like the Feedback button it floats over the page while you scroll, as the owner asked; it is re-wired whenever the tab is drawn again. */
+var _dfabIO=null,_dfabNode=null;
+function debtFabWire(){
+  var b=document.getElementById('debt-add-bottom'),f=document.getElementById('debt-fab');
+  if(!b||!f||!('IntersectionObserver' in window)||b===_dfabNode)return;
+  if(_dfabIO)_dfabIO.disconnect();
+  _dfabNode=b;_dfabIO=new IntersectionObserver(function(es){es.forEach(function(e){f.classList.toggle('debt-fab-off',e.isIntersecting);});});_dfabIO.observe(b);
+}
+if(document.readyState==='complete')debtFabWire();else window.addEventListener('load',debtFabWire);
+if(typeof renderDebtTab==='function'&&!renderDebtTab._fabWired){var _rdt=renderDebtTab;renderDebtTab=function(){var r=_rdt.apply(this,arguments);try{debtFabWire();}catch(e){}return r;};renderDebtTab._fabWired=true;}

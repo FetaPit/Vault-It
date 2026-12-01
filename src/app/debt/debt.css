@@ -104,3 +104,5 @@ html[data-theme="light"] .debt-flip{background:rgba(255,255,255,.6);color:#3A505
 body.reduced-motion .debt-fab{transition:none}
 body:has(#vi-help.open) .debt-fab,body:has(.vi-pop:not([hidden])) .debt-fab,body:has(#cc-max) .debt-fab,body:has(#vi-fb:not([hidden])) .debt-fab,body.vi-pop-open .debt-fab{visibility:hidden}
 .debt-fab{border:1px solid rgb(var(--red-rgb,220 60 60) / .7)!important}
+.debt-fab.debt-fab-off{opacity:0;pointer-events:none;visibility:hidden}
+#tab-debt>div{padding-bottom:84px!important}

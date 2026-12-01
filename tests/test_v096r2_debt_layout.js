@@ -33,7 +33,7 @@ const seed = (theme) => {
         title: title && title.textContent, titleCls: title && title.parentNode.className,
         mw: [r(a).width, r(sn).width, r(methods).width], mh: r(a).height, gap: grid ? r(grid).top - r(methods).bottom : null,
         addAfter: !!(lastCard.compareDocumentPosition(add) & 4), addTop: r(add).top, lastBottom: r(lastCard).bottom, addH: r(add).height,
-        fab: fab && { disp: getComputedStyle(fab).display, vis: getComputedStyle(fab).visibility, b: r(fab).bottom, t: r(fab).top, w: r(fab).width, r: r(fab).right, bc: getComputedStyle(fab).borderTopColor },
+        fab: fab && { off: fab.classList.contains('debt-fab-off'), disp: getComputedStyle(fab).display, vis: getComputedStyle(fab).visibility, b: r(fab).bottom, t: r(fab).top, w: r(fab).width, r: r(fab).right, bc: getComputedStyle(fab).borderTopColor },
         fb: fb && { t: r(fb).top, disp: getComputedStyle(fb).display }, vh: innerHeight, vw: innerWidth,
         buyH: buy && r(buy).height, cellsTop: cells.map(c => Math.round(r(c).top)), cellsLeft: cells.map(c => Math.round(r(c).left)),
         gold: getComputedStyle($('#tab-debt')).getPropertyValue('--gold').trim(),
@@ -58,10 +58,10 @@ const seed = (theme) => {
       ok(R.pressed[0] === 'true' && R.pressed[1] === 'false', tag + 'aria-pressed follows the method');
     }
     if (w < 1024) {
-      ok(R.fab && R.fab.disp !== 'none' && R.fab.vis !== 'hidden' && R.fab.b <= R.vh && R.fab.w >= 44, tag + 'floating Add debt shown, in view');
+      ok(R.fab && R.fab.disp !== 'none' && (R.fab.vis !== 'hidden' || R.fab.off) && R.fab.b <= R.vh && R.fab.w >= 44, tag + 'floating Add debt shown, in view');
       if (R.fb && R.fb.disp !== 'none') ok(R.fab.b <= R.fb.t - 8, tag + 'FAB sits above the feedback button (' + Math.round(R.fab.b) + ' <= ' + Math.round(R.fb.t - 8) + ')');
       ok(R.vw - R.fab.r >= 12, tag + 'FAB inside the right edge');
-    } else ok(R.fab.disp === 'none', tag + 'no floating button on desktop');
+    } else ok(R.fab.disp !== 'none', tag + 'the floating Add debt pill shows on desktop too (batch E, owner 1 Dec 2026)');
     ok(R.buyH && Math.round(R.buyH) === 36, tag + '+ Purchase is 36 high (' + R.buyH + ')');
     ok(R.cellsTop[0] === R.cellsTop[1] && R.cellsLeft[1] > R.cellsLeft[0], tag + 'interest cells side by side');
     if (theme === 'light') ok(R.gold.toUpperCase() === '#8A6A0A', tag + 'Daylight gold ' + R.gold);

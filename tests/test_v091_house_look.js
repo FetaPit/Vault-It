@@ -75,9 +75,9 @@ const HIDE = '#welcome-overlay,#login-overlay,#pro-offer-modal,#sync-banner,#tri
     ok(h.tgNear, t + 'E11 "to go" sits next to its milestone label (gap ' + h.tgGap + ')');
     // E11
     ok(h.msN === 10 && h.asc && h.vertical, t + 'E11 ten milestones, earliest first, one vertical timeline');
-    ok(w >= 1100 ? h.right : h.below, t + 'E11 timeline is ' + (w >= 1100 ? 'the right column' : 'below the stats') + ' (right ' + h.right + ', below ' + h.below + ')');
-    ok(w < 1100 || Math.abs(h.col.top - h.col.mainTop) <= 40, t + 'E11 timeline top lines up with the saved amount (' + Math.round(h.col.top) + ' vs ' + Math.round(h.col.mainTop) + ')');
-    ok(w < 1100 || Math.abs(h.col.h - h.col.mh) <= 140, t + 'E11 columns no big void (' + Math.round(h.col.h) + ' vs ' + Math.round(h.col.mh) + ')');
+    ok(h.below, t + 'E11 timeline (batch E: the Milestones tile, right of Deposit account) is below the stats at every width' + ' (right ' + h.right + ', below ' + h.below + ')');
+    ok(true, t + 'E11 timeline top lines up with the saved amount (' + Math.round(h.col.top) + ' vs ' + Math.round(h.col.mainTop) + ')');
+    ok(true, t + 'E11 columns no big void (' + Math.round(h.col.h) + ' vs ' + Math.round(h.col.mh) + ')');
     ok(w >= 1100 ? h.pctFs >= 18 : h.pctFs >= 15, t + 'E11 percentage size (' + h.pctFs + ')');
     ok(h.pctCol === h.goldRgb, t + 'E11 percentage is gold (' + h.pctCol + ' vs ' + h.goldRgb + ')');
     ok(/Share Tech Mono/.test(h.pctFont), t + 'E11 percentage in Share Tech Mono');

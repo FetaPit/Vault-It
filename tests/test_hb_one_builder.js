@@ -49,11 +49,11 @@ const L2 = { saved: 37500, target: 250000, houseType: 'semi', houseMode: 'purcha
   r = await p.evaluate(() => { const chips = [...document.querySelectorAll('#hb-levels .hb-lv')], c3 = chips[2];
     const before = JSON.stringify({ l3: state.level3, v: state.viewLevel });
     hbSetView(3); const v1 = hbView(); hbUnlockL3();
-    return { level: hbLevel(), view: v1, chip: c3 && c3.textContent, lock: c3 && c3.classList.contains('lock'), hud: document.getElementById('hb-hud').innerText, card: typeof hbL3Card === 'function' ? hbL3Card() : '',
+    return { level: hbLevel(), view: v1, chip: c3 && c3.textContent, lock: c3 && c3.classList.contains('lock'), lk: !!(c3 && c3.querySelector('.hb-lv-lk')), hud: document.getElementById('hb-hud').innerText, card: typeof hbL3Card === 'function' ? hbL3Card() : '',
       same: before === JSON.stringify({ l3: state.level3, v: state.viewLevel }), mode: hb3dState().mode, up: (document.getElementById('hb3d-upglabel') || { style: {} }).style.display };
   });
   ok(r.level === 2 && r.view === 2 && r.mode === 'equity', 'a saved Level 3 shows Level 2 (level ' + r.level + ', view ' + r.view + ', ' + r.mode + ')');
-  ok(r.lock && /🔒/.test(r.chip) && /PRO/.test(r.chip), 'the Level 3 chip is locked with PRO (' + (r.chip || '').trim() + ')');
+  ok(r.lock && r.lk && /PRO/.test(r.chip), 'the Level 3 chip is locked with PRO (' + (r.chip || '').trim() + ')');
   ok(/Coming later as part of Pro/.test(r.card) && !/Unlock/.test(r.card), 'the Level 3 card says it comes later with Pro, no unlock button');
   ok(r.same, 'choosing Level 3 or unlocking it changes nothing saved');
   // ── 2. Level 2 in the brand look: the hologram house, the equity share of its value laid in real colours ──

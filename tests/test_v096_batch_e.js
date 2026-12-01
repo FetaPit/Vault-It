@@ -60,6 +60,9 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
       document.documentElement.style.removeProperty('--ft-shift'); return { a, bb, fabAbove: rr(fab).bottom <= rr(fb).top + 1, lbl: fab.textContent.trim(), h: rr(fab).height, w: rr(fab).width }; });
     ok(f.a.fabVis && f.fabAbove && /Add debt/.test(f.lbl) && f.h >= 44, t + ': Add debt pill is visible, above Feedback (' + f.lbl + ', ' + Math.round(f.w) + 'x' + Math.round(f.h) + ')');
     ok(f.bb.fb - f.a.fb >= 28 && Math.abs((f.bb.fb - f.a.fb) - (f.bb.fab - f.a.fab)) < 1.5, t + ': both follow the footer down by the same distance (' + Math.round(f.bb.fb - f.a.fb) + ', ' + Math.round(f.bb.fab - f.a.fab) + ')');
+    const ov = await p.evaluate(async () => { const f = document.getElementById('debt-fab'), out = []; for (const y of [0, 300, 600, 1200, 99999]) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 300)); const R = f.getBoundingClientRect(), vis = getComputedStyle(f).visibility !== 'hidden';
+      const hit = [...document.querySelectorAll('#tab-debt h2,#tab-debt h3,#tab-debt .card-lbl,#tab-debt button:not(#debt-fab)')].filter((e) => { const q = e.getBoundingClientRect(); return vis && e.getClientRects().length && q.left < R.right && q.right > R.left && q.top < R.bottom && q.bottom > R.top; }).length; out.push(hit); } return out; });
+    ok(ov.every((x) => x === 0), t + ': the Add debt pill never covers a heading or button at any scroll position (' + ov.join(',') + ')');
     ok(errs.length === 0, t + ': no page errors ' + errs.slice(0, 2).join(' '));
     await ctx.close();
   }
