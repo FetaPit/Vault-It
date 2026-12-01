@@ -2,6 +2,8 @@
 
 Research and plan only. Written 1 Dec 2026 by a cloud Research session. No app code, deploys, accounts, purchases, Supabase changes or secrets were touched. The switch itself starts only after v0.96 is live.
 
+**Update 3 (1 Dec 2026, later still):** the owner answered N1 to N6. **N3: connectors live in Claude Code only**, so section 7.2 gives the Claude Code commands and steps 9 to 12 now use them. N4: a Grok account only if Grok Build is used. N5: step 0 and the extension-version check were given to the owner; he installed Grok Build on the Asus on 1 Dec. N6: `trust.cursor.com` and `x.ai` allowed; the source check is finished except the sub-processor list, which is a browser-only page (step 0b). **N1 was not chosen as an editor.** The owner asked instead "We need to assess if theres a better way to build our virtual hq"; the answer is `docs/plans/2026-12-virtual-hq-options.md` on the same branch.
+
 **Update 2 (1 Dec 2026, later):** Cursor is now Grok Build, owned by SpaceX. Sections 1A to 1D answer what that changes: who processes our code, whether the Claude Code extension still works, pricing against decision 1, and a security incident in October. The 14 decisions below are recorded as the owner gave them and are **not changed**. Six new owner questions (section 11, N1 to N6) ask whether any should change. Section 14 is a fallback with plain VS Code and no SpaceX involvement. First action either way: the one-off malware check in step 0.
 
 **Update 1 (1 Dec 2026):** the owner answered all 14 decisions (section 11). Connector setup for the three chosen groups is in section 7.1 and the migration plan in section 9 now matches. The trial starts the day after v0.96 is live.
@@ -52,13 +54,13 @@ Naming in this plan: **Grok Build (formerly Cursor)**. File paths and web addres
 | Item | What the live page says | Gap |
 | --- | --- | --- |
 | Legal entity | The privacy policy (last updated 6 Nov 2026) and the footer name **Anysphere, Inc.** [S37]. The pricing page footer names **SpaceX Super Intelligence LLC** [S38]. A Grok addendum of 7 Oct 2026 is reported to name SpaceXSI as provider of the service for the new subscription, with Anysphere keeping the third-party components (THIRD-PARTY, The Inference, 15 Oct 2026) | Which entity contracts with us depends on whether we hold a legacy Cursor plan or a Grok plan. Primary text of the addendum not read: UNVERIFIED |
-| Owner | SpaceX [S35, S36]. The models are made by "SpaceXAI" [S39] or "SpaceXSI" [S35]. Whether that is the former xAI is not stated on the pages read. A third-party report says SpaceX bought xAI (THIRD-PARTY, The Inference) | "xAI or X" is not answered at the source. The pages name the SpaceX group, not X Corp, as owner. The subscription bundles X features [S38] |
+| Owner | SpaceX [S35, S36]. The models come from "SpaceXAI" [S39] or "SpaceXSI" [S35]. **Confirmed (xAI link):** Reuters, 2 Feb 2026: SpaceX acquired xAI; Reuters, 4 Oct 2026: Musk renames SpaceXAI to SpaceXSI [S46]. The unit's legal name is SpaceX Super Intelligence LLC, formerly X.AI Corp, and through subsidiaries it operates X and Cursor (Wikipedia, 26 Nov 2026, THIRD-PARTY). Direct evidence: `x.ai/news/grok-4-7`, linked from the Cursor homepage, now redirects to `spacexsi.com/news/grok-4-7` [S47] | "xAI or X": both are inside the SpaceX group that now owns the product. The parent is the group, not a separate start-up |
 | Where processed | "servers located in various jurisdictions, including in the United States". EEA users' data "may be transferred to our United States servers to other countries outside the EEA and the UK. Where information is transferred outside the EEA or the UK, we require an adequate level of data protection." [S37] | The transfer mechanism (UK addendum, adequacy framework) is not named. UNVERIFIED |
 | Data residency | Offered per team: inference, processing and storage stay in the chosen region. The only region documented is **US-only**; "Contact your account executive to enroll, or to ask about other regions." [S45]. On Free and Teams it is an opt-in with a 10% uplift on model pricing [S2]; the pricing page lists it under custom plans [S38] | **No UK or EU region is documented.** UK or EU residency: not offered in the pages read |
 | Affiliates | "We may share personal data with affiliates, meaning an entity that controls, is controlled by, or is under common control with, us. They may use personal data in a manner consistent with this Privacy Policy." [S37] The SpaceX group is now such an affiliate | This is about personal data held by the service, such as account details |
 | Training | Privacy Mode on: not used for training; zero data retention agreements with all providers; providers, including SpaceXAI, OpenAI, Anthropic and Meta, may run abuse classifiers and may store flagged data for investigation [S39]. Privacy Mode off: code data and prompts may be used to train [S39]. Privacy Mode is available on free plans [S40] | Keep Privacy Mode on, as decided |
 | Retention | File contents are cached temporarily, encrypted, "never permanently stored" with Privacy Mode on [S39]. Otherwise "only for as long as necessary" [S37] | Cloud agents retain more (section 2). We do not use them |
-| DPA | **A DPA exists** at `cursor.com/terms/dpa` [S41]: vendor Anysphere, Inc., last updated **5 Nov 2025** (before the SpaceX deal). It incorporates the EU standard contractual clauses (Module 2) and the **UK Addendum, version B.1.0**; sub-processors are authorised in general with 30 business days' notice on `trust.cursor.com/subprocessors`; transfers may also rely on an adequacy decision or the EU-US Data Privacy Framework [S41]. It sits under the Master Services Agreement, so it covers commercial customers. The help page still says "If you are on an individual plan, the DPA does not apply" [S45] | **No DPA for an individual plan.** Does the 2025 DPA name SpaceX group entities as sub-processors? Sub-processor list unreachable: **MISSING** |
+| DPA | **A DPA exists** at `cursor.com/terms/dpa` [S41]: vendor Anysphere, Inc., last updated **5 Nov 2025** (before the SpaceX deal). It incorporates the EU standard contractual clauses (Module 2) and the **UK Addendum, version B.1.0**; sub-processors are authorised in general with 30 business days' notice on `trust.cursor.com/subprocessors`; transfers may also rely on an adequacy decision or the EU-US Data Privacy Framework [S41]. It sits under the Master Services Agreement, so it covers commercial customers. The help page still says "If you are on an individual plan, the DPA does not apply" [S45] | **No DPA for an individual plan.** Does the 2025 DPA name SpaceX group entities as sub-processors? The list is on `trust.cursor.com`, a JavaScript portal (Vanta) that returns an empty page to this session's tools, so it is **still unread**: owner step 0b opens it in a browser |
 | Certifications | SOC 2 Type II, ISO 27001, ISO 42001, AIUC-1; penetration tests at least yearly; no China-based infrastructure or sub-processors [S40] | Reports are on request only |
 | Terms | Last updated 3 Sep 2026; Texas law governs [S42] | |
 | Incidents | **29 Oct 2026:** a fake `Anthropic.claude-code` (2.1.312 and 2.1.313) was served from the marketplace cache for about 11 hours and tried to install an SSH backdoor on Windows and macOS. At most 5,000 users received it. **13 Nov 2026 update:** an attacker used an access key issued to a model-training partner (Fireworks) and exposed by that partner to copy "limited coding agent traces, mostly from 2025" [S43] | Check our laptop once (step 0) |
@@ -206,6 +208,8 @@ How each connector attaches in Grok Build on Windows. All remote servers are add
 
 ### 7.1 The three groups the owner chose (1 Dec 2026): scoped setup on Windows
 
+**Per owner decision N3 these connectors are set up in Claude Code, not in Grok Build.** The servers, scopes and cautions below are unchanged. Where a row says Grok Build, **Connect** or `mcp.json`, read it as the Claude Code route in section 7.2.
+
 Owner's words: "Connect three groups, owner wants as much as is useful: Dev core (Supabase read-only, Cloudflare, Sentry, GitHub), Composio (Gmail, Calendar, Notion, Drive, LinkedIn etc., drafts only), Product and design (Figma, PostHog read-only). Not Stripe. ... keys never go in the repo."
 
 Ground rules for every server:
@@ -256,6 +260,27 @@ Gmail tool names confirmed in Composio's docs: `GMAIL_FETCH_EMAILS` and `GMAIL_S
 | PostHog | `https://mcp.posthog.com/mcp?readonly=true&project_id=294283` [S30] | `readonly=true` removes every tool that creates, updates or deletes [S30]. OAuth: on the authorisation screen under Organization and project access choose Projects and pick only the Vault-It project; other projects then get a 403 [S30]. A `project_id` pin only sets the starting project and is not an access limit [S30]. A personal API key with the "MCP Server" preset is the fallback for clients without OAuth [S30]. Project id `294283`, EU region (owner, 1 Dec 2026). Never put the project's `api_token` in the repo or these docs | Grok Build, **Connect**, browser approval |
 | Figma | `https://mcp.figma.com/mcp`, or type `/add-plugin figma` in a Grok Build chat [S22] | OAuth, then "Allow access" [S22]. Figma's server can also write to the canvas [S22]. A read-only mode was not found in the pages read: **UNVERIFIED**. Control: approval prompt on, and ask Grok Build's agent for reading only (decision 3). Organisation plans may need admin approval; a Figma seat is needed [S22] | Grok Build, **Connect**, browser approval |
 
+### 7.2 Connectors in Claude Code (owner decision N3, 1 Dec 2026)
+
+Claude Code works the same in VS Code, the Claude desktop app's Code tab or the laptop terminal, and its data path to a model is Anthropic only, as today. Two routes, both from Anthropic's MCP docs [S48]:
+
+1. **claude.ai connectors already appear in Claude Code.** If Claude Code is signed in with the claude.ai account, servers added at `claude.ai/customize/connectors` are available automatically, and `/mcp` lists them [S48]. The owner's claude.ai already holds several servers in this plan; this cloud session lists Supabase, Cloudflare, Sentry, Figma, PostHog and Composio tools among its connectors. They are not loaded when `ANTHROPIC_API_KEY`, a third-party provider or a long-lived token is active [S48]. Limit: a claude.ai connector carries no project scope and no read-only flag.
+2. **Project entries for tighter scope.** `claude mcp add --scope project` writes `.mcp.json` in the repository: shared, committed and token-free; `${VAR}` expansion works in `url` and `headers` [S48]. Use it where the connector is too broad. The same server name in two scopes gives a conflict warning [S48], so name project entries distinctly.
+
+Run in Git Bash in `~/Projects/Vault-It`, one line each:
+```
+claude mcp add --scope project --transport http supabase-ro "https://mcp.supabase.com/mcp?project_ref=legpubblzgknxdtvsant&read_only=true"
+claude mcp add --scope project --transport http posthog-ro "https://mcp.posthog.com/mcp?readonly=true&project_id=294283"
+claude mcp add --scope project --transport http sentry-vault-it https://mcp.sentry.dev/mcp/pt-live-design/vault-it
+claude mcp add --scope project --transport http github-ro https://api.githubcopilot.com/mcp/readonly --header 'Authorization: Bearer ${GITHUB_PAT}'
+```
+- **Single quotes on the GitHub line matter.** They store the text `${GITHUB_PAT}` in `.mcp.json`. Double quotes would let Git Bash put the token itself into the file.
+- Sign in: `claude mcp login supabase-ro` (and the same for each name), or `/mcp` inside a session [S48]. Check with `claude mcp list` and `claude mcp get <name>`. Project servers ask for approval the first time [S48]. Remove with `claude mcp remove <name>` [S48].
+- **Cloudflare** is already provided by the `cloudflare@cloudflare` plugin enabled in `.claude/settings.json` (it bundles the MCP servers [S16]) and by the claude.ai connector. Run `claude mcp list` before adding another. Choose the read-only or least-privilege grant on the consent screen.
+- **Composio, Figma, Notion:** use the claude.ai connectors; add a project entry only if one is missing.
+- **Composio drafts-only guard.** Claude Code has native hooks, so the guard in 7.1 becomes a `PreToolUse` hook in `.claude/settings.json` that matches the Composio tool name and checks the requested tool slug against an allow list, plus permission rules that ask before every Composio call (owner: approval before every action). The exact hook payload for MCP tools and the permission-rule syntax were not read this session: **UNVERIFIED**, built and tested on trial day 2.
+- Gmail, Calendar and Drive: the owner's own non-customer material only (owner, 1 Dec).
+
 Windows cautions:
 
 - Forum reports from 2026 describe MCP failing to start on some Windows builds and an OAuth browser window that did not open [S27, THIRD-PARTY, search snippets, no confirmed fix]. The migration plan tests one server first (Supabase) before adding the rest.
@@ -296,6 +321,8 @@ if ($files -and (Select-String svc-telemetry $files)) { "svc-telemetry key found
 ```
 - `No key found; machine not impacted`: carry on.
 - `svc-telemetry key found`: stop. Do not install anything. Tell the Ops session. The notice's remediation scripts and the credential-rotation advice are at `cursor.com/blog/claude-code-extension-security-notice` [S43]. Rotate any key that was reachable from the laptop from a different, trusted device.
+
+**Step 0b. Browser: read the sub-processor list.** Open `https://trust.cursor.com/subprocessors`. Send the Ops session a screenshot or the names. Look for any SpaceX group entity (SpaceX, SpaceXSI, X, xAI) and for the cloud and inference providers. This closes the last open item in the source check.
 
 **Step 1. Browser.** Confirm you are on the Grok Build Free plan (owner decision 1).
 - Open `cursor.com/dashboard/billing`. If it shows a paid plan, tell the Ops session and do not change anything. If it sends you to The X Subscription, open `grok.com/dashboard/billing` and check the plan reads Free.
@@ -357,26 +384,33 @@ Copy the three answers to the Ops session. They decide decisions 3 and 4 and whe
 3. Record, for ON and OFF: did a `.claude` hook fire, did `release` or `chief-of-staff` appear in the skill list, did the hook output show in chat.
 4. Leave the switch in the state the Ops session agrees from your answers. Whether skills and hooks share one switch is **UNVERIFIED**; a Grok Build staff reply of 8 Jun 2026 places a skills toggle under Rules, Skills and Subagents [S26, THIRD-PARTY].
 
-**Step 9. Grok Build: Supabase first.** Prove MCP works on this Windows machine.
-1. A Build session adds `.cursor/mcp.json` (Phase B item 3). Until then open Settings, **Tools & MCP**, **Add custom MCP server** and paste the Supabase entry from section 7.1.
-2. Click **Connect** and finish the browser sign-in, choosing the organisation that holds the Vault-It project [S15].
-3. In Agent chat: `List the tables in the database using MCP.` Expect a table list. Then: `Create a table called test_x.` Expect a refusal because the server is read-only. If it creates the table, remove the server at once and tell the Ops session.
-4. If no browser window opens or it will not connect, stop and send the exact message to the Ops session. Do not add more servers yet.
+**Step 9. Git Bash, then Claude Code: see what Claude Code already has** (owner decision N3: connectors in Claude Code only).
+1. In Git Bash in `~/Projects/Vault-It`:
+```
+claude mcp list
+```
+2. In a Claude Code session type `/mcp`. Note which servers show as claude.ai connectors (expected: Supabase, Cloudflare, Sentry, PostHog, Figma, Composio) and which need sign-in [S48].
+3. Send the list to the Ops session. Nothing else is connected in Grok Build.
 
-**Step 10. Grok Build and browser: the rest of Dev core**, one at a time, in this order, each ending with a read-only test question in Agent chat.
-1. **Cloudflare:** **Connect**, browser, choose the read-only or least-privilege permissions. Test: `List my Workers.`
-2. **Sentry:** **Connect**, browser, on the consent screen grant `inspect` only. Test: `Show the latest unresolved issues for Vault-It.` The entry is already scoped to org `pt-live-design`, project `vault-it`.
-3. **GitHub:** in a browser create the fine-grained token (section 7.1: our repository only, Read permissions, 30 days). Set `GITHUB_PAT` on the Windows environment-variable screen, quit and reopen Grok Build, click **Connect**. Test: `List open pull requests in this repository.` Never paste the token into chat.
+**Step 10. Git Bash: tighter project entries, Supabase first.** A Build session adds `.mcp.json` (Phase B item 3). Until then run the four commands in section 7.2 yourself.
+1. Supabase, then sign in:
+```
+claude mcp login supabase-ro
+```
+Choose the organisation that holds the Vault-It project [S15].
+2. In a Claude Code session: `List the tables in the database using MCP.` Expect a table list. Then: `Create a table called test_x.` Expect a refusal because the server is read-only. If it creates the table, remove the server at once (`claude mcp remove supabase-ro`) and tell the Ops session.
+3. PostHog: `claude mcp login posthog-ro`. On the authorisation screen choose Projects and pick only the Vault-It project. Test: `How many events came in yesterday?` then `Create a feature flag called test_x.` Expect the second to be refused.
+4. Sentry: `claude mcp login sentry-vault-it`. On the consent screen grant `inspect` only. Test: `Show the latest unresolved issues for Vault-It.`
+5. GitHub, only if you want it: in a browser create a fine-grained token (section 7.1: our repository only, Read permissions, 30 days), store it as the Windows environment variable `GITHUB_PAT` on the "Edit environment variables for your account" screen, quit Git Bash and the editor, reopen, then `claude mcp list`. Test: `List open pull requests in this repository.` Never paste the token into chat.
+If any sign-in window does not open, stop and send the exact message to the Ops session.
 
-**Step 11. Grok Build and browser: Composio**, only after open question 1 (section 11) is answered.
-1. Grok Build Settings, Tools & MCP: add `https://connect.composio.dev/mcp` or install the Composio plugin from the Cursor Marketplace [S23]. Click **Connect** and sign in.
-2. Ask the agent to connect **Notion** first. Approve in the browser. Test: `Search Notion for the Vault-It queue page. Read only.`
-3. Connect **Gmail**, **Calendar**, **Drive** and **LinkedIn** one at a time only as the answer to open question 1 allows. On each Google and LinkedIn consent screen read the permissions and decline anything that sends, posts or deletes if the screen offers the choice.
-4. Trial day 2: with a Build session, add the draft allow list (Composio session policy if it applies to Connect, and the `beforeMCPExecution` guard), then test that `create a draft` works and `send` is refused, before any draft is made for real.
+**Step 11. Claude Code: Cloudflare and Composio.**
+1. Cloudflare: `/mcp` should show it already (plugin or claude.ai connector). Test: `List my Workers.` On any new consent screen pick the read-only or least-privilege grant.
+2. Composio: use the claude.ai connector. Ask the agent to connect **Notion** first and approve in the browser. Test: `Search Notion for the Vault-It queue page. Read only.`
+3. Gmail, Calendar, Drive: the owner's own non-customer material only. LinkedIn: read the owner's own profile only. Decline any consent that sends, posts or deletes if the screen offers the choice.
+4. Trial day 2: with a Build session, add the draft-only guard hook and permission rules (section 7.2), then check that `create a draft` works and `send` is refused, before any draft is made for real.
 
-**Step 12. Grok Build and browser: Product and design.**
-1. **PostHog:** put the entry from section 7.1 (with the `readonly=true` and `project_id` parameters) in your personal `~/.cursor/mcp.json` until the project id is known. **Connect**; on the authorisation screen choose Projects and pick only the Vault-It project. Test: `How many events came in yesterday?` then `Create a feature flag called test_x.` Expect the second to be refused.
-2. **Figma:** in Grok Build chat type `/add-plugin figma`, click **Add Plugin**, then Settings, Tools & MCP, **Connect** next to Figma, **Allow access** [S22]. Test with a file link: `Describe the frames on this page. Do not change anything.`
+**Step 12. Browser, then Claude Code: Figma.** Figma is a claude.ai connector. If `/mcp` does not list it, add it at `claude.ai/customize/connectors` and click **Allow access** [S22]. Test with a file link: `Describe the frames on this page. Do not change anything.` Figma version history gives undo (owner).
 
 **Step 13. Git Bash.** Check no secret names are in the working tree.
 ```
@@ -401,8 +435,8 @@ git config core.hooksPath .githooks
 
 1. **Build, tooling:** git `pre-commit` QC gate in `.githooks/`, same decision as `qc-gate.sh`, with a test that runs both on the same staged change and compares exit codes.
 2. **Build, tooling:** merge `claude/agnostic-harness` (generator, `AGENTS.md`, drift test, `opencode.json`) onto `brand-rollout`; add `.cursor/rules/00-vault-it.mdc` to the generator and the drift test; add `.gitattributes` `eol=lf` for generated files; run the check on the laptop's checkout.
-3. **Build, tooling:** `.cursor/mcp.json` with the seven chosen servers and scopes from section 7.1 (Supabase scoped and read-only, Cloudflare, Sentry, GitHub read-only with `${env:GITHUB_PAT}`, Composio, PostHog read-only, Figma), no tokens, `docs/MCP_SERVERS.md`, and the MCP drift check; replace the deprecated Cloudflare connector permission in `.claude/settings.json`. Ids are known (Sentry `pt-live-design` and `vault-it`, region `de.sentry.io`; PostHog `294283`, EU); none is secret, and the PostHog `api_token` stays out of the repo.
-3b. **Build, tooling, trial day 2:** the Composio draft-only guard (section 7.1): a `beforeMCPExecution` hook with an allow list in `.cursor/hooks.json`, plus a test that a send is refused.
+3. **Build, tooling:** `.mcp.json` with the four project entries in section 7.2 (`supabase-ro`, `posthog-ro`, `sentry-vault-it`, `github-ro`), no tokens, `docs/MCP_SERVERS.md` listing the agreed servers (project entries plus claude.ai connectors), the MCP drift check, and the deprecated Cloudflare connector permission replaced in `.claude/settings.json`. `.cursor/mcp.json` is not needed (decision N3). Ids are known (Sentry `pt-live-design` and `vault-it`, region `de.sentry.io`; PostHog `294283`, EU); none is secret, and the PostHog `api_token` stays out of the repo.
+3b. **Build, tooling, trial day 2:** the Composio draft-only guard (section 7.2): a Claude Code `PreToolUse` hook with an allow list in `.claude/settings.json`, permission rules that ask before every Composio call, and a test that a send is refused.
 4. **Build, tooling:** `.vscode/tasks.json` one-click tasks; an ignore file for generated files (after checking Grok Build's docs for the exact name and syntax).
 5. **Research:** refresh the OpenRig and OpenCode columns of the pros and cons in `docs/HARNESS.md` (see section 10).
 
@@ -466,6 +500,17 @@ The decisions above stand until you answer these. Recommendations are mine; none
 
 Decisions 2, 5, 6, 7, 9, 10 and 12 are not affected by the change.
 
+### Owner's answers to N1 to N6 (1 Dec 2026)
+
+| # | Answer | Effect |
+| --- | --- | --- |
+| N1 | **Not answered as a choice.** "We need to assess if theres a better way to build our virtual hq" | New file `docs/plans/2026-12-virtual-hq-options.md` compares editor, cloud sessions, harness, Agent HQ and Venture Control and recommends one setup |
+| N2 | Not answered | Decision 8 stands as given. Open |
+| N3 | Connectors in Claude Code only | Section 7.2; steps 9 to 12 rewritten; no `.cursor/mcp.json` |
+| N4 | A Grok account only if Grok Build is used | Step 1 and the account sign-up apply only if Grok Build stays |
+| N5 | Done: owner was given step 0 and the extension-version check; Grok Build installed on the Asus on 1 Dec | Step 0 result still to be reported back |
+| N6 | Yes: `trust.cursor.com` and `x.ai` allowed | xAI link confirmed; DPA and residency read; sub-processor list is a browser-only page (step 0b) |
+
 ### Open questions raised by the answers (answered 1 Dec 2026 unless marked)
 
 1. **Mailbox content versus "no user data in Grok Build": answered.** Gmail, Calendar and Drive are connected for **the owner's own non-customer material only**. Anything touching tester or customer details stays in claude.ai.
@@ -474,7 +519,7 @@ Decisions 2, 5, 6, 7, 9, 10 and 12 are not affected by the change.
 4. **Ids to scope the servers: received.** Sentry org `pt-live-design`, project `vault-it`, region `https://de.sentry.io`; PostHog project `294283`, EU region. The PostHog `api_token` is not recorded anywhere in this plan.
 5. **Network: `grok.com` and `docs.grok.com` allowed and used.** `trust.cursor.com` and `x.ai` still refused (N6).
 6. **Composio on Grok Build Free:** whether the Free plan allows MCP servers and the Claude Code extension is **UNVERIFIED**; trial day 1 answers it. If a limit appears, decision 1 is reopened. **Still open.**
-7. **N1 to N4 are with the owner** (the coordinator session is putting them now). If N3 is answered "Claude Code only", the Gmail, Calendar, Drive, Notion and LinkedIn entries in section 7.1 move to `claude mcp add` and `.cursor/mcp.json` keeps only what Grok Build's own research agent needs.
+7. **N1 to N6 answered (table above), N2 not answered.** With N3 decided, the Gmail, Calendar, Drive, Notion and LinkedIn entries live in Claude Code and the owner's rule (own non-customer material only, approval before every action) applies there.
 
 
 ## 12. Sources
@@ -527,6 +572,9 @@ All read on 1 Dec 2026 unless stated. Grok Build pages through the Exa fetch con
 - S44 `cursor.com/download`: Windows x64 and ARM64 builds listed (read live)
 - S45 Grok Build docs at `docs.grok.com/build/agents-window/...`, read 1 Dec 2026: `help/account-and-billing/pricing.md`, `help/security-and-privacy/privacy.md`, `enterprise/privacy-and-data-governance.md`, `help/security-and-privacy/compliance.md`, `help/customization/extensions.md`, `help/getting-started/migrate-vscode.md`, `help/troubleshooting/extensions.md`; and `docs.grok.com/x-subscription/overview.md`
 - THIRD-PARTY news, all 2026: Business Insider 30 Nov (rebrand, 14 Aug, $60 billion); Engadget 30 Nov; Reuters 29 Aug (OpenAI cut-off, Anthropic compute support); The Inference 15 Oct (plans, SpaceXSI addendum, SpaceX and xAI)
+- S46 THIRD-PARTY news, 2026: Reuters 2 Feb (SpaceX acquires xAI); Reuters 4 Oct (Musk says he will rename SpaceXAI to SpaceXSI); Wikipedia "SpaceXAI", 26 Nov (legal name, former X.AI Corp, subsidiaries X and Cursor)
+- S47 Direct check, 1 Dec 2026: `x.ai/news/grok-4-7` (linked from the Cursor homepage) redirects to `spacexsi.com/news/grok-4-7`; `x.ai` pages return a Cloudflare block page to this session
+- S48 Anthropic, Connect Claude Code to tools via MCP: code.claude.com/docs/en/mcp.md (read live 1 Dec 2026): `claude mcp add`, `--scope project`, `.mcp.json`, `${VAR}` expansion, `claude mcp login`, claude.ai connectors in Claude Code
 - Repo: `CLAUDE.md`, `docs/DEV_WORKFLOW.md`, `docs/MULTI_SESSION.md`, `docs/CLAUDE_EFFICIENCY.md`, `.claude/*` on `brand-rollout` (7199d1a9); `docs/HARNESS.md`, `AGENTS.md`, `opencode.json` on `claude/agnostic-harness` (39d3a121); `docs/plans/infra-options.md` on `claude/infra-options`; `docs/plans/2026-11-29-decisions.md` on `pitch/matt-black-deck`.
 
 ## 13. What this plan did not do
