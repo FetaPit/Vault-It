@@ -25,3 +25,7 @@ A desk in `floor.json` points at its agent file and lists its skills, so the bui
 - **The picture.** Nothing draws this file yet.
 
 The shape of `floor.json` is a first proposal. Change it freely once HQ exists.
+
+## Handovers
+
+`handover/` holds one file per working session, so a new session can pick the work up cold. Start with `handover/marketing-session.md`.

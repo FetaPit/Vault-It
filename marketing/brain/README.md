@@ -24,6 +24,7 @@ The memory every `vi-` skill reads before it writes. Plain markdown, versioned i
 
 Newest first. `vi-brain` adds a line here on every wrap up.
 
+- 2026-12-01: [full handover of the marketing strategy session](../../hq/handover/marketing-session.md). Everything decided, made and still open, and the brief for the virtual HQ.
 - 2026-12-01: [UK money accounts scan](sessions/2026-12-01-uk-money-accounts.md). Deposits and couples break out. Comments are scarce: expect under one BRICK per 100 plays.
 - 2026-12-01: [two reel teardowns](sessions/2026-12-01-two-reel-teardown.md). Two small accounts, 74x and 153x their own median. The promise beat the polish.
 - 2026-12-01: brain created from the growth playbook and vault-it.co.
