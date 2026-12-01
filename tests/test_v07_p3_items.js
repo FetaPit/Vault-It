@@ -107,7 +107,7 @@ const center = (p) => p.evaluate(() => { const e = document.querySelector('#othe
     await touch('touchStart', [[c.x, c.y]]); await touch('touchEnd', []); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => !!(window._i3dLive && _i3dLive.view)), w + ' touch: the first tap starts the live view');
     ok(await p.evaluate(() => [...document.querySelectorAll('.i3d-badge')].every(b => b.textContent.trim() === '3D')), w + ' touch: after the first live view the badge goes back to "3D"');
-    ok(await p.evaluate(() => getComputedStyle(_i3dLive.view.r.domElement).touchAction === 'pan-y'), w + ' touch: the tile\'s canvas passes vertical swipes to the page (touch-action pan-y)');
+    ok(await p.evaluate(() => getComputedStyle(_i3dLive.view.r.domElement).touchAction === 'none'), w + ' touch: the tile\'s canvas takes every one-finger drag, up and down included (touch-action none; owner, 30 Nov 2026)');
     // the tile has a hint chip and no control stack (Pedro's review: too big on a 150 to 190 px tile)
     ok(await p.evaluate(() => { const h = document.querySelector('.i3d-hint'), tl = document.querySelector('.i3d-live').getBoundingClientRect(); if (!h || document.querySelectorAll('.i3d-live .inv-ctl').length) return false; const r = h.getBoundingClientRect(), cs = getComputedStyle(h);
       return /^Drag to turn$/.test(h.textContent.trim()) && !!h.querySelector('svg use[href="#vi-orbit"]') && Math.abs(r.left - tl.left - 6) <= 1 && Math.abs(tl.bottom - r.bottom - 6) <= 1 && cs.fontSize === '10px' && /Share Tech Mono/.test(cs.fontFamily); }), w + ' touch: a "Drag to turn" hint chip 6 px in at the bottom left, and no control stack on the tile');
@@ -147,10 +147,10 @@ const center = (p) => p.evaluate(() => { const e = document.querySelector('#othe
       if (gap >= 0 && gap < 340) break;
     }
     ok(gap >= 0 && gap < 340 && await p.evaluate(() => { const v = _i3dLive && _i3dLive.view; return !!v && v.cam.position.distanceTo(v.home.p) < 0.05 && v.ctl.target.distanceTo(v.home.t) < 0.05; }) && !(await p.$('#i3d-modal')), w + ' touch: a double tap puts the camera back (no viewer) (taps ' + gap + ' ms apart as the page saw them)');
-    // a vertical swipe that starts ON the tile scrolls the page (it does not orbit)
+    // second phone check (owner, 30 Nov 2026: "if I'm moving my finger up and down on the viewport, it should orbit along the y-axis"): a vertical swipe on the tile tilts it and leaves the page where it is
     { await p.evaluate(() => { document.querySelector('#other-assets-list .wi-img-area').scrollIntoView({ block: 'start' }); window.scrollBy(0, -120); }); await p.waitForTimeout(400); const cc = await p.evaluate(() => { const e = document.querySelector('#other-assets-list .wi-img-area'), r = e.getBoundingClientRect(); return { x: r.x + r.width / 2 - 20, y: r.y + r.height / 2 + 30 }; }); const yy0 = await p.evaluate(() => scrollY);
       await touch('touchStart', [[cc.x, cc.y]]); for (let i = 1; i <= 10; i++) { await touch('touchMove', [[cc.x, cc.y - i * 25]]); await p.waitForTimeout(16); } await touch('touchEnd', []); await p.waitForTimeout(700);
-      ok(await p.evaluate(() => scrollY) > yy0 + 30, w + ' touch: a vertical swipe that starts on the tile scrolls the page (' + yy0 + ' to ' + await p.evaluate(() => scrollY) + ')'); }
+      ok(Math.abs(await p.evaluate(() => scrollY) - yy0) < 2, w + ' touch: a vertical swipe that starts on the tile tilts the model, the page stays put (' + yy0 + ' to ' + await p.evaluate(() => scrollY) + ')'); }
     // page scroll still works: a swipe that starts outside the tile scrolls the page
     await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
     const y0 = await p.evaluate(() => scrollY);

@@ -64,7 +64,13 @@
 #hbt-pan{z-index:10004}   /* above the trial and sync banners while it is open */
 .hbt-box{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:0 0 18px;border-color:rgb(var(--teal-rgb) / .3)}
 .hbt-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-bottom:1px solid rgb(var(--brass-rgb) / .18);background:var(--c1)}
-.hbt-hd-tok{display:block;width:44px;flex:none}
+.hbt-hd-tok{display:block;width:48px;flex:none;line-height:0;border-radius:50%;box-shadow:0 0 0 2px var(--teal)}   /* v0.96 (owner, 30 Nov 2026: "remove that grey card and just leave the terraced icon that's selected, and highlight it in teal") */
+.hbt-hd-tok .wt-svg{display:block}
+/* v0.96 (owner, 30 Nov 2026: "I can't scroll down in the Your House dialog box. I can't find the text for the last 3 icons"): the box grows to its
+   content and the overlay behind it scrolls (body.css: .vi-modal-overlay scrolls, its box is overflow visible), so every type and its name is reachable */
+.vi-modal-overlay>.vi-modal-box.hbt-box{max-height:none}
+/* the chosen type at full strength, every other type's circle at 75% (owner: "the rest are now 75%"); names and prices stay at full strength to read */
+.hbt-types .hbtn:not(.active) .ico{opacity:.75}
 .hbt-hd-txt{flex:1;min-width:0}
 .hbt-eyebrow{font-family:'Share Tech Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
 .hbt-title{margin:2px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:800;font-size:20px;line-height:1.2;color:var(--text)}

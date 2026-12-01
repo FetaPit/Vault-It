@@ -140,7 +140,7 @@ const seed = theme => {
   ok(N.nav.bg && lum(parse(N.nav.bg)) < .1, 'Night: the header stays dark (' + N.nav.bg + ')');
 
   // 6. house type icon on a phone, both themes
-  ok(D.hb && !D.hb.slate && D.hb.med >= 36 && D.hb.med <= 48 && N.hb && !N.hb.slate && N.hb.med >= 36 && N.hb.med <= 48, 'phone: the house type icon is the circle alone, no slate, about 44 px, in Daylight and Night (' + JSON.stringify([D.hb, N.hb]) + ')');
+  ok(D.hb && !D.hb.slate && D.hb.med >= 30 && D.hb.med <= 40 && N.hb && !N.hb.slate && N.hb.med >= 30 && N.hb.med <= 40, 'phone: the house type icon is the circle alone, no slate, 30 to 40 px (second phone check), in Daylight and Night (' + JSON.stringify([D.hb, N.hb]) + ')');
   ok(!errs.length, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
   await b.close();
   console.log(fails ? 'FAILURES ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);

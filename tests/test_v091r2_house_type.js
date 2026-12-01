@@ -69,9 +69,8 @@ const OVL = '#welcome-overlay{display:none!important}';
     // owner, 29 Nov: "remove the background card on the house builder section and make icon larger": the chip floats, no card; icon 34 -> 60 px
     ok(chip && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(chip.bg) && chip.bgi === 'none' && /^0px(,0px){3}$/.test(chip.bw) && chip.bsh === 'none' && (!chip.bf || chip.bf === 'none'), t + 'chip has no background, border, shadow or blur (' + (chip && [chip.bg, chip.bw, chip.bsh, chip.bf]) + ')');
     // owner, 30 Nov: "the icon in the top right of the House Builder tab needs to be smaller on tablet and mobile and not be on a slate, just be the circle":
-    // phone and tablet, Night and Daylight, show the round medallion alone (as in the Change house type grid), smaller; desktop keeps the 60 px slate
-    if (w < 1024) ok(chip && chip.medVis && !chip.slateVis && chip.tok >= 36 && chip.tok <= 48 && chip.h >= 44, t + 'chip shows the circle alone, no slate, smaller (' + (chip && [chip.tok, chip.slateVis, chip.medVis, chip.h]) + ')');
-    else ok(chip && chip.tok >= 56 && chip.slateVis && !chip.medVis, t + 'chip icon is larger, at least 56 px wide (was 34) (' + (chip && chip.tok) + ')');
+    // second phone check (owner, 30 Nov 2026: "the icon top right of the viewport smaller"): every width, Night and Daylight, the round medallion alone, 30 to 40 px
+    ok(chip && chip.medVis && !chip.slateVis && chip.tok >= 30 && chip.tok <= 40 && chip.h >= 44, t + 'chip shows the circle alone, no slate, smaller (' + (chip && [chip.tok, chip.slateVis, chip.medVis, chip.h]) + ')');
 
     // R13 + R14: tap opens the panel
     await p.click('#hbt-chip').catch(() => {}); await p.waitForTimeout(400);

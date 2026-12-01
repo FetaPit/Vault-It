@@ -7621,7 +7621,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
       if (self._idleFrames > 3) return;   // nothing moving: sleep until woken (reduced motion, or a software GPU; a live stage keeps its pulse, sweep and ping)
       self._raf = requestAnimationFrame(self._loop);
     };
-    // input: the brand book's orbit (yaw .008 rad/px, pitch .006 mouse only, auto-rotate after 2.5 s), wheel and pinch zoom, two-finger / right-button pan
+    // input: the brand book's orbit (yaw .008 rad/px, pitch .006 (a finger too since v0.96), auto-rotate after 2.5 s), wheel and pinch zoom, two-finger / right-button pan
     var cv = this.cv, ptrs = {};
     var pos = function (e) { return [e.clientX, e.clientY]; };
     cv.addEventListener('pointerdown', function (e) {
@@ -7641,7 +7641,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
       } else if (self._drag) {
         var D = self._drag, dx = e.clientX - D.x, dy = e.clientY - D.y;
         if (D.mode === 'pan') self._panBy(D.pan, dx, dy);
-        else { self.yawA = D.yaw - dx * 0.008; if (D.type === 'mouse') self.pitch = clamp(D.pitch + dy * 0.006, 0.1, 1.2); }
+        else { self.yawA = D.yaw - dx * 0.008; self.pitch = clamp(D.pitch + dy * 0.006, 0.1, 1.2); }   // v0.96 (owner, 30 Nov 2026): one finger orbits up and down too, never under the ground (0.1)
         self._viewChanged();
       }
       self._touch = performance.now(); self.wake();
@@ -9722,6 +9722,18 @@ body.reduced-motion #app-footer, body.reduced-motion #app-footer * { transition:
 .vp-guide-tab:hover,.vp-guide-tab:active{background:rgb(var(--teal-rgb) / .14)}
 .vp-guide-tab svg{transition:opacity .15s;opacity:.45}
 .vp-guide-tab:hover svg,.vp-guide.open .vp-guide-tab svg{opacity:.85}
+/* v0.96 (owner, 30 Nov 2026: "a better icon than the burger bar ... it needs to be rotated so the curved edges are facing towards the viewport and the
+   flat edge towards the edge ... add an arrow as well, and then in the top of the bar add an information symbol, small one"): flat against the
+   viewport's left edge, rounded toward the scene, a small info mark at the top and an arrow that turns back once the guide is open */
+.vp-guide-tab{position:relative;width:22px;border-radius:0 8px 8px 0;border-left:none;justify-content:flex-start;gap:9px;padding:7px 0 12px;color:var(--teal);min-height:56px}
+.vp-guide-tab svg{opacity:.8}
+.vp-guide-tab:hover svg,.vp-guide-tab:focus-visible svg,.vp-guide.open .vp-guide-tab svg{opacity:1}
+.vp-guide-tab:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.vp-guide-tab::before{content:"";position:absolute;inset:-6px -16px -6px 0}   /* a 44 px wide tap area round the slim tab */
+.vp-gt-arrow{transition:transform .2s}
+.vp-guide.open .vp-gt-arrow{transform:scaleX(-1)}
+.vp-guide.open .vp-guide-tab{border-radius:0}
+@media(prefers-reduced-motion:reduce){.vp-gt-arrow{transition:none}}
 .vp-guide-panel{width:0;overflow:hidden;transition:width .24s cubic-bezier(.4,0,.2,1);background:rgb(var(--panel-rgb) / .9);border:1px solid rgb(var(--teal-rgb) / .2);border-left:none;border-radius:0 6px 6px 0;backdrop-filter:blur(12px)}
 .vp-guide.open .vp-guide-panel{width:108px}
 .vp-gi{width:108px;padding:9px 10px 10px 9px;display:flex;flex-direction:column;gap:0}
@@ -9953,6 +9965,10 @@ body.reduced-motion #app-footer, body.reduced-motion #app-footer * { transition:
   border-top: none;
 }
 
+/* the guide's words read at AA (Pedro, second phone check: the description at .42 was 2.1:1 in Daylight): heading and text at full teal, Night and Daylight */
+.vp-guide .vp-gi-hd{color:var(--teal)}
+.vp-guide .vp-gi-lbl{color:rgb(var(--ink-rgb) / .78)}
+.vp-guide .vp-gi-lbl b{color:var(--teal)}
 /* ══════════════════════════════════════════════════════════════
    FIRE ROADMAP — bento grid style, brand-precise
 ══════════════════════════════════════════════════════════════ */
@@ -11617,7 +11633,7 @@ body.i3d-open :not(#i3d-modal,#i3d-modal *){animation-play-state:paused!importan
 .inv-hint{font-size:max(.52rem,var(--vi-fs-1));color:var(--t2);line-height:1.5}
 .i3d-stage{touch-action:none}
 .i3d-stage canvas.i3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
-.wi-img-area .i3d-live{position:absolute;inset:0;z-index:2}.wi-img-area .i3d-live canvas{width:100%!important;height:100%!important;cursor:grab;display:block;touch-action:pan-y}
+.wi-img-area .i3d-live{position:absolute;inset:0;z-index:2}.wi-img-area .i3d-live canvas{width:100%!important;height:100%!important;cursor:grab;display:block;touch-action:none}
 .wi-img-area img.i3d-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;cursor:zoom-in}
 /* v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the House Builder's stage token behind a transparent canvas,
    its scan lines (nw3d.css), camera pill and caption (daylight.css, the hb-brand rules); the Night stage in both themes, as the House Builder */
@@ -12147,7 +12163,8 @@ html[data-theme="light"] #house-scene.hb-brand .hud-btn::before,html[data-theme=
 html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html[data-theme="light"] .i3d-stage .hud-btn:hover::before,html[data-theme="light"] .i3d-stage .hud-btn:focus-visible::before,html[data-theme="light"] .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
 html[data-theme="light"] #house-scene.hb-brand #hb3d-cap,html[data-theme="light"] .i3d-stage .i3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
 html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty,html[data-theme="light"] .i3d-stage .i3d-cap:empty{display:none}
-html[data-theme="light"] #house-scene .hbt-chip-txt small,html[data-theme="light"] #house-scene .hbt-chip-txt b{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #house-scene .hbt-chip-txt small{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #house-scene .hbt-chip-txt b{color:var(--gold);text-shadow:0 0 6px rgba(255,255,255,.9)}   /* the type in thin gold (#60480B on the golden hour sky, >= 4.5:1) */
 html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}
 html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
 html[data-theme="light"] #hb3d-lead .ld{stroke:rgba(184,134,46,.95)}
@@ -12471,12 +12488,12 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
 <symbol id="vi-budget" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><rect x='1.5' y='3.5' width='13' height='9.5' rx='1.6'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><rect x='1.5' y='3.5' width='13' height='9.5' rx='1.6'/><path d='M1.5 6.5h13'/><path d='M10.6 9.8h1.9'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M4 14.5h5M4 16.8h3"/><circle cx="18.2" cy="14.7" r=".9"/></g></symbol>
 <symbol id="vi-house-builder" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M1.5 9L8 2.5 14.5 9V14.5H10V11H6v3.5H1.5V9z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M1.5 9L8 2.5 14.5 9V14.5H10V11H6v3.5H1.5V9z'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M5.5 15.5h2.5M16 15.5h2.5M5.5 18.5h2.5M16 18.5h2.5M17.5 8.2V4.8h2.4v5.4"/></g></symbol>
 <!-- house types (v0.9.1 round 2, R12): the six house drawings on a 48 grid, drawn in the roadmap slate medal -->
-<symbol id="vi-ht-terraced" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M3 42V20L10 12L17 20L24 9L31 20L38 12L45 20V42z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.6)"><path d="M2 42h44M3 42V20L10 12L17 20L24 9L31 20L38 12L45 20V42M17 20v22M31 20v22M26.5 13V6h3v8M5 26h4v4H5zM19 26h4v4h-4zM33 26h4v4h-4zM9 16V12h2v3"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="11" y="33" width="3.5" height="9" rx=".6"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="25" y="33" width="3.5" height="9" rx=".6"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="39" y="33" width="3.5" height="9" rx=".6"/></g></symbol>
-<symbol id="vi-ht-semi" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M4 42V22L24 8L44 22V42z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.6)"><path d="M2 42h44M4 42V22L24 8L44 22V42M24 42V8M21 8V3h5v5M7 27h6v5H7zM35 27h6v5h-6zM7 22h34"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="17" y="32" width="4" height="10" rx=".6"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="27" y="32" width="4" height="10" rx=".6"/></g></symbol>
-<symbol id="vi-ht-detached" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M4 42V22L19 8L34 22V42zM34 42V28H46V42z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.6)"><path d="M2 42h44M4 42V22L19 8L34 22V42M34 28H46V42M36.5 42V33h7v9M26 16V9h4v10M6 29h9v8H6zM10.5 29v8M6 33h9"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="20" y="32" width="5" height="10" rx=".6"/></g></symbol>
-<symbol id="vi-ht-mansion" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M2 42V22H14V16L24 8L34 16V22H46V42z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.6)"><path d="M1 42h46M2 42V22H14V16L24 8L34 16V22H46V42M2 22H14M34 22H46M14 16h20M16.5 18V42M19.5 18V42M28.5 18V42M31.5 18V42M5 27h6v5H5zM37 27h6v5h-6zM21 12h6"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="22" y="31" width="4" height="11" rx=".6"/></g></symbol>
-<symbol id="vi-ht-flat" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M10 10H38V42H10z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.6)"><path d="M9 42h30M10 10H38V42M13 14h8v8h-8zM27 14h8v8h-8zM12 25h10M26 25h10M13 29h8v7h-8zM25 31h12"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="28" y="33" width="5" height="9" rx=".6"/></g></symbol>
-<symbol id="vi-ht-apartment" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M14 6H34V42H14z"/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * 1.6)"><path d="M12 42h24M14 6H34V42M17 6V3h6v3M27 6V4h4v2M17 11h3v3h-3zM22.5 11h3v3h-3zM28 11h3v3h-3zM17 18h3v3h-3zM22.5 18h3v3h-3zM28 18h3v3h-3zM17 25h3v3h-3zM22.5 25h3v3h-3zM28 25h3v3h-3zM17 32h3v3h-3zM28 32h3v3h-3z"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="21.5" y="35" width="5" height="7" rx=".6"/></g></symbol>
+<symbol id="vi-ht-terraced" viewBox="0 0 48 48"><g opacity=".5"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M8 41V21L12.65 15L17.3 21V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M8 41V21L12.65 15L17.3 21V41M8 21h9.3 M10 24h4v4h-4z M12.0 24v4 M10 26.0h4 M11.3 24h4v4h-4z M13.3 24v4 M11.3 26.0h4"/><path d="M14.5 19.5V14.5h1.8v4"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="11.4" y="34" width="2.6" height="7" rx=".5"/><path d="M11.0 33.2h3.4"/></g></g><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M17.3 41V21L24.0 12L30.7 21V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M17.3 41V21L24.0 12L30.7 21V41M17.3 21h13.399999999999999 M19.3 24h4v4h-4z M21.3 24v4 M19.3 26.0h4 M24.7 24h4v4h-4z M26.7 24v4 M24.7 26.0h4"/><path d="M26.3 16.5V11.5h1.8v4"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="22.7" y="34" width="2.6" height="7" rx=".5"/><path d="M22.3 33.2h3.4"/></g><g opacity=".5"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M30.7 41V21L35.35 15L40 21V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M30.7 41V21L35.35 15L40 21V41M30.7 21h9.3 M32.7 24h4v4h-4z M34.7 24v4 M32.7 26.0h4 M34 24h4v4h-4z M36.0 24v4 M34 26.0h4"/><path d="M36.7 19.5V14.5h1.8v4"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="34" y="34" width="2.6" height="7" rx=".5"/><path d="M33.6 33.2h3.4"/></g></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M7 41h34"/></g></symbol>
+<symbol id="vi-ht-semi" viewBox="0 0 48 48"><g opacity=".5"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M8 41V22L24 12V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M8 41V22L24 12M8 22h16 M11 25h5v4.5h-5z M13.5 25v4.5 M11 27.25h5 M13 30.5h7"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="18" y="33" width="3" height="8" rx=".5"/></g></g><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M24 41V12L40 22V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M24 12L40 22V41M24 22h16 M32 25h5v4.5h-5z M34.5 25v4.5 M32 27.25h5 M28 30.5h7"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="27" y="33" width="3" height="8" rx=".5"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M24 12V41M22.5 13.2V8.5h3v4.7M7 41h34"/></g></symbol>
+<symbol id="vi-ht-detached" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M9 41V21L20 11L31 21V41zM31 41V29H40V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M7 41h34M9 41V21L20 11L31 21V41M8 22L20 11L32 22M31 29H40V41M32.5 41V32h6v9M32.5 34.5h6M32.5 37h6M25.5 15.5V11h2.4v6.7 M11.5 24h5v4.5h-5z M14.0 24v4.5 M11.5 26.25h5 M23.5 24h5v4.5h-5z M26.0 24v4.5 M23.5 26.25h5 M12 33h4.5v4H12z"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="18.6" y="32" width="3" height="9" rx=".5"/><path d="M18 31.2h4.2"/></g></symbol>
+<symbol id="vi-ht-mansion" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M7 41V25H16V18L24 11L32 18V25H41V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M6 41h36M7 41V25H16M32 25H41V41M16 41V18L24 11L32 18V41M15 18h18M7 25h9M32 25h9M19 20v21M29 20v21M21 13.8h6 M9 28h4v4h-4z M11.0 28v4 M9 30.0h4 M35 28h4v4h-4z M37.0 28v4 M35 30.0h4 M9 35h4v3H9zM35 35h4v3h-4z"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="22.6" y="32" width="2.8" height="9" rx=".5"/><path d="M22 31h4M24 15.5v1.5"/></g></symbol>
+<symbol id="vi-ht-flat" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M13 41V14H35V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M12 41h24M13 41V14H35V41M12 14h24M14 12h20v2 M15.5 17h6v5h-6z M18.5 17v5 M15.5 19.5h6 M26.5 17h6v5h-6z M29.5 17v5 M26.5 19.5h6 M13 26h22 M15.5 29h6v5h-6z M18.5 29v5 M15.5 31.5h6 M26 34h8M26 36v-2M34 36v-2"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="27.6" y="35" width="4.4" height="6" rx=".5"/></g></symbol>
+<symbol id="vi-ht-apartment" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M15 41V8H33V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M13 41h22M15 41V8H33V41M14 8h20M17 8V5.5h5V8M27 8V6.5h3V8 M17.5 11h2.6v2.6h-2.6z M22.7 11h2.6v2.6h-2.6z M27.9 11h2.6v2.6h-2.6z M17.5 16.5h2.6v2.6h-2.6z M22.7 16.5h2.6v2.6h-2.6z M27.9 16.5h2.6v2.6h-2.6z M17.5 22h2.6v2.6h-2.6z M22.7 22h2.6v2.6h-2.6z M27.9 22h2.6v2.6h-2.6z M17.5 27.5h2.6v2.6h-2.6z M22.7 27.5h2.6v2.6h-2.6z M27.9 27.5h2.6v2.6h-2.6z M17.5 33h2.6v2.6h-2.6zM27.9 33h2.6v2.6h-2.6z"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="21.7" y="34.5" width="4.6" height="6.5" rx=".5"/></g></symbol>
 <symbol id="vi-assets" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><rect x='1' y='9' width='3' height='5' rx='.5'/><rect x='6.5' y='6' width='3' height='8' rx='.5'/><rect x='12' y='3' width='3' height='11' rx='.5'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><rect x='1' y='9' width='3' height='5' rx='.5'/><rect x='6.5' y='6' width='3' height='8' rx='.5'/><rect x='12' y='3' width='3' height='11' rx='.5'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 16.5h1.5M11.2 12h1.6M19.5 7.5h1.5M1 22.5h22"/></g></symbol>
 <symbol id="vi-debt-tracker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><polyline points='1,4.5 5,9.5 9,7 15,13'/><polyline points='11.5,13 15,13 15,9.5'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M1.5 22.5h21"/><path d="M1.5 12h21" stroke-dasharray="1 2.2"/></g></symbol>
 <symbol id="vi-entrepreneur" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M9.5 1.5L4 9h5.5L8 14.5l7.5-8.5H9.5z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M9.5 1.5L4 9h5.5L8 14.5l7.5-8.5H9.5z'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 3l1.5 1.5M1.5 7.5H3.5M20.5 17l1.5 1.5"/></g></symbol>
@@ -13724,20 +13741,21 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         </div>
         <!-- Left-edge collapsible guide -->
         <div class="vp-guide" id="vp-guide-house">
-          <div class="vp-guide-tab" onclick="toggleVpGuide('house')" title="Controls guide">
-            <svg width="10" height="9" viewBox="0 0 10 9" fill="none"><line x1="1" y1="1.5" x2="9" y2="1.5" stroke="#44c0b9" stroke-width="1.3" stroke-linecap="round"/><line x1="1" y1="4.5" x2="9" y2="4.5" stroke="#44c0b9" stroke-width="1.3" stroke-linecap="round"/><line x1="1" y1="7.5" x2="9" y2="7.5" stroke="#44c0b9" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <div class="vp-guide-tab" role="button" tabindex="0" aria-label="How to move the 3D view" aria-expanded="false" onclick="toggleVpGuide('house')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVpGuide('house')}" title="How to move the view">
+            <svg class="vp-gt-info" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="5.2" stroke="currentColor" stroke-width="1"/><path d="M6 5.3v3.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="6" cy="3.4" r=".7" fill="currentColor"/></svg>
+            <svg class="vp-gt-arrow" width="10" height="14" viewBox="0 0 10 14" fill="none" aria-hidden="true"><path d="M3 2.5 7.5 7 3 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <div class="vp-guide-panel">
             <div class="vp-gi">
               <div class="vp-gi-hd">CONTROLS</div>
               <div class="vp-gi-row">
                 <div class="vp-gi-ico"><svg width="16" height="20" viewBox="0 0 16 20" fill="none"><path d="M8 10 L8 3 Q8 1.5 9.2 1.5 Q10.5 1.5 10.5 3 L10.5 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M5.5 10 L5.5 5 Q5.5 3.8 6.8 3.8 Q8 3.8 8 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.5 8 L10.5 6 Q10.5 4.8 11.8 4.8 Q13 4.8 13 6 L13 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 10 L13 8 Q13 7 14 7 Q15 7 15 8 L15 12 Q15 17 8 18 Q1 18 1 12 L1 10 Q1 8.5 3.2 8.5 Q5.5 8.5 5.5 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 0 L7 1.5 M8 0 L9 1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></div>
-                <div class="vp-gi-lbl"><b>DRAG</b>pan view</div>
+                <div class="vp-gi-lbl"><b>DRAG</b>turn it, up and down too</div>
               </div>
               <div class="vp-gi-sep"></div>
               <div class="vp-gi-row">
                 <div class="vp-gi-ico"><svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M5 10 L5 3 Q5 1.5 6.5 1.5 Q8 1.5 8 3 L8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10 10 L10 3 Q10 1.5 11.5 1.5 Q13 1.5 13 3 L13 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M3 10 Q3 8.5 5 8.5 L8 8.5 L10 8.5 L13 8.5 Q15 8.5 15 10 L15 13 Q15 17.5 9 18 Q3 18 3 13 Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0.5 7 Q-0.5 10 1 13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M0.5 7 L1.5 8 M0.5 7 L1.8 7.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></div>
-                <div class="vp-gi-lbl"><b>2 FINGERS</b>orbit angle</div>
+                <div class="vp-gi-lbl"><b>2 FINGERS</b>move the view</div>
               </div>
               <div class="vp-gi-sep"></div>
               <div class="vp-gi-row">
@@ -13752,7 +13770,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
               <div class="vp-gi-sep"></div>
               <div class="vp-gi-row">
                 <div class="vp-gi-ico" style="font-size:.9rem;color:rgb(var(--teal-rgb) / .72)">✥</div>
-                <div class="vp-gi-lbl"><b>✥ BUTTON</b>orbit mode</div>
+                <div class="vp-gi-lbl"><b>✥ BUTTON</b>drag turns or moves</div>
               </div>
             </div>
           </div>
@@ -13764,7 +13782,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <div class="hud-bar" id="hud-bar-house" role="toolbar" aria-label="Camera">
           <button class="hud-btn" id="hud-zoom-out" onclick="houseZoomOut()" title="Zoom out" aria-label="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button>
           <button class="hud-btn" id="hud-zoom-in" onclick="houseZoomIn()" title="Zoom in" aria-label="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button>
-          <button class="hud-btn hud-toggle" id="hud-orbit-toggle" onclick="toggleOrbitMode()" title="Toggle orbit mode" aria-label="Toggle orbit mode"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg></button>
+          <button class="hud-btn hud-toggle" id="hud-orbit-toggle" onclick="toggleOrbitMode()" title="Switch what a drag does: turn or move the view" aria-label="Switch what a drag does: turn or move the view"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-orbit"/></svg></button>
           <button class="hud-btn" id="hud-reset" onclick="resetView()" title="Reset camera" aria-label="Reset camera"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-reset"/></svg></button>
           <button class="hud-btn" id="hud-full" onclick="toggleExpand()" title="Full screen" aria-label="Full screen"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button>
         </div>
@@ -13883,20 +13901,21 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
             <svg id="metalsSvg" viewBox="0 0 700 500" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;display:block"></svg>
             <!-- Left-edge collapsible guide -->
             <div class="vp-guide" id="vp-guide-metals">
-              <div class="vp-guide-tab" onclick="toggleVpGuide('metals')" title="Controls guide">
-                <svg width="10" height="9" viewBox="0 0 10 9" fill="none"><line x1="1" y1="1.5" x2="9" y2="1.5" stroke="#44c0b9" stroke-width="1.3" stroke-linecap="round"/><line x1="1" y1="4.5" x2="9" y2="4.5" stroke="#44c0b9" stroke-width="1.3" stroke-linecap="round"/><line x1="1" y1="7.5" x2="9" y2="7.5" stroke="#44c0b9" stroke-width="1.3" stroke-linecap="round"/></svg>
-              </div>
+              <div class="vp-guide-tab" role="button" tabindex="0" aria-label="How to move the 3D view" aria-expanded="false" onclick="toggleVpGuide('metals')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVpGuide('metals')}" title="How to move the view">
+            <svg class="vp-gt-info" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="5.2" stroke="currentColor" stroke-width="1"/><path d="M6 5.3v3.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><circle cx="6" cy="3.4" r=".7" fill="currentColor"/></svg>
+            <svg class="vp-gt-arrow" width="10" height="14" viewBox="0 0 10 14" fill="none" aria-hidden="true"><path d="M3 2.5 7.5 7 3 11.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
               <div class="vp-guide-panel">
                 <div class="vp-gi">
                   <div class="vp-gi-hd">CONTROLS</div>
                   <div class="vp-gi-row">
                     <div class="vp-gi-ico"><svg width="16" height="20" viewBox="0 0 16 20" fill="none"><path d="M8 10 L8 3 Q8 1.5 9.2 1.5 Q10.5 1.5 10.5 3 L10.5 8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M5.5 10 L5.5 5 Q5.5 3.8 6.8 3.8 Q8 3.8 8 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.5 8 L10.5 6 Q10.5 4.8 11.8 4.8 Q13 4.8 13 6 L13 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13 10 L13 8 Q13 7 14 7 Q15 7 15 8 L15 12 Q15 17 8 18 Q1 18 1 12 L1 10 Q1 8.5 3.2 8.5 Q5.5 8.5 5.5 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 0 L7 1.5 M8 0 L9 1.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></div>
-                    <div class="vp-gi-lbl"><b>DRAG</b>pan view</div>
+                    <div class="vp-gi-lbl"><b>DRAG</b>turn it, up and down too</div>
                   </div>
                   <div class="vp-gi-sep"></div>
                   <div class="vp-gi-row">
                     <div class="vp-gi-ico"><svg width="18" height="20" viewBox="0 0 18 20" fill="none"><path d="M5 10 L5 3 Q5 1.5 6.5 1.5 Q8 1.5 8 3 L8 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10 10 L10 3 Q10 1.5 11.5 1.5 Q13 1.5 13 3 L13 10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M3 10 Q3 8.5 5 8.5 L8 8.5 L10 8.5 L13 8.5 Q15 8.5 15 10 L15 13 Q15 17.5 9 18 Q3 18 3 13 Z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0.5 7 Q-0.5 10 1 13" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><path d="M0.5 7 L1.5 8 M0.5 7 L1.8 7.2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></div>
-                    <div class="vp-gi-lbl"><b>2 FINGERS</b>orbit angle</div>
+                    <div class="vp-gi-lbl"><b>2 FINGERS</b>move the view</div>
                   </div>
                   <div class="vp-gi-sep"></div>
                   <div class="vp-gi-row">
@@ -13911,7 +13930,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
                   <div class="vp-gi-sep"></div>
                   <div class="vp-gi-row">
                     <div class="vp-gi-ico" style="font-size:.9rem;color:rgb(var(--teal-rgb) / .72)">✥</div>
-                    <div class="vp-gi-lbl"><b>✥ BUTTON</b>orbit mode</div>
+                    <div class="vp-gi-lbl"><b>✥ BUTTON</b>drag turns or moves</div>
                   </div>
                 </div>
               </div>
@@ -13921,7 +13940,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
               <button class="hud-btn" onclick="metalsZoomIn()"  title="Zoom In"  aria-label="Zoom in"  style="font-size:1.1rem;font-weight:700;padding:0">+</button>
               <button class="hud-btn" onclick="metalsZoomOut()" title="Zoom Out" aria-label="Zoom out" style="font-size:1.2rem;font-weight:700;padding:0">−</button>
               <div class="hud-sep"></div>
-              <button class="hud-btn hud-toggle" id="hud-metals-orbit-toggle" onclick="toggleMetalsOrbitMode()" title="Toggle orbit mode" aria-label="Toggle orbit mode">
+              <button class="hud-btn hud-toggle" id="hud-metals-orbit-toggle" onclick="toggleMetalsOrbitMode()" title="Switch what a drag does: turn or move the view" aria-label="Switch what a drag does: turn or move the view">
                 <span id="hud-metals-orbit-icon">✥</span>
               </button>
               <div class="hud-sep"></div>
@@ -14822,7 +14841,13 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 #hbt-pan{z-index:10004}   /* above the trial and sync banners while it is open */
 .hbt-box{width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:0 0 18px;border-color:rgb(var(--teal-rgb) / .3)}
 .hbt-hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-bottom:1px solid rgb(var(--brass-rgb) / .18);background:var(--c1)}
-.hbt-hd-tok{display:block;width:44px;flex:none}
+.hbt-hd-tok{display:block;width:48px;flex:none;line-height:0;border-radius:50%;box-shadow:0 0 0 2px var(--teal)}   /* v0.96 (owner, 30 Nov 2026: "remove that grey card and just leave the terraced icon that's selected, and highlight it in teal") */
+.hbt-hd-tok .wt-svg{display:block}
+/* v0.96 (owner, 30 Nov 2026: "I can't scroll down in the Your House dialog box. I can't find the text for the last 3 icons"): the box grows to its
+   content and the overlay behind it scrolls (body.css: .vi-modal-overlay scrolls, its box is overflow visible), so every type and its name is reachable */
+.vi-modal-overlay>.vi-modal-box.hbt-box{max-height:none}
+/* the chosen type at full strength, every other type's circle at 75% (owner: "the rest are now 75%"); names and prices stay at full strength to read */
+.hbt-types .hbtn:not(.active) .ico{opacity:.75}
 .hbt-hd-txt{flex:1;min-width:0}
 .hbt-eyebrow{font-family:'Share Tech Mono',monospace;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
 .hbt-title{margin:2px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:800;font-size:20px;line-height:1.2;color:var(--text)}
@@ -16201,17 +16226,19 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 .paywall-card{margin:auto;max-height:none}
 .paywall-card>button[onclick="closePaywall()"]{position:sticky!important;top:0;float:right;z-index:5;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.7)!important;border:1px solid rgb(var(--ink-rgb) / .2)!important;font-size:1rem!important;display:flex;align-items:center;justify-content:center;margin:-10px -10px 0 0}
 .pw-later{display:block;width:100%;margin-top:14px;padding:11px;border-radius:9px;background:transparent;border:1px solid rgb(var(--ink-rgb) / .2);color:var(--t2);font-family:'Chakra Petch',sans-serif;font-size:max(.54rem,var(--vi-fs-1));letter-spacing:.1em;cursor:pointer}
-/* House type chip (owner, 30 Nov 2026: "the icon in the top right of the House Builder tab needs to be smaller on tablet and mobile and not be on a slate,
-   just be the circle as it is when you choose the option to one of the house types"). tracker.js puts the slate and the round medallion in the chip;
-   the slate shows on desktop (unchanged); phone and tablet, Night and Daylight alike (the owner's words name no theme), show the medallion alone at
-   44 px. The chip keeps its 44 px tap height. */
-.hbt-chip-sl,.hbt-chip-med{display:block;line-height:0}
-.hbt-chip-med{display:none}
-@media(max-width:1023px){
-  .hbt-chip-tok{width:44px}
-  .hbt-chip-tok .hbt-chip-sl{display:none}
-  .hbt-chip-tok .hbt-chip-med{display:block}
-}
+/* House type strip (owner, 30 Nov 2026, second phone check: "The house type, the icon needs to be smaller ... the icon needs to live top right,
+   and then house type terraced needs to be left of the icon in smaller text. In fact, it can all run along the top of the viewport, so house type,
+   and then after that terraced in gold, thin font, and then the icon top right of the viewport smaller. And then if they click on the text or the
+   icon, then it goes to the menu"). One button along the top right of the viewport: "HOUSE TYPE", the type in thin gold Chakra Petch, then the
+   round medallion alone (no slate) at 38 px (34 px under 600 px). The whole strip opens the menu and keeps a 44 px tap height. Both themes. */
+#hbt-chip{flex-direction:row;align-items:center;gap:8px;top:8px;right:8px;padding:0 0 0 10px}
+#hbt-chip .hbt-chip-txt{order:0;flex-direction:row;align-items:baseline;gap:8px;white-space:nowrap}
+#hbt-chip .hbt-chip-chev{order:1;width:12px;height:12px}
+#hbt-chip .hbt-chip-tok{order:2;width:38px}
+#hbt-chip .hbt-chip-txt small{font-size:11.5px}
+#hbt-chip .hbt-chip-txt b{font-weight:300;font-size:14px;letter-spacing:.02em;color:var(--gold)}
+.hbt-chip-med{display:block;line-height:0}
+@media(max-width:599px){#hbt-chip .hbt-chip-tok{width:34px}}
 </style>
 
 <script>
@@ -17447,10 +17474,10 @@ function hbtPaint(){
   document.querySelectorAll('#w-htypes .w-ht .ico').forEach(function(ic){if(!ic.firstChild)ic.innerHTML=hbTypeMedal(ic.parentNode.dataset.type,56);});
   var c=document.getElementById('hbt-chip');
   if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','House type: '+nm+'. Open the snapshot and change it');
-    // the slate and the round medallion both sit in the chip; CSS picks one (owner, 30 Nov: Daylight phone and tablet show the circle alone, smaller)
-    if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeSlate(t,60,'done');if(s){ct.innerHTML='<span class="hbt-chip-sl">'+s+'</span><span class="hbt-chip-med">'+hbTypeMedal(t,44)+'</span>';ct.setAttribute('data-t',t);}}}
+    // the round medallion alone, no slate, small, right of the words (owner, 30 Nov 2026, second phone check: "the icon top right of the viewport smaller")
+    if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeMedal(t,38);if(s){ct.innerHTML='<span class="hbt-chip-med">'+s+'</span>';ct.setAttribute('data-t',t);}}}
   var ti=document.getElementById('hbt-title'),ht=document.querySelector('#hbt-pan .hbt-hd-tok');if(ti)ti.textContent=nm;
-  if(ht&&ht.getAttribute('data-t')!==t){var s2=hbTypeSlate(t,52,'done');if(s2){ht.innerHTML=s2;ht.setAttribute('data-t',t);}}
+  if(ht&&ht.getAttribute('data-t')!==t){var s2=hbTypeMedal(t,48);if(s2){ht.innerHTML=s2;ht.setAttribute('data-t',t);}}   // the chosen type's circle, ringed teal as in Change house type, no grey card (owner, 30 Nov 2026)
 }
 // the build status and a compressed copy of the stat tiles under the viewport (R14): same values, same colour roles, no ids
 function hbtFill(){
@@ -19450,7 +19477,7 @@ function toggleOrbitMode() {
 
 function toggleVpGuide(id) {
   var el = document.getElementById('vp-guide-' + id);
-  if (el) el.classList.toggle('open');
+  if (el) { var on = el.classList.toggle('open'); var t = el.querySelector('.vp-guide-tab'); if (t) t.setAttribute('aria-expanded', String(on)); }
 }
 
 function _updateHUD() {
@@ -26506,14 +26533,14 @@ function i3dLive(kind,id,img,force,orbit){
        The canvas takes touch only on the tile itself (touch-action none): a swipe that starts anywhere else still scrolls the page.
        The plain mouse wheel belongs to the page until the tile has been clicked or dragged; Ctrl or Cmd with the wheel (and a trackpad pinch) always zooms. */
     var V=rec.view,ctl=V.ctl,cv=V.r.domElement,d0=null,engaged=false,ptrs={},multi=false,tapAt=0,tapTimer=0;
-    ctl.enableZoom=true;ctl.enablePan=true;cv.style.touchAction='pan-y';cv.tabIndex=0;
+    ctl.enableZoom=true;ctl.enablePan=true;cv.style.touchAction='none';cv.tabIndex=0;
     /* OrbitControls (r128) calls preventDefault on every touch, which would trap the page's scroll on the tile. One finger decides after 8 px:
-       mostly vertical means the page scrolls and the camera stays put; mostly horizontal means the camera turns (touch-action pan-y keeps the browser out of it).
+       since v0.96 (owner, 30 Nov 2026) any direction turns the camera, up and down included (touch-action none); the page scrolls from outside the tile.
        Two fingers always belong to the camera (pinch, pan). */
     var tx0=null,tmode='';
     host.addEventListener('touchstart',function(e){if(e.touches.length===1){tx0=[e.touches[0].clientX,e.touches[0].clientY];tmode='';e.preventDefault=function(){}}else{tx0=null;tmode=''}},{capture:true,passive:true});
     host.addEventListener('touchmove',function(e){if(e.touches.length!==1||!tx0)return;
-      if(!tmode){var dx=e.touches[0].clientX-tx0[0],dy=e.touches[0].clientY-tx0[1];if(Math.hypot(dx,dy)<8){e.stopImmediatePropagation();return}tmode=Math.abs(dy)>Math.abs(dx)?'v':'h'}
+      if(!tmode){var dx=e.touches[0].clientX-tx0[0],dy=e.touches[0].clientY-tx0[1];if(Math.hypot(dx,dy)<8){e.stopImmediatePropagation();return}tmode='h'}   // v0.96 (owner, 30 Nov 2026): an up and down drag on the tile tilts the model too; the page scrolls from outside the tile
       if(tmode==='v'){e.stopImmediatePropagation();return}e.preventDefault=function(){}},{capture:true,passive:true});
     host.addEventListener('wheel',function(e){if(!engaged&&!e.ctrlKey&&!e.metaKey)ctl.enableZoom=false},{capture:true,passive:true});   // the page keeps this wheel turn
     host.addEventListener('wheel',function(){ctl.enableZoom=true},{passive:true});
@@ -33841,7 +33868,7 @@ function nwhRenderMini(){
 @keyframes hb-popup{0%{opacity:0;transform:translate(-50%,12px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
 #house-scene.hb-brand.flash{animation:nw3d-sflash 800ms var(--ease)}
 @media (prefers-reduced-motion:reduce){#house-scene .pop{animation:none;transform:translate(-50%,0)}#house-scene.hb-brand.flash{animation:none}}
-.nw3d-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline-offset:-3px}
+.nw3d-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-3px}
 .nw3d-stage canvas:focus-visible{outline:2px solid var(--teal)}
 .nw3d-stage.flash{animation:nw3d-sflash 800ms var(--ease)}.nw3d-stage.flashg{animation:nw3d-sflashg 900ms var(--ease)}
 @keyframes nw3d-sflash{0%{box-shadow:0 0 0 0 rgba(232,197,106,0)}25%{box-shadow:0 0 44px 2px rgba(232,197,106,.5);border-color:var(--gold)}100%{box-shadow:none}}
@@ -33947,7 +33974,7 @@ function Proj(st,rect){
     if(Z<1)Z=1;var s=focal/Z;return [cx+X*s,cy-Y*s,Z,s]};
 }
 /* shared orbit and zoom (owner, 30 Oct 2026: the viewport must zoom in and out and orbit, not just turn).
- * Drag orbits (one finger: horizontal only, so the page still scrolls). Two fingers pinch to zoom. The wheel zooms with ctrl or cmd held
+ * Drag orbits, left and right and up and down, with one finger too (v0.96, owner 30 Nov 2026); the page scrolls from outside the viewport. Two fingers pinch to zoom. The wheel zooms with ctrl or cmd held
  * (a trackpad pinch), or plain once the viewport has been touched, so a page scroll over an untouched scene is never hijacked.
  * Arrows rotate and tilt, + and - zoom, 0 resets. zoom(f) and reset() serve on-screen buttons. */
 var ZMIN=.55,ZMAX=2.6;
@@ -33962,7 +33989,7 @@ function orbit(cv,st,hooks){
     if(pinch){var L=ptList();if(L.length>=2){var d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(pinch.d>0)st.zoom=clamp(pinch.zoom*d/pinch.d,ZMIN,ZMAX)}touched();return}
     if(!drag)return;
     st.yaw=drag.yaw-(e.clientX-drag.x)*.008;
-    if(e.pointerType==="mouse")st.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.006,.1,1.2);touched()});
+    st.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.006,.1,1.2);touched()});   /* v0.96 (owner, 30 Nov 2026: "if I'm moving my finger up and down on the viewport, it should orbit along the y-axis like it does with the x-axis"): a finger tilts too, never below the floor (.1) */
   function end(e){if(e&&e.pointerId!=null)delete pts[e.pointerId];var L=ptList();if(L.length<2)pinch=null;if(!L.length)drag=null;else if(!pinch&&L.length===1&&!drag)drag={x:L[0].x,y:L[0].y,yaw:st.yaw,pitch:st.pitch};
     if(!L.length)cv.style.cursor="grab";if(hooks.touch)hooks.touch()}
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);

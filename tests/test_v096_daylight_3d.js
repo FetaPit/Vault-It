@@ -141,7 +141,7 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   ok(d.pad && d.pad[3] > 100 && d.pad[0] >= d.pad[1] && d.pad[1] >= d.pad[2] && d.pad[0] > 200, 'Daylight: the ground pad under the house is warm cream (' + JSON.stringify(d.pad) + ')');
   const capC = parse(d.cap), capB = parse(d.capBg);
   ok(same(capC, hex('#1E4A48'), 1) && capB && capB.a > 0.8 && same(capB, hex('#F8FBFA'), 1), 'Daylight: the caption is #1E4A48 on a frosted paper strip (' + d.cap + ' on ' + d.capBg + ')');
-  ok(same(parse(d.chip), hex('#0B1F22'), 1) && same(parse(d.chipS), hex('#0B1F22'), 1), 'Daylight: the house type chip is dark ink #0B1F22 (' + d.chip + ')');
+  ok(same(parse(d.chip), hex('#60480B'), 1) && same(parse(d.chipS), hex('#0B1F22'), 1) && Math.min(...SKY.map(h => cr(hex('#60480B'), hex(h)))) >= 4.5, 'Daylight: "House type" in dark ink, the type in thin gold #60480B, >= 4.5:1 on the sky (second phone check, 30 Nov 2026) (' + d.chip + ')');
   ok(same(parse(d.btn), hex('#185550'), 1) && same(parse(d.btnBg), hex('#FFFFFF'), 1), 'Daylight: the camera pill is white with #185550 icons (' + d.btn + ' on ' + d.btnBg + ')');
   ok(same(parse(d.pill), hex('#60480B'), 1), 'Daylight: the BRICK # pill text is #60480B (' + d.pill + ' on ' + d.pillBg + ')');
   ok(/184, 134, 46/.test(d.ring || ''), 'Daylight: guide lines and ring are #B8862E (' + d.ring + ')');

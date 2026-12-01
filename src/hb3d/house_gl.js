@@ -318,7 +318,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
       if (self._idleFrames > 3) return;   // nothing moving: sleep until woken (reduced motion, or a software GPU; a live stage keeps its pulse, sweep and ping)
       self._raf = requestAnimationFrame(self._loop);
     };
-    // input: the brand book's orbit (yaw .008 rad/px, pitch .006 mouse only, auto-rotate after 2.5 s), wheel and pinch zoom, two-finger / right-button pan
+    // input: the brand book's orbit (yaw .008 rad/px, pitch .006 (a finger too since v0.96), auto-rotate after 2.5 s), wheel and pinch zoom, two-finger / right-button pan
     var cv = this.cv, ptrs = {};
     var pos = function (e) { return [e.clientX, e.clientY]; };
     cv.addEventListener('pointerdown', function (e) {
@@ -338,7 +338,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
       } else if (self._drag) {
         var D = self._drag, dx = e.clientX - D.x, dy = e.clientY - D.y;
         if (D.mode === 'pan') self._panBy(D.pan, dx, dy);
-        else { self.yawA = D.yaw - dx * 0.008; if (D.type === 'mouse') self.pitch = clamp(D.pitch + dy * 0.006, 0.1, 1.2); }
+        else { self.yawA = D.yaw - dx * 0.008; self.pitch = clamp(D.pitch + dy * 0.006, 0.1, 1.2); }   // v0.96 (owner, 30 Nov 2026): one finger orbits up and down too, never under the ground (0.1)
         self._viewChanged();
       }
       self._touch = performance.now(); self.wake();

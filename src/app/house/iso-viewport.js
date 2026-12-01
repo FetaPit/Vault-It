@@ -31,7 +31,7 @@ function toggleOrbitMode() {
 
 function toggleVpGuide(id) {
   var el = document.getElementById('vp-guide-' + id);
-  if (el) el.classList.toggle('open');
+  if (el) { var on = el.classList.toggle('open'); var t = el.querySelector('.vp-guide-tab'); if (t) t.setAttribute('aria-expanded', String(on)); }
 }
 
 function _updateHUD() {

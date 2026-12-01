@@ -107,7 +107,8 @@ html[data-theme="light"] #house-scene.hb-brand .hud-btn::before,html[data-theme=
 html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html[data-theme="light"] .i3d-stage .hud-btn:hover::before,html[data-theme="light"] .i3d-stage .hud-btn:focus-visible::before,html[data-theme="light"] .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
 html[data-theme="light"] #house-scene.hb-brand #hb3d-cap,html[data-theme="light"] .i3d-stage .i3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
 html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty,html[data-theme="light"] .i3d-stage .i3d-cap:empty{display:none}
-html[data-theme="light"] #house-scene .hbt-chip-txt small,html[data-theme="light"] #house-scene .hbt-chip-txt b{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #house-scene .hbt-chip-txt small{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #house-scene .hbt-chip-txt b{color:var(--gold);text-shadow:0 0 6px rgba(255,255,255,.9)}   /* the type in thin gold (#60480B on the golden hour sky, >= 4.5:1) */
 html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}
 html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
 html[data-theme="light"] #hb3d-lead .ld{stroke:rgba(184,134,46,.95)}

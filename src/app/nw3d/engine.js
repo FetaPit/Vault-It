@@ -52,7 +52,7 @@ function Proj(st,rect){
     if(Z<1)Z=1;var s=focal/Z;return [cx+X*s,cy-Y*s,Z,s]};
 }
 /* shared orbit and zoom (owner, 30 Oct 2026: the viewport must zoom in and out and orbit, not just turn).
- * Drag orbits (one finger: horizontal only, so the page still scrolls). Two fingers pinch to zoom. The wheel zooms with ctrl or cmd held
+ * Drag orbits, left and right and up and down, with one finger too (v0.96, owner 30 Nov 2026); the page scrolls from outside the viewport. Two fingers pinch to zoom. The wheel zooms with ctrl or cmd held
  * (a trackpad pinch), or plain once the viewport has been touched, so a page scroll over an untouched scene is never hijacked.
  * Arrows rotate and tilt, + and - zoom, 0 resets. zoom(f) and reset() serve on-screen buttons. */
 var ZMIN=.55,ZMAX=2.6;
@@ -67,7 +67,7 @@ function orbit(cv,st,hooks){
     if(pinch){var L=ptList();if(L.length>=2){var d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(pinch.d>0)st.zoom=clamp(pinch.zoom*d/pinch.d,ZMIN,ZMAX)}touched();return}
     if(!drag)return;
     st.yaw=drag.yaw-(e.clientX-drag.x)*.008;
-    if(e.pointerType==="mouse")st.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.006,.1,1.2);touched()});
+    st.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.006,.1,1.2);touched()});   /* v0.96 (owner, 30 Nov 2026: "if I'm moving my finger up and down on the viewport, it should orbit along the y-axis like it does with the x-axis"): a finger tilts too, never below the floor (.1) */
   function end(e){if(e&&e.pointerId!=null)delete pts[e.pointerId];var L=ptList();if(L.length<2)pinch=null;if(!L.length)drag=null;else if(!pinch&&L.length===1&&!drag)drag={x:L[0].x,y:L[0].y,yaw:st.yaw,pitch:st.pitch};
     if(!L.length)cv.style.cursor="grab";if(hooks.touch)hooks.touch()}
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);

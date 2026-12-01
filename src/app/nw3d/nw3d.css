@@ -16,7 +16,7 @@
 @keyframes hb-popup{0%{opacity:0;transform:translate(-50%,12px)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
 #house-scene.hb-brand.flash{animation:nw3d-sflash 800ms var(--ease)}
 @media (prefers-reduced-motion:reduce){#house-scene .pop{animation:none;transform:translate(-50%,0)}#house-scene.hb-brand.flash{animation:none}}
-.nw3d-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y;outline-offset:-3px}
+.nw3d-stage canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:none;outline-offset:-3px}
 .nw3d-stage canvas:focus-visible{outline:2px solid var(--teal)}
 .nw3d-stage.flash{animation:nw3d-sflash 800ms var(--ease)}.nw3d-stage.flashg{animation:nw3d-sflashg 900ms var(--ease)}
 @keyframes nw3d-sflash{0%{box-shadow:0 0 0 0 rgba(232,197,106,0)}25%{box-shadow:0 0 44px 2px rgba(232,197,106,.5);border-color:var(--gold)}100%{box-shadow:none}}

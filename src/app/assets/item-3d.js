@@ -598,14 +598,14 @@ function i3dLive(kind,id,img,force,orbit){
        The canvas takes touch only on the tile itself (touch-action none): a swipe that starts anywhere else still scrolls the page.
        The plain mouse wheel belongs to the page until the tile has been clicked or dragged; Ctrl or Cmd with the wheel (and a trackpad pinch) always zooms. */
     var V=rec.view,ctl=V.ctl,cv=V.r.domElement,d0=null,engaged=false,ptrs={},multi=false,tapAt=0,tapTimer=0;
-    ctl.enableZoom=true;ctl.enablePan=true;cv.style.touchAction='pan-y';cv.tabIndex=0;
+    ctl.enableZoom=true;ctl.enablePan=true;cv.style.touchAction='none';cv.tabIndex=0;
     /* OrbitControls (r128) calls preventDefault on every touch, which would trap the page's scroll on the tile. One finger decides after 8 px:
-       mostly vertical means the page scrolls and the camera stays put; mostly horizontal means the camera turns (touch-action pan-y keeps the browser out of it).
+       since v0.96 (owner, 30 Nov 2026) any direction turns the camera, up and down included (touch-action none); the page scrolls from outside the tile.
        Two fingers always belong to the camera (pinch, pan). */
     var tx0=null,tmode='';
     host.addEventListener('touchstart',function(e){if(e.touches.length===1){tx0=[e.touches[0].clientX,e.touches[0].clientY];tmode='';e.preventDefault=function(){}}else{tx0=null;tmode=''}},{capture:true,passive:true});
     host.addEventListener('touchmove',function(e){if(e.touches.length!==1||!tx0)return;
-      if(!tmode){var dx=e.touches[0].clientX-tx0[0],dy=e.touches[0].clientY-tx0[1];if(Math.hypot(dx,dy)<8){e.stopImmediatePropagation();return}tmode=Math.abs(dy)>Math.abs(dx)?'v':'h'}
+      if(!tmode){var dx=e.touches[0].clientX-tx0[0],dy=e.touches[0].clientY-tx0[1];if(Math.hypot(dx,dy)<8){e.stopImmediatePropagation();return}tmode='h'}   // v0.96 (owner, 30 Nov 2026): an up and down drag on the tile tilts the model too; the page scrolls from outside the tile
       if(tmode==='v'){e.stopImmediatePropagation();return}e.preventDefault=function(){}},{capture:true,passive:true});
     host.addEventListener('wheel',function(e){if(!engaged&&!e.ctrlKey&&!e.metaKey)ctl.enableZoom=false},{capture:true,passive:true});   // the page keeps this wheel turn
     host.addEventListener('wheel',function(){ctl.enableZoom=true},{passive:true});
