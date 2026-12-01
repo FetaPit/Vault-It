@@ -14096,7 +14096,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       <div class="ov-kpi"><div class="ov-kpi-lbl">Debts Active</div><div class="ov-kpi-val" id="debt-count" style="color:var(--tx)">0</div></div>
       <div class="ov-kpi"><div class="ov-kpi-lbl">Est. Payoff</div><div class="ov-kpi-val" id="debt-payoff-kpi" style="color:var(--em)">–</div></div>
     </div>
-    <div class="ov-chart-card">
+    <div class="ov-chart-card debt-plan-card">
       <div class="ov-chart-hd" style="margin-bottom:16px"><span class="ov-chart-title">Your plan</span></div>
         <div id="debt-interest-panel" class="debt-cost">
         <div class="debt-cost-hd">What it costs in interest</div>
@@ -15907,8 +15907,9 @@ body.vi-pop-open{overflow:hidden}
 }
 @media(min-width:600px) and (max-width:1023px){.debt-fab{width:44px;height:44px;bottom:calc(var(--footer-h,30px) + 12px + 32px + 12px)}}
 /* 66 interest comparison side by side at every width */
-#debt-interest-panel .g2{grid-template-columns:1fr 1fr!important;gap:8px}
-#debt-interest-panel .g2>div{min-width:0;padding:10px!important}
+@media(max-width:1023px){#debt-interest-panel .g2{grid-template-columns:1fr 1fr!important;gap:8px}}
+#debt-interest-panel .g2>div{min-width:0}
+@media(max-width:1023px){#debt-interest-panel .g2>div{padding:10px!important}}
 /* 67 Daylight gold lighter, Debt tab only */
 html[data-theme="light"] #tab-debt{--gold:#8A6A0A}
 /* 65 purchase button shorter: 36px look, 44px hit area */
@@ -15922,7 +15923,7 @@ html[data-theme="light"] #tab-debt{--gold:#8A6A0A}
 .debt-card-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .debt-card-acts{display:flex;gap:8px;flex:none}
 .debt-ibtn{position:relative;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--t2);cursor:pointer;font-size:16px;line-height:1}
-.debt-ibtn::after{content:'';position:absolute;inset:-8px}
+.debt-ibtn::after{content:"";position:absolute;inset:-8px -4px}
 .debt-ibtn .vi-ic{width:16px;height:16px}
 .debt-ibtn:focus-visible,.debt-flip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .debt-cardwrap{position:relative}
@@ -15937,6 +15938,20 @@ html[data-theme="light"] .debt-flip{background:rgba(255,255,255,.6);color:#3A505
 .cc-max-pay{display:flex;gap:8px}.cc-max-pay input{flex:1;min-width:0}
 .cc-max-btns{display:flex;gap:8px;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){.debt-mbtn,.debt-fab{transition:none}}
+
+/* Desktop (1024px and up) keeps the Debt tab as it was (owner, 1 Dec 2026): title, method buttons and Add debt on one row, then the interest panel and the cards */
+@media(min-width:1024px){
+  .debt-plan-card{display:grid;grid-template-columns:1fr auto auto;column-gap:6px;align-items:center}
+  .debt-plan-card>.ov-chart-hd{grid-column:1;grid-row:1}
+  .debt-plan-card>.debt-methods{grid-column:2;grid-row:1;display:flex;gap:6px;margin:0 0 16px}
+  .debt-plan-card>.debt-add-bottom{grid-column:3;grid-row:1;width:auto;min-height:0;margin:0 0 16px}
+  .debt-plan-card>#debt-interest-panel{grid-column:1/-1;grid-row:2}
+  .debt-plan-card>#debt-list-el,.debt-plan-card>#debt-map-confirm{grid-column:1/-1}
+  .debt-plan-card>#debt-list-el{grid-row:3}.debt-plan-card>#debt-map-confirm{grid-row:4}
+  .debt-mbtn{min-height:0;padding:4px 10px;border-radius:4px;font-size:max(.5rem,var(--vi-fs-1))}
+  .debt-mbtn b{font-size:inherit}.debt-mbtn small{display:none}
+  .debt-add-bottom{padding:4px 10px}
+}
 /* ═══ Budget: income | expenditure split, tiles side by side, colour-coded, collapsible ═══ */
 .cf-legend{gap:4px 6px!important;margin:8px 0 4px!important;font-family:'DM Sans',sans-serif!important}
 /* v0.8 (owner, 2 Nov; Pedro's spec A): a compact key, one marker per group (its icon in the group colour), 22 px pills */
