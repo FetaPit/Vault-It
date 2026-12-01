@@ -40,17 +40,23 @@ const seed = (theme) => {
         paint: $('#debt-list-el').textContent.includes('🎨'), flipGlyph: $('#debt-list-el').textContent.includes('⟲'),
         ctl: mx && del && { mxx: r(mx).left, delx: r(del).left, mxw: r(mx).width, delw: r(del).width, dright: r(del).right, hdr: r(hd).right, order: !!(mx.compareDocumentPosition(del) & 4) },
         flipPos: flip && { right: r(flip).right, bottom: r(flip).bottom, cr: r(first.querySelector('.cc3')).right, cb: r(first.querySelector('.cc3')).bottom, w: r(flip).width },
+        ttop: r(title).top, mtop: r(methods).top, ainterest: r($('#debt-interest-panel')).top,
         pressed: [a.getAttribute('aria-pressed'), sn.getAttribute('aria-pressed')],
         sw: document.documentElement.scrollWidth <= innerWidth + 1,
         oldBtns: !!$('#tab-debt .ov-chart-hd .btn-add-data'),
       };
     });
     ok(R.title === 'Your plan' && /ov-chart-hd/.test(R.titleCls), tag + '"Your plan" is an ov-chart-hd tile title');
+    if (w < 1024) {
     ok(Math.abs(R.mw[0] - R.mw[2] / 2) < 8 && Math.abs(R.mw[1] - R.mw[2] / 2) < 8 && R.mh >= 43, tag + 'Avalanche and Snowball are about 50% each, 44 high ' + R.mw.map(Math.round));
-    ok(R.gap >= 0 && R.gap <= 16, tag + 'cards sit within 16px under the switch (gap ' + Math.round(R.gap) + ')');
-    ok(R.pressed[0] === 'true' && R.pressed[1] === 'false', tag + 'aria-pressed follows the method');
-    ok(R.addAfter && R.addTop >= R.lastBottom - 1 && R.addH >= 43, tag + 'Add debt button below the last card');
-    ok(!R.oldBtns, tag + 'Add debt left the tile header');
+      ok(R.gap >= 0 && R.gap <= 16, tag + 'cards sit within 16px under the switch (gap ' + Math.round(R.gap) + ')');
+      ok(R.pressed[0] === 'true' && R.pressed[1] === 'false', tag + 'aria-pressed follows the method');
+      ok(R.addAfter && R.addTop >= R.lastBottom - 1 && R.addH >= 43, tag + 'Add debt button below the last card');
+      ok(!R.oldBtns, tag + 'Add debt left the tile header');
+    } else {   // desktop keeps the old arrangement (owner, 1 Dec 2026)
+      ok(Math.abs(R.mtop - R.ttop) < 30 && Math.abs(R.addTop - R.ttop) < 30 && R.ainterest > R.mtop, tag + 'desktop: title, methods and Add debt share a row above the interest panel');
+      ok(R.pressed[0] === 'true' && R.pressed[1] === 'false', tag + 'aria-pressed follows the method');
+    }
     if (w < 1024) {
       ok(R.fab && R.fab.disp !== 'none' && R.fab.vis !== 'hidden' && R.fab.b <= R.vh && R.fab.w >= 44, tag + 'floating Add debt shown, in view');
       if (R.fb && R.fb.disp !== 'none') ok(R.fab.b <= R.fb.t - 8, tag + 'FAB sits above the feedback button (' + Math.round(R.fab.b) + ' <= ' + Math.round(R.fb.t - 8) + ')');
