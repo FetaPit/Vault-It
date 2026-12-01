@@ -1,5 +1,7 @@
 # Pillars and series
 
+**The core test.** Every post ties back to the offer: get out of the red and into your home. If it does not, it is not ours. Pete's steer, 1 December 2026.
+
 Four pillars. If an idea fits none of them, it is out of scope.
 
 After ten posts, someone should be able to say: "That's the app where your savings build a house."
@@ -57,6 +59,7 @@ It is a carousel to save, a reel to follow along with, a story prompt on the day
 
 ## Out of scope
 
+- Couples, joint money and who owns what. There is no shared view, and it is not the core offer. Pete turned this down on 1 December 2026.
 - Stock, fund, crypto or metals talk beyond "you can record what you hold".
 - Product or provider recommendations of any kind.
 - Politics and housing policy rows.

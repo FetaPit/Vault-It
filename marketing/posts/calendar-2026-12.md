@@ -20,13 +20,13 @@ If the BRICK loop is not tested by Wednesday, swap in a reserve and move this to
 | Day | Post | Pillar | Format | Goal | Angle | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | Fri 11 | What a £24,000 deposit builds. Foundations, 14,465 bricks, then the roof. Sample figures | Build it | Reel | Save | Result first | Script in `week-2.md` |
-| Sun 13 | Build log. "Two people, one deposit. Should I build it?" Says plainly there is no shared view today | Behind it | Reel | A comment | Pain first | Script in `week-2.md`. Amber: Pete's call |
+| Sun 13 | The whole climb. "Say you're £3,000 in the red. There's a front door at the end of this." The core offer in one reel. Pin it | Clear it and Build it | Reel | Follow | Pain first | Script in `week-2.md` |
 | Mon 14 | Payday. Ten minutes. Five numbers | See it | Carousel | Save | Result first | Script in `week-2.md` |
 | Wed 16 | "A money app that never asks for your bank login." | See it | Reel | Lead, BRICK | Contrarian | Script in `week-2.md`. **Only after the BRICK loop is tested** |
 
 One lead post a week. No goal twice in a row. No angle twice in a row.
 
-Sunday's post comes from the UK accounts scan: a couple and an uneven deposit was the breakout subject. See `../brain/sessions/2026-12-01-uk-money-accounts.md`. Vault·It has no joint or household view, so it runs as a question about whether to build one, not as a demo. With no tester requests yet, it is also the first build log.
+Sunday's post is the core offer: out of the red and into your home. It replaced a couples idea Pete turned down on 1 December.
 
 ## After these two weeks
 
@@ -54,7 +54,7 @@ The shot list at the end of `week-2.md`, plus three house builder screens for th
 
 ## Needs from Pete
 
-- A yes, no or changes on each script in `week-2.md`. Sunday the 13th is the one to look at.
+- A yes, no or changes on each script in `week-2.md`.
 - A yes, no or changes on the 7 December carousel at the end of `week-1.md`.
 
 ## Dates to check

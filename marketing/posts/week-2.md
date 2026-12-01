@@ -7,7 +7,7 @@ Facts are from `brain/proof.md` and the brand handover in this repo. The house f
 | Day | Post | Pillar | Goal |
 | --- | --- | --- | --- |
 | Fri 11 Dec | What a £24,000 deposit builds | Build it | Save |
-| Sun 13 Dec | Build log: two people, one deposit. Should I build it? | Behind it | A comment. A question post |
+| Sun 13 Dec | The whole climb: out of the red, into your home | Clear it and Build it | Follow |
 | Mon 14 Dec | Payday. Ten minutes. Five numbers | See it | Save |
 | Wed 16 Dec | No bank login | See it | Lead, with BRICK |
 
@@ -70,63 +70,83 @@ Two more to test against it:
 
 ---
 
-## Sun 13: build log. Two people, one deposit
+## Sun 13: the whole climb
 
-**Shape:** the dilemma, stopped before the answer. **Length:** about 30s. **Angle:** pain first.
+**Shape:** the demo with a caveat. **Length:** about 40s. **Angle:** pain first.
 
-This is a question post. Vault·It has no shared or household view today, and the reel says so.
+The core offer in one reel: out of the red, into your home. Pin it to the top of the profile once it is out.
 
-**Promise.** Their thing: your deposit, as a couple. A number: £20,000. What it asks: an opinion.
+**Promise.** Their thing: your debt and your home. A number: £3,000. What it asks: nothing.
 
 **Hook, picked**
 
 ```
-0.0s  The plot with foundations in. Two labels: "£20,000" and "£0".
-0.3s  First words: "One of you has £20,000 for the deposit."
-1.3s  £20,000 goes in. The walls race up, every brick, and the roof starts.
-      The claim lands: "One has nothing."
-3.0s  Hold on the house, roof half done.
+0.0s  The frame split by a ground line. Below it: three red blocks, pulsing.
+      Above it: the outline of a house, not yet built.
+      A chapter bar across the top: In the red, Clear, Build, Keys.
+0.3s  First words: "Say you're £3,000 in the red."
+1.3s  One cube lifts out of the red. One brick lands above the line.
+      The claim lands word by word: "There's a front door at the end of this."
+3.0s  "Here's the whole climb."
 CHECKS 1 ✓ 2 ✓ 3 ✓ 4 ✓ 5 ✓ 6 ✓ 7 ✓ 8 ✓
 ```
 
 Two more to test against it:
 
-- "Two people. One deposit. Whose bricks are these?"
-- "Should I build this? Two people, one house."
+- "If a house feels like someone else's life, watch this."
+- "Out of the red. Into your home. Here's what that actually looks like."
+
+**Boxes**
+
+| Box | Filled with |
+| --- | --- |
+| Who exactly | Someone in the red who wants a home of their own |
+| Their pain | A house feels like someone else's life |
+| More pain | You cannot see the way from here to there |
+| What others get wrong | Left out. We do not compare |
+| Why us | Left out. Kept for the founder reel |
+| Real proof | Both screens of the app, doing it |
+| What it does | Clears the red block by block, then builds brick by brick |
+| The feeling | You can see the way |
+| One action | Follow the build |
 
 **Beats**
 
 | # | Secs | Spoken | On screen text | Shown |
 | --- | --- | --- | --- | --- |
-| 1 | 0 to 4 | One of you has £20,000 for the deposit. One has nothing. | £20,000. £0 | £20,000 goes in. Walls up, roof started |
-| 2 | 4 to 9 | On this house, £20,000 lays every brick and starts the roof. Sample figures. | Every brick. Sample figures | The brick counter locked at 14,465 |
-| 3 | 9 to 14 | So whose house is it? I keep seeing that question. | Whose house is it? | The house, turning |
-| 4 | 14 to 19 | Right now Vault·It is one person's map. You can't share a house with someone. | One person's map, today | The single profile |
-| 5 | 19 to 24 | I could build a shared view. Two people, one house, and you see who laid what. | Two people. One house | A plain sketch card. Not a mock of the app |
-| 6 | 24 to 28 | Who owns what is for the two of you and a solicitor. I'd just draw the picture. | A question for a solicitor | The house |
-| 7 | 28 to 32 | Would you use it? Tell me in the comments. | Would you use it? | Compliance line at the foot |
+| 1 | 0 to 4 | Say you're £3,000 in the red. There's a front door at the end of this. Here's the whole climb. | £3,000 in the red. Sample figures | Red blocks below the line. House outline above |
+| 2 | 4 to 10 | When you're in the red, a house feels like someone else's life. Mostly because you can't see the way from here to there. | You can't see the way | The red blocks, close. "In the red" lit |
+| 3 | 10 to 12 | So here it is, on one screen. | The way | Both halves, wide |
+| 4 | 12 to 20 | First, the red. Every hundred pounds you pay off, a cube goes. Three blocks. Two. One. None. | Blocks: 3, 2, 1, 0 | Cubes and blocks lifting away. "Clear" lit |
+| 5 | 20 to 22 | Then you're above the line. | Above the line | The ground line, clear below |
+| 6 | 22 to 30 | Foundations. Then the bricks, 14,465 of them. Then the roof. | Foundations. 14,465 bricks. Roof | The house rising, sped up. "Build" lit |
+| 7 | 30 to 33 | Deposit done. Lights on. | Deposit done | The lights come on. "Keys" lit |
+| 8 | 33 to 37 | This is a map, not a promise. Sample figures, and estimates from the numbers you type in. | A map, not a promise | The finished frame |
+| 9 | 37 to 41 | Get out of the red and into your home. Follow, and watch it get built. | Get out of the red and into your home | The mark. Compliance line at the foot |
 
-Beat 5 must not look like a real screen. A feature that does not exist is never shown as if it does.
+Both halves are real screens: the net worth scene below, the house builder above, stacked in the edit. Label each one small in its corner so nobody takes it for a single screen.
 
 **Voice over**
 
-> One of you has £20,000 for the deposit. One has nothing. On this house, £20,000 lays every brick and starts the roof. Sample figures. So whose house is it? I keep seeing that question. Right now Vault·It is one person's map. You can't share a house with someone. I could build a shared view. Two people, one house, and you see who laid what. Who owns what is for the two of you and a solicitor. I'd just draw the picture. Would you use it? Tell me in the comments.
+> Say you're £3,000 in the red. There's a front door at the end of this. Here's the whole climb. When you're in the red, a house feels like someone else's life. Mostly because you can't see the way from here to there. So here it is, on one screen. First, the red. Every hundred pounds you pay off, a cube goes. Three blocks. Two. One. None. Then you're above the line. Foundations. Then the bricks, 14,465 of them. Then the roof. Deposit done. Lights on. This is a map, not a promise. Sample figures, and estimates from the numbers you type in. Get out of the red and into your home. Follow, and watch it get built.
 
 **Caption**
 
-> One of you has £20,000 for the deposit. One has nothing.
+> Out of the red and into your home. The whole climb, on one screen.
 >
-> Vault·It is one person's map today. I'm deciding whether to build a shared view for couples.
-> Would you use it? Tell me below. Testers decide what gets built.
+> Clear the red, block by block. Then build, brick by brick.
+> Sample figures: £3,000 of debt, then a £24,000 deposit on a £120,000 house. A map, not a promise.
 >
-> Sample figures shown. How a couple owns a home is a legal question, so speak to a solicitor before you buy.
+> Follow to watch it get built.
+>
+> If debt is getting on top of you, MoneyHelper, StepChange and National Debtline give free advice.
 > Not regulated by the FCA. Not financial advice.
 
-**First comment:** Couples: one pot, or yours and mine? #firsttimebuyer #housedeposit #buyingahouse #couplesmoney #buildinpublic
+**First comment:** Where are you on the climb: in the red, clearing, or building? #debtfreejourneyuk #firsttimebuyer #housedeposit #outofthered #moneyuk
 
-**Alt text:** A 3D house in the Vault·It app built to the roof by a single £20,000 deposit, with the question "whose house is it?"
+**Alt text:** Red blocks of debt clearing below a ground line, then a 3D house being built above it, in the Vault·It app.
 
-**Compliance: amber, for Pete.** It raises who owns what and does not answer it. It names a solicitor and gives no view. It says the shared view is not built and does not promise it. If you would rather not float a feature in public, swap this for reserve 2 in the calendar.
+**Compliance: green.** It shows the app's own stages, with sample figures and no timescale. It says outright that it is a map, not a promise. The free debt advice line is in. Check 14,465 against the screen.
 
 ---
 
@@ -228,7 +248,7 @@ Two more to test against it:
 ## Extra shots for session two
 
 1. The finished house un-building to the empty plot, then building again through each stage. Note the three amounts on screen.
-2. The plot with foundations in. Add £20,000 in one go.
+2. The net worth scene with £3,000 of debt, cleared down to nothing in one take. And the house builder as an outline, before any bricks.
 3. The sign up screen, start to finish.
 4. Settings: download and delete.
 5. Each of the five payday screens, with sample figures.

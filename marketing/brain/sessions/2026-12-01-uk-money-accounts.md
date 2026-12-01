@@ -57,7 +57,7 @@ For us, both stop before the answer. We draw the picture and ask the question. W
 
 On the sample house, £20,000 of a £24,000 deposit lays every brick and starts the roof. The last £4,000 finishes the roof tiles, the glass and the finish. Check on screen before use.
 
-Vault·It has no joint or household view. So the first idea runs as a build log question, "should I build a shared view?", not as a demo. See `posts/week-2.md`.
+Pete turned the first idea down on 1 December: Vault·It has no joint or household view and it is not the core offer. The slot went to "the whole climb" instead. See `posts/week-2.md`.
 
 ## What this cannot tell us
 
