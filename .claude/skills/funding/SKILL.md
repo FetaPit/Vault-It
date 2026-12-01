@@ -30,7 +30,7 @@ One job: get Vault-It the money in `docs/plans/INVESTOR_ROADMAP.md` (the non-dil
 
 **scan** (weekly, or on request). Read the Profile tab. Run `funding-scout` job 1. Apply its proposed changes to `docs/funding/SOURCES.md`. Add each GO or WATCH route to the Pipeline tab if it is not there. Reply with `brief`.
 
-**check `<link or list>`**. For a reel, post or newsletter: get the text (caption and transcript through a connector that can read it; if nothing can, ask the owner to paste it). Pull out every named programme. Run `funding-scout` job 2. Reply with a table of name, verdict, one-line reason, deadline. Say how many of the list were usable.
+**check `<link or list>`**. For a reel, post or newsletter: get the text (caption and transcript through a connector that can read it; if nothing can, ask the owner to paste it). Pull out every named programme. Run `funding-scout` job 2. If the scout could not open a funder's own page, read that page in the main session before replying, and correct the scan file. Reply with a table of name, verdict, one-line reason, deadline. Say how many of the list were usable.
 
 **qualify `<route>`**. Run `funding-scout` job 3. Reply GO, WATCH or NO first, then the gaps to close, then the hours and cost to apply. A NO goes in the Pipeline tab with its reason, so the same route is not looked at twice.
 
