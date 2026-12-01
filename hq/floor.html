@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vault·It floor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vault-it-tokens.css">
+<style>
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+h1{font-family:var(--font-display);font-weight:800;font-size:clamp(24px,5vw,36px);margin:2px 0 0;line-height:1.05}
+h1 i{font-style:normal;color:var(--teal)}
+button{font:inherit;color:var(--text);background:var(--rail-btn);border:1px solid var(--line2);border-radius:var(--r-pill);padding:8px 14px;cursor:pointer}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.stage{position:relative;margin-top:14px;border:1px solid var(--line2);border-radius:var(--r-card);background:var(--stage-bg);overflow:hidden}
+.stage::after{content:"";position:absolute;inset:0;background:var(--scan);background-size:var(--scan-size);pointer-events:none}
+canvas{display:block;width:100%;height:min(68vh,620px);min-height:380px;cursor:grab;touch-action:pan-y}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.count{border:1px solid var(--line2);border-radius:var(--r-tile);background:var(--surf);padding:10px 12px}
+.count b{display:block;font-family:var(--font-mono);font-size:22px;font-weight:400;color:var(--stat)}
+.count span{font-size:12px;color:var(--muted)}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid transparent}
+.card{margin-top:12px;border:1px solid var(--line2);border-radius:var(--r-card);background:var(--surf);padding:14px 16px}
+.card h2{font-family:var(--font-display);font-size:20px;margin:0 0 2px}
+.card .meta{font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.card p{margin:8px 0 0;line-height:1.45}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 0;font-size:14px}
+.card dt{color:var(--muted)}.card dd{margin:0}
+.warn{color:var(--amber)}.bad{color:var(--red)}
+.hint{color:var(--muted);font-size:13px;margin-top:10px}
+#err{color:var(--red);margin-top:12px}
+@media (max-width:560px){.counts{grid-template-columns:repeat(2,1fr)}canvas{height:78vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow" id="eyebrow">PT Live Design HQ</div>
+      <h1 id="title">Vault<i>·</i>It floor</h1>
+    </div>
+    <button id="theme" type="button" aria-pressed="false">Daylight</button>
+  </header>
+
+  <div class="stage"><canvas id="cv" tabindex="0" role="img" aria-label="A 3D drawing of the Vault·It floor. Every desk is listed below the drawing when selected."></canvas></div>
+
+  <div class="counts" id="counts"></div>
+
+  <div class="key" aria-label="Key">
+    <span><i class="sw" style="background:var(--teal)"></i>Agent</span>
+    <span><i class="sw" style="background:var(--gold)"></i>Person</span>
+    <span><i class="sw" style="background:var(--blue)"></i>Tool</span>
+    <span><i class="sw" style="border:1px dashed var(--muted)"></i>Vacant</span>
+    <span><i class="sw" style="border-color:var(--red)"></i>Blocked</span>
+    <span><i class="sw" style="background:var(--amber);border-radius:50%"></i>Open break</span>
+    <span><i class="sw" style="background:var(--surf);border-color:var(--gold)"></i>Sign: open role</span>
+  </div>
+
+  <div class="card" id="card" aria-live="polite">
+    <div class="meta">Select a desk</div>
+    <p>Tap a desk to see who sits there, what it does and what is stopping it. Drag to turn the floor.</p>
+  </div>
+  <div id="err" role="alert"></div>
+  <p class="hint">Drawn from <code>hq/floor.json</code> with the Vault·It 3D engine. A status is only what the file says. Nothing here is live yet.</p>
+</div>
+
+<script src="../vault-it-3d-engine.js"></script>
+<script>
+(function(){
+"use strict";
+var E=window.ViEngine,cv=document.getElementById("cv"),c=cv.getContext("2d");
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var st={yaw:-.5,pitch:.62,dist:300,zoom:1,ty:0,fit:.98};
+var cw=300,ch=200,dpr=1,idle=-9999,sel=null,FLOOR=null,DESKS=[],ZONES=[],hit=[];
+var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
+
+function pal(){return E.rootTheme()==="light"?
+  {agent:[41,123,118],person:[160,122,24],tool:[11,114,196],vacant:[92,107,109],red:[214,41,41],amber:[187,120,8],slab:[255,255,255],slabA:.7,grid:[0,127,123],gridA:.16,edge:[0,60,60],label:"rgba(11,31,34,.92)",sub:"rgba(63,86,88,.95)",sign:[255,246,221],signInk:"rgba(60,45,0,.95)",fa:.9,shMin:.62}:
+  {agent:[68,192,185],person:[232,197,106],tool:[100,181,246],vacant:[120,130,134],red:[224,92,92],amber:[245,158,11],slab:[10,26,28],slabA:.7,grid:[68,192,185],gridA:.2,edge:[255,255,255],label:"rgba(232,232,232,.95)",sub:"rgba(154,160,166,.95)",sign:[18,16,10],signInk:"rgba(232,197,106,.98)",fa:.78,shMin:.5}}
+function rgba(a,al){return "rgba("+(a[0]|0)+","+(a[1]|0)+","+(a[2]|0)+","+al.toFixed(3)+")"}
+function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+
+/* ---- layout: mapped departments get a grid of desks, unmapped ones get an empty bay ---- */
+var DX=20,DZ=24,COLS=5,UN=5,PORT=false;
+function layout(f){
+  DESKS=[];ZONES=[];sel=null;DX=PORT?32:20;COLS=PORT?2:5;UN=PORT?2:5;
+  var mapped=f.departments.filter(function(d){return d.mapped&&d.desks&&d.desks.length}),un=f.departments.filter(function(d){return !(d.mapped&&d.desks&&d.desks.length)});
+  var openBy={},roleBy={};
+  (f.breaks||[]).forEach(function(b){if(b.status==="open")(openBy[b.desk]=openBy[b.desk]||[]).push(b)});
+  (f.open_roles||[]).forEach(function(r){roleBy[r.desk]=r});
+  var z=0,width=COLS*DX+8;
+  mapped.forEach(function(d){
+    var rows=Math.ceil(d.desks.length/COLS),depth=rows*DZ+10;
+    ZONES.push({name:d.name,x0:-width/2,x1:width/2,z0:z,z1:z+depth,mapped:true});
+    d.desks.forEach(function(k,i){
+      var col=i%COLS,row=Math.floor(i/COLS);
+      DESKS.push({d:k,dept:d.name,x:(col-(COLS-1)/2)*DX,z:z+8+row*DZ+DZ/2-4,breaks:openBy[k.id]||[],fixed:(f.breaks||[]).filter(function(b){return b.desk===k.id&&b.status!=="open"}),role:roleBy[k.id]||null});
+    });
+    z+=depth+4;
+  });
+  if(un.length){var bw=width/UN,depth2=PORT?22:26,rws=Math.ceil(un.length/UN);
+    un.forEach(function(d,i){var cl=i%UN,rw=Math.floor(i/UN),last=rw===rws-1&&un.length%UN?un.length%UN:UN,w2=width/last;
+      ZONES.push({name:d.name,x0:-width/2+cl*w2+1.5,x1:-width/2+(cl+1)*w2-1.5,z0:z+rw*depth2+(rw?1.5:0),z1:z+(rw+1)*depth2,mapped:false})});
+    z+=depth2*rws}
+  var zc=z/2;ZONES.forEach(function(q){q.z0-=zc;q.z1-=zc});DESKS.forEach(function(k){k.z-=zc});
+  layout.w=width;layout.d=z;
+}
+
+/* ---- drawing, the same painter's method the engine uses for its £1,000 blocks ---- */
+function quad(P,q){c.beginPath();q.forEach(function(p,n){var s=P.pt(p[0],p[1],p[2]);if(n)c.lineTo(s[0],s[1]);else c.moveTo(s[0],s[1])});c.closePath()}
+function box(P,g,PL){
+  var x0=g.x-g.w/2,x1=g.x+g.w/2,y0=g.y,y1=g.y+g.h,z0=g.z-g.dp/2,z1=g.z+g.dp/2;
+  var F=[[[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1],[0,1,0]],[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]],[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]],[[x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0]],[[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0]]];
+  F.forEach(function(f){var n=f[4];if(((P.pos[0]-g.x)*n[0]+(P.pos[1]-(g.y+g.h/2))*n[1]+(P.pos[2]-g.z)*n[2])<=0)return;
+    var lt=Math.max(0,n[0]*LD[0]+n[1]*LD[1]+n[2]*LD[2]),sh=PL.shMin+(1-PL.shMin)*lt;
+    quad(P,f.slice(0,4));
+    if(g.fill>0){c.fillStyle=rgba([g.col[0]*sh,g.col[1]*sh,g.col[2]*sh],g.fill);c.fill()}
+    c.setLineDash(g.dash||[]);c.strokeStyle=rgba(g.edge||mix(g.col,PL.edge,.35),g.edgeA==null?.8:g.edgeA);c.lineWidth=g.lw||1;c.stroke();c.setLineDash([])});
+}
+function wrap(t,max){var w=t.split(" "),o=[],l="";w.forEach(function(x){if((l+" "+x).trim().length>max&&l){o.push(l);l=x}else l=(l+" "+x).trim()});if(l)o.push(l);return o}
+
+function render(ts){
+  var PL=pal(),P=new E.Proj(st,{x:0,y:0,w:cw,h:ch}),pulse=reduce?.6:.5+.5*Math.sin(ts*0.002244),W=layout.w,D=layout.d,i;
+  /* slab */
+  var slab=[[-W/2-4,0,-D/2-4],[W/2+4,0,-D/2-4],[W/2+4,0,D/2+4],[-W/2-4,0,D/2+4]];
+  box(P,{x:0,y:-2.5,z:0,w:W+8,dp:D+8,h:2.5,col:PL.slab,fill:PL.slabA,edge:PL.grid,edgeA:.55},PL);
+  quad(P,slab);c.fillStyle=rgba(PL.slab,PL.slabA);c.fill();
+  c.lineWidth=1;
+  for(i=-Math.floor(W/2/10);i<=Math.floor(W/2/10);i++){var A=P.pt(i*10,0,-D/2-4),B=P.pt(i*10,0,D/2+4);c.strokeStyle=rgba(PL.grid,PL.gridA*.6);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
+  for(i=-Math.floor(D/2/10);i<=Math.floor(D/2/10);i++){A=P.pt(-W/2-4,0,i*10);B=P.pt(W/2+4,0,i*10);c.strokeStyle=rgba(PL.grid,PL.gridA*.6);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
+  /* zones */
+  var lf=Math.max(9,Math.min(13,cw*.024));
+  ZONES.forEach(function(q){
+    quad(P,[[q.x0,0,q.z0],[q.x1,0,q.z0],[q.x1,0,q.z1],[q.x0,0,q.z1]]);
+    c.setLineDash(q.mapped?[]:[5,5]);c.strokeStyle=rgba(q.mapped?PL.agent:PL.vacant,q.mapped?.7:.75);c.lineWidth=q.mapped?1.4:1;c.stroke();c.setLineDash([]);
+    if(q.mapped){c.fillStyle=rgba(PL.agent,.05);c.fill()}
+    var m=P.pt((q.x0+q.x1)/2,0,q.mapped?q.z0+3.5:(q.z0+q.z1)/2);
+    c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="middle";
+    if(q.mapped){c.fillStyle=PL.sub;c.fillText(q.name.toUpperCase(),m[0],m[1])}
+    else{var ls=wrap(q.name.toUpperCase(),11),lh=lf*1.15;ls.forEach(function(s,n){c.fillStyle=PL.sub;c.fillText(s,m[0],m[1]+(n-(ls.length)/2)*lh)});
+      c.fillStyle=rgba(PL.vacant,.95);c.fillText("NOT MAPPED",m[0],m[1]+(ls.length/2+.2)*lh)}
+  });
+  /* desks, far to near */
+  var items=DESKS.map(function(k){k.dz=Math.hypot(P.pos[0]-k.x,P.pos[1],P.pos[2]-k.z);return k}).sort(function(a,b){return b.dz-a.dz});
+  hit=[];var late=[];
+  items.forEach(function(k){
+    var d=k.d,seat=d.seat,col=PL[seat]||PL.vacant,blocked=d.status==="blocked",ready=d.status==="ready",on=sel===k;
+    var fill=seat==="vacant"?0:(ready?PL.fa*.45:PL.fa);
+    /* the desk */
+    box(P,{x:k.x,y:0,z:k.z,w:13,dp:8,h:3.4,col:col,fill:seat==="vacant"?.06:fill*.55,dash:seat==="vacant"?[4,4]:null,edge:blocked?PL.red:(on?PL.edge:null),edgeA:blocked||on?1:.75,lw:blocked||on?1.8:1},PL);
+    /* who sits there */
+    if(seat==="agent")box(P,{x:k.x,y:3.4,z:k.z,w:5,dp:5,h:5+(ready?0:pulse*.6),col:col,fill:fill},PL);
+    else if(seat==="person")box(P,{x:k.x,y:3.4,z:k.z,w:3.6,dp:3.6,h:9,col:col,fill:fill},PL);
+    else if(seat==="tool")box(P,{x:k.x,y:3.4,z:k.z,w:8,dp:4,h:2.4,col:col,fill:fill},PL);
+    /* sign for an open role */
+    var top=seat==="vacant"?3.4:seat==="person"?12.4:9.4;
+    if(k.role)late.push(function(){var a=P.pt(k.x+4.5,3.4,k.z+2.2),b=P.pt(k.x+4.5,3.4+7,k.z+2.2);
+      c.strokeStyle=rgba(PL.person,.9);c.lineWidth=1.2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
+      var sf=Math.max(8,lf*.82),tx="HIRE: "+String(k.role.verdict).split(",")[0].toUpperCase();c.font=sf+"px 'Share Tech Mono',monospace";
+      var tw=c.measureText(tx).width+8;c.fillStyle=rgba(PL.sign,.95);c.strokeStyle=rgba(PL.person,.95);c.beginPath();c.rect(b[0]-tw/2,b[1]-sf-5,tw,sf+6);c.fill();c.stroke();
+      c.fillStyle=PL.signInk;c.textAlign="center";c.textBaseline="middle";c.fillText(tx,b[0],b[1]-sf/2-2)});
+    /* warning lights, one per open break */
+    k.breaks.forEach(function(_,n){var q=P.pt(k.x-4.5+n*3,top+4,k.z-2),r=Math.max(3,q[3]*1.1);
+      c.beginPath();c.arc(q[0],q[1],r*(1.6+pulse*1.4),0,Math.PI*2);c.fillStyle=rgba(PL.amber,.22*(1-pulse*.5));c.fill();
+      c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.fillStyle=rgba(PL.amber,.95);c.fill()});
+    /* label */
+    late.unshift(function(){var m=P.pt(k.x,0,k.z+7.2),ls=wrap(d.title,12);c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="top";
+    ls.forEach(function(s,n){c.fillStyle=on?rgba(PL.agent,1):PL.label;c.fillText(s,m[0],m[1]+n*lf*1.12)})});
+    var hc=P.pt(k.x,4,k.z);hit.push({k:k,x:hc[0],y:hc[1],r:Math.max(22,hc[3]*9)});
+  });
+  late.forEach(function(f){f()});
+}
+
+/* ---- the card under the drawing ---- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
+function show(k){
+  sel=k;var el=document.getElementById("card");
+  if(!k){el.innerHTML='<div class="meta">Select a desk</div><p>Tap a desk to see who sits there, what it does and what is stopping it. Drag to turn the floor.</p>';return}
+  var d=k.d,who=d.seat==="agent"?"Agent":d.seat==="person"?"Person":d.seat==="tool"?"Tool":"Vacant";
+  if(d.person){var p=(FLOOR.people||[]).filter(function(x){return x.id===d.person})[0];if(p)who+=": "+p.name}
+  if(d.covered_by){var q=(FLOOR.people||[]).filter(function(x){return x.id===d.covered_by})[0];who+=", covered by "+(q?q.name:d.covered_by)}
+  var h='<div class="meta">'+esc(k.dept)+'</div><h2>'+esc(d.title)+'</h2><p>'+esc(d.job)+'</p><dl>';
+  h+='<dt>Seat</dt><dd>'+esc(who)+'</dd>';
+  h+='<dt>Status</dt><dd class="'+(d.status==="blocked"?"bad":"")+'">'+esc(d.status||"not known")+'</dd>';
+  h+='<dt>Evidence</dt><dd>'+esc(d.evidence||"not known")+'</dd>';
+  if(d.skills)h+='<dt>Trained in</dt><dd>'+esc(d.skills.join(", "))+'</dd>';
+  if(d.uses)h+='<dt>Uses</dt><dd>'+esc(d.uses.join(". "))+'</dd>';
+  if(d.limit)h+='<dt>Limit</dt><dd>'+esc(d.limit)+'</dd>';
+  if(k.role)h+='<dt>Open role</dt><dd>'+esc(k.role.title)+'. Verdict: '+esc(k.role.verdict)+'. '+esc(k.role.plan)+'</dd>';
+  k.breaks.forEach(function(b){h+='<dt class="warn">Open break</dt><dd>'+esc(b.what)+'. Cause: '+esc(b.cause)+'. Fix: '+esc(b.fix)+'</dd>'});
+  k.fixed.forEach(function(b){h+='<dt>Fixed break</dt><dd>'+esc(b.what)+'. Fix: '+esc(b.fix)+'</dd>'});
+  el.innerHTML=h+'</dl>';
+}
+function counts(f){
+  var n={desks:DESKS.length,vacant:0,blocked:0,breaks:0};
+  DESKS.forEach(function(k){if(k.d.seat==="vacant")n.vacant++;if(k.d.status==="blocked")n.blocked++});
+  (f.breaks||[]).forEach(function(b){if(b.status==="open")n.breaks++});
+  var un=f.departments.filter(function(d){return !d.mapped}).length;
+  document.getElementById("counts").innerHTML=[[n.desks,"desks mapped"],[n.vacant,"vacant desks"],[n.breaks,"open breaks"],[un,"departments not mapped"]].map(function(x){return '<div class="count"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join("");
+}
+
+/* ---- loop, sizing, input ---- */
+function size(){var r=cv.getBoundingClientRect();cw=Math.max(2,r.width);ch=Math.max(2,r.height);dpr=Math.min(window.innerWidth<700?1.5:2,window.devicePixelRatio||1);cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
+  var portrait=cw<ch*1.05;if(portrait!==PORT||!size.done){PORT=portrait;st.dist=portrait?172:140;st.pitch=portrait?.85:.6;st.yaw=portrait?-.22:-.5;if(FLOOR){layout(FLOOR);show(null)}}size.done=true}
+function frame(ts){
+  if(!reduce&&!ob.isDrag()&&ts-idle>4000)st.yaw+=Math.sin(ts/5200)*.0006;
+  c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);if(FLOOR)render(ts);
+  if(!window.__still)requestAnimationFrame(frame);
+}
+var ob=E.orbit(cv,st,{touch:function(){idle=performance.now()}}),down=null;
+cv.addEventListener("pointerdown",function(e){down={x:e.clientX,y:e.clientY}});
+cv.addEventListener("pointerup",function(e){if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>6)return;
+  var r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,best=null,bd=1e9;
+  hit.forEach(function(h){var d=Math.hypot(h.x-mx,h.y-my);if(d<h.r&&d<bd){bd=d;best=h.k}});show(best)});
+cv.addEventListener("keydown",function(e){if(e.key==="Tab"||!DESKS.length)return;
+  if(e.key==="Enter"||e.key===" "){var i=sel?DESKS.indexOf(sel):-1;show(DESKS[(i+1)%DESKS.length]);e.preventDefault()}});
+document.getElementById("theme").addEventListener("click",function(){var l=E.rootTheme()==="light";document.documentElement.setAttribute("data-theme",l?"dark":"light");this.textContent=l?"Daylight":"Night";this.setAttribute("aria-pressed",String(!l))});
+if("ResizeObserver" in window)new ResizeObserver(size).observe(cv);else window.addEventListener("resize",size);
+size();
+
+fetch("floor.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(f){
+  FLOOR=f;layout(f);counts(f);
+  document.getElementById("eyebrow").textContent=f.building+" · Level "+f.level+" · updated "+f.updated;
+  window.__floor={desks:DESKS,show:show,st:st,render:function(){frame(performance.now())}};
+  requestAnimationFrame(frame);
+}).catch(function(e){document.getElementById("err").textContent="Could not read floor.json ("+e.message+"). Open this page through a web server, not as a file."});
+})();
+</script>
+</body>
+</html>
