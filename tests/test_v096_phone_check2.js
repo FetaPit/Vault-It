@@ -63,9 +63,9 @@ const seed = theme => {
     // 3. the house type strip
     const s = await p.evaluate(() => { const c = document.getElementById('hbt-chip'), sc = document.getElementById('house-scene').getBoundingClientRect(), cr = c.getBoundingClientRect(),
       sm = c.querySelector('.hbt-chip-txt small').getBoundingClientRect(), nm = c.querySelector('#hbt-chip-nm'), nr = nm.getBoundingClientRect(), tok = c.querySelector('.hbt-chip-tok').getBoundingClientRect();
-      return { top: cr.top - sc.top, left: cr.left - sc.left, oneLine: Math.abs((sm.top + sm.bottom) / 2 - (nr.top + nr.bottom) / 2) < 6, order: tok.right <= sm.left + 1 && sm.right <= nr.left,
+      return { top: cr.top - sc.top, left: cr.left - sc.left, toRight: sc.right - tok.right, wordsLeft: sm.right <= tok.left + 1 && nr.right <= tok.left + 1, oneLine: Math.abs((sm.top + sm.bottom) / 2 - (nr.top + nr.bottom) / 2) < 6, order: tok.right <= sm.left + 1 && sm.right <= nr.left,
         w: getComputedStyle(nm).fontWeight, col: getComputedStyle(nm).color, gold: getComputedStyle(c).getPropertyValue('--gold').trim(), tok: tok.width, slate: !!c.querySelector('.hbt-chip-sl'), h: cr.height }; });
-    ok(s.top <= 16 && s.left > 100 && s.oneLine, T + 'the home type runs along the top right (batch E): words then the pictogram at far right (' + JSON.stringify(s) + ')');
+    ok(s.top <= 16 && s.toRight <= 14 && s.wordsLeft && s.oneLine, T + 'the home type runs along the top right (batch E): words then the pictogram at far right (' + JSON.stringify(s) + ')');
     ok(s.w === '300', T + 'the type name is thin (weight ' + s.w + ')');
     ok(s.tok >= 40 && s.tok <= 50 && !s.slate && s.h >= 44, T + 'the icon is the circle alone, 25% bigger (' + s.tok + ' px), the strip keeps a 44 px tap height');
     await p.context().close();
