@@ -18,11 +18,20 @@
 
 A desk in `floor.json` points at its agent file and lists its skills, so the building and the team read the same thing.
 
+## The picture
+
+`floor.html` draws `floor.json` with the camera and block drawing from `vault-it-3d-engine.js`. Open it through a web server, not as a file. "Whole floor" shows every department. Pick a department to see its desks by name. Tap a desk for its job, evidence, open role and breaks.
+
+## What is mapped
+
+All six departments, 54 desks. Marketing was mapped by the marketing session. The other five were mapped on 1 December 2026 from a scan of past sessions, which read the latest pages of each transcript and not every word. A desk that says "not known" means nobody has confirmed its status.
+
+This repo is public. Where the evidence is private, the desk says the detail is in the private handover for that department, and nothing more.
+
 ## Not built yet
 
-- **A live pulse.** A hook on skill and agent calls can append a line to a log, and the building lights the desk that is working. Not wired.
-- **The other departments.** Product, support, finance, legal and operations are listed and not mapped.
-- **The picture.** Nothing draws this file yet.
+- **A live pulse.** A hook on skill and agent calls can append a line to a log, and the building lights the desk that is working. Not wired here.
+- **The tower.** One floor is drawn. Other ventures have no floor file yet.
 
 The shape of `floor.json` is a first proposal. Change it freely once HQ exists.
 

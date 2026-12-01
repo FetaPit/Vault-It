@@ -3,7 +3,7 @@
   "floor": "Vault·It",
   "level": 1,
   "updated": "2026-12-01",
-  "note": "First draft of the floor file. One per venture repo. The building stacks whatever floors it finds. The shape is a proposal and will change once HQ exists.",
+  "note": "Second draft. Marketing was mapped by the marketing session. The other five departments were mapped on 1 December 2026 from a scan of past sessions. Private detail stays in the private handovers.",
   "seats": {
     "agent": "An AI agent in .claude/agents, trained by skills in .claude/skills",
     "person": "A human",
@@ -14,7 +14,11 @@
     {
       "id": "pete",
       "name": "Pete Thickett",
-      "roles": ["Founder", "Voice", "Final approval on everything published"]
+      "roles": [
+        "Founder",
+        "Voice",
+        "Final approval on everything published"
+      ]
     }
   ],
   "departments": [
@@ -29,8 +33,14 @@
           "job": "Finds what is working and why",
           "seat": "agent",
           "agent": ".claude/agents/vi-strategist.md",
-          "skills": ["vi-research", "vi-brain"],
-          "uses": [".claude/skills/vi-research/reel_teardown.py", "Public Instagram scraper through Composio"],
+          "skills": [
+            "vi-research",
+            "vi-brain"
+          ],
+          "uses": [
+            ".claude/skills/vi-research/reel_teardown.py",
+            "Public Instagram scraper through Composio"
+          ],
           "status": "working",
           "evidence": "Ran live on 1 December 2026: two reel teardowns and a scan of UK money accounts"
         },
@@ -40,8 +50,16 @@
           "job": "Hooks, scripts, carousels, captions and emails in Pete's voice",
           "seat": "agent",
           "agent": ".claude/agents/vi-writer.md",
-          "skills": ["vi-hooks", "vi-reel", "vi-carousel", "vi-caption", "vi-email"],
-          "uses": ["marketing/brain"],
+          "skills": [
+            "vi-hooks",
+            "vi-reel",
+            "vi-carousel",
+            "vi-caption",
+            "vi-email"
+          ],
+          "uses": [
+            "marketing/brain"
+          ],
           "status": "working",
           "evidence": "Two weeks of posts and the welcome emails written on 1 December 2026"
         },
@@ -51,8 +69,12 @@
           "job": "Green, amber or red on everything before it is published",
           "seat": "agent",
           "agent": ".claude/agents/vi-compliance-officer.md",
-          "skills": ["vi-compliance"],
-          "uses": ["marketing/brain/proof.md"],
+          "skills": [
+            "vi-compliance"
+          ],
+          "uses": [
+            "marketing/brain/proof.md"
+          ],
           "status": "working",
           "evidence": "Every script in marketing/posts carries a verdict",
           "limit": "A checklist, not legal advice. See the open role for a qualified reviewer"
@@ -63,8 +85,14 @@
           "job": "Runs the pipeline, owns the calendar, publishes after approval",
           "seat": "agent",
           "agent": ".claude/agents/vi-producer.md",
-          "skills": ["vi-content-factory", "vi-calendar", "vi-lead-loop"],
-          "uses": ["Instagram through Composio, connected 1 December 2026"],
+          "skills": [
+            "vi-content-factory",
+            "vi-calendar",
+            "vi-lead-loop"
+          ],
+          "uses": [
+            "Instagram through Composio, connected 1 December 2026"
+          ],
           "status": "ready",
           "evidence": "Pipeline run once. Nothing published or scheduled yet"
         },
@@ -74,8 +102,13 @@
           "job": "Weekly readout and the path from view to plan chosen",
           "seat": "agent",
           "agent": ".claude/agents/vi-analyst.md",
-          "skills": ["vi-readout", "vi-brain"],
-          "uses": ["Instagram through Composio"],
+          "skills": [
+            "vi-readout",
+            "vi-brain"
+          ],
+          "uses": [
+            "Instagram through Composio"
+          ],
           "status": "ready",
           "evidence": "Starting point logged: 4 followers and 1 post on 1 December 2026. No readout run yet"
         },
@@ -122,11 +155,405 @@
         }
       ]
     },
-    { "id": "product", "name": "Product and engineering", "mapped": false },
-    { "id": "support", "name": "Support and testers", "mapped": false },
-    { "id": "finance", "name": "Finance", "mapped": false },
-    { "id": "legal", "name": "Legal and compliance", "mapped": false },
-    { "id": "operations", "name": "Operations", "mapped": false }
+    {
+      "id": "product",
+      "name": "Product and engineering",
+      "mapped": true,
+      "desks": [
+        {
+          "id": "version-coordinator",
+          "title": "Version coordinator",
+          "job": "Splits each version into build sessions, merges to the candidate branch, reads the tests, reports to Pete",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "Ran the v0.96 round, 30 November to 1 December 2026"
+        },
+        {
+          "id": "builders",
+          "title": "Builders",
+          "job": "One queue item each on its own branch: code, tests, screenshots",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "v0.96 build sessions, 30 November to 1 December 2026"
+        },
+        {
+          "id": "design-director",
+          "title": "Creative director",
+          "job": "Plans layouts and reviews every visual change in Night and Daylight",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "Reviewed the v0.96 changes. An upgrade to the agent is not merged",
+          "limit": "Sits with design and is used by every release"
+        },
+        {
+          "id": "qc-gate",
+          "title": "Quality check",
+          "job": "Checks evidence and rules before any app change is committed",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "Passes recorded on 19 November and 1 December 2026"
+        },
+        {
+          "id": "engine-owner",
+          "title": "3D engine and House Builder",
+          "job": "Owns the 3D engine, the viewports, the model library and upload limits",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "No standing owner. The work is done by one-off sessions"
+        },
+        {
+          "id": "test-runner",
+          "title": "Test runner",
+          "job": "Runs the test suite on every push",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Runs on every release. Some tests are flaky"
+        },
+        {
+          "id": "product-owner",
+          "title": "Product owner",
+          "job": "Decides what gets built and signs off each release on his phone",
+          "seat": "person",
+          "status": "working",
+          "evidence": "Every release waits on Pete",
+          "person": "pete"
+        },
+        {
+          "id": "onboarding",
+          "title": "Onboarding questions",
+          "job": "Keeps the sign-up questions right for each kind of user",
+          "seat": "agent",
+          "status": "blocked",
+          "evidence": "An export is drafted and waits on Pete, 29 November 2026"
+        }
+      ],
+      "source": "Scan of past sessions, 1 December 2026. Latest pages of each transcript, not every word"
+    },
+    {
+      "id": "support",
+      "name": "Support and testers",
+      "mapped": true,
+      "desks": [
+        {
+          "id": "feedback-intake",
+          "title": "Feedback intake",
+          "job": "Takes a tester's words and a picture of the screen from inside the app",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Feedback button on every screen, built November 2026"
+        },
+        {
+          "id": "help-centre",
+          "title": "Help centre",
+          "job": "Tour, questions and a help chat inside the app",
+          "seat": "tool",
+          "status": "not known",
+          "evidence": "Shipped. Never proven with a real account"
+        },
+        {
+          "id": "support-replies",
+          "title": "Support replies",
+          "job": "Answers testers, cancellations and data requests",
+          "seat": "person",
+          "status": "working",
+          "evidence": "Inferred: no session shows anyone but Pete replying",
+          "person": "pete"
+        },
+        {
+          "id": "comms-writer",
+          "title": "Comms writer",
+          "job": "Drafts Pete's emails and letters in his voice",
+          "seat": "agent",
+          "status": "blocked",
+          "evidence": "Not written. Waits on Pete's interview answers, 27 November 2026"
+        },
+        {
+          "id": "feedback-board",
+          "title": "Feedback triage and board",
+          "job": "One place for every tester report, with a status",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "A board was researched on 31 October 2026 and not set up"
+        },
+        {
+          "id": "tester-record",
+          "title": "Tester record",
+          "job": "Who the testers are, what they were promised and when free access ends",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "No single record exists"
+        },
+        {
+          "id": "tester-panel",
+          "title": "Stand-in tester panel",
+          "job": "Agent personas run the main journeys and report what a tester would trip on",
+          "seat": "agent",
+          "status": "ready",
+          "evidence": "Run once, 20 November 2026, against a local build"
+        },
+        {
+          "id": "device-checks",
+          "title": "Real-device checks",
+          "job": "Sign-in, install, offline and two-device sync on real phones",
+          "seat": "person",
+          "status": "not known",
+          "evidence": "Listed as still needed on 20 November 2026",
+          "person": "pete"
+        }
+      ],
+      "source": "Scan of past sessions, 1 December 2026. Latest pages of each transcript, not every word"
+    },
+    {
+      "id": "finance",
+      "name": "Finance",
+      "mapped": true,
+      "desks": [
+        {
+          "id": "bookkeeper",
+          "title": "Bookkeeper",
+          "job": "Keeps the ledger, loads statements and prepares lists for the accountant",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "Set up in November 2026"
+        },
+        {
+          "id": "ledger",
+          "title": "Ledger",
+          "job": "The record of business money",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "A private spreadsheet, set up 30 November 2026"
+        },
+        {
+          "id": "accountant",
+          "title": "Accountant",
+          "job": "Tax, VAT, company set-up and year end",
+          "seat": "person",
+          "status": "not known",
+          "evidence": "Not confirmed as appointed. Detail is in the private handover for this department"
+        },
+        {
+          "id": "payments",
+          "title": "Payments",
+          "job": "Prices, payment links, trials and the customer portal",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "In use. Changes need Pete's yes each time"
+        },
+        {
+          "id": "pricing-keeper",
+          "title": "Pricing and offer keeper",
+          "job": "Holds the one agreed price list and checks every page against it",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Nobody holds this. Sources have disagreed"
+        },
+        {
+          "id": "plan-keeper",
+          "title": "Business plan and model keeper",
+          "job": "One set of numbers across the plan, the model and the launch plan",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Detail is in the private handover for this department"
+        },
+        {
+          "id": "fundraising",
+          "title": "Fundraising",
+          "job": "Decks, evidence and funding routes",
+          "seat": "person",
+          "status": "working",
+          "evidence": "Active in November 2026",
+          "person": "pete"
+        },
+        {
+          "id": "billing-support",
+          "title": "Billing support",
+          "job": "Cancellations, refunds and trial reminders",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Cancelling is by email, per vault-it.co on 1 December 2026"
+        }
+      ],
+      "source": "Scan of past sessions, 1 December 2026. Latest pages of each transcript, not every word"
+    },
+    {
+      "id": "legal",
+      "name": "Legal and compliance",
+      "mapped": true,
+      "desks": [
+        {
+          "id": "company-secretary",
+          "title": "Company secretary",
+          "job": "Company set-up and filings",
+          "seat": "person",
+          "status": "not known",
+          "evidence": "Detail is in the private handover for this department",
+          "person": "pete"
+        },
+        {
+          "id": "solicitor",
+          "title": "Solicitor",
+          "job": "Terms, agreements and round documents",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "No solicitor is named in any session"
+        },
+        {
+          "id": "ip-adviser",
+          "title": "IP adviser",
+          "job": "Trade marks and ownership of the code, engine and brand",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Detail is in the private handover for this department"
+        },
+        {
+          "id": "contracts",
+          "title": "Contracts and e-signing",
+          "job": "Drafts, sends and tracks agreements",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Used for NDA drafts in November 2026"
+        },
+        {
+          "id": "data-protection",
+          "title": "Data protection lead",
+          "job": "Privacy notice, supplier register, retention and incidents",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Detail is in the private handover for this department"
+        },
+        {
+          "id": "security",
+          "title": "Security",
+          "job": "Scans, findings and the security report address",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Set up 29 November 2026. Fixes built, not released"
+        },
+        {
+          "id": "pen-tester",
+          "title": "Pen tester",
+          "job": "An independent test before any trust claim",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Noted as an option. Not booked"
+        },
+        {
+          "id": "trust-centre",
+          "title": "Trust centre",
+          "job": "Keeps the public trust page true to the facts",
+          "seat": "agent",
+          "status": "blocked",
+          "evidence": "A draft was built on 30 November 2026 and waits on Pete"
+        }
+      ],
+      "source": "Scan of past sessions, 1 December 2026. Latest pages of each transcript, not every word"
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "mapped": true,
+      "desks": [
+        {
+          "id": "coordinator",
+          "title": "Coordinator",
+          "job": "Takes Pete's asks, keeps the queue, routes work and reports back",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "The exec assistant home session, active 1 December 2026"
+        },
+        {
+          "id": "coo",
+          "title": "Chief operating officer",
+          "job": "Launch check-ins, priorities and release decisions set out for Pete",
+          "seat": "agent",
+          "status": "not known",
+          "evidence": "Last seen working 16 November 2026"
+        },
+        {
+          "id": "release-manager",
+          "title": "Release manager",
+          "job": "Reads the tests on the exact commit, freezes it and writes Pete's phone steps",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "v0.96 release session, 1 December 2026"
+        },
+        {
+          "id": "production-release",
+          "title": "Production release",
+          "job": "Phone sign-off, the merge to production and rollback",
+          "seat": "person",
+          "status": "working",
+          "evidence": "Only Pete releases",
+          "person": "pete"
+        },
+        {
+          "id": "queue-keeper",
+          "title": "Queue keeper",
+          "job": "Go, stop or add before work starts. Catches duplicate claims",
+          "seat": "agent",
+          "status": "working",
+          "evidence": "17 and 29 November 2026"
+        },
+        {
+          "id": "business-board",
+          "title": "Business board",
+          "job": "Shows the ventures and the queue",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Venture Control. Its task sync waits on one key"
+        },
+        {
+          "id": "status-board",
+          "title": "Agent status board",
+          "job": "Shows which session is working, waiting or done",
+          "seat": "tool",
+          "status": "blocked",
+          "evidence": "Built. Waits on one hosting setting, 29 November 2026"
+        },
+        {
+          "id": "hosting",
+          "title": "Hosting and deploys",
+          "job": "Builds previews and deploys production on merge",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Every release"
+        },
+        {
+          "id": "database",
+          "title": "Database and sign-in",
+          "job": "Accounts, saved data and server functions",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "Decision on 29 November 2026 to keep it"
+        },
+        {
+          "id": "error-watch",
+          "title": "Error watch",
+          "job": "Reports app errors",
+          "seat": "tool",
+          "status": "working",
+          "evidence": "17 November 2026"
+        },
+        {
+          "id": "housekeeping",
+          "title": "Session housekeeping",
+          "job": "Archives finished sessions and closes stale ones",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Done by hand twice in November 2026"
+        },
+        {
+          "id": "connector-health",
+          "title": "Connector and sign-in health",
+          "job": "Keeps the connectors and the laptop link signed in",
+          "seat": "vacant",
+          "status": "not known",
+          "evidence": "Six stalls between 27 October and 29 November 2026"
+        }
+      ],
+      "source": "Scan of past sessions, 1 December 2026. Latest pages of each transcript, not every word"
+    }
   ],
   "hiring_rule": {
     "agent": "The work repeats, the result can be checked, and a wrong first draft harms nobody",
@@ -162,6 +589,69 @@
       "verdict": "person",
       "plan": "A qualified reviewer, a few hours when needed: before paid ads, creator deals, or anything naming a regulated product",
       "why": "It needs judgement someone is accountable for. The agent is a checklist"
+    },
+    {
+      "desk": "engine-owner",
+      "title": "3D engine owner",
+      "verdict": "agent",
+      "plan": "A standing agent trained on the engine. It would also own the reel renderer",
+      "why": "The work repeats and the result can be checked on screen"
+    },
+    {
+      "desk": "feedback-board",
+      "title": "Feedback board",
+      "verdict": "tool",
+      "plan": "One board for tester reports. Pete picks it",
+      "why": "A solved problem someone already rents out"
+    },
+    {
+      "desk": "tester-record",
+      "title": "Tester record keeper",
+      "verdict": "agent",
+      "plan": "One private record of testers and what each was promised",
+      "why": "The work repeats and can be checked against the database"
+    },
+    {
+      "desk": "pricing-keeper",
+      "title": "Pricing keeper",
+      "verdict": "agent",
+      "plan": "One agreed price list, and a check of every page against it before release",
+      "why": "The check repeats and a wrong first draft harms nobody"
+    },
+    {
+      "desk": "solicitor",
+      "title": "Solicitor",
+      "verdict": "person",
+      "plan": "A few hours when needed",
+      "why": "It needs a licence and someone accountable"
+    },
+    {
+      "desk": "ip-adviser",
+      "title": "IP adviser",
+      "verdict": "person",
+      "plan": "A qualified adviser",
+      "why": "It needs a licence and someone accountable"
+    },
+    {
+      "desk": "data-protection",
+      "title": "Data protection lead",
+      "verdict": "person",
+      "plan": "A person accountable, helped by an agent that keeps the registers",
+      "why": "Someone must be accountable"
+    },
+    {
+      "desk": "housekeeping",
+      "title": "Session housekeeper",
+      "verdict": "agent",
+      "plan": "A weekly pass that lists finished and stale sessions for Pete to archive",
+      "why": "The work repeats and the result can be checked"
+    },
+    {
+      "desk": "connector-health",
+      "title": "Connector health check",
+      "verdict": "agent",
+      "plan": "A check at the start of each day that every connector answers",
+      "why": "The work repeats and the result can be checked"
     }
   ],
   "breaks": [
@@ -218,7 +708,55 @@
       "desk": "producer",
       "what": "The team could not open the HQ repo",
       "cause": "This session is only allowed to read the Vault-It repo",
-      "fix": "Start a session with the HQ repo attached",
+      "fix": "The HQ repo was attached to the new session on 1 December 2026",
+      "status": "fixed"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "connector-health",
+      "what": "Work stalled six times on an expired sign-in or a connector that needed reconnecting",
+      "cause": "Nobody checks the connections before work starts",
+      "fix": "See the open role for a connector health check",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "queue-keeper",
+      "what": "Two sessions were started for one job at least eight times",
+      "cause": "Sessions are started from a phone without a check of what is already running",
+      "fix": "The queue check before every start",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "coordinator",
+      "what": "A go passed on from another session was refused, so the work never ran",
+      "cause": "A session only accepts approval from Pete himself",
+      "fix": "Pete gives the yes in the session that needs it",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "test-runner",
+      "what": "Flaky tests turn a release red",
+      "cause": "Named unstable tests, and old tests that fail after a rule changes",
+      "fix": "Fix or quarantine review by a build session, with Pete's yes",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "tester-panel",
+      "what": "Four findings from the stand-in tester run were not confirmed fixed",
+      "cause": "No desk owns tester findings",
+      "fix": "See the open role for a feedback board",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "pricing-keeper",
+      "what": "Price lists have differed between sources",
+      "cause": "Nobody holds the one agreed list",
+      "fix": "See the open role for a pricing keeper",
       "status": "open"
     }
   ]

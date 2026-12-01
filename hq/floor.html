@@ -21,6 +21,10 @@ button:focus-visible,canvas:focus-visible{outline:2px solid var(--teal);outline-
 .stage{position:relative;margin-top:14px;border:1px solid var(--line2);border-radius:var(--r-card);background:var(--stage-bg);overflow:hidden}
 .stage::after{content:"";position:absolute;inset:0;background:var(--scan);background-size:var(--scan-size);pointer-events:none}
 canvas{display:block;width:100%;height:min(68vh,620px);min-height:380px;cursor:grab;touch-action:pan-y}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tabs button{font-size:14px;padding:7px 12px}
+.tabs button[aria-selected="true"]{background:var(--teal);color:var(--on-teal);border-color:var(--teal)}
+.stage{margin-top:10px}
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .count{border:1px solid var(--line2);border-radius:var(--r-tile);background:var(--surf);padding:10px 12px}
 .count b{display:block;font-family:var(--font-mono);font-size:22px;font-weight:400;color:var(--stat)}
@@ -50,6 +54,8 @@ canvas{display:block;width:100%;height:min(68vh,620px);min-height:380px;cursor:g
     <button id="theme" type="button" aria-pressed="false">Daylight</button>
   </header>
 
+  <div class="tabs" id="tabs" role="tablist" aria-label="Department"></div>
+
   <div class="stage"><canvas id="cv" tabindex="0" role="img" aria-label="A 3D drawing of the Vault·It floor. Every desk is listed below the drawing when selected."></canvas></div>
 
   <div class="counts" id="counts"></div>
@@ -66,7 +72,7 @@ canvas{display:block;width:100%;height:min(68vh,620px);min-height:380px;cursor:g
 
   <div class="card" id="card" aria-live="polite">
     <div class="meta">Select a desk</div>
-    <p>Tap a desk to see who sits there, what it does and what is stopping it. Drag to turn the floor.</p>
+    <p>Pick a department to see its desks by name. Tap a desk to see who sits there, what it does and what is stopping it. Drag to turn the floor.</p>
   </div>
   <div id="err" role="alert"></div>
   <p class="hint">Drawn from <code>hq/floor.json</code> with the Vault·It 3D engine. A status is only what the file says. Nothing here is live yet.</p>
@@ -89,29 +95,35 @@ function rgba(a,al){return "rgba("+(a[0]|0)+","+(a[1]|0)+","+(a[2]|0)+","+al.toF
 function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 
 /* ---- layout: mapped departments get a grid of desks, unmapped ones get an empty bay ---- */
-var DX=20,DZ=24,COLS=5,UN=5,PORT=false;
+var DX=20,DZ=24,COLS=5,PORT=false,VIEW="all",LABELS=false;
 function layout(f){
-  DESKS=[];ZONES=[];sel=null;DX=PORT?32:20;COLS=PORT?2:5;UN=PORT?2:5;
-  var mapped=f.departments.filter(function(d){return d.mapped&&d.desks&&d.desks.length}),un=f.departments.filter(function(d){return !(d.mapped&&d.desks&&d.desks.length)});
+  DESKS=[];ZONES=[];sel=null;
+  var all=VIEW==="all",deps=f.departments.filter(function(d){return all||d.id===VIEW});
+  LABELS=!all;DX=all?20:(PORT?32:22);COLS=all?(PORT?3:4):(PORT?2:5);
+  var ZC=all?(PORT?2:3):1,GAP=6,zw=COLS*DX+8;
   var openBy={},roleBy={};
   (f.breaks||[]).forEach(function(b){if(b.status==="open")(openBy[b.desk]=openBy[b.desk]||[]).push(b)});
   (f.open_roles||[]).forEach(function(r){roleBy[r.desk]=r});
-  var z=0,width=COLS*DX+8;
-  mapped.forEach(function(d){
-    var rows=Math.ceil(d.desks.length/COLS),depth=rows*DZ+10;
-    ZONES.push({name:d.name,x0:-width/2,x1:width/2,z0:z,z1:z+depth,mapped:true});
-    d.desks.forEach(function(k,i){
-      var col=i%COLS,row=Math.floor(i/COLS);
-      DESKS.push({d:k,dept:d.name,x:(col-(COLS-1)/2)*DX,z:z+8+row*DZ+DZ/2-4,breaks:openBy[k.id]||[],fixed:(f.breaks||[]).filter(function(b){return b.desk===k.id&&b.status!=="open"}),role:roleBy[k.id]||null});
+  var W=ZC*zw+(ZC-1)*GAP,z=0,i,j;
+  for(i=0;i<deps.length;i+=ZC){
+    var row=deps.slice(i,i+ZC),depth=0;
+    row.forEach(function(d){var n=(d.desks||[]).length;depth=Math.max(depth,n?Math.ceil(n/COLS)*DZ+10:26)});
+    row.forEach(function(d,j){
+      var x0=-W/2+j*(zw+GAP),desks=d.desks||[];
+      ZONES.push({id:d.id,name:d.name,n:desks.length,x0:x0,x1:x0+zw,z0:z,z1:z+depth,mapped:!!desks.length});
+      desks.forEach(function(k,n){var col=n%COLS,r=Math.floor(n/COLS);
+        DESKS.push({d:k,dept:d.name,x:x0+4+DX/2+col*DX,z:z+8+r*DZ+DZ/2-4,breaks:openBy[k.id]||[],fixed:(f.breaks||[]).filter(function(b){return b.desk===k.id&&b.status!=="open"}),role:roleBy[k.id]||null})});
     });
-    z+=depth+4;
-  });
-  if(un.length){var bw=width/UN,depth2=PORT?22:26,rws=Math.ceil(un.length/UN);
-    un.forEach(function(d,i){var cl=i%UN,rw=Math.floor(i/UN),last=rw===rws-1&&un.length%UN?un.length%UN:UN,w2=width/last;
-      ZONES.push({name:d.name,x0:-width/2+cl*w2+1.5,x1:-width/2+(cl+1)*w2-1.5,z0:z+rw*depth2+(rw?1.5:0),z1:z+(rw+1)*depth2,mapped:false})});
-    z+=depth2*rws}
-  var zc=z/2;ZONES.forEach(function(q){q.z0-=zc;q.z1-=zc});DESKS.forEach(function(k){k.z-=zc});
-  layout.w=width;layout.d=z;
+    z+=depth+GAP;
+  }
+  z-=GAP;var zc=z/2;ZONES.forEach(function(q){q.z0-=zc;q.z1-=zc});DESKS.forEach(function(k){k.z-=zc});
+  layout.w=W;layout.d=z;fit();
+}
+function fit(){
+  var W=layout.w+8,D=layout.d+8;st.pitch=PORT?.85:.62;st.yaw=PORT?-.2:(VIEW==="all"?-.32:-.5);
+  var focal=Math.min(ch,cw*st.fit)/2/Math.tan(19*Math.PI/180),cy=Math.abs(Math.cos(st.yaw)),sy=Math.abs(Math.sin(st.yaw));
+  var sw=W*cy+D*sy,sd=(W*sy+D*cy)*Math.sin(st.pitch)+16;
+  st.dist=focal/Math.min(cw*.8/sw,ch*.72/sd);st.shiftY=PORT?-.13:-.06;
 }
 
 /* ---- drawing, the same painter's method the engine uses for its £1,000 blocks ---- */
@@ -138,15 +150,18 @@ function render(ts){
   for(i=-Math.floor(D/2/10);i<=Math.floor(D/2/10);i++){A=P.pt(-W/2-4,0,i*10);B=P.pt(W/2+4,0,i*10);c.strokeStyle=rgba(PL.grid,PL.gridA*.6);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
   /* zones */
   var lf=Math.max(9,Math.min(13,cw*.024));
+  var zl=[];
   ZONES.forEach(function(q){
     quad(P,[[q.x0,0,q.z0],[q.x1,0,q.z0],[q.x1,0,q.z1],[q.x0,0,q.z1]]);
     c.setLineDash(q.mapped?[]:[5,5]);c.strokeStyle=rgba(q.mapped?PL.agent:PL.vacant,q.mapped?.7:.75);c.lineWidth=q.mapped?1.4:1;c.stroke();c.setLineDash([]);
     if(q.mapped){c.fillStyle=rgba(PL.agent,.05);c.fill()}
+    zl.push(function(){
     var m=P.pt((q.x0+q.x1)/2,0,q.mapped?q.z0+3.5:(q.z0+q.z1)/2);
     c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="middle";
-    if(q.mapped){c.fillStyle=PL.sub;c.fillText(q.name.toUpperCase(),m[0],m[1])}
+    if(q.mapped){var zt=q.name.toUpperCase()+(LABELS?"":" · "+q.n);if(!LABELS){var zw2=c.measureText(zt).width+10;c.fillStyle=rgba(PL.slab,.85);c.fillRect(m[0]-zw2/2,m[1]-lf*.75,zw2,lf*1.5)}c.fillStyle=LABELS?PL.sub:PL.label;c.fillText(zt,m[0],m[1])}
     else{var ls=wrap(q.name.toUpperCase(),11),lh=lf*1.15;ls.forEach(function(s,n){c.fillStyle=PL.sub;c.fillText(s,m[0],m[1]+(n-(ls.length)/2)*lh)});
       c.fillStyle=rgba(PL.vacant,.95);c.fillText("NOT MAPPED",m[0],m[1]+(ls.length/2+.2)*lh)}
+    });
   });
   /* desks, far to near */
   var items=DESKS.map(function(k){k.dz=Math.hypot(P.pos[0]-k.x,P.pos[1],P.pos[2]-k.z);return k}).sort(function(a,b){return b.dz-a.dz});
@@ -162,7 +177,7 @@ function render(ts){
     else if(seat==="tool")box(P,{x:k.x,y:3.4,z:k.z,w:8,dp:4,h:2.4,col:col,fill:fill},PL);
     /* sign for an open role */
     var top=seat==="vacant"?3.4:seat==="person"?12.4:9.4;
-    if(k.role)late.push(function(){var a=P.pt(k.x+4.5,3.4,k.z+2.2),b=P.pt(k.x+4.5,3.4+7,k.z+2.2);
+    if(k.role&&LABELS)late.push(function(){var a=P.pt(k.x+4.5,3.4,k.z+2.2),b=P.pt(k.x+4.5,3.4+7,k.z+2.2);
       c.strokeStyle=rgba(PL.person,.9);c.lineWidth=1.2;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();
       var sf=Math.max(8,lf*.82),tx="HIRE: "+String(k.role.verdict).split(",")[0].toUpperCase();c.font=sf+"px 'Share Tech Mono',monospace";
       var tw=c.measureText(tx).width+8;c.fillStyle=rgba(PL.sign,.95);c.strokeStyle=rgba(PL.person,.95);c.beginPath();c.rect(b[0]-tw/2,b[1]-sf-5,tw,sf+6);c.fill();c.stroke();
@@ -172,11 +187,11 @@ function render(ts){
       c.beginPath();c.arc(q[0],q[1],r*(1.6+pulse*1.4),0,Math.PI*2);c.fillStyle=rgba(PL.amber,.22*(1-pulse*.5));c.fill();
       c.beginPath();c.arc(q[0],q[1],r,0,Math.PI*2);c.fillStyle=rgba(PL.amber,.95);c.fill()});
     /* label */
-    late.unshift(function(){var m=P.pt(k.x,0,k.z+7.2),ls=wrap(d.title,12);c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="top";
+    if(LABELS||on)late.unshift(function(){var m=P.pt(k.x,0,k.z+7.2),ls=wrap(d.title,12);c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="top";
     ls.forEach(function(s,n){c.fillStyle=on?rgba(PL.agent,1):PL.label;c.fillText(s,m[0],m[1]+n*lf*1.12)})});
     var hc=P.pt(k.x,4,k.z);hit.push({k:k,x:hc[0],y:hc[1],r:Math.max(22,hc[3]*9)});
   });
-  late.forEach(function(f){f()});
+  late.forEach(function(f){f()});zl.forEach(function(f){f()});
 }
 
 /* ---- the card under the drawing ---- */
@@ -199,6 +214,11 @@ function show(k){
   k.fixed.forEach(function(b){h+='<dt>Fixed break</dt><dd>'+esc(b.what)+'. Fix: '+esc(b.fix)+'</dd>'});
   el.innerHTML=h+'</dl>';
 }
+function tabs(f){
+  var el=document.getElementById("tabs");
+  el.innerHTML=[{id:"all",name:"Whole floor"}].concat(f.departments).map(function(d){return '<button type="button" role="tab" data-v="'+esc(d.id)+'" aria-selected="'+(VIEW===d.id)+'">'+esc(d.name)+'</button>'}).join("");
+  el.onclick=function(e){var b=e.target.closest("button");if(!b)return;VIEW=b.getAttribute("data-v");layout(FLOOR);show(null);tabs(FLOOR)};
+}
 function counts(f){
   var n={desks:DESKS.length,vacant:0,blocked:0,breaks:0};
   DESKS.forEach(function(k){if(k.d.seat==="vacant")n.vacant++;if(k.d.status==="blocked")n.blocked++});
@@ -209,7 +229,7 @@ function counts(f){
 
 /* ---- loop, sizing, input ---- */
 function size(){var r=cv.getBoundingClientRect();cw=Math.max(2,r.width);ch=Math.max(2,r.height);dpr=Math.min(window.innerWidth<700?1.5:2,window.devicePixelRatio||1);cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
-  var portrait=cw<ch*1.05;if(portrait!==PORT||!size.done){PORT=portrait;st.dist=portrait?172:140;st.pitch=portrait?.85:.6;st.yaw=portrait?-.22:-.5;if(FLOOR){layout(FLOOR);show(null)}}size.done=true}
+  var portrait=cw<ch*1.05,first=!size.done;size.done=true;if(portrait!==PORT||first){PORT=portrait;if(FLOOR){layout(FLOOR);show(null)}}else if(FLOOR)fit()}
 function frame(ts){
   if(!reduce&&!ob.isDrag()&&ts-idle>4000)st.yaw+=Math.sin(ts/5200)*.0006;
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,cw,ch);if(FLOOR)render(ts);
@@ -227,9 +247,9 @@ if("ResizeObserver" in window)new ResizeObserver(size).observe(cv);else window.a
 size();
 
 fetch("floor.json").then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(f){
-  FLOOR=f;layout(f);counts(f);
+  FLOOR=f;layout(f);counts(f);tabs(f);
   document.getElementById("eyebrow").textContent=f.building+" · Level "+f.level+" · updated "+f.updated;
-  window.__floor={desks:DESKS,show:show,st:st,render:function(){frame(performance.now())}};
+  window.__floor={get desks(){return DESKS},view:function(v){VIEW=v;layout(FLOOR);show(null);tabs(FLOOR)},show:show,st:st,render:function(){frame(performance.now())}};
   requestAnimationFrame(frame);
 }).catch(function(e){document.getElementById("err").textContent="Could not read floor.json ("+e.message+"). Open this page through a web server, not as a file."});
 })();
