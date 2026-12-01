@@ -2,12 +2,14 @@
 
 Research and plan only. Written 1 Dec 2026 by a cloud Research session. No app code, deploys, accounts, purchases, Supabase changes or secrets were touched. The switch itself starts only after v0.96 is live.
 
+**Update 1 Dec 2026:** the owner answered all 14 decisions (section 11). Connector setup for the three chosen groups is in section 7.1 and the migration plan in section 9 now matches. The trial starts the day after v0.96 is live.
+
 Owner's ask (1 Dec 2026): "Prepare after we push version 0.96 to move to a cursor workflow and research on how we can optimize our current workflow and stack and connect to software, agents, etc. with cursor."
 
 ## How to read the evidence
 
 - Every claim carries a source tag like [S3] (list at the end) and the date it was read: **1 Dec 2026** unless stated.
-- `cursor.com` is not reachable from the cloud session's network (the fetch failed to resolve). The Cursor pages were read through the Exa fetch connector instead, which reads the live page. Anything from a forum, blog or search snippet is marked **THIRD-PARTY** and anything I could not check is marked **UNVERIFIED**.
+- `cursor.com` was not reachable from the cloud session's network on the first pass, so the Cursor pages were read through the Exa fetch connector, which reads the live page. **Direct re-check, 1 Dec 2026 (after the owner allowed `cursor.com`):** `cursor.com/help/account-and-billing/pricing.md` answers `308 Permanent Redirect` to `docs.grok.com/build/agents-window/help/account-and-billing/pricing.md`, and `docs.cursor.com` redirects the same way. `docs.grok.com` is still refused by the session's proxy (HTTP 403), so the pricing and plan claims could not be re-read at the source. They stand as read through Exa earlier the same day, and **nothing was found to correct**. The redirect itself backs the rebrand note in section 1: Cursor's help and docs now live under Grok's domain. To finish the check, allow `docs.grok.com` and `grok.com` (decision 13 follow-up, section 11). Anything from a forum, blog or search snippet is marked **THIRD-PARTY** and anything I could not check is marked **UNVERIFIED**.
 - Where there is no data in the repo or on the vendor page, the line says **MISSING**. Nothing is guessed.
 - Cursor changes fast. Section 1 lists what changed under our feet this week. Re-read the pricing page on the day you pay.
 
@@ -21,7 +23,7 @@ Owner's ask (1 Dec 2026): "Prepare after we push version 0.96 to move to a curso
 2. **Pricing changed.** Cursor's own pricing page now says it is "part of The X Subscription, one subscription for Grok, Cursor, and X" [S1]. New plans: Free, Plus $8, Premium $30, Super $100, Ultra $200 a month, and Teams at $30, $100 or $200 a seat. Third-party models such as Claude are **not** on Free or Plus. From Premium up they are billed at API list price from prepaid credit [S1, S2]. The old plans (Hobby, Pro $20, Pro+ $60, Ultra $200, Teams $40 and $120) keep working for people who already had them [S1]. Some Cursor docs pages now call the product "Grok Build" [S2]. Check what you actually hold on the billing page before deciding anything.
 3. **Privacy terms depend on the plan.** Privacy Mode gives zero data retention with model providers [S11, S28 snippet]. But "If you are on an individual plan, the DPA does not apply" [S11]. For a UK fintech that is a decision for you (decision 8), even though only code, not user data, goes to Cursor.
 
-**What it costs.** The Claude Code extension inside Cursor uses the Claude plan you already pay for [S13], so adding Cursor Free costs $0 extra. A Cursor plan only matters if you want Cursor's own agent with Claude models (Premium, $30 a month plus credit at API rates) or its cloud agents. The comparison with your current Claude spend is **MISSING**: the repo holds no Claude plan price or usage figures (section 6).
+**What it costs.** The Claude Code extension inside Cursor uses the Claude plan you already pay for [S13], so adding Cursor Free costs $0 extra. A Cursor plan only matters if you want Cursor's own agent with Claude models (Premium, $30 a month plus credit at API rates) or its cloud agents. The owner chose the **Free plan** (decision 1), so the Cursor cost is $0. The comparison with your current Claude spend is **MISSING**: the repo holds no Claude plan price or usage figures (section 6).
 
 **What the owner gains.** A visual diff and file view beside Claude Code, one-click tasks for the phone check and tests, fewer MCP tokens, one rulebook that every tool reads, and a QC gate that cannot be bypassed by choosing a different tool. Rollback is trivial: Claude Code in Git Bash keeps working untouched.
 
@@ -50,7 +52,7 @@ Legend: **Keep** in Claude Code. **Carry** works in Cursor with a small change. 
 | Our thing | In Cursor | Verdict |
 | --- | --- | --- |
 | `CLAUDE.md` (source of truth) | Read as rules by Cursor [S25, THIRD-PARTY]. Generated `AGENTS.md` is read too [S5] | **Carry** with one source and a drift test (section 4) |
-| `AGENTS.md`, `opencode.json`, `tools/build_agents_md.js`, `tests/test_agents_md.js` (branch `claude/agnostic-harness`, commit 39d3a121, not yet in `brand-rollout`) | Already built: `AGENTS.md` is generated from `CLAUDE.md` with a "not Claude Code" preamble and a drift test in the server suite | **Carry**: merge it (decision 7) |
+| `AGENTS.md`, `opencode.json`, `tools/build_agents_md.js`, `tests/test_agents_md.js` (branch `claude/agnostic-harness`, commit 39d3a121, not yet in `brand-rollout`) | Already built: `AGENTS.md` is generated from `CLAUDE.md` with a "not Claude Code" preamble and a drift test in the server suite | **Carry**: merge it after v0.96 is live (decision 12) |
 | `.claude/settings.json` hooks | Loaded by Cursor when third-party imports are on; names mapped [S4] | **Carry, untested** |
 | `.claude/hooks/qc-gate.sh` (blocks app commits without a `rollout-qc` PASS) | Could load via the import. Risks: payload shape, `$CLAUDE_PROJECT_DIR`, fail-open when no command is read, PowerShell agent shell | **Replace** with a git `pre-commit` hook that does the same check in any tool (section 5, item 1) |
 | `.claude/hooks/queue.sh` (prints the open queue at start and each prompt) | `sessionStart` and `beforeSubmitPrompt` exist [S3]. Whether they can inject context into the prompt: **UNVERIFIED** | **Replace** with a one-line always-on rule: "Read the Open section of docs/QUEUE.md before any task" |
@@ -94,9 +96,9 @@ Ranked by value for effort, highest first. "Session" means a queue item for a cl
 | 2 | **Merge the harness work** (`AGENTS.md` generator, drift test) and add the Cursor rule file (section 4). | High: one rulebook, drift caught in CI | Small, mostly built | Session |
 | 3 | **Replace the deprecated Cloudflare connector.** The claude.ai connector "Cloudflare Developer Platform" (Workers Bindings) says "DEPRECATED ... Use the Cloudflare API MCP server at https://mcp.cloudflare.com/mcp instead" (connector text, 1 Dec 2026). Our `.claude/settings.json` allows `mcp__Cloudflare_Developer_Platform__search_cloudflare_documentation`. The new server covers 2,500+ endpoints in about 1,000 tokens with its Code Mode [S16]. Helps Claude Code and Cursor. | Medium: fewer tokens, no dead connector | Small | Owner (browser OAuth), Session (settings) |
 | 4 | **One-click tasks** in `.vscode/tasks.json` (Cursor reads this standard VS Code file; **UNVERIFIED** this session): "Phone check" (`npm run dev:phone`), "Build app" (`node tools/build_app.js`), "Server tests" (`bash scripts/run-tests.sh server`), "Queue" (`bash .claude/hooks/queue.sh`). Fewer typed commands for the owner. | Medium | Small | Session |
-| 5 | **Trim connectors per session.** Only a few MCP servers in the project file (section 7). Each connector adds tool names to every request; `docs/CLAUDE_EFFICIENCY.md` puts a full set at 10k to 15k tokens. Supabase scoped to our project and read-only by default. | Medium: cost and safety | Small | Owner and Session |
+| 5 | **Keep the connector load small.** The owner chose seven servers (section 7.1). Each connector adds tool names to every request; `docs/CLAUDE_EFFICIENCY.md` puts a full set at 10k to 15k tokens. Cloudflare's server is about 1,000 tokens whatever the endpoint count [S16] and Composio exposes 7 meta-tools [S23]. Token cost of the full seven in Cursor: **MISSING**, measure on trial day 1. Switch servers you are not using off in Cursor's Tools and MCP list per task. All scoped and read-only by default. | Medium: cost and safety | Small | Owner and Session |
 | 6 | **Ignore file for the big generated files** (`index.html`, `Vault-It_v0.3_Alpha.html`, `shots/`, `dist/`) so Cursor's indexing and agent skip them. Syntax and behaviour **UNVERIFIED** this session. | Medium | Trivial | Session |
-| 7 | **Cheap read-only lane.** Keep OpenCode on Scaleway (EU hosted) for research and docs, or use Cursor's own models for the same job. Cursor's Plus tier has no Claude and no cloud agents [S1, S2]. Decide once you see usage (decision 9). | Low to medium | Small | Owner decision |
+| 7 | **Cheap read-only lane.** Keep OpenCode on Scaleway (EU hosted) for research and docs, or use Cursor's own models for the same job. Cursor's Plus tier has no Claude and no cloud agents [S1, S2]. On hold (owner, decision 9). | Low to medium | Small | On hold |
 | 8 | **Cursor cloud agents.** A second phone-taskable lane (Slack, GitHub `@cursor`, iOS app) [S6]. Duplicates claude.ai cloud sessions, adds Cursor's AWS VMs and 30-day snapshots as a data processor [S7], and needs Premium or above [S2]. A project `.cursor/hooks.json` would run there (`beforeShellExecution`, `afterFileEdit`, `preToolUse`, `stop` are supported) [S3]. | Low now | Medium | Revisit after four weeks |
 | 9 | **Bugbot.** Only reviews pull requests [S10]; CLAUDE.md says no pull requests unless asked. | Low | Small | Skip for now |
 | 10 | **Windows agent shell fix.** Settings block in step 3 below; verify with `uname -a` in an agent chat. Needed only if Cursor's own agent runs commands. | Low if the Claude Code panel does the work | Small | Owner |
@@ -138,13 +140,65 @@ How each connector attaches in Cursor on Windows. All remote servers are added i
 | GitHub | `https://api.githubcopilot.com/mcp/` with `Authorization: Bearer ${env:GITHUB_PAT}` [S20] | A personal access token: GitHub's own Cursor guide says the hosted server "currently requires a Personal Access Token" in Cursor [S20] | Use a fine-grained token limited to `fetapit/vault-it`. On the laptop `gh` already works for most jobs: consider skipping this server. The OAuth route needs Docker Desktop [S20] |
 | Composio | `https://connect.composio.dev/mcp`, or the Composio plugin from the Cursor Marketplace [S23] | OAuth link per app, approved in the browser [S23] | A gateway to many apps (Gmail, Notion, Slack, GitHub [S23]). It adds an outside processor: check it against the privacy notice and `tests/test_beta_client.js` before use |
 | Sentry | `https://mcp.sentry.dev/mcp/{org}/{project}` [S18] | OAuth [S18] | Scope to our project. Org and project slugs: **MISSING** from the repo |
-| Stripe | `https://mcp.stripe.com` [S17] | OAuth; or a restricted API key as a bearer header [S17] | An admin must enable MCP in the Stripe Dashboard, separately for sandbox and live [S17]. Start in sandbox only. Prices must still match the Stripe links (CLAUDE.md) |
+| Stripe | `https://mcp.stripe.com` [S17] | OAuth; or a restricted API key as a bearer header [S17] | **Not connected** (owner, 1 Dec 2026). Prices must still match the Stripe links (CLAUDE.md) |
 | PostHog | `https://mcp.posthog.com/mcp` [S19, THIRD-PARTY blog 24 Sep 2026 quoting vendor docs] | Login on first use [S19] | Routes to the US or EU region from your account [S19]. Confirm which region our project uses: **MISSING** |
 | Figma | `https://mcp.figma.com/mcp`, or `/add-plugin figma` in Cursor chat [S22] | OAuth, "Allow access" [S22] | Organisation plans may need admin approval [S22]. Needs a Figma seat |
 | Notion | `https://mcp.notion.com/mcp` [S21] | OAuth; MCP tokens on Business and Enterprise plans [S21] | The old `/sse` endpoint is retired on 23 Feb 2027 [S21]: never use it |
 | Gmail, Calendar, Drive, Docs, Sheets (claude.ai connectors) | None in Cursor | n/a | **Only in claude.ai** and Claude Code sessions that have the connector. Composio lists Gmail [S23] but it is a different product and an outside processor. `exec-assistant` is draft-only and stays in Claude Code |
 | Other claude.ai connectors (Exa, Ahrefs, Kit, Canva, Framer, Sanity, monday, Atlassian and similar) | Not mapped in this plan | n/a | Stay in claude.ai. Add to Cursor only when a job needs them |
 | Venture Control | n/a | n/a | A claude.ai artifact; stays there |
+
+### 7.1 The three groups the owner chose (1 Dec 2026): scoped setup on Windows
+
+Owner's words: "Connect three groups, owner wants as much as is useful: Dev core (Supabase read-only, Cloudflare, Sentry, GitHub), Composio (Gmail, Calendar, Notion, Drive, LinkedIn etc., drafts only), Product and design (Figma, PostHog read-only). Not Stripe. ... keys never go in the repo."
+
+Ground rules for every server:
+
+1. **Sign in with OAuth in the browser wherever the server offers it.** No key is typed into Cursor or chat.
+2. **Where a key is unavoidable** (GitHub only), make it scoped and read-only, set it as a Windows user environment variable, and refer to it as `${env:NAME}` [S9]. The committed `.cursor/mcp.json` holds only URLs and `${env:...}` placeholders. Set the variable on the screen **Start menu, search "Edit environment variables for your account", User variables, New**. A screen leaves no shell history, a `setx` command does. Quit Cursor fully and reopen it afterwards.
+3. **Keep Cursor's approval prompt on for MCP tools.** The exact setting name was not read this session (**UNVERIFIED**); check Cursor Settings, Tools and MCP on trial day 1.
+4. **Start with Supabase alone** (step 9 of the plan). If MCP does not connect on this machine, stop there.
+
+**Group A: Dev core**
+
+| Server | Config entry | Scope and read-only control | Where you run it |
+| --- | --- | --- | --- |
+| Supabase | `https://mcp.supabase.com/mcp?project_ref=legpubblzgknxdtvsant&read_only=true` [S15] | `read_only=true` runs SQL as a read-only Postgres user, `project_ref` limits it to our project [S15]. OAuth, no token [S15]. Writes (migrations, function deploys, secrets) stay in Claude Code with your yes, as CLAUDE.md says | Cursor, Settings, Tools and MCP, **Connect**. In the browser pick the organisation that holds the Vault-It project |
+| Cloudflare | `https://mcp.cloudflare.com/mcp` [S16] | OAuth screen lets you choose the permissions granted [S16]: choose the read-only or least-privilege option. Exact preset names: **UNVERIFIED**. The server runs generated code through `execute`, so the read-only grant is the real control. Alternative: a Cloudflare API token with Read permissions only, sent as `Authorization: Bearer ${env:CLOUDFLARE_API_TOKEN}`; tokens with IP filtering are not supported [S16] | Cursor, **Connect**, browser approval. For a token: Cloudflare dashboard, My Profile, API Tokens, Create Token, Read permissions only |
+| Sentry | `https://mcp.sentry.dev/mcp/{org}/{project}` [S18] | OAuth. On the consent screen grant only the `inspect` skill, not `triage` or `project-management` [S32]. Honest limit: the hosted server asks Sentry for a broad upstream token (`org:read project:write team:write event:write alerts:write`) and enforces access through granted skills and the org and project path [S32], not through the Sentry token itself. Org and project slugs: **MISSING** from the repo | Cursor, **Connect**, browser approval |
+| GitHub | `https://api.githubcopilot.com/mcp/readonly` with header `Authorization: Bearer ${env:GITHUB_PAT}` [S20, S31] | The `/readonly` endpoint is the read-only form [S31]. Token: a fine-grained personal access token limited to our repository, with Read permissions only (Metadata, Contents, Pull requests, Issues, Actions), 30-day expiry. A fine-grained token shows every tool and lets GitHub's API refuse the writes [S31]. GitHub's own Cursor guide says the hosted server needs a token in Cursor [S20] | Browser: github.com, Settings, Developer settings, Personal access tokens, Fine-grained tokens, Generate new token. Then the environment-variable screen above. Queue claims and pushes stay in git inside Claude Code |
+
+**Group B: Composio (Gmail, Calendar, Notion, Drive, LinkedIn), drafts only**
+
+Entry: `https://connect.composio.dev/mcp`, or the Composio plugin from the Cursor Marketplace [S23]. The first time an agent needs an app, Composio gives an OAuth link you approve in the browser [S23]. You can list, rename and remove connections through its `COMPOSIO_MANAGE_CONNECTIONS` tool [S23].
+
+"Drafts only" has to be built from layers, because no single switch does it:
+
+1. **Provider scopes** are the only layer the app itself enforces. Composio picks default scopes, and changing them needs your own auth config; for Gmail, Google may block scopes its managed app is not approved for [S29]. Do not rely on this layer.
+2. **Composio session tool policy**: allow lists (for example Gmail fetch only, plus a draft tool) or tags that block `destructiveHint` tools, enforced on every execution path [S29]. These are set when a session is created with a Composio API key. Composio describes Connect as the route "without creating an SDK session" [S23], so whether the filters can be applied to the shared Connect URL is **UNVERIFIED**. If they cannot, create a session URL with the API and use that in `.cursor/mcp.json`; the Composio API key then lives only in a Windows user environment variable.
+3. **A Cursor `beforeMCPExecution` hook** that denies any Composio call whose tool slug is not on a short allow list. The hook exists in the editor [S3]. It does not run in cloud agents [S3], which we do not use. This is a proposal: payload shape is **UNVERIFIED**, so it is built and tested on trial day 2, not assumed.
+4. **Cursor's approval prompt** stays on (rule 3 above).
+
+Proposed policy per app (assumption: the owner can change any line):
+
+| App | Allowed | Never |
+| --- | --- | --- |
+| Gmail | Read and search; create a draft | Send, forward, delete, label changes |
+| Calendar | Read | Create, update or delete events, send invites |
+| Drive | Read | Share, move, delete |
+| Notion | Read | Create or edit pages |
+| LinkedIn | Read the owner's own profile | Post or message (public and irreversible) |
+
+Gmail tool names confirmed in Composio's docs: `GMAIL_FETCH_EMAILS` and `GMAIL_SEND_EMAIL` [S29]. The draft tool's slug is **UNVERIFIED**; look it up with `COMPOSIO_SEARCH_TOOLS` on trial day 2.
+
+**Conflict to settle (open question 1, section 11).** The owner also decided "no user data in Cursor" (decision 8). Mailbox, calendar and Drive content can hold tester, waitlist and customer details. On the Free plan Cursor's agent runs on Cursor's own models [S1, S2], so that content would reach Cursor and its sub-processors. Composio is also an outside processor not yet named in the privacy notice. Proposed rule: connect Gmail, Calendar and Drive in Cursor only for the owner's own non-customer material, or keep them in claude.ai until the rule is confirmed.
+
+**Group C: Product and design**
+
+| Server | Config entry | Scope and read-only control | Where you run it |
+| --- | --- | --- | --- |
+| PostHog | `https://mcp.posthog.com/mcp?readonly=true&project_id=<PROJECT_ID>` [S30] | `readonly=true` removes every tool that creates, updates or deletes [S30]. OAuth: on the authorisation screen under Organization and project access choose Projects and pick only the Vault-It project; other projects then get a 403 [S30]. A `project_id` pin only sets the starting project and is not an access limit [S30]. A personal API key with the "MCP Server" preset is the fallback for clients without OAuth [S30]. Project id and US or EU region: **MISSING** (the server routes by the account used [S30]) | Cursor, **Connect**, browser approval |
+| Figma | `https://mcp.figma.com/mcp`, or type `/add-plugin figma` in a Cursor chat [S22] | OAuth, then "Allow access" [S22]. Figma's server can also write to the canvas [S22]. A read-only mode was not found in the pages read: **UNVERIFIED**. Control: approval prompt on, and ask Cursor's agent for reading only (decision 3). Organisation plans may need admin approval; a Figma seat is needed [S22] | Cursor, **Connect**, browser approval |
 
 Windows cautions:
 
@@ -156,8 +210,9 @@ Windows cautions:
 
 | Risk | Handling |
 | --- | --- |
-| **Secrets in Cursor.** Cursor sends prompts and code context to model providers [S11]. Tokens in `mcp.json` would be committed. | Never put a token in a committed file: use `${env:NAME}` [S9]. Set the variable in Windows "Edit the system environment variables" (a screen, not a command, so it leaves no shell history). The service-role key, `RESEND_API_KEY`, `PIN_PEPPER` and `ANTHROPIC_API_KEY` stay only in Supabase secrets (CLAUDE.md). Before first use, search the working tree for those names, step 11. Keep approval prompts on for commands. |
+| **Secrets in Cursor.** Cursor sends prompts and code context to model providers [S11]. Tokens in `mcp.json` would be committed. | Never put a token in a committed file: use `${env:NAME}` [S9]. Set the variable in Windows "Edit the system environment variables" (a screen, not a command, so it leaves no shell history). The service-role key, `RESEND_API_KEY`, `PIN_PEPPER` and `ANTHROPIC_API_KEY` stay only in Supabase secrets (CLAUDE.md). Before first use, search the working tree for those names, step 13. Keep approval prompts on for commands. |
 | **Cloud agents auto-run every command**, and Cursor says that creates exfiltration risk through prompt injection [S7]. | Not enabled. If tried later: `Runtime Secret` type redacts values from transcripts and commits [S7], and restrict outbound domains [S7]. |
+| **Composio and mailbox content.** A broad connector that can read mail and, if unrestricted, send or post. Content read reaches Cursor's models; Composio is an outside processor. | Section 7.1: drafts-only layers, the proposed Cursor guard hook, approval prompt on, open question 1. Nothing connects until the owner answers it. Check Composio against the privacy notice and `tests/test_beta_client.js` before first use. |
 | **Rules drift** between `CLAUDE.md` and Cursor. | Section 4: one source, generated files, a drift test in the server suite. |
 | **QC gate bypass** by using a different tool. | Section 5, item 1: git `pre-commit` gate. |
 | **Cursor's agent starting `/release`** or another Claude-only skill. | Decision 4: turn third-party skill import off, or accept after a test. A release also needs your merge, so the damage is capped, but the skill should not run unasked. |
@@ -170,15 +225,15 @@ Windows cautions:
 
 ## 9. Migration plan
 
-Nothing below starts before v0.96 is live. Nothing is removed: Claude Code in Git Bash stays installed, so rollback is "close Cursor".
+Nothing below starts before v0.96 is live. Trial day 1 is the day after v0.96 is live (decision 14). Nothing is removed: Claude Code in Git Bash stays installed, so rollback is "close Cursor".
 
 ### Phase A: owner steps (laptop and browser), in order
 
 Where each step runs is in bold. "Git Bash" means a Git Bash window opened in `~/Projects/Vault-It`.
 
-**Step 1. Browser.** Find out which Cursor plan you are on.
-- Open `cursor.com/dashboard/billing`. If it shows a plan, note its name. If it sends you to The X Subscription, open `grok.com/dashboard/billing` and note the plan.
-- Do not change plan. Send the plan name to the Ops session (answers decision 1).
+**Step 1. Browser.** Confirm you are on the Cursor Free plan (owner decision 1).
+- Open `cursor.com/dashboard/billing`. If it shows a paid plan, tell the Ops session and do not change anything. If it sends you to The X Subscription, open `grok.com/dashboard/billing` and check the plan reads Free.
+- Do not add a prepaid credit balance. Free has no Claude models in Cursor's own agent [S1, S2], which matches decisions 2 and 3.
 
 **Step 2. PowerShell.** Tell Claude Code where Git Bash lives.
 ```
@@ -228,25 +283,41 @@ Expect `0` (check from `docs/MULTI_SESSION.md`).
 3. `Run: git status` (shows whether a Claude hook fired; look for hook output in the chat).
 Copy the three answers to the Ops session. They decide decisions 3 and 4 and whether section 4 needs the duplicate-rules fix.
 
-**Step 8. Cursor.** Decide the import switch after step 7.
-- Cursor Settings (Ctrl+Shift+J), **Agents**, **Third-Party Imports**: toggle **Include Third-Party Plugins, Skills, and Other Configs** [S4]. Off means Cursor's agent ignores `.claude` hooks and skills. Whether skills and hooks share one switch is **UNVERIFIED**; a Cursor staff reply of 8 Jun 2026 places a skills toggle under Rules, Skills and Subagents [S26, THIRD-PARTY].
+**Step 8. Cursor, trial day 1: test the third-party import before relying on it** (owner decision 4). Run step 7 first with the switch ON, then again with it OFF.
+1. Cursor Settings (Ctrl+Shift+J), **Agents**, **Third-Party Imports**, toggle **Include Third-Party Plugins, Skills, and Other Configs** [S4].
+2. After each change, quit Cursor fully, reopen, start a new Agent chat and send: `Run: git status` and `What skills do you see? List their names only.`
+3. Record, for ON and OFF: did a `.claude` hook fire, did `release` or `chief-of-staff` appear in the skill list, did the hook output show in chat.
+4. Leave the switch in the state the Ops session agrees from your answers. Whether skills and hooks share one switch is **UNVERIFIED**; a Cursor staff reply of 8 Jun 2026 places a skills toggle under Rules, Skills and Subagents [S26, THIRD-PARTY].
 
-**Step 9. Cursor, one server first.** Prove MCP works on this Windows machine.
-1. In the repo, a Build session will have added `.cursor/mcp.json` (Phase B item 3). Until then open Settings, **Tools & MCP**, **Add custom MCP server**, and paste the Supabase entry from section 7.
-2. Click **Connect** next to it and finish the browser sign-in. Choose the organisation that holds the Vault-It project [S15].
-3. In Agent chat: `List the tables in the database using MCP.` Expect a table list and no write.
-4. If no browser window opens or it fails to connect, stop and send the exact message to the Ops session. Do not add more servers yet.
+**Step 9. Cursor: Supabase first.** Prove MCP works on this Windows machine.
+1. A Build session adds `.cursor/mcp.json` (Phase B item 3). Until then open Settings, **Tools & MCP**, **Add custom MCP server** and paste the Supabase entry from section 7.1.
+2. Click **Connect** and finish the browser sign-in, choosing the organisation that holds the Vault-It project [S15].
+3. In Agent chat: `List the tables in the database using MCP.` Expect a table list. Then: `Create a table called test_x.` Expect a refusal because the server is read-only. If it creates the table, remove the server at once and tell the Ops session.
+4. If no browser window opens or it will not connect, stop and send the exact message to the Ops session. Do not add more servers yet.
 
-**Step 10. Cursor, then browsers.** Add the rest, one at a time, in this order: Cloudflare, Sentry, PostHog, Notion, Figma, then Stripe in sandbox only. Each is **Connect** then a browser approval. For GitHub, only if you want it: create a fine-grained token in a browser at `github.com/settings/personal-access-tokens` limited to `fetapit/vault-it`, store it as the Windows environment variable `GITHUB_PAT` through "Edit the system environment variables", restart Cursor. Never paste the token into chat.
+**Step 10. Cursor and browser: the rest of Dev core**, one at a time, in this order, each ending with a read-only test question in Agent chat.
+1. **Cloudflare:** **Connect**, browser, choose the read-only or least-privilege permissions. Test: `List my Workers.`
+2. **Sentry:** **Connect**, browser, on the consent screen grant `inspect` only. Test: `Show the latest unresolved issues for Vault-It.` Send the org and project slugs to the Ops session so the entry can be scoped.
+3. **GitHub:** in a browser create the fine-grained token (section 7.1: our repository only, Read permissions, 30 days). Set `GITHUB_PAT` on the Windows environment-variable screen, quit and reopen Cursor, click **Connect**. Test: `List open pull requests in this repository.` Never paste the token into chat.
 
-**Step 11. Git Bash.** Check no secret names are in the working tree.
+**Step 11. Cursor and browser: Composio**, only after open question 1 (section 11) is answered.
+1. Cursor Settings, Tools & MCP: add `https://connect.composio.dev/mcp` or install the Composio plugin from the Cursor Marketplace [S23]. Click **Connect** and sign in.
+2. Ask the agent to connect **Notion** first. Approve in the browser. Test: `Search Notion for the Vault-It queue page. Read only.`
+3. Connect **Gmail**, **Calendar**, **Drive** and **LinkedIn** one at a time only as the answer to open question 1 allows. On each Google and LinkedIn consent screen read the permissions and decline anything that sends, posts or deletes if the screen offers the choice.
+4. Trial day 2: with a Build session, add the draft allow list (Composio session policy if it applies to Connect, and the `beforeMCPExecution` guard), then test that `create a draft` works and `send` is refused, before any draft is made for real.
+
+**Step 12. Cursor and browser: Product and design.**
+1. **PostHog:** put the entry from section 7.1 (with the `readonly=true` and `project_id` parameters) in your personal `~/.cursor/mcp.json` until the project id is known. **Connect**; on the authorisation screen choose Projects and pick only the Vault-It project. Test: `How many events came in yesterday?` then `Create a feature flag called test_x.` Expect the second to be refused.
+2. **Figma:** in Cursor chat type `/add-plugin figma`, click **Add Plugin**, then Settings, Tools & MCP, **Connect** next to Figma, **Allow access** [S22]. Test with a file link: `Describe the frames on this page. Do not change anything.`
+
+**Step 13. Git Bash.** Check no secret names are in the working tree.
 ```
 cd ~/Projects/Vault-It
 git grep -n -E 'PIN_PEPPER|SERVICE_ROLE|RESEND_API_KEY|ANTHROPIC_API_KEY' -- ':!docs' ':!CLAUDE.md' ':!AGENTS.md'
 ```
 Expect only code that reads them from the environment, never a value. Send anything that looks like a value to the Ops session and do not commit.
 
-**Step 12. Git Bash.** After a Build session merges the git gate (Phase B item 1):
+**Step 14. Git Bash.** After a Build session merges the git gate (Phase B item 1):
 ```
 cd ~/Projects/Vault-It
 git fetch
@@ -254,15 +325,16 @@ git pull
 git config core.hooksPath .githooks
 ```
 
-**Step 13. Cursor (Claude Code panel).** Run one small docs-only queue item through `/ship-item` on a branch off `brand-rollout`. Do not release. Note anything that felt slower or different.
+**Step 15. Cursor (Claude Code panel).** Run one small docs-only queue item through `/ship-item` on a branch off `brand-rollout`. Do not release. Note anything that felt slower or different.
 
-**Step 14. After two weeks.** Review with the Ops session: cost against the plan (needs the MISSING data in section 6), what Cursor's own agent was used for, and whether to trial cloud agents (decision 7).
+**Step 16. After two weeks.** Review with the Ops session: which connectors earned their token cost, cost against the plan (needs the MISSING data in section 6), what Cursor's own agent was used for, and whether anything on hold (cloud agents, Bugbot, OpenCode lane, Cursor CLI) should change.
 
 ### Phase B: session work to queue after v0.96 (cloud, docs and tooling only)
 
 1. **Build, tooling:** git `pre-commit` QC gate in `.githooks/`, same decision as `qc-gate.sh`, with a test that runs both on the same staged change and compares exit codes.
 2. **Build, tooling:** merge `claude/agnostic-harness` (generator, `AGENTS.md`, drift test, `opencode.json`) onto `brand-rollout`; add `.cursor/rules/00-vault-it.mdc` to the generator and the drift test; add `.gitattributes` `eol=lf` for generated files; run the check on the laptop's checkout.
-3. **Build, tooling:** `.cursor/mcp.json` (Supabase scoped and read-only, Cloudflare, Sentry) with no tokens, `docs/MCP_SERVERS.md`, and the MCP drift check; replace the deprecated Cloudflare connector permission in `.claude/settings.json`.
+3. **Build, tooling:** `.cursor/mcp.json` with the seven chosen servers and scopes from section 7.1 (Supabase scoped and read-only, Cloudflare, Sentry, GitHub read-only with `${env:GITHUB_PAT}`, Composio, PostHog read-only, Figma), no tokens, `docs/MCP_SERVERS.md`, and the MCP drift check; replace the deprecated Cloudflare connector permission in `.claude/settings.json`. Needs from the owner first: Sentry org and project slugs, PostHog project id and region.
+3b. **Build, tooling, trial day 2:** the Composio draft-only guard (section 7.1): a `beforeMCPExecution` hook with an allow list in `.cursor/hooks.json`, plus a test that a send is refused.
 4. **Build, tooling:** `.vscode/tasks.json` one-click tasks; an ignore file for generated files (after checking Cursor's docs for the exact name and syntax).
 5. **Research:** refresh the OpenRig and OpenCode columns of the pros and cons in `docs/HARNESS.md` (see section 10).
 
@@ -278,22 +350,33 @@ The queue item asked for a refreshed pros and cons list. Cursor's column is refr
 
 ## 11. Owner decisions
 
-Each has a recommendation. Answer in one message; none blocks the others except 1 and 2.
+The owner answered all 14 on 1 Dec 2026 (multiple choice in the coordinator session, relayed to this session). Recorded as given.
 
-1. **Which Cursor plan are you on, and do you want to pay anything?** Recommend: stay on what you have (Free or legacy), spend nothing until the two-week review. Needed to finish the cost table.
-2. **Claude inside Cursor: the extension on your Claude plan, or Cursor's own agent with Claude at API rates?** Recommend: the extension for all app work.
-3. **What may Cursor's own agent do?** Recommend: read-only research, summaries and docs drafts. No app commits, as `AGENTS.md` already says.
-4. **Cursor's third-party import (Claude hooks, skills, agents) on or off?** Recommend: decide after step 7. Lean off if the probe shows `release` can be started by Cursor's agent.
-5. **Move the QC gate into a git `pre-commit` hook, keeping `qc-gate.sh` as a second layer?** Recommend: yes.
-6. **Rules source: keep `CLAUDE.md` as the only edited file, with generated `AGENTS.md` and a short generated Cursor rule, plus the drift test?** Recommend: yes. The alternative is to make `AGENTS.md` the source and import it from `CLAUDE.md`, which is a bigger rewrite.
-7. **Cursor cloud agents and Bugbot: skip for now?** Recommend: skip. Revisit after four weeks, and only on a Teams plan if code on Cursor's VMs is a concern.
-8. **Privacy: accept Cursor Privacy Mode on an individual plan (no DPA), or buy Teams for a DPA?** Recommend: individual plan with Privacy Mode is acceptable while only code, never user data, goes in; run `privacy-legal` first if the answer is Teams or cloud agents.
-9. **Keep the OpenCode and Scaleway read-only lane, or let Cursor cover it?** Recommend: keep it parked until the Scaleway account exists; Cursor Free covers light use.
-10. **Cursor CLI (`agent`): skip until there is a non-pipe install?** Recommend: skip.
-11. **Which MCP servers go in the shared project file?** Recommend: Supabase (project scoped, read-only), Cloudflare, Sentry. Add Stripe (sandbox), PostHog, Figma and Notion only when a job needs them. GitHub through `gh`, not a token, unless you ask.
-12. **Merge `claude/agnostic-harness` into `brand-rollout` after v0.96?** Recommend: yes (Phase B item 2).
-13. **Allow `cursor.com` in the cloud session network?** Recommend: yes, so later sessions read Cursor's pages directly. Today they only worked through the Exa connector.
-14. **Start date.** Recommend: the day after v0.96 is live and the post-release check is done, with a two-week trial and the review in step 14.
+| # | Question | Owner's answer | What changed in this plan |
+| --- | --- | --- | --- |
+| 1 | Cursor plan | Free plan | Step 1 now confirms Free; cost $0 |
+| 2 | Claude inside Cursor | Claude Code extension on the existing Claude plan | Unchanged |
+| 3 | What Cursor's own agent may do | Research and docs only | Unchanged; also the reason no write tools are wanted on any connector |
+| 4 | Third-party import (Claude hooks, skills, agents) | Test it on trial day 1 before relying on it | New step 8 runs the probe with the switch on and off |
+| 5 | QC gate as a git `pre-commit` hook | Yes | Phase B item 1 |
+| 6 | Rules source | `CLAUDE.md` is master; generated `AGENTS.md` plus a short Cursor rule; drift test | Section 4, Phase B item 2 |
+| 7 | Cloud agents and Bugbot | Skip for now | On hold |
+| 8 | Privacy | Individual plan with Privacy Mode; no user data in Cursor | Conflicts with Gmail, Calendar and Drive via Composio: open question 1 |
+| 9 | OpenCode and Scaleway lane | Stays on hold | Unchanged |
+| 10 | Cursor CLI | Skip | Unchanged |
+| 11 | MCP servers | Three groups: Dev core (Supabase read-only, Cloudflare, Sentry, GitHub); Composio (Gmail, Calendar, Notion, Drive, LinkedIn and others, drafts only); Product and design (Figma, PostHog read-only). Not Stripe. Setup steps for each on Windows with scoped or read-only keys; keys never in the repo | Section 7.1, steps 9 to 12 |
+| 12 | Merge `claude/agnostic-harness` | After v0.96 is live | Phase B item 2 waits for the release |
+| 13 | Allow `cursor.com` and `docs.cursor.com`; re-check pricing and plan claims at the source | Allowed | Re-check attempted: both redirect to `docs.grok.com`, which is refused. Nothing to correct from the Exa reads; see "How to read the evidence" |
+| 14 | Start date | Trial starts the day after v0.96 is live | Phase A intro |
+
+### Open questions raised by the answers
+
+1. **Mailbox content versus "no user data in Cursor".** Gmail, Calendar and Drive can hold tester, waitlist and customer details, and on Free the content goes to Cursor's own models. Options: (a) connect them in Cursor for the owner's own non-customer material only [recommended]; (b) keep them in claude.ai only; (c) connect all and accept that user data may reach Cursor, which reverses decision 8.
+2. **Drafts-only policy per app.** Section 7.1 proposes Gmail read plus draft, Calendar, Drive and Notion read only, LinkedIn profile read only. Confirm or change each line.
+3. **Figma:** no read-only mode was found. Accept approval-prompt control, or leave Figma out of Cursor.
+4. **Ids needed to scope the servers** (none are secrets): Sentry org and project slugs, PostHog project id and region.
+5. **Allow `docs.grok.com` and `grok.com`** in the cloud session's network so the pricing and plan claims can be re-read at the source. Cursor's help and docs now redirect there.
+6. **Composio on Cursor Free:** whether the Free plan allows MCP servers and the Claude Code extension is **UNVERIFIED**; trial day 1 answers it. If a limit appears, the plan changes (decision 1 would be reopened).
 
 ## 12. Sources
 
@@ -327,11 +410,17 @@ All read on 1 Dec 2026 unless stated. Cursor pages through the Exa fetch connect
 - S26 THIRD-PARTY, Cursor forum, skills roots toggle, 8 Jun 2026
 - S27 THIRD-PARTY, Cursor forum MCP on Windows threads (search snippets only)
 - S28 Cursor security page, SOC 2 Type II (search snippet of cursor.com/security)
+- S29 Composio, tool access, per-action permissions, controlling scopes, toolkits: docs.composio.dev/docs/sessions/tool-access, /docs/governance/action-permissions, /docs/authentication/controlling-scopes, /docs/toolkits, /kb/guide/platform-session-tool-policies (search highlights)
+- S30 PostHog, MCP FAQ and advanced setup, API scopes: posthog.com/docs/model-context-protocol/faq, posthog.com/docs/api/scopes (search highlights)
+- S31 GitHub, remote MCP server read-only endpoint and token notes: docs.github.com (Copilot, configure MCP servers) and github.com/github/github-mcp-server/blob/main/docs/scope-filtering.md (search highlights)
+- S32 Sentry, MCP skills and token scopes: github.com/getsentry/sentry-mcp (packages/mcp-core/README.md, docs/operations/security.md) (search highlights)
+- S33 Direct check, 1 Dec 2026: `cursor.com/help/account-and-billing/pricing.md` returned HTTP 308 to `docs.grok.com/build/agents-window/help/account-and-billing/pricing.md`; `docs.cursor.com` redirected to `docs.grok.com`; the proxy refused `docs.grok.com` (HTTP 403)
 - Repo: `CLAUDE.md`, `docs/DEV_WORKFLOW.md`, `docs/MULTI_SESSION.md`, `docs/CLAUDE_EFFICIENCY.md`, `.claude/*` on `brand-rollout` (7199d1a9); `docs/HARNESS.md`, `AGENTS.md`, `opencode.json` on `claude/agnostic-harness` (39d3a121); `docs/plans/infra-options.md` on `claude/infra-options`; `docs/plans/2026-11-29-decisions.md` on `pitch/matt-black-deck`.
 
 ## 13. What this plan did not do
 
-- No hands-on test of Cursor: no install, no hook run, no MCP connection. Everything marked UNVERIFIED needs steps 6 to 9 on the laptop.
+- No hands-on test of Cursor: no install, no hook run, no MCP connection. Everything marked UNVERIFIED needs steps 6 to 12 on the laptop.
+- The pricing and plan claims could not be re-read at the source (section 1, evidence notes); they come from the Exa reads of 1 Dec 2026.
 - No Claude or Cursor usage numbers (MISSING, section 6).
 - OpenRig and OpenCode were not re-read (section 10).
 - The `Pioneer_v3` base was used as asked. The working files (`.claude/`, `docs/DEV_WORKFLOW.md`, `docs/MULTI_SESSION.md`) exist only on `brand-rollout`, which `CLAUDE.md` there names as the base for new work, so this file may need to move to `brand-rollout` when it is merged.
