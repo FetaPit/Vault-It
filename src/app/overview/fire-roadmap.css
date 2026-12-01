@@ -308,4 +308,9 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
 .fr-legend .fr-lk,.fr-legend .fr-more{display:inline;gap:0}
 @media(max-width:1000px){.fr-legend .fr-more{display:none}.fire-roadmap-card .fr-legend{gap:8px 12px}.fr-grp{gap:12px}}
 @media(max-width:480px){.fire-roadmap-card .fr-sub{letter-spacing:.04em!important}.fire-roadmap-card .fr-legend{padding:12px 16px 14px}}
+.fr-prog{display:flex;justify-content:flex-end;margin-top:10px;padding:0 16px 12px;font-family:var(--font-mono);font-size:max(.7rem,var(--vi-fs-3));color:var(--muted)}
+.fr-prog b{color:var(--text);font-weight:700}
+.fr-prog .fr-sl{font-style:normal;color:var(--teal);font-weight:700}
+/* Skipped and Locked on their own row below Standard, Big milestone and Graduation, at every width (owner, 1 Dec 2026) */
+.fr-legend .fr-br{flex:0 0 100%;height:0;margin:0;padding:0}
 </style>

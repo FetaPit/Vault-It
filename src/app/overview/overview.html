@@ -186,21 +186,22 @@
         <span><svg width="13" height="17" viewBox="-8 -10 116 150" aria-hidden="true"><g class="wt t-solid st-next"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/><polygon class="wt-halo" points="-6,-7 74.6,-7 106,24.4 106,140.8 9.7,140.8 -6,125.2" style="stroke-width:10;vector-effect:none"/></g></svg>Next up</span>
         <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-wait"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8.5 16.5l5 5L24 11"/></g></g></svg>Met, waiting</span>
         <span class="fr-grp">
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-skip"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8 10l6 6-6 6M16 10l6 6-6 6"/></g></g></svg>Skipped</span>
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-lock"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><rect class="wt-cgf" x="10" y="15" width="12" height="9.5" rx="1.6"/><path class="wt-cg" d="M12.6 15v-2.6a3.4 3.4 0 0 1 6.8 0V15"/></g></g></svg><span class="fr-lk">Locked<span class="fr-more">: finish earlier stages first</span></span></span>
-        </span>
-        <span class="fr-grp">
         <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/></svg>Standard</span>
         <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-strong)"/></svg>Big milestone</span>
         <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-summit)"/></svg>Graduation</span>
         </span>
-        <span id="fire-progress-txt" style="margin-left:auto;color:var(--em)">0 of 50 achieved</span>
+        <span class="fr-br" aria-hidden="true"></span>
+        <span class="fr-grp">
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-skip"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8 10l6 6-6 6M16 10l6 6-6 6"/></g></g></svg>Skipped</span>
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-lock"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><rect class="wt-cgf" x="10" y="15" width="12" height="9.5" rx="1.6"/><path class="wt-cg" d="M12.6 15v-2.6a3.4 3.4 0 0 1 6.8 0V15"/></g></g></svg><span class="fr-lk">Locked<span class="fr-more">: finish earlier stages first</span></span></span>
+        </span>
       </div>
       <!-- Stage detail panel — shown on click -->
       <div class="fire-detail-panel" id="fire-detail-panel" style="display:none">
         <div class="fire-detail-inner" id="fire-detail-inner"></div>
         <button type="button" onclick="fireCloseDetail()" class="fire-detail-close" aria-label="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>
       </div>
+      <div class="fr-prog"><span id="fire-progress-txt" aria-label="0 of 50 achieved">0 / 50</span></div>
     </div>
 
   </div>
@@ -225,7 +226,7 @@
       <div class="cf-legend" id="cf-legend"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
         <span style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3);line-height:1.5">Plan every pound in your <b style="color:var(--blue)">Budget</b>.</span>
-        <button type="button" class="cf-open-btn" onclick="showTab('budget')">Open budget →</button>
+        <div class="nw3d-seg cf-open-seg"><button type="button" class="cf-open-btn" onclick="showTab('budget')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-budget"/></svg>Open budget</button></div>
       </div>
     </div>
   </div>

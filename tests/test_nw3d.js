@@ -103,7 +103,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
     debtState.debts.pop(); drawChart(); return r; });
   ok(stk.n === 2 && stk.cards === 2800 && stk.loan === 3650, 'two cards share one column (£2,800) beside the loan column (£3,650), no third debt column (' + stk.cols + ')');
   ok(stk.sw.length === 2 && stk.sw[0] !== stk.sw[1] && !/Barclaycard|Vanquis/.test(stk.legend), 'the Key shows both cards as colours only, no card names (owner, 30 Nov) (' + stk.sw.join(' | ') + ')');
-  // zoom: buttons, ctrl + wheel (trackpad pinch) and reset
+  // zoom: buttons, ctrl + wheel (trackpad pinch) and reset (no button any more, owner 1 Dec 2026)
   const z0 = await p.evaluate(() => nw3d.hero.st.zoom);
   await tap(p, '#nw3d-hero-stage [data-z="in"]'); await tap(p, '#nw3d-hero-stage [data-z="in"]');
   const z1 = await p.evaluate(() => nw3d.hero.st.zoom);
@@ -111,7 +111,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
   const zb = await p.locator("#nw3d-hero-cv").boundingBox(); await p.mouse.move(zb.x + zb.width / 2, zb.y + zb.height / 2);
   await p.keyboard.down('Control'); await p.mouse.wheel(0, -400); await p.keyboard.up('Control'); await p.waitForTimeout(100);
   const z3 = await p.evaluate(() => nw3d.hero.st.zoom);
-  await tap(p, '#nw3d-hero-stage [data-z="reset"]'); const z4 = await p.evaluate(() => nw3d.hero.st.zoom);
+  await p.evaluate(() => nw3d.hero.reset()); const z4 = await p.evaluate(() => nw3d.hero.st.zoom);
   ok(Math.abs(z0 - 1.2) < 1e-9 && Math.abs(z1 - 1.2 * 1.5625) < 1e-6 && z2 < z1 && z3 > z2 && Math.abs(z4 - 1.2) < 1e-9, 'the scene rests 20% closer (owner, 31 Oct): zoom in twice (' + z1.toFixed(3) + '), out (' + z2.toFixed(3) + '), ctrl+wheel in (' + z3.toFixed(3) + '), reset to 1.2 (' + z4 + ')');
 
   // ── 3. Graph (the backup) and back: same numbers, the choice remembered ──

@@ -251,7 +251,9 @@ function renderFIREroadmap(){
     lbl.style.color=viDay(ph.col);lbl.style.borderColor=viDay(ph.col+'44');lbl.style.background=viDay(ph.col+'11');
   }
   var pt=document.getElementById('fire-progress-txt');
-  if(pt)pt.textContent=(doneCount+stages.bonusDone)+' of '+stages.length+' achieved'+(skipCount?' · '+skipCount+' skipped':'');
+  if(pt){var _dn=doneCount+stages.bonusDone;   // "15 / 50 achieved" with the slash in teal, bottom right of the tile (owner, 1 Dec 2026)
+    pt.innerHTML='<b>'+_dn+'</b><i class="fr-sl"> / </i><b>'+stages.length+'</b> achieved'+(skipCount?' · '+skipCount+' skipped':'');
+    pt.setAttribute('aria-label',_dn+' of '+stages.length+' achieved'+(skipCount?', '+skipCount+' skipped':''));}
   var ns=document.getElementById('fire-next-step');
   if(ns){var nxS=nextIdx>=0?stages[nextIdx]:null,sts=nxS?nxS.steps||[]:[],nj=sts.findIndex(function(x){return !x.met;});
     ns.innerHTML=nxS?'<b>Next step</b> '+nxS.name+': '+(sts[nj<0?sts.length-1:nj]||{lbl:nxS.desc}).lbl+' <span>+'+wrStepXp(nxS.key,sts.length)+' XP</span>':'<b>Every stage done.</b> Your roadmap is complete.';}

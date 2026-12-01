@@ -623,12 +623,12 @@ function bdRenderZero(){
   var col=s.st==='zero'?'var(--green)':s.st==='under'?'var(--amber)':s.st==='over'?'var(--red)':'var(--lock)';
   var big=s.st==='none'?'Add your income':s.st==='zero'?'Every pound accounted for ✓':cfMoney(Math.abs(s.left))+(s.st==='under'?' left to assign':' over-assigned');
   var msg=s.st==='none'?'Start with what comes in each month, then plan where it goes.'
-    :s.st==='zero'?'Income − spending − saving = £0. That’s a zero-based budget. Nothing is left to chance.'
+    :s.st==='zero'?''
     :s.st==='under'?'Assign the rest below: spending, saving or investing.'
     :'You’ve planned to use more than you earn. Trim a non-essential line or lower a saving until it reaches £0.';
   var rem='';
   var segs=CF_GROUP_ORDER.map(function(t){var v=cfSum(m.by[t]);return v>0?'<div title="'+CF_GROUPS[t].short+' '+cfMoney(v)+'" style="width:'+(v/denom*100).toFixed(2)+'%;background:'+CF_GROUPS[t].col+'"></div>':'';}).join('');
-  el.innerHTML='<div class="bd-zero-top"><div><div class="bd-big" style="color:'+col+'">'+big+'</div><div class="bd-msg">'+msg+'</div></div>'
+  el.innerHTML='<div class="bd-zero-top"><div><div class="bd-big" style="color:'+col+'">'+big+'</div>'+(msg?'<div class="bd-msg">'+msg+'</div>':'')+'</div>'
     +'<div class="bd-stats"><div><label>Income</label><b>'+cfMoney(m.tIn)+'</b></div><div><label>Assigned</label><b>'+cfMoney(s.assigned)+'</b></div><div><label>Left</label><b style="color:'+col+'">'+(s.left<0?'−':'')+cfMoney(Math.abs(s.left))+'</b></div></div></div>'
     +'<div class="bd-bar">'+segs+(s.st==='under'?'<div class="bd-rest" style="width:'+(s.left/denom*100).toFixed(2)+'%"></div>':'')+'</div>'+rem;
 }

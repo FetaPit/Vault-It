@@ -202,7 +202,7 @@ function renderAchievements(){
   var S=null;try{S=renderFIREroadmap._stages||fireBuildStages();}catch(e){}
   try{renderFIREroadmap();}catch(e){}
   var xp=wrTotalXp(),lv=wrLevel(xp),nx=wrNextLevel(xp),rk=WR_RANKS[lv.rank],pc=nx?(xp-lv.xp)/(nx.xp-lv.xp):1,src=wrSourceSplit(),fmt=function(v){return Math.round(v).toLocaleString('en-GB');};
-  var cnt=document.getElementById('wr-count');if(cnt&&S)cnt.textContent=(S.doneCount+(S.bonusDone||0))+' of '+S.length+' achieved';
+  var cnt=document.getElementById('wr-count');if(cnt&&S){var _n=S.doneCount+(S.bonusDone||0);cnt.innerHTML='<b>'+_n+'</b><i class="fr-sl"> / </i><b>'+S.length+'</b> achieved';cnt.setAttribute('aria-label',_n+' of '+S.length+' achieved');}   // "15 / 50", the slash in teal (owner, 1 Dec 2026)
   var rkEl=document.getElementById('wr-rank');
   if(rkEl)rkEl.innerHTML='<div class="wr-rank-main"><div class="wr-rank-tok" id="ach-level-badge">'+wrTokSvg({tier:rk.t,st:'done',bars:8,lit:Math.floor(pc*8),num:lv.n,tl:'LV',name:rk.n},160,'Level '+lv.n+' of 20, '+lv.name+', rank '+rk.n)+'</div>'
     +'<div class="wr-rank-meta"><span class="wr-eyebrow">Rank: '+rk.n+' · Level '+lv.n+' of 20</span><div class="wr-rank-name" id="wr-rank-name">'+lv.name+'</div>'

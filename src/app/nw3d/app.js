@@ -34,12 +34,12 @@ if(!chartCard)return;
 /* owner, 30 Oct 2026: the 3D scene is the main view of the net worth card; the chart is the backup behind a 3D | Graph switch */
 var hero=document.createElement('div');
 hero.className='nw3d-hero-in';hero.id='nw3d-hero';
-hero.innerHTML='<span class="nw3d-sub" style="margin:0 0 10px">What you own stands on the gold line. What you owe hangs below it. Tap a column to read it, drag to turn it, pinch or scroll to zoom.</span>'
+hero.innerHTML='<ul class="nw3d-sub nw3d-bullets" style="margin:0 0 10px"><li>What you own stands on the gold line.</li><li>What you owe hangs below it.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-hero-stage"><canvas id="nw3d-hero-cv" tabindex="0" role="img" aria-label="Net worth in 3D"></canvas>'
- +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" data-z="reset" aria-label="Reset view" title="Reset view">&#8634;</button></div></div>'
+ +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" class="hud-btn" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button><button type="button" class="hud-btn" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button><button type="button" class="hud-btn" data-z="full" aria-label="Full screen" aria-pressed="false" title="Full screen"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button></div></div>'
  +'<p class="nw3d-read" id="nw3d-hero-read" aria-live="polite"></p>'
- +'<div id="nw3d-hero-more"></div>'   /* History, Goals and Snapshots move here in 3D (owner, 30 Nov 2026: immediately underneath the viewport) */
- +'<details class="nw3d-legend-wrap"><summary>Key</summary><div class="nw3d-legend" id="nw3d-hero-legend"></div><p class="nw3d-key" id="nw3d-hero-key"></p></details>';
+ +'<details class="nw3d-legend-wrap"><summary><span>Key</span><span class="nw3d-chev" aria-hidden="true"><svg class="vi-ic"><use href="#vi-chevron"/></svg><svg class="vi-ic"><use href="#vi-chevron"/></svg></span></summary><div class="nw3d-legend" id="nw3d-hero-legend"></div><p class="nw3d-key" id="nw3d-hero-key"></p></details>'   /* the Key sits above History, Goals and Snapshots, in its own pill (owner, 1 Dec 2026) */
+ +'<div id="nw3d-hero-more"></div>';   /* History, Goals and Snapshots move here in 3D (owner, 30 Nov 2026: immediately underneath the viewport) */
 var hd=chartCard.querySelector('.ov-chart-hd'),ttl=chartCard.querySelector('.ov-chart-title');hd.parentNode.insertBefore(hero,hd.nextSibling);
 var top=document.createElement('div');top.className='nw3d-top';hd.insertBefore(top,hd.firstChild);top.appendChild(ttl);
 var mseg=document.createElement('div');mseg.className='nw3d-seg';mseg.id='nw3d-main';mseg.setAttribute('role','group');mseg.setAttribute('aria-label','Net worth view');
@@ -53,7 +53,7 @@ var tip=document.getElementById('chart-tooltip');tip.classList.add('nw3d-graph-o
 var tcard=document.createElement('div');tcard.className='ov-chart-card nw3d-trk-card';tcard.id='nw3d-trk-card';
 tcard.innerHTML='<div class="nw3d-top"><span class="ov-chart-title">Net worth progress</span>'
  +'<div class="nw3d-seg" role="group" aria-label="Forecast"><button type="button" class="nw3d-fc" id="nw3d-fc" aria-pressed="false"><svg class="vi-ic" aria-hidden="true"><use href="#vi-forecast"/></svg>Forecast</button></div></div>'
- +'<ul class="nw3d-sub nw3d-bullets"><li>Your net worth month by month, one column of blocks a month.</li><li>Forecast adds the next six months as see-through blocks.</li><li>Tap or hover a month to read it, drag to turn it.</li></ul>'
+ +'<ul class="nw3d-sub nw3d-bullets"><li>Your net worth month by month, one column of blocks a month.</li><li>Forecast adds the next six months as see-through blocks.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-trk-stage"><canvas id="nw3d-trk-cv" tabindex="0" role="img" aria-label="Net worth progress in 3D blocks. Tap a month to read it, drag to turn it."></canvas></div>'
  +'<p class="nw3d-read nw3d-sr" id="nw3d-trk-read" aria-live="polite"></p>'   /* owner, 30 Nov 2026: the month, net worth, debt and income line is a duplicate of the blocks' own tag; kept for screen readers only */
  +'<p class="nw3d-key" id="nw3d-trk-key"></p>';   /* no forecast note here (owner, 2 Nov: "not relevant"); the Graph view keeps it */
@@ -111,8 +111,17 @@ function sceneData(){
 }
 var heroLast='',heroSummary='',prevNet=null,prevDebt=null;
 var heroEng=E.makeNW(heroCv,{fps:E.coarse?30:60,fmt:full,onPick:function(c){heroRead.textContent=c?(c.name+(c.dir<0?', owed ':' ')+full(c.v)+(c.segs?': '+c.segs.map(function(s){return s.name+' '+full(s.v)}).join(' · '):'')):heroSummary}});
+/* the expand button fills the screen with the viewport and swaps to the collapse icon (owner, 1 Dec 2026: the same icon style as the House Builder viewport) */
+function heroFull(on){var st=document.getElementById('nw3d-hero-stage'),b=st.querySelector('[data-z="full"]');if(!b)return;on=on===undefined?!st.classList.contains('nw3d-full'):!!on;
+  /* the tile is clipped (cut corners), which would clip a full-screen child too: the stage moves to the page while it is open and back when it closes */
+  if(on&&!heroFull.ph){heroFull.ph=document.createComment('nw3d-hero-stage');st.parentNode.insertBefore(heroFull.ph,st);document.body.appendChild(st)}
+  else if(!on&&heroFull.ph){heroFull.ph.parentNode.insertBefore(st,heroFull.ph);heroFull.ph.remove();heroFull.ph=null}
+  st.classList.toggle('nw3d-full',on);document.documentElement.classList.toggle('nw3d-full-on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  b.setAttribute('aria-label',on?'Close full screen':'Full screen');b.title=on?'Close full screen':'Full screen';
+  var u=b.querySelector('use');if(u)u.setAttribute('href',on?'#vi-collapse':'#vi-fullscreen');if(on){try{b.focus({preventScroll:true})}catch(x){}}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('nw3d-hero-stage').classList.contains('nw3d-full'))heroFull(false)});
 document.getElementById('nw3d-hero-stage').addEventListener('click',function(e){var b=e.target.closest('[data-z]');if(!b)return;
-  if(b.dataset.z==='reset')heroEng.reset();else heroEng.zoom(b.dataset.z==='in'?1.25:.8)});
+  if(b.dataset.z==='full')heroFull();else if(b.dataset.z==='reset')heroEng.reset();else heroEng.zoom(b.dataset.z==='in'?1.25:.8)});
 function refreshHero(){
   var d=sceneData(),sig=JSON.stringify([Math.round(d.net),Math.round(d.debt),d.cols.map(function(c){return [c.key,Math.round(c.v),c.col,c.segs?c.segs.map(function(x){return [x.key,Math.round(x.v),x.col]}):0]}),sym()]);
   if(sig===heroLast)return;heroLast=sig;

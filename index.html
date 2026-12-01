@@ -10279,6 +10279,11 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
 .fr-legend .fr-lk,.fr-legend .fr-more{display:inline;gap:0}
 @media(max-width:1000px){.fr-legend .fr-more{display:none}.fire-roadmap-card .fr-legend{gap:8px 12px}.fr-grp{gap:12px}}
 @media(max-width:480px){.fire-roadmap-card .fr-sub{letter-spacing:.04em!important}.fire-roadmap-card .fr-legend{padding:12px 16px 14px}}
+.fr-prog{display:flex;justify-content:flex-end;margin-top:10px;padding:0 16px 12px;font-family:var(--font-mono);font-size:max(.7rem,var(--vi-fs-3));color:var(--muted)}
+.fr-prog b{color:var(--text);font-weight:700}
+.fr-prog .fr-sl{font-style:normal;color:var(--teal);font-weight:700}
+/* Skipped and Locked on their own row below Standard, Big milestone and Graduation, at every width (owner, 1 Dec 2026) */
+.fr-legend .fr-br{flex:0 0 100%;height:0;margin:0;padding:0}
 </style>
 <style>/* ══════════════════════════════════════════════════════════════════════
    VAULT-IT — CYBERPUNK COSMETIC LAYER v2
@@ -10389,20 +10394,44 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
   z-index: 2;
 }
 
-/* ── CORNER TICK MARKS — bottom-right accent ─────────────────────── */
-/* A small L-shaped bracket in the corner using ::after */
-
+/* ── CORNER STROKES (owner, 1 Dec 2026: "the corners are cut off on the top right and bottom left, but there's no line there, so add an outline like in the bottom right, a bit of a thicker stroke ... Add that detail on all of the tiles") ──
+   One overlay per tile draws a short stroke along each edge, across the cut and a little way along the other edge at the top right and the
+   bottom left, and the same L at the bottom right as before. --cut is the tile's own corner cut, --cc the stroke colour (each tab tints it). */
+.ov-chart-card,.ov-kpi,.jrny-cell,.jrny-gary-card,.debt-row,.badge-card,.conn-card,.hb-kpi,.hb-section{--cut:6px;--leg:8px;--st:1.5px;--cc:rgb(var(--teal-rgb) / .5)}
+.ov-chart-card{--cut:10px}.ov-kpi{--cut:7px}.jrny-cell{--cut:5px}.jrny-gary-card{--cut:8px}
 .ov-chart-card::after,
 .ov-kpi::after,
-.jrny-cell::after {
+.jrny-cell::after,
+.jrny-gary-card::after,
+.debt-row::after,
+.badge-card::after,
+.conn-card::after,
+.hb-kpi::after,
+.hb-section::after {
   content: '';
   position: absolute;
-  bottom: 0; right: 0;
-  width: 8px; height: 8px;
-  border-bottom: 1px solid rgb(var(--teal-rgb) / .35);
-  border-right:  1px solid rgb(var(--teal-rgb) / .35);
+  inset: 0;
   pointer-events: none;
   z-index: 2;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--cc), var(--cc)), linear-gradient(var(--cc), var(--cc)),                     /* bottom right: along the bottom, up the right */
+    linear-gradient(var(--cc), var(--cc)), linear-gradient(var(--cc), var(--cc)),                     /* top right: along the top, down the right */
+    linear-gradient(to top right, transparent calc(50% - var(--st) / 2 - .6px), var(--cc) calc(50% - var(--st) / 2), var(--cc) calc(50% + var(--st) / 2), transparent calc(50% + var(--st) / 2 + .6px)),
+    linear-gradient(var(--cc), var(--cc)), linear-gradient(var(--cc), var(--cc)),                     /* bottom left: along the bottom, up the left */
+    linear-gradient(to top right, transparent calc(50% - var(--st) / 2 - .6px), var(--cc) calc(50% - var(--st) / 2), var(--cc) calc(50% + var(--st) / 2), transparent calc(50% + var(--st) / 2 + .6px));
+  background-position:
+    right bottom, right bottom,
+    right var(--cut) top, right 0 top var(--cut),
+    right top,
+    left var(--cut) bottom, left 0 bottom var(--cut),
+    left bottom;
+  background-size:
+    var(--leg) var(--st), var(--st) var(--leg),
+    var(--leg) var(--st), var(--st) var(--leg),
+    var(--cut) var(--cut),
+    var(--leg) var(--st), var(--st) var(--leg),
+    var(--cut) var(--cut);
 }
 
 /* ── CARD BACKGROUND — subtle circuit board texture ─────────────── */
@@ -10575,20 +10604,20 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
 }
 #tab-house .ov-chart-card::after,
 #tab-house .hb-kpi::after {
-  border-color: rgb(var(--brass-rgb) / .3);
+  --cc: rgb(var(--brass-rgb) / .45);
 }
 
 /* Assets tab — green accent */
 #tab-assets .ov-chart-card::before { background: linear-gradient(90deg, var(--gr) 0%, rgb(var(--green-rgb) / .2) 50%, transparent 100%); }
-#tab-assets .ov-chart-card::after  { border-color: rgb(var(--green-rgb) / .25); }
+#tab-assets .ov-chart-card::after  { --cc: rgb(var(--green-rgb) / .45); }
 
 /* Debt tab — red accent */
 #tab-debt .ov-chart-card::before { background: linear-gradient(90deg, var(--re) 0%, rgb(var(--red-rgb) / .2) 50%, transparent 100%); }
-#tab-debt .ov-chart-card::after  { border-color: rgb(var(--red-rgb) / .25); }
+#tab-debt .ov-chart-card::after  { --cc: rgb(var(--red-rgb) / .45); }
 
 /* Entrepreneur tab — orange accent */
 #tab-biz .ov-chart-card::before { background: linear-gradient(90deg, var(--or) 0%, rgb(var(--orange-rgb) / .2) 50%, transparent 100%); }
-#tab-biz .ov-chart-card::after  { border-color: rgb(var(--orange-rgb) / .25); }
+#tab-biz .ov-chart-card::after  { --cc: rgb(var(--orange-rgb) / .45); }
 
 /* Achievements tab — gold accent */
 #tab-achievements .ov-chart-card::before,
@@ -10597,7 +10626,7 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
 }
 #tab-achievements .ov-chart-card::after,
 #tab-achievements .badge-card::after {
-  border-color: rgb(var(--brass-rgb) / .3);
+  --cc: rgb(var(--brass-rgb) / .45);
 }
 
 /* Connections tab — purple accent */
@@ -10607,7 +10636,7 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
 }
 #tab-connections .ov-chart-card::after,
 #tab-connections .conn-card::after {
-  border-color: rgb(var(--purple-rgb) / .3);
+  --cc: rgb(var(--purple-rgb) / .45);
 }
 
 /* Network tab — teal/gold hybrid */
@@ -10617,7 +10646,7 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
 }
 #tab-network .ov-chart-card::after,
 #tab-network .nw-card::after {
-  border-color: rgb(var(--teal-rgb) / .3);
+  --cc: rgb(var(--teal-rgb) / .45);
 }
 .nw-card {
   background: var(--c2);
@@ -11241,9 +11270,10 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .fr-legend span{display:inline-flex;align-items:center;gap:6px}
 /* v0.96 round 2 (owner, 30 Nov night, items 37 and 38): block swatches in the category chips; Open budget in the Budget tab's blue */
 .cf-legend .cf-sw{flex:none;display:block}
-.cf-open-btn{font:700 max(.7rem,var(--vi-fs-3)) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--blue);background:rgb(var(--blue-rgb) / .10);border:1px solid var(--blue);border-radius:6px;padding:0 16px;min-height:36px;cursor:pointer}
-.cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(max-width:600px){.cf-open-btn{min-height:44px}}
+/* the same pill as the Forecast switch on Net worth progress, in Budget blue (owner, 1 Dec 2026) */
+.nw3d-seg.cf-open-seg{border-color:var(--blue)}
+.cf-open-seg .cf-open-btn{color:var(--blue);background:rgb(var(--blue-rgb) / .10)}
+.cf-open-seg .cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-seg .cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 #cf3d-read:empty{display:none}
 /* the Overview tile's category pills: two to a row on a phone, so three rows, not five (owner, 1 Dec 2026, on the phone screenshot) */
 @media(max-width:700px){#cf-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
@@ -12453,6 +12483,7 @@ html[data-theme="light"] .wi-tile .wi-del:hover{background:#FFFFFF;color:#8E1823
 #tab-achievements.vi-wr-locked #wr-roadmap-slot,#tab-achievements.vi-wr-locked .wr-pro{display:none!important}
 html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
 #ov-roadmap-gate .pro-gate-overlay,#wr-pro-gate .pro-gate-overlay{position:static;inset:auto;z-index:auto;margin:0 auto 16px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.wr-count b{color:var(--text);font-weight:700}.wr-count .fr-sl{font-style:normal;color:var(--teal);font-weight:700}
 </style>
 </head>
 <body>
@@ -12577,6 +12608,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
 <symbol id="vi-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M4 12a8 8 0 1 0 2.6-5.9M4 4.5v4h4'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r="1.2"/></g></symbol>
 <symbol id="vi-pin" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d='M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z'/></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z'/><circle cx='12' cy='11' r='2.2'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M8 21.5c1 .6 2.4.9 4 .9s3-.3 4-.9"/></g></symbol>
 <symbol id="vi-fullscreen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r=".9"/></g></symbol>
+<symbol id="vi-collapse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r=".9"/></g></symbol>
 <symbol id="vi-flip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M4.5 10.5a7.5 7.5 0 0 1 13-3.2"/><path d="M18.2 3.5v4.2h-4.2"/><path d="M19.5 13.5a7.5 7.5 0 0 1-13 3.2"/><path d="M5.8 20.5v-4.2h4.2"/></g></symbol>
 <symbol id="vi-pan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r="1.2"/></g></symbol>
 <symbol id="vi-pinch" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d='M4 4l6 6M10 5v5H5M20 20l-6-6M14 19v-5h5'/></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><circle cx="12" cy="12" r="1"/></g></symbol>
@@ -13639,21 +13671,22 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
         <span><svg width="13" height="17" viewBox="-8 -10 116 150" aria-hidden="true"><g class="wt t-solid st-next"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/><polygon class="wt-halo" points="-6,-7 74.6,-7 106,24.4 106,140.8 9.7,140.8 -6,125.2" style="stroke-width:10;vector-effect:none"/></g></svg>Next up</span>
         <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-wait"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8.5 16.5l5 5L24 11"/></g></g></svg>Met, waiting</span>
         <span class="fr-grp">
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-skip"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8 10l6 6-6 6M16 10l6 6-6 6"/></g></g></svg>Skipped</span>
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-lock"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><rect class="wt-cgf" x="10" y="15" width="12" height="9.5" rx="1.6"/><path class="wt-cg" d="M12.6 15v-2.6a3.4 3.4 0 0 1 6.8 0V15"/></g></g></svg><span class="fr-lk">Locked<span class="fr-more">: finish earlier stages first</span></span></span>
-        </span>
-        <span class="fr-grp">
         <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/></svg>Standard</span>
         <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-strong)"/></svg>Big milestone</span>
         <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-summit)"/></svg>Graduation</span>
         </span>
-        <span id="fire-progress-txt" style="margin-left:auto;color:var(--em)">0 of 50 achieved</span>
+        <span class="fr-br" aria-hidden="true"></span>
+        <span class="fr-grp">
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-skip"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8 10l6 6-6 6M16 10l6 6-6 6"/></g></g></svg>Skipped</span>
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-lock"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><rect class="wt-cgf" x="10" y="15" width="12" height="9.5" rx="1.6"/><path class="wt-cg" d="M12.6 15v-2.6a3.4 3.4 0 0 1 6.8 0V15"/></g></g></svg><span class="fr-lk">Locked<span class="fr-more">: finish earlier stages first</span></span></span>
+        </span>
       </div>
       <!-- Stage detail panel — shown on click -->
       <div class="fire-detail-panel" id="fire-detail-panel" style="display:none">
         <div class="fire-detail-inner" id="fire-detail-inner"></div>
         <button type="button" onclick="fireCloseDetail()" class="fire-detail-close" aria-label="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>
       </div>
+      <div class="fr-prog"><span id="fire-progress-txt" aria-label="0 of 50 achieved">0 / 50</span></div>
     </div>
 
   </div>
@@ -13678,7 +13711,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
       <div class="cf-legend" id="cf-legend"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
         <span style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3);line-height:1.5">Plan every pound in your <b style="color:var(--blue)">Budget</b>.</span>
-        <button type="button" class="cf-open-btn" onclick="showTab('budget')">Open budget →</button>
+        <div class="nw3d-seg cf-open-seg"><button type="button" class="cf-open-btn" onclick="showTab('budget')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-budget"/></svg>Open budget</button></div>
       </div>
     </div>
   </div>
@@ -13713,7 +13746,6 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
   <div class="bd-page" style="max-width:1040px;margin:0 auto;padding:24px 20px 60px">
     <div style="margin-bottom:14px">
       <div style="font-family:'Chakra Petch',sans-serif;font-size:max(.52rem,var(--vi-fs-0));letter-spacing:.3em;text-transform:uppercase;color:var(--blue);opacity:.8;margin-bottom:6px" class="vi-eyebrow">Vault-It · Budget</div>
-      <div style="font-family:'Share Tech Mono',monospace;font-size:max(.55rem,var(--vi-fs-1));color:var(--t3);letter-spacing:.08em;margin-top:4px">ZERO-BASED BUDGET &nbsp;·&nbsp; INCOME − SPENDING − SAVING = £0</div>
     </div>
     <div class="ov-chart-card" style="margin-bottom:14px"><div id="bd-zero"></div></div>
     <div id="bd-nudge"></div>
@@ -22948,12 +22980,12 @@ function bdRenderZero(){
   var col=s.st==='zero'?'var(--green)':s.st==='under'?'var(--amber)':s.st==='over'?'var(--red)':'var(--lock)';
   var big=s.st==='none'?'Add your income':s.st==='zero'?'Every pound accounted for ✓':cfMoney(Math.abs(s.left))+(s.st==='under'?' left to assign':' over-assigned');
   var msg=s.st==='none'?'Start with what comes in each month, then plan where it goes.'
-    :s.st==='zero'?'Income − spending − saving = £0. That’s a zero-based budget. Nothing is left to chance.'
+    :s.st==='zero'?''
     :s.st==='under'?'Assign the rest below: spending, saving or investing.'
     :'You’ve planned to use more than you earn. Trim a non-essential line or lower a saving until it reaches £0.';
   var rem='';
   var segs=CF_GROUP_ORDER.map(function(t){var v=cfSum(m.by[t]);return v>0?'<div title="'+CF_GROUPS[t].short+' '+cfMoney(v)+'" style="width:'+(v/denom*100).toFixed(2)+'%;background:'+CF_GROUPS[t].col+'"></div>':'';}).join('');
-  el.innerHTML='<div class="bd-zero-top"><div><div class="bd-big" style="color:'+col+'">'+big+'</div><div class="bd-msg">'+msg+'</div></div>'
+  el.innerHTML='<div class="bd-zero-top"><div><div class="bd-big" style="color:'+col+'">'+big+'</div>'+(msg?'<div class="bd-msg">'+msg+'</div>':'')+'</div>'
     +'<div class="bd-stats"><div><label>Income</label><b>'+cfMoney(m.tIn)+'</b></div><div><label>Assigned</label><b>'+cfMoney(s.assigned)+'</b></div><div><label>Left</label><b style="color:'+col+'">'+(s.left<0?'−':'')+cfMoney(Math.abs(s.left))+'</b></div></div></div>'
     +'<div class="bd-bar">'+segs+(s.st==='under'?'<div class="bd-rest" style="width:'+(s.left/denom*100).toFixed(2)+'%"></div>':'')+'</div>'+rem;
 }
@@ -28145,7 +28177,7 @@ function renderAchievements(){
   var S=null;try{S=renderFIREroadmap._stages||fireBuildStages();}catch(e){}
   try{renderFIREroadmap();}catch(e){}
   var xp=wrTotalXp(),lv=wrLevel(xp),nx=wrNextLevel(xp),rk=WR_RANKS[lv.rank],pc=nx?(xp-lv.xp)/(nx.xp-lv.xp):1,src=wrSourceSplit(),fmt=function(v){return Math.round(v).toLocaleString('en-GB');};
-  var cnt=document.getElementById('wr-count');if(cnt&&S)cnt.textContent=(S.doneCount+(S.bonusDone||0))+' of '+S.length+' achieved';
+  var cnt=document.getElementById('wr-count');if(cnt&&S){var _n=S.doneCount+(S.bonusDone||0);cnt.innerHTML='<b>'+_n+'</b><i class="fr-sl"> / </i><b>'+S.length+'</b> achieved';cnt.setAttribute('aria-label',_n+' of '+S.length+' achieved');}   // "15 / 50", the slash in teal (owner, 1 Dec 2026)
   var rkEl=document.getElementById('wr-rank');
   if(rkEl)rkEl.innerHTML='<div class="wr-rank-main"><div class="wr-rank-tok" id="ach-level-badge">'+wrTokSvg({tier:rk.t,st:'done',bars:8,lit:Math.floor(pc*8),num:lv.n,tl:'LV',name:rk.n},160,'Level '+lv.n+' of 20, '+lv.name+', rank '+rk.n)+'</div>'
     +'<div class="wr-rank-meta"><span class="wr-eyebrow">Rank: '+rk.n+' · Level '+lv.n+' of 20</span><div class="wr-rank-name" id="wr-rank-name">'+lv.name+'</div>'
@@ -30067,7 +30099,9 @@ function renderFIREroadmap(){
     lbl.style.color=viDay(ph.col);lbl.style.borderColor=viDay(ph.col+'44');lbl.style.background=viDay(ph.col+'11');
   }
   var pt=document.getElementById('fire-progress-txt');
-  if(pt)pt.textContent=(doneCount+stages.bonusDone)+' of '+stages.length+' achieved'+(skipCount?' · '+skipCount+' skipped':'');
+  if(pt){var _dn=doneCount+stages.bonusDone;   // "15 / 50 achieved" with the slash in teal, bottom right of the tile (owner, 1 Dec 2026)
+    pt.innerHTML='<b>'+_dn+'</b><i class="fr-sl"> / </i><b>'+stages.length+'</b> achieved'+(skipCount?' · '+skipCount+' skipped':'');
+    pt.setAttribute('aria-label',_dn+' of '+stages.length+' achieved'+(skipCount?', '+skipCount+' skipped':''));}
   var ns=document.getElementById('fire-next-step');
   if(ns){var nxS=nextIdx>=0?stages[nextIdx]:null,sts=nxS?nxS.steps||[]:[],nj=sts.findIndex(function(x){return !x.met;});
     ns.innerHTML=nxS?'<b>Next step</b> '+nxS.name+': '+(sts[nj<0?sts.length-1:nj]||{lbl:nxS.desc}).lbl+' <span>+'+wrStepXp(nxS.key,sts.length)+' XP</span>':'<b>Every stage done.</b> Your roadmap is complete.';}
@@ -34212,6 +34246,22 @@ ul.nw3d-bullets{list-style:none;padding:0;margin:6px 0 10px}.nw3d-bullets li{pos
 .nw3d-bullets li::before{content:"";position:absolute;left:4px;top:.55em;width:6px;height:6px;background:var(--teal);transform:rotate(45deg)}
 @media(max-width:900px){.nw3d-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}.nw3d-legend span{min-width:0}}
 .nw3d-legend span.lg{display:block;gap:0}.nw3d-legend span.lg b{white-space:nowrap}
+/* Net worth in 3D (owner, 1 Dec 2026, batch A): the Key in its own pill with two chevrons pulsing teal; circular zoom and expand buttons in the House Builder style */
+.nw3d-legend-wrap summary{border:1px solid rgb(var(--teal-rgb) / .45);border-radius:999px;padding:6px 14px;min-height:32px;color:var(--text)}
+.nw3d-legend-wrap summary::after{content:none!important}
+.nw3d-chev{display:inline-flex;flex-direction:column;align-items:center;line-height:0;color:var(--teal);transition:transform .2s}
+.nw3d-chev .vi-ic{width:14px;height:14px;display:block;margin:-3px 0;animation:nw3dChev 1.6s ease-in-out infinite}
+.nw3d-chev .vi-ic+.vi-ic{animation-delay:.25s}
+.nw3d-legend-wrap[open] .nw3d-chev{transform:rotate(180deg)}
+@keyframes nw3dChev{0%,100%{opacity:.35}50%{opacity:1}}
+html #nw3d-hero-stage .nw3d-hud button.hud-btn{position:relative;box-sizing:border-box;flex:none;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--teal);font-size:0;line-height:0;box-shadow:none}
+html #nw3d-hero-stage .nw3d-hud button.hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgb(var(--teal-rgb) / .3);background:var(--rail-btn);transition:border-color .15s}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button.hud-btn::before{background:#F8FBFA;border-color:rgba(24,85,80,.45)}
+html #nw3d-hero-stage .nw3d-hud button.hud-btn svg{position:relative;width:18px;height:18px;display:block}
+html #nw3d-hero-stage .nw3d-hud button.hud-btn:hover::before,html #nw3d-hero-stage .nw3d-hud button.hud-btn:focus-visible::before{border-color:var(--teal)}
+#nw3d-hero-stage.nw3d-full{position:fixed;inset:0;z-index:9300;height:100vh;height:100dvh;background:var(--bg);border-radius:0}
+html.nw3d-full-on body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.nw3d-chev .vi-ic{animation:none;opacity:1}}
 </style>
 <script id="vi-nw3d-engine">
 (function(){
@@ -34791,12 +34841,12 @@ if(!chartCard)return;
 /* owner, 30 Oct 2026: the 3D scene is the main view of the net worth card; the chart is the backup behind a 3D | Graph switch */
 var hero=document.createElement('div');
 hero.className='nw3d-hero-in';hero.id='nw3d-hero';
-hero.innerHTML='<span class="nw3d-sub" style="margin:0 0 10px">What you own stands on the gold line. What you owe hangs below it. Tap a column to read it, drag to turn it, pinch or scroll to zoom.</span>'
+hero.innerHTML='<ul class="nw3d-sub nw3d-bullets" style="margin:0 0 10px"><li>What you own stands on the gold line.</li><li>What you owe hangs below it.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-hero-stage"><canvas id="nw3d-hero-cv" tabindex="0" role="img" aria-label="Net worth in 3D"></canvas>'
- +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" data-z="reset" aria-label="Reset view" title="Reset view">&#8634;</button></div></div>'
+ +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" class="hud-btn" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button><button type="button" class="hud-btn" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button><button type="button" class="hud-btn" data-z="full" aria-label="Full screen" aria-pressed="false" title="Full screen"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button></div></div>'
  +'<p class="nw3d-read" id="nw3d-hero-read" aria-live="polite"></p>'
- +'<div id="nw3d-hero-more"></div>'   /* History, Goals and Snapshots move here in 3D (owner, 30 Nov 2026: immediately underneath the viewport) */
- +'<details class="nw3d-legend-wrap"><summary>Key</summary><div class="nw3d-legend" id="nw3d-hero-legend"></div><p class="nw3d-key" id="nw3d-hero-key"></p></details>';
+ +'<details class="nw3d-legend-wrap"><summary><span>Key</span><span class="nw3d-chev" aria-hidden="true"><svg class="vi-ic"><use href="#vi-chevron"/></svg><svg class="vi-ic"><use href="#vi-chevron"/></svg></span></summary><div class="nw3d-legend" id="nw3d-hero-legend"></div><p class="nw3d-key" id="nw3d-hero-key"></p></details>'   /* the Key sits above History, Goals and Snapshots, in its own pill (owner, 1 Dec 2026) */
+ +'<div id="nw3d-hero-more"></div>';   /* History, Goals and Snapshots move here in 3D (owner, 30 Nov 2026: immediately underneath the viewport) */
 var hd=chartCard.querySelector('.ov-chart-hd'),ttl=chartCard.querySelector('.ov-chart-title');hd.parentNode.insertBefore(hero,hd.nextSibling);
 var top=document.createElement('div');top.className='nw3d-top';hd.insertBefore(top,hd.firstChild);top.appendChild(ttl);
 var mseg=document.createElement('div');mseg.className='nw3d-seg';mseg.id='nw3d-main';mseg.setAttribute('role','group');mseg.setAttribute('aria-label','Net worth view');
@@ -34810,7 +34860,7 @@ var tip=document.getElementById('chart-tooltip');tip.classList.add('nw3d-graph-o
 var tcard=document.createElement('div');tcard.className='ov-chart-card nw3d-trk-card';tcard.id='nw3d-trk-card';
 tcard.innerHTML='<div class="nw3d-top"><span class="ov-chart-title">Net worth progress</span>'
  +'<div class="nw3d-seg" role="group" aria-label="Forecast"><button type="button" class="nw3d-fc" id="nw3d-fc" aria-pressed="false"><svg class="vi-ic" aria-hidden="true"><use href="#vi-forecast"/></svg>Forecast</button></div></div>'
- +'<ul class="nw3d-sub nw3d-bullets"><li>Your net worth month by month, one column of blocks a month.</li><li>Forecast adds the next six months as see-through blocks.</li><li>Tap or hover a month to read it, drag to turn it.</li></ul>'
+ +'<ul class="nw3d-sub nw3d-bullets"><li>Your net worth month by month, one column of blocks a month.</li><li>Forecast adds the next six months as see-through blocks.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-trk-stage"><canvas id="nw3d-trk-cv" tabindex="0" role="img" aria-label="Net worth progress in 3D blocks. Tap a month to read it, drag to turn it."></canvas></div>'
  +'<p class="nw3d-read nw3d-sr" id="nw3d-trk-read" aria-live="polite"></p>'   /* owner, 30 Nov 2026: the month, net worth, debt and income line is a duplicate of the blocks' own tag; kept for screen readers only */
  +'<p class="nw3d-key" id="nw3d-trk-key"></p>';   /* no forecast note here (owner, 2 Nov: "not relevant"); the Graph view keeps it */
@@ -34868,8 +34918,17 @@ function sceneData(){
 }
 var heroLast='',heroSummary='',prevNet=null,prevDebt=null;
 var heroEng=E.makeNW(heroCv,{fps:E.coarse?30:60,fmt:full,onPick:function(c){heroRead.textContent=c?(c.name+(c.dir<0?', owed ':' ')+full(c.v)+(c.segs?': '+c.segs.map(function(s){return s.name+' '+full(s.v)}).join(' · '):'')):heroSummary}});
+/* the expand button fills the screen with the viewport and swaps to the collapse icon (owner, 1 Dec 2026: the same icon style as the House Builder viewport) */
+function heroFull(on){var st=document.getElementById('nw3d-hero-stage'),b=st.querySelector('[data-z="full"]');if(!b)return;on=on===undefined?!st.classList.contains('nw3d-full'):!!on;
+  /* the tile is clipped (cut corners), which would clip a full-screen child too: the stage moves to the page while it is open and back when it closes */
+  if(on&&!heroFull.ph){heroFull.ph=document.createComment('nw3d-hero-stage');st.parentNode.insertBefore(heroFull.ph,st);document.body.appendChild(st)}
+  else if(!on&&heroFull.ph){heroFull.ph.parentNode.insertBefore(st,heroFull.ph);heroFull.ph.remove();heroFull.ph=null}
+  st.classList.toggle('nw3d-full',on);document.documentElement.classList.toggle('nw3d-full-on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  b.setAttribute('aria-label',on?'Close full screen':'Full screen');b.title=on?'Close full screen':'Full screen';
+  var u=b.querySelector('use');if(u)u.setAttribute('href',on?'#vi-collapse':'#vi-fullscreen');if(on){try{b.focus({preventScroll:true})}catch(x){}}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('nw3d-hero-stage').classList.contains('nw3d-full'))heroFull(false)});
 document.getElementById('nw3d-hero-stage').addEventListener('click',function(e){var b=e.target.closest('[data-z]');if(!b)return;
-  if(b.dataset.z==='reset')heroEng.reset();else heroEng.zoom(b.dataset.z==='in'?1.25:.8)});
+  if(b.dataset.z==='full')heroFull();else if(b.dataset.z==='reset')heroEng.reset();else heroEng.zoom(b.dataset.z==='in'?1.25:.8)});
 function refreshHero(){
   var d=sceneData(),sig=JSON.stringify([Math.round(d.net),Math.round(d.debt),d.cols.map(function(c){return [c.key,Math.round(c.v),c.col,c.segs?c.segs.map(function(x){return [x.key,Math.round(x.v),x.col]}):0]}),sym()]);
   if(sig===heroLast)return;heroLast=sig;
@@ -35348,7 +35407,7 @@ var STEPS=[
   {id:'welcome',title:'Welcome to Vault-It',body:'Want a 60-second tour? You can skip it now and access it later under ? Help.',first:true},
   {id:'nav',sel:'#vi-tabs',title:'Your tabs',body:'Each tab is one part of the road from debt to your own front door. On a phone they sit along the bottom of the screen.'},
   {id:'ov-kpis',tab:'overview',sel:'#tab-overview .ov-kpis',title:'Your numbers at a glance',body:'Net worth is everything you own minus everything you owe. These figures update as you add things anywhere in the app.'},
-  {id:'ov-nw',tab:'overview',find:function(){return document.getElementById('nw3d-hero')||(document.getElementById('nwChart')&&document.getElementById('nwChart').closest('.ov-chart-card'))},optional:true,title:'Net worth in 3D',body:'What you own stands on the gold line and what you owe hangs below it. Tap a column to read it, drag to turn it.'},
+  {id:'ov-nw',tab:'overview',find:function(){return document.getElementById('nw3d-hero')||(document.getElementById('nwChart')&&document.getElementById('nwChart').closest('.ov-chart-card'))},optional:true,title:'Net worth in 3D',body:'What you own stands on the gold line and what you owe hangs below it.'},
   {id:'fire',tab:'overview',sel:'#fire-roadmap-card',optional:true,title:'Financial freedom roadmap',body:'Milestones from your first log to owning your home outright. They tick off as your numbers grow. Tap one to see what it takes.'},
   {id:'budget',tab:'budget',sel:'.bd-sankey-card',optional:true,title:'Budget: start here',body:'Add your income and spending. This shows where every pound goes, and your monthly surplus powers every date and forecast in the app.'},
   {id:'house',tab:'house',sel:'#houseSceneCard',optional:true,title:'Your house, brick by brick',body:'Pick a house and a deposit target. While you save, the house is drawn as a ghost; once you buy, it fills with colour as you pay the mortgage down.'},

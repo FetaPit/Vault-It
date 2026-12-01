@@ -62,7 +62,7 @@ const APP = process.env.VI_APP || require('./lib/vi').FILE_URL;
       });
       ok(bon.found && bon.bonus && bon.done && bon.next === 'firstLog', 'income added: "Income in" is achieved while First Log stays next (' + JSON.stringify(bon) + ')');
       ok(bon.gain > 0 && bon.gain <= 40 && bon.again === 0, 'it pays a small XP award once (' + bon.gain + ', then ' + bon.again + ')');
-      ok(/STAGE 1\/30/.test(bon.label) && /^1 of 50 achieved/.test(bon.prog), 'the header still counts the 30 linear stages; progress counts all 50 (' + bon.label + ' | ' + bon.prog + ')');
+      ok(/STAGE 1\/30/.test(bon.label) && /^1 \/ 50 achieved/.test(bon.prog), 'the header still counts the 30 linear stages; progress counts all 50 (' + bon.label + ' | ' + bon.prog + ')');
 
       // R4 + R7: six section colours; one gold graduation slate per section, the last in it; purple big milestones; the rest teal
       const r7 = await p.evaluate(() => {

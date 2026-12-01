@@ -41,9 +41,10 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .fr-legend span{display:inline-flex;align-items:center;gap:6px}
 /* v0.96 round 2 (owner, 30 Nov night, items 37 and 38): block swatches in the category chips; Open budget in the Budget tab's blue */
 .cf-legend .cf-sw{flex:none;display:block}
-.cf-open-btn{font:700 max(.7rem,var(--vi-fs-3)) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--blue);background:rgb(var(--blue-rgb) / .10);border:1px solid var(--blue);border-radius:6px;padding:0 16px;min-height:36px;cursor:pointer}
-.cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-@media(max-width:600px){.cf-open-btn{min-height:44px}}
+/* the same pill as the Forecast switch on Net worth progress, in Budget blue (owner, 1 Dec 2026) */
+.nw3d-seg.cf-open-seg{border-color:var(--blue)}
+.cf-open-seg .cf-open-btn{color:var(--blue);background:rgb(var(--blue-rgb) / .10)}
+.cf-open-seg .cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-seg .cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
 #cf3d-read:empty{display:none}
 /* the Overview tile's category pills: two to a row on a phone, so three rows, not five (owner, 1 Dec 2026, on the phone screenshot) */
 @media(max-width:700px){#cf-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}

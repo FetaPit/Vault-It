@@ -54,7 +54,7 @@ const seed = (a) => {
       const lab = t => [...lg.querySelectorAll(':scope span')].find(s => s.textContent.trim().indexOf(t) === 0);
       const oneLine = e => e && e.getClientRects().length && r(e).height < parseFloat(getComputedStyle(e).lineHeight === 'normal' ? parseFloat(getComputedStyle(e).fontSize) * 1.4 : getComputedStyle(e).lineHeight) * 1.6;
       return {
-        readTxt: read.textContent, order: [stage, more, det].map(e => r(e).top), stageBottom: r(stage).bottom,
+        readTxt: read.textContent, order: [stage, det, more].map(e => r(e).top), stageBottom: r(stage).bottom,
         btnTops: btns.map(x => Math.round(r(x).top)), btnTexts: btns.map(x => x.textContent.trim()), goalHref: goalUse && goalUse.getAttribute('href'),
         rowEmoji: rowIcons.some(i => /[^\u0000-\u007f]/.test(i.textContent) || !i.querySelector('svg use')),
         summary: det.querySelector('summary').textContent.trim(),
@@ -73,14 +73,14 @@ const seed = (a) => {
       };
     });
     ok(!/Own\s*£|Owe\s*£/.test(info.readTxt), t + 'no "Own, Owe, Net worth" line under the viewport (' + JSON.stringify(info.readTxt) + ')');
-    ok(info.order[0] < info.order[1] && info.order[1] < info.order[2] && info.order[1] >= info.stageBottom - 1 && info.order[1] - info.stageBottom < 80, t + 'History, Goals, Snapshots straight under the viewport, then the Key (' + info.order.map(Math.round) + ')');
+    ok(info.order[0] < info.order[1] && info.order[1] < info.order[2] && info.order[1] >= info.stageBottom - 1 && info.order[1] - info.stageBottom < 80, t + 'the Key straight under the viewport, then History, Goals, Snapshots (owner, 1 Dec 2026: the Key moves above them) (' + info.order.map(Math.round) + ')');
     ok(info.btnTexts.join() === 'History,Goals,Snapshots' && new Set(info.btnTops).size === 1, t + 'the three buttons share one line (' + info.btnTops + ')');
     ok(/#vi-milestone$/.test(info.goalHref || '') && !info.rowEmoji, t + 'Goals take brand icons (button ' + info.goalHref + '), no emoji in the goal rows');
     ok(info.summary === 'Key', t + 'the heading is "Key" (' + info.summary + ')');
     ok(/Credit cards/.test(info.legText) && !/Barclaycard|Amex/.test(info.legText) && info.legEm === 0, t + 'credit cards are colours only, no card names (' + info.legText.slice(0, 120) + ')');
     ok(info.keyInside && /1 block = £1,000/.test(info.keyTxt) && /1 cube = £100/.test(info.keyTxt) && !/Nine cubes/.test(info.keyTxt), t + 'the Key holds 1 block = £1,000 and 1 cube = £100, no "Nine cubes" (' + info.keyTxt + ')');
     if (w <= 900) ok(info.legDisplay === 'grid' && info.legCols === 2, t + 'the Key colours sit in two columns (' + info.legDisplay + ' ' + info.legCols + ')');
-    ok(info.trkBullets === 3 && !info.trkSubIsP && info.bulletColour === 'teal diamond', t + 'the progress paragraph is three bullets with small teal diamonds (' + info.trkBullets + ' ' + info.bulletColour + ')');
+    ok(info.trkBullets === 2 && !info.trkSubIsP && info.bulletColour === 'teal diamond', t + 'the progress paragraph is two bullets with small teal diamonds (the tap and drag hint is gone, owner 1 Dec 2026) (' + info.trkBullets + ' ' + info.bulletColour + ')');
     ok(!info.trkReadVisible, t + 'no month / net worth / debt / income line under the progress blocks');
     const hex = s => { const m = String(s).match(/\d+/g).map(Number); return m; };
     const inc = hex(info.incTop), nw = hex(info.nwTop);
