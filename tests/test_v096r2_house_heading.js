@@ -34,7 +34,7 @@ const seed = ([theme, mode]) => {
     ok(r.title === (lv === 2 ? "Let's build your equity" : "Let's build your new home"), T + 'the title follows the level (' + r.title + ')');
     ok(r.line === "Powered by Vault-It's Laymora engine" && r.fs >= 10.5 && r.fs <= 12, T + 'the Laymora line reads exactly, ' + r.fs + ' px');
     const c = cr(parse(r.col), parse(r.bg)); ok(c >= 4.5, T + 'the Laymora line is AA (' + c.toFixed(2) + ':1, ' + r.col + ' on ' + r.bg + ')');
-    ok(r.use && r.sym && r.lay >= 15 && r.lay <= 19, T + 'the three-brick L mark shows (' + r.lay + ' px)');
+    ok(r.use && r.sym && r.lay >= 17 && r.lay <= 21, T + 'the four-brick L mark shows (batch B, 1 Dec 2026) (' + r.lay + ' px)');
     ok(!r.sideways, T + 'no sideways scroll');
     await ctx.close();
   }

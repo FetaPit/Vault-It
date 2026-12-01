@@ -47,3 +47,11 @@ function _updateHUD() {
 window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && _isExpanded) toggleExpand(); });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { _updateHUD(); }); else _updateHUD();
 
+
+/* the eye: show or hide the labels over the House Builder viewport (owner, 1 Dec 2026, batch B9: "an eye symbol where the minus sign is"; function confirmed by the coordinator: show or hide the house labels) */
+function houseToggleLabels() {
+  var sc = document.getElementById('house-scene'), b = document.getElementById('hud-eye'); if (!sc || !b) return;
+  var off = sc.classList.toggle('hb-labels-off'), u = b.querySelector('use');
+  b.setAttribute('aria-pressed', off ? 'false' : 'true'); var _l = off ? 'Show the labels' : 'Hide the labels'; b.title = _l; b.setAttribute('aria-label', _l);
+  if (u) u.setAttribute('href', off ? '#vi-eye-off' : '#vi-eye');
+}

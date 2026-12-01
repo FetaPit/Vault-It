@@ -116,7 +116,7 @@ function hbuUpdate(){
     var w=hbUpWalk(Object.assign({},u,{saveMonthly:(+u.saveMonthly||0)+x[0]}),S2.scn);
     rows+='<tr><td>'+x[1]+(i?'/mo':'')+'</td><td>'+when(w)+'</td></tr>';
   });
-  h+='<div class="hb-tip" style="margin-top:12px"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b>What your Budget could do</b><br>Months until the move is affordable if you add:<table>'+rows+'</table></div>';
+  h+='<div class="hb-tip" style="margin-top:12px"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b class="hb-tip-ttl">What your Budget could do</b><br>Months until the move is affordable if you add:<table>'+rows+'</table></div>';
   h+='<div class="hbc-note">Stamp duty: '+HB_TAX_ASOF+'. Indicative rates by LTV are Rightmove averages (Oct 2025) and lenders vary. Affordability uses a simple income multiple; real lenders also assess outgoings and credit. This is a planning aid, not mortgage advice.</div>';
   out.innerHTML=h;
 }
@@ -207,6 +207,8 @@ function toggleExpand(){
   sc.classList.toggle('expanded',_isExpanded);
   const btn=document.getElementById('btnExpand');
   if(btn)btn.textContent=_isExpanded?'✕':'⛶';
+  var _hf=document.getElementById('hud-full'),_hu=_hf&&_hf.querySelector('use');   // the four arrows point inwards while it is open (owner, 1 Dec 2026, batch B12)
+  if(_hu){_hu.setAttribute('href',_isExpanded?'#vi-collapse':'#vi-fullscreen');_hf.setAttribute('aria-label',_isExpanded?'Close full screen':'Full screen');_hf.title=_isExpanded?'Close full screen':'Full screen';}
   document.body.style.overflow=_isExpanded?'hidden':'';
   setTimeout(redraw,30);
 }

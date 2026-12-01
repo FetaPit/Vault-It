@@ -58,19 +58,16 @@ const seed = theme => {
     await swipe(p, '#house-scene canvas', 0, 140);
     const hp1 = await p.evaluate(() => HB3D.viewer && HB3D.viewer.pitch);
     ok(hp1 > (typeof hp0 === 'number' ? hp0 : 20 * Math.PI / 180) + 0.2 && hp1 <= 1.2 + 1e-6, T + 'one finger tilts the house builder camera, and never under the ground (pitch ' + hp0 + ' -> ' + hp1 + ')');
-    // 2. the side guide
-    const g = await p.evaluate(() => { const t = document.querySelector('#vp-guide-house .vp-guide-tab'), cs = getComputedStyle(t), kids = [...t.querySelectorAll('svg')].map(s => s.getAttribute('class'));
-      return { r: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius], kids, lines: t.querySelectorAll('line').length, role: t.getAttribute('role') }; });
-    ok(g.r[0] === '0px' && g.r[3] === '0px' && parseFloat(g.r[1]) >= 6 && parseFloat(g.r[2]) >= 6, T + 'the guide tab is flat on the screen edge and rounded toward the viewport (' + g.r.join(' ') + ')');
-    ok(g.kids[0] === 'vp-gt-info' && g.kids[1] === 'vp-gt-arrow' && g.lines === 0 && g.role === 'button', T + 'the guide tab shows a small info mark at the top and an arrow, no three lines (' + g.kids.join(',') + ')');
+    // 2. the side guide is gone (owner, 1 Dec 2026, batch B8: "remove the sidebar because it's taking up too much space")
+    ok(!(await p.evaluate(() => !!document.getElementById('vp-guide-house'))), T + 'the House Builder guide panel is gone');
     // 3. the house type strip
     const s = await p.evaluate(() => { const c = document.getElementById('hbt-chip'), sc = document.getElementById('house-scene').getBoundingClientRect(), cr = c.getBoundingClientRect(),
       sm = c.querySelector('.hbt-chip-txt small').getBoundingClientRect(), nm = c.querySelector('#hbt-chip-nm'), nr = nm.getBoundingClientRect(), tok = c.querySelector('.hbt-chip-tok').getBoundingClientRect();
-      return { top: cr.top - sc.top, right: sc.right - cr.right, oneLine: Math.abs((sm.top + sm.bottom) / 2 - (nr.top + nr.bottom) / 2) < 6, order: sm.right <= nr.left && nr.right <= tok.left,
+      return { top: cr.top - sc.top, left: cr.left - sc.left, oneLine: Math.abs((sm.top + sm.bottom) / 2 - (nr.top + nr.bottom) / 2) < 6, order: tok.right <= sm.left + 1 && sm.right <= nr.left,
         w: getComputedStyle(nm).fontWeight, col: getComputedStyle(nm).color, gold: getComputedStyle(c).getPropertyValue('--gold').trim(), tok: tok.width, slate: !!c.querySelector('.hbt-chip-sl'), h: cr.height }; });
-    ok(s.top <= 16 && s.right <= 16 && s.oneLine && s.order, T + 'the house type runs along the top: "House type", then the type, then the icon at the top right (' + JSON.stringify(s) + ')');
+    ok(s.top <= 16 && s.left <= 16 && s.oneLine && s.order, T + 'the house type runs along the top left: the icon, "House type", then the type (' + JSON.stringify(s) + ')');
     ok(s.w === '300', T + 'the type name is thin (weight ' + s.w + ')');
-    ok(s.tok >= 30 && s.tok <= 40 && !s.slate && s.h >= 44, T + 'the icon is the circle alone, smaller (' + s.tok + ' px), the strip keeps a 44 px tap height');
+    ok(s.tok >= 40 && s.tok <= 50 && !s.slate && s.h >= 44, T + 'the icon is the circle alone, 25% bigger (' + s.tok + ' px), the strip keeps a 44 px tap height');
     await p.context().close();
     // 4. the icons (the sprite) and 5. the dialog, on a phone with the browser bars showing
     const q = await open(theme, 390, 640);

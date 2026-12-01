@@ -37,16 +37,13 @@ const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .0
       const key = document.querySelector('#houseSceneCard .vp-key');
       // anything visible between the scene and the hint?
       let between = []; for (let n = document.getElementById('house-scene').nextElementSibling; n && n !== key; n = n.nextElementSibling) { const r = n.getBoundingClientRect(); if (r.height > 0 && getComputedStyle(n).display !== 'none') between.push(n.id || n.className); }
-      return { scene: box('#house-scene'), key: key ? box('#houseSceneCard .vp-key') : null, keyTxt: key ? key.textContent : '', between, capTxt: cap ? cap.textContent : null, capShown: cap ? getComputedStyle(cap).display !== 'none' && cap.getBoundingClientRect().height > 0 : false,
+      return { pageTxt: document.getElementById('tab-house').innerText, scene: box('#house-scene'), key: key ? box('#houseSceneCard .vp-key') : null, keyTxt: key ? key.textContent : '', between, capTxt: cap ? cap.textContent : null, capShown: cap ? getComputedStyle(cap).display !== 'none' && cap.getBoundingClientRect().height > 0 : false,
         scrollW: document.documentElement.scrollWidth, clientW: document.documentElement.clientWidth, chip: !!document.querySelector('#house-scene .hbt-chip-txt b'), hud: !!document.querySelector('#house-scene .hud-bar'), tag: (document.getElementById('hb3d-rowlabel') || {}).textContent, fs: key ? parseFloat(getComputedStyle(key).fontSize) : 0 };
     });
-    ok(r.key && r.key.shown, tag + ': the controls hint is shown (' + (r.keyTxt || '').trim().slice(0, 60) + ')');
-    const gap = r.key ? r.key.top - r.scene.bottom : 999;
-    ok(gap >= -0.5 && gap <= 16 && r.between.length === 0, tag + ': the hint sits directly under the viewport (gap ' + gap.toFixed(1) + ' px, between: ' + JSON.stringify(r.between) + ')');
-    ok(r.key && r.key.left >= r.scene.left - 1 && r.key.right <= r.scene.right + 1, tag + ': the hint is no wider than the viewport');
+    // the controls hint is gone (owner, 1 Dec 2026, batch B10: "remove the drag orbit, right drag, 2 fingers, pan, scroll, just remove that underneath, so there's more room for the viewport")
+    ok(!r.key && !/RIGHT-DRAG/.test(r.pageTxt), tag + ': no controls hint under the viewport');
     ok(r.scene.h > BEFORE[w] + 20, tag + ': the viewport is taller (' + Math.round(r.scene.h) + ' px, was ' + BEFORE[w] + ')');
     ok(r.scrollW <= r.clientW + 1, tag + ': no sideways scroll');
-    ok(r.fs >= 10.5, tag + ': the hint type is at least 10.5 px (' + r.fs + ')');
     ok(!/row\s*\d+\s*(of|\/)\s*\d+/i.test(r.capTxt || '') && !/Victorian|terrace|semi|detached/i.test(r.capTxt || ''), tag + ': no house type / row caption over the scene (' + JSON.stringify(r.capTxt) + ')');
     ok(r.chip && r.hud, tag + ': the House type chip and the camera pill stay');
     if (level === 1) ok(/ROW\s*\d+\s*\/\s*\d+/i.test(r.tag || ''), tag + ': the gold ROW tag stays (' + (r.tag || '').replace(/\s+/g, ' ') + ')');
