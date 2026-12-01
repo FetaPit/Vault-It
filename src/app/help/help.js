@@ -54,7 +54,7 @@ var KB=[
   {c:'Sign-in and your data',q:'How do I download my data?',k:'download export copy backup file',a:'Settings, Your data, <b>Download my data</b>. You get a file with your figures, profile and recent saved versions.',act:[{l:'Open Settings',fn:'showSettings'}]},
   {c:'Sign-in and your data',q:'How do I delete my account?',k:'delete remove erase account close',a:'Settings, Danger Zone, <b>Delete my account permanently</b>. It asks for your PIN and offers a download first. It erases your account, your data and the copy on that device.'},
   {c:'Sign-in and your data',q:'Is this financial advice?',k:'advice regulated fca adviser recommendation',a:'No. Vault-It is a planning and tracking tool. Not regulated by the FCA. Not financial advice. Dates and values are estimates from what you enter. Speak to a regulated adviser before big money decisions.'},
-  {c:'Sign-in and your data',q:'How does this help guide work?',k:'chatbot assistant ai bot claude ask answers',a:'Answers come from this guide and from your own numbers, worked out on your device. When you are signed in and the guide has no ready answer, your question (with amounts removed, never your figures) is sent to Anthropic’s Claude to answer from the guide. Questions it still cannot answer go to Pete so he can add one.'},
+  {c:'Sign-in and your data',q:'How does this help guide work?',k:'chatbot assistant ai bot claude ask answers',a:'I am V, the guide. Answers come from this guide and from your own numbers, worked out on your device. When you are signed in and the guide has no ready answer, your question (with amounts removed, never your figures) is sent to Anthropic’s Claude to answer from the guide. Questions it still cannot answer go to Pete so he can add one.'},
 
   {c:'Budget and debts',q:'What does the budget diagram show?',k:'sankey flow diagram 3d budget where income goes blocks',a:'<b>Where your income flows</b> shows each pound of income running into spending, saving and debt payments. Switch to <b>3D</b> to see it as blocks, each worth up to a set amount. Point at a flow (or tap it on a phone) to read its name, amount and share of income, and press <b>Enlarge</b> for a full-screen view.',act:[{l:'Show me',show:'budget'}]},
   {c:'Budget and debts',q:'Avalanche or snowball: which should I use?',k:'avalanche snowball method strategy pay off order',a:'<b>Avalanche</b> pays the highest interest rate first, which saves the most money. <b>Snowball</b> clears the smallest balance first for quick wins. Debt tracker shows the interest cost of both so you can compare.',act:[{l:'Show me',show:'debt'}]},
@@ -274,7 +274,7 @@ function personal(q){var t=' '+q.toLowerCase()+' ',me=/\b(my|i|i'm|im|me|am i|i'
 var STARTERS=['When could I get my keys?','Where should I start?','How much do I owe?','Avalanche or snowball?','Is my data safe?'];
 function log(){return document.getElementById('vh-log')}
 function scroll(){var l=log();if(l)l.scrollTop=l.scrollHeight}
-function greet(){var o=snap();var h='Hi'+(o.name?' '+esc(o.name):'')+'. I am the Vault-It guide. Ask how anything in the app works, or about your own numbers, like your keys date or your debts.';
+function greet(){var o=snap();var h='Hi'+(o.name?' '+esc(o.name):'')+'. I am V, your Vault-It guide. Ask how anything in the app works, or about your own numbers, like your keys date or your debts.';
   if(o.demo)h+=' You are looking at demo figures right now, so the answers will use those.';bot(h,{chips:STARTERS,norate:true})}
 function me(t){var d=document.createElement('div');d.className='vh-msg me';d.textContent=t;log().appendChild(d);scroll()}
 function bot(html,opt){opt=opt||{};var d=document.createElement('div');d.className='vh-msg bot';var h=html;
@@ -294,7 +294,7 @@ function local(q){
   var t=q.toLowerCase().trim();
   if(/^(hi|hello|hey|hiya|good (morning|afternoon|evening))\b[\s!.]*$/.test(t)){var o=snap();return{html:'Hello'+(o.name?' '+esc(o.name):'')+'. What can I help with?',chips:STARTERS,talk:true}}
   if(/^(thanks|thank you|cheers|ta|nice|great|ok|okay|cool)( (so much|a lot|mate))?[\s!.]*$/.test(t))return{html:'Any time. Ask me anything else whenever you like.',talk:true};
-  if(/who are you|what are you|are you (a )?(human|real|bot|ai)/.test(t))return{html:'I am the Vault-It guide, built into the app. I know how each tab works and can read your numbers on this device to answer questions about them. I am not a financial adviser.',talk:true};
+  if(/who are you|what are you|are you (a )?(human|real|bot|ai)/.test(t))return{html:'I am V, the Vault-It guide built into the app. I know how each tab works and can read your numbers on this device to answer questions about them. I am not a financial adviser.',talk:true};
   if(/\b(tour|walk ?through|show me around|tutorial)\b/.test(t))return{html:'Sure. The tour takes about a minute.',acts:[{l:'Start the tour',fn:'viTourStart'}],talk:true};
   var p=personal(q),hits=search(q,4),top=hits[0];
   if(p)return{html:p.html,acts:p.show?[{l:'Show me',show:p.show}]:null,chips:hits.slice(0,2).map(function(h){return h.e.q}),src:'Worked out from your numbers on this device',sure:true,mine:true};
