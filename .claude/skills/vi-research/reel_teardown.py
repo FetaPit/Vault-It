@@ -1,25 +1,29 @@
-"""Reel teardown as one background job, for the Composio sandbox notebook.
+"""Reel teardowns and account outlier scans as one background job.
 
-Why this exists: stepping through a teardown call by call makes the user approve
-every call. This does the whole thing in two approvals: start, then collect.
+For the Composio sandbox notebook. Why this exists: stepping through the work
+call by call makes the user approve every call. This does it in two approvals.
 
 How to run it
-  Call 1 (COMPOSIO_REMOTE_WORKBENCH): paste this whole file with URLS filled in.
-          It starts a background job and returns at once.
-  Call 2, about a minute later (same tool):
-          print(open('/tmp/teardown/report.txt').read())
+  Call 1 (COMPOSIO_REMOTE_WORKBENCH): paste this whole file with URLS and/or
+          HANDLES filled in. It starts a background job and returns at once.
+  Call 2 (COMPOSIO_REMOTE_BASH_TOOL), one to four minutes later:
+          cat /tmp/teardown/report.txt
           If the last line is not DONE, wait and read it once more.
 
-Cost: about half a US cent per reel from the Composio wallet
-(one post, one transcript, up to three pages of the account's posts).
+Two modes, and both can run in the same job
+  URLS     full teardown of each reel, judged against its own account's median
+  HANDLES  outlier scan of each account: its median, its top posts, and a light
+           teardown of the best one
 
-What it reads: the post's numbers and caption, the transcript, the account's
-recent posts for its own median, on-screen text by OCR, and motion and cuts by
-frame difference. It does not look at the frames, so it cannot describe layout,
-colour or faces. Say so in the write-up.
+Cost: about half a US cent per reel or per account from the Composio wallet.
+
+What it reads: numbers and captions, the transcript, on-screen text by OCR, and
+motion and cuts by frame difference. It does not look at the frames, so it
+cannot describe layout, colour or faces. Say so in the write-up.
 """
 
-URLS = []  # public reel links. Tracking parameters are stripped before use.
+URLS = []     # public reel links. Tracking parameters are stripped before use.
+HANDLES = []  # account names, without the @
 
 import datetime
 import json
@@ -40,12 +44,18 @@ TRANSCRIPT = 'SCRAPECREATORS_GET_INSTAGRAM_MEDIA_TRANSCRIPT'
 ACCOUNT = 'SCRAPECREATORS_LIST_INSTAGRAM_USER_POSTS'
 
 
+# ---------- small helpers ----------
+
 def clean_url(url):
     """Return (clean link, shortcode). Drops every query parameter."""
     m = re.search(r'instagram\.com/(?:[^/]+/)?(?:reel|reels|p|tv)/([A-Za-z0-9_-]+)', url)
     if not m:
         raise ValueError('not an Instagram post link: ' + url[:60])
-    return 'https://www.instagram.com/reel/%s/' % m.group(1), m.group(1)
+    return reel_link(m.group(1)), m.group(1)
+
+
+def reel_link(code):
+    return 'https://www.instagram.com/reel/%s/' % code
 
 
 def find_key(obj, key):
@@ -65,19 +75,66 @@ def find_key(obj, key):
     return None
 
 
-def plays_of(post):
-    return post.get('play_count') or post.get('ig_play_count') or 0
+def fmt(n):
+    return '{:,.0f}'.format(n) if isinstance(n, (int, float)) else 'unknown'
 
 
-def caption_of(post):
-    c = post.get('caption')
-    if isinstance(c, dict):
-        return c.get('text') or ''
-    return c or ''
+def day(ts):
+    if not ts:
+        return 'unknown'
+    return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime('%d %b %Y')
 
 
-def scrape(url, call):
-    """Post, transcript and the account's recent posts. `call` is run_composio_tool."""
+def one_line(text, width):
+    return re.sub(r'\s+', ' ', text or '').strip()[:width]
+
+
+# ---------- scraping ----------
+
+def slim(p):
+    c = p.get('caption')
+    return {
+        'code': p.get('code'),
+        'plays': p.get('play_count') or p.get('ig_play_count') or 0,
+        'likes': p.get('like_count'),
+        'comments': p.get('comment_count'),
+        'taken_at': p.get('taken_at'),
+        'duration': p.get('video_duration'),
+        'caption': (c.get('text') if isinstance(c, dict) else c) or '',
+        'video_url': p.get('video_url'),
+        'paid': p.get('is_paid_partnership'),
+    }
+
+
+def account_posts(handle, call, pages=3):
+    posts, followers, cursor, errors = [], None, None, []
+    for _ in range(pages):
+        args = {'handle': handle, 'trim': True}
+        if cursor:
+            args['next_cursor'] = cursor
+        res, err = call(ACCOUNT, args)
+        if err:
+            errors.append('account: ' + str(err)[:120])
+            break
+        data = (res or {}).get('data') or {}
+        posts += [slim(p) for p in (data.get('items') or [])]
+        followers = followers or (data.get('user') or {}).get('follower_count')
+        cursor = data.get('next_cursor')
+        if not cursor:
+            break
+    return posts, followers, errors
+
+
+def transcript_of(url, call, errors):
+    res, err = call(TRANSCRIPT, {'url': url})
+    if err:
+        errors.append('transcript: ' + str(err)[:120])
+    tr = find_key(res, 'transcripts') or []
+    return ' '.join((t.get('text') or '') for t in tr if isinstance(t, dict)).strip()
+
+
+def scrape_reel(url, call):
+    """Post, transcript and the account's recent posts for one reel."""
     out = {'url': url, 'errors': []}
     res, err = call(POST, {'url': url, 'trim': True, 'include_play_count': True})
     if err:
@@ -93,39 +150,34 @@ def scrape(url, call):
         comments=find_key(media.get('edge_media_to_parent_comment'), 'count'),
         caption=find_key(media.get('edge_media_to_caption'), 'text') or '',
         video_url=media.get('video_url'),
-        paid_partnership=media.get('is_paid_partnership'),
+        paid=media.get('is_paid_partnership'),
     )
-    res, err = call(TRANSCRIPT, {'url': url})
-    if err:
-        out['errors'].append('transcript: ' + str(err)[:120])
-    tr = find_key(res, 'transcripts') or []
-    out['transcript'] = ' '.join((t.get('text') or '') for t in tr if isinstance(t, dict)).strip()
-
-    posts, followers, cursor = [], None, None
+    out['transcript'] = transcript_of(url, call, out['errors'])
+    out['account'], out['followers'] = [], None
     if out['handle']:
-        for _ in range(3):
-            args = {'handle': out['handle'], 'trim': True}
-            if cursor:
-                args['next_cursor'] = cursor
-            res, err = call(ACCOUNT, args)
-            if err:
-                out['errors'].append('account: ' + str(err)[:120])
-                break
-            data = (res or {}).get('data') or {}
-            posts += data.get('items') or []
-            followers = followers or (data.get('user') or {}).get('follower_count')
-            cursor = data.get('next_cursor')
-            if not cursor:
-                break
-    out['followers'] = followers
-    out['account'] = [
-        {'code': p.get('code'), 'plays': plays_of(p), 'likes': p.get('like_count'),
-         'comments': p.get('comment_count'), 'taken_at': p.get('taken_at'),
-         'duration': p.get('video_duration'), 'caption': caption_of(p)[:80]}
-        for p in posts
-    ]
+        out['account'], out['followers'], errs = account_posts(out['handle'], call)
+        out['errors'] += errs
     return out
 
+
+def scrape_account(handle, call):
+    """An account's recent posts, plus the transcript of its best outlier."""
+    handle = handle.strip().lstrip('@')
+    out = {'handle': handle, 'errors': []}
+    out['account'], out['followers'], out['errors'] = account_posts(handle, call)
+    stats = account_stats(out['account'])
+    out['best'] = None
+    if stats:
+        # the biggest post short enough to transcribe and with a video to read
+        for p in stats['ranked']:
+            if p['video_url'] and (p['duration'] or 0) <= 120:
+                out['best'] = dict(p)
+                out['best']['transcript'] = transcript_of(reel_link(p['code']), call, out['errors'])
+                break
+    return out
+
+
+# ---------- video ----------
 
 def ffmpeg_path():
     exe = shutil.which('ffmpeg')
@@ -183,14 +235,13 @@ def motion(ff, video):
 
 def tidy(text):
     text = re.sub(r"[^A-Za-z0-9$£%@#&'.,:!?/+\- ]", ' ', text)
-    words = [w for w in text.split() if len(w) > 2 or w.isdigit() or w.lower() in
-             ('a', 'i', 'an', 'at', 'be', 'by', 'do', 'go', 'if', 'in', 'is', 'it', 'me',
-              'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we', '$0', '£0')]
-    return ' '.join(words)
+    keep = ('a', 'i', 'an', 'at', 'be', 'by', 'do', 'go', 'if', 'in', 'is', 'it', 'me',
+            'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we', '$0', '£0')
+    return ' '.join(w for w in text.split() if len(w) > 2 or w.isdigit() or w.lower() in keep)
 
 
-def ocr_frames(ff, video, folder):
-    """On-screen text: every quarter second to 3s, then once a second."""
+def ocr_frames(ff, video, folder, hook_times, step):
+    """On-screen text at each hook time, then one frame every `step` seconds."""
     try:
         import pytesseract
         from PIL import Image
@@ -199,14 +250,14 @@ def ocr_frames(ff, video, folder):
     except ImportError as e:
         return None, None, 'OCR unavailable: %s' % e
     os.environ['OMP_THREAD_LIMIT'] = '1'  # tesseract crawls when its threads fight for cores
-    os.makedirs(folder, exist_ok=True)
-    hook_times = [i * 0.25 for i in range(13)]
+    shutil.rmtree(folder, ignore_errors=True)  # never mix frames from an earlier read
+    os.makedirs(folder)
     for t in hook_times:
         subprocess.run([ff, '-nostdin', '-loglevel', 'error', '-y', '-ss', str(t), '-i', video,
                         '-frames:v', '1', '-vf', 'scale=720:-2',
                         os.path.join(folder, 'h_%05.2f.png' % t)])
-    subprocess.run([ff, '-nostdin', '-loglevel', 'error', '-y', '-i', video, '-vf', 'fps=1,scale=540:-2',
-                    os.path.join(folder, 's_%03d.png')])
+    subprocess.run([ff, '-nostdin', '-loglevel', 'error', '-y', '-i', video,
+                    '-vf', 'fps=1/%d,scale=540:-2' % step, os.path.join(folder, 's_%03d.png')])
 
     def read(path):
         try:
@@ -214,13 +265,32 @@ def ocr_frames(ff, video, folder):
         except Exception as e:  # one bad frame should not stop the job
             return '[unreadable: %s]' % str(e)[:40]
 
-    hooks = sorted(f for f in os.listdir(folder) if f.startswith('h_'))
-    secs = sorted(f for f in os.listdir(folder) if f.startswith('s_'))
+    hooks = ['h_%05.2f.png' % t for t in hook_times]
+    body = sorted(f for f in os.listdir(folder) if f.startswith('s_'))
     with ThreadPoolExecutor(2) as ex:
         hook_text = list(ex.map(lambda f: read(os.path.join(folder, f)), hooks))
-        sec_text = list(ex.map(lambda f: read(os.path.join(folder, f)), secs))
-    return list(zip(hook_times, hook_text)), sec_text, None
+        body_text = list(ex.map(lambda f: read(os.path.join(folder, f)), body))
+    return list(zip(hook_times, hook_text)), body_text, None
 
+
+def read_video(d, video_url, code, ff, hook_times, step):
+    """Download one video and add motion and on-screen text to `d`."""
+    video = os.path.join(WORK, code + '.mp4')
+    try:
+        download(video_url, video)
+        d['motion'] = motion(ff, video)
+        d['hook_text'], d['body_text'], d['ocr_error'] = ocr_frames(
+            ff, video, os.path.join(WORK, code), hook_times, step)
+        d['step'] = step
+    except Exception as e:
+        d.setdefault('errors', []).append('video: ' + str(e)[:160])
+    finally:
+        if os.path.exists(video):
+            os.remove(video)
+        shutil.rmtree(os.path.join(WORK, code), ignore_errors=True)
+
+
+# ---------- reading the results ----------
 
 def always_on_screen(lines):
     """Words present in most frames (a chapter bar, a watermark). Listed once, then removed."""
@@ -237,113 +307,156 @@ def always_on_screen(lines):
     return fixed, [re.sub(r'\s+', ' ', pat.sub('', line)).strip() for line in lines]
 
 
-def squeeze(lines, width=70):
+def squeeze(lines, step=1, width=70, limit=None):
     """Merge runs of identical lines into one row with a time range."""
     rows, start = [], 0
     for i in range(1, len(lines) + 1):
         if i == len(lines) or lines[i] != lines[start]:
-            label = '%ds' % start if i - start == 1 else '%d-%ds' % (start, i - 1)
-            rows.append('  %7s | %s' % (label, lines[start][:width]))
+            a, b = start * step, (i - 1) * step
+            label = '%ds' % a if i - start == 1 else '%d-%ds' % (a, b)
+            if lines[start]:
+                rows.append('  %7s | %s' % (label, lines[start][:width]))
             start = i
+    return rows[:limit] if limit else rows
+
+
+def account_stats(posts):
+    vids = [p for p in posts if p['plays']]
+    if not vids:
+        return None
+    plays = sorted(p['plays'] for p in vids)
+    med = statistics.median(plays)
+    stamps = sorted(p['taken_at'] for p in posts if p['taken_at'])
+    days = (stamps[-1] - stamps[0]) / 86400 if len(stamps) > 1 else 0
+    return {
+        'videos': len(vids),
+        'median': med,
+        'per_week': len(posts) / days * 7 if days >= 3 else None,
+        'over': sum(1 for x in plays if med and x >= 3 * med),
+        'rate': statistics.median(100.0 * (p['comments'] or 0) / p['plays'] for p in vids),
+        'ranked': sorted(vids, key=lambda p: p['plays'], reverse=True),
+    }
+
+
+def account_header(handle, followers, s):
+    week = '%.0f posts a week' % s['per_week'] if s['per_week'] else 'too few days to rate'
+    return ('@%s | %s followers | %d videos | median %s plays | %s | %d at 3x or more | '
+            '%.2f comments per 100 plays' % (handle, fmt(followers), s['videos'], fmt(s['median']),
+                                             week, s['over'], s['rate']))
+
+
+def top_rows(s, n, width):
+    rows = []
+    for p in s['ranked'][:n]:
+        rows.append('  %s | %s | %s plays (%.0fx) | %s comments | %ss | %s'
+                    % (p['code'], day(p['taken_at'])[:6], fmt(p['plays']),
+                       p['plays'] / s['median'] if s['median'] else 0, fmt(p['comments']),
+                       fmt(p['duration']), one_line(p['caption'], width)))
     return rows
 
 
-def account_lines(d):
-    vids = [p for p in d['account'] if p['plays']]
-    if not vids:
-        return ['account: no recent videos read'], None
-    plays = sorted(p['plays'] for p in vids)
-    med = statistics.median(plays)
-    stamps = sorted(p['taken_at'] for p in d['account'] if p['taken_at'])
-    days = (stamps[-1] - stamps[0]) / 86400 if len(stamps) > 1 else 0
-    week = '%.0f posts a week' % (len(d['account']) / days * 7) if days >= 3 else 'too few days to rate'
-    multiple = (d['plays'] or 0) / med if med else 0
-    over = sum(1 for x in plays if x >= 3 * med)
-    rates = [100.0 * (p['comments'] or 0) / p['plays'] for p in vids]
-    lines = [
-        'account: %s followers | %d videos read | median plays %s | this reel %.0fx | %d at 3x or more | %s'
-        % (fmt(d['followers']), len(vids), fmt(med), multiple, over, week),
-        'account median comments per 100 plays: %.2f' % statistics.median(rates),
-        'account top posts:',
-    ]
-    for p in sorted(vids, key=lambda p: p['plays'], reverse=True)[:5]:
-        lines.append('  %s | %s plays (%.0fx) | %s comments | %s'
-                     % (p['code'], fmt(p['plays']), p['plays'] / med if med else 0,
-                        fmt(p['comments']), p['caption'][:50].replace('\n', ' ')))
-    return lines, multiple
-
-
-def fmt(n):
-    return '{:,.0f}'.format(n) if isinstance(n, (int, float)) else 'unknown'
-
-
-def report_for(d):
-    posted = (datetime.datetime.fromtimestamp(d['posted'], datetime.timezone.utc).strftime('%d %b %Y')
-              if d.get('posted') else 'unknown')
-    rate = 100.0 * (d['comments'] or 0) / d['plays'] if d.get('plays') else 0
-    lines = [
-        '== @%s | %s | posted %s' % (d.get('handle'), d['url'], posted),
-        'plays %s | likes %s | comments %s | %.1f comments per 100 plays | %ss | paid label: %s'
-        % (fmt(d.get('plays')), fmt(d.get('likes')), fmt(d.get('comments')), rate,
-           fmt(d.get('duration')), d.get('paid_partnership')),
-    ]
-    acc, _ = account_lines(d)
-    lines += acc
-    lines.append('caption: ' + d['caption'][:220].replace('\n', ' / '))
-    lines.append('transcript: ' + (d['transcript'][:900] or 'none'))
+def video_rows(d, body_limit=None, width=70):
+    rows = []
     m = d.get('motion')
     if m:
-        lines.append('first 3s: frame 0 brightness %.0f of 255 | motion by quarter second %s'
-                     % (m['frame0_luma'] or 0, ' '.join(str(x) for x in m['first3s_motion'])))
-        lines.append('whole reel: %ss | %d hard cuts at %s | still seconds: %s | mean motion %s'
-                     % (m['seconds'], len(m['cuts']), ' '.join(str(c) for c in m['cuts']) or 'none',
-                        ' '.join(str(s) for s in m['still_seconds']) or 'none', m['mean_motion']))
+        rows.append('  first 3s: frame 0 brightness %.0f of 255 | motion by quarter second %s'
+                    % (m['frame0_luma'] or 0, ' '.join(str(x) for x in m['first3s_motion'])))
+        rows.append('  whole reel: %ss | %d hard cuts at %s | still seconds: %s'
+                    % (m['seconds'], len(m['cuts']), ' '.join(str(c) for c in m['cuts'][:14]) or 'none',
+                       ' '.join(str(s) for s in m['still_seconds'][:10]) or 'none'))
     if d.get('ocr_error'):
-        lines.append(d['ocr_error'])
+        rows.append('  ' + d['ocr_error'])
     if d.get('hook_text'):
-        lines.append('on screen, first 3s:')
-        lines += ['  %5.2fs | %s' % (t, tx[:70]) for t, tx in d['hook_text']]
-    if d.get('second_text'):
-        fixed, rest = always_on_screen(d['second_text'])
+        rows += ['  %5.2fs | %s' % (t, tx[:width]) for t, tx in d['hook_text']]
+    if d.get('body_text'):
+        fixed, rest = always_on_screen(d['body_text'])
         if fixed:
-            lines.append('always on screen: ' + ' '.join(fixed))
-        lines.append('on screen, by second:')
-        lines += squeeze(rest)
+            rows.append('  always on screen: ' + ' '.join(fixed)[:width])
+        rows += squeeze(rest, d.get('step', 1), width, body_limit)
+    return rows
+
+
+def report_for_reel(d):
+    rate = 100.0 * (d['comments'] or 0) / d['plays'] if d.get('plays') else 0
+    lines = [
+        '== REEL @%s | %s | posted %s' % (d.get('handle'), d['url'], day(d.get('posted'))),
+        'plays %s | likes %s | comments %s | %.1f comments per 100 plays | %ss | paid label: %s'
+        % (fmt(d.get('plays')), fmt(d.get('likes')), fmt(d.get('comments')), rate,
+           fmt(d.get('duration')), d.get('paid')),
+    ]
+    s = account_stats(d['account'])
+    if s:
+        lines.append('account: ' + account_header(d['handle'], d['followers'], s))
+        lines.append('this reel: %.0fx its account median' % ((d['plays'] or 0) / s['median'] if s['median'] else 0))
+        lines.append('account top posts:')
+        lines += top_rows(s, 5, 50)
+    else:
+        lines.append('account: no recent videos read')
+    lines.append('caption: ' + one_line(d['caption'].replace('\n', ' / '), 220))
+    lines.append('transcript: ' + (d['transcript'][:900] or 'none'))
+    lines += video_rows(d)
     if d['errors']:
         lines.append('errors: ' + '; '.join(d['errors']))
     return '\n'.join(lines)
 
 
-def main(urls, call):
+def report_for_account(d):
+    s = account_stats(d['account'])
+    if not s:
+        return '== ACCOUNT @%s | nothing read | %s' % (d['handle'], '; '.join(d['errors']) or 'no videos')
+    lines = ['== ACCOUNT ' + account_header(d['handle'], d['followers'], s), ' top:']
+    lines += top_rows(s, 4, 46)
+    b = d.get('best')
+    if b:
+        lines.append(' best read: %s | %.0fx | paid label: %s'
+                     % (b['code'], b['plays'] / s['median'] if s['median'] else 0, b.get('paid')))
+        lines.append('  caption: ' + one_line(b['caption'].replace('\n', ' / '), 150))
+        lines.append('  said: ' + (one_line(b.get('transcript'), 260) or 'none'))
+        lines += video_rows(b, body_limit=6, width=56)
+    if d['errors']:
+        lines.append(' errors: ' + '; '.join(d['errors'])[:200])
+    return '\n'.join(lines)
+
+
+# ---------- the job ----------
+
+def main(urls, handles, call):
     os.makedirs(WORK, exist_ok=True)
-    open(REPORT, 'w').write('RUNNING\n')
     parts = []
+
+    def save(state):
+        open(REPORT, 'w').write('\n\n'.join(parts) + '\n' + state + '\n')
+
+    save('RUNNING')
     try:
         links = [clean_url(u) for u in dict.fromkeys(urls)]
+        names = list(dict.fromkeys(h.strip().lstrip('@') for h in handles if h.strip()))
         with ThreadPoolExecutor(4) as ex:
-            scraped = list(ex.map(lambda lc: scrape(lc[0], call), links))
+            reels = list(ex.map(lambda lc: scrape_reel(lc[0], call), links))
+            accounts = list(ex.map(lambda h: scrape_account(h, call), names))
         ff = ffmpeg_path()
-        for (url, code), d in zip(links, scraped):
-            video = os.path.join(WORK, code + '.mp4')
-            try:
-                if d.get('video_url'):
-                    download(d['video_url'], video)
-                    d['motion'] = motion(ff, video)
-                    d['hook_text'], d['second_text'], d['ocr_error'] = ocr_frames(
-                        ff, video, os.path.join(WORK, code))
-                else:
-                    d['errors'].append('no video link in the post data')
-            except Exception as e:
-                d['errors'].append('video: ' + str(e)[:160])
-            d.pop('video_url', None)
-            json.dump(d, open(os.path.join(WORK, code + '.json'), 'w'))
-            parts.append(report_for(d))
-            open(REPORT, 'w').write('\n\n'.join(parts) + '\nRUNNING\n')
-        open(REPORT, 'w').write('\n\n'.join(parts) + '\nDONE\n')
+        for (url, code), d in zip(links, reels):
+            if d.get('video_url'):
+                read_video(d, d.pop('video_url'), code, ff, [i * 0.25 for i in range(13)], 1)
+            else:
+                d['errors'].append('no video link in the post data')
+            parts.append(report_for_reel(d))
+            save('RUNNING')
+        for d in accounts:
+            b = d.get('best')
+            if b:
+                read_video(b, b['video_url'], b['code'], ff, [0, 0.5, 1, 2, 3], 4)
+                d['errors'] += b.pop('errors', [])
+            parts.append(report_for_account(d))
+            save('RUNNING')
+        json.dump({'reels': reels, 'accounts': accounts}, open(os.path.join(WORK, 'data.json'), 'w'),
+                  default=str)
+        save('DONE')
     except Exception as e:
-        open(REPORT, 'w').write('\n\n'.join(parts) + '\nFAILED: %s\nDONE\n' % str(e)[:300])
+        save('FAILED: %s\nDONE' % str(e)[:300])
 
 
-if 'run_composio_tool' in globals() and URLS:
-    threading.Thread(target=main, args=(URLS, globals()['run_composio_tool']), daemon=True).start()
-    print("started. Collect with: print(open('%s').read())" % REPORT)
+if 'run_composio_tool' in globals() and (URLS or HANDLES):
+    threading.Thread(target=main, args=(URLS, HANDLES, globals()['run_composio_tool']),
+                     daemon=True).start()
+    print('started. Collect with the bash tool: cat ' + REPORT)
