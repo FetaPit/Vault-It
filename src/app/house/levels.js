@@ -30,6 +30,7 @@ function hbUseMonthly(v){state.monthly=Math.max(0,Math.round(v));save();updateUI
 function hbRenderLevels(){
   var el=document.getElementById('hb-levels');if(!el)return;
   var cur=hbLevel(),view=hbView();
+  var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
     if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>🔒</span>Level 3 · '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)

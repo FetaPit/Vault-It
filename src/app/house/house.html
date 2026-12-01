@@ -32,10 +32,11 @@
 
 <!-- VERBATIM house-tracker.html content starts here -->
 <div class="wrap" style="max-width:1140px;margin:0 auto;padding:0 20px">
-  <header style="text-align:center;margin-bottom:44px">
-    <div style="font-family:'Chakra Petch',sans-serif;font-size:max(.52rem,var(--vi-fs-0));letter-spacing:.35em;text-transform:uppercase;color:var(--teal);opacity:.65;margin-bottom:8px" class="vi-eyebrow">Vault-It · House Builder</div>
-    <h1 style="font-family:'Chakra Petch',sans-serif;font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em">Build Your <span style="color:var(--teal)">Dream Home</span></h1>
-    <div style="font-family:'Share Tech Mono',monospace;font-size:max(.72rem,var(--vi-fs-3));color:#5a8888;opacity:.7;margin-top:5px;letter-spacing:.08em" class="vi-eyebrow vi-sub">Every pound saved builds your future</div>
+  <!-- v0.96 round 2 (owner, 1 Dec 2026, items 47 to 52): no eyebrow; the title follows the level ("new home" at Level 1, "equity" at Level 2, set by
+       levels.js hbRenderLevels); under it a small "Powered by Vault-It's Laymora engine" line with the three-brick L mark -->
+  <header class="hb-head">
+    <h1 id="hb-title" class="hb-title">Let's build your <span id="hb-title-em" class="hb-title-em">new home</span></h1>
+    <div class="hb-powered"><svg class="hb-laymora-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vi-laymora"/></svg><span>Powered by Vault-It's Laymora engine</span></div>
   </header>
   <div id="hb-levels" class="hb-levels"></div>
   <div class="grid">

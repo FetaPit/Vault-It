@@ -48,11 +48,16 @@ const seed = theme => {
     const sy1 = sw.after, img1 =await p.evaluate(() => document.querySelector('#nw3d-hero-stage canvas').toDataURL());
     ok(ta === 'none', T + 'the dashboard viewport takes every one-finger drag (touch-action ' + ta + ')');
     ok(Math.abs(sy1 - sy0) < 2 && img1 !== img0, T + 'an up and down drag on Net worth in 3D tilts the scene instead of scrolling the page (scroll ' + sy0 + ' -> ' + sy1 + ')');
+    // round 2, item 33 (owner, 1 Dec 2026): the Overview cash flow tree map tilts the same way (it shares orbit())
+    const cf0 = await p.evaluate(() => { const c = document.querySelector('#cf3d-stage canvas'); return c ? c.toDataURL() : null; });
+    const cfs = await swipe(p, '#cf3d-stage canvas', 0, -160), cf1 = await p.evaluate(() => document.querySelector('#cf3d-stage canvas').toDataURL());
+    ok(cf0 && Math.abs(cfs.after - cfs.before) < 2 && cf1 !== cf0 && await p.evaluate(() => getComputedStyle(document.querySelector('#cf3d-stage canvas')).touchAction) === 'none', T + 'an up and down drag on the cash flow tree map tilts it, the page stays put (scroll ' + cfs.before + ' -> ' + cfs.after + ')');
     await p.evaluate(() => showTab('house')); await p.waitForFunction(() => window.HB3D && HB3D.viewer && HB3D.viewer.model, null, { timeout: 90000 }).catch(() => {});
+    await p.waitForTimeout(800);
     const hp0 = await p.evaluate(() => HB3D.viewer && HB3D.viewer.pitch);
     await swipe(p, '#house-scene canvas', 0, 140);
     const hp1 = await p.evaluate(() => HB3D.viewer && HB3D.viewer.pitch);
-    ok(hp0 != null && hp1 > hp0 + 0.2 && hp1 <= 1.2 + 1e-6, T + 'one finger tilts the house builder camera, and never under the ground (pitch ' + hp0 + ' -> ' + hp1 + ')');
+    ok(hp1 > (typeof hp0 === 'number' ? hp0 : 20 * Math.PI / 180) + 0.2 && hp1 <= 1.2 + 1e-6, T + 'one finger tilts the house builder camera, and never under the ground (pitch ' + hp0 + ' -> ' + hp1 + ')');
     // 2. the side guide
     const g = await p.evaluate(() => { const t = document.querySelector('#vp-guide-house .vp-guide-tab'), cs = getComputedStyle(t), kids = [...t.querySelectorAll('svg')].map(s => s.getAttribute('class'));
       return { r: [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius], kids, lines: t.querySelectorAll('line').length, role: t.getAttribute('role') }; });

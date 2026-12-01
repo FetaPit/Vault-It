@@ -224,7 +224,11 @@ var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0
 /* v0.96 Daylight colour tune: in Daylight the ground is the House Builder's golden hour one (house_gl.js DAYLIGHT.env): a cream pad instead of
    the teal glow, the soft deep teal grid (alpha .12, fading from the middle), the deep teal footprint and the deeper gold ping, drawn over the
    golden hour sky (shell/daylight.css). Additive light vanishes on a light sky, so in Daylight they blend normally. Night is unchanged. */
-I3D_ENV.day={pad:[255,246,221],glow:[0.85,0.595],grid:[0,127,123],gridA:0.12,line:[0,107,103],gold:[184,134,46]};
+I3D_ENV.day={pad:[244,248,244],glow:[0.70,0.45],grid:[0,127,123],gridA:0.34,line:[0,107,103],gold:[184,134,46],
+  /* v0.96 round 2 (owner, 1 Dec 2026, items 55 and 56; Pedro's plan): a cooler pad and a grid at .34 so the floor and grid read (the cream pad and
+     a .12 grid measured 1.17:1, invisible); a far horizon as at Night: a 30 m ground disc and a sky band pale only near the horizon, with fog that
+     melts the floor into it, so the CSS sky still shows above */
+  disc:[227,236,232],hz:[220,233,229],hi:[234,243,246],fog:[10,27]};
 function i3dDayEnv(){try{return document.documentElement.getAttribute('data-theme')==='light'?I3D_ENV.day:null;}catch(e){return null;}}
 function i3dStageLive(sc){
   sc.background=null;sc.fog=null;
@@ -266,6 +270,13 @@ function i3dEnv(host,bb){
   // one frame of the ping (house_gl: every 2.8 s it grows 75 courses on a house of 120, alpha (1 - ping) x .5); reduced motion: none
   grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
   var th=tc.getHex();(DY?[grid,foot]:[gl,grid,foot]).forEach(function(o){o.userData.i3dEnv=o===grid&&DY?new THREE.Color(GRID[0],GRID[1],GRID[2]).getHex():th;});   // the teal parts of the stage (the model is lit white only); Daylight's pad is cream
+  if(DY){var lin=function(c){return new THREE.Color(c[0]/255,c[1]/255,c[2]/255).convertSRGBToLinear();};
+    var disc=new THREE.Mesh(new THREE.CircleBufferGeometry(30,64),new THREE.MeshBasicMaterial({color:lin(DY.disc),fog:true,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(cx,-0.002,cz);disc.renderOrder=-1;disc.name='horizon-ground';grp.add(disc);
+    var sg=new THREE.SphereBufferGeometry(60,32,16),sp=sg.attributes.position,sc4=new Float32Array(sp.count*4),hz=lin(DY.hz),hi=lin(DY.hi),tc4=new THREE.Color();
+    for(var vi=0;vi<sp.count;vi++){var yy=sp.getY(vi)/60,k=Math.max(0,Math.min(1,yy/0.28));tc4.copy(hz).lerp(hi,k);sc4[vi*4]=tc4.r;sc4[vi*4+1]=tc4.g;sc4[vi*4+2]=tc4.b;sc4[vi*4+3]=yy<=0?0.9:0.9*(1-k);}
+    sg.setAttribute('color',new THREE.BufferAttribute(sc4,4));
+    var dome=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true,transparent:true,fog:false,depthWrite:false}));dome.position.set(cx,0,cz);dome.renderOrder=-2;dome.name='horizon-sky';grp.add(dome);
+    grp.userData.fog=new THREE.Fog(lin(DY.hz),DY.fog[0],DY.fog[1]);}
   grp.userData.day=!!DY;
   grp.userData.ping=ping;grp.userData.foot=foot;
   return grp;
@@ -277,8 +288,9 @@ I3DView.prototype._rest=function(host,w,h,bb,opts){
   this._vo=function(){if(cam.view)cam.clearViewOffset();};   // v0.96: the camera pill sits bottom centre (House Builder), so the picture is no longer slid left
   var ty=Math.max(0.3,(bb.max.y)/2);this.home={p:new THREE.Vector3(2.6,1.7+ty*0.4,3.4),t:new THREE.Vector3(0,ty,0)};
   cam.position.copy(this.home.p);cam.lookAt(this.home.t);
-  if(opts.still){if(opts.day){var de=this.env=i3dEnv(host,bb);de.userData.ping.visible=false;sc.add(de);}r.render(sc,cam);return;}   // the Daylight still stands on the live view's golden hour ground, without the ping
-  var env=this.env=i3dEnv(host,bb);sc.add(env);this._ping=env.userData.ping;this._foot=env.userData.foot;env.userData.tick(performance.now());
+  this._bb=bb;this._host=host;
+  if(opts.still){if(opts.day){var de=this.env=i3dEnv(host,bb);de.userData.ping.visible=false;sc.add(de);sc.fog=de.userData.fog||null;}r.render(sc,cam);return;}   // the Daylight still stands on the live view's golden hour ground, without the ping
+  var env=this.env=i3dEnv(host,bb);sc.add(env);sc.fog=env.userData.fog||null;this._ping=env.userData.ping;this._foot=env.userData.foot;env.userData.tick(performance.now());
   var ctl=this.ctl=new THREE.OrbitControls(cam,cv);if(!I3D_UP)I3D_UP=new THREE.Vector3(0,1,0);
   ctl.target.copy(this.home.t);ctl.enableDamping=true;ctl.dampingFactor=0.09;ctl.rotateSpeed=0.8;ctl.minDistance=1.2;ctl.maxDistance=12;ctl.maxPolarAngle=Math.PI/2-0.03;ctl.screenSpacePanning=true;
   ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
@@ -369,7 +381,14 @@ function i3dDayPaint(){
     _i3dDay.run=false;i3dDayPaint();
   })();
 }
-document.addEventListener('vi-theme',function(){try{i3dDayPaint();}catch(e){}});
+/* v0.96 round 2 (owner, 1 Dec 2026, item 57: "a bug switching between daylight mode and night mode for these smaller viewports ... where the night
+   mode stays on"): an open view read the theme once, when it was built. A switch now rebuilds the ground of every open view (the tile's live view
+   and the full viewer) for the new theme, and every tile picture is tried again in the new light. */
+I3DView.prototype.reEnv=function(){if(this.dead||!this.env||!this._bb)return;var sc=this.sc,old=this.env;sc.remove(old);old.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+  var env=this.env=i3dEnv(this._host,this._bb);if(this.ctl==null&&env.userData.ping)env.userData.ping.visible=false;sc.add(env);sc.fog=env.userData.fog||null;this._ping=env.userData.ping;this._foot=env.userData.foot;this.kick&&this.kick(300);};
+document.addEventListener('vi-theme',function(){
+  try{[window._i3dLive&&_i3dLive.view,window._i3dView].forEach(function(v){if(v&&v.reEnv)v.reEnv();});}catch(e){}
+  _i3dDay.tried={};try{i3dDayPaint();}catch(e){}});
 // save a model (ArrayBuffer) on an item
 async function i3dSave(kind,id,buf,meta){
   var it=i3dItem(kind,id);if(!it)return;

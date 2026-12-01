@@ -131,7 +131,7 @@ const seed = theme => {
   ok(D.cash && (!D.cash.chip || (/248, 251, 250/.test(D.cash.chip) && same(parse(D.cash.chipTx), hex('#0B1F22'), 1))), 'Daylight: the cash account flags are paper with ink text (' + (D.cash && D.cash.chip) + ')');
   ok(N.cash && !skyIn(N.cash.img) && N.cash.day === false && N.cash.fog === '080808' && N.cash.grid === '44c0b9', 'Night: the cash stage is today\'s (' + JSON.stringify(N.cash) + ')');
   // 3. item tile still picture
-  ok(D.tile && D.tile.saved && D.tile.day && !D.tile.same && skyIn(D.tile.bg) && D.tile.corner[3] < 20, 'Daylight: the Liabilities tile picture is redrawn on the golden hour ground, sky behind, saved picture kept (' + JSON.stringify(D.tile) + ')');
+  ok(D.tile && D.tile.saved && D.tile.day && !D.tile.same && /0\.16\)/.test(D.tile.bg) && (D.tile.corner[3] < 20 || (Math.abs(D.tile.corner[0] - 220) < 12 && Math.abs(D.tile.corner[1] - 233) < 12 && Math.abs(D.tile.corner[2] - 229) < 12)),   /* round 2, items 55 and 56: the cooler sky (gold .16), and the horizon band may show in the corner */ 'Daylight: the Liabilities tile picture is redrawn on the golden hour ground, sky behind, saved picture kept (' + JSON.stringify(D.tile) + ')');
   ok(N.tile && N.tile.saved && !N.tile.day && N.tile.same && N.tile.corner[3] === 255 && N.tile.corner[0] < 40, 'Night: the tile shows the saved picture as before (' + JSON.stringify(N.tile && N.tile.corner) + ')');
   // 5. header and tab bar
   ok(D.nav.bg && lum(parse(D.nav.bg)) > .7, 'Daylight: the header bar is light (' + D.nav.bg + ')');

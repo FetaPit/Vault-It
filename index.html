@@ -12200,7 +12200,7 @@ html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--
    Daylight (owner: "the same style as the house builder viewport"); item-3d.js I3D_ENV.day draws the ground to match. The saved still pictures
    on the tiles keep the stage they were drawn with. */
 html[data-theme="light"] .inv-stage.i3d-stage,html[data-theme="light"] .wi-img-area .i3d-live{--scan:none;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--dglow:none;
-  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);background-color:#F6EFDD}
+  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.16) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FBF6E8 0%,#EEF2EC 34%,#E3EEEA 64%,#D8E8E4 100%);background-color:#EEF2EC}   /* round 2, item 55: less yellow (owner, 1 Dec 2026) */
 html[data-theme="light"] .i3d-stage .i3d-cap{text-shadow:none}
 html[data-theme="light"] .i3d-stage .inv-empty{color:#3A5052}
 html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,251,250,.92);color:#0B1F22;border:1px solid rgba(24,85,80,.18)}
@@ -12216,7 +12216,7 @@ html[data-theme="light"] .scene.v3-on .v3-chip{background:rgba(248,251,250,.95);
 html[data-theme="light"] .scene.v3-on .v3-chip-s,html[data-theme="light"] .scene.v3-on .v3-chip-r{color:#3A5052;opacity:1}
 html[data-theme="light"] .scene.v3-on .v3-chip-a{color:color-mix(in srgb,var(--bc) 55%,#0B1F22)}
 /* the tile's still picture redrawn in Daylight (item-3d.js i3dDayPaint) is transparent round the model and its ground: the golden hour sky is behind it */
-html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#F6EFDD;background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
+html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#EEF2EC;background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.16) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FBF6E8 0%,#EEF2EC 34%,#E3EEEA 64%,#D8E8E4 100%)}
 /* on the Daylight tile picture the "3D" badge and the expand button are paper with deep teal, as the House Builder's controls (Night unchanged) */
 html[data-theme="light"] .wi-img-area .i3d-badge{background:rgba(248,251,250,.92)!important;color:#185550!important;border-color:rgba(24,85,80,.35)!important}
 html[data-theme="light"] .wi-img-area .i3d-badge[aria-pressed="true"]{background:#DDEFE8!important;border-color:#185550!important}
@@ -12494,6 +12494,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
 <symbol id="vi-ht-mansion" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M7 41V25H16V18L24 11L32 18V25H41V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M6 41h36M7 41V25H16M32 25H41V41M16 41V18L24 11L32 18V41M15 18h18M7 25h9M32 25h9M19 20v21M29 20v21M21 13.8h6 M9 28h4v4h-4z M11.0 28v4 M9 30.0h4 M35 28h4v4h-4z M37.0 28v4 M35 30.0h4 M9 35h4v3H9zM35 35h4v3h-4z"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="22.6" y="32" width="2.8" height="9" rx=".5"/><path d="M22 31h4M24 15.5v1.5"/></g></symbol>
 <symbol id="vi-ht-flat" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M13 41V14H35V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M12 41h24M13 41V14H35V41M12 14h24M14 12h20v2 M15.5 17h6v5h-6z M18.5 17v5 M15.5 19.5h6 M26.5 17h6v5h-6z M29.5 17v5 M26.5 19.5h6 M13 26h22 M15.5 29h6v5h-6z M18.5 29v5 M15.5 31.5h6 M26 34h8M26 36v-2M34 36v-2"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="27.6" y="35" width="4.4" height="6" rx=".5"/></g></symbol>
 <symbol id="vi-ht-apartment" viewBox="0 0 48 48"><g fill="currentColor" fill-opacity=".16" stroke="none"><path d="M15 41V8H33V41z"/></g><g fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:calc(var(--vi-sw,1.1) * .9)"><path d="M13 41h22M15 41V8H33V41M14 8h20M17 8V5.5h5V8M27 8V6.5h3V8 M17.5 11h2.6v2.6h-2.6z M22.7 11h2.6v2.6h-2.6z M27.9 11h2.6v2.6h-2.6z M17.5 16.5h2.6v2.6h-2.6z M22.7 16.5h2.6v2.6h-2.6z M27.9 16.5h2.6v2.6h-2.6z M17.5 22h2.6v2.6h-2.6z M22.7 22h2.6v2.6h-2.6z M27.9 22h2.6v2.6h-2.6z M17.5 27.5h2.6v2.6h-2.6z M22.7 27.5h2.6v2.6h-2.6z M27.9 27.5h2.6v2.6h-2.6z M17.5 33h2.6v2.6h-2.6zM27.9 33h2.6v2.6h-2.6z"/><rect class="ti-gold" style="fill:rgb(var(--gold-rgb) / .35);stroke:var(--gold)" x="21.7" y="34.5" width="4.6" height="6.5" rx=".5"/></g></symbol>
+<symbol id="vi-laymora" viewBox="0 0 24 24"><g fill="currentColor" stroke="currentColor" stroke-opacity=".9" stroke-width="1.1" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M8.5 7.3L14.3 10.7L9.7 13.3L3.9 10.0Z" fill-opacity=".9"/><path d="M3.9 10.0L9.7 13.3L9.7 18.7L3.9 15.3Z" fill-opacity=".55"/><path d="M14.3 10.7L9.7 13.3L9.7 18.7L14.3 16.0Z" fill-opacity=".3"/><path d="M8.5 2.0L14.3 5.3L9.7 8.0L3.9 4.7Z" fill-opacity=".9"/><path d="M3.9 4.7L9.7 8.0L9.7 13.3L3.9 10.0Z" fill-opacity=".55"/><path d="M14.3 5.3L9.7 8.0L9.7 13.3L14.3 10.7Z" fill-opacity=".3"/><path d="M14.3 10.7L20.1 14.0L15.5 16.7L9.7 13.3Z" fill-opacity=".9"/><path d="M9.7 13.3L15.5 16.7L15.5 22.0L9.7 18.7Z" fill-opacity=".55"/><path d="M20.1 14.0L15.5 16.7L15.5 22.0L20.1 19.3Z" fill-opacity=".3"/></g></symbol>
 <symbol id="vi-assets" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><rect x='1' y='9' width='3' height='5' rx='.5'/><rect x='6.5' y='6' width='3' height='8' rx='.5'/><rect x='12' y='3' width='3' height='11' rx='.5'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><rect x='1' y='9' width='3' height='5' rx='.5'/><rect x='6.5' y='6' width='3' height='8' rx='.5'/><rect x='12' y='3' width='3' height='11' rx='.5'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 16.5h1.5M11.2 12h1.6M19.5 7.5h1.5M1 22.5h22"/></g></symbol>
 <symbol id="vi-debt-tracker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><polyline points='1,4.5 5,9.5 9,7 15,13'/><polyline points='11.5,13 15,13 15,9.5'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M1.5 22.5h21"/><path d="M1.5 12h21" stroke-dasharray="1 2.2"/></g></symbol>
 <symbol id="vi-entrepreneur" viewBox="0 0 24 24"><g fill="currentColor" fill-opacity=".16" stroke="none"><g transform='scale(1.5)'><path d='M9.5 1.5L4 9h5.5L8 14.5l7.5-8.5H9.5z'/></g></g><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><g transform='scale(1.5)' style='stroke-width:calc(var(--vi-sw,1.1) / 1.5)'><path d='M9.5 1.5L4 9h5.5L8 14.5l7.5-8.5H9.5z'/></g></g><g fill="none" stroke="currentColor" stroke-width=".7" stroke-linecap="round" stroke-linejoin="round" opacity=".6" style="stroke-width:calc(var(--vi-sw,1.1) * .64)"><path d="M3 3l1.5 1.5M1.5 7.5H3.5M20.5 17l1.5 1.5"/></g></symbol>
@@ -13720,10 +13721,11 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 
 <!-- VERBATIM house-tracker.html content starts here -->
 <div class="wrap" style="max-width:1140px;margin:0 auto;padding:0 20px">
-  <header style="text-align:center;margin-bottom:44px">
-    <div style="font-family:'Chakra Petch',sans-serif;font-size:max(.52rem,var(--vi-fs-0));letter-spacing:.35em;text-transform:uppercase;color:var(--teal);opacity:.65;margin-bottom:8px" class="vi-eyebrow">Vault-It · House Builder</div>
-    <h1 style="font-family:'Chakra Petch',sans-serif;font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em">Build Your <span style="color:var(--teal)">Dream Home</span></h1>
-    <div style="font-family:'Share Tech Mono',monospace;font-size:max(.72rem,var(--vi-fs-3));color:#5a8888;opacity:.7;margin-top:5px;letter-spacing:.08em" class="vi-eyebrow vi-sub">Every pound saved builds your future</div>
+  <!-- v0.96 round 2 (owner, 1 Dec 2026, items 47 to 52): no eyebrow; the title follows the level ("new home" at Level 1, "equity" at Level 2, set by
+       levels.js hbRenderLevels); under it a small "Powered by Vault-It's Laymora engine" line with the three-brick L mark -->
+  <header class="hb-head">
+    <h1 id="hb-title" class="hb-title">Let's build your <span id="hb-title-em" class="hb-title-em">new home</span></h1>
+    <div class="hb-powered"><svg class="hb-laymora-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vi-laymora"/></svg><span>Powered by Vault-It's Laymora engine</span></div>
   </header>
   <div id="hb-levels" class="hb-levels"></div>
   <div class="grid">
@@ -16239,6 +16241,17 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
 #hbt-chip .hbt-chip-txt b{font-weight:300;font-size:14px;letter-spacing:.02em;color:var(--gold)}
 .hbt-chip-med{display:block;line-height:0}
 @media(max-width:599px){#hbt-chip .hbt-chip-tok{width:34px}}
+/* House Builder heading (owner, 1 Dec 2026, items 47 to 52; Pedro's plan): the title follows the level, a small Laymora line under it, and less
+   space below so the viewport comes up on the first screen. The line is subtle by size and place, not by opacity (it reads at AA). */
+.hb-head{text-align:center;margin-bottom:20px}
+@media(min-width:820px){.hb-head{margin-bottom:28px}}
+.hb-title{font-family:'Chakra Petch',sans-serif;font-size:clamp(1.4rem,3.5vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em;margin:0}
+.hb-title-em{color:var(--teal)}
+.hb-powered{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font:400 11px/1.3 'DM Sans',sans-serif;letter-spacing:.04em;color:var(--muted)}
+.hb-powered .hb-laymora-ic{width:16px!important;height:16px!important;flex:none;color:var(--teal)}
+@media(min-width:820px){.hb-powered .hb-laymora-ic{width:18px!important;height:18px!important}}
+html[data-theme="light"] .hb-title-em,html[data-theme="light"] .hb-laymora-ic{color:#185550}
+html[data-theme="light"] .hb-powered{color:#3A5052}
 </style>
 
 <script>
@@ -17862,6 +17875,7 @@ function hbUseMonthly(v){state.monthly=Math.max(0,Math.round(v));save();updateUI
 function hbRenderLevels(){
   var el=document.getElementById('hb-levels');if(!el)return;
   var cur=hbLevel(),view=hbView();
+  var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
     if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>🔒</span>Level 3 · '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
@@ -26159,7 +26173,11 @@ var I3D_ENV={glow:[0.24,0.072],glowR:1.94,grid:0.30,gridK:0.6,gridE:1.25,foot:[0
 /* v0.96 Daylight colour tune: in Daylight the ground is the House Builder's golden hour one (house_gl.js DAYLIGHT.env): a cream pad instead of
    the teal glow, the soft deep teal grid (alpha .12, fading from the middle), the deep teal footprint and the deeper gold ping, drawn over the
    golden hour sky (shell/daylight.css). Additive light vanishes on a light sky, so in Daylight they blend normally. Night is unchanged. */
-I3D_ENV.day={pad:[255,246,221],glow:[0.85,0.595],grid:[0,127,123],gridA:0.12,line:[0,107,103],gold:[184,134,46]};
+I3D_ENV.day={pad:[244,248,244],glow:[0.70,0.45],grid:[0,127,123],gridA:0.34,line:[0,107,103],gold:[184,134,46],
+  /* v0.96 round 2 (owner, 1 Dec 2026, items 55 and 56; Pedro's plan): a cooler pad and a grid at .34 so the floor and grid read (the cream pad and
+     a .12 grid measured 1.17:1, invisible); a far horizon as at Night: a 30 m ground disc and a sky band pale only near the horizon, with fog that
+     melts the floor into it, so the CSS sky still shows above */
+  disc:[227,236,232],hz:[220,233,229],hi:[234,243,246],fog:[10,27]};
 function i3dDayEnv(){try{return document.documentElement.getAttribute('data-theme')==='light'?I3D_ENV.day:null;}catch(e){return null;}}
 function i3dStageLive(sc){
   sc.background=null;sc.fog=null;
@@ -26201,6 +26219,13 @@ function i3dEnv(host,bb){
   // one frame of the ping (house_gl: every 2.8 s it grows 75 courses on a house of 120, alpha (1 - ping) x .5); reduced motion: none
   grp.userData.tick=function(now){if(i3dReduced()){ping.visible=false;return false;}var f=(now%E.ping.ms)/E.ping.ms,g=f*big*E.ping.grow;ping.visible=true;ping.userData.set(w/2+g,d/2+g);ping.scale.x=1+f*1e-3;ping.material.opacity=(1-f)*E.ping.a;return true;};
   var th=tc.getHex();(DY?[grid,foot]:[gl,grid,foot]).forEach(function(o){o.userData.i3dEnv=o===grid&&DY?new THREE.Color(GRID[0],GRID[1],GRID[2]).getHex():th;});   // the teal parts of the stage (the model is lit white only); Daylight's pad is cream
+  if(DY){var lin=function(c){return new THREE.Color(c[0]/255,c[1]/255,c[2]/255).convertSRGBToLinear();};
+    var disc=new THREE.Mesh(new THREE.CircleBufferGeometry(30,64),new THREE.MeshBasicMaterial({color:lin(DY.disc),fog:true,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.set(cx,-0.002,cz);disc.renderOrder=-1;disc.name='horizon-ground';grp.add(disc);
+    var sg=new THREE.SphereBufferGeometry(60,32,16),sp=sg.attributes.position,sc4=new Float32Array(sp.count*4),hz=lin(DY.hz),hi=lin(DY.hi),tc4=new THREE.Color();
+    for(var vi=0;vi<sp.count;vi++){var yy=sp.getY(vi)/60,k=Math.max(0,Math.min(1,yy/0.28));tc4.copy(hz).lerp(hi,k);sc4[vi*4]=tc4.r;sc4[vi*4+1]=tc4.g;sc4[vi*4+2]=tc4.b;sc4[vi*4+3]=yy<=0?0.9:0.9*(1-k);}
+    sg.setAttribute('color',new THREE.BufferAttribute(sc4,4));
+    var dome=new THREE.Mesh(sg,new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true,transparent:true,fog:false,depthWrite:false}));dome.position.set(cx,0,cz);dome.renderOrder=-2;dome.name='horizon-sky';grp.add(dome);
+    grp.userData.fog=new THREE.Fog(lin(DY.hz),DY.fog[0],DY.fog[1]);}
   grp.userData.day=!!DY;
   grp.userData.ping=ping;grp.userData.foot=foot;
   return grp;
@@ -26212,8 +26237,9 @@ I3DView.prototype._rest=function(host,w,h,bb,opts){
   this._vo=function(){if(cam.view)cam.clearViewOffset();};   // v0.96: the camera pill sits bottom centre (House Builder), so the picture is no longer slid left
   var ty=Math.max(0.3,(bb.max.y)/2);this.home={p:new THREE.Vector3(2.6,1.7+ty*0.4,3.4),t:new THREE.Vector3(0,ty,0)};
   cam.position.copy(this.home.p);cam.lookAt(this.home.t);
-  if(opts.still){if(opts.day){var de=this.env=i3dEnv(host,bb);de.userData.ping.visible=false;sc.add(de);}r.render(sc,cam);return;}   // the Daylight still stands on the live view's golden hour ground, without the ping
-  var env=this.env=i3dEnv(host,bb);sc.add(env);this._ping=env.userData.ping;this._foot=env.userData.foot;env.userData.tick(performance.now());
+  this._bb=bb;this._host=host;
+  if(opts.still){if(opts.day){var de=this.env=i3dEnv(host,bb);de.userData.ping.visible=false;sc.add(de);sc.fog=de.userData.fog||null;}r.render(sc,cam);return;}   // the Daylight still stands on the live view's golden hour ground, without the ping
+  var env=this.env=i3dEnv(host,bb);sc.add(env);sc.fog=env.userData.fog||null;this._ping=env.userData.ping;this._foot=env.userData.foot;env.userData.tick(performance.now());
   var ctl=this.ctl=new THREE.OrbitControls(cam,cv);if(!I3D_UP)I3D_UP=new THREE.Vector3(0,1,0);
   ctl.target.copy(this.home.t);ctl.enableDamping=true;ctl.dampingFactor=0.09;ctl.rotateSpeed=0.8;ctl.minDistance=1.2;ctl.maxDistance=12;ctl.maxPolarAngle=Math.PI/2-0.03;ctl.screenSpacePanning=true;
   ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
@@ -26304,7 +26330,14 @@ function i3dDayPaint(){
     _i3dDay.run=false;i3dDayPaint();
   })();
 }
-document.addEventListener('vi-theme',function(){try{i3dDayPaint();}catch(e){}});
+/* v0.96 round 2 (owner, 1 Dec 2026, item 57: "a bug switching between daylight mode and night mode for these smaller viewports ... where the night
+   mode stays on"): an open view read the theme once, when it was built. A switch now rebuilds the ground of every open view (the tile's live view
+   and the full viewer) for the new theme, and every tile picture is tried again in the new light. */
+I3DView.prototype.reEnv=function(){if(this.dead||!this.env||!this._bb)return;var sc=this.sc,old=this.env;sc.remove(old);old.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+  var env=this.env=i3dEnv(this._host,this._bb);if(this.ctl==null&&env.userData.ping)env.userData.ping.visible=false;sc.add(env);sc.fog=env.userData.fog||null;this._ping=env.userData.ping;this._foot=env.userData.foot;this.kick&&this.kick(300);};
+document.addEventListener('vi-theme',function(){
+  try{[window._i3dLive&&_i3dLive.view,window._i3dView].forEach(function(v){if(v&&v.reEnv)v.reEnv();});}catch(e){}
+  _i3dDay.tried={};try{i3dDayPaint();}catch(e){}});
 // save a model (ArrayBuffer) on an item
 async function i3dSave(kind,id,buf,meta){
   var it=i3dItem(kind,id);if(!it)return;

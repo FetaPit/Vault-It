@@ -144,7 +144,7 @@ html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--
    Daylight (owner: "the same style as the house builder viewport"); item-3d.js I3D_ENV.day draws the ground to match. The saved still pictures
    on the tiles keep the stage they were drawn with. */
 html[data-theme="light"] .inv-stage.i3d-stage,html[data-theme="light"] .wi-img-area .i3d-live{--scan:none;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--dglow:none;
-  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%);background-color:#F6EFDD}
+  --stage-bg:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.16) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FBF6E8 0%,#EEF2EC 34%,#E3EEEA 64%,#D8E8E4 100%);background-color:#EEF2EC}   /* round 2, item 55: less yellow (owner, 1 Dec 2026) */
 html[data-theme="light"] .i3d-stage .i3d-cap{text-shadow:none}
 html[data-theme="light"] .i3d-stage .inv-empty{color:#3A5052}
 html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,251,250,.92);color:#0B1F22;border:1px solid rgba(24,85,80,.18)}
@@ -160,7 +160,7 @@ html[data-theme="light"] .scene.v3-on .v3-chip{background:rgba(248,251,250,.95);
 html[data-theme="light"] .scene.v3-on .v3-chip-s,html[data-theme="light"] .scene.v3-on .v3-chip-r{color:#3A5052;opacity:1}
 html[data-theme="light"] .scene.v3-on .v3-chip-a{color:color-mix(in srgb,var(--bc) 55%,#0B1F22)}
 /* the tile's still picture redrawn in Daylight (item-3d.js i3dDayPaint) is transparent round the model and its ground: the golden hour sky is behind it */
-html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#F6EFDD;background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.42) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 34%,#E7EFEA 64%,#DCEAE6 100%)}
+html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#EEF2EC;background-image:radial-gradient(45% 55% at 14% 8%,rgba(232,197,106,.16) 0%,rgba(232,197,106,0) 100%),linear-gradient(180deg,#FBF6E8 0%,#EEF2EC 34%,#E3EEEA 64%,#D8E8E4 100%)}
 /* on the Daylight tile picture the "3D" badge and the expand button are paper with deep teal, as the House Builder's controls (Night unchanged) */
 html[data-theme="light"] .wi-img-area .i3d-badge{background:rgba(248,251,250,.92)!important;color:#185550!important;border-color:rgba(24,85,80,.35)!important}
 html[data-theme="light"] .wi-img-area .i3d-badge[aria-pressed="true"]{background:#DDEFE8!important;border-color:#185550!important}

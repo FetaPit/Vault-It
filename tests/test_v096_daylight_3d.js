@@ -291,8 +291,8 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
     await q.context().close(); return r;
   };
   const iD = await item('light'), iN = await item('dark');
-  ok(iD.img && SKY.every(h => { const c = hex(h); return iD.img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); }) && /rgba\(232, 197, 106, 0\.42\)/.test(iD.img) && iD.scan === 'none', 'Daylight: the item viewer stands in the House Builder\'s golden hour sky, no scan lines (' + (iD.img || '').slice(0, 70) + '...)');
-  ok(iD.day === true && iD.env.glow === 'fff6dd' && iD.env.foot === '006b67' && iD.env.ping && iD.env.ping.c === 'b8862e' && iD.env.ping.blend === 1 && iD.env.grid && iD.env.grid.blend === 1 && iD.env.grid.a === 4 && Math.abs(iD.env.grid.c[3] - 0.12 * (1 - 5 / 6.5)) < 1e-3,
+  ok(iD.img && ['#FBF6E8', '#EEF2EC', '#E3EEEA', '#D8E8E4'].every(h => { const c = hex(h); return iD.img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); }) && /rgba\(232, 197, 106, 0\.16\)/.test(iD.img) && iD.scan === 'none',   /* round 2, item 55 (owner, 1 Dec 2026): less yellow */ 'Daylight: the item viewer stands in the House Builder\'s golden hour sky, no scan lines (' + (iD.img || '').slice(0, 70) + '...)');
+  ok(iD.day === true && iD.env.glow === 'f4f8f4' && iD.env.foot === '006b67' && iD.env.ping && iD.env.ping.c === 'b8862e' && iD.env.ping.blend === 1 && iD.env.grid && iD.env.grid.blend === 1 && iD.env.grid.a === 4 && Math.abs(iD.env.grid.c[3] - 0.34 * (1 - 5 / 6.5)) < 1e-3,
     'Daylight: the item ground is the House Builder\'s golden hour one: cream pad, soft teal grid, deep teal footprint, deeper gold ping (' + JSON.stringify(iD.env) + ')');
   ok(same(parse(iD.btn), hex('#185550'), 1) && same(parse(iD.btnBg), hex('#FFFFFF'), 1) && cr(parse(iD.btn), hex('#FFFFFF')) >= 4.5, 'Daylight: the item camera pill is the House Builder\'s, white with #185550 icons (' + iD.btn + ' on ' + iD.btnBg + ')');
   if (iD.cap) ok(same(parse(iD.cap), hex('#1E4A48'), 1) && cr(parse(iD.cap), over(parse(iD.capBg), hex('#FFF6DD'))) >= 4.5, 'Daylight: the item caption is dark ink on a paper strip (' + iD.cap + ' on ' + iD.capBg + ')');
