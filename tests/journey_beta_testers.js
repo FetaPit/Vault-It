@@ -165,9 +165,9 @@ const runPersona = async (b, p) => {
     ok(s.theme === p.theme, p.key + ': theme kept (' + s.theme + ')');
     ok(s.noScroll, p.key + ': the page does not scroll sideways');
     await page.waitForTimeout(p.reload ? 0 : 5000);   // a new device gets a few extra seconds: the cloud copy is still arriving
-    const nw3 = await page.evaluate(() => { const t = document.body.innerText.match(/Own £[\d,]+ · Owe £[\d,]+ · Net worth £[\d,]+/); return { scene: t ? t[0] : '', kpi: (document.getElementById('kpi-nw') || {}).textContent || '' }; });
+    const nw3 = await page.evaluate(() => { const cv = document.getElementById('nw3d-hero-cv'), t = cv && cv.dataset.net != null && cv.dataset.net !== '' ? 'Net worth £' + Math.round(+cv.dataset.net).toLocaleString('en-GB') : null; return { scene: t || '', kpi: (document.getElementById('kpi-nw') || {}).textContent || '' }; });
     console.log('note: ' + p.key + ' 3D net worth line: ' + nw3.scene);
-    ok(/Own £0 · Owe £0 · Net worth £0/.test(nw3.scene) === false, p.key + ': the Net worth in 3D matches the saved data, not £0 (' + nw3.scene + ')');
+    ok(nw3.scene !== '' && /Net worth £0$/.test(nw3.scene) === false, p.key + ': the Net worth in 3D matches the saved data, not £0 (' + nw3.scene + ')');
     await shot(page, p, 'dashboard');
     await page.evaluate(() => { if (typeof showTab === 'function') showTab('debt'); }); await page.waitForTimeout(800);
     await shot(page, p, 'debt');

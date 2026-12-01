@@ -62,7 +62,7 @@ const N_PAL = { brick: [0.267, 0.753, 0.725], tile: [0.2, 0.62, 0.74], edge: [0.
 // the Daylight category colours (shell/daylight.css --nwc-*) and the Night tokens they replace in Daylight (tokens.css, the stage block)
 // v0.96 Daylight pass (owner, 30 Nov 2026: "make them more clear and vibrant to suit daylight mode"): the same hue families with more colour
 const NWC = { cash: '#2A8D38', bizcash: '#D4501E', deposit: '#00868A', stocks: '#066B57', metals: '#957C00', crypto: '#1C82BE', inv: '#7A4FD0', debt: '#D7263D', liabval: '#B86A00', owed: '#2F5FCF', other: '#6B7075' };
-const NWC_SERIES = { nw: '#00868A', debt: '#D7263D', inc: '#957C00' }, NWC_DEBT2 = '#9A1730';
+const NWC_SERIES = { nw: '#00868A', debt: '#D7263D', inc: '#009600' }, NWC_DEBT2 = '#9A1730';
 const NIGHT_CAT = { cash: '#3ECF8E', deposit: '#44C0B9', debt: '#E05C5C' };
 const PAPER = '#F8FBFA', PLATE_ON = { r: 223, g: 226, b: 225, a: 1 };   // the Daylight label plate (paper at .9) at its darkest, over black
 // CIEDE2000 (Sharma, Wu and Dalal 2005), sRGB D65
@@ -262,13 +262,13 @@ const hx = c => '#' + [c.r, c.g, c.b].map(v => Math.round(v).toString(16).padSta
   const top = h => { const c = hex(h); return 'rgba(' + [c.r, c.g, c.b].map(v => (v * (.5 + .5 * (.7 / Math.hypot(-.45, .7, .55)))) | 0).join(', ') + ','; };
   const hasTop = (fills, h) => fills.some(f => f.replace(/\s/g, '').startsWith(top(h).replace(/\s/g, '')));
   ok(hasTop(nd.trkFill, NWC_SERIES.nw) && hasTop(nd.trkFill, NWC_SERIES.debt) && hasTop(nd.trkFill, NWC_SERIES.inc), 'Daylight: the progress blocks are net worth ' + NWC_SERIES.nw + ', debt ' + NWC_SERIES.debt + ', income ' + NWC_SERIES.inc);
-  ok(hasTop(nn.trkFill, '#44C0B9') && hasTop(nn.trkFill, '#E05C5C') && hasTop(nn.trkFill, '#E8C56A'), 'Night: the progress blocks keep today\'s teal, red and gold');
+  ok(hasTop(nn.trkFill, '#44C0B9') && hasTop(nn.trkFill, '#E05C5C') && hasTop(nn.trkFill, '#46FF5A'), 'Night: the progress blocks are teal, red and the neon income green (owner, 30 Nov)');
   // Net worth over time (the graph): the same three colours in Daylight, its legend too; Night today's tokens
   const gset = nd.graph.map(x => x.toUpperCase()), nset = nn.graph.map(x => x.toUpperCase());
   ok(Object.values(NWC_SERIES).every(h => gset.includes(h)), 'Daylight: Net worth over time draws net worth, debt and income in the tuned colours (' + nd.graph.slice(0, 8).join(' ') + ')');
-  ok(['#44C0B9', '#E05C5C', '#E8C56A'].every(h => nset.includes(h)), 'Night: Net worth over time keeps today\'s line colours (' + nn.graph.slice(0, 8).join(' ') + ')');
+  ok(['#44C0B9', '#E05C5C', '#46FF5A'].every(h => nset.includes(h)), 'Night: Net worth over time keeps teal and red, income is the neon green (' + nn.graph.slice(0, 8).join(' ') + ')');
   ok(nd.legend.length === 3 && nd.legend.map(c => hx(rgbOf(c))).join() === [NWC_SERIES.nw, NWC_SERIES.debt, NWC_SERIES.inc].join(), 'Daylight: the graph key matches its lines (' + nd.legend.join(' ') + ')');
-  ok(nn.legend.length === 3 && nn.legend.map(c => hx(rgbOf(c))).join() === '#44C0B9,#E05C5C,#E8C56A', 'Night: the graph key is today\'s (' + nn.legend.join(' ') + ')');
+  ok(nn.legend.length === 3 && nn.legend.map(c => hx(rgbOf(c))).join() === '#44C0B9,#E05C5C,#46FF5A', 'Night: the graph key is teal, red, neon green (' + nn.legend.join(' ') + ')');
 
   // ── 6. the Liabilities and Wealth inventory viewers stand in the golden hour light in Daylight (v0.96 colour tune); Night as before ──
   const item = async theme => {

@@ -90,7 +90,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
   ok(/cash,deposit,metals,inv,debt:loan,debt:credit,liabval/.test(nums.cols) && !/running/.test(nums.cols), 'asset classes in order, the debt columns right after the inventory cubes (owner, 31 Oct), then the rest; no running-costs block below the line (owner, 29 Nov: a car is owned) (' + nums.cols + ')');
   ok(nums.cash && nums.cash.blocks === 6 && nums.cash.cubes === 4 && nums.unit === 1000, '£6,420 of cash = 6 £1,000 blocks + 4 £100 cubes (a fraction tops it)');
   ok(JSON.stringify(nums.ptsNw) === JSON.stringify(nums.trkNw) && JSON.stringify(nums.ptsDebt) === JSON.stringify(nums.trkDebt) && nums.todayNw === nums.net, '3D blocks show the graph\'s own points (' + nums.trkNw.join(', ') + '), today = net worth');
-  ok(nums.read.indexOf('Net worth £' + nums.net.toLocaleString('en-GB')) >= 0 && nums.tip.indexOf('net worth £' + nums.net.toLocaleString('en-GB')) >= 0, 'readouts under both 3D views say the same net worth');
+  ok(nums.read === '' && nums.tip.indexOf('net worth £' + nums.net.toLocaleString('en-GB')) >= 0, 'no Own/Owe/Net worth line under the scene (owner, 30 Nov: duplicate); the progress readout is screen-reader only and still says the net worth');
   // unit scales so the tallest column stays under about 14 blocks
   const big = await p.evaluate(() => { alState.cashAccounts[0].balance = 64200; drawChart(); const t = nw3d.hero.totals(); const r = { unit: t.unit, blocks: t.cols.cash.blocks, key: document.getElementById('nw3d-hero-key').textContent, tag: +document.getElementById('nw3d-hero-cv').dataset.net, net: Math.round(computeNetWorth()) }; alState.cashAccounts[0].balance = 6420; drawChart(); return r; });
   await p.evaluate(() => nw3d.setMain('3d', true)); await p.waitForTimeout(300);
@@ -102,7 +102,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
     const r = { cols, cards: t.cols['debt:credit'] && Math.round(t.cols['debt:credit'].v), loan: t.cols['debt:loan'] && Math.round(t.cols['debt:loan'].v), n: Object.keys(t.cols).filter(k => k.indexOf('debt') === 0).length, sw, legend: lg ? lg.textContent : '' };
     debtState.debts.pop(); drawChart(); return r; });
   ok(stk.n === 2 && stk.cards === 2800 && stk.loan === 3650, 'two cards share one column (£2,800) beside the loan column (£3,650), no third debt column (' + stk.cols + ')');
-  ok(stk.sw.length === 2 && stk.sw[0] !== stk.sw[1] && /Barclaycard £2,000/.test(stk.legend) && /Vanquis £800/.test(stk.legend), 'the legend shows both cards in their own colours (' + stk.sw.join(' | ') + ')');
+  ok(stk.sw.length === 2 && stk.sw[0] !== stk.sw[1] && !/Barclaycard|Vanquis/.test(stk.legend), 'the Key shows both cards as colours only, no card names (owner, 30 Nov) (' + stk.sw.join(' | ') + ')');
   // zoom: buttons, ctrl + wheel (trackpad pinch) and reset
   const z0 = await p.evaluate(() => nw3d.hero.st.zoom);
   await tap(p, '#nw3d-hero-stage [data-z="in"]'); await tap(p, '#nw3d-hero-stage [data-z="in"]');

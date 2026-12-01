@@ -130,7 +130,7 @@ html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible,html[da
    (nw3d/engine.js PAL_D, the same values) and Net worth over time (overview.js drawChart and its legend). Night has none of these. */
 html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--nwc-deposit-rgb:0 134 138;--nwc-stocks-rgb:6 107 87;--nwc-metals-rgb:149 124 0;
   --nwc-crypto-rgb:28 130 190;--nwc-inv-rgb:122 79 208;--nwc-debt-rgb:215 38 61;--nwc-debt2-rgb:154 23 48;--nwc-liabval-rgb:184 106 0;--nwc-owed-rgb:47 95 207;
-  --nwc-other-rgb:107 112 117;--nwc-nw-rgb:0 134 138;--nwc-inc-rgb:149 124 0;--nwc-nw:#00868A;--nwc-debt:#D7263D;--nwc-inc:#957C00;
+  --nwc-other-rgb:107 112 117;--nwc-nw-rgb:0 134 138;--nwc-inc-rgb:0 150 0;--nwc-nw:#00868A;--nwc-debt:#D7263D;--nwc-inc:#009600;
   --cat-ce:#C8234A;--cat-ve:#D0561A;--cat-cn:#AA7300;--cat-vn:#858000;--cat-sv:#1A8C4D;--cat-iv:#0F8A82;
   --cat-ce-tx:#C42349;--cat-ve-tx:#A54A1C;--cat-cn-tx:#845F08;--cat-vn-tx:#686908;--cat-sv-tx:#177444;--cat-iv-tx:#0E726D}
 /* v0.96 Daylight pass (owner, 30 Nov 2026: "adjust the X values and make them more clear and vibrant to suit daylight mode ... The non-committed
