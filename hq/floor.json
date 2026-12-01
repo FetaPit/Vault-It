@@ -1,0 +1,225 @@
+{
+  "building": "PT Live Design HQ",
+  "floor": "Vault·It",
+  "level": 1,
+  "updated": "2026-12-01",
+  "note": "First draft of the floor file. One per venture repo. The building stacks whatever floors it finds. The shape is a proposal and will change once HQ exists.",
+  "seats": {
+    "agent": "An AI agent in .claude/agents, trained by skills in .claude/skills",
+    "person": "A human",
+    "tool": "A rented or connected service",
+    "vacant": "Nobody and nothing does this job yet"
+  },
+  "people": [
+    {
+      "id": "pete",
+      "name": "Pete Thickett",
+      "roles": ["Founder", "Voice", "Final approval on everything published"]
+    }
+  ],
+  "departments": [
+    {
+      "id": "marketing",
+      "name": "Marketing",
+      "mapped": true,
+      "desks": [
+        {
+          "id": "strategist",
+          "title": "Strategist",
+          "job": "Finds what is working and why",
+          "seat": "agent",
+          "agent": ".claude/agents/vi-strategist.md",
+          "skills": ["vi-research", "vi-brain"],
+          "uses": [".claude/skills/vi-research/reel_teardown.py", "Public Instagram scraper through Composio"],
+          "status": "working",
+          "evidence": "Ran live on 1 December 2026: two reel teardowns and a scan of UK money accounts"
+        },
+        {
+          "id": "writer",
+          "title": "Writer",
+          "job": "Hooks, scripts, carousels, captions and emails in Pete's voice",
+          "seat": "agent",
+          "agent": ".claude/agents/vi-writer.md",
+          "skills": ["vi-hooks", "vi-reel", "vi-carousel", "vi-caption", "vi-email"],
+          "uses": ["marketing/brain"],
+          "status": "working",
+          "evidence": "Two weeks of posts and the welcome emails written on 1 December 2026"
+        },
+        {
+          "id": "compliance",
+          "title": "Compliance checker",
+          "job": "Green, amber or red on everything before it is published",
+          "seat": "agent",
+          "agent": ".claude/agents/vi-compliance-officer.md",
+          "skills": ["vi-compliance"],
+          "uses": ["marketing/brain/proof.md"],
+          "status": "working",
+          "evidence": "Every script in marketing/posts carries a verdict",
+          "limit": "A checklist, not legal advice. See the open role for a qualified reviewer"
+        },
+        {
+          "id": "producer",
+          "title": "Producer",
+          "job": "Runs the pipeline, owns the calendar, publishes after approval",
+          "seat": "agent",
+          "agent": ".claude/agents/vi-producer.md",
+          "skills": ["vi-content-factory", "vi-calendar", "vi-lead-loop"],
+          "uses": ["Instagram through Composio, connected 1 December 2026"],
+          "status": "ready",
+          "evidence": "Pipeline run once. Nothing published or scheduled yet"
+        },
+        {
+          "id": "analyst",
+          "title": "Analyst",
+          "job": "Weekly readout and the path from view to plan chosen",
+          "seat": "agent",
+          "agent": ".claude/agents/vi-analyst.md",
+          "skills": ["vi-readout", "vi-brain"],
+          "uses": ["Instagram through Composio"],
+          "status": "ready",
+          "evidence": "Starting point logged: 4 followers and 1 post on 1 December 2026. No readout run yet"
+        },
+        {
+          "id": "studio",
+          "title": "Video editor",
+          "job": "Turns a script and a beat table into a finished reel",
+          "seat": "vacant",
+          "status": "blocked",
+          "covered_by": "pete",
+          "evidence": "Every reel waits on Pete recording and editing by hand"
+        },
+        {
+          "id": "voice",
+          "title": "Voice",
+          "job": "Records the voice over",
+          "seat": "person",
+          "person": "pete",
+          "status": "working"
+        },
+        {
+          "id": "community",
+          "title": "Comment and DM manager",
+          "job": "Answers the BRICK keyword, sends the DM, handles real questions",
+          "seat": "vacant",
+          "status": "blocked",
+          "evidence": "Copy and rules are written in marketing/lead-loop.md. No tool is wired, so keyword posts cannot go out"
+        },
+        {
+          "id": "email",
+          "title": "Email sender",
+          "job": "Loads and sends the welcome flow and the payday email",
+          "seat": "vacant",
+          "status": "blocked",
+          "evidence": "Emails are written in marketing/emails. Nothing to load them into from here"
+        },
+        {
+          "id": "approver",
+          "title": "Creative director",
+          "job": "Says yes or no to every post",
+          "seat": "person",
+          "person": "pete",
+          "status": "working"
+        }
+      ]
+    },
+    { "id": "product", "name": "Product and engineering", "mapped": false },
+    { "id": "support", "name": "Support and testers", "mapped": false },
+    { "id": "finance", "name": "Finance", "mapped": false },
+    { "id": "legal", "name": "Legal and compliance", "mapped": false },
+    { "id": "operations", "name": "Operations", "mapped": false }
+  ],
+  "hiring_rule": {
+    "agent": "The work repeats, the result can be checked, and a wrong first draft harms nobody",
+    "tool": "It is a solved problem someone already rents out",
+    "person": "It needs judgement someone is accountable for, a licence, a relationship, or a face and a voice"
+  },
+  "open_roles": [
+    {
+      "desk": "studio",
+      "title": "Video editor",
+      "verdict": "agent",
+      "plan": "Build a renderer on the 3D engine so reels come out of the script. A test on 1 December 2026 drew the house from the engine with no screen recording",
+      "until_then": "Pete records and edits, or a freelance editor for a few hours a week",
+      "why": "The work repeats and the result can be checked against the beat table"
+    },
+    {
+      "desk": "community",
+      "title": "Comment and DM manager",
+      "verdict": "tool, plus a person",
+      "plan": "A comment to DM tool for the keyword. Pete replies by hand to anything that sounds like distress",
+      "why": "The keyword reply is a solved problem. Someone in trouble needs a person"
+    },
+    {
+      "desk": "email",
+      "title": "Email sender",
+      "verdict": "tool",
+      "plan": "An email tool the team can load. Kit is connected but needs a paid plan",
+      "why": "Sending email is a solved problem"
+    },
+    {
+      "desk": "compliance",
+      "title": "Compliance reviewer",
+      "verdict": "person",
+      "plan": "A qualified reviewer, a few hours when needed: before paid ads, creator deals, or anything naming a regulated product",
+      "why": "It needs judgement someone is accountable for. The agent is a checklist"
+    }
+  ],
+  "breaks": [
+    {
+      "date": "2026-12-01",
+      "desk": "strategist",
+      "what": "A reel teardown took about 25 separate connector calls, each asking for approval",
+      "cause": "The video host is blocked from the workspace, so the work was done step by step in a remote sandbox",
+      "fix": "One job script, reel_teardown.py: two calls",
+      "status": "fixed"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "strategist",
+      "what": "The first live run of the scan hung",
+      "cause": "Connector calls made from a background thread never return",
+      "fix": "Scrape in the foreground, read videos in the background",
+      "status": "fixed"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "strategist",
+      "what": "Three of seven account names were wrong or empty",
+      "cause": "The names were guessed",
+      "fix": "Pete names the accounts worth watching",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "studio",
+      "what": "No reel can be made without Pete recording and editing",
+      "cause": "Nothing on the floor renders video",
+      "fix": "See the open role for a video editor",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "community",
+      "what": "Two keyword reels cannot go out",
+      "cause": "No comment to DM tool is wired",
+      "fix": "See the open role for a comment and DM manager",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "email",
+      "what": "The welcome flow is written and not loaded",
+      "cause": "No email tool the team can reach",
+      "fix": "See the open role for an email sender",
+      "status": "open"
+    },
+    {
+      "date": "2026-12-01",
+      "desk": "producer",
+      "what": "The team could not open the HQ repo",
+      "cause": "This session is only allowed to read the Vault-It repo",
+      "fix": "Start a session with the HQ repo attached",
+      "status": "open"
+    }
+  ]
+}
