@@ -1,5 +1,6 @@
 // vault-it.co/pitch-Eligent-five: the five-minute pitch (owner, 19 Nov 2026: "a new pitch deck refined from all feedback deliverable in 5 mins
-// verbally ... interacive"), served through the real Worker routing from the real build. Nine slides, problem first, a detailed roadmap before the ask; the figures are the v3
+// verbally ... interacive"), served through the real Worker routing from the real build. Ten slides, problem first, the team on a slide of its own after the solution
+// (owner, 1 Dec 2026: "Make those two changes to the five-minute deck": the team its own slide; a real app screen and the demo link on the solution slide), a detailed roadmap before the ask; the figures are the v3
 // business plan's (base and best case, consumers and partners together) and the live decks'; two switches (Sam's £50, base / best), a Notes
 // view with the spoken script and a five-minute timer, the same Present view as the other decks; ends on £250,000 under SEIS plus one introduction.
 require('./lib/vi');
@@ -34,9 +35,9 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/five.html');
 
   let p = await open(390, 844, true);
   const n = await p.locator('.frame').count();
-  ok(n === 9, 'nine slides for five minutes: ' + n);
+  ok(n === 10, 'ten slides for five minutes: ' + n);
   { const ids = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => s.id));
-    ok(ids.join() === 'cover,sam,scale,solution,whopays,growth,proof,roadmap,ask', 'problem first, the ask last: ' + ids); }
+    ok(ids.join() === 'cover,sam,scale,solution,team,whopays,growth,proof,roadmap,ask', 'problem first, the team after the solution, the ask last: ' + ids); }
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
   const body = await p.evaluate(() => document.body.innerText);
   ok(/Not regulated by the FCA\. Not financial advice\./i.test(body), 'the FCA line is on the page');
@@ -68,7 +69,24 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/five.html');
     ok(/why now/i.test(s) && /First Time Buyer ISA/.test(s) && /April 2029/.test(s) && /Budget/.test(s), 'why now is on the problem slide: the First Time Buyer ISA from April 2029 (review, 19 Nov)');
     ok(/typical case/i.test(s) && /median/i.test(s), 'the 9.7 years sum is labelled as the typical case, not Sam\'s'); }
   { const s = await txt(p, 'solution'); ok(/below zero/i.test(s) && !/14,465/.test(s) && /August 2035/i.test(s) && !/March 2031/.test(s), 'the solution slide keeps Sam\'s date, one example through the deck');
-    ok(await p.evaluate(() => !!document.querySelector('#solution video[src="pitch/house-build.mp4"][poster="pitch/house-still.jpg"][muted][playsinline]')), 'the 3D house builds on the solution slide'); }
+    ok(await p.evaluate(() => !!document.querySelector('#solution video[src="pitch/house-build.mp4"][poster="pitch/house-still.jpg"][muted][playsinline]')), 'the 3D house builds on the solution slide');
+    // owner, 1 Dec 2026: a real app screen and the demo link on the solution slide
+    ok(await p.evaluate(() => { const i = document.querySelector('#solution img[src="pitch/clip-app.jpg"]'); return !!i && i.alt.length > 20 && i.complete && i.naturalWidth > 0; }) && /demo figures/i.test(s), 'a real app screen sits on the solution slide (the phone still the Matt deck uses), and the slide says its figures are demo figures');
+    ok(await p.evaluate(() => !!document.querySelector('#solution a[href="https://vault-it.co/demo-a"]')), 'the demo link is on the solution slide, exactly https://vault-it.co/demo-a');
+    { const g = await p.evaluate(() => { const sec = document.getElementById('solution'), k = sec.getBoundingClientRect().width / 1920, box = (e) => { const r = e.getBoundingClientRect(), o = sec.getBoundingClientRect(); return { l: (r.left - o.left) / k, r: (r.right - o.left) / k, t: (r.top - o.top) / k, b: (r.bottom - o.top) / k }; };
+        const ph = box(sec.querySelector('img[src="pitch/clip-app.jpg"]')), txtR = Math.max(...[...sec.querySelectorAll('.pt p, .pt h3, h2')].map((e) => { const rg = document.createRange(); rg.selectNodeContents(e); const r = rg.getBoundingClientRect(); return (r.right - sec.getBoundingClientRect().left) / k; }));
+        return { ph: ph, txtR: Math.round(txtR) }; });
+      // the video's own row tag ("ROW n / 154 · x% OF DEPOSIT") reaches x = 1553 of 1920 through the whole loop, so the phone starts to the right of it
+      ok(g.ph.l >= 1556 && g.ph.l > g.txtR + 40 && g.ph.r <= 1920 - 64 && g.ph.t >= 40 && g.ph.b - g.ph.t >= 440, 'the phone is large enough to read as the app, clear of the words and clear of the house and its row tag in the video: ' + JSON.stringify(g)); } }
+  // Slide 5: the team, on a slide of its own (owner, 1 Dec 2026). The background lines are the live deck's own (site/pitch-eligent/index.html); no adviser names (owner, 19 Nov)
+  { const s = await txt(p, 'team');
+    ok(/Pete Thickett/.test(s) && /designed and built the app, the brand and the 3D engine/i.test(s), 'the team slide names the founder and what he built');
+    ok(/7\+ years in brand, interactive and 3D/.test(s) && /Ministry of Defence/.test(s) && /architecture degree/i.test(s), 'his background is given in the live deck\'s own lines');
+    ok(await p.evaluate(() => { const i = document.querySelector('#team img[src="img/founder.jpg"]'); return !!i && /Pete Thickett/.test(i.alt) && i.complete && i.naturalWidth > 0; }), 'the founder photo loads and has alt text');
+    ok(await p.evaluate(() => document.querySelectorAll('#team [data-seat]').length === 2) && /technical co-founder/i.test(s) && /15 to 20% equity/.test(s) && /partnerships lead/i.test(s) && !/25%/.test(s), 'two open seats: a technical co-founder (15 to 20% equity) and a partnerships lead');
+    ok(!/advis[eo]r/i.test(s) && !/February 2027|June 2027|September 2028/i.test(s), 'no advisers are named, and the dated milestones stay on the roadmap slide');
+    const say = await p.evaluate(() => document.querySelector('.frame:has(#team) .say').textContent);
+    ok(/designer who builds/i.test(say) && /15 to 20% equity/.test(say) && /partnerships lead/i.test(say), 'the script has the team\'s part: who built it and the two open seats'); }
   // Slide 5: who pays, B2B first, prices match Stripe and the plan
   { const s = await txt(p, 'whopays');
     ok(/£5\.99 a month/.test(s) && !/£7\.99|£6\.99/.test(s), 'the consumer price matches Stripe');
@@ -97,10 +115,10 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/five.html');
     ok(t === 'accounts=14,saved=11,waitlist=9,paying=0', 'traction as the database has it on 19 Nov 2026 (owner, 19 Nov: "Go" on database counts in place of 26): ' + t);
     ok(/counts from the vault-it database, 19 nov 2026/i.test(s) && !/founder's count/i.test(s) && !/\b26\b/.test(s), 'the slide says where the counts come from, and 26 is gone');
     ok(/since the 7 november pitch/i.test(s) && /v0\.95/.test(s) && /10 November/.test(s) && /live demo/i.test(s) && /follow-up deck/i.test(s) && /business plan v3/i.test(s) && /36-month/.test(s), 'progress since the 7 Nov pitch: v0.95 released 10 Nov, the live demo, the follow-up deck, plan v3 and its 36-month model');
-    ok(await p.evaluate(() => document.querySelectorAll('#proof .now').length === 4 && document.querySelectorAll('#proof .pt').length === 3), 'slide 7 is thinned: four tiles and three blocks (the roadmap slide carries what is next)');
+    ok(await p.evaluate(() => document.querySelectorAll('#proof .now').length === 4 && document.querySelectorAll('#proof .pt').length === 2), 'the proof slide is thinned: four tiles and two blocks (the roadmap slide carries what is next, the team slide carries the founder and the open seats)');
     ok(/HelpBnk Starter Kit/.test(s) && !/Web Summit|Vanta|Greenborough|uptime/i.test(s), 'the HelpBnk Starter Kit is named; Web Summit, Vanta, Greenborough and the uptime monitor stay off (owner, 19 Nov)');
     ok(/trust centre in development/i.test(s) && /HexaTown/.test(s) && /security and compliance/i.test(s) && /NDA signed/i.test(s) && !/ISO 27001 certified|certified to ISO|SOC 2/i.test(s), 'the trust centre is in development and HexaTown is named, with no certificate claimed (owner, 19 Nov)');
-    ok(/19 November 2026/i.test(s) && /pre-revenue/i.test(s) && /15 to 20% equity/.test(s) && !/25%/.test(s) && !/February 2027|September 2028/i.test(s), 'dated, pre-revenue and the open seats; the dated milestones live on the roadmap slide'); }
+    ok(/19 November 2026/i.test(s) && /pre-revenue/i.test(s) && !/15 to 20% equity|technical co-founder|partnerships lead/i.test(s) && !/25%/.test(s) && !/February 2027|September 2028/i.test(s), 'dated and pre-revenue; the open seats have moved to the team slide and are not said twice; the dated milestones live on the roadmap slide'); }
   // Slide 8: the roadmap as a timeline infographic (owner, 20 Nov 2026: "Add a detailed roadmap slide.", then "Make the roadmap a clear infographic"); milestones and months from business plan v3's Roadmap tab
   { const r = await txt(p, 'roadmap');
     const g = await p.evaluate(() => { const sec = document.getElementById('roadmap'), k = sec.getBoundingClientRect().width / 1920; const ms = [...sec.querySelectorAll('.rd [data-m]')]; const dots = [...sec.querySelectorAll('.rd .dot')].map((d) => { const b = d.getBoundingClientRect(); return Math.round((b.left + b.width / 2 - sec.getBoundingClientRect().left) / k); }); const line = sec.querySelector('.rd .line').getBoundingClientRect();
@@ -135,15 +153,16 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/five.html');
   // Clearer (owner, 20 Nov 2026: "make the deck more clear by removing superflous info"): fewer words on the slides, nothing asked for or required removed
   { const wc = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => [s.id, s.innerText.trim().split(/\s+/).filter((w) => /[A-Za-z0-9]/.test(w)).length]));
     const tot = wc.reduce((a, x) => a + x[1], 0);
-    ok(tot <= 900 && wc.every((x) => x[1] <= 130), 'the nine slides carry 900 words or fewer (1,117 before), none over 130: ' + tot + ' ' + wc.map((x) => x.join(':')).join(' '));
+    ok(tot <= 950 && tot / wc.length <= 96 && wc.every((x) => x[1] <= 130), 'the ten slides carry 950 words or fewer, none over 130, and fewer a slide than the nine-slide deck did (884 on nine, 98 a slide; 1,117 before the 20 Nov thinning): ' + tot + ' ' + wc.map((x) => x.join(':')).join(' '));
     ok(await p.evaluate(() => [...document.querySelectorAll('.frame > section')].every((s) => /Not regulated by the FCA\. Not financial advice\./i.test(s.innerText))), 'every slide still carries the FCA line');
     ok(await p.evaluate(() => document.querySelectorAll('#scale .card').length === 3) && /£36,500/.test(await txt(p, 'scale')), 'slide 3 has three tiles; the deposit figure sits in the 9.7 years tile'); }
   // The spoken script: one part per slide, five minutes
   { const say = await p.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => ({ secs: +f.dataset.secs, words: ((f.querySelector('.say') || {}).textContent || '').trim().split(/\s+/).filter(Boolean).length })));
     const secs = say.reduce((s, x) => s + x.secs, 0), words = say.reduce((s, x) => s + x.words, 0);
     ok(say.every((x) => x.secs > 0 && x.words >= 20), 'every slide has its part of the script and a time budget: ' + JSON.stringify(say));
-    ok(secs === 260, 'the script is budgeted at 4:20, leaving 40 seconds of the five minutes for talking: ' + secs + 's');
-    ok(words >= 490 && words <= 570, 'the script is a 4:20 read, 490 to 570 words: ' + words);
+    ok(secs === 275, 'the script is budgeted at 4:35 with the team slide (4:20 before it), leaving 25 seconds of the five minutes for talking: ' + secs + 's');
+    ok(words >= 520 && words <= 600, 'the script is a 4:35 read, 520 to 600 words: ' + words);
+    ok(/4:35/.test(await p.evaluate(() => document.getElementById('nv-help').textContent)), 'the Notes help line gives the script\'s length as it now is');
     ok(say.every((x) => x.words / x.secs <= 2.5), 'no slide asks for more than 150 words a minute: ' + say.map((x) => Math.round(x.words / x.secs * 60)).join(' '));
     ok(await p.evaluate(() => [...document.querySelectorAll('.say')].every((e) => getComputedStyle(e).display === 'none')), 'the script never shows on the slides themselves'); }
   // brand marks
@@ -167,7 +186,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/five.html');
   ok(await p.evaluate(() => document.body.classList.contains('notes') && getComputedStyle(document.getElementById('nv')).display !== 'none'), 'Notes opens the script panel');
   ok(/Pete Thickett/.test(await txt(p, 'nv-text')), 'the panel shows the cover\'s part of the script');
   { const say = await p.evaluate(() => document.querySelector('.frame:has(#proof) .say').textContent); { const all = await p.evaluate(() => [...document.querySelectorAll('.say')].map((e) => e.textContent).join(' ')); ok(!/27 months|£100,000|88%/.test(all) && /£118,000/.test(all) && /32 months/.test(all), 'the script uses the revised base case: £118,000 in year three, 32 months'); }
-    ok(/14 accounts/.test(say) && /HexaTown/.test(say) && /trust centre/i.test(say) && !/\b26\b/.test(say), 'the script says 14 accounts and names the trust centre and HexaTown');
+    ok(/14 accounts/.test(say) && /HexaTown/.test(say) && /trust centre/i.test(say) && !/\b26\b/.test(say) && !/seats are open/i.test(say), 'the script says 14 accounts and names the trust centre and HexaTown; the open seats are said once, on the team slide');
     ok(/7 November/.test(say) && /version 0\.95/.test(say), 'the script says what has moved since the 7 November pitch'); }
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll on a phone with Notes open');
   ok(misses.length === 0, 'every file the page asks for exists in the build: ' + misses.join(' '));

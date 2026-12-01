@@ -22,6 +22,8 @@ const SITE = {
             ['site/pitch-eligent/answers.html', 'pitch-Eligent-answers.html'], ['site/pitch-eligent/answers.html', 'pitch-eligent-answers.html'],
             // the five-minute pitch, problem first, with the spoken script and a timer in its Notes view (owner, 19 Nov 2026): vault-it.co/pitch-Eligent-five (and a lower-case alias)
             ['site/pitch-eligent/five.html', 'pitch-Eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-eligent-five.html'],
+            // a real app screen on its solution slide (owner, 1 Dec 2026): the phone still of the House Builder that the Matt deck also uses
+            ['site/pitch-eligent/pitch/clip-app.jpg', 'pitch/clip-app.jpg'],
             // digital business card behind the printed card's QR code and NFC chip: vault-it.co/pete
             ['site/pete/index.html', 'pete.html'], ['site/pete/ptlive.png', 'pete/ptlive.png'], ['site/pete/house-corner.mp4', 'pete/house-corner.mp4'], ['site/pete/house-corner.jpg', 'pete/house-corner.jpg'], ['site/pete/pete-thickett-vault-it.vcf', 'pete/pete-thickett-vault-it.vcf'],
             // the card as a home-screen app: manifest, icons and the offline helper (served at /pete-sw.js so it can look after /pete)
