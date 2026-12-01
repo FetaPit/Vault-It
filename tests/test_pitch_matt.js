@@ -82,8 +82,11 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(['nav', 'build', 'timeline', 'level2'].every((k) => Array.isArray(cu[k]) && cu[k][1] > cu[k][0]) && cu.total > 15, 'slide 4: cue times for the net worth tap, build, timeline and Level 2 segments: ' + s4.cues);
     ok(s4.ach === 'Keys in Hand' && /AUG 2035/.test(s4.kd), 'slide 4: timeline to the keys date and a Keys in Hand achievement');
     ok(/Delete the Mortgage/.test(s4.t) && /33%/.test(s4.eq), 'slide 4: Delete the Mortgage mode at 33% equity');
-    const v = await p.evaluate(() => { const e = document.getElementById('vapp'); return e ? { w: e.videoWidth, h: e.videoHeight, d: e.duration } : null; });
-    ok(v && v.w === 390 && v.h === 844 && v.d > 15, 'slide 4: the recording is the full app screen (390 x 844): ' + JSON.stringify(v));
+    // read the clip file itself: CI's Chromium has no H.264 decoder, so videoWidth is 0 there
+    let v = null; try { const o = require('child_process').execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'json', path.join(ROOT, 'site', 'pitch-eligent', 'pitch', 'clip-app.mp4')]).toString(); const j = JSON.parse(o); v = { w: j.streams[0].width, h: j.streams[0].height, d: parseFloat(j.format.duration) }; } catch (e) { v = null; }
+    if (v) ok(v.w === 390 && v.h === 844 && v.d > 15, 'slide 4: the recording is the full app screen (390 x 844): ' + JSON.stringify(v));
+    else ok(require('fs').statSync(path.join(ROOT, 'site', 'pitch-eligent', 'pitch', 'clip-app.mp4')).size > 100000, 'slide 4: the recording file is present (no ffprobe here)');
+    ok(await p.evaluate(() => !!document.getElementById('vapp')), 'slide 4: the recording element is on the slide');
     const s5 = await p.evaluate(() => document.getElementById('whopays').innerText);
     ok(/Sam pays £5\.99 a month/.test(s5) && /1 year sooner/i.test(s5) && /Planned: money-saving offers/.test(s5) && /never advice/.test(s5), 'slide 5: why Sam pays £5.99, a year sooner to the keys, planned offers never advice');
     ok(/August 2034/.test(s5) && /£50 a month/.test(s5) && /Mortgage broker/.test(s5) && /Building society/.test(s5) && /Debt advice sponsor/.test(s5) && /not verified/.test(s5) && !/pay later/i.test(s5), 'slide 5: how the app saved Sam a year, why broker, building society and debt advice pay, no "pay later"'); }
