@@ -23904,7 +23904,7 @@ function stkAddFundOpen(){
    +'<div><label>Platform (where you hold it)</label><input id="afs-plat" list="afs-plats" maxlength="40" style="'+inp+'" placeholder="e.g. Monzo" value="'+stkEsc((cp.platform&&cp.platform.name)||'')+'"><datalist id="afs-plats">'+STK_PLATFORMS.map(function(x){return'<option value="'+stkEsc(x.n)+'">';}).join('')+'</datalist></div></div>'
    +'<div style="opacity:.75;font-size:11px;line-height:1.5">A fund gets its own pie, labelled <b style="color:var(--gold)">FUND</b>, shown beside your other pies and counted in <b>All investments</b>. Not sure of the units? Enter the £ you hold and they’re worked out from the live price.</div></div>'
    +'<div class="stk-shot-ft"><button class="stk-btn" onclick="stkShotClose()">Cancel</button><button class="btn-add-data" onclick="stkAddFundConfirm()">Add</button></div></div>';
-  setTimeout(function(){var i=document.getElementById('afs-sym');if(i)i.focus();},100);
+  setTimeout(function(){var i=document.getElementById('afs-sym');if(i&&!o.contains(document.activeElement))i.focus();},100);   // never pull focus from a box already being typed in (v0.96 CI: the unit price went into the ticker box)
 }
 async function stkAddFundConfirm(){if(viBlockEdit())return;
   if(_stkAddBusy)return;_stkAddBusy=true;
