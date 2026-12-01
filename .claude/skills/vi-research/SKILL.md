@@ -12,6 +12,15 @@ Combines Ootto's reel-analyzer, trend-spotter, comment-mining and viral-carousel
 
 Use whatever search, social or scraping connector the session has. If none can reach the source, ask for pasted text, a screenshot or a file. Never fill a gap from memory and call it research.
 
+## Approvals and cost
+
+Every connector call can stop and ask Pete to approve it. Keep them few.
+
+- Before starting, say how many approvals the job needs and what it will cost.
+- Put the whole job in one script and run it once. Never step through it call by call.
+- If a call fails, fix the script and rerun the one job. Do not patch it with a string of small calls.
+- A reel teardown is two approvals and about half a US cent a reel.
+
 ## Mode 1: demand
 
 What people are asking, in their words.
@@ -49,17 +58,18 @@ for t in 0 0.5 1 2 3; do ffmpeg -loglevel error -y -ss $t -i reel.mp4 -frames:v 
 ffmpeg -loglevel error -y -i reel.mp4 -vf fps=1 beat_%03d.png
 ```
 
-If only a link is given, try a social or scraping connector for the post's numbers, caption, transcript and video file.
+If only a link is given, run the whole teardown as **one background job**, not step by step.
 
-If the frames cannot be viewed here, read them where the video is:
+`reel_teardown.py`, next to this file, does it in two connector calls:
 
-- on-screen text by OCR, every quarter second for the first three seconds, then once a second
-- motion as the average difference between one frame and the next, and hard cuts as the big jumps
-- then say plainly in the report that the frames were read, not seen, and leave layout, colour and faces out
+1. **Start.** In the Composio sandbox notebook, paste the script with `URLS` filled in. It strips tracking parameters, pulls the post, the transcript and the account's recent posts, downloads the video, reads on-screen text by OCR and measures motion and cuts. Several reels go in the same job.
+2. **Collect.** About a minute later, read `/tmp/teardown/report.txt`. If the last line is not `DONE`, read it once more.
+
+The report judges the reel against its own account's median, as in mode 2.
+
+The script reads the frames, it does not see them. Say so in the write-up, and leave layout, colour and faces out.
 
 If nothing can reach the video, ask for a screen recording, or the transcript plus screenshots of the first three seconds.
-
-Always pull the account's last 30 to 50 posts as well, so the reel is judged against its own account's median (mode 2).
 
 Report:
 
