@@ -24,4 +24,5 @@ The memory every `vi-` skill reads before it writes. Plain markdown, versioned i
 
 Newest first. `vi-brain` adds a line here on every wrap up.
 
+- 2026-12-01: [two reel teardowns](sessions/2026-12-01-two-reel-teardown.md). Two small accounts, 74x and 153x their own median. The promise beat the polish.
 - 2026-12-01: brain created from the growth playbook and vault-it.co.

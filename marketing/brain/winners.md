@@ -34,4 +34,7 @@ Structures worth modelling from other accounts. Structure only, never their word
 
 | Date | Account | Format | Structure, with no topic words | Why it spread |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| 17 Nov 2026 | @brainbiteshqq | The announcement, 30s, 74x own median | Claim with a price that resolves to zero. Name. Scale as one number. What you get, with a counter filling. Short list of parts. Why each is real. How it plugs into what you use, as switches. Who you are now. Ask, with the keyword typed on screen | Free, complete and about the viewer's own account. Something completes on screen in every beat |
+| 13 Nov 2026 | @signalservice.co | The demo with a caveat, 52s, 153x own median | Claim: a tool does a job on your thing, with a number. Stakes and that it is free. "Here's how it works." Mechanism on one named example. What it gives back. A real test with a modest result. Re-hook and the one useful finding. An honest limit. Easy setup. Ask | A specific, new, useful promise. A chapter bar shows the end from frame 0. The modest result and the caveat make it believable |
+
+Full teardowns: `sessions/2026-12-01-two-reel-teardown.md`.

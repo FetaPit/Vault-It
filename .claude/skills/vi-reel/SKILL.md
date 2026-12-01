@@ -1,6 +1,6 @@
 ---
 name: vi-reel
-description: Turn a Vault·It idea and a chosen hook into a finished reel plan. Picks one goal, fills nine boxes from real facts, writes a 30 to 45 second script in Pete's voice and lays out a beat by beat table with what is said, what is on screen and what is shown. Use when the user says "script this", "write the reel", "build the reel", "turn this into a video", or after vi-hooks has picked a hook.
+description: Turn a Vault·It idea and a chosen hook into a finished reel plan. Picks one goal, fills nine boxes from real facts, writes a 30 to 60 second script in Pete's voice and lays out a beat by beat table with what is said, what is on screen and what is shown. Use when the user says "script this", "write the reel", "build the reel", "turn this into a video", or after vi-hooks has picked a hook.
 argument-hint: "[idea or hook] [goal: save / share / follow / lead]"
 ---
 
@@ -47,7 +47,7 @@ Proof is the box people fake. No tester count, result or story unless it is in `
 
 ## Step 3: the script
 
-30 to 45 seconds. About 100 to 140 spoken words.
+30 to 45 seconds by default, about 100 to 140 spoken words. Up to 60 seconds when every beat earns it. A 52 second reel was the best performer we have studied.
 
 - **Hook, 0 to 3s.** From `vi-hooks`. Box 1 and the gain from box 8 sit in its words.
 - **Lead, 3 to 10s.** Boxes 2 and 3. Name the problem the way they would.
@@ -58,11 +58,45 @@ Holding attention:
 
 - **Every line is shown, not just said.** Next to each line, what is on screen. No line without a visual. No plain text card for a line that could be a demo.
 - **Nothing is still.** If two frames a second apart look the same, add movement.
-- **Re-hook at about 4, 9 and 15 seconds.** A small new question, not a trick.
+- **A counter in every beat.** Bricks 12 of 400. Blocks 3, 2, 1. Step 2 of 4. Something visibly completes each time. The house does this for us.
+- **A chapter bar on anything over 40 seconds.** The steps across the top, the current one lit, from frame 0. The viewer can always see the end.
+- **Re-hook at about 4, 9 and 15 seconds,** and once more two thirds of the way through. A small new question, not a trick.
 - **Promise, hold, pay off.** If the hook promises something at the end, the end delivers it. An unpaid promise costs trust we cannot afford.
+- **Say the limit out loud.** One honest line near the end: "It's an estimate from the figures you enter." It makes the rest believable.
+- **Show the ask happening.** The last beat shows BRICK being typed and the message arriving.
 - **Short reel, deep caption.** The reel shows. The caption explains.
 
 Read it out loud and cut a fifth.
+
+### Two structures that worked
+
+From `marketing/brain/sessions/2026-12-01-two-reel-teardown.md`. Use the shape, never the words.
+
+**The demo with a caveat.** For showing the app do one job.
+
+1. Claim: it does a job on your thing, with a number
+2. Stakes, and what it asks of you
+3. "Here's how it works"
+4. The mechanism, on one worked example with sample figures
+5. What it gives back
+6. A real, modest result: what the app actually showed
+7. Re-hook, then the one useful finding
+8. The honest limit
+9. How easy it is to start
+10. The ask
+
+**The announcement.** For a launch, a feature or the founder story.
+
+1. Claim, with a number that resolves on screen
+2. Its name
+3. Its scale, as one number
+4. What you get, with a counter filling
+5. Why each part is real
+6. How it fits what you already do
+7. Who you are now
+8. The ask
+
+When one of these wins for us, keep the shape and change the topic.
 
 ## Step 4: the beat table
 

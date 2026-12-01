@@ -11,6 +11,7 @@ Written 1 December 2026. Review monthly.
 | DTC Mode playbooks: AG1, Moom Health, Olipop, Grüns, Lemme | Free funnel teardowns of five health and wellness brands, 42 to 52 slides each. Brand strategy, organic, paid, email, site |
 | Ootto blog, "The only way to grow your Instagram with Claude in 2026" | A step by step Instagram method run through Claude |
 | github.com/Ootto-AI/claude-content-skills | The free MIT skills behind that method |
+| Two Instagram reels, from @brainbiteshqq and @signalservice.co | Breakout posts from two small AI tools accounts, torn down beat by beat |
 
 Not read: the five Miro funnel maps linked from the PDFs. They need a logged in browser.
 
@@ -18,7 +19,7 @@ Every headline number in these sources is the publisher's own claim. Use them as
 
 ## The short version
 
-1. **Lead with the house.** The 3D house building itself is the strongest first three seconds we own. Ootto's own winners and flops show the opening frame decides a post, not the words.
+1. **Lead with a specific promise, shown on the house.** A number, their thing and what it asks of them, in the first sentence. Then the 3D house building itself as the picture. Ootto's own winners and flops say the opening frame decides a post. The two reels we tore down say a sharp promise matters even more.
 2. **Teach first, sell later.** All five brands earn trust with plain education before they ask for the sale. In money that matters more, and the rules on financial promotions point the same way.
 3. **One promise everywhere.** "Get out of the red and into your home" on every post, email and page. The brands that scaled were the coherent ones.
 4. **Speak to a pain, not a demographic.** Moom runs five personas, each with a pain and a reason to buy.
@@ -65,6 +66,31 @@ The parts worth keeping:
 - **Memory.** A brand brain that holds voice, rules and past winners, so nothing starts from a blank page.
 
 Caveats. Their data is one account in the AI tools niche. The numbers are self reported. The blog sells their paid connector, which we do not need. They say themselves that selling reels should be judged on replies and sales, not views.
+
+## What two real reels add
+
+Pete sent two reels on 1 December. Full teardowns are in `brain/sessions/2026-12-01-two-reel-teardown.md`.
+
+| | Reel A | Reel B |
+| --- | --- | --- |
+| Account, followers | @brainbiteshqq, 1,581 | @signalservice.co, 1,741 |
+| Plays | about 131,000 | about 268,500 |
+| Comments, likes | 4,800, 1,523 | 5,975, 4,064 |
+| Against own median | 74x | 153x |
+| Length | 30s | 52s |
+| Opening line | "Someone just built a complete Instagram agency and made it free." | "Claude can now test your business idea on 100 fake customers." |
+
+What they show:
+
+1. **Small accounts can break out.** Both have under 2,000 followers. Reach came from the post, not the audience.
+2. **Most posts do little.** Their median is under 2,000 plays. About one post in six broke out. Both post about ten times a week.
+3. **The promise beat the polish.** Reel B had almost no motion in its first three seconds and still won. Its promise was specific, new, useful and about the viewer's own thing.
+4. **The comment is the action.** Both got more comments than likes. Two to four comments per 100 plays.
+5. **Progress on screen.** Counters, switches and a chapter bar in nearly every beat. Our house is exactly that.
+6. **Honesty did not cost reach.** Reel B shows a modest result and says its own limit out loud.
+7. **Winners get reused.** Same shape, new topic, again and again.
+
+Limits. Both are AI tools accounts. The frames were read by OCR and motion measurement, not viewed. Saves, shares, retention and what the comments turned into are not public.
 
 ## Where money is different from gummies
 
@@ -133,7 +159,9 @@ Tester emails go to people who ticked testers. News goes to people who ticked ne
 
 Start with four posts a week: three reels and one carousel. One batch session a week. Ten minutes a day on comments. Most reels are screen recordings of the app, which is cheap to make and proves itself.
 
-Raise the count only when a week's batch takes under two hours.
+Raise the count when a week's batch takes under two hours. The two accounts we studied post about ten times a week and about one post in six breaks out, so attempts matter. Aim for daily once the set up is quick.
+
+When a post wins, make the next three on the same shape with a new topic.
 
 ### Paid, creators and partners
 
@@ -148,6 +176,8 @@ North star: plans chosen per week.
 Leading signs: 3 second hold, saves and shares per reach, keyword comments, link clicks from DMs, confirmed emails.
 
 No outside benchmarks. Weeks one and two set our own median. A winner is three times that.
+
+One outside marker to hold loosely: the two breakout reels we studied got two to four keyword comments per 100 plays. Their ordinary posts got about one or less.
 
 ## Next 90 days
 

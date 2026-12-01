@@ -14,9 +14,19 @@ The checklist and patterns come from Ootto's virality skill (MIT, see `marketing
 
 Read `marketing/brain/winners.md` and `marketing/brain/proof.md`. Our own winners outrank everything in this file.
 
+## The promise comes first
+
+Before the eight checks, the hook needs a promise worth stopping for. Three parts, all in the opening sentence:
+
+1. **Their thing.** "Your deposit", "your debt". Not "our app".
+2. **A number.** "£50", "one brick", "ten minutes".
+3. **What it asks of them.** Nothing to try the calculator. No bank login.
+
+Two reels we tore down both did this (`marketing/brain/sessions/2026-12-01-two-reel-teardown.md`). One of them opened with almost no motion and landed its claim late, and still did 153 times its account's median. The checks sharpen a good promise. They do not rescue a vague one.
+
 ## The eight checks
 
-Every hook passes all eight or gets rewritten.
+Every hook passes all eight or gets rewritten. If one has to give, say which and why.
 
 1. **Frame 0 is already moving.** No fade in, no black frame, no logo sting.
 2. **Frame 0 shows something the viewer knows at a glance.** Their problem or our house. Not abstract art.

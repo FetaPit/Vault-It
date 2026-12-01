@@ -49,7 +49,17 @@ for t in 0 0.5 1 2 3; do ffmpeg -loglevel error -y -ss $t -i reel.mp4 -frames:v 
 ffmpeg -loglevel error -y -i reel.mp4 -vf fps=1 beat_%03d.png
 ```
 
-If only a link is given and it cannot be fetched, ask for a screen recording, or the transcript plus screenshots of the first three seconds.
+If only a link is given, try a social or scraping connector for the post's numbers, caption, transcript and video file.
+
+If the frames cannot be viewed here, read them where the video is:
+
+- on-screen text by OCR, every quarter second for the first three seconds, then once a second
+- motion as the average difference between one frame and the next, and hard cuts as the big jumps
+- then say plainly in the report that the frames were read, not seen, and leave layout, colour and faces out
+
+If nothing can reach the video, ask for a screen recording, or the transcript plus screenshots of the first three seconds.
+
+Always pull the account's last 30 to 50 posts as well, so the reel is judged against its own account's median (mode 2).
 
 Report:
 
