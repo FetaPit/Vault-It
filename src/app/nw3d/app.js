@@ -21,6 +21,10 @@ function tok(el,name){var cs=getComputedStyle(el),v=cs.getPropertyValue('--'+nam
 /* v0.96 Daylight colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the
    same shade like red, for debt"): a category's Daylight colour (--nwc-<key>-rgb, shell/daylight.css); Night has none, so it is the token above */
 function cat(el,key,name){var v=getComputedStyle(el).getPropertyValue('--nwc-'+key+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):tok(el,name)}
+/* monthly income: a vibrant green in both modes (owner, 30 Nov 2026; teal stays net worth). Daylight reads --nwc-inc-rgb, Night is this neon green,
+   the same as the engine's PAL_N.inc */
+var INC_NIGHT=[70,255,90];
+function incCol(el){var v=getComputedStyle(el).getPropertyValue('--nwc-inc-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):INC_NIGHT}
 function parseCol(s){s=String(s||'').trim();var m=s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){var h=m[1];if(h.length===3)h=h.replace(/./g,'$&$&');return [0,2,4].map(function(k){return parseInt(h.substr(k,2),16)})}
   m=s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);return m?[+m[1],+m[2],+m[3]]:null}
 
@@ -34,8 +38,8 @@ hero.innerHTML='<span class="nw3d-sub" style="margin:0 0 10px">What you own stan
  +'<div class="nw3d-stage" id="nw3d-hero-stage"><canvas id="nw3d-hero-cv" tabindex="0" role="img" aria-label="Net worth in 3D"></canvas>'
  +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" data-z="reset" aria-label="Reset view" title="Reset view">&#8634;</button></div></div>'
  +'<p class="nw3d-read" id="nw3d-hero-read" aria-live="polite"></p>'
- +'<details class="nw3d-legend-wrap"><summary>What each column is</summary><div class="nw3d-legend" id="nw3d-hero-legend"></div></details>'
- +'<p class="nw3d-key" id="nw3d-hero-key"></p>';
+ +'<div id="nw3d-hero-more"></div>'   /* History, Goals and Snapshots move here in 3D (owner, 30 Nov 2026: immediately underneath the viewport) */
+ +'<details class="nw3d-legend-wrap"><summary>Key</summary><div class="nw3d-legend" id="nw3d-hero-legend"></div><p class="nw3d-key" id="nw3d-hero-key"></p></details>';
 var hd=chartCard.querySelector('.ov-chart-hd'),ttl=chartCard.querySelector('.ov-chart-title');hd.parentNode.insertBefore(hero,hd.nextSibling);
 var top=document.createElement('div');top.className='nw3d-top';hd.insertBefore(top,hd.firstChild);top.appendChild(ttl);
 var mseg=document.createElement('div');mseg.className='nw3d-seg';mseg.id='nw3d-main';mseg.setAttribute('role','group');mseg.setAttribute('aria-label','Net worth view');
@@ -49,9 +53,9 @@ var tip=document.getElementById('chart-tooltip');tip.classList.add('nw3d-graph-o
 var tcard=document.createElement('div');tcard.className='ov-chart-card nw3d-trk-card';tcard.id='nw3d-trk-card';
 tcard.innerHTML='<div class="nw3d-top"><span class="ov-chart-title">Net worth progress</span>'
  +'<div class="nw3d-seg" role="group" aria-label="Forecast"><button type="button" class="nw3d-fc" id="nw3d-fc" aria-pressed="false"><svg class="vi-ic" aria-hidden="true"><use href="#vi-forecast"/></svg>Forecast</button></div></div>'
- +'<span class="nw3d-sub">Your net worth month by month, one column of blocks a month. Forecast adds the next six months as see-through blocks. Tap or hover a month to read it, drag to turn it.</span>'
+ +'<ul class="nw3d-sub nw3d-bullets"><li>Your net worth month by month, one column of blocks a month.</li><li>Forecast adds the next six months as see-through blocks.</li><li>Tap or hover a month to read it, drag to turn it.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-trk-stage"><canvas id="nw3d-trk-cv" tabindex="0" role="img" aria-label="Net worth progress in 3D blocks. Tap a month to read it, drag to turn it."></canvas></div>'
- +'<p class="nw3d-read" id="nw3d-trk-read" aria-live="polite"></p>'
+ +'<p class="nw3d-read nw3d-sr" id="nw3d-trk-read" aria-live="polite"></p>'   /* owner, 30 Nov 2026: the month, net worth, debt and income line is a duplicate of the blocks' own tag; kept for screen readers only */
  +'<p class="nw3d-key" id="nw3d-trk-key"></p>';   /* no forecast note here (owner, 2 Nov: "not relevant"); the Graph view keeps it */
 chartCard.parentNode.insertBefore(tcard,chartCard.nextSibling);
 var tst=document.getElementById('nw3d-trk-stage'),tkey=document.getElementById('nw3d-trk-key'),trkRead=document.getElementById('nw3d-trk-read'),fcBtn=document.getElementById('nw3d-fc');
@@ -68,7 +72,7 @@ function iso(col,a,b,h,u,ghost){
   return '<svg aria-hidden="true" width="'+Math.ceil(maxX-minX+2)+'" height="'+Math.ceil(maxY-minY+2)+'">'
    +'<polygon points="'+F(lf)+'"'+(st||' fill="'+sh(.78)+'"')+'/><polygon points="'+F(rt)+'"'+(st||' fill="'+sh(.55)+'"')+'/><polygon points="'+F(top)+'"'+(st||' fill="'+sh(1.25)+'"')+'/></svg>'}
 function keyHtml(U,ghost){var t=tok(document.getElementById('nw3d-hero-stage'),'teal');
-  return '<span>'+iso(t,2.6,1,1,7)+'1 block = '+full(U)+'</span><span>'+iso(t,1,1,1,7)+'1 cube = '+full(U/10)+'</span>'+(ghost?'<span>'+iso(t,2.6,1,1,7,true)+'Forecast</span>':'<span>Nine cubes, then a block</span>')}
+  return '<span>'+iso(t,2.6,1,1,7)+'1 block = '+full(U)+'</span><span>'+iso(t,1,1,1,7)+'1 cube = '+full(U/10)+'</span>'+(ghost?'<span>'+iso(t,2.6,1,1,7,true)+'Forecast</span>':'')}
 
 /* ── the scene: one column per asset class in its colour code; debts grouped by kind (owner, 30 Oct 2026): every credit card stacks in
  * one column, one on top of the other, each in its own card colour; loans, car finance, overdrafts and so on each get their own column ── */
@@ -113,11 +117,11 @@ function refreshHero(){
   var d=sceneData(),sig=JSON.stringify([Math.round(d.net),Math.round(d.debt),d.cols.map(function(c){return [c.key,Math.round(c.v),c.col,c.segs?c.segs.map(function(x){return [x.key,Math.round(x.v),x.col]}):0]}),sym()]);
   if(sig===heroLast)return;heroLast=sig;
   var t=heroEng.setData(d),shown=d.cols.filter(function(c){return c.v>=.5});
-  heroSummary='Own '+full(t.assets)+' · Owe '+full(t.debt)+' · Net worth '+full(d.net);heroRead.textContent=heroSummary;
+  heroSummary='';heroRead.textContent=heroSummary;   /* owner, 30 Nov 2026: "Own, Owe, Net worth" under the viewport duplicated the tile; a picked column still reads here */
   heroCv.setAttribute('aria-label','Net worth '+full(d.net)+'. What you own, '+full(t.assets)+', stands above the gold line in blocks. What you owe, '+full(t.debt)+', hangs below it. Drag to turn it, pinch or scroll to zoom, or use the + and - buttons.');
   document.getElementById('nw3d-hero-legend').innerHTML=shown.length?shown.map(function(c){var sw=function(col){return iso(col.map(Math.round),1,1,1,8).replace('<svg ','<svg data-col="rgb('+col.map(Math.round).join(',')+')" ')};
-    if(c.segs)return '<span class="below stack">'+c.segs.map(function(s){return sw(s.col)}).join('')+esc(c.name)+' <b>-'+full(c.v)+'</b>'+c.segs.map(function(s){return '<em>'+esc(s.name)+' '+full(s.v)+'</em>'}).join('')+'</span>';
-    return '<span class="'+(c.dir<0?'below':'above')+'">'+sw(c.col)+esc(c.name)+' <b>'+(c.dir<0?'-':'')+full(c.v)+'</b></span>'}).join(''):'<span>Add your savings, investments or debts and they will stack up here.</span>';
+    if(c.segs)return '<span class="below stack">'+c.segs.map(function(s){return sw(s.col)}).join('')+'<span class="lg">'+esc(c.name)+' <b>-'+full(c.v)+'</b></span></span>';   /* credit cards: their colours only, not each card (owner, 30 Nov 2026) */
+    return '<span class="'+(c.dir<0?'below':'above')+'">'+sw(c.col)+'<span class="lg">'+esc(c.name)+' <b>'+(c.dir<0?'-':'')+full(c.v)+'</b></span></span>'}).join(''):'<span>Add your savings, investments or debts and they will stack up here.</span>';
   document.getElementById('nw3d-hero-key').innerHTML=keyHtml(t.unit,false);
   /* something moves, a number changes, a line confirms: the stage flashes gold when net worth goes up, green when the last debt goes */
   if(prevNet!==null&&!E.reduceMotion()){var hs=document.getElementById('nw3d-hero-stage'),cls=prevDebt>0&&d.debt<=0?'flashg':(Math.round(d.net)>Math.round(prevNet)?'flash':'');
@@ -130,7 +134,7 @@ function refreshHero(){
 var trkLast='';
 /* the progress key names its three colours (owner, 31 Oct): net worth, debt, monthly income, then the block sizes */
 function trkKey(s){var st=document.getElementById('nw3d-hero-stage'),out='';
-  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','gold','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(cat(st,x[0],x[1]),1,1,1,7)+x[2]+'</span>'});
+  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','green','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(x[0]==='inc'?incCol(st):cat(st,x[0],x[1]),1,1,1,7)+x[2]+'</span>'});
   return out+keyHtml(s.unit,true)}
 var trk=E.makeTracker(trkCv,{fps:30,fmt:full,onChange:function(s){
   tkey.innerHTML=trkKey(s);
@@ -153,8 +157,10 @@ function refresh(){try{refreshHero()}catch(e){console.warn('nw3d scene',e);heroL
 /* ── the view switch: 3D first, Graph one tap away, the choice remembered on this device ── */
 function getMain(){try{return localStorage.getItem('vi-nw-main')==='graph'?'graph':'3d'}catch(e){return '3d'}}
 function curMain(){return chartCard.classList.contains('nw3d-main-3d')?'3d':'graph'}
+var more=document.getElementById('nw-more'),moreHome=more&&more.parentNode,moreNext=more&&more.nextSibling,moreHost=document.getElementById('nw3d-hero-more');
+function moreSync(v){if(!more||!moreHost)return;if(v==='3d')moreHost.appendChild(more);else if(more.parentNode===moreHost)moreHome.insertBefore(more,moreNext&&moreNext.parentNode===moreHome?moreNext:null)}   /* owner, 30 Nov 2026: History, Goals, Snapshots straight under the 3D viewport; at the card's foot in the Graph view as before */
 function setMain(v,user){
-  chartCard.classList.toggle('nw3d-main-3d',v==='3d');
+  chartCard.classList.toggle('nw3d-main-3d',v==='3d');moreSync(v);
   mseg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===v?'true':'false')});
   if(ttl)ttl.textContent=v==='3d'?'Net worth in 3D':'Net worth over time';
   if(user){try{localStorage.setItem('vi-nw-main',v)}catch(e){}}
@@ -168,7 +174,7 @@ setMain(getMain());
 var _draw=drawChart;
 window.drawChart=drawChart=function(){var r=_draw.apply(this,arguments);refresh();return r};
 function disable(){   // back to the classic card exactly as it was built
-  hero.remove();mseg.remove();tcard.remove();hd.insertBefore(ttl,top);top.remove();
+  moreSync('graph');hero.remove();mseg.remove();tcard.remove();hd.insertBefore(ttl,top);top.remove();
   wrap.classList.remove('nw3d-wrap');tip.classList.remove('nw3d-graph-only');
   [].forEach.call(chartCard.querySelectorAll('.nw3d-graph-only'),function(e){e.classList.remove('nw3d-graph-only')});
   chartCard.classList.remove('nw3d-main-3d');if(ttl)ttl.textContent='Net Worth Progress';

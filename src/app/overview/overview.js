@@ -673,7 +673,7 @@ function drawChart() {
 
   if (showDebt)   drawLine(ptCoords('debt'),  nwcRgba('debt','red',.4), 1.5, nwcRgba('debt','red',.04));
   if (showDebt)   drawLine(ptCoords('debt'),  nwcCss('debt','red'), 2);
-  if (showIncome) drawLine(ptCoords('income'),nwcCss('inc','gold'), 1.8, nwcRgba('inc','gold',.05));
+  if (showIncome) drawLine(ptCoords('income'),viLight()?nwcCss('inc','gold'):'#46FF5A', 1.8, viLight()?nwcRgba('inc','gold',.05):'rgba(70,255,90,.05)');   // income is a vibrant green in both modes (owner, 30 Nov 2026)
   if (showNW)     drawLine(ptCoords('nw'),    nwcCss('nw','teal'), 2.5, nwcRgba('nw','teal',.07));
 
   // ── Forecast (dashed): from the Budget, see viForecast ──

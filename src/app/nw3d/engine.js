@@ -26,7 +26,7 @@ function labColD(col){var k=col.join(","),h=LABD[k];if(h)return h;
 var NW_D={drop:1400,flash:2000,leave:1800,dropStep:120,subStep:80,stack:1400,stackStep:90,pileMs:1800,goMs:1700,spread:4200,cellStep:140,land:1000};
 var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
 /* Night palette (nwPal dark). Since the v0.96 Daylight pass (owner, 30 Nov 2026: every viewport in Daylight) every scene here takes PAL_D in Daylight. */
-var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
+var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],inc:[70,255,90],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
 /* v0.96 Daylight (owner, 29 Nov 2026, "Golden hour lite"): the net worth scenes stand in the house builder's golden hour light. Only the ground
    (cream pad, soft teal grid, a deeper gold line) and the words drawn straight on the sky (month names, TODAY) change, to ink that reads at 4.5:1
    on it; the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css).
@@ -34,7 +34,7 @@ var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,
    shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
    (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
    (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
-var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[149,124,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[0,150,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[0,127,123],gridA:.2,planeS:[184,134,46],planeF:[232,197,106],planeFA:.2,blur:6,label:"#3A5052",txtGold:[96,72,11],
   plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
 var PAL=PAL_N;
 function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}

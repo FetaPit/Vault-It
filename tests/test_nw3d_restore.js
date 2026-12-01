@@ -54,7 +54,7 @@ const MOCK = (o) => {
   }) };
 };
 const read = p => p.evaluate(() => ({
-  scene: (document.getElementById('nw3d-hero-read') || {}).textContent || '',
+  scene: (() => { const t = nw3d.hero.totals(), f = v => '£' + Math.round(v).toLocaleString('en-GB'); return 'Own ' + f(t.assets) + ' · Owe ' + f(t.debt) + ' · Net worth ' + f(+document.getElementById('nw3d-hero-cv').dataset.net); })(),   // the text line under the scene was removed (owner, 30 Nov 2026): the figures come from the scene itself
   net: +((document.getElementById('nw3d-hero-cv') || { dataset: {} }).dataset.net),
   nw: Math.round(computeNetWorth()), kpi: (document.getElementById('kpi-nw') || {}).textContent || '',
   saved: state.saved, debt: debtTotal()

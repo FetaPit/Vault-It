@@ -6,6 +6,7 @@ body #nwChart,body.vi-compact #nwChart,body.vi-wide #nwChart{height:clamp(240px,
 @media(min-width:820px){.ms-grid{grid-template-columns:1.1fr 1fr;gap:28px}}
 .ms-col-hd{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.62rem,var(--vi-fs-2));letter-spacing:.1em;color:var(--tx);margin-bottom:10px}
 .ms-ic{font-size:1.05rem;flex:none}
+.ms-ic{display:inline-flex;align-items:center;justify-content:center;width:20px}.ms-ic .vi-ic{width:18px;height:18px;color:var(--teal)}   /* brand icons for the goals (owner, 30 Nov 2026) */
 .ms-chk{color:var(--em);font-size:max(.7rem,var(--vi-fs-3));margin-left:2px}
 .ms-row label{font-size:max(.7rem,var(--vi-fs-3))!important;color:var(--t2)!important}
 .ms-row input[type=number]{font-size:max(.78rem,var(--vi-fs-3))!important;width:clamp(90px,9vw,130px)!important}

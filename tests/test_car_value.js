@@ -79,7 +79,7 @@ const CASES = [
     ok(near(r.run, c.run), k + ': running costs so far are still known (' + r.run.toFixed(2) + ') but do not come off net worth');
     ok(r.kpi.nw === gNw && r.kpi.assets === gOwn && r.kpi.debt === gDebt && r.kpi.liab === gVal, k + ': KPI tiles agree ' + JSON.stringify(r.kpi));
     ok(r.sb.nw === gNw && r.sb.assets === gOwn && r.sb.debt === gDebt, k + ': sidebar net worth, assets and debt agree (' + r.sb.nw + ', ' + r.sb.assets + ', ' + r.sb.debt + ')');
-    ok(near(r.n3.assets, c.own) && near(r.n3.debt, 3000) && Math.round(r.n3.net) === c.nw && r.n3.read.indexOf('Own ' + full(c.own) + ' · Owe ' + full(3000) + ' · Net worth ' + full(c.nw)) >= 0, k + ': 3D net worth line: ' + r.n3.read);
+    ok(near(r.n3.assets, c.own) && near(r.n3.debt, 3000) && Math.round(r.n3.net) === c.nw, k + ': 3D scene assets, debt and net worth (' + r.n3.assets + ', ' + r.n3.debt + ', ' + r.n3.net + ')');
     ok(!/running/.test(r.n3.cols) && (c.val > 0 ? /liabval/.test(r.n3.cols) : true), k + ': 3D columns have no running-costs block below the line (' + r.n3.cols + ')');
     const owe = r.sb.sec.find(s => /What you owe/.test(s[0])), lia = r.sb.sec.find(s => /^Liabilities$/.test(s[0]));
     ok(owe && owe[1].length === 1 && /Car loan/.test(owe[1][0]) && !owe[1].some(x => /Running costs|Van|^\D*Car\D*£/.test(x) && !/Car loan/.test(x)), k + ': sidebar "What you owe" lists the Debt tracker only ' + JSON.stringify(owe));

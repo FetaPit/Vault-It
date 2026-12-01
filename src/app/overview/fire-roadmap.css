@@ -298,4 +298,14 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
   0%,100% { background: rgb(var(--brass-rgb) / .15); color: var(--go); }
   50%      { background: rgb(var(--brass-rgb) / .4);  color: #fff;      box-shadow: 0 0 8px rgb(var(--brass-rgb) / .5); }
 }
+/* Overview tiles tidy (owner, 30 Nov 2026): the roadmap's subtitle and stage on one line, the key under the roadmap, Locked beside Skipped, the three sizes on one line */
+.fire-roadmap-card .fr-head{flex:1 1 auto;min-width:0}
+.fire-roadmap-card .fr-sub{white-space:nowrap;max-width:100%}
+#fire-current-label{white-space:nowrap}
+.fire-roadmap-card .fr-legend{padding:12px 20px 14px;gap:8px 16px}
+.fr-grp{display:inline-flex;align-items:center;flex-wrap:nowrap;gap:16px;white-space:nowrap}
+.fr-legend span{white-space:nowrap}
+.fr-legend .fr-lk,.fr-legend .fr-more{display:inline;gap:0}
+@media(max-width:1000px){.fr-legend .fr-more{display:none}.fire-roadmap-card .fr-legend{gap:8px 12px}.fr-grp{gap:12px}}
+@media(max-width:480px){.fire-roadmap-card .fr-sub{letter-spacing:.04em!important}.fire-roadmap-card .fr-legend{padding:12px 16px 14px}}
 </style>
