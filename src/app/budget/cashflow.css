@@ -41,7 +41,7 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .fr-legend span{display:inline-flex;align-items:center;gap:6px}
 /* v0.96 round 2 (owner, 30 Nov night, items 37 and 38): block swatches in the category chips; Open budget in the Budget tab's blue */
 .cf-legend .cf-sw{flex:none;display:block}
-.cf-open-btn{font:700 max(.7rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--blue);background:rgb(var(--blue-rgb) / .10);border:1px solid var(--blue);border-radius:6px;padding:0 16px;min-height:36px;cursor:pointer}
+.cf-open-btn{font:700 max(.7rem,var(--vi-fs-3)) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--blue);background:rgb(var(--blue-rgb) / .10);border:1px solid var(--blue);border-radius:6px;padding:0 16px;min-height:36px;cursor:pointer}
 .cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:600px){.cf-open-btn{min-height:44px}}
 #cf3d-read:empty{display:none}
