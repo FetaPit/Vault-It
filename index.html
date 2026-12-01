@@ -15988,8 +15988,8 @@ body.vi-pop-open{overflow:hidden}
 html[data-theme="light"] #tab-debt{--gold:#8A6A0A}
 /* 65 purchase button shorter: 36px look, 44px hit area */
 .debt-buy-row{align-items:flex-start}
-.debt-buy-btn{position:relative;min-height:36px;width:auto;padding:4px 14px}
-.debt-buy-btn::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.debt-buy-btn{position:relative;min-height:36px;width:auto;padding:4px 14px;clip-path:none}   /* clip-path none: the chamfer clipped the ::after below, so the 44 px tap area was really about 40 px */
+.debt-buy-btn::after{content:'';position:absolute;left:0;right:0;top:-5px;bottom:-5px}   /* -5: the offsets start inside the 1 px border, so this is 4 px of hit area beyond the box: 36 + 8 = 44 */
 .debt-buy-n{text-align:left}
 /* 68 to 70 card header and corner controls */
 .debt-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}

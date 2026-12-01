@@ -32,7 +32,8 @@ const EXP = [{ id: 3, name: 'Rent', amount: 700, type: 'ce' }, { id: 4, name: 'C
     const T = theme + ' ' + w + ': ';
     ok(r.links > 8 && r.bright === r.links, T + 'every band has a bright stroke in its group colour (' + r.bright + '/' + r.links + ')');
     ok(r.leads >= 7, T + 'each end label is joined to its block by a bright leader (' + r.leads + ')');
-    ok(r.reds.length === 2 && r.gap >= (theme === 'dark' ? 90 : 70) && r.hue >= 15, T + 'exactly two reds, clearly apart (' + r.reds.join(' | ') + '; gap ' + Math.round(r.gap) + ', hue apart ' + Math.round(r.hue) + ')');
+    // v0.96 round 2 (owner, 30 Nov night: Daylight budget colours "more distinct", variable essential an orange): Daylight now has one red (committed essential) and variable essential is orange; never more than two reds, and two must still be clearly apart
+    ok((theme === 'dark' ? r.reds.length === 2 : r.reds.length >= 1 && r.reds.length <= 2) && (r.reds.length === 1 || (r.gap >= (theme === 'dark' ? 90 : 70) && r.hue >= 15)), T + 'two reds in Night, one or two in Daylight, clearly apart when there are two (' + r.reds.join(' | ') + '; gap ' + Math.round(r.gap) + ', hue apart ' + Math.round(r.hue) + ')');
     ok(r.aa.every(a => a.cr >= 4.5), T + 'group text on its Budget tile stays AA (' + r.aa.map(a => a.k + ' ' + a.cr.toFixed(1)).join(', ') + ')');
     await ctx.close();
   }

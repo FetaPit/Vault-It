@@ -57,10 +57,11 @@ const SEED = { debts: [
   ok(before.f1.months === 44 && near(before.f1.interest, 430.1953, 0.01) && near(before.f1.monthInterest, 17.325), 'golden before: £1,100 at 18.9% paying £35 clears in 44 months, £430.20 interest, £17.33 this month');
 
   // ── the button: on every credit card, nowhere else ──
-  const btns = await page.evaluate(() => [1, 2, 3, 4].map(id => { const e = document.querySelector('[data-did="' + id + '"] .debt-buy-btn'); if (!e) return null; const r = e.getBoundingClientRect(); return { h: r.height, w: r.width, txt: e.textContent.trim() }; }));
+  const btns = await page.evaluate(() => [1, 2, 3, 4].map(id => { const e = document.querySelector('[data-did="' + id + '"] .debt-buy-btn'); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(), cx = r.left + r.width / 2, hit = y => { const t = document.elementFromPoint(cx, y); return !!t && (t === e || e.contains(t)); }; return { h: r.height, w: r.width, txt: e.textContent.trim(), aria: e.getAttribute('aria-label') || '', hit: hit(r.top - 3) && hit(r.bottom + 3) }; }));
   console.log('buttons', JSON.stringify(btns));
   ok(btns[0] && btns[1] && btns[3] && !btns[2], 'Add purchase on each credit card (including a paid-off one and an old save), not on the loan');
-  ok(btns[0] && btns[0].h >= 44 && btns[0].w >= 44 && /Add purchase/.test(btns[0].txt), 'Add purchase button is a 44 px tap target labelled "Add purchase"');
+  // v0.96 round 2 item 65 (owner: "Add purchase shorter", commit 34ffea8): the label is "+ Purchase", 36 px to look at; the tap target stays 44 px (4 px of hit area above and below, checked with elementFromPoint)
+  ok(btns[0] && btns[0].h >= 36 && btns[0].hit && btns[0].w >= 44 && /\+ Purchase/.test(btns[0].txt) && /Add a purchase to/.test(btns[0].aria), 'the purchase button is labelled "+ Purchase", 36 px high with a 44 px tap target (' + (btns[0] && btns[0].h) + ' px, hit ' + (btns[0] && btns[0].hit) + ')');
 
   // ── refused input: nothing changes ──
   const tryAdd = async (id, amt, date, note) => {
