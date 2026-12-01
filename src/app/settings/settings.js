@@ -117,6 +117,16 @@ function checkStreak() {
   var last  = localStorage.getItem('vi_last_visit');
   var streak = parseInt(localStorage.getItem('vi_streak') || '0');
   var yesterday = new Date(Date.now() - 86400000).toDateString();
+  // the days this device opened Vault-It, for the "Checking your plan" screen (owner, 1 Dec 2026: days since last here and a streak of dots): local dates, last 30, device only
+  try {
+    var _vd = JSON.parse(localStorage.getItem('vi_visit_days') || 'null'), _pad = function (n) { return String(n).padStart(2, '0'); }, _iso = function (d) { return d.getFullYear() + '-' + _pad(d.getMonth() + 1) + '-' + _pad(d.getDate()); };
+    if (!Array.isArray(_vd)) {                                                              // an existing user: the days of the running streak, ending on the last visit
+      _vd = []; var _lv = last ? new Date(last) : null;
+      if (_lv && !isNaN(_lv) && streak > 0) for (var _i = Math.min(streak, 30) - 1; _i >= 0; _i--) { var _x = new Date(_lv.getFullYear(), _lv.getMonth(), _lv.getDate() - _i); _vd.push(_iso(_x)); }
+    }
+    var _t = _iso(new Date()); if (_vd.indexOf(_t) < 0) _vd.push(_t);
+    localStorage.setItem('vi_visit_days', JSON.stringify(_vd.slice(-30)));
+  } catch (e) {}
   if (last === today) return;
   if (last === yesterday) { streak++; }
   else { streak = 1; }

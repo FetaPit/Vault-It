@@ -29,7 +29,7 @@ async function _resetCloudKeys(keys) {
 
 // ── YOUR DATA: download a copy, delete the account (UK GDPR access / portability / erasure) ──────────
 // Everything the app keeps on this device that is yours (never sign-in tokens, PIN hashes or API keys) plus the copy in the account.
-var _VI_EXPORT_KEYS = _VAULT_KEYS.concat(['vi_last_email','vi_waitlist','vi_streak','vi_visit_count','vi_last_visit','vi_hb_design','vi_hb3d','vi_hb_detail','vi_stk_chart','vi_density','vi_bd_fold','vi_debt_view','vi_pioneer_email','vi_pioneer_num','vi_founder_num','vi_founder_email','vi_network_optin','vi_wallet_addr']);
+var _VI_EXPORT_KEYS = _VAULT_KEYS.concat(['vi_last_email','vi_waitlist','vi_streak','vi_visit_count','vi_last_visit','vi_visit_days','vi_hb_design','vi_hb3d','vi_hb_detail','vi_stk_chart','vi_density','vi_bd_fold','vi_debt_view','vi_pioneer_email','vi_pioneer_num','vi_founder_num','vi_founder_email','vi_network_optin','vi_wallet_addr']);
 var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
 async function buildMyDataBundle() {
   var out = { app: 'Vault-It', exported: new Date().toISOString(), account: { email: (_supaUser && _supaUser.email) || localStorage.getItem('vi_last_email') || null },

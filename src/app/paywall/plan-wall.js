@@ -142,7 +142,37 @@ function _viWallCard(card) {
   if (when) when.textContent = P.billing === 'year' ? 'Yearly' : 'Monthly';
   if (pr) pr.innerHTML = viPriceHtml(key);   // constants only (money and units)
 }
+
+// ── "Checking your plan": days since the last visit and a streak of dots (owner, 1 Dec 2026). Calendar days from the local dates this device logged in
+// vi_visit_days (written by checkStreak); counted in UTC from year, month and day so a clock change never moves a day.
+function _viDayN(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? Math.round(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : NaN; }
+function _viDayIso(n) { var d = new Date(n * 864e5); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0'); }
+function viVisitModel(days, todayIso) {
+  var set = {}, T = _viDayN(todayIso), before = null;
+  (days || []).forEach(function (d) { var n = _viDayN(d); if (!isNaN(n) && n <= T) { set[n] = 1; if (n < T && (before === null || n > before)) before = n; } });
+  var n = set[T] ? T : T - 1, run = 0; while (set[n]) { run++; n--; }
+  var WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'], track = [];
+  for (var i = 6; i >= 0; i--) { var k = T - i; track.push({ iso: _viDayIso(k), on: !!set[k], today: i === 0, label: i === 0 ? 'Today' : WD[new Date(k * 864e5).getUTCDay()] }); }
+  return { run: run, last: before === null ? null : T - before, first: before === null, track: track, todayOn: !!set[T] };
+}
+function viWallVisit() {
+  var card = document.getElementById('wall-streak-card'); if (!card) return;
+  var days = []; try { days = JSON.parse(localStorage.getItem('vi_visit_days') || '[]'); } catch (e) {}
+  var d = new Date(), pad = function (x) { return String(x).padStart(2, '0'); }, m = viVisitModel(days, d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));
+  card.hidden = m.first; if (m.first) return;
+  var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  document.getElementById('wall-run').textContent = plural(m.run, 'day') + ' in a row';
+  document.getElementById('wall-last').textContent = 'Last here ' + (m.last === 1 ? 'yesterday' : plural(m.last, 'day') + ' ago');
+  var nudge = document.getElementById('wall-nudge'); if (nudge) { nudge.textContent = m.todayOn ? 'Open Vault-It tomorrow to make it ' + (m.run + 1) + '.' : ''; nudge.hidden = !m.todayOn; }
+  var on = m.track.filter(function (t) { return t.on; }).length, tr = document.getElementById('wall-streak');
+  tr.setAttribute('aria-label', 'Opened on ' + on + ' of the last 7 days');
+  tr.innerHTML = m.track.map(function (t, i) {
+    var seg = i < 6 ? '<i class="wall-seg' + (t.on && m.track[i + 1].on ? ' on' : '') + '"></i>' : '';
+    return '<li>' + seg + '<i class="wall-dot' + (t.on ? ' on' : '') + (t.today ? ' today' : '') + '"></i><b' + (t.today ? ' class="now"' : '') + '>' + t.label + '</b></li>';
+  }).join('');
+}
 function viWallPaint() {
+  try { viWallVisit(); } catch (e) {}
   try { [].forEach.call(document.querySelectorAll('.wall-plans .wall-plan[data-tier-card]'), _viWallCard); } catch (e) {}   // the wall and the Back Vault-It modal
   try { [].forEach.call(document.querySelectorAll('.wall-bill-btn'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-bill') === _viWallBill ? 'true' : 'false'); }); } catch (e) {}
   try { viPricePaint(); } catch (e) {}   // names, prices, terms and buttons, all from VI_PLANS
