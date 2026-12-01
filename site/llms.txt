@@ -1,0 +1,30 @@
+# Vault-It
+
+> Vault-It is the UK app that takes you from debt to owning your home outright, one stage at a time.
+
+Vault-It puts your debts, savings, house deposit and net worth on one map, and turns every pound you save towards your deposit into bricks on a 3D house. You type your own figures in: it never connects to your bank. It runs in the browser on a phone, tablet or computer. Built in the UK by PT Live Design, Lincoln.
+
+Not regulated by the FCA. Not financial advice. Forecasts and dates are estimates from the figures you enter.
+
+## What it does
+- Budget and cash flow: income and spending by category, and where the money goes each month
+- Debt tracker: every debt in one list, a payoff order you choose (snowball or avalanche) and a projected debt-free date
+- House builder: pick a house type and a deposit target; a 3D house rises as you save, then fills in as you pay the mortgage down
+- Net worth: assets and debts over time, shown in 3D
+- Roadmap: stages from clearing debt to owning your home outright, with milestones
+
+## Plans (beta prices until launch on 22 February 2027)
+- Vaulter, the base app: £3.99 a month or £39.99 a year (after the beta £5.99 a month or £49.99 a year)
+- Pioneer, with the Pro features: £5.99 a month or £49.99 a year (after the beta £7.99 a month or £59.99 a year)
+- Monthly and yearly plans: 30 days free, then the plan price. The card is taken when you choose a plan and first charged on day 31. Cancel before then and you pay nothing.
+
+## Your data
+- No bank login. Card payments are handled by Stripe; Vault-It never sees the card number.
+- Stored with Supabase in Frankfurt, in the EU. You can download or delete your data in Settings at any time.
+
+## Links
+- Home and plans: https://vault-it.co/
+- The app (sign up, 30 days free): https://app.vault-it.co/
+- Privacy notice: https://vault-it.co/privacy
+- Terms: https://vault-it.co/terms
+- Contact: hello@vault-it.co
