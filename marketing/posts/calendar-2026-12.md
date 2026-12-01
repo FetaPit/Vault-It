@@ -10,7 +10,7 @@ Days are suggestions until we have our own timing data. Nothing goes out without
 | --- | --- | --- | --- | --- | --- | --- |
 | Thu 3 | The founder. "Your whole money picture, on one screen." | Behind it | Reel, voice over | Follow | Pain first | Script approved. Needs recording |
 | Sat 5 | Debt, as blocks. "This is £3,000." | Clear it | Reel | Share | Something builds, in reverse | Script approved. Needs recording |
-| Mon 7 | Meet the house builder. Three screens, what each shows you | See it | Carousel | Save | Result first | To write |
+| Mon 7 | Meet the house builder. Four steps, nine slides | See it | Carousel | Save | Result first | Script in `week-1.md`. Needs three stills |
 | Wed 9 | What £50 does. "Your deposit, in bricks." | See it | Reel | Lead, BRICK | The app proving it live | Script approved. **Only after the BRICK loop is tested** |
 
 If the BRICK loop is not tested by Wednesday, swap in a reserve and move this to the following Wednesday.
@@ -55,7 +55,7 @@ The shot list at the end of `week-2.md`, plus three house builder screens for th
 ## Needs from Pete
 
 - A yes, no or changes on each script in `week-2.md`. Sunday the 13th is the one to look at.
-- The 7 December carousel, "Meet the house builder", is still to write.
+- A yes, no or changes on the 7 December carousel at the end of `week-1.md`.
 
 ## Dates to check
 

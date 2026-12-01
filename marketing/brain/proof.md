@@ -29,7 +29,8 @@ Source: `vault-it-3d-engine.js` in this repo, run on 1 December 2026. **Check ea
 
 ## Channels
 
-- Instagram: @vaultit.co
+- Instagram: @vaultit.co. A business account.
+- Starting point, read from the account on 1 December 2026: 4 followers, 1 post (an intro reel from 14 November 2026 with 1 like and no comments).
 
 ## Price and trial
 

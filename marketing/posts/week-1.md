@@ -243,6 +243,44 @@ Two more to test against it:
 
 ---
 
+## Carousel: meet the house builder
+
+**Day:** Monday 7 December. **Pillar:** See it. **Goal:** save. **Angle:** result first. Nine slides.
+
+| Slide | Words | Shown |
+| --- | --- | --- |
+| 1 | **Meet the house builder.** | The finished house, lights on |
+| 2 | **Saving for a deposit is easier to stick at when you can see it.** | The empty plot |
+| 3 | **1. Pick a house.** Terraced, semi, detached, flat and more | The house picker |
+| 4 | **2. Set a price and a deposit.** Sample figures: £120,000 and 20% | Price and deposit fields |
+| 5 | **3. Add what you save.** £5, £50, £500. The bricks go on | The buttons, and bricks landing |
+| 6 | **4. Watch it go up.** Foundations first. Then the bricks. Then the roof | The house half built |
+| 7 | **When the deposit's done, it keeps going.** Level 2: the house fills in as you pay the mortgage down | Level 2 |
+| 8 | **Your deposit, in four steps.** Pick. Set. Add. Watch | All four on one slide. The one to screenshot |
+| 9 | **Save this.** Not regulated by the FCA. Not financial advice | The mark |
+
+All screens show sample figures and say so.
+
+**Caption**
+
+> Meet the house builder.
+>
+> Pick a house. Set a price and a deposit. Add what you save, and the bricks go on.
+> Foundations first, then the bricks, then the roof.
+> Sample figures shown.
+>
+> Save this for when you start.
+>
+> Not regulated by the FCA. Not financial advice.
+
+**First comment:** What would you build first: terraced, semi, detached or flat? #firsttimebuyer #housedeposit #savingforahouse #firsthome #moneyuk
+
+**Alt text:** A nine slide walk through the Vault·It house builder: pick a house, set a deposit, add savings and watch the bricks go on.
+
+**Compliance: green.** It shows how a feature works and recommends nothing. Needs three stills from the house builder: empty plot, half built, complete.
+
+---
+
 ## Shot list, one session
 
 Use sample figures throughout and keep a "Sample figures" label in frame.
