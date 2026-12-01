@@ -27,3 +27,57 @@
 .debt-buy-when{flex:1;min-width:0;font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);overflow-wrap:anywhere}
 .debt-buy-list .data-item-del{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .debt-buy-none{color:var(--t3);font-size:max(.58rem,var(--vi-fs-2));padding:10px 0!important}
+
+/* ═══ v0.96 round 2 (owner, 1 Dec 2026): Debt tab tidy, items 60 to 70 ═══ */
+/* 61 method switch: two 50% buttons directly above the cards */
+.debt-methods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.debt-mbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:4px 8px;background:transparent;border:1px solid var(--t3);border-radius:6px;color:var(--t3);cursor:pointer;font-family:'Chakra Petch',sans-serif}
+.debt-mbtn b{font-size:13px;font-weight:700}
+.debt-mbtn small{font:400 11px 'DM Sans',sans-serif}
+.debt-mbtn.av[aria-pressed="true"]{background:rgb(var(--orange-rgb) / .15);border-color:rgb(var(--orange-rgb) / .5);color:var(--or)}
+.debt-mbtn.sn[aria-pressed="true"]{background:rgb(var(--teal-rgb) / .12);border-color:var(--em);color:var(--em)}
+.debt-mbtn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* 63 add debt under the cards */
+.debt-add-bottom{display:block;width:100%;min-height:44px;margin-top:12px}
+/* 64 floating add debt, phone and tablet */
+.debt-fab{display:none}
+@media(max-width:1023px){
+  .debt-fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(var(--footer-h,30px) + 12px + 40px + 12px);z-index:440;width:48px;height:48px;border-radius:50%;padding:0;align-items:center;justify-content:center;background:var(--panel);border:1px solid var(--red);color:var(--red);cursor:pointer}
+  .debt-fab{display:inline-flex}
+  .debt-fab .vi-ic{width:24px;height:24px}
+  .debt-fab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  body:has(#vi-help.open) .debt-fab,body:has(.vi-pop:not([hidden])) .debt-fab,body:has(#cc-max) .debt-fab,body:has(#vi-fb:not([hidden])) .debt-fab,body.vi-pop-open .debt-fab{visibility:hidden}
+  #tab-debt>div{padding-bottom:84px!important}
+}
+@media(min-width:600px) and (max-width:1023px){.debt-fab{width:44px;height:44px;bottom:calc(var(--footer-h,30px) + 12px + 32px + 12px)}}
+/* 66 interest comparison side by side at every width */
+#debt-interest-panel .g2{grid-template-columns:1fr 1fr!important;gap:8px}
+#debt-interest-panel .g2>div{min-width:0;padding:10px!important}
+/* 67 Daylight gold lighter, Debt tab only */
+html[data-theme="light"] #tab-debt{--gold:#8A6A0A}
+/* 65 purchase button shorter: 36px look, 44px hit area */
+.debt-buy-row{align-items:flex-start}
+.debt-buy-btn{position:relative;min-height:36px;width:auto;padding:4px 14px}
+.debt-buy-btn::after{content:'';position:absolute;left:0;right:0;top:-4px;bottom:-4px}
+.debt-buy-n{text-align:left}
+/* 68 to 70 card header and corner controls */
+.debt-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.debt-card-name{display:flex;align-items:center;gap:6px;min-width:0;flex:1;font:700 max(.55rem,var(--vi-fs-1)) 'Chakra Petch',sans-serif;color:var(--t1)}
+.debt-card-name>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.debt-card-acts{display:flex;gap:8px;flex:none}
+.debt-ibtn{position:relative;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--t2);cursor:pointer;font-size:16px;line-height:1}
+.debt-ibtn::after{content:'';position:absolute;inset:-8px}
+.debt-ibtn .vi-ic{width:16px;height:16px}
+.debt-ibtn:focus-visible,.debt-flip:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.debt-cardwrap{position:relative}
+.debt-flip{position:absolute;right:6px;bottom:6px;z-index:4;width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
+.debt-flip::after{content:'';position:absolute;inset:-8px}
+.debt-flip .vi-ic{width:18px;height:18px}
+html[data-theme="light"] .debt-flip{background:rgba(255,255,255,.6);color:#3A5052}
+/* Maximise view */
+.cc-max-card{width:min(92vw,560px);margin-top:4vh}
+.cc-max-body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.cc-max-facts{display:flex;justify-content:space-between;font:700 .85rem 'Share Tech Mono',monospace}
+.cc-max-pay{display:flex;gap:8px}.cc-max-pay input{flex:1;min-width:0}
+.cc-max-btns{display:flex;gap:8px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.debt-mbtn,.debt-fab{transition:none}}

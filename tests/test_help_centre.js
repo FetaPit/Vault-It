@@ -136,6 +136,7 @@ const seed = (o) => {
     ok(!/—/.test(copy) && /Not regulated by the FCA\. Not financial advice\./.test(copy), T + 'no em dashes; the FCA line is shown');
     await ctx.close();
   }
+  { const src = require('fs').readFileSync(require('path').join(__dirname, '../src/app/help/help.js'), 'utf8'); ok(/I am V, your Vault-It guide/.test(src) && /I am V, the Vault-It guide built/.test(src) && !/I am the Vault-It guide/.test(src), 'the guide is named V (v0.96 r2 item 59)'); }
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); console.log(fails ? `FAILURES ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();

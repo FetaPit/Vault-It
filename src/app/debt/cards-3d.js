@@ -347,13 +347,36 @@ function renderOwe(){
   }).join('');
 }
 setTimeout(function(){try{if(localStorage.getItem('vi_debt_side')==='debtors')setDebtSide('debtors');}catch(e){}},0);
+// Payoff order (v0.96 r2 item 62): Avalanche = highest rate first (ties: smaller balance), Snowball = smallest balance first (ties: higher rate); cleared debts last.
+function debtOrder(debts,method){
+  return [].concat(debts||[]).sort(function(a,b){
+    var pa=(+a.balance||0)>0,pb=(+b.balance||0)>0;if(pa!==pb)return pa?-1:1;
+    var ra=+a.rate||0,rb=+b.rate||0,ba=+a.balance||0,bb=+b.balance||0;
+    return method==='snowball'?(ba-bb)||(rb-ra):(rb-ra)||(ba-bb);
+  });
+}
+// ── Maximise (v0.96 r2, items 68 and 69): the big card with Flip, pay, purchases and "Edit card design" ──
+function ccMaxClose(){var o=document.getElementById('cc-max');if(o)o.remove();document.removeEventListener('keydown',_ccMaxKey);}
+function _ccMaxKey(e){if(e.key==='Escape')ccMaxClose();}
+function ccMax(id){
+  var d=debtState.debts.find(function(x){return x.id===id;});if(!d)return;
+  ccMaxClose();
+  var orig=d.original||d.total||d.balance,pct=orig>0?Math.round(Math.max(0,Math.min(1,(orig-d.balance)/orig))*100):0,isCard=ccIsCard(d);
+  var o=document.createElement('div');o.id='cc-max';o.className='hbc-ov';o.onclick=function(e){if(e.target===o)ccMaxClose();};
+  o.innerHTML='<div class="hbc cc-max-card" role="dialog" aria-modal="true" aria-label="'+ccEsc(d.name)+'"><div class="hbc-hd"><span>'+ccEsc(d.name)+'</span><button type="button" class="debt-ibtn" onclick="ccMaxClose()" aria-label="Close"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-close"/></svg></button></div>'
+   +'<div class="cc-max-body"><div class="debt-cardwrap cc-max-wrap">'+cc3dHTML(d,pct,pct)+'<button type="button" class="debt-flip" aria-label="Flip card" title="Flip card" onclick="ccFlip(this.parentNode.querySelector(\'.cc3\'))"><svg class="vi-ic" aria-hidden="true"><use href="#vi-flip"/></svg></button></div>'
+   +'<div class="cc-max-facts"><span style="color:var(--re)">'+gbpFmt(d.balance)+'</span><span style="color:var(--gr)">'+pct+'% paid</span></div>'
+   +'<div class="cc-max-pay"><input type="number" id="cc-max-pay" class="al-inp" placeholder="£ pay" inputmode="decimal"><button type="button" class="btn-add-data" onclick="ccMaxPay('+d.id+')">Pay</button></div>'
+   +'<div class="cc-max-btns">'+(debtCanBuy(d)?'<button type="button" class="btn-add-data" onclick="ccMaxClose();showPurchaseForm('+d.id+')">+ Purchase</button>':'')
+   +'<button type="button" class="btn-add-data" onclick="ccMaxClose();ccOpenEdit('+d.id+')">'+(isCard?'Edit card design':'Edit lender and logo')+'</button></div></div></div>';
+  document.body.appendChild(o);document.addEventListener('keydown',_ccMaxKey);
+  var c=o.querySelector('.debt-ibtn');if(c)c.focus();
+}
+function ccMaxPay(id){var m=document.getElementById('cc-max-pay'),t=document.getElementById('debt-pay-inp-'+id);if(t&&m)t.value=m.value;makePayment(id);ccMaxClose();if(debtState.debts.some(function(x){return x.id===id;}))ccMax(id);}
 function renderDebtTab(){
   try{renderOwe();}catch(e){console.error('[Vault-It] owed to you',e);}
   try{renderDebtMapConfirm();}catch(e){}
-  var sorted=[].concat(debtState.debts).sort(function(a,b){
-    if((a.balance>0)!==(b.balance>0))return a.balance>0?-1:1;   // cleared debts go last
-    return _debtMethod==='avalanche' ? (+b.rate||0)-(+a.rate||0) : (+a.balance||0)-(+b.balance||0);
-  });
+  var sorted=debtOrder(debtState.debts,_debtMethod);
   var total=sorted.reduce(function(s,d){return s+d.balance;},0);
   var mins=sorted.reduce(function(s,d){return s+(parseFloat(d.minPay)||parseFloat(d.min)||0);},0);
   var el=document.getElementById('debt-total');if(el)el.textContent=gbpFmt(total);
@@ -374,8 +397,7 @@ function renderDebtTab(){
     :'';
   var _rank={},_rk=0;sorted.forEach(function(d){if(d.balance>0)_rank[d.id]=++_rk;});   // payoff order: Avalanche = highest rate first, Snowball = smallest balance first
   var _rankBadge=function(d){return _rank[d.id]?'<span class="debt-rank" title="Payoff order #'+_rank[d.id]+' ('+(_debtMethod==='avalanche'?'Avalanche: highest interest rate first':'Snowball: smallest balance first')+')">'+_rank[d.id]+'</span>':'<span class="debt-rank done" title="Paid off"><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></span>';};
-  var _rankNote='<div class="debt-rank-note"><b>Payoff order</b>: <span class="debt-rank sm">1</span> = '+(_debtMethod==='avalanche'?'highest interest rate (Avalanche): clear this first':'smallest balance (Snowball): clear this first')+'</div>';
-  dl.innerHTML=_obBanner+_rankNote+'<div class="debt-card-grid has-cards">'
+  dl.innerHTML=_obBanner+'<div class="debt-card-grid has-cards">'
     +sorted.map(function(d){
       var orig=d.original||d.total||d.balance;
       var paidPct=orig>0?Math.max(0,Math.min(1,(orig-d.balance)/orig)):0;
@@ -383,8 +405,10 @@ function renderDebtTab(){
       var isCard=ccIsCard(d);
       // every debt is a real-proportion 3D tile (drag to rotate, double-tap to flip); cards add the chip and number (E33)
       return '<div data-did="'+d.id+'" style="background:var(--c2);border:1px solid var(--bd);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px">'
-          +'<div style="font-size:max(.55rem,var(--vi-fs-1));font-weight:700;color:var(--t1);font-family:\'Chakra Petch\',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px">'+_rankBadge(d)+'<span style="overflow:hidden;text-overflow:ellipsis">'+ccEsc(d.name)+'</span></div>'
-          +cc3dHTML(d,pctNum,ccReduced()?pctNum:(_ccPct[d.id]!=null?_ccPct[d.id]:0))
+          +'<div class="debt-card-hd"><div class="debt-card-name">'+_rankBadge(d)+'<span>'+ccEsc(d.name)+'</span></div>'
+          +'<span class="debt-card-acts"><button type="button" class="debt-ibtn debt-max" aria-label="Maximise '+ccEsc(d.name)+'" title="Maximise" onclick="ccMax('+d.id+')">⤢</button><button type="button" class="debt-ibtn debt-del" aria-label="Delete '+ccEsc(d.name)+'" title="Delete" onclick="deleteDebt('+d.id+')"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-close"/></svg></button></span></div>'
+          +'<div class="debt-cardwrap">'+cc3dHTML(d,pctNum,ccReduced()?pctNum:(_ccPct[d.id]!=null?_ccPct[d.id]:0))
+          +'<button type="button" class="debt-flip" aria-label="Flip card" title="Flip card" onclick="ccFlipId('+d.id+')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-flip"/></svg></button></div>'
           +'<div style="font-size:max(.52rem,var(--vi-fs-1));color:var(--re);font-family:\'Share Tech Mono\',monospace;font-weight:700;display:flex;justify-content:space-between"><span>'+gbpFmt(d.balance)+'</span><span style="color:var(--gr);font-weight:400">'+pctNum+'% paid</span></div>'
           +'<div style="display:flex;align-items:center;gap:4px">'
           +'<input type="number" id="debt-pay-inp-'+d.id+'" class="al-inp" placeholder="£ pay" style="flex:1;font-size:max(.52rem,var(--vi-fs-1));padding:3px 6px;min-width:0">'
@@ -392,11 +416,10 @@ function renderDebtTab(){
           +(d.payments&&d.payments.length?'<button class="btn-add-data" style="padding:4px 8px;font-size:max(.5rem,var(--vi-fs-1));white-space:nowrap;background:transparent;border-color:var(--t3);color:var(--t2)" title="Undo your last payment of £'+d.payments[d.payments.length-1].amt+'" onclick="undoPayment('+d.id+')"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-undo"/></svg> Undo £'+Math.round(d.payments[d.payments.length-1].amt*100)/100+'</button>':'')
           +'</div>'
           +(debtCanBuy(d)?(function(){var pl=debtPurchases(d),ps=pl.reduce(function(s,p){return s+(+p.amt||0);},0);
-            return '<div class="debt-buy-row"><button class="btn-add-data debt-buy-btn" type="button" style="background:transparent;border-color:var(--t3);color:var(--t3)" onclick="showPurchaseForm('+d.id+')" aria-label="Add a purchase to '+ccEsc(d.name)+'">+ Add purchase</button>'
+            return '<div class="debt-buy-row"><button class="btn-add-data debt-buy-btn" type="button" style="background:transparent;border-color:var(--t3);color:var(--t3)" onclick="showPurchaseForm('+d.id+')" aria-label="Add a purchase to '+ccEsc(d.name)+'">+ Purchase</button>'
               +(pl.length?'<span class="debt-buy-n">'+pl.length+(pl.length===1?' purchase':' purchases')+' · '+ccMoney(ps)+'</span>':'')+'</div>';})():'')
           +'<div style="display:flex;justify-content:space-between;align-items:center">'
           +'<span style="font-size:max(.46rem,var(--vi-fs-1));color:var(--t3);flex:1;min-width:0">'+(isCard?d.rate+'% APR':ccEsc(DEBT_TYPE_LABELS[d.type]||'Loan')+' · '+d.rate+'% · Min '+gbpFmt(parseFloat(d.minPay)||parseFloat(d.min)||0)+'/mo')+'</span>'
-          +'<span class="cc-tile-actions"><button class="data-item-del" style="font-size:max(.48rem,var(--vi-fs-1));padding:2px 5px" title="Flip card" onclick="ccFlipId('+d.id+')">⟲</button><button class="data-item-del" style="font-size:max(.48rem,var(--vi-fs-1));padding:2px 5px" title="'+(isCard?'Card design':'Lender and logo')+'" onclick="ccOpenEdit('+d.id+')">🎨</button><button class="data-item-del" style="font-size:max(.48rem,var(--vi-fs-1));padding:2px 5px" onclick="deleteDebt('+d.id+')"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button></span>'
           +'</div>'
           +'</div>';
     }).join('')
@@ -414,8 +437,8 @@ function setDebtMethod(m) {
   _debtMethod = m;
   var ba = document.getElementById('debt-method-btn-avalanche');
   var bs = document.getElementById('debt-method-btn-snowball');
-  if (ba) { ba.style.background = m==='avalanche'?'rgba(224,137,74,.15)':'transparent'; ba.style.borderColor = m==='avalanche'?'rgba(224,137,74,.5)':'var(--t3)'; ba.style.color = m==='avalanche'?'var(--or)':'var(--t3)'; }
-  if (bs) { bs.style.background = m==='snowball'?'rgba(68,192,185,.12)':'transparent'; bs.style.borderColor = m==='snowball'?'var(--em)':'var(--t3)'; bs.style.color = m==='snowball'?'var(--em)':'var(--t3)'; }
+  if (ba) ba.setAttribute('aria-pressed', m==='avalanche' ? 'true' : 'false');
+  if (bs) bs.setAttribute('aria-pressed', m==='snowball' ? 'true' : 'false');
   renderDebtTab();
   if (same || ccReduced() || !dl) return;
   // FLIP: every tile glides from where it was to where it now belongs
@@ -461,10 +484,8 @@ function debtPayoffMonths(debts, extra) {
 }
 function calcDebtInterestTotal(debts, method) {
   if (!debts || !debts.length) return { months: 0, interest: 0 };
-  var sorted = [].concat(debts).filter(function(d){ return (+d.balance||0) > 0; });
+  var sorted = debtOrder(debts, method === 'avalanche' ? 'avalanche' : 'snowball').filter(function(d){ return (+d.balance||0) > 0; });
   if (!sorted.length) return { months: 0, interest: 0 };
-  if (method === 'avalanche') sorted.sort(function(a,b){ return (+b.rate||0) - (+a.rate||0); });
-  else sorted.sort(function(a,b){ return (+a.balance||0) - (+b.balance||0); });
   var ds = sorted.map(function(d){ return { balance: +d.balance, rate: +d.rate||0, min: parseFloat(d.minPay)||parseFloat(d.min)||5, orig: +d.balance }; });
   var totalOrig = ds.reduce(function(s,d){ return s+d.orig; }, 0);
   var months = 0, totalPaid = 0, maxM = 600;
