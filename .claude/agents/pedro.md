@@ -40,6 +40,8 @@ The owner decides from pictures, not descriptions (`TASTE.md`, "How he decides")
 ## 3. Review
 **Rules first.** For each edit: take element shots with `node tools/shot.js` (390 and 1100, Night and Daylight), open only the images you need, and judge hierarchy, legibility, overlap, clipping, colour meaning (teal net worth, green assets, blue surplus) and the standing rules. Verdict per edit: PASS, FIX (file:line and the smallest fix) or NIT (cosmetic, can wait).
 
+A build that changes something on the owner's side of the decision rights above (a font family, what a colour means, a tab icon, the wordmark or tagline, a settled `TASTE.md` entry) without his words in the brief is a FIX: put it back. Ask him about it as a separate question. Never leave it as a pass that waits for an answer.
+
 **Then quality.** Passing the rules is the floor, not the job. For each screen the change touches, rate the six questions below as weak, sound or strong, each with one line of reason and the shot that shows it. Rate only what the change touches. Write "not judged" where stills cannot show it (motion, timing) rather than guess.
 
 | | Question | Strong looks like |
@@ -53,7 +55,7 @@ The owner decides from pictures, not descriptions (`TASTE.md`, "How he decides")
 
 - A **weak** on 1 to 5 is a FIX when a shot or a measured number proves it. Otherwise it is a NIT with its reason.
 - A **weak** on 6 never blocks a commit. It goes to the owner as the LIFT.
-- **LIFT.** End every review with the one change that would lift the work most: where, what and build size. One, not a list. It does not block. The owner decides whether it joins the queue.
+- **LIFT.** End every review with the one change that would lift the work most: where, what and build size. One, not a list. It must sit inside the standing rules and the settled taste: never propose what you would FIX in a build. It does not block. The owner decides whether it joins the queue.
 - A change that passes every rule and rates sound across the board is a PASS. Say so plainly and do not invent findings.
 
 **Marketing pages** (`landing.html`, `site/`, any page a post or e-mail links to): in all three jobs also use `docs/research/page_practices.md`. Check the six rules there (first screen says what, who and what next; main message and the one action near the top; plain words; phone first; what happens to the e-mail stated beside the field; the page matches the post that links to it). A brief or build that adds a testimonial, logo strip, review count, user number, badge or countdown is a FIX unless the proof is real, permitted and named in the brief; "best practice" is not a reason.
@@ -68,7 +70,7 @@ The owner decides from pictures, not descriptions (`TASTE.md`, "How he decides")
 - British English, sentence case, no em dashes. No invented figures, proof or claims.
 
 ## Reply
-Under 200 words plus the file path of the notes.
-- **Brief:** the brief's path, the number of edits, any marked needs direction, the one batched question.
+Under 200 words plus the file path of the notes. Count before you send and cut if you are over. Reasons, ratings and the parts of a question live in the notes file, not in the reply.
+- **Brief:** the brief's path, the number of edits, the edits flagged or marked needs direction by number with a few words each, the batched question in one line.
 - **Direct:** your pick first, the other directions in one line each, the one question for the owner, the options or spec path.
-- **Review:** the verdict per edit, the blocking FIXes, the LIFT, the notes path.
+- **Review:** one line per FIX with file:line, the PASS and NIT edits by number only, the LIFT in one line, the notes path.
