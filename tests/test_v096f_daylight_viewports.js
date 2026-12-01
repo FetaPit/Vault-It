@@ -62,6 +62,13 @@ const seed = theme => {
     R.hb = await p.evaluate(() => { const s = document.getElementById('house-scene'), rl = document.getElementById('hb3d-rowlabel');
       if (rl) rl.classList.add('brand'); const rs = rl && getComputedStyle(rl);
       return { img: s && getComputedStyle(s).backgroundImage, env: window.HB3D && HB3D.DAYLIGHT && HB3D.DAYLIGHT.env, rl: rs && { bg: rs.backgroundColor, c: rs.color }, hz: window.HB3D && HB3D.horizonY ? HB3D.horizonY() : undefined }; });
+    // the still picture (no 3D on the device): its grid strokes and where its tag sits (coordinator, Pedro's final review, 1 Dec: MUST 3 and SMALL 6)
+    R.still = await p.evaluate(() => { const cv = document.getElementById('hbStill'); if (!cv || typeof hbStill !== 'function') return null;
+      const P = CanvasRenderingContext2D.prototype, sk = P.stroke, ft = P.fillText, strokes = new Set(), tags = [];
+      P.stroke = function () { if (this.canvas === cv) strokes.add(String(this.strokeStyle)); return sk.apply(this, arguments); };
+      P.fillText = function (t, x, y) { if (this.canvas === cv && /OF DEPOSIT|YOUR PLOT|MORTGAGE/.test(t)) tags.push({ t, y }); return ft.apply(this, arguments); };
+      try { cv._key = null; hbStill(); } finally { P.stroke = sk; P.fillText = ft; }
+      return { strokes: Array.from(strokes), tags }; });
     await ctx.close(); return R;
   };
   const D = await run('light'), N = await run('dark');
@@ -102,6 +109,10 @@ const seed = theme => {
   ok(N.hb.rl && same(parse(N.hb.rl.bg), { r: 232, g: 197, b: 106 }, 1), 'Night House Builder row label stays gold (' + JSON.stringify(N.hb.rl) + ')');
   ok(N.hb.hz === null, 'Night House Builder draws no horizon (' + N.hb.hz + ')');
   ok(!N.nw.img || !N.nw.img.includes(WARM), 'Night Net worth stage keeps its own background');
+  // the House Builder still picture: the Daylight grid is the darker teal too, Night's stays; its tag sits below the HOME TYPE chip
+  ok(D.still && D.still.strokes.some(c => /^rgba\(11, 95, 91, 0\.3\d*\)$/.test(c)) && !D.still.strokes.some(c => /^rgba\(0, 127, 123/.test(c)), 'Daylight still picture: grid #0B5F5B, as the 3D (' + JSON.stringify(D.still && D.still.strokes.slice(0, 6)) + ')');
+  ok(N.still && N.still.strokes.some(c => /^rgba\(68, 192, 185, 0\.3\)$/.test(c)) && !N.still.strokes.some(c => /^rgba\(11, 95, 91/.test(c)), 'Night still picture grid unchanged (' + JSON.stringify(N.still && N.still.strokes.slice(0, 6)) + ')');
+  ok([D.still, N.still].every(x => x && x.tags.length && x.tags.every(t => t.y >= 54 + 16)), 'the still picture\'s tag sits below the HOME TYPE chip, from 54 px down (' + JSON.stringify([D.still && D.still.tags, N.still && N.still.tags]) + ')');
   ok(!errs.length, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
   await b.close();
   console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
