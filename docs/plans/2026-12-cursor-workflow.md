@@ -2,6 +2,8 @@
 
 Research and plan only. Written 1 Dec 2026 by a cloud Research session. No app code, deploys, accounts, purchases, Supabase changes or secrets were touched. The switch itself starts only after v0.96 is live.
 
+**Update 4 (1 Dec 2026, last):** the owner accepted all seven recommendations of the virtual HQ assessment. **VS Code plus Claude Code is the default editor** (this answers N1); Grok Build is kept for research and docs only, Privacy Mode on, no connectors, a Grok account only if used (this answers N2 together with decision 8). The ordered owner checklist for the day after v0.96 is live is `docs/plans/2026-12-day-after-v096-checklist.md`. Section 14 (VS Code) is now the main path; the Grok Build steps in section 9 apply only to the research-only use.
+
 **Update 3 (1 Dec 2026, later still):** the owner answered N1 to N6. **N3: connectors live in Claude Code only**, so section 7.2 gives the Claude Code commands and steps 9 to 12 now use them. N4: a Grok account only if Grok Build is used. N5: step 0 and the extension-version check were given to the owner; he installed Grok Build on the Asus on 1 Dec. N6: `trust.cursor.com` and `x.ai` allowed; the source check is finished except the sub-processor list, which is a browser-only page (step 0b). **N1 was not chosen as an editor.** The owner asked instead "We need to assess if theres a better way to build our virtual hq"; the answer is `docs/plans/2026-12-virtual-hq-options.md` on the same branch.
 
 **Update 2 (1 Dec 2026, later):** Cursor is now Grok Build, owned by SpaceX. Sections 1A to 1D answer what that changes: who processes our code, whether the Claude Code extension still works, pricing against decision 1, and a security incident in October. The 14 decisions below are recorded as the owner gave them and are **not changed**. Six new owner questions (section 11, N1 to N6) ask whether any should change. Section 14 is a fallback with plain VS Code and no SpaceX involvement. First action either way: the one-off malware check in step 0.
@@ -504,8 +506,8 @@ Decisions 2, 5, 6, 7, 9, 10 and 12 are not affected by the change.
 
 | # | Answer | Effect |
 | --- | --- | --- |
-| N1 | **Not answered as a choice.** "We need to assess if theres a better way to build our virtual hq" | New file `docs/plans/2026-12-virtual-hq-options.md` compares editor, cloud sessions, harness, Agent HQ and Venture Control and recommends one setup |
-| N2 | Not answered | Decision 8 stands as given. Open |
+| N1 | First "We need to assess if theres a better way to build our virtual hq"; then, on the assessment's choice 1: **VS Code plus Claude Code is the default editor** | `docs/plans/2026-12-virtual-hq-options.md`; section 14 is the main path |
+| N2 | Answered by decision 8 plus the assessment's choice 7: Grok Build for research and docs only, Privacy Mode on, no connectors, Grok account only if used | Individual plan with Privacy Mode is accepted for that limited use |
 | N3 | Connectors in Claude Code only | Section 7.2; steps 9 to 12 rewritten; no `.cursor/mcp.json` |
 | N4 | A Grok account only if Grok Build is used | Step 1 and the account sign-up apply only if Grok Build stays |
 | N5 | Done: owner was given step 0 and the extension-version check; Grok Build installed on the Asus on 1 Dec | Step 0 result still to be reported back |
@@ -519,7 +521,7 @@ Decisions 2, 5, 6, 7, 9, 10 and 12 are not affected by the change.
 4. **Ids to scope the servers: received.** Sentry org `pt-live-design`, project `vault-it`, region `https://de.sentry.io`; PostHog project `294283`, EU region. The PostHog `api_token` is not recorded anywhere in this plan.
 5. **Network: `grok.com` and `docs.grok.com` allowed and used.** `trust.cursor.com` and `x.ai` still refused (N6).
 6. **Composio on Grok Build Free:** whether the Free plan allows MCP servers and the Claude Code extension is **UNVERIFIED**; trial day 1 answers it. If a limit appears, decision 1 is reopened. **Still open.**
-7. **N1 to N6 answered (table above), N2 not answered.** With N3 decided, the Gmail, Calendar, Drive, Notion and LinkedIn entries live in Claude Code and the owner's rule (own non-customer material only, approval before every action) applies there.
+7. **N1 to N6 answered (table above).** With N3 decided, the Gmail, Calendar, Drive, Notion and LinkedIn entries live in Claude Code and the owner's rule (own non-customer material only, approval before every action) applies there.
 
 
 ## 12. Sources

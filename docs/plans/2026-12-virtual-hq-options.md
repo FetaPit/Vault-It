@@ -6,6 +6,8 @@ Owner's ask (1 Dec 2026), after the Grok Build (formerly Cursor) findings: "We n
 
 Evidence tags [V1] and so on point to section 9. Dates are 1 Dec 2026 unless stated. **MISSING** means no data in the repo or on the vendor page. **UNVERIFIED** means I could not check it. Nothing is guessed.
 
+**Owner's answers (1 Dec 2026): all seven choices in section 8 taken as recommended.** The owner's day-after-v0.96 checklist is `docs/plans/2026-12-day-after-v096-checklist.md`.
+
 ## 1. Recommendation: one setup
 
 **A Claude-native HQ, with Grok Build optional and nothing else new.**
@@ -138,7 +140,21 @@ Two findings that stand whatever editor is chosen:
 
 ## 8. Owner choice list
 
-Each choice has a recommendation. None is applied.
+Each choice has a recommendation.
+
+**Owner's answers, 1 Dec 2026: all seven as recommended.**
+
+| # | Choice | Owner's answer |
+| --- | --- | --- |
+| 1 | Default editor | VS Code plus Claude Code |
+| 2 | Claude contract | Training off now; move to Team before tester or customer data can reach a session, and before public launch |
+| 3 | Build lane | Two-week Claude Projects trial |
+| 4 | Agent HQ | Finish the hooks (steps 1 and 2); pause the visualiser for four weeks |
+| 5 | Venture Control | Keep it, narrowed to the business board |
+| 6 | Harness | Merge `AGENTS.md` generation and the drift test after v0.96; park OpenCode, Scaleway and DigitalOcean |
+| 7 | Grok Build | Keep for research and docs only: Privacy Mode on, no connectors, a Grok account only if used |
+
+The options and their pros and cons stay below as the record.
 
 1. **Default editor.**
    - *VS Code plus Claude Code* [recommended]. For: no new processor; same guard rails; Microsoft's marketplace unaffected in October [V12]. Against: no second agent for light research; VS Code's own AI features to switch off (setting name **UNVERIFIED**).
