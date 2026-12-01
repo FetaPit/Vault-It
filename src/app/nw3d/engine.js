@@ -488,7 +488,8 @@ function makeTreeMap(cv,o){
        (name in DM Sans, amount in Share Tech Mono in the group colour). Projected every frame, so the posts turn with the orbit; only the chip
        faces the screen. A chip that would cover another is raised one chip height at a time (at most three), then shows the amount only; it
        never slides off its post. Reduced motion: the posts stand at full height at once. */
-    var NF="600 11px 'DM Sans',sans-serif",AF="10.5px 'Share Tech Mono',monospace",PX=6,PY=4,HC=19,IS=13,IW=IS+4,placed=[],flags=[],todo=[];
+    /* v0.96 round 2 (owner, 30 Nov night, items 45 and 46): the chips are a little larger at the normal view (zoom up to 1.25; a zoomed view keeps today's size, which the owner called right), and every chip's icon is 16 px */
+    var BIG=st.zoom<=1.25,KS=BIG?[0,1,2,3,4,5,-1,-2]:[0,1,2,3],NRW=cw<520,NF="600 "+(BIG?(NRW?12.5:12):11)+"px 'DM Sans',sans-serif",AF=(BIG?(NRW?12:11.5):10.5)+"px 'Share Tech Mono',monospace",PX=BIG?7:6,PY=4,HC=BIG?(NRW?24:22):19,IS=16,IW=IS+4,placed=[],flags=[],todo=[];
     (function(){var fs=clamp(cw*.026,11,17);cx.font=fs+"px 'Share Tech Mono',monospace";var w1=cx.measureText("MONTHLY INCOME").width;cx.font=(fs*1.5)+"px 'Share Tech Mono',monospace";var w2=cx.measureText(fmt(total)).width;
       var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6;placed.push({x:cw-tw-14-4,y:14-4,w:tw+8,h:th+8});self._tag={x:cw-tw-14,y:14,w:tw,h:th}})();   // the Monthly income tag (drawn last, top right) is in the way too
     var fl=rects.map(function(r){var ix=Math.min(IN,r.w*.25),iz=Math.min(IN,r.d*.25),bx=r.x+ix,bz=r.z+iz;return {r:r,bx:bx,bz:bz,base:Pr.pt(bx,.02,bz),top:Pr.pt(bx,CH*3,bz)}});
@@ -500,7 +501,7 @@ function makeTreeMap(cv,o){
       var fit=function(only,k,left){var w=PX*2+IW+(only?0:nw)+aw,dx=tp[0],dy=tp[1]-k*(HC+2),x=left?dx-w:dx;   // the chip hangs right of its post, or left of it, its corner exactly on the dot (Pedro round 1: no gap)
         return {x:x,y:dy-HC,w:w,h:HC,dot:[dx,dy],k:k,only:only}};
       var clash=function(c){return c.y<0||c.x<0||c.x+c.w>cw||placed.some(function(b){return c.x<b.x+b.w+3&&b.x<c.x+c.w+3&&c.y<b.y+b.h+2&&b.y<c.y+c.h+2})};
-      var c=null;[false,true].some(function(only){for(var k=0;k<=3;k++)for(var sd=0;sd<2;sd++){var t=fit(only,k,sd===1);if(!clash(t)){c=t;return true}}return false});
+      var c=null;[false,true].some(function(only){for(var ki=0;ki<KS.length;ki++)for(var sd=0;sd<2;sd++){var k=KS[ki],t=fit(only,k,sd===1);if(!clash(t)){c=t;return true}}return false});
       var none=!c;if(none)c=fit(true,0,false);else placed.push(c);   // no room at all: the post and its dot stand without a chip rather than cover another (the readout below names every group)
       todo.push({o:o,r:r,a:a,c:c,none:none,name:name,amt:amt,nw:nw,rise:rise});});
     todo.forEach(function(t){var r=t.r,c=t.c;cx.globalAlpha=t.a;   // every post first, then every chip on top, so no post crosses a chip
@@ -511,10 +512,10 @@ function makeTreeMap(cv,o){
       var DY=PAL===PAL_D,CF=DY?PAL.plate:'rgba(8,8,8,0.88)',CN=DY?PAL.hoverInk:'#E8E8E8',CA=DY?labColD(r.g.col):rgba(r.g.col,1);   /* Daylight (owner, 30 Nov 2026: "the budget ... viewport needs to be daylight"): the chip is a paper plate, ink name, the amount in its group colour deepened to 4.5:1 */
       cx.globalAlpha=a;cx.beginPath();if(cx.roundRect)cx.roundRect(c.x+.5,c.y+.5,c.w-1,c.h-1,4);else cx.rect(c.x+.5,c.y+.5,c.w-1,c.h-1);cx.fillStyle=CF;cx.fill();cx.strokeStyle=rgba(r.g.col,.5);cx.lineWidth=1;cx.stroke();
       cx.textBaseline='middle';cx.textAlign='left';var ty=c.y+c.h/2+.5,tx=c.x+PX;
-      var im=icoImg(cfIcon(r.g.key),rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
+      var im=icoImg(cfIcon(r.g.key),DY?CA:rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
       if(!c.only){cx.font=NF;cx.fillStyle=CN;cx.fillText(name+' \u00b7 ',tx,ty);tx+=nw}
       cx.font=AF;cx.fillStyle=CA;cx.fillText(amt,tx,ty);cx.fillStyle=rgba(r.g.col,1);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1;   // the dot again on the chip's corner, so the anchor shows
-      flags.push({group:r.g.key,icon:cfIcon(r.g.key),name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
+      flags.push({group:r.g.key,icon:cfIcon(r.g.key),iconPx:IS,name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
         worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:{fill:CF,stroke:.5,radius:4,padX:PX,padY:PY,nameFont:NF,amtFont:AF,nameCol:CN,amtCol:CA,post:1,dot:3}})});
     self._flags=flags;
     var lf=clamp(cw*.02,9,12);   // the caption's size (it was set by the floor labels this replaces)

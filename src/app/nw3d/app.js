@@ -210,14 +210,14 @@ function make(cvId,readId){
   if(!window.ViNW3D||!ViNW3D.makeTreeMap||!el(cvId))return null;
   var read=el(readId);
   var e=ViNW3D.makeTreeMap(el(cvId),{fmt:function(v){return gbpFmt(v)},onPick:function(p){if(!read)return;
-    read.textContent=p?p.group+' · '+p.name+': '+gbpFmt(p.v)+' a month, '+Math.round(p.share*100)+'% of your income ('+p.blocks+' block'+(p.blocks===1?'':'s')+' of up to '+gbpFmt(p.unit)+')':readDefault()+(readId==='bd3d-read'?' · Tap or hover a block to read it, drag to turn it':'')}});
+    read.textContent=p?p.group+' · '+p.name+': '+gbpFmt(p.v)+' a month, '+Math.round(p.share*100)+'% of your income ('+p.blocks+' block'+(p.blocks===1?'':'s')+' of up to '+gbpFmt(p.unit)+')':(readId==='cf3d-read'?'':readDefault()+(readId==='bd3d-read'?' · Tap or hover a block to read it, drag to turn it':''))}});   /* the dashboard tile has no default line (owner, 30 Nov night, item 34): a tap still reads a block */
   /* zoom out / in / reset on every viewport (owner, 3 Nov: "add a zoom out function on each of the viewports") */
   var stage=el(cvId).parentNode;
   stage.addEventListener('click',function(ev){var b=ev.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='reset')e.reset();else e.zoom(b.dataset.z==='in'?1.25:.8)});
   return e;
 }
 function ensure(){if(!eng)eng=make('bd3d-cv','bd3d-read');return eng}
-function readDefault(){var m=cfModel();return m.tIn>0?'Income '+gbpFmt(m.tIn)+' a month'+(m.overflow>0?' · '+gbpFmt(m.overflow)+' not assigned yet':'')+(m.shortfall>0?' · spending is '+gbpFmt(m.shortfall)+' more than income':''):'Add your income and spending to see where every pound goes'}
+function readDefault(){var m=cfModel();return m.tIn>0?'Income '+gbpFmt(m.tIn)+' a month'+(m.overflow>0?' · '+gbpFmt(m.overflow)+' not assigned yet':'')+(m.shortfall>=0.005?' · spending is '+gbpFmt(m.shortfall)+' more than income':''):'Add your income and spending to see where every pound goes'}
 function sigOf(d){return JSON.stringify(d.groups.map(function(g){return [g.key,g.items.map(function(i){return [i.name,i.v]})]}))+'|'+d.total}
 function refresh(force){
   if(cur==='3d'&&ensure()){
@@ -226,7 +226,7 @@ function refresh(force){
     if(sg!==sig||force){sig=sg;eng.setData(d)}
   }
   if(!dash)dash=make('cf3d-cv','cf3d-read');
-  if(dash){var d2=data('cf3d-stage'),s2=sigOf(d2),r2=el('cf3d-read');if(r2&&!r2.dataset.hold)r2.textContent=readDefault();if(s2!==dsig||force){dsig=s2;dash.setData(d2)}}
+  if(dash){var d2=data('cf3d-stage'),s2=sigOf(d2),r2=el('cf3d-read');if(r2&&!r2.dataset.hold)r2.textContent='';if(s2!==dsig||force){dsig=s2;dash.setData(d2)}}
 }
 function show(v,user){
   cur=v==='3d'?'3d':'flow';var card=document.querySelector('.bd-sankey-card');

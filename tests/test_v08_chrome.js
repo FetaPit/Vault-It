@@ -131,9 +131,10 @@ const seed = t => {
         const strong = sp.every(x => { const cs = getComputedStyle(x); return alpha(cs.borderTopColor) >= 0.55 && alpha(cs.backgroundColor) >= 0.08; });
         return { strong, n: sp.length, rows: tops.size, fsz, hh, ic, same, below: l.getBoundingClientRect().top >= s.getBoundingClientRect().bottom, lh: Math.round(l.getBoundingClientRect().height) };
       }, [lg, sk]);
+      const gridCf = tab === 'overview' && w <= 700;   // v0.96 round 2 (owner, 1 Dec 2026): the Overview pills sit two to a row on a phone, three rows, a little taller
       const bigBd = tab === 'budget' && w > 600;   // v0.9.1 E5: larger pills on tablet and desktop
-      ok(L.n === 6 && (bigBd || (L.fsz <= 11.5 && L.hh <= 22 && L.ic <= 14)) && L.same, T + tab + ' pills are compact, colours unchanged (font ' + L.fsz + ', height ' + L.hh + ', icon ' + L.ic + ')');
-      if (!bigBd) ok(L.rows <= (w < 600 ? 3 : w < 1000 ? 2 : 1), T + tab + ' six pills fit in ' + L.rows + ' rows (' + L.lh + ' px)');
+      ok(L.n === 6 && (bigBd || (L.fsz <= 11.5 && L.hh <= (gridCf ? 34 : 22) && L.ic <= 14)) && L.same, T + tab + ' pills are compact, colours unchanged (font ' + L.fsz + ', height ' + L.hh + ', icon ' + L.ic + ')');
+      if (!bigBd) ok(L.rows <= (w < 600 || gridCf ? 3 : w < 1000 ? 2 : 1), T + tab + ' six pills fit in ' + L.rows + ' rows (' + L.lh + ' px)');
       ok(L.strong, T + tab + ' each pill carries its colour: 60% border and a 10% fill (Pedro, review 1)');
       if (tab === 'overview') ok(L.below, T + 'on Cash flow the key sits below the chart');
     }

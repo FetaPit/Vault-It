@@ -14,7 +14,7 @@ const src = require('fs').readFileSync(__dirname + '/test_nw3d.js', 'utf8');
 const seed = eval('(' + src.slice(src.indexOf('const seed = (o) =>') + 'const seed = '.length, src.indexOf('// WCAG AA')).trim().replace(/;$/, '') + ')');
 const EXP = [{ id: 3, name: 'Rent', amount: 700, type: 'ce' }, { id: 4, name: 'Council tax', amount: 140, type: 'ce' }, { id: 5, name: 'Groceries', amount: 260, type: 've' }, { id: 6, name: 'Gym', amount: 35, type: 'cn' }, { id: 7, name: 'Takeaways', amount: 90, type: 'vn' }, { id: 8, name: 'House deposit', amount: 500, type: 'sv' }, { id: 9, name: 'ISA', amount: 150, type: 'iv' }];
 const CORAL = [229, 83, 95];   // --coral #E5535F, Night
-const CORAL_D = [200, 35, 74];   // --cat-ce #C8234A: since the v0.96 Daylight pass (owner, 30 Nov 2026) the stage and the budget groups follow Daylight
+const CORAL_D = [207, 91, 111];   // --cat-ce #CF5B6F (v0.96 round 2; was #C8234A): since the v0.96 Daylight pass (owner, 30 Nov 2026) the stage and the budget groups follow Daylight
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 (async () => {
   const b = await chromium.launch(); const errs = [];
@@ -48,10 +48,10 @@ const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b
     ok(r.tag && C.every(f => !hit(f.chip, r.tag)), T + 'no chip sits under the Monthly income tag');
     // Pedro round 1: the chip's anchored corner sits exactly on the dot centre, no gap (bottom-left, or bottom-right when it hangs left)
     ok(C.every(f => Math.abs(f.chip.y + f.chip.h - f.dot[1]) < 0.01 && (Math.abs(f.chip.x - f.dot[0]) < 0.01 || Math.abs(f.chip.x + f.chip.w - f.dot[0]) < 0.01)), T + 'every chip\'s corner sits exactly on its own post\'s dot, no gap, never slid off it');
-    ok(F.every(f => f.raise >= 0 && f.raise <= 3), T + 'a crowded chip is raised at most three chip heights (' + F.map(f => f.raise).join(',') + ')');
+    ok(F.every(f => f.raise >= -2 && f.raise <= 5), T + 'a crowded chip is raised at most five chip heights, or dropped at most two (v0.96 round 2: bigger labels need more room; ' + F.map(f => f.raise).join(',') + ')');
     ok(F.every(f => Math.abs(f.worldTop - 3 * f.blockH) < 1e-6), T + 'posts rise to two block heights above the blocks');
-    ok(C.length && C.every(f => f.style.fill === (theme === 'light' ? 'rgba(248,251,250,.9)' : 'rgba(8,8,8,0.88)') && f.style.stroke === 0.5 && f.style.radius === 4 && f.style.padX === 6 && f.style.padY === 4 && /600 11px/.test(f.style.nameFont) && /DM Sans/.test(f.style.nameFont) && /10\.5px/.test(f.style.amtFont) && /Share Tech Mono/.test(f.style.amtFont) && f.style.nameCol === (theme === 'light' ? '#0B1F22' : '#E8E8E8') && f.style.post === 1 && f.style.dot === 3),
-      T + 'chip, post and dot follow the spec (DM Sans 600 11 name, Share Tech Mono 10.5 amount, #080808 at .88, radius 4; Daylight: a paper chip with an ink name)');
+    ok(C.length && C.every(f => f.style.fill === (theme === 'light' ? 'rgba(248,251,250,.9)' : 'rgba(8,8,8,0.88)') && f.style.stroke === 0.5 && f.style.radius === 4 && f.style.padX === 7 && f.style.padY === 4 && new RegExp('600 ' + (r.cw < 520 ? '12.5' : '12') + 'px').test(f.style.nameFont) && /DM Sans/.test(f.style.nameFont) && new RegExp('^' + (r.cw < 520 ? '12' : '11.5') + 'px').test(f.style.amtFont) && /Share Tech Mono/.test(f.style.amtFont) && f.style.nameCol === (theme === 'light' ? '#0B1F22' : '#E8E8E8') && f.style.post === 1 && f.style.dot === 3),
+      T + 'chip, post and dot follow the spec (v0.96 round 2, owner 30 Nov night: a little larger at the normal view: DM Sans 600 12.5 name and Share Tech Mono 12 amount under 520 px, 12 and 11.5 above;  #080808 at .88, radius 4; Daylight: a paper chip with an ink name)');
     const O = r.outlines || [];
     ok(O.length === R.length && O.every(o => o.lineWidth === 1.5 && o.alpha === 0.95 && o.fill === 0.08 && o.inset === 0.3 && o.afterBlocks), T + 'each group is ring-fenced: 1.5 px outline at .95 over the blocks, fill .08, inset .3');
     ok(O.every(o => o.group === 'iv' ? JSON.stringify(o.dash) === '[6,4]' : !(o.dash && o.dash.length)), T + 'Investments is ring-fenced with a dashed line (6 on, 4 off), the rest solid (Pedro round 1)');

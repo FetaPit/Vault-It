@@ -45,7 +45,7 @@
         <div id="bd-pick-exp" class="bd-picks"></div>
         <div id="bd-new-exp" class="bd-new" style="display:none"></div>
         <div class="data-input-row" style="margin-top:8px">
-          <input type="text" id="cf-exp-name" placeholder="Name (e.g. Groceries)" onkeydown="if(event.key==='Enter')addExpense()">
+          <span id="bd-name-ic" class="bd-name-ic" aria-hidden="true"></span><input type="text" id="cf-exp-name" placeholder="Name (e.g. Groceries)" oninput="bdNameTyped()" onkeydown="if(event.key==='Enter')addExpense()">
           <input type="number" id="cf-exp-amt" placeholder="£/mo" min="0" onkeydown="if(event.key==='Enter')addExpense()">
           <select id="cf-exp-cat" class="al-inp" style="max-width:190px" onchange="this.dataset.touched=1" title="Spending type: committed (same every month) or variable, essential or not, savings or investments"><option value="ce">Committed essential</option><option value="ve">Variable essential</option><option value="cn">Committed non-essential</option><option value="vn">Variable non-essential</option><option value="sv">Savings</option><option value="iv">Investments</option></select>
           <button class="btn-add-data" onclick="addExpense()">+ Add</button>

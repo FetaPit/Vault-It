@@ -11239,6 +11239,17 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .cf-nudge b{color:var(--amber)}
 .fr-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 4px 8px;font-family:'Share Tech Mono',monospace;font-size:max(.48rem,var(--vi-fs-1));color:var(--t2)}
 .fr-legend span{display:inline-flex;align-items:center;gap:6px}
+/* v0.96 round 2 (owner, 30 Nov night, items 37 and 38): block swatches in the category chips; Open budget in the Budget tab's blue */
+.cf-legend .cf-sw{flex:none;display:block}
+.cf-open-btn{font:700 max(.7rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--blue);background:rgb(var(--blue-rgb) / .10);border:1px solid var(--blue);border-radius:6px;padding:0 16px;min-height:36px;cursor:pointer}
+.cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){.cf-open-btn{min-height:44px}}
+#cf3d-read:empty{display:none}
+/* the Overview tile's category pills: two to a row on a phone, so three rows, not five (owner, 1 Dec 2026, on the phone screenshot) */
+@media(max-width:700px){#cf-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+#cf-legend span{height:auto!important;min-height:30px;padding:3px 8px 3px 6px!important;white-space:normal!important;line-height:1.15;border-radius:15px!important;min-width:0}
+#cf-legend span>s{flex:none}}
+
 /* ── Stocks & Funds (portfolio pies) ── */
 .stk-wrap{margin-top:12px;display:flex;flex-direction:column;gap:12px}
 .stk-pies{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -11553,6 +11564,18 @@ button.bd-ic{cursor:pointer}
 .bd-new-row .al-inp{flex:1 1 150px;min-width:0}
 .bd-new-lbl{font-family:'Share Tech Mono',monospace;font-size:max(.44rem,var(--vi-fs-1));letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin:10px 0 6px}
 .cf-legend{gap:8px 14px}
+/* v0.96 round 2 (owner, 30 Nov night, items 43 and 44): the category list shows each option's icon; the new-line icon slot */
+.bd-catw{position:relative;flex:1 1 180px;min-width:0}
+.bd-catbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:3px 8px;background:rgb(var(--ink-rgb) / .04);border:1px solid rgb(var(--ink-rgb) / .1);border-radius:5px;color:var(--t2);font:400 max(.62rem,var(--vi-fs-2)) 'DM Sans',sans-serif;cursor:pointer;text-align:left}
+.bd-catbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-catbtn .bd-catch{width:12px;height:12px;flex:none;transform:rotate(90deg)}.bd-catbtn[aria-expanded="true"] .bd-catch{transform:rotate(-90deg)}
+.bd-catbtn:focus-visible,.bd-catlist:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bd-catlist{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:min(50vh,320px);overflow-y:auto;background:var(--bg-panel,rgb(var(--panel-rgb)));border:1px solid rgb(var(--ink-rgb) / .18);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .35);padding:4px}
+.bd-catopt{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:6px;color:var(--text);font:400 13px 'DM Sans',sans-serif;cursor:pointer}
+.bd-catopt span{flex:1;min-width:0}.bd-catopt:hover,.bd-catopt.act{background:rgb(var(--ink-rgb) / .08)}.bd-catopt[aria-selected="true"]{background:rgb(var(--blue-rgb) / .12)}
+.bd-catopt .bd-cattick{width:14px;height:14px;color:var(--blue)}
+@media(max-width:600px){.bd-catopt{min-height:44px}.bd-catbtn{min-height:44px}}
+.bd-name-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;background:rgb(var(--ink-rgb) / .06);color:var(--t2)}
 /* ── Wealth Inventory 3D viewer ── */
 .wi-img-area canvas.inv-spin{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wi-img-area.inv-missing canvas.inv-spin{display:none}
@@ -12198,8 +12221,8 @@ html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible,html[da
 html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--nwc-deposit-rgb:0 134 138;--nwc-stocks-rgb:6 107 87;--nwc-metals-rgb:149 124 0;
   --nwc-crypto-rgb:28 130 190;--nwc-inv-rgb:122 79 208;--nwc-debt-rgb:215 38 61;--nwc-debt2-rgb:154 23 48;--nwc-liabval-rgb:184 106 0;--nwc-owed-rgb:47 95 207;
   --nwc-other-rgb:107 112 117;--nwc-nw-rgb:0 134 138;--nwc-inc-rgb:0 150 0;--nwc-nw:#00868A;--nwc-debt:#D7263D;--nwc-inc:#009600;
-  --cat-ce:#C8234A;--cat-ve:#D0561A;--cat-cn:#AA7300;--cat-vn:#858000;--cat-sv:#1A8C4D;--cat-iv:#0F8A82;
-  --cat-ce-tx:#C42349;--cat-ve-tx:#A54A1C;--cat-cn-tx:#845F08;--cat-vn-tx:#686908;--cat-sv-tx:#177444;--cat-iv-tx:#0E726D}
+  --cat-ce:#CF5B6F;--cat-ve:#C76820;--cat-cn:#A17C10;--cat-vn:#6E8B28;--cat-sv:#33925D;--cat-iv:#258F93;
+  --cat-ce-tx:#B8354B;--cat-ve-tx:#9D531A;--cat-cn-tx:#7F620D;--cat-vn-tx:#576E20;--cat-sv-tx:#297349;--cat-iv-tx:#1D7174}   /* v0.96 round 2 (owner, 30 Nov night): toned down and more distinct, same hue families as Night (Pedro, docs/briefs/v096-round2-plan.md); Night untouched */
 /* v0.96 Daylight pass (owner, 30 Nov 2026: "adjust the X values and make them more clear and vibrant to suit daylight mode ... The non-committed
    expenses, committed expenses, variable ... the budget colour scheme, also needs to change just to daylight mode"): the net worth categories above
    keep their hue families with more colour, and the six budget groups get their own Daylight colours (--cat-*, read through CF_GROUPS in
@@ -13601,7 +13624,6 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
     <div class="ov-chart-card">
       <div class="ov-chart-hd">
         <span class="ov-chart-title">Cash Flow</span>
-        <div id="cf-summary" style="display:flex;gap:14px;flex-wrap:wrap"></div>
       </div>
       <div id="cf-nudge"></div>
       <div id="cf-sankey" class="cf-scroll" hidden></div>
@@ -13611,7 +13633,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
       <div class="cf-legend" id="cf-legend"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
         <span style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3);line-height:1.5">Plan every pound in your <b style="color:var(--blue)">Budget</b>.</span>
-        <button class="btn-add-data" onclick="showTab('budget')">Open Budget →</button>
+        <button type="button" class="cf-open-btn" onclick="showTab('budget')">Open budget →</button>
       </div>
     </div>
   </div>
@@ -13688,7 +13710,7 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <div id="bd-pick-exp" class="bd-picks"></div>
         <div id="bd-new-exp" class="bd-new" style="display:none"></div>
         <div class="data-input-row" style="margin-top:8px">
-          <input type="text" id="cf-exp-name" placeholder="Name (e.g. Groceries)" onkeydown="if(event.key==='Enter')addExpense()">
+          <span id="bd-name-ic" class="bd-name-ic" aria-hidden="true"></span><input type="text" id="cf-exp-name" placeholder="Name (e.g. Groceries)" oninput="bdNameTyped()" onkeydown="if(event.key==='Enter')addExpense()">
           <input type="number" id="cf-exp-amt" placeholder="£/mo" min="0" onkeydown="if(event.key==='Enter')addExpense()">
           <select id="cf-exp-cat" class="al-inp" style="max-width:190px" onchange="this.dataset.touched=1" title="Spending type: committed (same every month) or variable, essential or not, savings or investments"><option value="ce">Committed essential</option><option value="ve">Variable essential</option><option value="cn">Committed non-essential</option><option value="vn">Variable non-essential</option><option value="sv">Savings</option><option value="iv">Investments</option></select>
           <button class="btn-add-data" onclick="addExpense()">+ Add</button>
@@ -14829,10 +14851,21 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 @media(max-width:700px){#habit-circles{--hc:14px;--hf:max(.4rem,var(--vi-fs-1));--hy:max(.48rem,var(--vi-fs-0));--hl:3px}}   /* two rows of three on every screen (owner, 31 Oct) */
 #habit-circles .hc-year{display:contents}
 /* a phone: each year is its own wrapping block, so every month shows inside the card (owner, 11 Nov: the strip clipped at "Nov" at 390 px) */
+#habit-circles .hc-l1{display:none}
 @media(max-width:700px){#habit-circles{flex-direction:column!important;align-items:flex-start!important;overflow-x:visible!important;gap:10px}
-#habit-circles .hc-year{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 4px;width:100%}
-#habit-circles .hc-ylbl{flex:0 0 100%;align-items:flex-start!important;margin:0!important}
-#habit-circles .hc-sep,#habit-circles .hc-line{display:none!important}}
+#habit-circles .hc-year{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 0;width:100%}
+#habit-circles .hc-ylbl{flex:0 0 32px;align-items:flex-start!important;margin:0!important}
+#habit-circles .hc-sep{display:none!important}
+#habit-circles .hc-br{flex:0 0 100%;height:0;margin-left:32px}
+/* one row per year, the circles joined by a line across consecutive contributing months (owner, 30 Nov night, items 53 and 54) */
+#habit-circles .hc-line{display:block;flex:0 0 4px;width:4px;height:2px;margin-top:calc(var(--hc) / 2 - 1px);background:transparent;position:relative;z-index:0}
+#habit-circles .hc-line.on{background:var(--teal)}
+#habit-circles .hc-year>div{position:relative;z-index:1}#habit-circles .hc-year>.hc-line{z-index:0}
+#habit-circles .hc-year>div:not(.hc-line):not(.hc-br):not(.hc-ylbl){flex:0 0 var(--hc);width:var(--hc);align-items:center}   /* a column is as wide as its circle; the month name is centred under it and may spill into the gap */
+#habit-circles .hc-year>div:not(.hc-line):not(.hc-br):not(.hc-ylbl)>span{display:flex;justify-content:center;width:var(--hc);overflow:visible;white-space:nowrap}
+#habit-circles .hc-l1{display:inline}#habit-circles .hc-l3{display:none}   /* a phone: a month's initial or the week number, so the labels do not run together */
+#habit-circles .hc-wk .hc-ylbl{align-self:flex-start}}
+@media(min-width:701px){#habit-circles .hc-br{display:none}#habit-circles .hc-line{width:var(--hl,2px);height:1px;background:rgba(90,96,104,.1);align-self:center;margin-bottom:12px;flex-shrink:0}#habit-circles .hc-line.on{background:rgba(68,192,185,.55)}}
 .hbtn{background:rgb(var(--panel-rgb) / .7);border:1px solid rgb(var(--teal-rgb) / .14);border-radius:4px;padding:10px 8px;color:#8fa8a6;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));cursor:pointer;text-align:center;transition:all .18s;line-height:1.5}
 .hbtn:hover{border-color:rgb(var(--teal-rgb) / .5);color:var(--teal);background:rgb(var(--teal-rgb) / .07)}
 .hbtn.active{border-color:rgb(var(--teal-rgb) / .5);background:rgb(var(--teal-rgb) / .1);color:var(--teal);box-shadow:0 0 12px rgb(var(--teal-rgb) / .1)}
@@ -17750,7 +17783,7 @@ function renderHabitTracker(){
         +'</div>';
     }
     // Year label
-    html+='<div class="hc-year">';   // one group per year: a plain row on desktop, a wrapping block on a phone (see house-verbatim.css)
+    html+='<div class="hc-year'+(mode==='weekly'?' hc-wk':'')+'">';   // one group per year: a plain row on desktop, a wrapping block on a phone (see house-verbatim.css)
     html+='<div class="hc-ylbl" style="display:flex;flex-direction:column;align-items:center;margin-right:4px;flex-shrink:0">'
       +'<span style="font-size:var(--hy,.4rem);font-weight:700;letter-spacing:.08em;color:var(--em);font-family:\'Chakra Petch\',sans-serif;writing-mode:horizontal-tb;white-space:nowrap">'+yr+'</span>'
       +'</div>';
@@ -17768,13 +17801,14 @@ function renderHabitTracker(){
       else{cs+='rgba(90,96,104,0.28);background:transparent';}
       var nextPk=periods[p+1];
       var nextEntry=nextPk?(function(k){return log.find(function(h){return h.date===k;});})(nextPk):null;
-      var lineC=(filled&&nextEntry&&!isFuture)?'rgba(68,192,185,0.55)':'rgba(90,96,104,0.1)';
+      var lineOn=!!(filled&&nextEntry&&!isFuture);   // a line joins two contributing periods in a row, and breaks wherever one is empty (owner, 30 Nov night, item 54)
       var lbl=mode==='monthly'?MONTH_SHORT[parseInt(pk.slice(5))-1]:'W'+String(parseInt(pk.split('-W')[1]));
       html+='<div style="display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0">'
         +'<div style="'+cs+'" title="'+pk+(entry?' · £'+Math.round(entry.amount||0):'')+'"></div>'
-        +'<span style="font-size:var(--hf,.32rem);color:var(--t3);font-family:\'Share Tech Mono\',monospace;white-space:nowrap">'+lbl+'</span>'
+        +'<span style="font-size:var(--hf,.32rem);color:var(--t3);font-family:\'Share Tech Mono\',monospace;white-space:nowrap"><span class="hc-l3">'+lbl+'</span><span class="hc-l1" aria-hidden="true">'+(mode==='monthly'?lbl.charAt(0):lbl.slice(1))+'</span></span>'
         +'</div>'
-        +(p<periods.length-1?'<div class="hc-line" style="width:var(--hl,2px);height:1px;background:'+lineC+';align-self:center;margin-bottom:12px;flex-shrink:0"></div>':'');
+        +(p<periods.length-1&&!(mode==='weekly'&&p%12===11)?'<div class="hc-line'+(lineOn?' on':'')+'"></div>':'')
+        +(mode==='weekly'&&p%12===11&&p<periods.length-1?'<div class="hc-br"></div>':'');   /* a phone shows a weekly year in rows of 12 (owner, 30 Nov night, item 53) */
     }
     html+='</div>';
   }
@@ -22235,13 +22269,20 @@ function bdIcon(key,size,col,fillOp){
 function bdTypeOptions(sel){
   return CF_GROUP_ORDER.map(function(t){return '<option value="'+t+'"'+(t===sel?' selected':'')+'>'+CF_GROUPS[t].short+'</option>';}).join('');
 }
+/* the category icon beside the text box of a new spending line, following the picked chip or the name as it is typed (owner, 30 Nov night, item 44) */
+function bdNameIcon(kind){
+  var slot=document.getElementById('bd-name-ic');if(!slot||kind!=='exp')return;
+  var nm=document.getElementById('cf-exp-name'),key=_bdSel.exp||bdGuess('exp',nm?nm.value:'');
+  var c=bdFind('exp',key);slot.innerHTML=bdIcon(c.ic,20,'var(--t2)');slot.setAttribute('data-ic',c.ic);slot.setAttribute('data-cat',c.k);
+}
+var _bdNameT=0;function bdNameTyped(){clearTimeout(_bdNameT);_bdNameT=setTimeout(function(){bdNameIcon('exp');},150);}
 function bdPick(kind,key){
   _bdSel[kind]=key;
   var c=bdFind(kind,key),nm=document.getElementById(kind==='inc'?'cf-inc-name':'cf-exp-name');
   // fill the name from the category unless the user has typed their own
   if(nm&&(!nm.value.trim()||nm.value===_bdAuto[kind])){nm.value=c.n;_bdAuto[kind]=c.n;}
   if(kind==='exp'){var s=document.getElementById('cf-exp-cat');if(s)s.value=c.t||'ve';}
-  bdRenderPickers();
+  bdRenderPickers();bdNameIcon(kind);
   var a=document.getElementById(kind==='inc'?'cf-inc-amt':'cf-exp-amt');if(a)a.focus();
 }
 function bdRenderPickers(){
@@ -22657,8 +22698,7 @@ function bdRowHTML(kind,r){
     +'<span class="bd-amt" style="color:'+col+'">'+cfMoney(r.amount)+'<em>/mo</em></span>'
     +'<button class="cf-edit" title="Edit name / amount" onclick="bdEdit(\''+kind+'\','+r.id+')"><svg class="vi-ic g" role="img" aria-label="Edit"><use href="#vi-edit"/></svg></button>'
     +'<button class="data-item-del" onclick="'+(kind==='exp'?'delExpense':'delIncome')+'('+r.id+')"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>'
-    +'<div class="bd-sel"><select class="bd-s" title="Category" onchange="bdSetCat(\''+kind+'\','+r.id+',this.value)">'
-    +bdCats(kind).map(function(c){return '<option value="'+c.k+'"'+(c.k===ck?' selected':'')+'>'+cfEsc(c.n)+'</option>';}).join('')+'</select>'
+    +'<div class="bd-sel">'+bdCatPicker(kind,r,ck)
     +(kind==='exp'?'<select class="bd-s bd-type" style="--c:'+col+'" title="Spending type" onchange="bdSetType('+r.id+',this.value)">'+bdTypeOptions(t)+'</select>':'')
     +'</div>';
   if(open){
@@ -22667,6 +22707,34 @@ function bdRowHTML(kind,r){
   }
   return h+'</div>';
 }
+/* The per-line Category control: a button and a list, so every option shows its icon (owner, 30 Nov night, item 43; a native option cannot). */
+var _bdCatOpen=null;
+function bdCatPicker(kind,r,ck){
+  var cur=bdFind(kind,ck);ck=cur.k;var open=_bdCatOpen&&_bdCatOpen.kind===kind&&_bdCatOpen.id===r.id,L=bdCats(kind),id='bdco-'+kind+'-'+r.id;
+  var h='<div class="bd-catw"><button type="button" class="bd-catbtn" title="Category" aria-haspopup="listbox" aria-expanded="'+(open?'true':'false')+'" onclick="bdCatToggle(\''+kind+'\','+r.id+')" onkeydown="bdCatKey(event,\''+kind+'\','+r.id+')">'
+    +bdIcon(cur.ic,20,'var(--text)')+'<span>'+cfEsc(cur.n)+'</span><svg class="vi-ic bd-catch" aria-hidden="true"><use href="#vi-chevron"/></svg></button>';
+  if(open){var ix=Math.max(0,Math.min(L.length-1,_bdCatOpen.ix==null?L.findIndex(function(c){return c.k===ck;}):_bdCatOpen.ix));_bdCatOpen.ix=ix;
+    h+='<div class="bd-catlist" role="listbox" tabindex="0" aria-label="Choose a category" aria-activedescendant="'+id+'-'+ix+'" onkeydown="bdCatKey(event,\''+kind+'\','+r.id+')">'
+      +L.map(function(c,i){return '<div role="option" id="'+id+'-'+i+'" class="bd-catopt'+(i===ix?' act':'')+'" aria-selected="'+(c.k===ck?'true':'false')+'" onclick="bdCatPick(\''+kind+'\','+r.id+',\''+String(c.k).replace(/'/g,'')+'\')">'
+        +bdIcon(c.ic,20,'var(--text)')+'<span>'+cfEsc(c.n)+'</span>'+(c.k===ck?'<svg class="vi-ic bd-cattick" aria-hidden="true"><use href="#vi-check"/></svg>':'')+'</div>';}).join('')+'</div>';}
+  return h+'</div>';
+}
+function bdCatToggle(kind,id){
+  _bdCatOpen=(_bdCatOpen&&_bdCatOpen.kind===kind&&_bdCatOpen.id===id)?null:{kind:kind,id:id,ix:null};bdRenderLists();
+  if(_bdCatOpen){var l=document.querySelector('.bd-catlist');if(l)try{l.focus({preventScroll:true});}catch(e){l.focus();}}
+}
+function bdCatClose(refocus){var o=_bdCatOpen;_bdCatOpen=null;bdRenderLists();if(refocus&&o){var b=[].slice.call(document.querySelectorAll('.bd-catbtn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'"+o.kind+"',"+o.id+')')>=0;});if(b)b.focus();}}
+function bdCatPick(kind,id,key){_bdCatOpen=null;bdSetCat(kind,id,key);bdRenderLists();}
+function bdCatKey(e,kind,id){
+  var L=bdCats(kind),k=e.key,o=_bdCatOpen&&_bdCatOpen.kind===kind&&_bdCatOpen.id===id?_bdCatOpen:null;
+  if(!o){if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();bdCatToggle(kind,id);}return;}
+  function move(ix){e.preventDefault();o.ix=Math.max(0,Math.min(L.length-1,ix));bdRenderLists();var l=document.querySelector('.bd-catlist');if(l){l.focus({preventScroll:true});var a=l.querySelector('.act');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'});}}
+  if(k==='ArrowDown')move((o.ix||0)+1);else if(k==='ArrowUp')move((o.ix||0)-1);else if(k==='Home')move(0);else if(k==='End')move(L.length-1);
+  else if(k==='Enter'||k===' '){e.preventDefault();bdCatPick(kind,id,L[o.ix||0].k);}
+  else if(k==='Escape'){e.preventDefault();bdCatClose(true);}
+  else if(k==='Tab'){_bdCatOpen=null;bdRenderLists();}
+}
+document.addEventListener('click',function(e){if(_bdCatOpen&&!e.target.closest('.bd-catw'))bdCatClose(false);});
 function bdItem(kind,id){return ((kind==='exp'?ovState.expenses:ovState.income)||[]).find(function(x){return x.id===id;});}
 function bdSetCat(kind,id,key){if(viBlockEdit())return;
   var r=bdItem(kind,id);if(!r)return;
@@ -22852,8 +22920,10 @@ function bdOpenMortgage(){
   setTimeout(function(){var c=document.getElementById('bd-mtg');if(!c)return;try{c.scrollIntoView({block:'center',behavior:'auto'});}catch(e){c.scrollIntoView();}
     var f=document.getElementById('bd-mtg-over')||document.getElementById('bd-mtg-amt');if(f)try{f.focus({preventScroll:true});}catch(e){}},80);
 }
-function cfLegendHTML(){
-  return CF_GROUP_ORDER.map(function(t){return '<span title="'+cfEsc(CF_GROUPS[t].ex)+'" style="--c:'+CF_GROUPS[t].tx+'"><s>'+bdGroupIcon(t,22)+'</s>'+CF_GROUPS[t].short+'</span>';}).join('');
+/* a small 3D block in the group's colour, like the Net worth key (owner, 30 Nov night, item 38): top face the colour, the sides darker */
+function cfBlockSw(){return '<svg class="cf-sw" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><polygon points="6,0.5 11.5,3.2 6,5.9 0.5,3.2" fill="var(--sw)"/><polygon points="0.5,3.2 6,5.9 6,11.5 0.5,8.8" fill="var(--sw)"/><polygon points="0.5,3.2 6,5.9 6,11.5 0.5,8.8" fill="#000" fill-opacity=".3"/><polygon points="11.5,3.2 6,5.9 6,11.5 11.5,8.8" fill="var(--sw)"/><polygon points="11.5,3.2 6,5.9 6,11.5 11.5,8.8" fill="#000" fill-opacity=".55"/></svg>';}
+function cfLegendHTML(sw){
+  return CF_GROUP_ORDER.map(function(t){return '<span title="'+cfEsc(CF_GROUPS[t].ex)+'" style="--c:'+CF_GROUPS[t].tx+';--sw:'+CF_GROUPS[t].col+'">'+(sw?cfBlockSw():'')+'<s>'+bdGroupIcon(t,22)+'</s>'+CF_GROUPS[t].short+'</span>';}).join('');
 }
 function bdRender(){
   bdRenderZero();bdRenderLists();bdRenderPickers();bdRenderNew();renderCashflowCategories();try{bdRenderMortgage();}catch(e){}
@@ -22870,15 +22940,8 @@ function bdRender(){
 function renderCashflow(){
   var m=cfModel(),s=bdState();
   var tIn=m.tIn,tOut=m.spend,surplus=m.surplus;
-  var rate=tIn>0?Math.max(-999,Math.round((surplus/tIn)*100)):0;
-  var sum=document.getElementById('cf-summary');
-  var mono='font-family:\'Share Tech Mono\',monospace;font-size:max(.65rem,var(--vi-fs-2));';
-  if(sum)sum.innerHTML=
-    '<span style="'+mono+'color:var(--gr)">In: '+gbpFmt(tIn)+'/mo</span>'+
-    '<span style="'+mono+'color:var(--re)">Spend: '+gbpFmt(tOut)+'/mo</span>'+
-    '<span style="'+mono+'color:'+(surplus>=0?'var(--blue)':'var(--re)')+'">Surplus: '+gbpFmt(surplus)+'/mo</span>'+
-    '<span style="'+mono+'color:var(--gr)">Save rate: '+rate+'%</span>';
-  ['cf-legend','bd-legend'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=cfLegendHTML();});
+  /* the In / Spend / Surplus / Save rate line was removed from the Overview tile (owner, 30 Nov night, item 35) */
+  ['cf-legend','bd-legend'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=cfLegendHTML(id==='cf-legend');});   // the block swatch is the Overview tile's (owner, 30 Nov night, item 38); the Budget tab's pills stay as they were
   // dashboard nudge: unassigned pounds → Budget tab
   var nd=document.getElementById('cf-nudge');
   if(nd){
@@ -34466,7 +34529,8 @@ function makeTreeMap(cv,o){
        (name in DM Sans, amount in Share Tech Mono in the group colour). Projected every frame, so the posts turn with the orbit; only the chip
        faces the screen. A chip that would cover another is raised one chip height at a time (at most three), then shows the amount only; it
        never slides off its post. Reduced motion: the posts stand at full height at once. */
-    var NF="600 11px 'DM Sans',sans-serif",AF="10.5px 'Share Tech Mono',monospace",PX=6,PY=4,HC=19,IS=13,IW=IS+4,placed=[],flags=[],todo=[];
+    /* v0.96 round 2 (owner, 30 Nov night, items 45 and 46): the chips are a little larger at the normal view (zoom up to 1.25; a zoomed view keeps today's size, which the owner called right), and every chip's icon is 16 px */
+    var BIG=st.zoom<=1.25,KS=BIG?[0,1,2,3,4,5,-1,-2]:[0,1,2,3],NRW=cw<520,NF="600 "+(BIG?(NRW?12.5:12):11)+"px 'DM Sans',sans-serif",AF=(BIG?(NRW?12:11.5):10.5)+"px 'Share Tech Mono',monospace",PX=BIG?7:6,PY=4,HC=BIG?(NRW?24:22):19,IS=16,IW=IS+4,placed=[],flags=[],todo=[];
     (function(){var fs=clamp(cw*.026,11,17);cx.font=fs+"px 'Share Tech Mono',monospace";var w1=cx.measureText("MONTHLY INCOME").width;cx.font=(fs*1.5)+"px 'Share Tech Mono',monospace";var w2=cx.measureText(fmt(total)).width;
       var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6;placed.push({x:cw-tw-14-4,y:14-4,w:tw+8,h:th+8});self._tag={x:cw-tw-14,y:14,w:tw,h:th}})();   // the Monthly income tag (drawn last, top right) is in the way too
     var fl=rects.map(function(r){var ix=Math.min(IN,r.w*.25),iz=Math.min(IN,r.d*.25),bx=r.x+ix,bz=r.z+iz;return {r:r,bx:bx,bz:bz,base:Pr.pt(bx,.02,bz),top:Pr.pt(bx,CH*3,bz)}});
@@ -34478,7 +34542,7 @@ function makeTreeMap(cv,o){
       var fit=function(only,k,left){var w=PX*2+IW+(only?0:nw)+aw,dx=tp[0],dy=tp[1]-k*(HC+2),x=left?dx-w:dx;   // the chip hangs right of its post, or left of it, its corner exactly on the dot (Pedro round 1: no gap)
         return {x:x,y:dy-HC,w:w,h:HC,dot:[dx,dy],k:k,only:only}};
       var clash=function(c){return c.y<0||c.x<0||c.x+c.w>cw||placed.some(function(b){return c.x<b.x+b.w+3&&b.x<c.x+c.w+3&&c.y<b.y+b.h+2&&b.y<c.y+c.h+2})};
-      var c=null;[false,true].some(function(only){for(var k=0;k<=3;k++)for(var sd=0;sd<2;sd++){var t=fit(only,k,sd===1);if(!clash(t)){c=t;return true}}return false});
+      var c=null;[false,true].some(function(only){for(var ki=0;ki<KS.length;ki++)for(var sd=0;sd<2;sd++){var k=KS[ki],t=fit(only,k,sd===1);if(!clash(t)){c=t;return true}}return false});
       var none=!c;if(none)c=fit(true,0,false);else placed.push(c);   // no room at all: the post and its dot stand without a chip rather than cover another (the readout below names every group)
       todo.push({o:o,r:r,a:a,c:c,none:none,name:name,amt:amt,nw:nw,rise:rise});});
     todo.forEach(function(t){var r=t.r,c=t.c;cx.globalAlpha=t.a;   // every post first, then every chip on top, so no post crosses a chip
@@ -34489,10 +34553,10 @@ function makeTreeMap(cv,o){
       var DY=PAL===PAL_D,CF=DY?PAL.plate:'rgba(8,8,8,0.88)',CN=DY?PAL.hoverInk:'#E8E8E8',CA=DY?labColD(r.g.col):rgba(r.g.col,1);   /* Daylight (owner, 30 Nov 2026: "the budget ... viewport needs to be daylight"): the chip is a paper plate, ink name, the amount in its group colour deepened to 4.5:1 */
       cx.globalAlpha=a;cx.beginPath();if(cx.roundRect)cx.roundRect(c.x+.5,c.y+.5,c.w-1,c.h-1,4);else cx.rect(c.x+.5,c.y+.5,c.w-1,c.h-1);cx.fillStyle=CF;cx.fill();cx.strokeStyle=rgba(r.g.col,.5);cx.lineWidth=1;cx.stroke();
       cx.textBaseline='middle';cx.textAlign='left';var ty=c.y+c.h/2+.5,tx=c.x+PX;
-      var im=icoImg(cfIcon(r.g.key),rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
+      var im=icoImg(cfIcon(r.g.key),DY?CA:rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
       if(!c.only){cx.font=NF;cx.fillStyle=CN;cx.fillText(name+' \u00b7 ',tx,ty);tx+=nw}
       cx.font=AF;cx.fillStyle=CA;cx.fillText(amt,tx,ty);cx.fillStyle=rgba(r.g.col,1);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1;   // the dot again on the chip's corner, so the anchor shows
-      flags.push({group:r.g.key,icon:cfIcon(r.g.key),name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
+      flags.push({group:r.g.key,icon:cfIcon(r.g.key),iconPx:IS,name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
         worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:{fill:CF,stroke:.5,radius:4,padX:PX,padY:PY,nameFont:NF,amtFont:AF,nameCol:CN,amtCol:CA,post:1,dot:3}})});
     self._flags=flags;
     var lf=clamp(cw*.02,9,12);   // the caption's size (it was set by the floor labels this replaces)
@@ -34729,14 +34793,14 @@ function make(cvId,readId){
   if(!window.ViNW3D||!ViNW3D.makeTreeMap||!el(cvId))return null;
   var read=el(readId);
   var e=ViNW3D.makeTreeMap(el(cvId),{fmt:function(v){return gbpFmt(v)},onPick:function(p){if(!read)return;
-    read.textContent=p?p.group+' · '+p.name+': '+gbpFmt(p.v)+' a month, '+Math.round(p.share*100)+'% of your income ('+p.blocks+' block'+(p.blocks===1?'':'s')+' of up to '+gbpFmt(p.unit)+')':readDefault()+(readId==='bd3d-read'?' · Tap or hover a block to read it, drag to turn it':'')}});
+    read.textContent=p?p.group+' · '+p.name+': '+gbpFmt(p.v)+' a month, '+Math.round(p.share*100)+'% of your income ('+p.blocks+' block'+(p.blocks===1?'':'s')+' of up to '+gbpFmt(p.unit)+')':(readId==='cf3d-read'?'':readDefault()+(readId==='bd3d-read'?' · Tap or hover a block to read it, drag to turn it':''))}});   /* the dashboard tile has no default line (owner, 30 Nov night, item 34): a tap still reads a block */
   /* zoom out / in / reset on every viewport (owner, 3 Nov: "add a zoom out function on each of the viewports") */
   var stage=el(cvId).parentNode;
   stage.addEventListener('click',function(ev){var b=ev.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='reset')e.reset();else e.zoom(b.dataset.z==='in'?1.25:.8)});
   return e;
 }
 function ensure(){if(!eng)eng=make('bd3d-cv','bd3d-read');return eng}
-function readDefault(){var m=cfModel();return m.tIn>0?'Income '+gbpFmt(m.tIn)+' a month'+(m.overflow>0?' · '+gbpFmt(m.overflow)+' not assigned yet':'')+(m.shortfall>0?' · spending is '+gbpFmt(m.shortfall)+' more than income':''):'Add your income and spending to see where every pound goes'}
+function readDefault(){var m=cfModel();return m.tIn>0?'Income '+gbpFmt(m.tIn)+' a month'+(m.overflow>0?' · '+gbpFmt(m.overflow)+' not assigned yet':'')+(m.shortfall>=0.005?' · spending is '+gbpFmt(m.shortfall)+' more than income':''):'Add your income and spending to see where every pound goes'}
 function sigOf(d){return JSON.stringify(d.groups.map(function(g){return [g.key,g.items.map(function(i){return [i.name,i.v]})]}))+'|'+d.total}
 function refresh(force){
   if(cur==='3d'&&ensure()){
@@ -34745,7 +34809,7 @@ function refresh(force){
     if(sg!==sig||force){sig=sg;eng.setData(d)}
   }
   if(!dash)dash=make('cf3d-cv','cf3d-read');
-  if(dash){var d2=data('cf3d-stage'),s2=sigOf(d2),r2=el('cf3d-read');if(r2&&!r2.dataset.hold)r2.textContent=readDefault();if(s2!==dsig||force){dsig=s2;dash.setData(d2)}}
+  if(dash){var d2=data('cf3d-stage'),s2=sigOf(d2),r2=el('cf3d-read');if(r2&&!r2.dataset.hold)r2.textContent='';if(s2!==dsig||force){dsig=s2;dash.setData(d2)}}
 }
 function show(v,user){
   cur=v==='3d'?'3d':'flow';var card=document.querySelector('.bd-sankey-card');

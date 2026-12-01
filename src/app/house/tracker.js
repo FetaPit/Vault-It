@@ -499,7 +499,7 @@ function renderHabitTracker(){
         +'</div>';
     }
     // Year label
-    html+='<div class="hc-year">';   // one group per year: a plain row on desktop, a wrapping block on a phone (see house-verbatim.css)
+    html+='<div class="hc-year'+(mode==='weekly'?' hc-wk':'')+'">';   // one group per year: a plain row on desktop, a wrapping block on a phone (see house-verbatim.css)
     html+='<div class="hc-ylbl" style="display:flex;flex-direction:column;align-items:center;margin-right:4px;flex-shrink:0">'
       +'<span style="font-size:var(--hy,.4rem);font-weight:700;letter-spacing:.08em;color:var(--em);font-family:\'Chakra Petch\',sans-serif;writing-mode:horizontal-tb;white-space:nowrap">'+yr+'</span>'
       +'</div>';
@@ -517,13 +517,14 @@ function renderHabitTracker(){
       else{cs+='rgba(90,96,104,0.28);background:transparent';}
       var nextPk=periods[p+1];
       var nextEntry=nextPk?(function(k){return log.find(function(h){return h.date===k;});})(nextPk):null;
-      var lineC=(filled&&nextEntry&&!isFuture)?'rgba(68,192,185,0.55)':'rgba(90,96,104,0.1)';
+      var lineOn=!!(filled&&nextEntry&&!isFuture);   // a line joins two contributing periods in a row, and breaks wherever one is empty (owner, 30 Nov night, item 54)
       var lbl=mode==='monthly'?MONTH_SHORT[parseInt(pk.slice(5))-1]:'W'+String(parseInt(pk.split('-W')[1]));
       html+='<div style="display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0">'
         +'<div style="'+cs+'" title="'+pk+(entry?' · £'+Math.round(entry.amount||0):'')+'"></div>'
-        +'<span style="font-size:var(--hf,.32rem);color:var(--t3);font-family:\'Share Tech Mono\',monospace;white-space:nowrap">'+lbl+'</span>'
+        +'<span style="font-size:var(--hf,.32rem);color:var(--t3);font-family:\'Share Tech Mono\',monospace;white-space:nowrap"><span class="hc-l3">'+lbl+'</span><span class="hc-l1" aria-hidden="true">'+(mode==='monthly'?lbl.charAt(0):lbl.slice(1))+'</span></span>'
         +'</div>'
-        +(p<periods.length-1?'<div class="hc-line" style="width:var(--hl,2px);height:1px;background:'+lineC+';align-self:center;margin-bottom:12px;flex-shrink:0"></div>':'');
+        +(p<periods.length-1&&!(mode==='weekly'&&p%12===11)?'<div class="hc-line'+(lineOn?' on':'')+'"></div>':'')
+        +(mode==='weekly'&&p%12===11&&p<periods.length-1?'<div class="hc-br"></div>':'');   /* a phone shows a weekly year in rows of 12 (owner, 30 Nov night, item 53) */
     }
     html+='</div>';
   }

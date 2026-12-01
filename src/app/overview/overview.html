@@ -216,7 +216,6 @@
     <div class="ov-chart-card">
       <div class="ov-chart-hd">
         <span class="ov-chart-title">Cash Flow</span>
-        <div id="cf-summary" style="display:flex;gap:14px;flex-wrap:wrap"></div>
       </div>
       <div id="cf-nudge"></div>
       <div id="cf-sankey" class="cf-scroll" hidden></div>
@@ -226,7 +225,7 @@
       <div class="cf-legend" id="cf-legend"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
         <span style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3);line-height:1.5">Plan every pound in your <b style="color:var(--blue)">Budget</b>.</span>
-        <button class="btn-add-data" onclick="showTab('budget')">Open Budget →</button>
+        <button type="button" class="cf-open-btn" onclick="showTab('budget')">Open budget →</button>
       </div>
     </div>
   </div>

@@ -57,13 +57,20 @@ function bdIcon(key,size,col,fillOp){
 function bdTypeOptions(sel){
   return CF_GROUP_ORDER.map(function(t){return '<option value="'+t+'"'+(t===sel?' selected':'')+'>'+CF_GROUPS[t].short+'</option>';}).join('');
 }
+/* the category icon beside the text box of a new spending line, following the picked chip or the name as it is typed (owner, 30 Nov night, item 44) */
+function bdNameIcon(kind){
+  var slot=document.getElementById('bd-name-ic');if(!slot||kind!=='exp')return;
+  var nm=document.getElementById('cf-exp-name'),key=_bdSel.exp||bdGuess('exp',nm?nm.value:'');
+  var c=bdFind('exp',key);slot.innerHTML=bdIcon(c.ic,20,'var(--t2)');slot.setAttribute('data-ic',c.ic);slot.setAttribute('data-cat',c.k);
+}
+var _bdNameT=0;function bdNameTyped(){clearTimeout(_bdNameT);_bdNameT=setTimeout(function(){bdNameIcon('exp');},150);}
 function bdPick(kind,key){
   _bdSel[kind]=key;
   var c=bdFind(kind,key),nm=document.getElementById(kind==='inc'?'cf-inc-name':'cf-exp-name');
   // fill the name from the category unless the user has typed their own
   if(nm&&(!nm.value.trim()||nm.value===_bdAuto[kind])){nm.value=c.n;_bdAuto[kind]=c.n;}
   if(kind==='exp'){var s=document.getElementById('cf-exp-cat');if(s)s.value=c.t||'ve';}
-  bdRenderPickers();
+  bdRenderPickers();bdNameIcon(kind);
   var a=document.getElementById(kind==='inc'?'cf-inc-amt':'cf-exp-amt');if(a)a.focus();
 }
 function bdRenderPickers(){
@@ -479,8 +486,7 @@ function bdRowHTML(kind,r){
     +'<span class="bd-amt" style="color:'+col+'">'+cfMoney(r.amount)+'<em>/mo</em></span>'
     +'<button class="cf-edit" title="Edit name / amount" onclick="bdEdit(\''+kind+'\','+r.id+')"><svg class="vi-ic g" role="img" aria-label="Edit"><use href="#vi-edit"/></svg></button>'
     +'<button class="data-item-del" onclick="'+(kind==='exp'?'delExpense':'delIncome')+'('+r.id+')"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>'
-    +'<div class="bd-sel"><select class="bd-s" title="Category" onchange="bdSetCat(\''+kind+'\','+r.id+',this.value)">'
-    +bdCats(kind).map(function(c){return '<option value="'+c.k+'"'+(c.k===ck?' selected':'')+'>'+cfEsc(c.n)+'</option>';}).join('')+'</select>'
+    +'<div class="bd-sel">'+bdCatPicker(kind,r,ck)
     +(kind==='exp'?'<select class="bd-s bd-type" style="--c:'+col+'" title="Spending type" onchange="bdSetType('+r.id+',this.value)">'+bdTypeOptions(t)+'</select>':'')
     +'</div>';
   if(open){
@@ -489,6 +495,34 @@ function bdRowHTML(kind,r){
   }
   return h+'</div>';
 }
+/* The per-line Category control: a button and a list, so every option shows its icon (owner, 30 Nov night, item 43; a native option cannot). */
+var _bdCatOpen=null;
+function bdCatPicker(kind,r,ck){
+  var cur=bdFind(kind,ck);ck=cur.k;var open=_bdCatOpen&&_bdCatOpen.kind===kind&&_bdCatOpen.id===r.id,L=bdCats(kind),id='bdco-'+kind+'-'+r.id;
+  var h='<div class="bd-catw"><button type="button" class="bd-catbtn" title="Category" aria-haspopup="listbox" aria-expanded="'+(open?'true':'false')+'" onclick="bdCatToggle(\''+kind+'\','+r.id+')" onkeydown="bdCatKey(event,\''+kind+'\','+r.id+')">'
+    +bdIcon(cur.ic,20,'var(--text)')+'<span>'+cfEsc(cur.n)+'</span><svg class="vi-ic bd-catch" aria-hidden="true"><use href="#vi-chevron"/></svg></button>';
+  if(open){var ix=Math.max(0,Math.min(L.length-1,_bdCatOpen.ix==null?L.findIndex(function(c){return c.k===ck;}):_bdCatOpen.ix));_bdCatOpen.ix=ix;
+    h+='<div class="bd-catlist" role="listbox" tabindex="0" aria-label="Choose a category" aria-activedescendant="'+id+'-'+ix+'" onkeydown="bdCatKey(event,\''+kind+'\','+r.id+')">'
+      +L.map(function(c,i){return '<div role="option" id="'+id+'-'+i+'" class="bd-catopt'+(i===ix?' act':'')+'" aria-selected="'+(c.k===ck?'true':'false')+'" onclick="bdCatPick(\''+kind+'\','+r.id+',\''+String(c.k).replace(/'/g,'')+'\')">'
+        +bdIcon(c.ic,20,'var(--text)')+'<span>'+cfEsc(c.n)+'</span>'+(c.k===ck?'<svg class="vi-ic bd-cattick" aria-hidden="true"><use href="#vi-check"/></svg>':'')+'</div>';}).join('')+'</div>';}
+  return h+'</div>';
+}
+function bdCatToggle(kind,id){
+  _bdCatOpen=(_bdCatOpen&&_bdCatOpen.kind===kind&&_bdCatOpen.id===id)?null:{kind:kind,id:id,ix:null};bdRenderLists();
+  if(_bdCatOpen){var l=document.querySelector('.bd-catlist');if(l)try{l.focus({preventScroll:true});}catch(e){l.focus();}}
+}
+function bdCatClose(refocus){var o=_bdCatOpen;_bdCatOpen=null;bdRenderLists();if(refocus&&o){var b=[].slice.call(document.querySelectorAll('.bd-catbtn')).find(function(x){return (x.getAttribute('onclick')||'').indexOf("'"+o.kind+"',"+o.id+')')>=0;});if(b)b.focus();}}
+function bdCatPick(kind,id,key){_bdCatOpen=null;bdSetCat(kind,id,key);bdRenderLists();}
+function bdCatKey(e,kind,id){
+  var L=bdCats(kind),k=e.key,o=_bdCatOpen&&_bdCatOpen.kind===kind&&_bdCatOpen.id===id?_bdCatOpen:null;
+  if(!o){if(k==='ArrowDown'||k==='ArrowUp'){e.preventDefault();bdCatToggle(kind,id);}return;}
+  function move(ix){e.preventDefault();o.ix=Math.max(0,Math.min(L.length-1,ix));bdRenderLists();var l=document.querySelector('.bd-catlist');if(l){l.focus({preventScroll:true});var a=l.querySelector('.act');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest'});}}
+  if(k==='ArrowDown')move((o.ix||0)+1);else if(k==='ArrowUp')move((o.ix||0)-1);else if(k==='Home')move(0);else if(k==='End')move(L.length-1);
+  else if(k==='Enter'||k===' '){e.preventDefault();bdCatPick(kind,id,L[o.ix||0].k);}
+  else if(k==='Escape'){e.preventDefault();bdCatClose(true);}
+  else if(k==='Tab'){_bdCatOpen=null;bdRenderLists();}
+}
+document.addEventListener('click',function(e){if(_bdCatOpen&&!e.target.closest('.bd-catw'))bdCatClose(false);});
 function bdItem(kind,id){return ((kind==='exp'?ovState.expenses:ovState.income)||[]).find(function(x){return x.id===id;});}
 function bdSetCat(kind,id,key){if(viBlockEdit())return;
   var r=bdItem(kind,id);if(!r)return;
@@ -674,8 +708,10 @@ function bdOpenMortgage(){
   setTimeout(function(){var c=document.getElementById('bd-mtg');if(!c)return;try{c.scrollIntoView({block:'center',behavior:'auto'});}catch(e){c.scrollIntoView();}
     var f=document.getElementById('bd-mtg-over')||document.getElementById('bd-mtg-amt');if(f)try{f.focus({preventScroll:true});}catch(e){}},80);
 }
-function cfLegendHTML(){
-  return CF_GROUP_ORDER.map(function(t){return '<span title="'+cfEsc(CF_GROUPS[t].ex)+'" style="--c:'+CF_GROUPS[t].tx+'"><s>'+bdGroupIcon(t,22)+'</s>'+CF_GROUPS[t].short+'</span>';}).join('');
+/* a small 3D block in the group's colour, like the Net worth key (owner, 30 Nov night, item 38): top face the colour, the sides darker */
+function cfBlockSw(){return '<svg class="cf-sw" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><polygon points="6,0.5 11.5,3.2 6,5.9 0.5,3.2" fill="var(--sw)"/><polygon points="0.5,3.2 6,5.9 6,11.5 0.5,8.8" fill="var(--sw)"/><polygon points="0.5,3.2 6,5.9 6,11.5 0.5,8.8" fill="#000" fill-opacity=".3"/><polygon points="11.5,3.2 6,5.9 6,11.5 11.5,8.8" fill="var(--sw)"/><polygon points="11.5,3.2 6,5.9 6,11.5 11.5,8.8" fill="#000" fill-opacity=".55"/></svg>';}
+function cfLegendHTML(sw){
+  return CF_GROUP_ORDER.map(function(t){return '<span title="'+cfEsc(CF_GROUPS[t].ex)+'" style="--c:'+CF_GROUPS[t].tx+';--sw:'+CF_GROUPS[t].col+'">'+(sw?cfBlockSw():'')+'<s>'+bdGroupIcon(t,22)+'</s>'+CF_GROUPS[t].short+'</span>';}).join('');
 }
 function bdRender(){
   bdRenderZero();bdRenderLists();bdRenderPickers();bdRenderNew();renderCashflowCategories();try{bdRenderMortgage();}catch(e){}
@@ -692,15 +728,8 @@ function bdRender(){
 function renderCashflow(){
   var m=cfModel(),s=bdState();
   var tIn=m.tIn,tOut=m.spend,surplus=m.surplus;
-  var rate=tIn>0?Math.max(-999,Math.round((surplus/tIn)*100)):0;
-  var sum=document.getElementById('cf-summary');
-  var mono='font-family:\'Share Tech Mono\',monospace;font-size:max(.65rem,var(--vi-fs-2));';
-  if(sum)sum.innerHTML=
-    '<span style="'+mono+'color:var(--gr)">In: '+gbpFmt(tIn)+'/mo</span>'+
-    '<span style="'+mono+'color:var(--re)">Spend: '+gbpFmt(tOut)+'/mo</span>'+
-    '<span style="'+mono+'color:'+(surplus>=0?'var(--blue)':'var(--re)')+'">Surplus: '+gbpFmt(surplus)+'/mo</span>'+
-    '<span style="'+mono+'color:var(--gr)">Save rate: '+rate+'%</span>';
-  ['cf-legend','bd-legend'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=cfLegendHTML();});
+  /* the In / Spend / Surplus / Save rate line was removed from the Overview tile (owner, 30 Nov night, item 35) */
+  ['cf-legend','bd-legend'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML=cfLegendHTML(id==='cf-legend');});   // the block swatch is the Overview tile's (owner, 30 Nov night, item 38); the Budget tab's pills stay as they were
   // dashboard nudge: unassigned pounds → Budget tab
   var nd=document.getElementById('cf-nudge');
   if(nd){

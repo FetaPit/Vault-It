@@ -39,3 +39,14 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .cf-nudge b{color:var(--amber)}
 .fr-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 4px 8px;font-family:'Share Tech Mono',monospace;font-size:max(.48rem,var(--vi-fs-1));color:var(--t2)}
 .fr-legend span{display:inline-flex;align-items:center;gap:6px}
+/* v0.96 round 2 (owner, 30 Nov night, items 37 and 38): block swatches in the category chips; Open budget in the Budget tab's blue */
+.cf-legend .cf-sw{flex:none;display:block}
+.cf-open-btn{font:700 max(.7rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--blue);background:rgb(var(--blue-rgb) / .10);border:1px solid var(--blue);border-radius:6px;padding:0 16px;min-height:36px;cursor:pointer}
+.cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){.cf-open-btn{min-height:44px}}
+#cf3d-read:empty{display:none}
+/* the Overview tile's category pills: two to a row on a phone, so three rows, not five (owner, 1 Dec 2026, on the phone screenshot) */
+@media(max-width:700px){#cf-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+#cf-legend span{height:auto!important;min-height:30px;padding:3px 8px 3px 6px!important;white-space:normal!important;line-height:1.15;border-radius:15px!important;min-width:0}
+#cf-legend span>s{flex:none}}
+

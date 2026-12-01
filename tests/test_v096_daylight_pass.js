@@ -24,8 +24,9 @@ const same = (a, b, t) => a && b && Math.abs(a.r - b.r) <= t && Math.abs(a.g - b
 const SKY = ['#FFF6DD', '#F6EFDD', '#E7EFEA', '#DCEAE6'];
 const skyIn = img => !!img && SKY.every(h => { const c = hex(h); return img.includes('rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')'); });
 // the budget groups: Night tokens (tokens.css, Daylight block before this pass) and the new Daylight fills and text colours (shell/daylight.css)
-const CAT_D = { ce: '#C8234A', ve: '#D0561A', cn: '#AA7300', vn: '#858000', sv: '#1A8C4D', iv: '#0F8A82' };
-const CAT_TX = { ce: '#C42349', ve: '#A54A1C', cn: '#845F08', vn: '#686908', sv: '#177444', iv: '#0E726D' };
+// v0.96 round 2 (owner, 30 Nov night: 'toned down ... more distinct'): Pedro's computed set, docs/briefs/v096-round2-plan.md
+const CAT_D = { ce: '#CF5B6F', ve: '#C76820', cn: '#A17C10', vn: '#6E8B28', sv: '#33925D', iv: '#258F93' };
+const CAT_TX = { ce: '#B8354B', ve: '#9D531A', cn: '#7F620D', vn: '#576E20', sv: '#297349', iv: '#1D7174' };
 const CAT_N = { ce: '#E5535F', ve: '#FFA38A', cn: '#F59E0B', vn: '#F5DC4A', sv: '#3ECF8E', iv: '#3FB585' };
 const PAPERS = ['#F1F5F4', '#F8FBFA', '#FFFFFF'].concat(SKY).map(hex);
 function glb() {   // a red pyramid, 2 m wide (as tests/test_v096_daylight_3d.js)

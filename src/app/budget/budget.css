@@ -65,3 +65,15 @@ button.bd-ic{cursor:pointer}
 .bd-new-row .al-inp{flex:1 1 150px;min-width:0}
 .bd-new-lbl{font-family:'Share Tech Mono',monospace;font-size:max(.44rem,var(--vi-fs-1));letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin:10px 0 6px}
 .cf-legend{gap:8px 14px}
+/* v0.96 round 2 (owner, 30 Nov night, items 43 and 44): the category list shows each option's icon; the new-line icon slot */
+.bd-catw{position:relative;flex:1 1 180px;min-width:0}
+.bd-catbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:3px 8px;background:rgb(var(--ink-rgb) / .04);border:1px solid rgb(var(--ink-rgb) / .1);border-radius:5px;color:var(--t2);font:400 max(.62rem,var(--vi-fs-2)) 'DM Sans',sans-serif;cursor:pointer;text-align:left}
+.bd-catbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-catbtn .bd-catch{width:12px;height:12px;flex:none;transform:rotate(90deg)}.bd-catbtn[aria-expanded="true"] .bd-catch{transform:rotate(-90deg)}
+.bd-catbtn:focus-visible,.bd-catlist:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bd-catlist{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:min(50vh,320px);overflow-y:auto;background:var(--bg-panel,rgb(var(--panel-rgb)));border:1px solid rgb(var(--ink-rgb) / .18);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .35);padding:4px}
+.bd-catopt{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:6px;color:var(--text);font:400 13px 'DM Sans',sans-serif;cursor:pointer}
+.bd-catopt span{flex:1;min-width:0}.bd-catopt:hover,.bd-catopt.act{background:rgb(var(--ink-rgb) / .08)}.bd-catopt[aria-selected="true"]{background:rgb(var(--blue-rgb) / .12)}
+.bd-catopt .bd-cattick{width:14px;height:14px;color:var(--blue)}
+@media(max-width:600px){.bd-catopt{min-height:44px}.bd-catbtn{min-height:44px}}
+.bd-name-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;background:rgb(var(--ink-rgb) / .06);color:var(--t2)}

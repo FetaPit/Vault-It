@@ -37,10 +37,21 @@
 @media(max-width:700px){#habit-circles{--hc:14px;--hf:max(.4rem,var(--vi-fs-1));--hy:max(.48rem,var(--vi-fs-0));--hl:3px}}   /* two rows of three on every screen (owner, 31 Oct) */
 #habit-circles .hc-year{display:contents}
 /* a phone: each year is its own wrapping block, so every month shows inside the card (owner, 11 Nov: the strip clipped at "Nov" at 390 px) */
+#habit-circles .hc-l1{display:none}
 @media(max-width:700px){#habit-circles{flex-direction:column!important;align-items:flex-start!important;overflow-x:visible!important;gap:10px}
-#habit-circles .hc-year{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 4px;width:100%}
-#habit-circles .hc-ylbl{flex:0 0 100%;align-items:flex-start!important;margin:0!important}
-#habit-circles .hc-sep,#habit-circles .hc-line{display:none!important}}
+#habit-circles .hc-year{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 0;width:100%}
+#habit-circles .hc-ylbl{flex:0 0 32px;align-items:flex-start!important;margin:0!important}
+#habit-circles .hc-sep{display:none!important}
+#habit-circles .hc-br{flex:0 0 100%;height:0;margin-left:32px}
+/* one row per year, the circles joined by a line across consecutive contributing months (owner, 30 Nov night, items 53 and 54) */
+#habit-circles .hc-line{display:block;flex:0 0 4px;width:4px;height:2px;margin-top:calc(var(--hc) / 2 - 1px);background:transparent;position:relative;z-index:0}
+#habit-circles .hc-line.on{background:var(--teal)}
+#habit-circles .hc-year>div{position:relative;z-index:1}#habit-circles .hc-year>.hc-line{z-index:0}
+#habit-circles .hc-year>div:not(.hc-line):not(.hc-br):not(.hc-ylbl){flex:0 0 var(--hc);width:var(--hc);align-items:center}   /* a column is as wide as its circle; the month name is centred under it and may spill into the gap */
+#habit-circles .hc-year>div:not(.hc-line):not(.hc-br):not(.hc-ylbl)>span{display:flex;justify-content:center;width:var(--hc);overflow:visible;white-space:nowrap}
+#habit-circles .hc-l1{display:inline}#habit-circles .hc-l3{display:none}   /* a phone: a month's initial or the week number, so the labels do not run together */
+#habit-circles .hc-wk .hc-ylbl{align-self:flex-start}}
+@media(min-width:701px){#habit-circles .hc-br{display:none}#habit-circles .hc-line{width:var(--hl,2px);height:1px;background:rgba(90,96,104,.1);align-self:center;margin-bottom:12px;flex-shrink:0}#habit-circles .hc-line.on{background:rgba(68,192,185,.55)}}
 .hbtn{background:rgb(var(--panel-rgb) / .7);border:1px solid rgb(var(--teal-rgb) / .14);border-radius:4px;padding:10px 8px;color:#8fa8a6;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));cursor:pointer;text-align:center;transition:all .18s;line-height:1.5}
 .hbtn:hover{border-color:rgb(var(--teal-rgb) / .5);color:var(--teal);background:rgb(var(--teal-rgb) / .07)}
 .hbtn.active{border-color:rgb(var(--teal-rgb) / .5);background:rgb(var(--teal-rgb) / .1);color:var(--teal);box-shadow:0 0 12px rgb(var(--teal-rgb) / .1)}
