@@ -6,7 +6,7 @@ Method for adding or changing agents: `.claude/skills/agent-methodology/SKILL.md
 |---|---|---|---|---|---|
 | Chief of Staff | `.claude/skills/chief-of-staff` | Skill, main session | Opus for planning rounds, Sonnet for daily briefs | all | Captures asks, queues, dispatches, reports in five lines |
 | David (COO) | `.claude/agents/david.md` | Subagent | Opus | read-only | Splits rounds, branches, merge order, CI, release gates |
-| Pedro (creative director) | `.claude/agents/pedro.md` | Subagent | Sonnet, high effort | read-only + shots | Brief from dictation, visual review, nits list |
+| Pedro (creative director) | `.claude/agents/pedro.md` | Subagent | Sonnet, high effort | read-only on app code + shots; writes only in `docs/review/` and `docs/creative/` | Brief from dictation; direction (design calls, two or three options with a pick, specs); review with a quality rating and one LIFT; keeps the taste log `docs/creative/TASTE.md` |
 | Exec assistant | `.claude/agents/exec-assistant.md` | Subagent | Haiku | read, write drafts | Drafts, summaries, calendar, non-build tasks. Never sends |
 | queue-keeper | `.claude/agents/queue-keeper.md` | Subagent | Haiku | read-only | Checks every ask against the queue |
 | scout | `.claude/agents/scout.md` | Subagent | Haiku | read-only | Finds code, returns paths and ranges |
@@ -18,9 +18,10 @@ Method for adding or changing agents: `.claude/skills/agent-methodology/SKILL.md
 | Builders | per chunk | Cloud session | Sonnet (Opus for 3D, money, hard bugs) | all | One chunk, one branch |
 
 ## Flow of a round
-Owner dictates, Chief of Staff queues it, Pedro writes the brief, David splits it into chunks and models, builders build in parallel on their own branches, Pedro reviews, rollout-qc gates each commit, David merges one at a time and reads CI, the owner signs off on the phone and moves production.
+Owner dictates, Chief of Staff queues it, Pedro writes the brief (and, where the look is open, sets out directions for the owner's pick), David splits it into chunks and models, builders build in parallel on their own branches, Pedro reviews, rollout-qc gates each commit, David merges one at a time and reads CI, the owner signs off on the phone and moves production.
 
 ## Changes and checks
+- 1 Dec 2026 (draft, not yet tested): Pedro gains a third job, Direct (design calls, two or three directions with a pick, then the spec, with written decision rights); Review now rates each screen weak, sound or strong on the five ECD rules plus "only Vault-It" and ends with one non-blocking LIFT; he reads and keeps `docs/creative/TASTE.md`, the owner's taste in his own dated words. Write and Edit tools added for those two folders only. Checks still to run before he is trusted (methodology step 4): the 29 Nov marketing brief below must still get its four flags; a deliberately broken change must still FIX; given the 29 Nov Daylight 3D viewport ask, he returns three directions that really differ and stops for the pick.
 - 29 Nov 2026: Pedro, Pete T, `ship-item`, `marketing-strategist` and `email-newsletter-lead` now read `docs/research/page_practices.md` for marketing pages (six checked rules and a "do not take" list, from a review of a vendor guide on software websites). Check: Pedro, given a brief with three tester quotes, "Trusted by 500+ UK savers", a security badge and a jargon headline, flagged all four and passed the two sound edits (confirmation wording beside the e-mail field; the button on the first screen at 390 px).
 
 ## Not yet connected
