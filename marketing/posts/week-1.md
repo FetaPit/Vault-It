@@ -1,0 +1,263 @@
+# Week one: three reels
+
+Drafts for Pete's yes. Nothing here has been posted.
+
+Run through the content factory on 1 December 2026. Facts are from `brain/proof.md` (vault-it.co, read 1 December 2026). Each reel is modelled on a shape from `brain/sessions/2026-12-01-two-reel-teardown.md`. The words are ours.
+
+## Order to post
+
+| # | Reel | Pillar | Goal | Post when |
+| --- | --- | --- | --- | --- |
+| 1 | The founder | Behind it | Follow | First. Needs nothing wired |
+| 2 | Debt, as blocks | Clear it | Share | Second |
+| 3 | What £50 does | See it | Lead, with BRICK | Third, and only after the BRICK loop has been tested |
+
+## What I need from you
+
+1. A yes, a no or changes on each script.
+2. Reel 1: on camera, or your voice over the app? Both versions are below.
+3. One screen recording session. The shot list is at the end.
+4. The real brick count for a £50 deposit on the sample house, read off the screen. It fills the gap in reel 3.
+
+---
+
+## Reel 1: the founder
+
+**Shape:** the announcement. **Length:** about 30s. **Angle:** pain first.
+
+**Promise.** Their thing: your whole money picture. A number: one screen. What it asks: no bank login.
+
+**Hook, picked**
+
+```
+0.0s  The app overview, already moving: net worth line drawing itself.
+      A counter top right: "Bank logins: 0".
+0.3s  First words: "Your whole money picture"
+1.3s  The claim lands word by word: "on one screen."
+      The six parts of the app fan out and lock into a row.
+3.0s  Cut to Pete, or stay on the app for the voice only version.
+CHECKS 1 ✓ 2 ✓ 3 ✓ 4 ✓ 5 ✓ 6 ✓ 7 ✓ 8 ✓
+```
+
+Two more to test against it:
+
+- "I couldn't see what I actually owned. So I built this." (starts on Pete)
+- "A money app that never asks for your bank login." (starts on a "Connect your bank" button crumbling)
+
+**Boxes**
+
+| Box | Filled with |
+| --- | --- |
+| Who exactly | Someone saving or clearing debt who cannot see the whole picture |
+| Their pain | Money in several places, no single view |
+| More pain | Left out. No real words from testers yet |
+| What others get wrong | Left out. We do not compare |
+| Why us | Pete built it because he needed it |
+| Real proof | The app on screen |
+| What it does | Six parts, one map. You type the numbers in |
+| The feeling | You can see the whole climb |
+| One action | Follow the build |
+
+**Beats**
+
+| # | Secs | Spoken | On screen text | Shown |
+| --- | --- | --- | --- | --- |
+| 1 | 0 to 3 | Your whole money picture, on one screen. | Your whole money picture. One screen. | Overview. "Bank logins: 0" counter |
+| 2 | 3 to 5 | It's called Vault·It. | Vault·It | The mark |
+| 3 | 5 to 16 | Your net worth. Where the money goes each month. Every debt in one list. What you own. The next step on the road. And a house that goes up as you save. | 1 of 6, up to 6 of 6 | Each screen for about two seconds. The counter fills |
+| 4 | 16 to 21 | I'm Pete. I couldn't see where my money was going, or what I actually owned. So I made this. | Made by someone who needed it | Pete to camera, or his hands on the laptop |
+| 5 | 21 to 25 | You type your numbers in. It never asks for your bank login. | Bank login: never | A switch that stays off |
+| 6 | 25 to 27 | You can see the whole climb. | The whole climb | The roadmap, start to finish |
+| 7 | 27 to 31 | It's in beta. Follow, and watch it get built. | Follow the build | The house, mid build. Compliance line at the foot |
+
+**Voice over**
+
+> Your whole money picture, on one screen. It's called Vault·It. Your net worth. Where the money goes each month. Every debt in one list. What you own. The next step on the road. And a house that goes up as you save. I'm Pete. I couldn't see where my money was going, or what I actually owned. So I made this. You type your numbers in. It never asks for your bank login. You can see the whole climb. It's in beta. Follow, and watch it get built.
+
+**Caption**
+
+> I couldn't see where my money was going, or what I actually owned. So I built Vault·It.
+>
+> One map of what you earn, owe, save and own. And a house that goes up as you save.
+> You type the numbers in. No bank login.
+>
+> It's in beta, and testers decide what gets built next. Follow the build.
+>
+> Not regulated by the FCA. Not financial advice.
+
+**First comment:** What would you want to see on one screen? #firsttimebuyer #housedeposit #savingforahouse #debtfreejourneyuk #moneyuk #buildinpublic
+
+**Alt text:** Screens from the Vault·It app showing net worth, budget, debts and a 3D house being built, with the founder speaking.
+
+**Compliance: green.** The six parts match the site's list. Data wording matches the site. No price, no promise, no comparison. Sample figures must be labelled on any screen that shows numbers.
+
+---
+
+## Reel 2: debt, as blocks
+
+**Shape:** the demo with a caveat, shortened. **Length:** about 35s. **Angle:** something builds, in reverse.
+
+**Promise.** Their thing: your debt. A number: £3,000. What it asks: only to look.
+
+**Hook, picked**
+
+```
+0.0s  Three red blocks under the ground line, already pulsing.
+      A counter: "Blocks: 3". A label: "1 block = £1,000. Sample figures."
+0.3s  First words: "Debt, as blocks."
+1.3s  The claim lands: "This is £3,000."
+      One cube lifts out of the top block and goes.
+3.0s  Into the body.
+CHECKS 1 ✓ 2 ✓ 3 ✓ 4 ✓ 5 ✓ 6 ✓ 7 ✓ 8 ✓
+```
+
+Two more to test against it:
+
+- "This is what £3,000 of debt looks like. Watch it go."
+- "Payday. Here's what £100 does to a debt."
+
+**Boxes**
+
+| Box | Filled with |
+| --- | --- |
+| Who exactly | Someone with debt who avoids looking at it |
+| Their pain | A number on a statement does not feel like anything |
+| More pain | Left out. No lecture |
+| What others get wrong | Left out |
+| Why us | Left out. Kept for reel 1 |
+| Real proof | The net worth scene on screen |
+| What it does | Every £100 paid off is a cube gone. You choose the order |
+| The feeling | You can watch it shrink |
+| One action | Send it to someone on the same climb |
+
+**Beats**
+
+| # | Secs | Spoken | On screen text | Shown |
+| --- | --- | --- | --- | --- |
+| 1 | 0 to 3 | Debt, as blocks. This is £3,000. | This is £3,000 | Three red blocks. One cube lifts away |
+| 2 | 3 to 8 | Most of us don't look at it. A number on a statement doesn't feel like anything. | Easier not to look | Our own mock statement line, greyed |
+| 3 | 8 to 13 | Here, every hundred pounds you pay off is one cube gone. | £100 = 1 cube | A cube lifts. Counter ticks |
+| 4 | 13 to 22 | There are two common ways to order your debts. Smallest first, so you get a win early. Or highest interest first, which usually costs less in interest. You pick. | Smallest first. Or highest interest first. You pick | The debt list reorders both ways |
+| 5 | 22 to 27 | Watch one go. | Blocks: 3, then 2 | A whole block lifts out |
+| 6 | 27 to 31 | The date it shows is an estimate from the numbers you type in. If debt's getting on top of you, free help is in the caption. | An estimate from your figures. Free help in the caption | The projected date |
+| 7 | 31 to 35 | Send this to someone on the same climb. | Send this to someone on the same climb | The last block. Compliance line at the foot |
+
+**Voice over**
+
+> Debt, as blocks. This is £3,000. Most of us don't look at it. A number on a statement doesn't feel like anything. Here, every hundred pounds you pay off is one cube gone. There are two common ways to order your debts. Smallest first, so you get a win early. Or highest interest first, which usually costs less in interest. You pick. Watch one go. The date it shows is an estimate from the numbers you type in. If debt's getting on top of you, free help is in the caption. Send this to someone on the same climb.
+
+**Caption**
+
+> This is what £3,000 of debt looks like. Three blocks.
+>
+> Every £100 you pay off, a cube goes. You choose the order.
+> Sample figures shown.
+>
+> Send this to someone on the same climb.
+>
+> If debt is getting on top of you, MoneyHelper, StepChange and National Debtline give free advice.
+> Not regulated by the FCA. Not financial advice.
+
+**First comment:** Do you look at the number, or avoid it? #debtfreejourneyuk #payingoffdebt #moneyuk #payday #outofthered
+
+**Alt text:** Red blocks representing £3,000 of debt lifting away one at a time in the Vault·It app.
+
+**Compliance: amber, one line for Pete.** "Highest interest first, which usually costs less in interest" explains a common method and recommends neither. I think it stays. If you would rather not say it, cut to "Smallest first, or highest interest first. You pick." Free debt advice line is in. Sample figures labelled. No promise of a date.
+
+---
+
+## Reel 3: what £50 does
+
+**Shape:** the demo with a caveat. **Length:** about 40s. **Angle:** the app proving it live.
+
+**Do not post until the BRICK loop has been tested from a second account.**
+
+**Promise.** Their thing: your deposit. A number: £50. What it asks: nothing to try the calculator, no bank login.
+
+**Hook, picked**
+
+```
+0.0s  An empty plot, slowly turning. A counter: "Bricks: 0".
+      A chapter bar across the top: House, Deposit, Bricks, Keys. "House" is lit.
+0.3s  First words: "Your deposit, in bricks."
+1.3s  +£50 is tapped. Bricks drop on to the plot. The counter races and locks.
+      The claim lands word by word: "This is what £50 does."
+3.0s  Into the body.
+CHECKS 1 ✓ 2 ✓ 3 ✓ 4 ✓ 5 ✓ 6 ✓ 7 ✓ 8 ✓
+```
+
+Two more to test against it:
+
+- "Every pound you save lays a brick. Here's fifty."
+- "A £120,000 house. Here's what one £50 deposit does."
+
+**Boxes**
+
+| Box | Filled with |
+| --- | --- |
+| Who exactly | Someone saving for a first home |
+| Their pain | Saving is hard to stick at when you cannot see it going anywhere |
+| More pain | Left out |
+| What others get wrong | Left out |
+| Why us | Left out. Kept for reel 1 |
+| Real proof | The house builder doing it on screen |
+| What it does | You add what you saved. The bricks go on |
+| The feeling | You can see it |
+| One action | Comment BRICK for the calculator |
+
+**Beats**
+
+| # | Secs | Spoken | On screen text | Shown |
+| --- | --- | --- | --- | --- |
+| 1 | 0 to 3 | Your deposit, in bricks. This is what £50 does. | This is what £50 does | Empty plot. +£50. Bricks land |
+| 2 | 3 to 8 | Saving for a house is hard to stick at when you can't see it going anywhere. | Hard to see. Hard to stick at | Our own mock savings figure, sitting still |
+| 3 | 8 to 10 | So here's how this works. | How it works | Chapter bar: "House" lit |
+| 4 | 10 to 17 | Pick a house and a price. This one's £120,000 with a 20% deposit. Sample figures. | £120,000. 20% deposit. Sample figures | House picker. Price typed in. Bar: "Deposit" lit |
+| 5 | 17 to 24 | Every time you save, you add it. Five pounds. Fifty. Five hundred. And the bricks go on. | +£5. +£50. +£500 | Each button tapped. The wall grows. Bar: "Bricks" lit |
+| 6 | 24 to 29 | Fifty pounds isn't a house. It's [n] bricks. But you can see them. | [n] bricks | Close on the new bricks |
+| 7 | 29 to 33 | And when the deposit's done, it keeps going. The house fills in as you pay the mortgage down. | Level 2: delete the mortgage | Bar: "Keys" lit. The house filling in |
+| 8 | 33 to 36 | It's a planning tool. The numbers are estimates from what you type in. No bank login. | Estimates from the figures you enter. No bank login | The app, wide |
+| 9 | 36 to 40 | Comment BRICK and I'll send you the calculator. | Comment BRICK | A comment box with BRICK being typed. "Sent". Compliance line at the foot |
+
+`[n]` is the real count from your recording. If it is not on screen, the line becomes "It's a few bricks."
+
+**Voice over**
+
+> Your deposit, in bricks. This is what £50 does. Saving for a house is hard to stick at when you can't see it going anywhere. So here's how this works. Pick a house and a price. This one's £120,000 with a 20% deposit. Sample figures. Every time you save, you add it. Five pounds. Fifty. Five hundred. And the bricks go on. Fifty pounds isn't a house. It's [n] bricks. But you can see them. And when the deposit's done, it keeps going. The house fills in as you pay the mortgage down. It's a planning tool. The numbers are estimates from what you type in. No bank login. Comment BRICK and I'll send you the calculator.
+
+**Caption**
+
+> Comment BRICK and I'll send you the calculator.
+>
+> Saving for a deposit is hard to stick at when you can't see it.
+> So I built a house that goes up as you save. £5, £50, £500. You add it, the wall grows.
+> Sample figures shown: £120,000 house, 20% deposit.
+>
+> No bank login. Estimates from the figures you enter.
+> Not regulated by the FCA. Not financial advice.
+
+**First comment:** What are you saving towards? #firsttimebuyer #housedeposit #savingforahouse #firsthome #moneyuk
+
+**Alt text:** A 3D house being built brick by brick in the Vault·It app as deposit amounts are added.
+
+**Compliance: green, with two conditions.** The brick count is the real one from the recording. The BRICK loop is live and tested before this goes out. The sample house and deposit are the ones on vault-it.co. No promise, no advice, no price.
+
+---
+
+## Shot list, one session
+
+Use sample figures throughout and keep a "Sample figures" label in frame.
+
+1. **Overview.** Open it fresh so the net worth line draws. Ten seconds.
+2. **Each of the six parts,** three seconds each: overview, budget and cash flow, debt tracker, assets and liabilities, roadmap, house builder.
+3. **Roadmap,** scrolled start to finish.
+4. **Net worth scene** with £3,000 of debt. Pay off £100 three times, then enough to clear one whole block.
+5. **Debt tracker** list, switched between the two payoff orders. Hold on the projected date.
+6. **House builder** from an empty plot. Sample house at £120,000 with a 20% deposit. Tap +£5, +£50, +£500 with a pause after each. Note the brick count after the £50.
+7. **House builder** at level 2, filling in.
+8. **Pete to camera,** if you are doing it: the line in reel 1, beat 4. Same spot, plain background.
+9. **Voice overs,** all three, in one go.
+
+Record at phone size, upright. Both reels we studied ran on bright backgrounds, so try Daylight first. Check the text is large enough to read at arm's length.
+
+Vault·It is a tracking and planning tool. Not regulated by the FCA. Not financial advice.
