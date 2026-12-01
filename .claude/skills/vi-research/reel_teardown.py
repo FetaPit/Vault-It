@@ -5,10 +5,16 @@ call by call makes the user approve every call. This does it in two approvals.
 
 How to run it
   Call 1 (COMPOSIO_REMOTE_WORKBENCH): paste this whole file with URLS and/or
-          HANDLES filled in. It starts a background job and returns at once.
-  Call 2 (COMPOSIO_REMOTE_BASH_TOOL), one to four minutes later:
+          HANDLES filled in, or load it from the repo's raw link and exec it.
+          It makes every connector call in that one cell, which can take up to
+          a minute, then reads the videos in the background.
+  Call 2 (COMPOSIO_REMOTE_BASH_TOOL), two to four minutes later:
           cat /tmp/teardown/report.txt
           If the last line is not DONE, wait and read it once more.
+
+The sandbox helper (run_composio_tool) only answers while a cell is running.
+Calls made from a background thread after the cell returns hang for good. That
+is why the scraping is in the foreground and only the video reading is not.
 
 Two modes, and both can run in the same job
   URLS     full teardown of each reel, judged against its own account's median
@@ -420,34 +426,53 @@ def report_for_account(d):
 
 # ---------- the job ----------
 
-def main(urls, handles, call):
+def safely(fn, label, *args):
+    """Run one scrape. A failure becomes an error line, not a dead job."""
+    try:
+        return fn(*args)
+    except Exception as e:
+        return {'handle': label, 'url': label, 'errors': ['scrape: ' + str(e)[:160]], 'account': [],
+                'followers': None, 'best': None, 'caption': '', 'transcript': ''}
+
+
+def gather(urls, handles, call):
+    """Every connector call, in parallel. Runs in the foreground of the first cell:
+    the sandbox helper only answers while a cell is running."""
+    links = [clean_url(u) for u in dict.fromkeys(urls)]
+    names = list(dict.fromkeys(h.strip().lstrip('@') for h in handles if h.strip()))
+    with ThreadPoolExecutor(8) as ex:
+        fr = [ex.submit(safely, scrape_reel, l[0], l[0], call) for l in links]
+        fa = [ex.submit(safely, scrape_account, h, h, call) for h in names]
+        return links, [f.result() for f in fr], [f.result() for f in fa]
+
+
+def finish(links, reels, accounts):
+    """Read the videos and write the report. No connector calls, so it can run in the background."""
     os.makedirs(WORK, exist_ok=True)
-    parts = []
+    parts = [report_for_reel(d) for d in reels] + [report_for_account(d) for d in accounts]
 
     def save(state):
         open(REPORT, 'w').write('\n\n'.join(parts) + '\n' + state + '\n')
 
-    save('RUNNING')
+    save('RUNNING: the numbers are in, the videos are still being read')
     try:
-        links = [clean_url(u) for u in dict.fromkeys(urls)]
-        names = list(dict.fromkeys(h.strip().lstrip('@') for h in handles if h.strip()))
-        with ThreadPoolExecutor(4) as ex:
-            reels = list(ex.map(lambda lc: scrape_reel(lc[0], call), links))
-            accounts = list(ex.map(lambda h: scrape_account(h, call), names))
         ff = ffmpeg_path()
+        i = 0
         for (url, code), d in zip(links, reels):
             if d.get('video_url'):
-                read_video(d, d.pop('video_url'), code, ff, [i * 0.25 for i in range(13)], 1)
+                read_video(d, d.pop('video_url'), code, ff, [k * 0.25 for k in range(13)], 1)
             else:
                 d['errors'].append('no video link in the post data')
-            parts.append(report_for_reel(d))
+            parts[i] = report_for_reel(d)
+            i += 1
             save('RUNNING')
         for d in accounts:
             b = d.get('best')
             if b:
                 read_video(b, b['video_url'], b['code'], ff, [0, 0.5, 1, 2, 3], 4)
                 d['errors'] += b.pop('errors', [])
-            parts.append(report_for_account(d))
+            parts[i] = report_for_account(d)
+            i += 1
             save('RUNNING')
         json.dump({'reels': reels, 'accounts': accounts}, open(os.path.join(WORK, 'data.json'), 'w'),
                   default=str)
@@ -456,7 +481,14 @@ def main(urls, handles, call):
         save('FAILED: %s\nDONE' % str(e)[:300])
 
 
+def main(urls, handles, call):
+    """The whole job in one go. Used for local tests."""
+    finish(*gather(urls, handles, call))
+
+
 if 'run_composio_tool' in globals() and (URLS or HANDLES):
-    threading.Thread(target=main, args=(URLS, HANDLES, globals()['run_composio_tool']),
-                     daemon=True).start()
-    print('started. Collect with the bash tool: cat ' + REPORT)
+    _job = gather(URLS, HANDLES, globals()['run_composio_tool'])
+    threading.Thread(target=finish, args=_job, daemon=True).start()
+    print('scraped %d reels and %d accounts. Videos are being read in the background.'
+          % (len(_job[1]), len(_job[2])))
+    print('Collect with the bash tool: cat ' + REPORT)
