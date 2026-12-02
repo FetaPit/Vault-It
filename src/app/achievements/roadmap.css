@@ -194,5 +194,6 @@
 html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
 #ov-roadmap-gate .pro-gate-overlay,#wr-pro-gate .pro-gate-overlay{position:static;inset:auto;z-index:auto;margin:0 auto 16px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center}
 .wr-count b{color:var(--text);font-weight:700}.wr-count .fr-sl{font-style:normal;color:var(--teal);font-weight:700}
+html[data-theme="light"] .wr-count .fr-sl{color:#0A7C70}   /* v0.97: same Daylight accent teal as the Overview slash */
 </style>
 </head>
