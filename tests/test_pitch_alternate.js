@@ -41,6 +41,8 @@ const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision
   ok(/Chakra Petch/.test(fonts.h2) && /Chakra Petch Figures/.test(fonts.fig) && /Syne/.test(fonts.wm), 'Chakra Petch headings, Figures on numbers, Syne on the wordmark');
   const tag = await p.evaluate(() => { const s = (c) => getComputedStyle(document.querySelector('#cover .' + c)).color; return [s('t-red'), s('t-your'), s('t-home')]; });
   ok(tag[0] === 'rgb(200, 32, 42)' && tag[1] === 'rgb(68, 192, 185)' && tag[2] === 'rgb(232, 197, 106)', 'the tagline is red, teal, gold');
+  const bg = await p.evaluate(() => ['intro', 'solution', 'market', 'ask'].map((i) => getComputedStyle(document.getElementById(i)).backgroundColor));
+  ok(bg.every((c) => c === 'rgb(255, 255, 255)'), 'content slides are on a white background (owner, 2 Dec 2026: white background, like the ElevenLabs deck): ' + bg.join(' | '));
   const text = await p.evaluate(() => document.body.innerText);
   for (const f of ['£250,000', '£16,874', 'Aug 2035', 'Aug 2034', '8.4m', '2.7m', '£5.99', '£118,270', '£429,814', '£149,822', 'About 32 months', '22 February', 'one paying subscriber', 'MVP v0.96 live', 'ISO 27001 audit-ready target']) ok(text.toLowerCase().includes(f.toLowerCase()), 'carries ' + f);
   ok(/16\s*accounts|accounts/.test(text) && />16</.test(html) && />13</.test(html) && />11</.test(html), 'counts 16, 13, 11');
