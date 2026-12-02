@@ -238,3 +238,4 @@ node tests/test_build_stamp.js  # build stamp: version.json has commit, branch, 
 - test_v096r2_debt_methods.js: v0.96 round 2 item 62 (owner, 1 Dec 2026), Avalanche = highest rate first, Snowball = smallest balance first, tie-breaks, cleared debts last, interest Avalanche <= Snowball <= minimums.
 - test_v096r2_debt_layout.js: v0.96 round 2 items 60 to 70, Debt tab at 390/820/1100 Night and Daylight: "Your plan" title, 50% method switch, Add debt below cards, floating Add debt above the feedback button, 36px purchase button, side by side interest, Daylight gold, Maximise then Delete, Flip bottom right, Maximise view, no sideways scroll.
 - test_v096r2_crypto_icon.js: v0.96 round 2 item 58, the redrawn vi-crypto symbol (currentColor, hairline variable, inside the 2 to 22 box, still used).
+node tests/test_v097_sync_banner.js  # v0.97 (Pedro, v0.96 review): the "Sign in to back up" banner never covers the Feedback button; 390/820/1100, Night and Daylight
