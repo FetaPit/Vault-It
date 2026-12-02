@@ -1,0 +1,216 @@
+<title>Harness round decisions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Share+Tech+Mono&family=Syne:wght@600;700&display=swap">
+<style>
+/* Layout: one column of question cards grouped by session, sticky progress bar. Night default, Daylight follows the viewer. */
+:root{--bg:#D3CCB4;--panel:#DAD8D0;--chip:#CDD3CE;--line:#AFC2BE;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--red:#951919;--green:#135738;--on:#FFFFFF;
+--fd:"Syne","Helvetica Neue",Arial,sans-serif;--fb:"DM Sans","Helvetica Neue",Arial,sans-serif;--fm:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080808;--panel:#080D14;--chip:#0A1A1C;--line:#15302F;--text:#E8E8E8;--muted:#9AA0A6;--teal:#44C0B9;--gold:#E8C56A;--red:#E05C5C;--green:#3ECF8E;--on:#00181A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080808;--panel:#080D14;--chip:#0A1A1C;--line:#15302F;--text:#E8E8E8;--muted:#9AA0A6;--teal:#44C0B9;--gold:#E8C56A;--red:#E05C5C;--green:#3ECF8E;--on:#00181A;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font:15px/1.55 var(--fb);margin:0;padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--fd);margin:0;text-wrap:balance}
+header{padding-top:18px}
+h1{font-size:26px}h1 b{color:var(--teal)}
+.lede{color:var(--muted);max-width:65ch;margin:6px 0 0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.prog{flex:1 1 180px;height:8px;background:var(--chip);border-radius:99px;overflow:hidden;min-width:140px}
+.prog i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.count{font:13px var(--fm);color:var(--muted)}
+.save{font:12px var(--fm);color:var(--muted)}
+.save.ok{color:var(--green)}.save.err{color:var(--red)}
+nav{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+nav a{font:12px var(--fm);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 10px;text-decoration:none}
+nav a.done{color:var(--on);background:var(--teal);border-color:var(--teal)}
+section{margin-top:28px}
+.sh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tag{font:11px var(--fm);letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.sh h2{font-size:21px}
+.sum{color:var(--muted);margin:6px 0 12px;max-width:70ch}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px}
+.q.answered{border-color:var(--teal)}
+.q h3{font-size:17px}
+.q .ctx{color:var(--muted);font-size:14px;margin:6px 0 10px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.opt input{margin-top:4px;accent-color:var(--teal);width:16px;height:16px}
+.opt b{font-weight:700}
+.rec{font:10px var(--fm);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin-top:6px;font-size:13px}
+@media(max-width:560px){.pc{grid-template-columns:1fr}}
+.pc div{min-width:0}
+.pc .p::before{content:"+ ";color:var(--green);font-weight:700}
+.pc .c::before{content:"\2212 ";color:var(--red);font-weight:700}
+.pc .p,.pc .c{color:var(--muted)}
+label.nl{display:block;font:12px var(--fm);color:var(--muted);margin-top:10px}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--text);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:4px}
+textarea{min-height:56px;resize:vertical}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.only{font:11px var(--fm);color:var(--bg);background:var(--gold);border-radius:4px;padding:1px 6px;margin-left:6px;letter-spacing:.06em;vertical-align:2px}
+footer{color:var(--muted);font-size:12px;margin-top:30px}
+.notice{background:var(--chip);border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Harness round <b>decisions</b></h1>
+  <p class="lede">Everything the five sessions need from you, one card per decision. Each option shows its upside and its cost. Pick one, add a note if you like; answers save as you go and Claude reads them back.</p>
+</header>
+<div class="bar">
+  <div class="prog" aria-hidden="true"><i id="pbar"></i></div>
+  <span class="count" id="count">0 of 0 answered</span>
+  <span class="save" id="save" aria-live="polite">Connecting</span>
+  <nav id="nav"></nav>
+</div>
+<div id="notice"></div>
+<main id="main"></main>
+<footer>Prices marked unconfirmed come from search results, not vendor pages. Nothing here is bought, installed, deployed or scheduled until you answer and Claude asks for any final yes the rules require. Not regulated by the FCA. Not financial advice.</footer>
+</div>
+
+<script>
+const S=[
+{id:'g',tag:'All sessions',title:'Ground rules',sum:'Two housekeeping calls that affect every branch from this round.',qs:[
+ {id:'g1',t:'Which branch should new work start from?',ctx:'CLAUDE.md says Pioneer_v3, but it is 1,678 commits behind brand-rollout, where the queue, skills and current functions live. Sessions A and D had to be rebased.',o:[
+  ['brand-rollout','Make brand-rollout the base and update the rule',1,['Matches where the real work is','No more rebases or stale rulebooks'],['brand-rollout also carries queue commits, so branches pick them up']],
+  ['pioneer','Bring Pioneer_v3 up to date, keep the rule',0,['Keeps the old naming everyone knows'],['A big merge job first','Two branches to keep in step from then on']],
+  ['main','Start a fresh main branch for all work',0,['Clean, standard name for new tools like Cursor and OpenCode'],['Every doc, hook and skill naming branches needs editing']]]},
+ {id:'g2',t:'Let the sessions check vendor sites?',ctx:'The cloud network blocked scaleway.com, digitalocean.com, supabase.com, resend.com, developers.cloudflare.com, opencode.ai, docs.ollama.com and lettermint.co, so many prices and API details are from search snippets.',o:[
+  ['allow','Allow those hosts on this environment',1,['Prices and API details can be confirmed against the source','One approval, used by all sessions'],['Widens what future sessions on this environment can reach']],
+  ['once','Allow them for this round, then remove',0,['Verification done, network back to tight'],['A second approval later to remove them']],
+  ['no','Keep the network as it is',0,['No change to what sessions can reach'],['Unconfirmed figures stay unconfirmed; you check vendor pages yourself']]]}
+]},
+{id:'a',tag:'Session A',title:'AI IDE and agnostic harness',sum:'Built: HARNESS.md setup steps, AGENTS.md shared rulebook with a drift test, opencode.json, LOCAL_MODELS.md. Branch claude/agnostic-harness.',qs:[
+ {id:'a1',t:'Which editor on the laptop?',only:1,ctx:'Both run the Claude Code extension and our bash hooks when the terminal is Git Bash. Cursor’s own built-in agent may ignore the Git Bash setting (forum reports), so app work stays in the Claude Code panel either way.',o:[
+  ['cursor','Cursor (Ross’s pick)',1,['Built for AI coding, can use many models','Free Hobby plan to start','Same extensions as VS Code'],['Pro is about $20 a month for heavy use','Its own agent sits outside our QC gate, so two agents to keep apart']],
+  ['vscode','VS Code',0,['Free, Microsoft backed, the most used editor','Nothing to keep apart: Claude Code is the only agent'],['No built-in multi-model agent unless you add one (Cline)']],
+  ['both','Install both, decide after a week',0,['Real comparison on your own work'],['Two setups to maintain for a week']]]},
+ {id:'a2',t:'Which model-agnostic lane beside Claude Code?',ctx:'For cheap, read-only or offline jobs. Claude Code stays the only route that ships app code.',o:[
+  ['opencode','OpenCode (terminal)',1,['Any model: Claude, Scaleway, local Ollama','Reads .claude/skills; config already written and locked to read-only','Runs on the VPS too, so phone tasks can reach it'],['Handling of our hooks and agents is unconfirmed','Another tool to learn']],
+  ['cline','Cline (VS Code or Cursor extension)',0,['Inside the editor, shows plan and diffs to approve','Any model provider'],['Not confirmed to read our .claude files','Editor only, cannot run on the VPS']],
+  ['none','None for now, Claude Code only',0,['Simplest; every rule and gate stays in force'],['No cheap or offline lane','No use for Scaleway or local models yet']]]},
+ {id:'a3',t:'How should OpenCode reach Claude?',ctx:'Using a Claude app subscription inside OpenCode is unconfirmed and may not be allowed by the terms.',o:[
+  ['apikey','Anthropic API key with a monthly spend cap',1,['Clearly allowed','Pay per use, cap stops surprises'],['A second bill beside your Claude plan']],
+  ['subscription','Try the app subscription login',0,['No extra bill if it works'],['Unconfirmed; could break or breach terms']],
+  ['noclaude','No Claude in OpenCode: Scaleway and local only',0,['Cheapest; EU-hosted or on the laptop'],['Weaker models for anything hard']]]},
+ {id:'a4',t:'Local models on the Asus',only:1,ctx:'A ZenBook Duo can run roughly 7 to 14 billion parameter models. Good for summaries, sorting and offline drafts; not for app code, money logic or 3D.',o:[
+  ['ollama','Install Ollama now',1,['Free, one command per model','OpenCode config already points at it'],['Uses disk (4 to 9 GB a model) and battery when running']],
+  ['lmstudio','Install LM Studio',0,['Friendly app with a model browser'],['Config needs a small change for OpenCode']],
+  ['wait','Wait until we pick models from your specs',0,['Right model sizes first time'],['Nothing local until then']]],
+  field:'Your specs (Settings, System, About: processor and RAM; Task Manager, Performance, GPU)'}
+]},
+{id:'b',tag:'Session B',title:'Lettermint e-mail switch',sum:'Built: one mail switch for all five senders, Resend stays default, privacy notice follows the switch, docs/LETTERMINT.md. QC passed, nothing deployed.',qs:[
+ {id:'b1',t:'Move transactional e-mail to Lettermint?',ctx:'Lettermint’s free tier looks smaller than Resend’s (about 300 a month against 3,000, unconfirmed), so at 100 users we would pay for Lettermint sooner. Resend’s daily cap of 100 bites first on a launch day.',o:[
+  ['lettermint','Yes, switch to Lettermint',1,['EU company, simpler UK GDPR story','Code is ready; switch is one setting with a rollback'],['Paid sooner at small volumes','Prices unconfirmed','DNS setup and a new account']],
+  ['resend','Stay on Resend, keep the switch ready',0,['No work now; free up to about 600 users'],['US provider','Daily cap can block sign-in codes on a busy day']],
+  ['tem','Use Scaleway Transactional Email instead',0,['EU, very cheap at volume (about €7.50 at 10,000 users, unconfirmed)','One vendor if we use Scaleway anyway'],['Not built yet; adapter needs a third provider']]]},
+ {id:'b2',t:'Session B also pushed its code to brand-rollout. Keep or revert?',ctx:'brand-rollout should get queue lines only. Nothing is live (production is release/pioneer-v2) and the change does nothing until switched on.',o:[
+  ['keep','Keep it',1,['No history rewriting','Code is reviewed and inert by default'],['Breaks the queue-only rule once']],
+  ['revert','Revert it on brand-rollout',0,['Rule kept clean'],['A revert commit, and a re-merge later']]]},
+ {id:'b3',t:'When do you set up Lettermint?',only:1,ctx:'Steps: account, DNS records in Cloudflare (list in docs/LETTERMINT.md), token in Supabase secrets, then your yes to deploy.',o:[
+  ['now','This week',1,['Ready before beta growth'],['An hour of setup']],
+  ['later','After the beta grows',0,['No cost or work yet'],['Rushed if the daily cap bites']]]}
+]},
+{id:'c',tag:'Session C',title:'Scaleway and DigitalOcean',sum:'Researched: docs/plans/infra-options.md. App stays on Cloudflare, Supabase stays. Proposed stack is about $12 a month dearer at 100 users, level at 1,000, cheaper at 10,000.',qs:[
+ {id:'c1',t:'What did Ross mean Scaleway should replace?',only:1,ctx:'Session C’s best guess is the AI model provider.',o:[
+  ['models','The AI model provider (Generative APIs)',1,['EU-hosted open models, first 1 million tokens free','Fits the agnostic lane'],['Open models are weaker than Claude on hard work']],
+  ['email','Transactional e-mail',0,['Cheap at volume'],['We just built Lettermint']],
+  ['hosting','Hosting or the database',0,['One EU vendor'],['Big migration, no clear gain; Cloudflare cutover just finished']],
+  ['ask','Not sure, I will ask Ross',0,['Right answer first time'],['Waits on Ross']]]},
+ {id:'c2',t:'Try an open model for portfolio photo reading?',ctx:'Today portfolio-vision uses Anthropic. Most of the saving at 10,000 users comes from this swap, but accuracy on money figures matters.',o:[
+  ['trial','Run a side-by-side test on sample photos',1,['Free within the trial tokens','Decide on evidence'],['Some work; only sample photos, never user data']],
+  ['keep','Keep Anthropic',0,['Known quality'],['Higher cost at scale']]]},
+ {id:'c3',t:'DigitalOcean agent runner',ctx:'An always-on box for OpenCode, scheduled checks and phone tasks. Holds no user data.',o:[
+  ['2gb','2 GB droplet, about $12 a month',1,['Enough for agents and checks','Resize up later'],['Too small for the browser test suite']],
+  ['4gb','4 GB droplet, about $24 a month',0,['Can run the Playwright tests too'],['Double the cost']],
+  ['notyet','Not yet: use Claude cloud sessions and scheduled tasks',0,['No new server to patch or secure','$0'],['Nothing runs when cloud sessions are off']]]},
+ {id:'c4',t:'How should the phone hand tasks to the runner?',ctx:'',o:[
+  ['runner','GitHub self-hosted runner',1,['Run a workflow from the GitHub app; no open ports','Results land as commits or comments'],['Setup on the VPS; jobs run in public repo context, so keep secrets scoped']],
+  ['ssh','Tailscale plus an SSH app',0,['Full control from the phone'],['You type commands on a phone','Another account to secure']],
+  ['claude','Claude app cloud sessions only',0,['Works today'],['No always-on box']]]},
+ {id:'c5',t:'Supabase Pro ($25 a month)',ctx:'Free projects pause after a week idle. Auth sends only 30 sign-ups an hour on a custom e-mail provider unless raised.',o:[
+  ['now','Upgrade now',0,['No pause risk; higher limits'],['$25 a month before revenue']],
+  ['firstpay','Upgrade at the first paying user',1,['Free until it earns'],['Pause risk if the beta goes quiet for a week']],
+  ['stay','Stay on free',0,['$0'],['Pauses and limits during launch']]]}
+]},
+{id:'d',tag:'Session D',title:'Agent HQ live status',sum:'Built: the tower reads docs/agents/status.json from GitHub every minute, glows for working, pulses gold for waiting on you, lists what waits on you. Branch claude/hq-live-rebased.',qs:[
+ {id:'d1',t:'How should status get updated?',ctx:'',o:[
+  ['both','Sessions update it and scheduled jobs too',1,['HQ stays true without you'],['More commits on brand-rollout']],
+  ['sessions','Sessions only',0,['Fewer commits'],['Jobs that run alone do not show']],
+  ['manual','Only when I ask',0,['Quiet history'],['HQ goes stale quickly']]]},
+ {id:'d2',t:'Old branch claude/hq-live',ctx:'Replaced by claude/hq-live-rebased. Deleting it needs a force or delete push.',o:[
+  ['delete','Delete it',1,['No confusion later'],['Needs your yes for the delete']],
+  ['leave','Leave it',0,['No action'],['A stale branch in the list']]]},
+ {id:'d3',t:'Who can open Agent HQ?',only:1,ctx:'It is private now. Sharing is from the page’s Share menu.',o:[
+  ['private','Just me',1,['Agent roles and plans stay private'],['Ross or Matt cannot see it']],
+  ['ross','Share with Ross',0,['Developer eyes on the setup'],['Shows internal plans']]]}
+]},
+{id:'e',tag:'Session E',title:'Automation',sum:'Built: stale-claim sweep (57 stale claims found), owner-decisions list (52 open), stack-limits report. Nothing scheduled.',qs:[
+ {id:'e1',t:'Weekly stale-claim sweep',ctx:'Flags in-progress claims older than 7 days. Read-only.',o:[
+  ['yes','Yes, weekly',1,['Keeps the queue honest'],['A small weekly run cost']],
+  ['no','No',0,['Nothing new'],['57 stale claims keep piling up']]]},
+ {id:'e2',t:'Weekly owner-decisions list',ctx:'One list of everything waiting on you, newest first.',o:[
+  ['yes','Yes, weekly',1,['One place to clear decisions'],['A small weekly run cost']],
+  ['no','No, I will ask',0,['Nothing new'],['Questions get lost across sessions']]]},
+ {id:'e3',t:'Quarterly stack-limits check',ctx:'Rechecks free tiers and costs at 100, 1,000 and 10,000 users.',o:[
+  ['yes','Yes, quarterly',1,['No surprise bills or caps'],['Needs vendor sites allowed to be accurate']],
+  ['no','No',0,['Nothing new'],['Limits found the hard way']]]},
+ {id:'e4',t:'Where should scheduled jobs run?',ctx:'GitHub Actions cannot update HQ status with its default read-only token.',o:[
+  ['claude','Claude scheduled tasks',1,['Can write status and message you','Same rules and agents as every session'],['Uses Claude usage']],
+  ['actions','GitHub Actions with write access',0,['Free minutes'],['A token that can push; more to secure']],
+  ['vps','The DigitalOcean runner',0,['Always on, any model'],['Only once the VPS exists']]]},
+ {id:'e5',t:'Extra automation (pick any)',multi:1,ctx:'',o:[
+  ['uptime','Uptime monitor on app and landing page (Sentry, connected)',1,['Know about outages first'],['Alert noise if set too tight']],
+  ['scout','Weekly talent-scout scan',1,['New tools and people found for you'],['Weekly run cost']],
+  ['deps','Monthly dependency and security check',1,['Catches known holes'],['Small run cost']]]}
+]}
+];
+const ALL=S.flatMap(s=>s.qs);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let A={},db=null;
+function render(){
+ document.getElementById('nav').innerHTML=S.map(s=>`<a href="#${s.id}" id="n-${s.id}">${esc(s.tag)}</a>`).join('');
+ document.getElementById('main').innerHTML=S.map(s=>`<section id="${s.id}"><div class="sh"><span class="tag">${esc(s.tag)}</span><h2>${esc(s.title)}</h2></div><p class="sum">${esc(s.sum)}</p>${s.qs.map(q=>`
+ <div class="q" id="q-${q.id}"><h3>${esc(q.t)}${q.only?'<span class="only">ONLY YOU</span>':''}</h3>${q.ctx?`<p class="ctx">${esc(q.ctx)}</p>`:''}
+ <div class="opts" role="${q.multi?'group':'radiogroup'}" aria-label="${esc(q.t)}">${q.o.map(o=>`<label class="opt"><input type="${q.multi?'checkbox':'radio'}" name="${q.id}" value="${o[0]}" id="${q.id}-${o[0]}"><span><b>${esc(o[1])}</b>${o[2]?'<span class="rec">Recommended</span>':''}<div class="pc"><div>${o[3].map(x=>`<div class="p">${esc(x)}</div>`).join('')}</div><div>${o[4].map(x=>`<div class="c">${esc(x)}</div>`).join('')}</div></div></span></label>`).join('')}</div>
+ ${q.field?`<label class="nl" for="${q.id}-f">${esc(q.field)}</label><input type="text" id="${q.id}-f" data-q="${q.id}" data-k="field">`:''}
+ <label class="nl" for="${q.id}-n">Note (optional)</label><textarea id="${q.id}-n" data-q="${q.id}" data-k="note"></textarea></div>`).join('')}</section>`).join('');
+}
+function paint(){
+ ALL.forEach(q=>{const a=A[q.id]||{};const sel=[].concat(a.choice||[]);
+  document.querySelectorAll(`input[name="${q.id}"]`).forEach(i=>{i.checked=sel.includes(i.value)});
+  ['note','field'].forEach(k=>{const el=document.getElementById(q.id+'-'+(k==='note'?'n':'f'));if(el&&document.activeElement!==el)el.value=a[k]||''});
+  document.getElementById('q-'+q.id).classList.toggle('answered',sel.length>0)});
+ const n=ALL.filter(q=>[].concat((A[q.id]||{}).choice||[]).length).length;
+ document.getElementById('count').textContent=`${n} of ${ALL.length} answered`;
+ document.getElementById('pbar').style.width=(n/ALL.length*100)+'%';
+ S.forEach(s=>document.getElementById('n-'+s.id).classList.toggle('done',s.qs.every(q=>[].concat((A[q.id]||{}).choice||[]).length)));
+}
+const st=(t,c)=>{const e=document.getElementById('save');e.textContent=t;e.className='save '+(c||'')};
+const LK='vi-decisions-draft';
+function local(){try{localStorage.setItem(LK,JSON.stringify(A))}catch(e){}}
+async function write(qid){
+ local();
+ if(!db){st('Saved on this device only','err');return}
+ st('Saving');
+ try{await db.collection('answers').doc(qid).set(Object.assign({},A[qid],{at:new Date().toISOString()}));st('Saved','ok')}
+ catch(e){st(e&&e.code==='not_granted'?'Read only: you cannot save here':'Not saved, try again','err')}
+}
+document.addEventListener('change',e=>{const i=e.target;if(i.name&&ALL.some(q=>q.id===i.name)){const q=ALL.find(x=>x.id===i.name);const a=A[q.id]=Object.assign({},A[q.id]);
+ a.choice=q.multi?[...document.querySelectorAll(`input[name="${q.id}"]:checked`)].map(x=>x.value):i.value;paint();write(q.id)}});
+const tmr={};
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.q)return;const id=t.dataset.q;A[id]=Object.assign({},A[id],{[t.dataset.k]:t.value});
+ clearTimeout(tmr[id]);tmr[id]=setTimeout(()=>write(id),700)});
+render();
+try{const d=JSON.parse(localStorage.getItem(LK)||'{}');if(d&&typeof d==='object')A=d}catch(e){}
+paint();
+(async()=>{
+ const to=setTimeout(()=>{if(!db)st('Saving on this device only','err')},10000);
+ try{db=await (window.claude&&window.claude.use?window.claude.use('db'):null)}catch(e){db=null}
+ if(!db){clearTimeout(to);st('Sign in to Claude to save; saving on this device only','err');return}
+ db.collection('answers').onSnapshot(snap=>{clearTimeout(to);(snap.docs||[]).forEach(d=>{const v=d.data();if(v)A[d.id]=Object.assign({},A[d.id],v)});paint();st('Saved answers loaded','ok')},
+  ()=>{clearTimeout(to);st('Could not load saved answers','err')});
+})();
+</script>

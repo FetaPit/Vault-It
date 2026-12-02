@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Vault-It · Investor deck for Matt Black</title>
+<meta name="description" content="Vault-It in eight slides: the problem, the app that answers it, who pays, where it is, and a £250,000 raise.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Share+Tech+Mono&family=Syne:wght@800&display=swap">
+<style>
+@font-face{font-family:'Chakra Petch';font-weight:700;font-style:normal;font-display:swap;src:url(pitch/fonts/chakra-petch-700.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch Figures';font-weight:700;font-style:normal;font-display:swap;src:url(pitch/fonts/chakra-petch-figures-700.woff2) format('woff2')}
+/* Brand (book of 13 to 16 Nov 2026): Chakra Petch 700 headlines, Chakra Petch Figures 700 on numbers 18 px and up, Syne on the wordmark only, DM Sans body, Share Tech Mono labels.
+   Easy to read (owner, 29 Nov 2026): body 32 px, labels 28 px, nothing smaller on the 1920 x 1080 slide. On a phone held upright the slides reflow instead of shrinking. */
+:root{color-scheme:dark;--teal:#44C0B9;--gold:#E8C56A;--red:#C8202A;--ink:#E8E8E8;--mut:#B6D8D6;--line:#15302F;
+ --pad:96px;--h1:168px;--h2:68px;--h3:40px;--lead:36px;--txt:32px;--k:28px;--foot:18px;--fig-xl:96px;--fig-l:64px;--fig-m:44px;--gap:34px}
+*{box-sizing:border-box}
+html,body{margin:0;background:#04090f;color:var(--ink);font-family:'DM Sans',Arial,sans-serif;overflow-x:hidden}
+main{max-width:1280px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+header{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px;background:rgba(4,9,15,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header b{font:800 18px 'Syne',Arial,sans-serif;color:var(--ink)}header b span{color:var(--teal)}
+header a,footer a{color:var(--gold);font:16px 'Share Tech Mono',monospace;letter-spacing:1px;text-decoration:none;border:1px solid #C9A84C;border-radius:999px;padding:11px 18px;min-height:44px;display:inline-flex;align-items:center}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+.frame>section{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(var(--s,.5));overflow:hidden;padding:72px var(--pad) 150px;display:flex;flex-direction:column;gap:var(--gap)}
+section h1,section h2,section h3,section p,section ul{margin:0}
+section h2,section h3{font-family:'Chakra Petch',Arial,sans-serif;font-weight:700;color:var(--ink);line-height:1.12}
+section h2{font-size:var(--h2)}section h3{font-size:var(--h3);line-height:1.18}
+.persona{display:flex;flex-direction:row;align-items:center;gap:30px}.persona img{display:block;flex:none;width:190px;height:190px;border-radius:30px}.kdate{position:absolute;top:22px;right:28px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.kdate .k{color:var(--gold);letter-spacing:3px}.kdate .fig{font-size:48px}.kv{display:flex;flex-direction:column;gap:4px;margin-top:auto}.kv p{display:flex;flex-direction:row;justify-content:space-between;gap:16px;font-size:32px;color:var(--mut);padding:6px 0;border-top:1px solid var(--line)}.kv b{color:var(--ink);font-weight:700}.brand{display:flex;flex-direction:row;align-items:center;gap:26px}.cover-icon{display:block;width:96px;height:96px;object-fit:contain;flex:none}.wm{font-family:'Syne',Arial,sans-serif;font-weight:800;color:var(--ink);line-height:1;margin:0}.wm span{color:var(--teal)}
+.k{font-family:'Share Tech Mono','Courier New',monospace;font-size:var(--k);letter-spacing:2px;color:var(--teal);line-height:1.3}
+.lead{font-size:var(--lead);line-height:1.34;color:var(--ink)}.txt{font-size:var(--txt);line-height:1.34;color:var(--mut)}.txt b,.lead b{color:var(--ink);font-weight:700}
+.src{font-family:'Share Tech Mono','Courier New',monospace;font-size:28px;line-height:1.3;color:#8FB7B4}
+.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:36px;letter-spacing:.5px;font-family:'Share Tech Mono','Courier New',monospace;font-size:var(--foot);line-height:1.3;color:#8FB7B4}
+.fig{font-family:'Chakra Petch Figures','Chakra Petch',Arial,sans-serif;font-weight:700;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1;text-shadow:none}
+.t-red{color:var(--red)}.t-your{color:var(--teal)}.t-home{color:var(--gold)}
+.cols{display:flex;flex-direction:row;gap:var(--gap);align-items:stretch;min-width:0}.cols>*{min-width:0}.grow{flex:1}
+.card{border:1px solid var(--line);border-radius:18px;padding:28px 32px;display:flex;flex-direction:column;gap:14px;background:rgba(6,36,42,.4)}
+.card.gold{border-color:#C9A84C;background:#12100A}.card.hot{border-color:#2A5552}
+.pt{display:flex;flex-direction:column;gap:6px;padding:0 0 0 26px;border-left:4px solid var(--teal)}.pt.g{border-color:var(--gold)}.pt.r{border-color:var(--red)}
+.row{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:24px;padding:13px 0;border-bottom:1px solid var(--line)}
+.row p:first-child{font-size:34px;color:var(--ink)}.row .fig{font-size:var(--fig-m);flex:none}
+.sam-card .fig.big{font-size:84px;white-space:nowrap}
+.chart{display:flex;flex-direction:row;gap:48px;align-items:flex-end;border-bottom:2px solid #2A5552;padding:0 12px;height:440px}
+.grp{flex:1;display:flex;flex-direction:row;gap:14px;align-items:flex-end;height:100%}
+.bw{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;height:100%;min-width:0;align-items:center}
+.bw .fig{font-size:32px;white-space:nowrap}.bw i{display:block;width:100%;border-radius:8px 8px 0 0;height:max(5px,calc(var(--v,0)*310px))}
+.base i{background:var(--teal)}.base .fig{color:var(--teal)}.best i{background:var(--gold)}
+.ph{display:none}.bw .fig em.ph{display:block;font:700 28px 'DM Sans',Arial,sans-serif;font-style:normal;color:var(--mut);margin-bottom:2px}.bw .best .fig em.ph,.bw.best .fig em.ph{color:var(--gold)}.yrs{display:flex;flex-direction:row;gap:48px;padding:10px 12px 0}.yrs>div{flex:1;display:flex;flex-direction:column;gap:4px}.yrs h3{font-size:36px}
+.key{display:flex;flex-direction:row;gap:36px;align-items:center;font-size:var(--txt);color:var(--mut)}.key span{display:flex;flex-direction:row;gap:12px;align-items:center}.key i{width:28px;height:28px;border-radius:6px;display:block}
+.ico{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:flex-end}.two{display:flex;gap:6px;height:44px}.two i{display:flex;align-items:center;justify-content:center;background:var(--teal);border-radius:8px;color:#0A1A1C;font-style:normal}.two i.b{background:var(--gold)}.two b{font:700 28px 'Chakra Petch',Arial,sans-serif}
+.pr{display:flex;flex-direction:row;gap:48px;flex:1;min-height:0}.rm{flex:0 0 720px;display:flex;flex-direction:column;gap:14px}.rm ol{list-style:none;margin:0;padding:0 0 0 30px;border-left:2px solid var(--teal);display:flex;flex-direction:column;gap:0}.rm li{position:relative;display:flex;flex-direction:row;gap:18px;font-size:28px;line-height:1.2;color:var(--mut);padding:7px 0;border-bottom:1px solid var(--line)}.rm li:last-child{border-bottom:0}.rm li::before{content:'';position:absolute;left:-39px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #080D14}.rm li b{flex:0 0 168px;font:400 28px 'Share Tech Mono',monospace;letter-spacing:1px;color:var(--gold)}.rm li span{color:var(--ink)}.rr{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}.pc{gap:12px!important}.pc .tile{padding:10px 18px}.pc .tile .fig{font-size:52px}.pc .tile b:not(.fig){font-size:34px!important}.pc .tile span{font-size:28px}.rr .pg{gap:26px 36px}.rr .pg h3{font-size:32px;line-height:1.15;color:var(--teal)}.rr .pg p{font-size:28px;line-height:1.32}.rr .pg .pt{padding-top:2px;padding-bottom:2px}.rr>.k{margin-top:-4px}
+.vi-ic{--vi-sw:1.1;width:1.1em;height:1.1em;flex:none;vertical-align:-.16em;margin-right:.35em;color:var(--teal)}.rr .pg h3 .vi-ic{width:44px;height:44px;vertical-align:-10px;margin-right:12px}
+.i3{--m:1;color:var(--gold);flex:none;display:block}.i3.off{--m:.3;color:var(--teal)}.i3 .fa{fill:currentColor;fill-opacity:calc(var(--m)*.18)}.i3 .fb{fill:currentColor;fill-opacity:calc(var(--m)*.8)}.i3 .fc{fill:currentColor;fill-opacity:calc(var(--m)*.5)}.i3{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.ico{gap:8px 10px!important;align-items:flex-end}
+.stp{display:flex;flex-direction:column;gap:10px}.stp>div{display:flex;flex-direction:row;align-items:center;gap:16px;font-size:var(--txt);color:var(--ink)}.stp i{flex:none;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font:700 30px 'Chakra Petch',Arial,sans-serif;font-style:normal;color:#0A1A1C;background:var(--teal)}.stp i.s2{background:var(--gold)}.stp span{flex:1}.stp b{font:700 32px 'Chakra Petch',Arial,sans-serif;color:var(--gold);white-space:nowrap}
+.rt{width:600px;flex:none}.bar{flex:none}.card.prof{border-color:var(--teal);background:rgba(6,36,42,.5)}.prof img{display:block;border-radius:20px;object-fit:cover}.keys{position:absolute;right:34px;bottom:70px}
+.dim .pt[data-ch="level2"]{opacity:.9}.pt[data-ch="level2"]{border-color:#2A9D96}.pt[data-ch="level2"] h3{color:#2A9D96}.eqc{border-color:#2A9D96!important}.eqc .fig{color:#2A9D96!important}
+.big2{font-size:72px}
+.tile{flex:1;border:1px solid var(--line);border-radius:18px;padding:22px 32px;background:rgba(6,36,42,.4);display:flex;flex-direction:column;gap:6px}.tile .fig{font-size:84px}.tile span{font-size:var(--txt);color:var(--mut);line-height:1.25}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px}.pg .pt{gap:4px}.pg h3{font-size:40px}.pg p{font-size:32px;line-height:1.28;color:var(--mut)}
+.fund{display:flex;flex-direction:row;align-items:baseline;gap:22px;padding:3px 0;border-bottom:1px solid var(--line)}.fund .fig{font-size:44px;width:130px;flex:none}.fund b:not(.fig){font:700 36px 'Chakra Petch',Arial,sans-serif;flex:1}.fund em{font-style:normal;font-family:'Chakra Petch Figures','Chakra Petch',sans-serif;font-weight:700;font-size:38px;color:var(--mut);flex:none}
+.bar{display:flex;flex-direction:row;height:30px;border-radius:8px;overflow:hidden;gap:4px}.bar i{display:block;height:100%}
+.ms{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px}.ms span{font:28px 'Share Tech Mono',monospace;color:var(--mut)}.ms b{font-weight:400;color:var(--gold)}
+/* slide 4: the app, filmed. Net worth tile, swipe, house builder with a preview timeline, Keys in Hand, then Delete the Mortgage */
+.demo{position:relative;flex:none;width:480px;height:900px;border-radius:56px;border:3px solid #2A5552;background:#05090f;padding:20px;box-shadow:0 0 0 8px #0A1A1C}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#04090f}
+.screen video{display:block;width:100%;height:100%;object-fit:contain;background:#04090f}
+.tl{position:absolute;left:12px;right:12px;bottom:84px;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;border:1px solid #2A5552;background:rgba(4,9,15,.88);opacity:0;transition:opacity .3s}.tl.on{opacity:1}
+.tl .labs{display:flex;flex-direction:row;justify-content:space-between;gap:10px;font:28px 'Share Tech Mono',monospace;color:var(--mut)}.tl .labs b{letter-spacing:-.5px;white-space:nowrap;font-weight:400;color:var(--gold)}.tl .labs b.on{color:#fff}
+.tl .rail{position:relative;height:14px;border-radius:7px;background:#12302F}.tl .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:7px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.tl .pin{position:absolute;top:50%;left:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--gold);border:4px solid #05090f}
+.tl .flag{position:absolute;right:-2px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:#2A5552;border:4px solid #05090f;transition:background .3s}.tl.done .flag{background:var(--gold)}
+.ach{position:absolute;left:12px;right:12px;bottom:190px;border:2px solid #C9A84C;background:#12100A;border-radius:22px;padding:16px 22px;display:flex;flex-direction:column;gap:4px;transform:translateY(40px);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.ach.on{transform:none;opacity:1}.ach .k{color:var(--gold)}.ach h3{font-size:46px}.ach .txt{font-size:28px;color:var(--mut)}
+.eqc{position:absolute;left:12px;right:12px;bottom:92px;display:flex;flex-direction:row;align-items:baseline;gap:14px;justify-content:center;padding:10px 14px;border-radius:16px;border:1px solid #C9A84C;background:rgba(18,16,10,.9);opacity:0;transition:opacity .3s}.eqc.on{opacity:1}.eqc .fig{font-size:52px}.eqc span{font-size:28px;color:var(--ink)}
+.dim .pt{opacity:.45;transition:opacity .3s}.dim .pt.on{opacity:1}
+footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monospace;color:#8FB7B4;display:flex;flex-direction:column;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* a phone held upright: the slides reflow to the screen instead of shrinking */
+@media (max-width:700px){main{padding:8px;gap:10px}.frame{border-radius:6px}header{padding:8px 10px}header a,footer a{font-size:13px;padding:8px 12px;min-height:40px}.rot{display:block!important}}
+.rot{display:none;margin:0;padding:10px 12px;border:1px solid #2A5552;border-radius:10px;background:rgba(6,36,42,.5);color:var(--mut);font:15px/1.35 'DM Sans',Arial,sans-serif}
+ @media print{@page{size:1920px 1080px;margin:0}html,body{background:#000}header,footer{display:none}main{max-width:none;margin:0;padding:0;gap:0;display:block}.frame{width:1920px;height:1080px;aspect-ratio:auto;border:0;border-radius:0;break-after:page;page-break-after:always}.frame>section{transform:none}}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p3d" viewBox="0 0 32 56"><g stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path class="fa" d="M4 54V36Q4 24 16 24V54Z"/><path class="fb" d="M16 24Q28 24 28 36V54H16Z"/><circle class="fc" cx="16" cy="11" r="8"/><path d="M11 6Q16 2 21 6" fill="none" stroke-opacity=".7"/></g></symbol><symbol id="h3d" viewBox="0 0 48 44"><g stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path class="fa" d="M5 41V24L15 12 25 24V41Z"/><path class="fb" d="M15 12L32 6 42 18 25 24Z"/><path class="fc" d="M25 24L42 18V36L25 41Z"/><path d="M11 41V31H17V41" fill="#0A1A1C" fill-opacity=".6"/></g></symbol><symbol id="vi-sparkle" viewBox="0 0 24 24"><g class="vi-k" fill="currentColor" stroke="none" fill-opacity=".42" style="fill-opacity:var(--vi-k,.42)"><path d="M10.5 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/></g><g class="vi-s" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M10.5 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/><path d="M18.5 15c.3 1.6 1 2.3 2.5 2.5-1.5.2-2.2.9-2.5 2.5-.3-1.6-1-2.3-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/></g><g class="vi-d" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="opacity:var(--vi-d,.55)"><path d="M10.5 7.6v4.8M8.1 10h4.8"/><path d="M19 3.5v2.4M17.8 4.7h2.4"/></g><g class="vi-n" fill="currentColor" stroke="none"><circle cx="4.5" cy="19" r="0.55"/></g></symbol><symbol id="vi-mortgage" viewBox="0 0 24 24"><g class="vi-f" fill="currentColor" stroke="none" fill-opacity=".14" style="fill-opacity:var(--vi-f,.14)"><path d="M5 9.6 12 4l7 5.6V20H5z"/></g><g class="vi-k" fill="currentColor" stroke="none" fill-opacity=".42" style="fill-opacity:var(--vi-k,.42)"><circle cx="9.6" cy="12.3" r="1.3"/><circle cx="14.4" cy="17.9" r="1.3"/></g><g class="vi-s" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M3 11.2 12 4l9 7.2"/><path d="M5 9.6V20h14V9.6"/><path d="M14.5 11.6l-5 7"/><circle cx="9.6" cy="12.3" r="1.3"/><circle cx="14.4" cy="17.9" r="1.3"/></g><g class="vi-d" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="opacity:var(--vi-d,.55)"><path d="M3 20h18"/><path d="M12 6.4v1.4"/></g></symbol><symbol id="vi-shield" viewBox="0 0 24 24"><g class="vi-f" fill="currentColor" stroke="none" fill-opacity=".14" style="fill-opacity:var(--vi-f,.14)"><path d="M12 2.8 19.5 5.5v6c0 4.6-3.1 8.2-7.5 9.9-4.4-1.7-7.5-5.3-7.5-9.9v-6z"/></g><g class="vi-k" fill="currentColor" stroke="none" fill-opacity=".42" style="fill-opacity:var(--vi-k,.42)"><path d="M12 5.2 17.2 7.1v4.4c0 3.3-2.1 5.9-5.2 7.3-3.1-1.4-5.2-4-5.2-7.3V7.1z"/></g><g class="vi-s" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M12 2.8 19.5 5.5v6c0 4.6-3.1 8.2-7.5 9.9-4.4-1.7-7.5-5.3-7.5-9.9v-6z"/><path d="M9.2 11.8l2 2 3.8-4"/></g><g class="vi-d" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="opacity:var(--vi-d,.55)"><path d="M12 5.2 17.2 7.1v4.4c0 3.3-2.1 5.9-5.2 7.3-3.1-1.4-5.2-4-5.2-7.3V7.1z"/></g></symbol><symbol id="vi-network" viewBox="0 0 24 24"><g class="vi-k" fill="currentColor" stroke="none" fill-opacity=".42" style="fill-opacity:var(--vi-k,.42)"><path d="M12 6.4L13.53 10.3L17.71 10.55L14.47 13.2L15.53 17.25L12 15L8.47 17.25L9.53 13.2L6.29 10.55L10.47 10.3Z"/></g><g class="vi-s" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M12 6.4L13.53 10.3L17.71 10.55L14.47 13.2L15.53 17.25L12 15L8.47 17.25L9.53 13.2L6.29 10.55L10.47 10.3Z"/></g><g class="vi-d" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="opacity:var(--vi-d,.55)"><path d="M12 2.8A9.2 9.2 0 0 1 13.6 2.94M15.15 3.35A9.2 9.2 0 0 1 16.6 4.03M17.91 4.95A9.2 9.2 0 0 1 19.05 6.09M19.97 7.4A9.2 9.2 0 0 1 20.65 8.85M21.06 10.4A9.2 9.2 0 0 1 21.2 12M21.06 13.6A9.2 9.2 0 0 1 20.65 15.15M19.97 16.6A9.2 9.2 0 0 1 19.05 17.91M17.91 19.05A9.2 9.2 0 0 1 16.6 19.97M15.15 20.65A9.2 9.2 0 0 1 13.6 21.06M12 21.2A9.2 9.2 0 0 1 10.4 21.06M8.85 20.65A9.2 9.2 0 0 1 7.4 19.97M6.09 19.05A9.2 9.2 0 0 1 4.95 17.91M4.03 16.6A9.2 9.2 0 0 1 3.35 15.15M2.94 13.6A9.2 9.2 0 0 1 2.8 12M2.94 10.4A9.2 9.2 0 0 1 3.35 8.85M4.03 7.4A9.2 9.2 0 0 1 4.95 6.09M6.09 4.95A9.2 9.2 0 0 1 7.4 4.03M8.85 3.35A9.2 9.2 0 0 1 10.4 2.94"/><circle cx="12" cy="12.4" r="1.2"/></g><g class="vi-n" fill="currentColor" stroke="none"><circle cx="20.6" cy="8.6" r="0.85"/><circle cx="3.6" cy="15.6" r="0.6"/></g></symbol><symbol id="vi-connections" viewBox="0 0 24 24"><g class="vi-f" fill="currentColor" stroke="none" fill-opacity=".14" style="fill-opacity:var(--vi-f,.14)"><circle cx="12" cy="4.6" r="2"/><circle cx="4.8" cy="18" r="2"/><circle cx="19.2" cy="18" r="2"/></g><g class="vi-k" fill="currentColor" stroke="none" fill-opacity=".42" style="fill-opacity:var(--vi-k,.42)"><circle cx="12" cy="13" r="1.6"/></g><g class="vi-s" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><circle cx="12" cy="4.6" r="2"/><circle cx="4.8" cy="18" r="2"/><circle cx="19.2" cy="18" r="2"/><circle cx="12" cy="13" r="1.6"/><path d="M12 6.6v4.8M6.5 16.9l4.1-2.9M17.5 16.9l-4.1-2.9"/></g><g class="vi-d" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="opacity:var(--vi-d,.55)"><path d="M10.6 6 5.9 16.2M13.4 6l4.7 10.2M7 18.6h10"/></g><g class="vi-n" fill="currentColor" stroke="none"><circle cx="12" cy="4.6" r="0.6"/><circle cx="4.8" cy="18" r="0.6"/><circle cx="19.2" cy="18" r="0.6"/></g></symbol><symbol id="vi-rocket" viewBox="0 0 24 24"><g class="vi-f" fill="currentColor" stroke="none" fill-opacity=".14" style="fill-opacity:var(--vi-f,.14)"><path d="M12 2.8c3 2.2 4.2 5.4 4.2 8.8v4.2H7.8v-4.2c0-3.4 1.2-6.6 4.2-8.8z"/></g><g class="vi-k" fill="currentColor" stroke="none" fill-opacity=".42" style="fill-opacity:var(--vi-k,.42)"><circle cx="12" cy="9" r="1.7"/></g><g class="vi-s" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:var(--vi-sw,1.1)"><path d="M12 2.8c3 2.2 4.2 5.4 4.2 8.8v4.2H7.8v-4.2c0-3.4 1.2-6.6 4.2-8.8z"/><path d="M7.8 12.4 5 15.2v2.7l2.8-1.4M16.2 12.4l2.8 2.8v2.7l-2.8-1.4"/><circle cx="12" cy="9" r="1.7"/><path d="M10.2 17.8 12 21.3l1.8-3.5"/></g><g class="vi-d" fill="none" stroke="currentColor" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round" opacity=".55" style="opacity:var(--vi-d,.55)"><path d="M7.8 13.6h8.4M9.6 5.6h4.8"/><path d="M3.5 6v2.2M20.5 6v2.2M4.8 3v1.4M19.2 3v1.4"/></g></symbol></svg>
+<header><b>Vault<span>-It</span> · Investor deck for Matt Black</b><a href="pitch/Vault-It-investor-deck-Nov-2026.pdf" download>DOWNLOAD THE PDF</a></header>
+<main>
+<p class="rot">Same layout as the PDF. Turn your phone sideways for a bigger view.</p>
+
+<div class="frame"><section id="cover" style="background:#080808;flex-direction:row;align-items:center;gap:80px;padding-bottom:160px">
+<video class="vid" src="pitch/house-build.mp4" poster="pitch/house-poster.jpg" aria-label="The Vault-It 3D engine building a Victorian terrace brick by brick" autoplay muted loop playsinline style="position:absolute;left:1000px;top:0;width:920px;height:1080px;object-fit:cover"></video>
+<div class="fade" style="position:absolute;left:960px;top:0;width:300px;height:1080px;background:linear-gradient(90deg,#080808 0%,rgba(8,8,8,0) 100%)"></div>
+<div class="fw" style="width:900px;flex:none;display:flex;flex-direction:column;gap:30px;min-width:0;position:relative;z-index:1">
+<p class="k">PRE-SEED · INVESTOR DECK · MATT BLACK · NOVEMBER 2026</p>
+<div class="brand"><img class="cover-icon" src="pitch/logo-mid.png" alt="Vault-It mark: a teal V inside a vault dial" width="96" height="96"><h1 class="wm" style="font-size:135px;white-space:nowrap">Vault<span>-It</span></h1></div>
+<h2 style="font-size:64px">Get out of the <span class="t-red">red</span> and into <span class="t-your">your</span> <span class="t-home">home</span>.</h2>
+<p class="lead" style="max-width:900px">Vault-It gives renters in debt one date for owning a home, and shows what brings it closer.</p>
+<div class="pt g"><p class="fig" style="font-size:var(--fig-xl)">£250,000</p><p class="k" style="color:var(--gold)">IN ORDINARY SHARES · CLOSING MARCH 2027</p></div>
+<p class="txt" style="color:var(--ink)">Pete Thickett, Founder · vault-it.co</p>
+</div>
+<p class="foot">VAULT-IT, PUBLISHED BY PT LIVE DESIGN · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="sam" style="background:#080D14;flex-direction:row;align-items:center;gap:72px">
+<div style="flex:1;display:flex;flex-direction:column;gap:20px;min-width:0">
+<p class="k">THE PROBLEM · ONE PERSON</p>
+<div class="persona"><img src="pitch/sam-persona.svg" alt="Sam, a persona drawn in the Vault-It hologram look" width="190" height="190"><h2>Sam wants a home. Nobody can tell Sam when.</h2></div>
+<div>
+<div class="row"><p>Sam, 34, rents</p><p class="fig">owes £16,874</p></div>
+<div class="row"><p>Take-home pay a month</p><p class="fig">£2,300</p></div>
+<div class="row"><p>Rent, bills and food</p><p class="fig">£1,850</p></div>
+<div class="row"><p>Minimum debt payments</p><p class="fig">£384</p></div>
+<div class="row"><p>Left after minimum payments</p><p class="fig">£66 a month</p></div>
+</div>
+<p class="txt">An example built from published UK averages, not a real customer.</p>
+</div>
+<div class="fw" style="width:780px;flex:none;display:flex;flex-direction:column;gap:22px;align-self:stretch">
+<p class="k" style="color:var(--gold)">SAM, RUN THROUGH VAULT-IT</p>
+<div class="card hot sam-card" style="flex:1;position:relative"><div class="kdate"><span class="k">KEYS DATE</span><b class="fig">AUG 2035</b></div><p class="txt" style="color:var(--ink);font-weight:700">Minimum payments only</p>
+<div class="kv"><p>Today<b>November 2026</b></p><p>Debt-free<b>August 2031</b></p><p>Time to the keys<b>8 years 9 months</b></p></div></div>
+<div class="card gold sam-card" style="flex:1;position:relative"><div class="kdate"><span class="k">KEYS DATE</span><b class="fig">AUG 2034</b></div><p class="txt" style="color:var(--ink);font-weight:700">£50 a month more</p><p class="fig" style="font-size:76px;color:var(--gold);margin-top:38px">1 year sooner</p><svg class="keys" viewBox="0 0 160 128" width="210" height="168" aria-hidden="true"><g fill="none" stroke="#E8C56A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="80" cy="34" r="26"/><circle cx="80" cy="34" r="22.5" stroke-opacity=".55"/><g transform="translate(80 56) rotate(-34)"><circle cx="0" cy="12" r="10" fill="#E8C56A" fill-opacity=".14"/><circle cx="0" cy="12" r="3.4"/><path d="M0 22V66M0 54h9M0 45h6"/></g><g transform="translate(80 56) rotate(34)"><circle cx="0" cy="12" r="10" fill="#E8C56A" fill-opacity=".14"/><circle cx="0" cy="12" r="3.4"/><path d="M0 22V66M0 54h9M0 45h6"/></g></g></svg>
+<div class="kv"><p>Time to the keys<b>7 years 9 months</b></p></div></div>
+</div>
+<p class="foot">EXAMPLE FROM PUBLISHED AVERAGES (STEPCHANGE, 2025) · DATES FROM THE VAULT-IT ENGINE, 7 NOV 2026 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="scale" style="background:#0A1A1C">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p class="k">THE PROBLEM · HOW MANY, AND WHY NOW</p>
+<h2 style="font-size:54px">Sam is not rare. Millions are where Sam is, and nobody gives them a date.</h2>
+</div>
+<div class="cols">
+<div class="card grow"><p class="fig" style="font-size:72px">8.4m</p><p class="txt" style="color:var(--ink)">UK adults need debt advice: about 1 in 7</p><div class="ico" role="img" aria-label="One person in seven highlighted"><svg class="i3 on" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg><svg class="i3 off" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg><svg class="i3 off" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg><svg class="i3 off" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg><svg class="i3 off" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg><svg class="i3 off" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg><svg class="i3 off" viewBox="0 0 32 56" width="40" height="70" aria-hidden="true"><use href="#p3d"/></svg></div><p class="txt">StepChange alone took on 163,916 new clients in 2025, about 450 a day.</p></div>
+<div class="card grow"><p class="fig" style="font-size:72px">2.7m</p><p class="txt" style="color:var(--ink)">of 4.7m private renting households in England expect to buy</p><div class="ico" role="img" aria-label="Six houses in ten highlighted, 58 per cent"><svg class="i3 on" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 on" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 on" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 on" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 on" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 on" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 off" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 off" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 off" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg><svg class="i3 off" viewBox="0 0 48 44" width="66" height="60" aria-hidden="true"><use href="#h3d"/></svg></div><p class="txt">58% of private renters say they expect to buy.</p></div>
+<div class="card gold grow" style="flex:1.15;gap:14px"><p class="k" style="color:var(--gold)">THE TYPICAL WAIT</p><p class="fig" style="font-size:72px">9 yrs 8 mths</p><p class="txt" style="color:var(--ink)">A typical renter in debt, saving £400 a month. Nobody tells them.</p>
+<div class="stp"><div><i class="s1">1</i><span>Clear £9,999 debt</span><b>2 yrs 1 mth</b></div><div><i class="s2">2</i><span>Save £36,500</span><b>7 yrs 7 mths</b></div></div>
+<div class="two" role="img" aria-label="Step one clear debt about 2 years 1 month, step two save the deposit about 7 years 7 months"><i style="flex:2.1"></i><i class="b" style="flex:7.6"></i></div>
+</div>
+</div>
+<div class="cols" style="gap:24px"><div class="card grow" style="gap:6px;padding:16px 28px"><p class="k" style="color:var(--gold)">SAM'S SUM</p><p class="txt" style="color:var(--ink)">Keys in August 2035, 8 years 9 months away. Sam is close to the typical case.</p></div><div class="card grow" style="gap:6px;padding:16px 28px"><p class="k" style="color:var(--gold)">WHY NOW</p><p class="txt" style="color:var(--ink)">From April 2029 a First Time Buyer ISA replaces the Lifetime ISA for new savers.</p></div></div>
+<p class="foot">SOURCES: MAPS 2024 · STEPCHANGE YEARBOOK 2025 · ENGLISH HOUSING SURVEY 2024-25 · TYPICAL CASE, OUR SUM, BEFORE INTEREST, 9.7 YEARS · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="solution" style="background:#080808;flex-direction:row;align-items:center;justify-content:center;gap:110px;padding-top:50px;padding-bottom:120px">
+<div class="fw" style="width:1000px;flex:none;display:flex;flex-direction:column;gap:22px">
+<p class="k">THE SOLUTION</p>
+<h2 style="font-size:64px">One live date. A home built brick by brick.</h2>
+<div class="pt r" data-ch="nav"><h3>Starts below zero</h3><p class="txt">Debt is stage 0, a starting line.</p></div>
+<div class="pt g" data-ch="timeline"><h3>One forward date</h3><p class="txt">The keys date moves with every payment.</p></div>
+<div class="pt" data-ch="build"><h3>Level 1: your deposit</h3><p class="txt">Every pound saved lays a brick in a 3D house.</p></div>
+<div class="pt" data-ch="level2"><h3>Level 2: Delete the Mortgage</h3><p class="txt">The share you own fills in real colour.</p></div>
+</div>
+<div class="demo" id="demo" data-cues='{"total":21.63,"nav":[0,6.17],"build":[6.17,10.03],"timeline":[10.03,16.37],"level2":[16.37,21.63]}' aria-label="The Vault-It app, filmed: the 3D net worth tile, a tap to the House tab, the house building as the deposit grows, the milestone timeline, then Delete the Mortgage with 33% of the house owned">
+<div class="screen"><video id="vapp" src="pitch/clip-app.mp4" poster="pitch/clip-app.jpg" muted playsinline loop preload="auto"></video>
+<div class="tl" id="tl"><div class="labs"><span>TODAY</span><b id="kd">KEYS DATE · AUG 2035</b></div><div class="rail"><div class="fill" id="tlfill"></div><i class="pin" id="tlpin"></i><i class="flag"></i></div></div>
+<div class="ach" id="ach"><p class="k">ACHIEVEMENT</p><h3>Keys in Hand</h3><p class="txt">Deposit reached. Level 2 unlocks.</p></div>
+<div class="eqc" id="eqc"><b class="fig" id="eqn">33%</b><span>of the house is yours</span></div>
+</div></div>
+<p class="foot">THE APP, FILMED, DEMO FIGURES · THE TIMELINE IS A PREVIEW · LEVEL 3 AND YOUR OWN DESIGN COME WITH PRO · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="whopays" style="background:#080D14;padding-top:52px;gap:22px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p class="k">WHO PAYS</p>
+<h2 style="font-size:50px">Sam pays £5.99 a month. Partners would pay because Sam arrives ready.</h2>
+</div>
+<div class="cols" style="gap:40px;flex:1">
+<div class="card gold" style="flex:1;gap:16px;padding:24px 36px">
+<p class="k" style="color:var(--gold)">HOW VAULT-IT WOULD TAKE A YEAR OFF SAM'S WAIT</p>
+<p class="fig" style="font-size:68px">1 year sooner</p>
+<div class="pt"><h3>1. Sam sees his progress</h3><p class="txt">Every pound saved lays a brick in his house.</p></div>
+<div class="pt"><h3>2. Sam sees his budget at work</h3><p class="txt">It shows how many bricks he can add.</p></div>
+<div class="pt"><h3>3. Sam tests £50 a month more</h3><p class="txt">Keys date: August 2035 to August 2034.</p></div>
+<div class="pt"><h3>Planned: money-saving offers</h3><p class="txt">Commission shown, never advice.</p></div>
+</div>
+<div class="card grow" style="gap:26px;padding:28px 36px">
+<p class="k">WHY PARTNERS WOULD PAY</p>
+<div class="pt" style="gap:8px"><h3 style="font-size:36px">Mortgage broker</h3><p class="fig" style="font-size:40px">£185 to £234 per completed mortgage</p><p class="txt">A buyer arrives with income, debts and deposit set out.</p></div>
+<div class="pt" style="gap:8px"><h3 style="font-size:36px">Building society</h3><p class="fig" style="font-size:40px">£10,000 to £25,000 set-up, then £1 to £3 per user a month</p><p class="txt">Meets a saver two years before a broker does.</p></div>
+<div class="pt" style="gap:8px"><h3 style="font-size:36px">Debt advice sponsor</h3><p class="fig" style="font-size:40px">About £1 per user a month</p><p class="txt">Gives a client a next step once debt is cleared.</p></div>
+</div>
+</div>
+<div class="pt r"><p class="txt" style="color:var(--ink)"><b style="color:var(--gold)">Assumptions, not contracts.</b> No partner has been approached yet. Sam's figures are entered by him, not verified.</p></div>
+<p class="foot">MORTGAGE STRATEGY, FEB 2026 · MORTGAGE BRAIN · PLUTO WHITE-LABEL PRICING · LURVO, APR 2026 · STEPCHANGE 2025 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="growth" style="background:#0A1A1C;padding-top:60px;gap:18px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p class="k">GROWTH · REVENUE, CONSUMERS AND PARTNERS TOGETHER</p>
+<h2 style="font-size:60px">The best case assumes the first pilots convert.</h2>
+</div>
+<div class="cols" style="gap:56px;align-items:flex-start">
+<div class="grow" style="display:flex;flex-direction:column;gap:12px">
+<div class="key"><span><i style="background:var(--teal)"></i>Base case revenue</span><span><i style="background:var(--gold)"></i>Best case</span></div>
+<div class="chart" role="img" aria-label="Revenue by year, base case and best case: year 1 £6,160 and £20,793, year 2 £55,068 and £141,137, year 3 £118,270 and £429,814">
+<div class="grp"><h3 class="ph">Year 1</h3><div class="bw base"><b class="fig"><em class="ph">Base </em>£6,160</b><i data-rev="base-1" data-v="6160"></i></div><div class="bw best"><b class="fig" style="color:var(--gold)"><em class="ph">Best </em>£20,793</b><i data-rev="best-1" data-v="20793"></i></div></div>
+<div class="grp"><h3 class="ph">Year 2</h3><div class="bw base"><b class="fig"><em class="ph">Base </em>£55,068</b><i data-rev="base-2" data-v="55068"></i></div><div class="bw best"><b class="fig" style="color:var(--gold)"><em class="ph">Best </em>£141,137</b><i data-rev="best-2" data-v="141137"></i></div></div>
+<div class="grp"><h3 class="ph">Year 3</h3><div class="bw base"><b class="fig"><em class="ph">Base </em>£118,270</b><i data-rev="base-3" data-v="118270"></i></div><div class="bw best"><b class="fig" style="color:var(--gold)"><em class="ph">Best </em>£429,814</b><i data-rev="best-3" data-v="429814"></i></div></div>
+</div>
+<div class="yrs">
+<div><h3>Year 1</h3><p class="txt">101 subscribers</p></div>
+<div><h3>Year 2</h3><p class="txt">318 subscribers, 833 partner-funded</p></div>
+<div><h3>Year 3</h3><p class="txt">580 subscribers, 4,500 partner-funded</p></div>
+</div>
+</div>
+<div class="card hot fw" style="width:560px;flex:none;gap:12px">
+<p class="fig big2">32 months</p><p class="txt" style="color:var(--ink)">of runway from £250,000 in the base case</p>
+<p class="fig big2" style="margin-top:10px">£429,814</p><p class="txt" style="color:var(--ink)">year 3 revenue in the best case</p>
+<p class="txt" style="margin-top:8px"><b>Base case:</b> year 3 is £118,270 of revenue against £149,822 of costs. It does not break even.</p>
+</div>
+</div>
+<p class="foot">MODEL OUTPUTS, NOT TRADING DATA (BUSINESS PLAN V3, 19 NOV 2026) · 75% OF YEAR 3 FROM PARTNERS · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="proof" style="background:#080D14;padding-top:56px;gap:20px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p class="k">WHERE IT IS · 27 NOVEMBER 2026 · PRE-REVENUE</p>
+</div>
+<div class="pr">
+<div class="rm"><p class="k" style="color:var(--gold)">ROADMAP · PLANS, NOT PROMISES</p><ol>
+<li><b>NOW</b><span>HexaTown audit and trust centre</span></li>
+<li><b>NOW</b><span>White-label engine in development for B2B licensing</span></li>
+<li><b>DEC 2026</b><span>Founding Member pre-sale opens</span></li>
+<li><b>DEC to JAN</b><span>Independent security review of live payments</span></li>
+<li><b>FEB 2027</b><span>Beta list target: 1,000</span></li>
+<li><b>EARLY 2027</b><span>Incorporate; HMRC advance assurance</span></li>
+<li><b>MAR 2027</b><span>Round targeted to close. ISO 27001 audit-ready target, not certified</span></li>
+<li><b>2027 ON</b><span>FCA route chosen before any broker referrals</span></li>
+<li><b>YEAR 1</b><span>First paid pilot, £2,500 to £5,000</span></li>
+<li><b>YEAR 1</b><span>White-label engine aims for a branded pilot live in weeks, not quarters (to be proven)</span></li>
+<li><b>APR 2029</b><span>First Time Buyer ISA replaces the Lifetime ISA</span></li>
+</ol></div>
+<div class="rr">
+<div class="cols pc">
+<div class="tile"><b class="fig">16</b><span>accounts</span></div>
+<div class="tile"><b class="fig">13</b><span>saved figures</span></div>
+<div class="tile"><b class="fig">11</b><span>waiting list</span></div>
+</div>
+<p class="k" style="color:var(--gold)">SINCE 19 NOVEMBER</p>
+<div class="pg">
+<div class="pt"><h3><svg class="vi-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-sparkle"/></svg>New brand update</h3><p>Alpha testing closed and feedback incorporated. Refined onboarding, and Daylight mode added.</p></div>
+<div class="pt"><h3><svg class="vi-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-mortgage"/></svg>Delete the Mortgage</h3><p>Delete the Mortgage mode developed and rolled out. Your equity in 3D, and how front-loaded interest works.</p></div>
+<div class="pt"><h3><svg class="vi-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-shield"/></svg>Security and trust</h3><p>Aikido.dev plan activated for security and compliance. HexaTown audit in progress. Trust centre in development.</p></div>
+<div class="pt"><h3><svg class="vi-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-network"/></svg>Marketing</h3><p>Copywriter Chris Bowser on retainer. Barclays Eagle Labs application, mentored by Malcolm MacPhee.</p></div>
+<div class="pt"><h3><svg class="vi-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-connections"/></svg>Networks</h3><p>Member of Enterprise Circle and Eligent Club. Introduction meeting, Lincoln City FC innovation accelerator.</p></div>
+<div class="pt"><h3><svg class="vi-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#vi-rocket"/></svg>Release and plans</h3><p>Production release 25 Nov. MVP v0.96 live: 3 payment plans, 30-day free trial, discounted plans until February. ISO 27001 proposal received 27 Nov.</p></div>
+</div>
+</div>
+</div>
+<p class="foot">COUNTS FROM THE VAULT-IT DATABASE, READ 27 NOV 2026 · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+<div class="frame"><section id="ask" style="background:#080D14;padding-top:56px;gap:18px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<p class="k">THE ASK</p>
+<h2 style="font-size:64px">£250,000 in ordinary shares, closing March 2027.</h2>
+</div>
+<div class="cols" style="gap:36px;align-items:stretch;flex:1;min-height:0">
+<div class="card grow" style="gap:10px;padding:20px 32px"><p class="k" style="color:var(--gold)">THE FIRST ASK · £250,000</p>
+<div class="bar" role="img" aria-label="Use of funds: 63% people, 10% marketing and partner sales, 9% security, 5% regulatory and legal, 13% running costs and contingency"><i style="width:63%;background:var(--teal)"></i><i style="width:10%;background:var(--gold)"></i><i style="width:9%;background:#8FB7B4"></i><i style="width:5%;background:var(--red)"></i><i style="width:13%;background:#D9E4E3"></i></div>
+<div>
+<div class="fund"><b class="fig" style="color:var(--teal)">63%</b><b style="color:var(--teal)">People: operations and chief engineer</b><em>£158,000</em></div>
+<div class="fund"><b class="fig" style="color:var(--gold)">10%</b><b style="color:var(--gold)">Marketing and partner sales</b><em>£25,000</em></div>
+<div class="fund"><b class="fig" style="color:#8FB7B4">9%</b><b style="color:#8FB7B4">Security</b><em>£22,000</em></div>
+<div class="fund"><b class="fig" style="color:var(--red)">5%</b><b style="color:var(--red)">Regulatory and legal</b><em>£12,000</em></div>
+<div class="fund"><b class="fig" style="color:#D9E4E3">13%</b><b style="color:#D9E4E3">Running costs and contingency</b><em>£33,000</em></div>
+</div>
+<p class="lead" style="font-weight:700;font-size:32px">It buys about 32 months in the base case. Target: three paid pilots by September 2028.</p>
+<p class="txt" style="color:var(--ink)"><b style="color:var(--gold)">From Matt:</b> capital, and founder-to-founder advice.</p>
+<p class="txt">£250,000 in ordinary shares at a valuation to be agreed with the lead investor. UK co-investors may be able to claim SEIS relief: we intend to apply for advance assurance once the company is registered. No terms are agreed yet.</p>
+</div>
+<div class="rt" style="display:flex;flex-direction:column;gap:14px">
+<div class="card gold fw" style="gap:10px;padding:20px 32px">
+<p class="k" style="color:var(--gold)">THE SECOND ASK · ONE INTRODUCTION</p>
+<h3 style="font-size:38px;line-height:1.12">A mortgage broker, a building society or a debt charity.</h3>
+<p class="k" style="margin-top:4px">SEE IT NOW</p>
+<p class="lead" style="font-family:'Share Tech Mono','Courier New',monospace;color:var(--gold);font-size:34px"><a href="https://vault-it.co/demo-a" style="color:inherit">vault-it.co/demo-a</a></p>
+</div>
+<div class="card prof" style="flex-direction:row;align-items:center;gap:26px;padding:16px 28px"><img src="pitch/founder.jpg" alt="Pete Thickett, founder of Vault-It" width="150" height="150"><div style="display:flex;flex-direction:column;gap:4px"><p class="k" style="color:var(--teal)">THE FOUNDER</p><p class="lead" style="font-weight:700;font-size:40px;line-height:1.1">Pete Thickett</p><p class="txt" style="margin:0"><a href="mailto:hello@vault-it.co" style="color:var(--gold)">hello@vault-it.co</a></p></div></div>
+<div class="card prof" style="flex-direction:column;gap:8px;padding:16px 28px"><div style="display:flex;flex-direction:row;align-items:center;gap:18px"><img src="pitch/logo-mid.png" alt="Vault-It mark: a teal V inside a vault dial" width="64" height="64" style="flex:none"><p class="wm ask-wm" style="font-size:52px;margin:0">Vault<span>-It</span></p></div>
+<p class="lead tag" style="font-family:'Chakra Petch',Arial,sans-serif;font-weight:700;font-size:32px;line-height:1.2">Get out of the <span class="t-red">red</span> and into <span class="t-your">your</span> <span class="t-home">home</span>.</p></div>
+</div>
+</div>
+<p class="foot">SUBJECT TO SEIS ADVANCE ASSURANCE FOR UK INVESTORS · PERCENTAGES ROUNDED · NOT AN OFFER OF SECURITIES · NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.</p>
+</section></div>
+
+</main>
+<footer><span>Vault-It, published by PT Live Design · Not regulated by the FCA. Not financial advice.</span><a href="pitch/Vault-It-investor-deck-Nov-2026.pdf" download>DOWNLOAD THE PDF</a></footer>
+<script>
+(function(){
+var frames=[].slice.call(document.querySelectorAll('.frame')),still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(){frames.forEach(function(f){var w=f.clientWidth;if(w)f.style.setProperty('--s',w/1920)})}
+var TOP=429814;[].forEach.call(document.querySelectorAll('[data-rev]'),function(e){e.style.setProperty('--v',(+e.dataset.v/TOP).toFixed(4))});
+/* the walkthrough on slide 4: one recording of the real app (net worth, tap to House, the build, the timeline, Delete the Mortgage); the overlays follow its cue times */
+var demo=document.getElementById('demo'),vapp=document.getElementById('vapp'),ach=document.getElementById('ach'),tl=document.getElementById('tl'),fill=document.getElementById('tlfill'),pin=document.getElementById('tlpin'),eqc=document.getElementById('eqc'),eqn=document.getElementById('eqn'),kd=document.getElementById('kd'),sol=document.getElementById('solution'),cues={};
+try{cues=JSON.parse(demo.getAttribute('data-cues'))}catch(e){}
+function inr(t,r){return !!r&&t>=r[0]&&t<r[1]}
+function setTl(p){p=Math.max(0,Math.min(1,p));fill.style.width=(p*100)+'%';pin.style.left=(p*100)+'%';tl.classList.toggle('done',p>=0.995);kd.classList.toggle('on',p>=0.995)}
+function paint(t){var b=cues.build||[0,1],l2=cues.level2||[0,1],tm=cues.timeline||[0,1];
+ var p=t<b[0]?0:Math.min(1,(t-b[0])/Math.max(.1,(b[1]-b[0]-0.8)));setTl(t>=l2[0]?1:p);
+ tl.classList.toggle('on',t>=b[0]&&t<l2[0]);ach.classList.toggle('on',t>=b[1]-0.6&&t<tm[1]);
+ var e=inr(t,l2);eqc.classList.toggle('on',e&&t>l2[0]+.4);if(e)eqn.textContent=Math.round(33*Math.min(1,(t-l2[0])/Math.max(.1,(l2[1]-l2[0]-2.2))))+'%';
+ var ch=inr(t,cues.nav)?'nav':inr(t,b)?'build':inr(t,tm)?'timeline':e?'level2':'';sol.classList.toggle('dim',!!ch);[].forEach.call(sol.querySelectorAll('.pt[data-ch]'),function(n){n.classList.toggle('on',n.getAttribute('data-ch')===ch)})}
+function tick(){paint(vapp.currentTime||0);requestAnimationFrame(tick)}
+function stillMode(){demo.classList.add('still');vapp.pause();vapp.removeAttribute('autoplay');var b=cues.build||[0,9];function at(){try{vapp.currentTime=Math.max(0,b[1]-.3)}catch(e){}paint(b[1]-.3);eqc.classList.remove('on')}if(vapp.readyState>0)at();else vapp.addEventListener('loadedmetadata',at,{once:true});vapp.addEventListener('seeked',function(){paint(b[1]-.3);ach.classList.add('on');tl.classList.add('on');setTl(1);sol.classList.remove('dim')})}
+if(still){stillMode()}else{requestAnimationFrame(tick);var io=window.IntersectionObserver&&new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var pl=vapp.play();if(pl&&pl.catch)pl.catch(function(){})}else vapp.pause()})},{threshold:.35});if(io)io.observe(demo);else{var pl=vapp.play();if(pl&&pl.catch)pl.catch(function(){})}}
+if(still)[].forEach.call(document.querySelectorAll('video.vid'),function(v){v.pause();v.removeAttribute('autoplay')});
+window.__printStill=stillMode;
+addEventListener('resize',fit);fit();
+})();
+</script></body></html>
