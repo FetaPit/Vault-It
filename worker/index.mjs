@@ -1,16 +1,17 @@
-// One Worker, two sites: app.vault-it.co → dist/app, vault-it.co → dist/landing (www redirects to the bare domain; plain http redirects to https).
+// One Worker, two sites: app.vault-it.co and demo.vault-it.co → dist/app, vault-it.co → dist/landing (www redirects to the bare domain; plain http redirects to https).
 // workers.dev preview links (Cloudflare makes one per branch) and localhost serve the app, and the landing page under /landing/;
 // any other host gets a 404. Static files come from the assets binding; this only chooses the folder, adds the security
 // headers and refuses anything but GET/HEAD. Nothing here reads cookies, bodies or user data.
 
-export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co' };
+export const HOSTS = { app: 'app.vault-it.co', demo: 'demo.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co' };
 
-// Which kind of host is this? 'www' | 'root' | 'app' | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
+// Which kind of host is this? 'www' | 'root' | 'app' | 'demo' (the same app files; the app itself opens the Sam sample there) | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
 export function hostKind(hostname) {
   const h = hostname.toLowerCase().replace(/\.$/, '');                // 'app.vault-it.co.' is the same host
   if (h === HOSTS.www) return 'www';
   if (h === HOSTS.root) return 'root';
   if (h === HOSTS.app) return 'app';
+  if (h === HOSTS.demo) return 'demo';
   if (h.endsWith('.workers.dev') || h === 'localhost' || h === '127.0.0.1') return 'preview';
   return null;
 }
@@ -24,18 +25,18 @@ export function route(hostname, pathname) {
   if (kind === 'www') return { redirect: 'https://' + HOSTS.root };
   if (!/^\/[A-Za-z0-9._~\-\/]*$/.test(pathname) || pathname.includes('//') || pathname.split('/').some((s) => s === '.' || s === '..')) return { notFound: true };
 
-  // vault-it.co/demo-a (owner, 8 Nov 2026): the live demo link. Sends the visitor into the app with the Alex Morgan sample loaded
-  // (the app reads ?demo=alex). On a preview host the app is on the same host, so it goes there instead of production.
-  if ((kind === 'root' || kind === 'preview') && /^\/(landing\/)?demo-a\/?$/.test(pathname)) return { demo: '/?demo=alex', site: kind === 'root' ? 'app' : 'preview' };
-  // app.vault-it.co/demo-a (owner, 11 Nov 2026): the same link typed on the app host opens the demo too, instead of a 404.
-  if (kind === 'app' && /^\/demo-a\/?$/.test(pathname)) return { demo: '/?demo=alex', site: 'app' };
+  // vault-it.co/demo-a and app.vault-it.co/demo-a (owner, 8 and 11 Nov 2026) are the live demo link. Since 2 Dec 2026 ("yes queue and build
+  // demo.vault-it.co") they send the visitor to https://demo.vault-it.co/, an address of its own: browser storage is per web address, so the
+  // demo there always opens the sample and can never touch anyone's own data on app.vault-it.co. On a preview host the app is on the same host,
+  // so it goes there instead (/?demo=sam, which the app reads) and a preview can be checked.
+  if ((kind === 'root' || kind === 'app' || kind === 'preview') && (kind === 'app' ? /^\/demo-a\/?$/ : /^\/(landing\/)?demo-a\/?$/).test(pathname)) return { demo: kind === 'preview' ? '/?demo=sam' : '/', site: kind === 'preview' ? 'preview' : 'demo' };
   // vault-it.co/trial (owner, 28 Nov 2026): the printed QR, vault-it.co/trial?c=<code>. Sends the visitor straight to sign-up in the app with the
   // code as ?trial=<code> (trialTarget); the app remembers it and the server decides (migration 017). On a preview host, the app on the same host.
   if ((kind === 'root' || kind === 'preview') && /^\/(landing\/)?trial\/?$/.test(pathname)) return { trial: true, site: kind === 'root' ? 'app' : 'preview' };
 
   let site, rest = pathname;
   if (kind === 'root') site = 'landing';
-  else if (kind === 'app') site = 'app';
+  else if (kind === 'app' || kind === 'demo') site = 'app';
   else if (pathname === '/landing' || pathname.startsWith('/landing/')) { site = 'landing'; rest = pathname.slice('/landing'.length) || '/'; }   // previews: landing under /landing/
   else if (/^\/pitch(-|\/)/i.test(pathname)) site = 'landing';   // previews: the pitch deck, its presenter and /pitch/ assets at the root, as on vault-it.co, so the presenter's popup and the deck's asset paths work
   else site = 'app';
@@ -114,14 +115,14 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') return withHeaders(new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }), { prod: true });
 
     const kind = hostKind(url.hostname);
-    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app')) {   // production is HTTPS only
+    if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app' || kind === 'demo')) {   // production is HTTPS only
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
     if (kind && url.pathname === '/.well-known/security.txt') return withHeaders(new Response(request.method === 'HEAD' ? null : SECURITY_TXT, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } }), { prod: kind !== 'preview' });
     const r = route(url.hostname, url.pathname);
     if (r.redirect) return withHeaders(Response.redirect(r.redirect + url.pathname + url.search, 301), { prod: true });
     if (r.trial) return withHeaders(Response.redirect((r.site === 'app' ? 'https://' + HOSTS.app : url.origin) + trialTarget(url.search), 302), { prod: true });   // 302, as the demo link
-    if (r.demo) return withHeaders(Response.redirect((r.site === 'app' ? 'https://' + HOSTS.app : url.origin) + r.demo, 302), { prod: true });   // 302: never cached by the browser, so the target can change
+    if (r.demo) return withHeaders(Response.redirect((r.site === 'demo' ? 'https://' + HOSTS.demo : url.origin) + r.demo, 302), { prod: true });   // 302: never cached by the browser, so the target can change
     if (r.notFound) return withHeaders(new Response('Not found', { status: 404 }), { prod: true });
 
     const target = new URL(r.file, url.origin);

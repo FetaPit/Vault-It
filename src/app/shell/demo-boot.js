@@ -29,7 +29,62 @@ function _viDeviceHasSavedData() {
   return false;
 }
 function _demoPut(k, v) { if (!_viKeyHasData(k)) localStorage.setItem(k, v); }   // the demo only ever fills empty keys
-function loadDemoData(force) {
+// demo.vault-it.co (owner, 2 Dec 2026): the demo link has an address of its own, so browser storage (which is per web address) there can
+// only ever hold the sample. The app itself is at app.vault-it.co, and that is where "Start with your own data", sign up and sign in go.
+var VI_DEMO_HOST = 'demo.vault-it.co', VI_APP_URL = 'https://app.vault-it.co/';
+function viOnDemoHost() { try { return String(location.hostname).toLowerCase().replace(/\.$/, '') === VI_DEMO_HOST; } catch (e) { return false; } }
+// which sample this page asks for: 'sam' on the demo address or with ?demo=sam (previews, tests), 'a' (Alex) with ?demo=alex or the launch flag
+function viDemoVariant(launch) {
+  var q = ''; try { q = new URLSearchParams(location.search).get('demo') || ''; } catch (e) {}
+  if (viOnDemoHost() || q === 'sam' || launch === 'sam') return 'sam';
+  return (q === 'alex' || launch === 'a') ? 'a' : '';
+}
+// the demo session: 24 hours, renewed when it has run out; an account's own session is never touched (only a missing or expired one)
+function _viDemoSession() {
+  try {
+    var ds = null; try { ds = JSON.parse(localStorage.getItem('vi_session') || 'null'); } catch (e) {}
+    if (!(ds && ds.email && ds.expiry > Date.now())) localStorage.setItem('vi_session', JSON.stringify({ email: 'demo@vault-it.app', expiry: Date.now() + 24 * 60 * 60 * 1000 }));
+  } catch (e) {}
+}
+// "Start with your own data" and "Sign up": the demo address sends the visitor to the app address and clears nothing here
+// (their own data belongs on app.vault-it.co; the sample on this address is left as it is). Anywhere else, as before.
+function viDemoSignUp() { if (viOnDemoHost()) return true; try { localStorage.removeItem('vi_demo_mode'); localStorage.removeItem('vi_session'); } catch (e) {} return true; }
+// Sam, the persona on slide 3 of the pitch deck (owner, 2 Dec 2026: "instead of Alex use Sams Data persona from the Deck", "Deck figures only").
+// Sam is 34, rents and wants a home. Only the deck's figures go in, each as one line, and nothing else is invented: take-home £2,300 a month,
+// rent, bills and food £1,850 a month (the deck gives one combined figure, so it stays one line), credit card £6,874 at 24.9% with a £172
+// minimum, loan £10,000 at 9.9% at £212 a month, savings £600. No house price or deposit target, no business, no other assets, no history.
+// (The debt minimum is stored as `min`, the field the Debt tab and the Journey maths read.) Tabs the deck does not cover stay empty. Same safe rules as the Alex sample: only empty keys are filled.
+function loadSamData(force) {
+  if (!force && _viDeviceHasSavedData()) return false;
+  _demoPut('vi_demo_mode', 'true');
+  if (!localStorage.getItem('vi_user')) {
+    _demoPut('vi_user', JSON.stringify({ name: 'Sam', email: 'demo@vault-it.app', joined: new Date().toISOString() }));
+  }
+  if (!localStorage.getItem('pos_ov1')) {
+    _demoPut('pos_ov1', JSON.stringify({
+      assets: [], debts: [], snapshots: [],
+      income: [{ id: 1, name: 'Take-home pay', amount: 2300, cat: 'salary' }],
+      expenses: [{ id: 2, name: 'Rent, bills and food', amount: 1850, category: 'necessity', cat: 'housing', type: 'ce' }]
+    }));
+  }
+  if (!localStorage.getItem('pos_al1')) {
+    _demoPut('pos_al1', JSON.stringify({ cashAccounts: [{ id: 1, name: 'Savings', type: 'Savings', balance: 600 }] }));
+  }
+  if (!localStorage.getItem('pos_journey')) {
+    _demoPut('pos_journey', JSON.stringify({ profile: { monthlyTakeHome: 2300 }, onboarded: true }));
+  }
+  if (!localStorage.getItem('pos_debt1')) {
+    _demoPut('pos_debt1', JSON.stringify({
+      debts: [
+        { id: 1, name: 'Credit card', balance: 6874, original: 6874, rate: 24.9, min: 172, type: 'credit', color: '#44c0b9' },
+        { id: 2, name: 'Loan', balance: 10000, original: 10000, rate: 9.9, min: 212, type: 'loan', color: '#c9a84c' }
+      ]
+    }));
+  }
+  return true;
+}
+function loadDemoData(force, variant) {
+  if (variant === 'sam') return loadSamData(force);
   // refuses on any device that holds saved data, and never writes over a key that already has something in it
   // (force: the vault-it.co/demo-a link on a browser already on the sample; _demoPut still fills empty keys only)
   if (!force && _viDeviceHasSavedData()) return false;
@@ -156,6 +211,7 @@ function loadDemoData(force) {
 }
 
 function clearDemoData() {
+  if (viOnDemoHost()) { location.href = VI_APP_URL; return; }   // the demo address: their own data starts on the app address, the sample here stays as it is
   // Full wipe (was incomplete — left pos_ov1/pos_al1/vi_user demo values behind).
   _wipeDemoData();
   location.reload();
@@ -163,8 +219,9 @@ function clearDemoData() {
 
 function initDemoMode() {
   var launch = null; try { launch = localStorage.getItem('vi_demo_launch'); } catch (e) {}
-  var viaLink = false; try { viaLink = new URLSearchParams(location.search).get('demo') === 'alex'; } catch (e) {}
-  if (launch === 'a' || viaLink) {
+  var viaLink = false; try { var _dq = new URLSearchParams(location.search).get('demo'); viaLink = _dq === 'alex' || _dq === 'sam'; } catch (e) {}
+  var variant = viDemoVariant(launch);   // 'sam' on the demo address or ?demo=sam, 'a' for Alex, '' otherwise
+  if (launch === 'a' || launch === 'sam' || viaLink) {
     // vault-it.co/demo-a. Nothing in this browser is ever removed (owner, 8 Nov 2026). The pre-paint script sets the launch flag
     // only when the browser looks empty; the saved-data check here is the one that counts. An empty browser, or one already on
     // the sample, gets the Alex Morgan sample (empty keys filled, nothing written over), a 24h demo session and one reload on a
@@ -172,12 +229,11 @@ function initDemoMode() {
     // key, gets a clean address and is told once how to see the demo.
     try { localStorage.removeItem('vi_demo_launch'); } catch (e) {}
     var onSample = localStorage.getItem('vi_demo_mode') === 'true';
-    if (launch === 'a' && (onSample || !_viDeviceHasSavedData())) {
-      if (loadDemoData(onSample)) {   // force only on the sample: _demoPut never writes over a key that already holds something
+    if (launch && (onSample || !_viDeviceHasSavedData())) {
+      if (loadDemoData(onSample, variant === 'sam' ? 'sam' : undefined)) {   // force only on the sample: _demoPut never writes over a key that already holds something
         try {
-          localStorage.setItem('vi_demo_variant', 'a');
-          var ds = null; try { ds = JSON.parse(localStorage.getItem('vi_session') || 'null'); } catch (e) {}
-          if (!(ds && ds.email && ds.expiry > Date.now())) localStorage.setItem('vi_session', JSON.stringify({ email: 'demo@vault-it.app', expiry: Date.now() + 24 * 60 * 60 * 1000 }));
+          localStorage.setItem('vi_demo_variant', variant === 'sam' ? 'sam' : 'a');
+          _viDemoSession();
         } catch (e) {}
       }
       location.replace(location.pathname);
@@ -185,11 +241,11 @@ function initDemoMode() {
     }
     // Someone's own data or sign-in lives here: keep every key, clean the address, say so once (below).
     try { sessionStorage.setItem('vi_demo_kept', '1'); } catch (e) {}
-    if (launch === 'a') { location.replace(location.pathname); return; }   // the pre-paint script hid the overlays for this load: reload so sign-in and welcome show as they should
+    if (launch) { location.replace(location.pathname); return; }   // the pre-paint script hid the overlays for this load: reload so sign-in and welcome show as they should
     try { history.replaceState({}, document.title, location.pathname); } catch (e) {}
   }
   var kept = null; try { kept = sessionStorage.getItem('vi_demo_kept'); if (kept) sessionStorage.removeItem('vi_demo_kept'); } catch (e) {}
-  if (kept) setTimeout(function () { try { showToast('You already have Vault-It on this device, so your own data was kept. To see the Alex Morgan demo, open vault-it.co/demo-a in a private window or on another device.', 9000); } catch (e) {} }, 800);
+  if (kept) setTimeout(function () { try { showToast('You already have Vault-It on this device, so your own data was kept. To see the ' + (variant === 'sam' ? 'Sam' : 'Alex Morgan') + ' demo, open ' + (variant === 'sam' ? 'demo.vault-it.co' : 'vault-it.co/demo-a') + ' in a private window or on another device.', 9000); } catch (e) {} }, 800);
   var isDemo  = localStorage.getItem('vi_demo_mode') === 'true';
   // any saved data (not just pos_ov1), a profile, a sign-in or an earlier "no thanks" means this is not an empty device
   var hasData = !isDemo && _viDeviceHasSavedData();
@@ -199,7 +255,9 @@ function initDemoMode() {
   var signedIn = !!(session && session.email && session.expiry > Date.now());
   // a visitor from the printed QR (?trial=<code>, paywall/plan-wall.js) is signing up: a blank profile, never the sample (owner, 28 Nov 2026)
   var qrVisit = false; try { qrVisit = typeof viQrTrialCode === 'function' && !!viQrTrialCode(); } catch (e) {}
-  if (!isDemo && !hasData && !signedIn && !qrVisit && loadDemoData()) {
+  var hostSam = viOnDemoHost();   // the demo address only ever opens Sam, even when the pre-paint script did not launch it
+  if (!isDemo && !hasData && !signedIn && !qrVisit && loadDemoData(false, hostSam ? 'sam' : undefined)) {
+    if (hostSam) { try { localStorage.setItem('vi_demo_variant', 'sam'); } catch (e) {} _viDemoSession(); }
     isDemo = true; try { _viBootDemo = true; } catch (e) {}   // v0.95: this page is on the sample from here on (see the setItem guard)
     // the seed lands after the app's state has loaded: read it back and redraw, so the first visit is not empty until a reload (release chat, 1 Nov)
     try { _reloadAllState(); } catch (e) {}

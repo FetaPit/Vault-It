@@ -3,6 +3,8 @@
 // populated, and a reload keeps it. A browser that already holds someone's data or a sign-in keeps every key exactly as it was
 // (owner, 8 Nov: "do not allow any wiping of data ... retention of user data if they are already registered"), opens as usual and is
 // told once how to see the demo. A browser already on the sample is topped up, never cleared. Run: node tests/test_demo_a.js
+// 2 Dec 2026: the live link vault-it.co/demo-a now goes to demo.vault-it.co and the Sam sample (tests/test_demo_sam.js). The Alex sample stays
+// available as ?demo=alex and is still what an empty browser gets on app.vault-it.co; this test keeps it exactly as it was.
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
 const APP = process.env.VI_APP || require('./lib/vi').FILE_URL;
@@ -41,7 +43,7 @@ const fresh = async (b, w, seed) => {
     { const { ctx, p, errs } = await fresh(b, w, null);
       await open(p, APP + '?demo=alex'); await clean(p);
       let ls = await read(p);
-      ok(/Alex Morgan/.test(ls.vi_user || '') && ls.vi_demo_mode === 'true' && ls.vi_demo_variant === 'a' && /demo@vault-it\.app/.test(ls.vi_session || ''), t + 'empty browser: signed in as the Alex Morgan sample in demo mode');
+      ok(/Alex Morgan/.test(ls.vi_user || '') && ls.vi_demo_mode === 'true' && ls.vi_demo_variant === 'a' && /demo@vault-it\.app/.test(ls.vi_session || '') && !/"Sam"/.test(ls.vi_user || ''), t + 'empty browser: signed in as the Alex Morgan sample in demo mode (not Sam)');
       ok(!/demo=alex/.test(p.url()), t + 'empty browser: the address is clean after the launch (' + p.url().replace(/^.*\//, '/') + ')');
       ok(!(await vis(p, 'login-overlay')) && !(await vis(p, 'welcome-overlay')) && await vis(p, 'demo-chip'), t + 'empty browser: no sign-in, no wizard, the demo chip shows');
       const d = await p.evaluate(() => ({

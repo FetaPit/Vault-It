@@ -149,6 +149,7 @@ async function initQuickLogin() {
 // (owner, 12 Nov 2026: a different e-mail on the same browser must not land in the last account). Wait for it briefly, then
 // remove whatever is left ourselves, so it holds with the network down too. This device only; other devices stay signed in.
 async function signOut() {
+  if (typeof viOnDemoHost === 'function' && viOnDemoHost()) { location.href = VI_APP_URL; return; }   // the demo address has no account: signing in or out happens at app.vault-it.co, and nothing here is cleared
   var _viaG = false; try { _viaG = localStorage.getItem(VI_AUTH_VIA) === 'google'; } catch (e) {}
   if (!confirm(_viaG ? 'Sign out? You can get back in with Google, or with your email.' : 'Sign out? You can get back in with just your email and PIN.')) return;
   localStorage.removeItem('vi_session');

@@ -1,6 +1,6 @@
 # Moving Vault-It to vault-it.co on Cloudflare — state and remaining steps
 
-Layout: **app.vault-it.co** = the app, **vault-it.co** = landing page + waitlist, **www** redirects to the bare domain, plain http redirects to https.
+Layout: **app.vault-it.co** = the app, **demo.vault-it.co** = the same app files with the Sam sample (from 2 Dec 2026, see below), **vault-it.co** = landing page + waitlist, **www** redirects to the bare domain, plain http redirects to https.
 The domain is registered at Wix; its nameservers now point at Cloudflare (zone **Active**, Free plan). One Cloudflare Worker, **`vault-it`**, serves both
 hosts (`worker/index.mjs`, `wrangler.jsonc`, site built by `tools/build_site.js` into `dist/app` and `dist/landing`).
 Browser storage is per web address, so devices start empty on the new address until the user signs in (the cloud copy restores). Photos and uploaded
@@ -83,6 +83,7 @@ and no check that the address belongs to the person typing it). Plan and reasons
    b. deploy `pin-auth`, `send-auth-email` and `waitlist-join` (all `--no-verify-jwt`);
    c. secrets: `APP_URL=https://app.vault-it.co/`, and — only once Resend shows the domain verified — `FROM_EMAIL="Vault-It <noreply@vault-it.co>"` (rollback: `onboarding@resend.dev`).
    Check with `list_migrations`, `list_edge_functions` and the advisors afterwards.
+**demo.vault-it.co (2 Dec 2026, owner: "yes queue and build demo.vault-it.co").** One more custom domain in `wrangler.jsonc`, `{ "pattern": "demo.vault-it.co", "custom_domain": true }`. Cloudflare creates the domain, its DNS record and certificate on the next `wrangler deploy` (the release), as for the other three; nothing to do by hand in the dashboard or at Wix. The Worker serves the app's own files there with the app's own headers (`tests/test_worker_demo_route.mjs`). `vault-it.co/demo-a` and `app.vault-it.co/demo-a` 302 to `https://demo.vault-it.co/`. Check after the release: `https://demo.vault-it.co/version.json` shows the new version, and the page opens as Sam in a private window. Sign-in is not offered there (the Turnstile widget stays allowed on `app.vault-it.co` only); "Start with your own data", "Sign up" and sign out go to the app address.
 3. **Release (Claude, when asked):** full test suite, create `backup/release-pioneer-v2-YYYYMMDD-HHMM`, fast-forward `release/pioneer-v2` to the tested `Pioneer_v3` commit. Workers Builds then deploys the Worker and
    creates the custom domains and their DNS records (vault-it.co and vault-it.co/sign-up then serve the new sign-up page, `docs/OFFER_AND_PRICING.md`); GitHub Pages keeps serving the old address, which now shows the "we've moved" banner. Never release before step 2: the released app calls `pin-auth` actions
    (`set`/`remove` with re-authentication, `delete`) that exist only in the new function.

@@ -23,6 +23,26 @@
     // Morgan sample: initDemoMode() fills the empty keys, opens a 24h demo session and reloads once with a clean address, so both
     // overlays are hidden before first paint. A browser that holds someone's own data keeps all of it and opens as usual;
     // initDemoMode() makes the final call with the full saved-data check and says so once.
+    // demo.vault-it.co (owner, 2 Dec 2026): the demo address has its own browser storage, so it opens the Sam sample with no query at all,
+    // and renews the 24h demo session when it has run out. ?demo=sam does the same on a preview or in a test. Never twice in 10 seconds in one
+    // tab (no reload loop if storage cannot be written).
+    var _demoQ = params.get('demo'), _demoHost = false, _samWant = false;
+    try { _demoHost = location.hostname.toLowerCase().replace(/\.$/, '') === 'demo.vault-it.co'; } catch (e) {}
+    if (!reset && (_demoQ === 'sam' || _demoHost)) {
+      var _sOwn = false, _sTried = false;
+      try {
+        var _su = JSON.parse(localStorage.getItem('vi_user') || 'null'), _ss = JSON.parse(localStorage.getItem('vi_session') || 'null');
+        var _sSample = localStorage.getItem('vi_demo_mode') === 'true';
+        if (!_sSample && ((_su && _su.email) || (_ss && _ss.email))) _sOwn = true;
+        for (var _si = 0; _si < localStorage.length && !_sOwn; _si++) { if (/^sb-.+-auth-token$/.test(localStorage.key(_si))) _sOwn = true; }
+        if (_demoQ !== 'sam' && _sSample && localStorage.getItem('vi_demo_variant') === 'sam' && _ss && _ss.email && _ss.expiry > Date.now()) _sTried = true;   // already open as Sam with a live session: nothing to do
+        var _st = +sessionStorage.getItem('vi_demo_try') || 0; if (_demoQ !== 'sam' && Date.now() - _st < 10000) _sTried = true;
+      } catch (e) { _sOwn = true; }   // storage that cannot be read is never treated as empty
+      if (!_sOwn && !_sTried) {
+        try { localStorage.setItem('vi_demo_launch', 'sam'); sessionStorage.setItem('vi_demo_try', String(Date.now())); _samWant = true; } catch (e) {}
+        document.write('<style>#login-overlay,#welcome-overlay{display:none!important}</style>');
+      }
+    }
     if (!reset && params.get('demo') === 'alex') {
       var _own = false;
       try {
@@ -66,7 +86,7 @@
     // Hide welcome overlay only for real returning users (not demo-mode visitors)
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     var isDemo = localStorage.getItem('vi_demo_mode') === 'true';
-    var demoA = localStorage.getItem('vi_demo_variant') === 'a';   // the vault-it.co/demo-a sample lands on the dashboard, not the wizard
+    var demoA = localStorage.getItem('vi_demo_variant') === 'a' || localStorage.getItem('vi_demo_variant') === 'sam';   // the vault-it.co/demo-a sample lands on the dashboard, not the wizard
     if (!reset && ((u && u.email && (u.name || (u.goal != null && u.goal !== '')) && !isDemo) || (isDemo && demoA))) {
       document.write('<style>#welcome-overlay{display:none!important}</style>');
     }
