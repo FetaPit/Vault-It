@@ -27,9 +27,15 @@ const SITE = {
             ['site/pitch-eligent/index.html', 'pitch-Eligent.html'], ['site/pitch-eligent/index.html', 'pitch-eligent.html'], ['site/pitch-eligent/presenter.html', 'pitch-Eligent-presenter.html'], ['site/pitch-eligent/presenter.html', 'pitch-eligent-presenter.html'],
             ['site/pitch-eligent/pitch/house-build.mp4', 'pitch/house-build.mp4'], ['site/pitch-eligent/pitch/house-still.jpg', 'pitch/house-still.jpg'],
             ['site/pitch-eligent/pitch/nw3d-live.js', 'pitch/nw3d-live.js'], ['site/pitch-eligent/pitch/live-nw.jpg', 'pitch/live-nw.jpg'], ['site/pitch-eligent/pitch/live-trk.jpg', 'pitch/live-trk.jpg'],
-            ['site/pitch-eligent/pitch/logo-full.png', 'pitch/logo-full.png'], ['site/pitch-eligent/pitch/logo-mid.png', 'pitch/logo-mid.png'],
+            ['site/pitch-eligent/pitch/logo-full.png', 'pitch/logo-full.png'], ['site/pitch-eligent/pitch/logo-mid.png', 'pitch/logo-mid.png'], ['site/pitch-eligent/pitch/founder.jpg', 'pitch/founder.jpg'],
             // the short follow-up deck answering an investor's four questions (owner, 8 Nov 2026): vault-it.co/pitch-Eligent-answers (and a lower-case alias)
             ['site/pitch-eligent/answers.html', 'pitch-Eligent-answers.html'], ['site/pitch-eligent/answers.html', 'pitch-eligent-answers.html'],
+            // the five-minute pitch, problem first, with the spoken script and a timer in its Notes view (owner, 19 Nov 2026): vault-it.co/pitch-Eligent-five (and a lower-case alias), with a PDF copy
+            ['site/pitch-eligent/five.html', 'pitch-Eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-eligent-five.html'], ['site/pitch-eligent/pitch/Vault-It-five-minute-deck.pdf', 'pitch/Vault-It-five-minute-deck.pdf'],
+            // the eight-slide investor deck for Matt Black in the current brand, with its self-hosted fonts and a PDF copy (owner, 27 Nov 2026): vault-it.co/pitch-Matt (and a lower-case alias)
+            ['site/pitch-eligent/matt.html', 'pitch-Matt.html'], ['site/pitch-eligent/matt.html', 'pitch-matt.html'],
+            ['site/pitch-eligent/pitch/fonts/chakra-petch-700.woff2', 'pitch/fonts/chakra-petch-700.woff2'], ['site/pitch-eligent/pitch/fonts/chakra-petch-figures-700.woff2', 'pitch/fonts/chakra-petch-figures-700.woff2'],
+            ['site/pitch-eligent/pitch/house-poster.jpg', 'pitch/house-poster.jpg'], ['site/pitch-eligent/pitch/clip-app.mp4', 'pitch/clip-app.mp4'], ['site/pitch-eligent/pitch/clip-app.jpg', 'pitch/clip-app.jpg'], ['site/pitch-eligent/pitch/sam-persona.svg', 'pitch/sam-persona.svg'], ['site/pitch-eligent/pitch/Vault-It-investor-deck-Nov-2026.pdf', 'pitch/Vault-It-investor-deck-Nov-2026.pdf'],
             // digital business card behind the printed card's QR code and NFC chip: vault-it.co/pete
             ['site/pete/index.html', 'pete.html'], ['site/pete/ptlive.png', 'pete/ptlive.png'], ['site/pete/house-corner.mp4', 'pete/house-corner.mp4'], ['site/pete/house-corner.jpg', 'pete/house-corner.jpg'], ['site/pete/pete-thickett-vault-it.vcf', 'pete/pete-thickett-vault-it.vcf'],
             // the card as a home-screen app: manifest, icons and the offline helper (served at /pete-sw.js so it can look after /pete)

@@ -1,0 +1,168 @@
+// vault-it.co/pitch-Matt: the eight-slide investor deck for Matt Black, in the current brand (owner, 27 Nov 2026), read alone, so a bit more text per slide.
+// Served through the real Worker routing from the real build. Checks: eight slides in the 19 Nov story order, the brand fonts (Chakra Petch 700 headings,
+// Chakra Petch Figures on numbers 18 px and up, Syne on the wordmark only), nothing under 24 px on the slide canvas, no em dashes, the tagline fills,
+// the FCA line on every slide, no old off-brand red, a growth chart that plots revenue, and a phone portrait view that reflows and stays readable.
+require('./lib/vi');
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process'), { pathToFileURL } = require('url');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
+const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require('os').tmpdir(), 'vaultit-pitch-matt-'));
+const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
+
+(async () => {
+  cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  const L = (f) => path.join(DIST, 'landing', f);
+  ok(fs.existsSync(L('pitch-Matt.html')) && fs.existsSync(L('pitch-matt.html')), 'the build publishes pitch-Matt.html and its lower-case alias');
+  ok(['chakra-petch-700.woff2', 'chakra-petch-figures-700.woff2'].every((f) => fs.existsSync(L('pitch/fonts/' + f))), 'the brand fonts are self-hosted with the deck');
+  ok(fs.existsSync(L('pitch/Vault-It-investor-deck-Nov-2026.pdf')), 'the PDF copy is published');
+  if (fails) { console.log('FAILURES ' + fails); process.exit(1); }
+  const { route } = await import(pathToFileURL(path.join(ROOT, 'worker', 'index.mjs')).href);
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript', '.mp4': 'video/mp4', '.woff2': 'font/woff2', '.pdf': 'application/pdf' };
+  const misses = [];
+  const srv = http.createServer((req, res) => {
+    const u = new URL(req.url, 'http://x'); const r = route('vault-it.co', u.pathname);
+    const f = r.file && path.join(DIST, r.file);
+    if (!f || !fs.existsSync(f)) { misses.push(u.pathname); res.writeHead(404); return res.end('nf'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(fs.readFileSync(f));
+  }).listen(0);
+  const BASE = 'http://127.0.0.1:' + srv.address().port;
+  const b = await chromium.launch();
+  const open = async (w, h, touch) => {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!touch });
+    const page = await ctx.newPage(); page.errs = []; page.on('pageerror', (e) => page.errs.push(e.message));
+    await page.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400); return page;
+  };
+  const html = fs.readFileSync(SRC, 'utf8');
+
+  // desktop: the 1920 x 1080 canvas
+  let p = await open(1280, 800);
+  ok((await p.locator('.frame').count()) === 8, 'exactly eight slides');
+  { const ids = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => s.id));
+    ok(ids.join() === 'cover,sam,scale,solution,whopays,growth,proof,ask', 'the 19 Nov story, in order: ' + ids); }
+  ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
+  { const each = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].filter((s) => !/NOT REGULATED BY THE FCA\. NOT FINANCIAL ADVICE\./i.test(s.innerText)).map((s) => s.id));
+    ok(each.length === 0, 'every slide carries the FCA line: ' + each); }
+  ok(!/—/.test(html), 'no em dashes');
+  ok(!/#E05C5C/i.test(html), 'the old off-brand red is gone');
+  ok(!/<script[^>]+src=|<link[^>]+href="https?:\/\/(?!fonts\.(googleapis|gstatic)\.com)/i.test(html), 'no new outside hosts (only the fonts host the other decks use)');
+  { const f = await p.evaluate(() => ({
+      h: [...document.querySelectorAll('section h1,section h2,section h3')].filter((e) => !e.classList.contains('wm')).map((e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '') + ' ' + getComputedStyle(e).fontWeight),
+      wm: [...document.querySelectorAll('.wm')].map((e) => getComputedStyle(e).fontFamily.split(',')[0].replace(/["']/g, '')),
+      body: getComputedStyle(document.querySelector('section p.lead')).fontFamily.split(',')[0].replace(/["']/g, ''),
+      chakra: document.fonts.check('700 40px "Chakra Petch"'), figs: document.fonts.check('700 40px "Chakra Petch Figures"'),
+      numsBad: [...document.querySelectorAll('.fig')].filter((e) => getComputedStyle(e).fontFamily.replace(/["']/g, '').indexOf('Chakra Petch Figures') !== 0 || getComputedStyle(e).fontWeight !== '700' || /glow|shadow/.test(getComputedStyle(e).textShadow === 'none' ? '' : 'shadow')).map((e) => e.textContent.trim()),
+      nFig: document.querySelectorAll('.fig').length }));
+    ok(f.h.length >= 8 && f.h.every((x) => x === 'Chakra Petch 700'), 'headlines are Chakra Petch 700: ' + [...new Set(f.h)]);
+    ok(f.wm.length >= 2 && f.wm.every((x) => x === 'Syne'), 'Syne only on the wordmark: ' + f.wm);
+    ok(f.body === 'DM Sans', 'body text is DM Sans: ' + f.body);
+    ok(f.chakra && f.figs, 'both Chakra Petch faces load');
+    ok(f.nFig >= 20 && f.numsBad.length === 0, 'numbers use Chakra Petch Figures 700, no glow (' + f.nFig + '): ' + f.numsBad); }
+  { const small = await p.evaluate(() => { const out = [];
+      document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg,.foot')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (own && parseFloat(getComputedStyle(e).fontSize) < 28) out.push(e.textContent.trim().slice(0, 30) + ' ' + getComputedStyle(e).fontSize); }); return out; });
+    ok(small.length === 0, 'no slide text under 28 px: ' + small.slice(0, 5)); }
+  { const t = await p.evaluate(() => document.getElementById('cover').innerHTML);
+    ok(/color:#C8202A[^>]*>red<|class="t-red"[^>]*>red</.test(t) && /t-your|color:#44C0B9[^>]*>your</.test(t) && /t-home|color:#E8C56A[^>]*>home</.test(t), 'the tagline fills: red dark red, your teal, home gold');
+    const w = await p.evaluate(() => { const e = document.querySelector('#cover .wm'); return e ? e.querySelector('span') && getComputedStyle(e.querySelector('span')).color : ''; });
+    ok(w === 'rgb(68, 192, 185)', 'the wordmark: -It is teal: ' + w); }
+  { const sam = await p.evaluate(() => document.getElementById('scale').innerText);
+    ok(/Sam/.test(sam) && /August 2035/.test(sam) && /9 yrs 8 mths/.test(sam), 'slide 3 ties its sum to Sam: ' + /Sam/.test(sam));
+    ok(/Why now/i.test(sam) && /2029/.test(sam), 'slide 3 says why now');
+    ok(/163,916/.test(sam) && /2\.7m/.test(sam) && /4\.7m/.test(sam) && /1 in 7/.test(sam) && /2 yrs 1 mth/.test(sam) && /7 yrs 7 mths/.test(sam) && /Clear £9,999 debt/.test(sam), 'slide 3 infographics: 8.4m as 1 in 7, StepChange 163,916, 2.7m of 4.7m, the 9.7 years split in two steps');
+    const g3 = await p.evaluate(() => { const s = document.getElementById('scale'); const f = s.querySelector('.foot').getBoundingClientRect().top; const last = [...s.querySelectorAll('.cols')].pop().getBoundingClientRect().bottom; return { people: s.querySelectorAll('.ico')[0].children.length, houses: s.querySelectorAll('.ico')[1].children.length, clear: last <= f + 1 }; });
+    ok(g3.people === 7 && g3.houses === 10, 'slide 3 icon rows: 7 people, 10 houses'); ok(g3.clear, 'slide 3 text clears the footer'); }
+  { const g = await p.evaluate(() => ({ bars: [...document.querySelectorAll('#growth [data-rev]')].map((e) => e.dataset.rev + ':' + Math.round(e.getBoundingClientRect().height)),
+      txt: document.getElementById('growth').innerText }));
+    ok(g.bars.length === 6, 'the growth chart plots revenue: six bars, base and best for three years: ' + g.bars);
+    const h = Object.fromEntries(g.bars.map((x) => x.split(':'))); ok(+h['best-3'] > +h['base-3'] && +h['base-3'] > +h['base-2'] && +h['base-2'] > +h['base-1'], 'bar heights follow the revenue');
+    ok(/118,270/.test(g.txt) && /429,814/.test(g.txt) && /55,068/.test(g.txt) && /6,160/.test(g.txt), 'the v3 plan figures are on the chart'); }
+  { const s4 = await p.evaluate(() => ({ t: document.getElementById('solution').innerText, vids: [...document.querySelectorAll('#demo video')].map((v) => v.getAttribute('src')), ach: !!document.querySelector('#ach h3') && document.querySelector('#ach h3').textContent, kd: !!document.getElementById('tlfill') && document.getElementById('kd').textContent, eq: document.getElementById('eqc').innerText, cues: document.getElementById('demo').getAttribute('data-cues') }));
+    ok(s4.vids.length === 1 && /pitch\/clip-app\.mp4$/.test(s4.vids[0]), 'slide 4 walkthrough: one recording of the real app: ' + s4.vids);
+    let cu = {}; try { cu = JSON.parse(s4.cues); } catch (e) {}
+    ok(['nav', 'build', 'timeline', 'level2'].every((k) => Array.isArray(cu[k]) && cu[k][1] > cu[k][0]) && cu.total > 15, 'slide 4: cue times for the net worth tap, build, timeline and Level 2 segments: ' + s4.cues);
+    ok(s4.ach === 'Keys in Hand' && /AUG 2035/.test(s4.kd), 'slide 4: timeline to the keys date and a Keys in Hand achievement');
+    ok(/Delete the Mortgage/.test(s4.t) && /33%/.test(s4.eq), 'slide 4: Delete the Mortgage mode at 33% equity');
+    // read the clip file itself: CI's Chromium has no H.264 decoder, so videoWidth is 0 there
+    let v = null; try { const o = require('child_process').execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height:format=duration', '-of', 'json', path.join(ROOT, 'site', 'pitch-eligent', 'pitch', 'clip-app.mp4')]).toString(); const j = JSON.parse(o); v = { w: j.streams[0].width, h: j.streams[0].height, d: parseFloat(j.format.duration) }; } catch (e) { v = null; }
+    if (v) ok(v.w === 390 && v.h === 844 && v.d > 15, 'slide 4: the recording is the full app screen (390 x 844): ' + JSON.stringify(v));
+    else ok(require('fs').statSync(path.join(ROOT, 'site', 'pitch-eligent', 'pitch', 'clip-app.mp4')).size > 100000, 'slide 4: the recording file is present (no ffprobe here)');
+    ok(await p.evaluate(() => !!document.getElementById('vapp')), 'slide 4: the recording element is on the slide');
+    const s5 = await p.evaluate(() => document.getElementById('whopays').innerText);
+    ok(/Sam pays £5\.99 a month/.test(s5) && /1 year sooner/i.test(s5) && /Planned: money-saving offers/.test(s5) && /never advice/.test(s5), 'slide 5: why Sam pays £5.99, a year sooner to the keys, planned offers never advice');
+    ok(/August 2034/.test(s5) && /£50 a month/.test(s5) && /Mortgage broker/.test(s5) && /Building society/.test(s5) && /Debt advice sponsor/.test(s5) && /not verified/.test(s5) && !/pay later/i.test(s5), 'slide 5: how the app saved Sam a year, why broker, building society and debt advice pay, no "pay later"'); }
+  { const ask = await p.evaluate(() => document.getElementById('ask').innerText);
+    ok(/£250,000/.test(ask) && /ordinary shares/i.test(ask) && /valuation to be agreed/i.test(ask) && /SEIS/.test(ask) && /No terms are agreed yet/.test(ask), 'the ask: plain equity, SEIS as the UK co-investor angle, no invented terms');
+    ok(/63%/.test(ask) && /10%/.test(ask) && /9%/.test(ask) && /5%/.test(ask) && /13%/.test(ask), 'use of funds 63/10/9/5/13'); }
+  { const c = await p.evaluate(() => { const cv = document.getElementById('cover'); const ic = cv.querySelector('.cover-icon'); const w = cv.querySelector('.wm'); const cx = document.createElement('canvas').getContext('2d'); const cs = getComputedStyle(w); cx.font = cs.fontWeight + ' ' + cs.fontSize + ' Syne'; const m = cx.measureText('Vault-It'); return { t: cv.innerText, icon: ic && ic.getAttribute('alt'), ih: ic && ic.getBoundingClientRect().height / (cv.getBoundingClientRect().height / 1080), ink: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, iconSrc: ic && ic.getAttribute('src'), above: ic && cv.querySelector('h2').getBoundingClientRect().top > ic.getBoundingClientRect().bottom, beside: ic && Math.abs((ic.getBoundingClientRect().top + ic.getBoundingClientRect().bottom) / 2 - (w.getBoundingClientRect().top + w.getBoundingClientRect().bottom) / 2) < 14 }; });
+    ok(/PRE-SEED/.test(c.t), 'the title slide says pre-seed');
+    ok(c.icon && /Vault-It mark/.test(c.icon) && c.above && c.beside, 'the Vault-It icon sits beside the wordmark and above the tagline');
+    ok(Math.abs(c.ih - c.ink) / c.ink < 0.04, 'the wordmark ink height matches the icon height: icon ' + c.ih.toFixed(1) + ' px, wordmark ' + c.ink.toFixed(1) + ' px'); }
+  { const s2 = await p.evaluate(() => ({ t: document.getElementById('sam').innerText, img: !!document.querySelector('#sam .persona img[src$="sam-persona.svg"]') && document.querySelector('#sam .persona img').getAttribute('alt'), kd: [...document.querySelectorAll('#sam .kdate')].map((e) => e.innerText.replace(/\s+/g, ' ')) }));
+    ok(s2.img && /Sam/.test(s2.img), 'slide 2 has a persona image for Sam');
+    ok(s2.kd.length === 2 && /KEYS DATE AUG 2035/.test(s2.kd[0]) && /KEYS DATE AUG 2034/.test(s2.kd[1]), 'slide 2: KEYS DATE at the top right of both tiles: ' + s2.kd);
+    ok(/Debt-free\s*August 2031/.test(s2.t) && /Time to the keys\s*8 years 9 months/.test(s2.t) && /Time to the keys\s*7 years 9 months/.test(s2.t), 'slide 2: the details set of keys dates'); }
+  { const f = await p.evaluate(() => [...document.querySelectorAll('.frame > section .foot')].map((e) => parseFloat(getComputedStyle(e).fontSize)));
+    ok(f.length === 8 && f.every((x) => x >= 14 && x <= 20), 'footer text is very small (14 to 20 px) on every slide: ' + f); }
+  { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
+    ok(/\b14\b/.test(pr) && /\b11\b/.test(pr) && /2 December 2026/i.test(pr) && !/\b16\b|\b13\b/.test(pr), 'slide 7 counts are dated 2 December 2026 and read from the database that day (14 accounts, 11 saved figures, 11 waiting list)');
+    ok(/Chris Bowser, retainer being agreed/.test(pr) && !/on retainer/i.test(pr), 'the copywriter line says the retainer is being agreed, not that it is signed (the agreement is not signed)');
+    ok(/HexaTown/.test(pr) && /Trust centre/i.test(pr) && /Eagle Labs/i.test(pr) && /Chris Bowser/.test(pr) && /Delete the Mortgage mode developed/.test(pr) && /mentored through Business Lincolnshire/.test(pr) && !/Malcolm|MacPhee/.test(pr) && /Aikido\.dev security scanning live; HexaTown audit being scoped; building towards ISO 27001, not certified/.test(pr) && !/complian|pen.?test|runtime protect/i.test(pr) && /Continuous security scanning with Aikido \(code, dependencies and both live sites\)/.test(pr) && /HexaTown audit being scoped/.test(pr) && !/audit in progress|plan activated/i.test(pr) && /Entrepreneurs Circle and Eligent Club/.test(pr) && /Lincoln City FC Innovation Lab \(10 Dec\)/.test(pr) && /FEB 2027\s*Founding Member pre-sale opens/i.test(pr) && /Building towards ISO 27001, not certified/.test(pr) && !/audit-ready/i.test(pr) && /FCA route chosen/.test(pr) && /White-label engine in development for B2B licensing/.test(pr) && /branded pilot live in weeks, not quarters \(to be proven\)/.test(pr) && !/\bAI\b/.test(pr) && /MVP v0\.96 live/.test(pr) && /30-day free trial/.test(pr) && /3 payment plans/.test(pr) && /Independent security review of live payments/.test(pr) && /discounted plans until February/.test(pr) && /Lincoln City FC/.test(pr) && /Entrepreneurs Circle/.test(pr) && !/Enterprise Circle/.test(pr) && /Eligent Club/.test(pr) && /Introduction meeting booked/.test(pr) && !/innovation accelerator/.test(pr) && /Alpha testing closed/.test(pr) && /Daylight mode added/.test(pr) && !/3D House Builder/.test(pr), 'slide 7 shows the progress points'); }
+  { const sam = await p.evaluate(() => document.getElementById('sam').innerText);
+    ok(/£2,300/.test(sam) && /£1,850/.test(sam) && /Minimum debt payments\s*£384/.test(sam) && /£66 a month/.test(sam) && 2300 - 1850 - 384 === 66, "Sam's sums close: 2,300 - 1,850 - 384 = 66");
+    const ask = await p.evaluate(() => document.getElementById('ask').innerText);
+    ok(/hello@vault-it\.co/.test(ask) && /From Matt:\s*capital, and founder-to-founder advice/.test(ask), 'the ask slide gives a contact address and says what we want from Matt'); }
+  ok(!/audit (complete|done|passed)/i.test(html), 'the HexaTown audit is not claimed as done');
+  await p.context().close();
+
+  // reduced motion (and the PDF): the walkthrough shows one still frame of the app with its overlays, and its text must still read 28 px or more
+  { const rc = await b.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
+    const rp = await rc.newPage(); await rp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await rp.evaluate(() => document.fonts.ready); await rp.waitForTimeout(500);
+    const r = await rp.evaluate(() => { const d = document.getElementById('demo'); const out = [];
+      d.querySelectorAll('*').forEach((e) => { if (e.closest('video')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); if (!own || !e.offsetParent) return;
+        const z = 1; const px = parseFloat(getComputedStyle(e).fontSize) * z; if (px < 28 - 0.01) out.push(e.textContent.trim().slice(0, 24) + ' ' + px.toFixed(1)); });
+      return { still: d.classList.contains('still'), bad: out }; });
+    ok(r.still, 'reduced motion shows the walkthrough still'); ok(r.bad.length === 0, 'the still walkthrough has no text under 28 px on the slide: ' + r.bad.slice(0, 4));
+    await rc.close(); }
+  // 30 Nov edits: keys on a ring, level 2 teal, base and best captions, founder and ask tiles
+  { const ec = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const ep = await ec.newPage(); await ep.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await ep.evaluate(() => document.fonts.ready);
+    const e = await ep.evaluate(() => { const q = (s) => document.querySelector(s); const vis = (el) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 20 && r.height > 20; };
+      return { keys: vis(q('#sam svg.keys')), l2: q('#solution .pt[data-ch="level2"]') && getComputedStyle(q('#solution .pt[data-ch="level2"]')).borderLeftColor, caps: [...document.querySelectorAll('#growth .bw .fig em.ph')].filter(vis).length,
+        mail: !!q('#ask a[href="mailto:hello@vault-it.co"]'), photo: vis(q('#ask .prof img[src$="founder.jpg"]')), prof: document.querySelectorAll('#ask .card.prof').length, ask2: !!q('#ask .card.gold'), icon: vis(q('#ask .card.prof .ask-wm')) && vis(q('#ask .card.prof img[src$="logo-mid.png"]')),
+        i3: [...document.querySelectorAll('#scale .ico')].map((r) => [...r.children].map((c) => { const b = c.getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); }).filter((v, i, a) => v === a[0]).length === r.children.length) };
+    });
+    ok(e.keys, 'slide 2: two gold keys on a ring'); ok(e.l2 === 'rgb(42, 157, 150)', 'slide 4: Level 2 in a deeper teal: ' + e.l2); ok(e.caps === 6, 'slide 6: Base and Best captions on all six bars: ' + e.caps);
+    ok(e.mail && e.photo, 'slide 8: founder photo and hello@ as a link'); ok(e.prof === 2 && e.ask2, 'slide 8: the second ask, the founder and the Vault-It tile are separate tiles'); ok(e.icon, 'slide 8: icon beside the wordmark');
+    ok(e.i3[0] && e.i3[1], 'slide 3: every person icon and every house icon is the same size');
+    await ec.close(); }
+  { const wc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const wp = await wc.newPage(); await wp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' });
+    const w = await wp.evaluate(() => ({ s3: document.getElementById('scale').innerText, s5: document.getElementById('whopays').innerText, s8: document.getElementById('ask').innerText }));
+    ok(/private renting households in England/.test(w.s3) && /58% of private renters/.test(w.s3) && !/6 in 10/.test(w.s3), 'slide 3: 2.7m is private renting households in England, 58% expect to buy');
+    ok(/about 32 months in the base case/.test(w.s8) && !/at least 32/.test(w.s8), 'slide 8: about 32 months, in the base case, not a guarantee');
+    ok(/Partners would pay/.test(w.s5) && /WOULD TAKE A YEAR OFF/i.test(w.s5) && !/Partners pay/.test(w.s5), 'slide 5: partner payments and the year saved are not stated as delivered');
+    await wc.close(); }
+  // print: the PDF layout must apply (an unclosed media block once swallowed it)
+  { const pc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const pp = await pc.newPage(); await pp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await pp.emulateMedia({ media: 'print' });
+    const pr2 = await pp.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => { const r = f.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
+    ok(pr2.length === 8 && pr2.every((v) => v === '1920x1080'), 'print: eight frames of 1920x1080: ' + pr2.join(' '));   const tc = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((e) => getComputedStyle(e).color));
+    ok(tc.length === 6 && tc.every((c) => c === 'rgb(68, 192, 185)'), 'slide 7 progress titles are teal: ' + tc.join(' | '));
+    const ic = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((h) => { const u = h.querySelector('svg.vi-ic use'); const r = h.querySelector('svg.vi-ic'); return u && r && r.getBoundingClientRect().width > 20 ? u.getAttribute('href') : ''; }));
+    ok(ic.length === 6 && ic.every((v) => /^#vi-/.test(v)) && new Set(ic).size === 6, 'slide 7: a brand pack icon beside each sub-title: ' + ic.join(' '));
+    await pc.close(); }
+
+  // phone portrait: the same layout as the PDF, scaled to fit (no reflow), no sideways scroll
+  p = await open(390, 844, true);
+  { const m = await p.evaluate(() => { const f = [...document.querySelectorAll('.frame')]; return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+        canvas: [...document.querySelectorAll('.frame > section')].map((s) => s.offsetWidth + 'x' + s.offsetHeight),
+        ratio: f.map((e) => { const r = e.getBoundingClientRect(); return +(r.width / r.height).toFixed(2); }),
+        scale: [...document.querySelectorAll('.frame > section')].map((s) => +(s.getBoundingClientRect().width / 1920).toFixed(3)), fw: f.map((e) => Math.round(e.getBoundingClientRect().width)), hint: getComputedStyle(document.querySelector('.rot')).display }; });
+    ok(m.sw <= m.cw, 'phone portrait: no sideways scroll (' + m.sw + ' vs ' + m.cw + ')');
+    ok(m.canvas.length === 8 && m.canvas.every((v) => v === '1920x1080'), 'phone portrait: every slide keeps the PDF layout, a 1920 x 1080 canvas: ' + m.canvas.join(' '));
+    ok(m.ratio.every((r) => Math.abs(r - 1.78) < 0.03) && m.scale.every((s, i) => Math.abs(s - m.fw[i] / 1920) < 0.01), 'phone portrait: each slide is the PDF page scaled to fit the width');
+    ok(m.hint === 'block', 'phone portrait: a hint to turn the phone sideways'); }
+  ok(p.errs.length === 0, 'no page errors on the phone: ' + p.errs.join(' | '));
+  await p.context().close();
+
+  ok(misses.length === 0, 'every file the deck asks for is served: ' + misses);
+  await b.close(); srv.close();
+  console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
+})();
