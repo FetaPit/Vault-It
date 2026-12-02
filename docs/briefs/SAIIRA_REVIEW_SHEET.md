@@ -1,6 +1,6 @@
 # Vault-It: numbers and ask, for review (Dec 2026)
 
-For Nausheen, ahead of Saturday 5 Dec. Covers the Matt Black deck and the Alternate deck. Plans and model outputs, not trading data. Not regulated by the FCA. Not financial advice.
+For Saiira (also Nausheen), ahead of Saturday 5 Dec. Covers the Matt Black deck and the Alternate deck. Plans and model outputs, not trading data. Not regulated by the FCA. Not financial advice.
 
 ## The ask
 - £250,000 in ordinary shares, closing March 2027. Valuation to be agreed with the lead investor (none found yet). No terms agreed.
