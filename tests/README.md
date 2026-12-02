@@ -242,3 +242,4 @@ node tests/test_v097_sync_banner.js  # v0.97 (Pedro, v0.96 review): the "Sign in
 node tests/test_v097_deposit_name.js  # v0.97: the Deposit account tile shows a long bank name in full (wraps, no ellipsis) from 390 to 1100 px; tiles stack up to 599 px
 node tests/test_v097_still_note.js  # v0.97: the House Builder still-picture footnote (WebGL off) stays clear of the fixed tab bar at 390 and 412 px
 node tests/test_v097_figure_glow.js  # v0.97 (Pedro nit a): Overview, Debt and Entrepreneur figures (.ov-kpi-val) have no text-shadow, Night and Daylight, 390 and 1100
+node tests/test_v097_type_floor.js  # v0.97 (Pedro nit b): no visible text under the 10.5 px floor on the seven tabs and the footer, Night and Daylight, 390 and 1100

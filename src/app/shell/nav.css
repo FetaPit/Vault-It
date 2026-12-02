@@ -44,7 +44,7 @@ html #assets-page .subtab-btn .vi-ic.sti{opacity:1!important;flex:none}
 
 @keyframes vi-tabglow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 4px currentColor)}}
 html #topnav .tab-btn:focus-visible{outline:2px solid var(--tc)!important;outline-offset:2px}
-#topnav .vi-usp,#topnav .vi-pro{position:absolute;top:1px;right:2px;padding:1px 4px;border-radius:3px;font:800 9px/1.2 var(--font-display);letter-spacing:.08em;animation:none!important;display:inline-block!important}
+#topnav .vi-usp,#topnav .vi-pro{position:absolute;top:1px;right:2px;padding:1px 4px;border-radius:3px;font:800 10.5px/1.2 var(--font-display);letter-spacing:.08em;animation:none!important;display:inline-block!important}
 #topnav .vi-usp{background:var(--goldf);color:var(--on-gold)}
 #topnav .vi-pro{background:rgb(var(--orange-rgb) / .16);color:var(--orange);border:1px solid rgb(var(--orange-rgb) / .5)}
 /* v0.8 type scale, Pedro review 1: a badge never sits on its tab's icon or label (it sits on the tab's top edge, above both) */

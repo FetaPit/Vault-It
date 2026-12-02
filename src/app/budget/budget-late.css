@@ -9,7 +9,7 @@
 /* the net worth tile's foot: History, Goals, Snapshots bottom right, each panel opens under the chart at full tile width (owner, 2 Nov; Pedro's v0.8 spec E) */
 .nw-more{margin-top:10px}
 .nw-more .nw-more-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
-.nw-more-btns button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 8px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--muted);font:700 10px/1 'Chakra Petch',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.nw-more-btns button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 8px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--muted);font:700 10.5px/1 'Chakra Petch',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .nw-more-btns button .vi-ic{width:14px;height:14px}
 .nw-more-btns button .nw-more-chev{width:12px;height:12px;transition:transform .2s}
 .nw-more-btns button[aria-expanded="true"]{border-color:var(--teal);color:var(--teal)}
@@ -68,7 +68,7 @@
 .bd-tile.folded .bd-tile-hd{border-bottom-color:transparent}
 .bd-tile-ic{flex:none;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--t);background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .bd-tile-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.bd-tile-tt b{font:800 .77rem/1.25 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t);text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* two lines at most, never under the amount (owner, 2 Nov, v0.8) */
+.bd-tile-tt b{font:800 max(.77rem,10.5px)/1.25 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t);text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* two lines at most, never under the amount (owner, 2 Nov, v0.8) */
 .bd-tile-tt em{font:normal max(.56rem,var(--vi-fs-2)) 'DM Sans',sans-serif;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-tile-sum{flex:none;display:flex;flex-direction:column;align-items:flex-end;font:700 .92rem 'Share Tech Mono',monospace;color:var(--tx);white-space:nowrap}
 .bd-tile-sum small{font:max(.5rem,var(--vi-fs-1))/1.2 'Share Tech Mono',monospace;color:var(--t3);font-weight:400;white-space:normal;max-width:7ch;text-align:right}

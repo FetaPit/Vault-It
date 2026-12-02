@@ -15,5 +15,5 @@
 .auth-sub{font-family:var(--font-body)!important;font-size:max(.72rem,var(--vi-fs-3))!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important;margin-top:4px}
 .auth-footer{color:var(--muted)!important;opacity:1!important;font-size:max(.5rem,var(--vi-fs-1))!important;letter-spacing:.04em!important;text-transform:none!important}
 .vi-fca{color:var(--muted);font-family:var(--font-body);font-size:max(.5rem,11px);letter-spacing:0;text-transform:none;margin-left:6px;white-space:nowrap}
-.vi-disc{color:var(--muted);font-family:var(--font-body);font-size:max(.5rem,10px);line-height:1.35;letter-spacing:0;text-transform:none;flex:1 1 100%;margin-top:1px}
+.vi-disc{color:var(--muted);font-family:var(--font-body);font-size:max(.5rem,10.5px);line-height:1.35;letter-spacing:0;text-transform:none;flex:1 1 100%;margin-top:1px}
 </style>

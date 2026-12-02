@@ -46,7 +46,7 @@ const OFF = ':root{--vi-fs-0:0px!important;--vi-fs-1:0px!important;--vi-fs-2:0px
   }
   ok(bare.length === 0, `source: every font-size under .81rem / 10.5px has a floor (${bare.length} without)` + (bare.length ? '\n        ' + bare.slice(0, 6).join('\n        ') : ''));
   ok(wrong.length === 0, `source: each floor matches its source size tier (${wrong.length} wrong)` + (wrong.length ? ' ' + wrong.slice(0, 4).join(' ') : ''));
-  ok(/--vi-fs-1:10\.5px;--vi-fs-2:11\.5px;--vi-fs-3:12\.5px/.test(src) && /--vi-fs-0:10px/.test(src), 'source: floor tokens 10 / 10.5 / 11.5 / 12.5 px');
+  ok(/--vi-fs-1:10\.5px;--vi-fs-2:11\.5px;--vi-fs-3:12\.5px/.test(src) && /--vi-fs-0:10\.5px/.test(src), 'source: floor tokens 10.5 / 10.5 / 11.5 / 12.5 px');
   ok(!/--vi-scale:1\.15/.test(src), 'source: no root bump');
 }
 
