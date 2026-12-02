@@ -128,6 +128,29 @@ Do not quote any of these prices or dates on the trust page or to investors as f
 
 Rough elapsed time for a small team is months, not weeks. Get a certification body quote before promising anyone a date.
 
+## Aikido (added 2 Dec 2026, owner-approved via the coordinator)
+
+Full research with links: `docs/plans/2026-12-aikido-security-compliance.md` (checked 2 Dec 2026). Aikido evidences technical controls only (22 ISO 27001:2022 Annex A controls, SBOM, audit PDF, AI pentest report). It writes no policies, DPIA or MSA, certifies nothing and has no customer trust page. Prices are USD as shown on [aikido.dev/pricing](https://www.aikido.dev/pricing), 2 Dec 2026.
+
+| Step | When | Aikido's part | Aikido cost | Source |
+|---|---|---|---|---|
+| 1 | Now to mid Dec 2026 | Point Aikido at `release/pioneer-v2` (it scans `main`). Keep the Pro trial. Fix findings, export one Security Audit Report. Apply for the startup discount. | $0 on trial | [pricing](https://www.aikido.dev/pricing) |
+| 2 | Early Jan 2027 | Trial ends: Basic ($300 a month for 10 users, up to 30% off) or stay on Developer (free, 2 users). Check in the app which plan unlocks Reports then Compliance first. | $0 to $300 a month | [pricing](https://www.aikido.dev/pricing) |
+| 3 | Jan to Feb 2027 | Optional Aikido AI pentest on a test copy, then HexaTown's human test for independent sign-off. | From £40, typical £3,000 (Standard) | [pentest pricing](https://help.aikido.dev/pentests/pentest-pricing.md) |
+| 4 | By March 2027 SEIS close | Trust page v1 with the approved wording below; Security Audit Report and SBOM on request. | Included | [audit evidence](https://help.aikido.dev/compliance-and-reporting/soc-2-and-iso-27001-audit-evidence.md) |
+| 5 | Mar to Oct 2027 | ISMS with Citation or Vanta; monthly Aikido compliance report kept as evidence; Stage 1 and 2 audit in October, handing over Aikido evidence. | Basic ongoing: about $3,000 list from Jan, about $2,100 with full discount | [pricing](https://www.aikido.dev/pricing) |
+
+Approved public wording (deck and trust page):
+> "We scan our code, dependencies, secrets and public sites for security issues with an independent security platform, and fix findings against set deadlines. We are building towards ISO 27001. We are not certified."
+
+Never say, until each is true and evidenced:
+- "ISO 27001 compliant", "certified", "audited" or "SOC 2".
+- "Penetration tested" (until HexaTown or an Aikido pentest report exists).
+- "Continuous monitoring" (the free tier rescans every 3 days; confirm the rate on our plan).
+- "Runtime protection" or "firewall" (Zen is not confirmed for Deno or Cloudflare Workers).
+- "Cyber Essentials ready" or "Vanta integrated".
+- Any Aikido logo, certificate or "Aikido verified".
+
 ## Decisions for the owner
 
 1. Confirm MSA means master services agreement.
