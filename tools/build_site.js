@@ -24,6 +24,8 @@ const SITE = {
             ['site/pitch-eligent/five.html', 'pitch-Eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-eligent-five.html'], ['site/pitch-eligent/pitch/Vault-It-five-minute-pitch-Dec-2026.pdf', 'pitch/Vault-It-five-minute-pitch-Dec-2026.pdf'],
             // the eight-slide investor deck for Matt Black in the current brand, with its self-hosted fonts and a PDF copy (owner, 27 Nov 2026): vault-it.co/pitch-Matt (and a lower-case alias)
             ['site/pitch-eligent/matt.html', 'pitch-Matt.html'], ['site/pitch-eligent/matt.html', 'pitch-matt.html'],
+            // the Vault-It Alternate deck: the pre-seed story in sixteen short slides, with a PDF copy (owner, 2 Dec 2026): vault-it.co/pitch-Alternate (and a lower-case alias)
+            ['site/pitch-eligent/alternate.html', 'pitch-Alternate.html'], ['site/pitch-eligent/alternate.html', 'pitch-alternate.html'], ['site/pitch-eligent/pitch/Vault-It-alternate-deck-Dec-2026.pdf', 'pitch/Vault-It-alternate-deck-Dec-2026.pdf'],
             ['site/pitch-eligent/pitch/fonts/chakra-petch-700.woff2', 'pitch/fonts/chakra-petch-700.woff2'], ['site/pitch-eligent/pitch/fonts/chakra-petch-figures-700.woff2', 'pitch/fonts/chakra-petch-figures-700.woff2'],
             ['site/pitch-eligent/pitch/house-poster.jpg', 'pitch/house-poster.jpg'], ['site/pitch-eligent/pitch/clip-app.mp4', 'pitch/clip-app.mp4'], ['site/pitch-eligent/pitch/clip-app.jpg', 'pitch/clip-app.jpg'], ['site/pitch-eligent/pitch/sam-persona.svg', 'pitch/sam-persona.svg'], ['site/pitch-eligent/pitch/Vault-It-investor-deck-Nov-2026.pdf', 'pitch/Vault-It-investor-deck-Nov-2026.pdf'],
             // digital business card behind the printed card's QR code and NFC chip: vault-it.co/pete
