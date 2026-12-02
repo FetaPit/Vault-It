@@ -148,20 +148,16 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(ic.length === 6 && ic.every((v) => /^#vi-/.test(v)) && new Set(ic).size === 6, 'slide 7: a brand pack icon beside each sub-title: ' + ic.join(' '));
     await pc.close(); }
 
-  // phone portrait: reflowed, readable, no sideways scroll
+  // phone portrait: the same layout as the PDF, scaled to fit (no reflow), no sideways scroll
   p = await open(390, 844, true);
-  { const m = await p.evaluate(() => { const bad = [];
-      document.querySelectorAll('.frame > section *').forEach((e) => { if (e.closest('video,svg')) return; const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-        if (own && parseFloat(getComputedStyle(e).fontSize) < 14) bad.push(e.textContent.trim().slice(0, 24) + ' ' + getComputedStyle(e).fontSize); });
-      const body = [...document.querySelectorAll('section p.lead, section p.txt')].map((e) => parseFloat(getComputedStyle(e).fontSize));
-      return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, bad, minBody: Math.min(...body), n: body.length,
-        wide: [...document.querySelectorAll('.frame > section')].filter((s) => s.getBoundingClientRect().width > 392).map((s) => s.id) }; });
+  { const m = await p.evaluate(() => { const f = [...document.querySelectorAll('.frame')]; return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+        canvas: [...document.querySelectorAll('.frame > section')].map((s) => s.offsetWidth + 'x' + s.offsetHeight),
+        ratio: f.map((e) => { const r = e.getBoundingClientRect(); return +(r.width / r.height).toFixed(2); }),
+        scale: [...document.querySelectorAll('.frame > section')].map((s) => +(s.getBoundingClientRect().width / 1920).toFixed(3)), fw: f.map((e) => Math.round(e.getBoundingClientRect().width)), hint: getComputedStyle(document.querySelector('.rot')).display }; });
     ok(m.sw <= m.cw, 'phone portrait: no sideways scroll (' + m.sw + ' vs ' + m.cw + ')');
-    ok(m.wide.length === 0, 'phone portrait: slides reflow to the screen width: ' + m.wide);
-    ok(m.bad.length === 0, 'phone portrait: nothing under 14 px: ' + m.bad.slice(0, 5));
-    ok(m.n > 8 && m.minBody >= 16, 'phone portrait: body text is 16 px or more (' + m.minBody + ')'); }
-  { const clip = await p.evaluate(() => [...document.querySelectorAll('#growth .fig, #ask .fig, #cover .fig, #scale .fig, #proof .fig')].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > innerWidth).map((e) => e.textContent.trim()));
-    ok(clip.length === 0, 'phone portrait: no figure is clipped: ' + clip); }
+    ok(m.canvas.length === 8 && m.canvas.every((v) => v === '1920x1080'), 'phone portrait: every slide keeps the PDF layout, a 1920 x 1080 canvas: ' + m.canvas.join(' '));
+    ok(m.ratio.every((r) => Math.abs(r - 1.78) < 0.03) && m.scale.every((s, i) => Math.abs(s - m.fw[i] / 1920) < 0.01), 'phone portrait: each slide is the PDF page scaled to fit the width');
+    ok(m.hint === 'block', 'phone portrait: a hint to turn the phone sideways'); }
   ok(p.errs.length === 0, 'no page errors on the phone: ' + p.errs.join(' | '));
   await p.context().close();
 
