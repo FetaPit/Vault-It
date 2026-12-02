@@ -21,7 +21,7 @@ const SITE = {
             // the short follow-up deck answering an investor's four questions (owner, 8 Nov 2026): vault-it.co/pitch-Eligent-answers (and a lower-case alias)
             ['site/pitch-eligent/answers.html', 'pitch-Eligent-answers.html'], ['site/pitch-eligent/answers.html', 'pitch-eligent-answers.html'],
             // the five-minute pitch, problem first, with the spoken script and a timer in its Notes view (owner, 19 Nov 2026): vault-it.co/pitch-Eligent-five (and a lower-case alias)
-            ['site/pitch-eligent/five.html', 'pitch-Eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-Alternate.html'], ['site/pitch-eligent/five.html', 'pitch-alternate.html'], ['site/pitch-eligent/pitch/Vault-It-alternate-deck-Dec-2026.pdf', 'pitch/Vault-It-alternate-deck-Dec-2026.pdf'],
+            ['site/pitch-eligent/five.html', 'pitch-Eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-eligent-five.html'], ['site/pitch-eligent/pitch/Vault-It-five-minute-pitch-Dec-2026.pdf', 'pitch/Vault-It-five-minute-pitch-Dec-2026.pdf'],
             // the eight-slide investor deck for Matt Black in the current brand, with its self-hosted fonts and a PDF copy (owner, 27 Nov 2026): vault-it.co/pitch-Matt (and a lower-case alias)
             ['site/pitch-eligent/matt.html', 'pitch-Matt.html'], ['site/pitch-eligent/matt.html', 'pitch-matt.html'],
             ['site/pitch-eligent/pitch/fonts/chakra-petch-700.woff2', 'pitch/fonts/chakra-petch-700.woff2'], ['site/pitch-eligent/pitch/fonts/chakra-petch-figures-700.woff2', 'pitch/fonts/chakra-petch-figures-700.woff2'],
