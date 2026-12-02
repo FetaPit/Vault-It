@@ -35,5 +35,5 @@ ok(post.status === 405, 'POST is refused, as everywhere');
 // strict paths: only the exact path redirects
 ok(route('vault-it.co', '/trials').file === '/landing/trials.html' && route('vault-it.co', '/trial/x').file === '/landing/trial/x.html' && route('vault-it.co', '/Trial').file === '/landing/Trial.html', 'only the exact path redirects on vault-it.co');
 ok(route('app.vault-it.co', '/trial').file === '/app/trial.html', 'app.vault-it.co/trial is not a QR route (the QR points at vault-it.co)');
-ok(route('vault-it.co', '/').file === '/landing/index.html' && route('vault-it.co', '/sign-up').file === '/landing/sign-up.html' && route('vault-it.co', '/demo-a').demo === '/?demo=alex', 'the landing page, sign-up and the demo link are untouched');
+ok(route('vault-it.co', '/').file === '/landing/index.html' && route('vault-it.co', '/sign-up').file === '/landing/sign-up.html' && route('vault-it.co', '/demo-a').site === 'demo' && route('vault-it.co', '/demo-a').demo === '/', 'the landing page, sign-up and the demo link are untouched');
 console.log(fails ? 'FAILURES ' + fails : 'ALL PASSED'); process.exit(fails ? 1 : 0);
