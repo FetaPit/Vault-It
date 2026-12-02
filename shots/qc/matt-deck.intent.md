@@ -26,3 +26,5 @@ Done means: nothing under 28px on slides (also in the still/PDF walkthrough); sl
 
 ## 2 Dec 2026: Alternate deck
 Owner: "its a deck built off Eleven Labs pre seed deck, name it Vault it Alternate deck"; then "you already have the simplified 5 min deck" and "may just need some details updating". So the existing five-minute deck (five.html) is the Alternate deck: retitled, facts brought level with the Matt deck (counts 16/13/11 read 27 Nov, about 32 months, private renting households, ISO 27001 audit-ready). Tests: test_pitch_five, test_site.
+
+Owner, 2 Dec 2026: "March 2027 for ISO, v0.96 is live". Alternate deck roadmap: ISO 27001 audit-ready target now sits with the March 2027 round close (nine milestones). v0.96 live confirmed for the Matt deck, which already says so.

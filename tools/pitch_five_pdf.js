@@ -1,4 +1,4 @@
-// Make the PDF copy of the Alternate deck: node tools/pitch_matt_pdf.js  (ten 1920 x 1080 pages, from site/pitch-eligent/five.html)
+// Make the PDF copy of the Alternate deck: node tools/pitch_five_pdf.js  (ten 1920 x 1080 pages, from site/pitch-eligent/five.html)
 const { chromium } = require('playwright'); const path = require('path'), { pathToFileURL } = require('url');
 const ROOT = path.join(__dirname, '..');
 (async () => {
