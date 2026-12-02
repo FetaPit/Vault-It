@@ -17590,7 +17590,9 @@ function hbStill(){
     var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · '+(sm.neg>0?'NEGATIVE EQUITY '+hbMoney(sm.neg):'YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%'):sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
     g.font='600 13px "Share Tech Mono",monospace'; var tw=g.measureText(tag).width+18, tx=Math.max(14,Math.min(W-tw-14,W/2-tw/2)), ty=54;   // below the HOME TYPE chip at the top (Pedro, 1 Dec)
     g.fillStyle='#E8C56A'; g.fillRect(tx,ty,tw,24); g.fillStyle='#1A1400'; g.fillText(tag,tx+9,ty+16);
-    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle=inkNote; g.fillText(note,14,H-14);}
+    var nb=(window.matchMedia&&matchMedia('(max-width:599px)').matches)?76:14;   // v0.97: on phones the fixed tab bar (56 px + safe area) never covers the footnote when the stage foot is at the screen edge
+    cv.setAttribute('data-note-bottom',note?String(nb):'');
+    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle=inkNote; g.fillText(note,14,H-nb);}
   };
   drawSome();
   if(cap){var st=HB3D.brandStats(m,p), nm=(m.name||'').replace(/^./,function(c){return c.toUpperCase();});
