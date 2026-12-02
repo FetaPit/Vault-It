@@ -15126,6 +15126,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
 .wi-mlinks a{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;font-size:max(.66rem,var(--vi-fs-2));color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .wi-link-hint{font-size:max(.52rem,var(--vi-fs-1));color:var(--t2);margin:6px 0 8px}
 .wi-del{position:absolute;top:5px;right:5px;z-index:4;background:rgba(0,0,0,.5);border:none;color:rgba(255,80,80,.6);font-size:max(.7rem,var(--vi-fs-3));cursor:pointer;width:18px;height:18px;border-radius:3px;display:flex;align-items:center;justify-content:center;line-height:1}
+.wi-del::after{content:'';position:absolute;top:-5px;right:-5px;bottom:-24px;left:-24px}   /* v0.97: a 44 x 44 hit area (down and left, the tile edge clips the rest); the 18 px look is unchanged */
 .wi-del:hover{color:#ff4444;background:rgba(255,0,0,.15)}
 /* Icon picker */
 .wi-icon-picker{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:600;background:var(--panel);border:1px solid rgb(var(--teal-rgb) / .3);border-radius:10px;padding:16px;width:300px;max-height:400px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.7)}
@@ -34313,7 +34314,10 @@ function nwhRenderMini(){
 @media(min-width:769px){#nw3d-hero-stage{height:clamp(360px,52.8vh,624px)}}   /* v0.9.1 E23: 20% taller on desktop */
 #nw3d-trk-stage{height:clamp(280px,40vh,560px)}
 @media(max-width:600px){#nw3d-hero-stage{height:min(88vw,340px)}#nw3d-trk-stage{height:min(92vw,360px)}}
-.nw3d-seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;flex:none}
+.nw3d-seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:visible;flex:none}   /* v0.97: visible so the 44 px tap area can reach past the pill; the ends round themselves below */
+.nw3d-seg button:first-child{border-radius:999px 0 0 999px}.nw3d-seg button:last-child{border-radius:0 999px 999px 0}.nw3d-seg button:only-child{border-radius:999px}
+.nw3d-seg button{position:relative}.nw3d-seg button::after{content:'';position:absolute;top:-7px;bottom:-7px;left:0;right:0}.nw3d-legend-wrap summary::before{content:'';position:absolute;top:-8px;bottom:-8px;left:-2px;right:-2px}   /* v0.97: 32 px pills get a 44 px tall tap area */
+.nw3d-legend-wrap summary{position:relative;z-index:2}
 .nw3d-seg button{font:700 max(.55rem,var(--vi-fs-2)) var(--font-display);letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .nw3d-seg button .vi-ic{width:14px;height:14px}
 .nw3d-seg button[aria-pressed="true"]{background:var(--goldf);color:var(--on-gold)}
