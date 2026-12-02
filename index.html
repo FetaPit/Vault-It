@@ -10532,12 +10532,8 @@ html[data-theme="light"] .fd-box.ok{color:var(--t1);background:rgb(var(--green-r
     2px 2px 0 rgb(var(--brass-rgb) / .3);
 }
 
-/* KPI value numbers — teal glow with gold undertone */
-.ov-kpi-val {
-  text-shadow:
-    0 0 12px currentColor,
-    1px 1px 0 rgb(var(--brass-rgb) / .15);
-}
+/* KPI value numbers: no glow or text-shadow on figures (brand rule; v0.97, Pedro's v0.96 nit) */
+.ov-kpi-val { text-shadow: none; }
 
 /* Sidebar live price values */
 .sb-val {
