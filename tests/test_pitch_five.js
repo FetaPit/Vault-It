@@ -187,7 +187,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/five.html');
   ok(/Pete Thickett/.test(await txt(p, 'nv-text')), 'the panel shows the cover\'s part of the script');
   { const say = await p.evaluate(() => document.querySelector('.frame:has(#proof) .say').textContent); { const all = await p.evaluate(() => [...document.querySelectorAll('.say')].map((e) => e.textContent).join(' ')); ok(!/27 months|£100,000|88%/.test(all) && /£118,000/.test(all) && /32 months/.test(all), 'the script uses the revised base case: £118,000 in year three, 32 months'); }
     ok(/14 accounts/.test(say) && /HexaTown/.test(say) && /trust centre/i.test(say) && !/\b26\b/.test(say) && !/seats are open/i.test(say), 'the script says 14 accounts and names the trust centre and HexaTown; the open seats are said once, on the team slide');
-    ok(/7 November/.test(say) && /version 0\.95/.test(say), 'the script says what has moved since the 7 November pitch'); }
+    ok(/7 November/.test(say) && /version 0\.96 is live/.test(say), 'the script says what has moved since the 7 November pitch (version 0.96 ships with the 2 Dec release)'); }
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll on a phone with Notes open');
   ok(misses.length === 0, 'every file the page asks for exists in the build: ' + misses.join(' '));
 
