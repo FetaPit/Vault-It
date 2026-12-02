@@ -36,8 +36,8 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
 
   // desktop: the 1920 x 1080 canvas
   let p = await open(1280, 800);
-  ok((await p.locator('.frame').count()) === 8, 'exactly eight slides');
-  { const ids = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => s.id));
+  ok((await p.locator('.frame:not(.pa)').count()) === 8 && (await p.locator('.frame.pa').count()) === 1, 'exactly eight slides on screen, plus one print-only Australian slide');
+  { const ids = await p.evaluate(() => [...document.querySelectorAll('.frame:not(.pa) > section')].map((s) => s.id));
     ok(ids.join() === 'cover,sam,scale,solution,whopays,growth,proof,ask', 'the 19 Nov story, in order: ' + ids); }
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
   { const each = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].filter((s) => !/NOT REGULATED BY THE FCA\. NOT FINANCIAL ADVICE\./i.test(s.innerText)).map((s) => s.id));
@@ -101,7 +101,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(s2.img && /Sam/.test(s2.img), 'slide 2 has a persona image for Sam');
     ok(s2.kd.length === 2 && /KEYS DATE AUG 2035/.test(s2.kd[0]) && /KEYS DATE AUG 2034/.test(s2.kd[1]), 'slide 2: KEYS DATE at the top right of both tiles: ' + s2.kd);
     ok(/Debt-free\s*August 2031/.test(s2.t) && /Time to the keys\s*8 years 9 months/.test(s2.t) && /Time to the keys\s*7 years 9 months/.test(s2.t), 'slide 2: the details set of keys dates'); }
-  { const f = await p.evaluate(() => [...document.querySelectorAll('.frame > section .foot')].map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  { const f = await p.evaluate(() => [...document.querySelectorAll('.frame > section .foot')].filter((e) => e.offsetParent).map((e) => parseFloat(getComputedStyle(e).fontSize)));
     ok(f.length === 8 && f.every((x) => x >= 14 && x <= 20), 'footer text is very small (14 to 20 px) on every slide: ' + f); }
   { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
     ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
@@ -138,6 +138,12 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(e.keys, 'slide 2: two gold keys on a ring'); ok(e.l2 === 'rgb(42, 157, 150)', 'slide 4: Level 2 in a deeper teal: ' + e.l2); ok(e.caps === 6, 'slide 6: Base and Best captions on all six bars: ' + e.caps);
     ok(e.mail && e.photo, 'slide 8: founder photo and hello@ as a link'); ok(e.prof === 2 && e.ask2, 'slide 8: the second ask, the founder and the Vault-It tile are separate tiles'); ok(e.icon, 'slide 8: icon beside the wordmark');
     ok(e.i3[0] && e.i3[1], 'slide 3: every person icon and every house icon is the same size');
+    { const fl = await ep.evaluate(() => { const s = document.getElementById('scale'); const b = [...s.querySelectorAll('.flag')]; const st = () => ({ r: s.getAttribute('data-region'), on: b.map((f) => f.getAttribute('aria-pressed')), op: b.map((f) => +getComputedStyle(f).opacity), txt: s.innerText });
+        const before = st(); b[1].click(); const after = st(); b[0].click(); const back = st(); return { before, after, back }; });
+      ok(fl.before.r === 'uk' && fl.before.on.join() === 'true,false' && fl.before.op[1] < 0.6 && fl.before.op[0] === 1, 'slide 3: two flags top right, the UK active and the Australian greyed out');
+      ok(fl.after.r === 'au' && /183,228/.test(fl.after.txt) && /2\.8m/.test(fl.after.txt) && /14 years/.test(fl.after.txt) && !/8\.4m/.test(fl.after.txt) && fl.after.on.join() === 'false,true', 'slide 3: the Australian flag shows the Australian figures (National Debt Helpline, renting households, years to a 20% deposit)');
+      ok(!/AUD|A\$/.test(fl.after.txt), 'slide 3: no Australian dollar amounts');
+      ok(fl.back.r === 'uk' && /8\.4m/.test(fl.back.txt) && !/183,228/.test(fl.back.txt), 'slide 3: the UK flag brings the UK figures back'); }
     await ec.close(); }
   { const wc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const wp = await wc.newPage(); await wp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' });
     const w = await wp.evaluate(() => ({ s3: document.getElementById('scale').innerText, s5: document.getElementById('whopays').innerText, s8: document.getElementById('ask').innerText }));
@@ -148,18 +154,21 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   // print: the PDF layout must apply (an unclosed media block once swallowed it)
   { const pc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const pp = await pc.newPage(); await pp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await pp.emulateMedia({ media: 'print' });
     const pr2 = await pp.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => { const r = f.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
-    ok(pr2.length === 8 && pr2.every((v) => v === '1920x1080'), 'print: eight frames of 1920x1080: ' + pr2.join(' '));   const tc = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((e) => getComputedStyle(e).color));
+    ok(pr2.length === 9 && pr2.every((v) => v === '1920x1080'), 'print: nine pages of 1920x1080, the UK and Australian versions of slide 3: ' + pr2.join(' '));
+    { const pt = await pp.evaluate(() => ({ uk: document.getElementById('scale').innerText, au: document.getElementById('scale-au').innerText })); ok(/8\.4m/.test(pt.uk) && !/183,228/.test(pt.uk) && /183,228/.test(pt.au) && /14 years/.test(pt.au) && !/8\.4m/.test(pt.au) && !/Sam's sum|First Time Buyer ISA/i.test(pt.au) && !/Sam is not rare/.test(pt.au) && /Australia has the same problem/.test(pt.au) && /70% of first home buyers/.test(pt.au) && !/record year/i.test(pt.au) && /median house/.test(pt.au) && /2021 Census/.test(pt.au) && /Sam's sum/i.test(pt.uk), 'print: the PDF carries a UK slide and an Australian slide, each with its own figures'); }   const tc = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((e) => getComputedStyle(e).color));
     ok(tc.length === 6 && tc.every((c) => c === 'rgb(68, 192, 185)'), 'slide 7 progress titles are teal: ' + tc.join(' | '));
     const ic = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((h) => { const u = h.querySelector('svg.vi-ic use'); const r = h.querySelector('svg.vi-ic'); return u && r && r.getBoundingClientRect().width > 20 ? u.getAttribute('href') : ''; }));
     ok(ic.length === 6 && ic.every((v) => /^#vi-/.test(v)) && new Set(ic).size === 6, 'slide 7: a brand pack icon beside each sub-title: ' + ic.join(' '));
+    { const al = await pp.evaluate(() => [...document.querySelectorAll('#scale-au .alt i')].map((e) => ({ y: +e.dataset.yrs, w: e.getBoundingClientRect().width })));
+      ok(al.length === 2 && Math.abs(al[0].w / al[1].w - al[0].y / al[1].y) < 0.02, 'print: the 5% and 20% deposit bars share one scale (4 : 14): ' + JSON.stringify(al)); }
     await pc.close(); }
 
   // phone portrait: the same layout as the PDF, scaled to fit (no reflow), no sideways scroll
   p = await open(390, 844, true);
-  { const m = await p.evaluate(() => { const f = [...document.querySelectorAll('.frame')]; return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
-        canvas: [...document.querySelectorAll('.frame > section')].map((s) => s.offsetWidth + 'x' + s.offsetHeight),
+  { const m = await p.evaluate(() => { const f = [...document.querySelectorAll('.frame:not(.pa)')]; return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+        canvas: [...document.querySelectorAll('.frame:not(.pa) > section')].map((s) => s.offsetWidth + 'x' + s.offsetHeight),
         ratio: f.map((e) => { const r = e.getBoundingClientRect(); return +(r.width / r.height).toFixed(2); }),
-        scale: [...document.querySelectorAll('.frame > section')].map((s) => +(s.getBoundingClientRect().width / 1920).toFixed(3)), fw: f.map((e) => Math.round(e.getBoundingClientRect().width)), hint: getComputedStyle(document.querySelector('.rot')).display }; });
+        scale: [...document.querySelectorAll('.frame:not(.pa) > section')].map((s) => +(s.getBoundingClientRect().width / 1920).toFixed(3)), fw: f.map((e) => Math.round(e.getBoundingClientRect().width)), hint: getComputedStyle(document.querySelector('.rot')).display }; });
     ok(m.sw <= m.cw, 'phone portrait: no sideways scroll (' + m.sw + ' vs ' + m.cw + ')');
     ok(m.canvas.length === 8 && m.canvas.every((v) => v === '1920x1080'), 'phone portrait: every slide keeps the PDF layout, a 1920 x 1080 canvas: ' + m.canvas.join(' '));
     ok(m.ratio.every((r) => Math.abs(r - 1.78) < 0.03) && m.scale.every((s, i) => Math.abs(s - m.fw[i] / 1920) < 0.01), 'phone portrait: each slide is the PDF page scaled to fit the width');
