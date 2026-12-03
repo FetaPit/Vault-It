@@ -656,7 +656,10 @@ var _viGateway = null;   // null = not known yet · true = the server keeps paid
 // tier / billing / pro_kept arrive with migration 015 (tier and billing period recorded separately, owner 13 Nov 2026). A server that has not had it yet answers
 // "column does not exist": the read is then repeated with the older columns and the app behaves as before (_viProfileRead).
 var VI_PAID_COLS_OLD = 'is_pioneer,is_founder,plan,paid_until,is_beta,stripe_synced_at';
-var VI_PAID_COLS = VI_PAID_COLS_OLD + ',tier,billing,pro_kept';
+var VI_PAID_COLS_015 = VI_PAID_COLS_OLD + ',tier,billing,pro_kept';
+// free_access arrives with migration 016 (free debt help access by partner code, owner 3 Dec 2026). A server without it steps back to
+// the 015 columns, so nobody gets free access by accident.
+var VI_PAID_COLS = VI_PAID_COLS_015 + ',free_access';
 var _viPaidCols = VI_PAID_COLS;
 function _viColumnMissing(err) { return !!err && (err.code === '42703' || err.code === 'PGRST204' || /does not exist|could not find .*column/i.test(err.message || '')); }
 async function viGatewayCheck() {   // works signed out too: an unknown column is an error whatever the row rules return
@@ -692,7 +695,8 @@ function viPaidApply(row) {   // mirror the profile onto this device
 // { old } an older server without the paid columns · { err } no answer.
 async function _viProfileRead(uid) {
   var r = await _viProfileReadCols(uid);
-  if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_OLD; r = await _viProfileReadCols(uid); }   // no tier columns yet: ask for the older ones
+  if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_015; r = await _viProfileReadCols(uid); }   // no free_access column yet (016): ask without it
+  if (r && r.old && _viPaidCols === VI_PAID_COLS_015) { _viPaidCols = VI_PAID_COLS_OLD; r = await _viProfileReadCols(uid); }   // no tier columns yet: ask for the older ones
   return r;
 }
 async function _viProfileReadCols(uid) {

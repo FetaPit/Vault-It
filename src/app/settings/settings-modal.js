@@ -14,6 +14,10 @@ function _refreshPioneerSettingsUI(){
   // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes by email
   [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=paid?'none':'';});
   try{viPricePaint();}catch(e){}
+  // free debt help access (owner, 3 Dec 2026): who it comes from and what it opens, above the plans
+  var via=typeof viFreeVia==='function'?viFreeVia():null;
+  if(inactive&&!paid&&via)inactive.textContent='Free debt help access, via '+via+'. Overview, Budget and Debt tracker are open; '+VI_PLANS.vaulter_month.name+' unlocks the rest. '+inactive.textContent.replace('This account is not on a plan. ','');
+  if(badge&&!paid&&via){badge.innerHTML='<span style="color:var(--teal);background:rgb(var(--teal-rgb) / .1);padding:2px 7px;border-radius:10px;border:1px solid rgb(var(--teal-rgb) / .3)">FREE ACCESS</span>';return;}
   if(badge)badge.innerHTML=paid
     ?'<span style="color:var(--go);background:rgb(var(--brass-rgb) / .12);padding:2px 7px;border-radius:10px;border:1px solid rgb(var(--brass-rgb) / .3)">◆ ACTIVE</span>'
     :'<span style="color:var(--t3);background:var(--c3);padding:2px 7px;border-radius:10px;border:1px solid var(--bd)">NO PLAN</span>';

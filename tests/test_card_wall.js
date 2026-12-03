@@ -118,8 +118,8 @@ const shut = (s) => s.wall && s.covered && !s.nav && !s.tab && !s.side && !s.foo
     const mcards = await readCards(['vaulter_month', 'pioneer_month', 'founder']);
     ok(mcards.every((c) => c.name === c.want.name && c.price.indexOf(c.want.price) === 0 && c.terms === c.want.terms) && /^£3\.99 a month$/.test(mcards[0].price) && /^£5\.99 a month$/.test(mcards[1].price) && !/Save|Works out/.test(mcards[0].sub + mcards[1].sub), T + '1 Monthly: Vaulter £3.99 a month, Pioneer £5.99 a month, no saving claimed (' + mcards.map((c) => c.price).join(' | ') + ')');
     ok((await look(p)).plans.join() === 'vaulter_month,pioneer_month,founder', T + '1 the buttons follow the toggle (' + (await look(p)).plans.join() + ')');
-    const allowed = ['year', 'month', 'Yearly', 'Monthly', 'vaulter_year', 'vaulter_month', 'pioneer_year', 'pioneer_month', 'founder', 'wall-check', 'wall-signout', 'wall-export', 'wall-help'];
-    ok(s.buttons.length === 9 && s.buttons.every((x) => allowed.indexOf(x) > -1), T + '1 the only ways on are Yearly, Monthly, a plan, Check again, Sign out, Download my data and Help (' + s.buttons.join() + ')');
+    const allowed = ['year', 'month', 'Yearly', 'Monthly', 'vaulter_year', 'vaulter_month', 'pioneer_year', 'pioneer_month', 'founder', 'wall-code-btn', 'wall-check', 'wall-signout', 'wall-export', 'wall-help'];
+    ok(s.buttons.length === 10 && s.buttons.every((x) => allowed.indexOf(x) > -1), T + '1 the only ways on are Yearly, Monthly, a plan, a debt charity code (free debt help access, owner 3 Dec 2026), Check again, Sign out, Download my data and Help (' + s.buttons.join() + ')');
     // nothing gets past it
     await p.keyboard.press('Escape'); await p.mouse.click(4, 4); await p.waitForTimeout(200);
     await p.evaluate(() => { try { showTab('budget'); } catch (e) {} try { showSettings(); } catch (e) {} try { document.getElementById('vi-campaign-modal').classList.remove('hidden'); } catch (e) {} });

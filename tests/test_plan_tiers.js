@@ -52,7 +52,7 @@ const seed = () => {
   ok(s.vt === null && s.pro === true, 'the tier mirror goes down as well as up (columns absent: removed, Pro open)');
 
   // the profile read asks for the new columns, and repeats with the old ones on a server without them
-  const cols = await p.evaluate(() => ({ now: VI_PAID_COLS, old: VI_PAID_COLS_OLD }));
+  const cols = await p.evaluate(() => ({ now: VI_PAID_COLS_015, old: VI_PAID_COLS_OLD }));
   ok(/,tier,billing,pro_kept$/.test(cols.now) && cols.now.startsWith(cols.old) && !/tier/.test(cols.old), 'the profile read asks for tier, billing and pro_kept on top of the old columns');
   ok(await p.evaluate(() => VI_SERVER_KEYS.indexOf('vi_tier') > -1 && VI_SERVER_KEYS.indexOf('vi_billing') > -1 && VI_SERVER_KEYS.indexOf('vi_pro_kept') > -1), 'a synced copy of tier, billing or the Pro flag is never taken from the vault (the profile decides)');
   const fb = await p.evaluate(async () => {
@@ -61,7 +61,7 @@ const seed = () => {
       const q = { eq() { return q; }, single() { return q; }, then(a, b2) { return Promise.resolve(res).then(a, b2); } }; return q; } }; } };
     _sjsStalled = false; _viPaidCols = VI_PAID_COLS; const r = await _viProfileRead('uid-1'); return { asked, row: r.row || null, old: !!r.old, now: _viPaidCols === VI_PAID_COLS_OLD };
   });
-  ok(fb.asked.length === 2 && /tier/.test(fb.asked[0]) && !/tier/.test(fb.asked[1]) && fb.row && fb.row.plan === 'monthly' && !fb.old, 'on a server without migration 015 the read is repeated with the old columns and the account is read as before (' + fb.asked.length + ' reads)');
+  ok(fb.asked.length === 3 && /tier/.test(fb.asked[0]) && /free_access/.test(fb.asked[0]) && /tier/.test(fb.asked[1]) && !/free_access/.test(fb.asked[1]) && !/tier/.test(fb.asked[2]) && fb.row && fb.row.plan === 'monthly' && !fb.old, 'on a server without migration 015 the read steps down (without free_access, then the old columns) and the account is read as before (' + fb.asked.length + ' reads)');
 
   // ── 3. the Entrepreneur tab ──
   await apply({ is_pioneer: true, plan: 'monthly', tier: 'vaulter', billing: 'month', pro_kept: false });

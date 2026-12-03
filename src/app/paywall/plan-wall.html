@@ -63,6 +63,25 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
 .wall-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;border-top:1px solid var(--line2);padding-top:14px;margin-top:10px}
 .wall-who{flex:1 1 200px;min-width:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
 .wall-link{min-height:44px;padding:6px 4px;background:none;border:none;color:var(--teal);font-family:var(--font-body);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* free debt help access: the partner code (owner, 3 Dec 2026) */
+.wall-code{box-sizing:border-box;max-width:560px;margin:0 0 18px;padding:14px 16px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-tile)}
+.wall-code-q{display:block;font-family:var(--font-display);font-weight:600;font-size:16px;line-height:1.35;color:var(--text);margin:0 0 10px}
+.wall-code-row{display:flex;flex-wrap:wrap;gap:10px}
+.wall-code-input{box-sizing:border-box;flex:1 1 180px;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--text);font-family:var(--font-mono);font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+.wall-code-input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wall-code .wall-cta{flex:none;min-height:48px}
+.wall-code-msg{min-height:1.4em;font-size:14px;line-height:1.5;color:var(--text);margin:8px 0 0}
+.wall-code-msg:empty{min-height:0;margin:0}
+/* a locked tab (free access): the tab keeps its own icon; the brand lock sits beside the label */
+.tab-btn .vi-tab-lock{width:13px;height:13px;flex:none;margin-left:4px;color:var(--gold);opacity:.9}
+#vi-free-lock{display:none}
+#vi-free-lock .vfl-box{box-sizing:border-box;max-width:640px;margin:8px auto 24px;padding:22px 18px}
+#vi-free-lock .vfl-ic{width:34px;height:34px;color:var(--gold)}
+#vi-free-lock .wall-eyebrow{margin-top:10px}
+.vfl-title{font-family:var(--font-display);font-weight:700;font-size:clamp(1.4rem,4vw,1.9rem);line-height:1.15;margin:0 0 10px;color:var(--text)}
+.vfl-lead{font-size:15px;line-height:1.55;color:var(--text);max-width:60ch;margin:0 0 16px}
+.vfl-card{max-width:420px;margin:0 0 14px}
+.vfl-safe{font-size:14px;line-height:1.55;color:var(--muted);margin:0}
 .wall-fca{font-size:13px;color:var(--muted);margin:14px 0 0}
 .wall-spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--teal);margin:6px 0 14px;animation:wallSpin 900ms linear infinite}
 @keyframes wallSpin{to{transform:rotate(360deg)}}
@@ -117,6 +136,12 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         </div>
       </div>
       <p class="wall-keep" id="wall-keep"></p>
+      <!-- Free debt help access (owner, 3 Dec 2026): a partner charity's code opens Overview, Budget and Debt tracker. No card, no Stripe. -->
+      <form class="wall-code" id="wall-code" onsubmit="event.preventDefault();viWallRedeem(document.getElementById('wall-code-btn'))">
+        <label class="wall-code-q" for="wall-code-input">Getting help from a debt charity? Enter the code they gave you.</label>
+        <div class="wall-code-row"><input class="wall-code-input" id="wall-code-input" type="text" name="partner-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" inputmode="text"><button class="wall-cta wall-cta-line" type="submit" id="wall-code-btn">Use code</button></div>
+        <p class="wall-code-msg" id="wall-code-msg" role="status" aria-live="polite"></p>
+      </form>
       <div class="wall-plan wall-plan-soon" data-tier-card="household">
         <div class="wall-plan-when">Coming soon</div>
         <div class="wall-plan-name">Household</div>

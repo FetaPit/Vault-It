@@ -14,6 +14,12 @@ function showTab(id){
   document.querySelectorAll('.tab-panel').forEach(p=>{p.classList.remove('active');p.style.display='none';});
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   const panel=document.getElementById('tab-'+id);
+  // free debt help access (owner, 3 Dec 2026): a tab outside Overview, Budget and Debt tracker shows "Vaulter unlocks this" in place of its panel
+  var vfl=document.getElementById('vi-free-lock');if(vfl)vfl.style.display='none';
+  if(typeof viTabLocked==='function'&&viTabLocked(id)){
+    document.querySelectorAll('.tab-btn[data-tab="'+id+'"]').forEach(b=>b.classList.add('active'));
+    try{viFreeLockShow(id);}catch(e){}try{viNavReveal();}catch(e){}return;
+  }
   if(panel){panel.classList.add('active');panel.style.display='block';}
   try{viDevCardPlace(panel);}catch(e){}
   try{viRoadmapPlace(id);}catch(e){}
