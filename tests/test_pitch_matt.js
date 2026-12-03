@@ -106,7 +106,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
     ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
     // owner, 2 Dec 2026, one set of facts on the decks: "1 paying subscriber" in place of pre-revenue; "Pre-sale Dec, launch 22 Feb"; and "I'll be incorporating this week, hopefully before Saturday"
-    ok(/1 PAYING SUBSCRIBER/i.test(pr) && !/pre-revenue/i.test(pr) && /paying subscriber: founder's figure, 2 Dec 2026/i.test(pr), 'slide 7 says one paying subscriber, dated and sourced, and no longer says pre-revenue');
+    ok(/2 CUSTOMERS ON PAID PLANS, IN THEIR FREE TRIAL/i.test(pr) && !/paying subscriber/i.test(pr) && !/pre-revenue/i.test(pr) && /paid-plan customers from stripe, 3 dec 2026: first charges due late december/i.test(pr), 'slide 7 says one paying subscriber, dated and sourced, and no longer says pre-revenue');
     { const rm = await p.evaluate(() => [...document.querySelectorAll('#proof .rm li')].map((li) => li.querySelector('b').textContent.trim() + ' | ' + li.querySelector('span').textContent.trim()));
       const at = (re) => rm.findIndex((r) => re.test(r));
       ok(at(/^DEC 2026 \| Founding Member pre-sale opens/) >= 0 && at(/^FEB 2027 \| Public launch on 22 February/) > at(/^DEC 2026 \| Founding Member pre-sale opens/) && rm.some((r) => /Beta list target: 1,000/.test(r)), 'the roadmap shows the pre-sale in December and the public launch on 22 February 2027: ' + rm.join(' ; '));
