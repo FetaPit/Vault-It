@@ -1,60 +1,67 @@
 =================================================================
-VAULT·IT: OFFICIAL PRESS KIT (DRAFT v0.1, 3 Dec 2026)
+VAULT-IT: PRESS KIT (v1.0, December 2026)
 =================================================================
-
-Items marked [TBC] need Pete's input before this goes out.
 
 1. QUICK FACTS
-* App name: Vault·It
-* Tagline: From debt to owning your home outright.
-* Release date: [TBC] (alpha/MVP live now)
-* Platforms: Web app (works in any browser, installable on phone as a PWA). No app store download needed.
-* Pricing: Free tier. Pro: £5.99/month or £59.99/year (alpha pricing). 30-day free trial, cancel any time before day 30 and you won't be charged.
-* Website: https://vault-it.co
-* App: https://app.vault-it.co
-* Demo: https://vault-it.co/demo-a
-* Trial: https://vault-it.co/trial
-* Company: PT Live Design (trading as Vault·It), Barbican Create Hub, Lincoln, UK
-* Regulation: Not FCA regulated. Not financial advice. An organisational tool only.
+* App name: Vault-It
+* Tagline: Get out of the red and into your home.
+* Early access: live since 22 November 2026
+* Public launch: 22 February 2027
+* Platforms: Web app at app.vault-it.co. Works in any browser and installs on your phone's home screen. No app store needed.
+* Pricing: Free to start. Pro £5.99/month or £59.99/year. 30-day free trial, cancel any time before day 30 and you won't be charged.
+* Try it, no sign-in: vault-it.co/demo-a
+* Website: vault-it.co
+* Based: Lincoln, UK. Published by PT Live Design.
+* Not regulated by the FCA. Not financial advice. The keys date is an estimate from your inputs.
 
 2. OVERVIEW
-Vault·It is a personal finance app for people who are in debt and want to own their home one day. It puts your debts, savings and net worth in one place and shows the road from "in the red" to owning your home outright. The home you're saving for is built on screen, brick by brick, as your deposit grows.
+Vault-It gives renters in debt one date for owning a home, and shows what brings it closer. You put in your income, debts, savings and the home you want. Vault-It works out your keys date and builds your home on screen, brick by brick, as you get closer.
 
 3. KEY FEATURES
-* Journey Map: a 7-stage route from debt bigger than income (Stage 0) to outright home ownership (Stage 6). It shows you where you are now and what comes next.
-* Debt Tracker: log every debt and see a payoff plan using the avalanche method (highest interest first).
-* House Builder: a 3D home that builds as your deposit grows, so progress is something you can see.
-* Net Worth View: assets and liabilities in one place, including cash, metals, crypto and debts.
-* Free to start: the core tools (Overview, Journey Map, House Builder, Assets and Liabilities, Debt Tracker) are free. Pro adds the business and income tools.
+* Keys date: one live date for getting the keys. It moves the moment a number does, so you can see what an extra £50 a month really does.
+* Starts below zero: debt is Stage 0 of seven, a starting line, not a failure screen. Most savings apps only start once you have money.
+* Three dates in one: debt-free date, deposit timeline and mortgage-free date, all from one engine.
+* House Builder: a to-scale 3D house. Every pound saved lays a brick. A Victorian terrace is 14,465 bricks.
+* Net worth in 3D: what you own stands on the line, what you owe hangs below it.
 
-4. THE STORY BEHIND VAULT·IT
-[TBC: Pete to write 3 to 4 sentences in his own words. Why he built it, what he saw happen to people around him, and why debt-first. Journalists use the human angle, so keep it real and specific.]
+4. THE NUMBERS BEHIND IT
+Meet Sam. Sam is 34, rents, and owes £16,874, the average debt of someone who goes to StepChange. After rent, bills and minimum payments on £2,300 take-home pay, Sam has £66 a month left.
 
-Facts we can use: founder is a product designer based in Lincoln who runs PT Live Design. Vault·It was pitched at Westminster Business School and the MVP is now built. [TBC: confirm this is OK to publish.]
+* On minimum payments, Vault-It gives Sam a keys date of August 2035.
+* With £50 a month more, it's August 2034. A year sooner.
 
-5. FOUNDER QUOTE (DRAFT, EDIT FREELY)
-"Most money apps start with investing. If you're in debt, that's the wrong place to start. Vault·It starts where people really are, and gives them a road they can see all the way to owning their home."
-Pete Thickett, Founder, Vault·It
+The wider picture:
+* 8.4m UK adults need debt advice (MaPS, March 2026)
+* 2.7m private renting households in England expect to buy (English Housing Survey 2024-25)
+* 341,068 first-time buyers in 2024 (Halifax, 2025)
+* 9.7 years to clear the median debt (£9,999) and save the median deposit (£36,500) at £400 a month (our sum, before interest, using EHS figures)
 
-6. WHY IT MATTERS (FOR EDITORS)
-* Built for people in debt first, not people who already have savings.
-* Free to use at the core. No bank login needed to start.
-* Honest about what it is: a planning and motivation tool, not advice. It doesn't replace free, regulated debt advice, and we signpost people to it.
-* [TBC: add one real stat if you can source it, e.g. UK household debt figures or first-time-buyer deposit data. Only use numbers with a link to the source.]
+Sam is an example person. Dates from the Vault-It engine, run 7 November 2026.
+
+5. THE STORY
+Vault-It was designed and built by one person. Pete Thickett is a Lincoln-based designer with 7+ years in brand, interactive and 3D for commercial, government and defence clients. He was visual communications lead in a Ministry of Defence innovation team and holds an architecture degree, the spatial thinking behind the to-scale house.
+
+Pete pitched Vault-It at Westminster Business School and at Eligent Club in London. Early access opened on 22 November 2026, with the first paying customers already on board.
+
+6. FOUNDER QUOTE
+"Nobody gives people in debt a date for a home. Budgeting apps show you the past and savings apps assume you've got money. Vault-It starts below zero and shows you what a bit more each month really does."
+Pete Thickett, Founder, Vault-It
 
 7. MEDIA ASSETS
-* Complete press kit (.ZIP): [TBC link]
-* Logos and app icon: vault-it-logo-mark-full.svg, vault-it-logo-mark-full-daylight.svg (in repo)
-* Screenshots and mockups: [TBC, 4 to 6: Journey Map, House Builder, Debt Tracker, Net Worth]
-* Demo video (30 to 60 seconds): [TBC]
-* Founder headshot: [TBC]
+* Full press kit (.ZIP): vault-it.co/press/vault-it-press-kit.zip
+* App icon (800px PNG, transparent): vault-it-app-icon-800.png
+* Logos (SVG, Night and Daylight): vault-it-logo-mark-*.svg
+* Hero image (1920x1080): vault-it-hero-house-1920x1080.jpg
+* Screenshots (2560x1600): screenshot-house-builder.jpg, screenshot-net-worth-3d.jpg
+* Founder headshot: pete-thickett-headshot.jpg
+* Live demo, no sign-in: vault-it.co/demo-a
 
 8. PRESS CONTACT
-* Name: Pete Thickett
-* Role: Founder
-* Email: pete@ptlive.design
-* Social: [TBC]
+* Pete Thickett, Founder
+* pete@ptlive.design
+* linkedin.com/in/ptlivedesign
 
 =================================================================
-NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.
+Vault-It is run by PT Live Design, A57, 11 St Mary's Street,
+Lincoln LN5 7EQ. Not regulated by the FCA. Not financial advice.
 =================================================================

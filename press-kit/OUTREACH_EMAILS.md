@@ -1,22 +1,24 @@
-# Outreach emails (drafts)
+# Outreach emails
 
-Send each one from pete@ptlive.design. Link to the press kit, don't attach it. Find the right named person at each org first (a journalist or partnerships contact, not a generic inbox).
+Send from pete@ptlive.design. Link to vault-it.co/press, don't attach files. Find a named person at each org first.
 
 ---
 
 ## Money Saving Expert (MSE)
 
-Subject: Free tool to help people in debt see the road to owning a home
+Subject: What does £50 a month do for a renter in debt? A year off their keys date
 
 Hi [Name],
 
-I'm Pete, a founder based in Lincoln. I've built Vault·It, a free-to-start app for people in debt who want to own their home one day. It tracks debts, shows a payoff plan, and builds a 3D house on screen as your deposit grows.
+I'm Pete, founder of Vault-It, based in Lincoln. It gives renters in debt one date for owning a home, and shows what brings it closer.
 
-It's debt-first, not investing-first. It doesn't give advice and we say so clearly.
+Take Sam: 34, renting, owing £16,874, the average StepChange client debt. On minimum payments Vault-It puts Sam's keys date at August 2035. With £50 a month more it's August 2034. A year sooner.
 
-There's a 30-day free trial of Pro if you'd like to try it. Press kit, screenshots and demo here: [link]
+Early access opened on 22 November. It's free to start, with a 30-day free trial of Pro. Try the demo without signing in: vault-it.co/demo-a
 
-Happy to answer anything, or give you a walkthrough.
+Press kit, screenshots and sources: vault-it.co/press
+
+Happy to talk it through.
 
 Thanks,
 Pete
@@ -25,15 +27,16 @@ Pete
 
 ## StepChange (and other debt charities)
 
-Subject: Free tool to help people stay on track after debt advice
+Subject: A keys date for people after debt advice
 
 Hi [Name],
 
-I'm Pete, a founder based in Lincoln. I've built Vault·It, a free-to-start app that helps people see their debts, net worth and route to owning a home.
+I'm Pete, founder of Vault-It, based in Lincoln. It gives renters in debt one date for owning a home, starting from below zero, and shows what each extra payment does to that date.
 
-To be clear: it isn't debt advice and it isn't FCA regulated. It doesn't replace what you do. I'd value your view on whether it could be useful as a free tool for people who have already had advice, and I'd welcome any feedback on how to make it safer and clearer.
+Your figure of £16,874 average debt is the starting point of our example user. To be clear, Vault-It isn't debt advice and isn't FCA regulated. I'd value your view on whether it could help people stay motivated after advice, and how to make it safer and clearer.
 
-Press kit and demo here: [link]
+Demo, no sign-in: vault-it.co/demo-a
+Press kit: vault-it.co/press
 
 Thanks,
 Pete
@@ -42,6 +45,5 @@ Pete
 
 ## Other targets
 
-Same email, change the first line to fit each one.
-
-* Citizens Advice, Money and Pensions Service (MoneyHelper), Debt Camel, Which? Money, Moneyfacts, Compare the Market blog, The Money Edit, Lincolnshire Live, BBC Radio Lincolnshire, Lincolnshire Business.
+Same email, first line changed to fit:
+Citizens Advice, MoneyHelper (MaPS), Debt Camel, Which? Money, Moneyfacts, The Money Edit, Lincolnshire Live, BBC Radio Lincolnshire, Lincolnshire Business.
