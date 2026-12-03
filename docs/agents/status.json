@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-11-29T15:50:42Z",
+  "updated": "2026-12-03T12:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -77,6 +77,16 @@
       "task": "Venture Control stage 1 live at ventures.ptlive.design; Pete to connect Google Tasks and open his sign-in link",
       "branch": "brand-rollout",
       "updated": "2026-11-29T15:50:42Z"
+    },
+    {
+      "id": "session-free-debt-help",
+      "kind": "session",
+      "name": "Free debt help access",
+      "floor": "eng",
+      "state": "working",
+      "task": "Free debt help access: partner code, free tabs, migration 016 (not applied)",
+      "branch": "claude/free-debt-help-access",
+      "updated": "2026-12-03T12:00:00Z"
     }
   ]
 }
