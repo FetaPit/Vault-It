@@ -268,7 +268,7 @@ var INTENTS=[
     var g=0,t=0;if(o.rag)for(var k in o.rag){t++;if(o.rag[k]==='green')g++}
     return 'A rough guide is 4.5 times your yearly income, about <b>'+money(o.maxMort)+'</b>. You meet '+g+' of '+t+' mortgage-ready checks (deposit, debt to income, affordability, credit, no consumer debt). A regulated mortgage adviser can tell you what lenders would really offer.'}},
   {re:/emergency fund|rainy day|buffer/,show:'assets',fn:function(o){if(!o.expenses)return null;
-    return 'You have <b>'+money(o.cash)+'</b> in cash. '+(o.efMonths===0?'Your emergency fund target is met.':o.efMonths?'You could reach your emergency fund target in about '+months(o.efMonths)+'.':'Add a monthly surplus to see when you will reach your emergency fund target.')}},
+    return 'You have <b>'+money(o.cash)+'</b> in cash. '+(o.efMonths===0?'Your £1,000 starter emergency fund is in place.':o.efMonths?'You could reach a £1,000 starter emergency fund in about '+months(o.efMonths)+', from what is left after minimum debt payments. Your keys date counts this.':'Add a monthly surplus to see when you will reach a £1,000 starter emergency fund.')}},
   {re:/my (level|xp)|what level|how much xp/,show:null,fn:function(o){return o.level?'You are at level <b>'+esc(o.level)+'</b>. Keep logging to level up.':null}}
 ];
 function personal(q){var t=' '+q.toLowerCase()+' ',me=/\b(my|i|i'm|im|me|am i|i've|ive|mine)\b/.test(t);
