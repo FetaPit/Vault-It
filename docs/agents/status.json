@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-03T03:00:00Z",
+  "updated": "2026-12-03T04:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -94,10 +94,10 @@
       "name": "Incorporation",
       "floor": "ops",
       "agent": "david",
-      "state": "working",
-      "task": "Deck update: Vault-It Ltd is incorporated",
+      "state": "done",
+      "task": "Deck update done: Vault-It Ltd is incorporated",
       "branch": "brand-rollout",
-      "updated": "2026-12-03T03:00:00Z"
+      "updated": "2026-12-03T04:00:00Z"
     }
   ]
 }
