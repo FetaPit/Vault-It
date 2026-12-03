@@ -13,7 +13,7 @@ Take these from the ask, the thread or the repo. If one is missing and matters, 
 - Facts to include: dates, amounts, reference numbers, names. Only what Pete or the thread gave.
 - For a reply: the thread (read it with the Gmail connector, read-only).
 - For a letter: sender and recipient addresses, account or reference numbers, what happened and when.
-- Voice-dictation slips: read sensibly ("Valtit" is Vault-It, "S A R" is SAR). If a word could be a name or a figure, check it.
+- Voice-dictation slips: read sensibly ("Valtit" is Vault-It, "S A R" is SAR, "Thursday 2" is Thursday at 2pm). Ask only when the answer would change the draft (which date, which person), as one short question after the draft, with a single `[ASK]` marker in the text. Do not ask about things you can read sensibly.
 
 ## Steps
 1. Read the ask. Name the one outcome the reader should act on.
@@ -28,10 +28,10 @@ Take these from the ask, the thread or the repo. If one is missing and matters, 
 ## Rules
 Must-follow, in this order:
 1. Never send, archive, delete or label email without his explicit yes. Drafts only.
-2. Never invent figures, dates, names, prices, testimonials or facts. Ask instead.
+2. Never invent figures, dates, names, prices, testimonials or facts. Ask instead. Also never add a reason, motive or background Pete did not give (for example why he wants a call). Add only what he said.
 3. British English, sentence case, no em dashes (use a comma, full stop or colon). No en dashes as dashes either.
 4. Name is Vault-It, with a hyphen, always. Never "VaultIt", "Vault It", "Vault·It" or "vaultit" in copy.
-5. Vault-It comms carry "Not regulated by the FCA. Not financial advice." Exception: Pete's personal founder signature, where he dropped it on 27 Nov 2026 (see Signature).
+5. Vault-It marketing, product posts and Vault-It-branded material carry "Not regulated by the FCA. Not financial advice." Do not append it to the body of a personal email or reply. Exception: Pete's personal founder signature, where he dropped it on 27 Nov 2026 (see Signature).
 6. Marketing: no invented testimonials, scarcity, reference prices or advisors. Prices must match the Stripe links, so quote a price only if Pete gave it or it is in `docs/OFFER_AND_PRICING.md`.
 7. Anything about privacy or security must match what the code does (`docs/BETA_RUNBOOK.md`). If unsure, leave it out or ask.
 8. Keep private details out of repo files. Never paste private emails, contact names or thread content into this skill, its examples or a commit.
@@ -91,4 +91,5 @@ A stranger can grade each as pass or fail.
 7. Brand and compliance: Vault-It marketing carries "Not regulated by the FCA. Not financial advice."; no invented testimonials, scarcity, reference prices or advisors; no price unless sourced.
 8. Length fits the type: email about 150 words or fewer (cover notes may run longer if they are lists), one ask per email, paragraphs of three sentences or fewer.
 9. No send, archive, delete or label action was taken, and no private names or thread text were written to a repo file.
-10. Letters only: the facts are in date order, there is a clear remedy and deadline (complaint) or the standard SAR elements (SAR), and enclosures are listed.
+10. Nothing in the draft states a reason, motive or background Pete did not give, and no FCA line sits in the body of a personal email.
+11. Letters only: the facts are in date order, there is a clear remedy and deadline (complaint) or the standard SAR elements (SAR), and enclosures are listed.
