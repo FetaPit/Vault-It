@@ -393,6 +393,8 @@ The single list of instructed work. Every session reads it at start and before e
 - [~] (cloud, Admin, funding) Mozilla 2027 fellowship letter of intent, draft only (owner, 3 Dec 2026, quick-answer round: "Yes, draft the letter"); due 07:59 UK Fri 18 Dec. Session "Funding routes · Research". Owner reviews and submits.
 - [~] (cloud, Admin) Pete comms skill learns his style from sent Gmail instead of the 5 questions (owner, 3 Dec 2026: "Learn from my Gmail"). Session "Pete comms skill · Admin"; read only, no private quotes in the public repo.
 
+- [ ] (cloud, Marketing, truth rule, needs owner) "2 paying customers" on the decks is not yet true (found 3 Dec 2026 by the Funding routes session, checked in live Stripe the same night): both subscriptions are Vaulter yearly £39.99 still trialing (trial ends 26 Dec and 30 Dec), no charge taken yet. Supabase shows 15 accounts, not 14 (some are the owner's own or test). Owner to pick wording, then fix the live decks, PDFs and the investor sheet; consider a short correction to Nausheen.
+
 ## Waiting on the owner
 - [x] (Admin, done 2 Dec: notes uploaded) Upload the Cobble accountants meeting notes (owner, 1 Dec 2026: "Remind me to upload notes from cobbles"); reminder set for 2 Dec 09:00. Then turn them into SEIS, FCA and setup actions.
 - [ ] (Admin, funding) Apply to CoFound Solo (owner, 30 Nov 2026: "https://cofoundpartners.com/solo/apply I need to one to apply to here"). $500K for 10%, solo founders in the US, Canada or UK. The web form needs a browser; email route solo@cofoundpartners.com. Gmail draft written (owner fills the account number, deck and demo links, then sends). Check with the accountant on 1 Dec how a US investor sits with the SEIS plan and the Vault It Ltd set-up.
