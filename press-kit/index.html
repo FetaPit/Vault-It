@@ -68,6 +68,12 @@ cite{display:block;margin-top:12px;font:15px "DM Sans",sans-serif;color:var(--in
 .copy{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 15px "DM Sans",sans-serif;cursor:pointer}
 .copy:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 footer{font-size:13px;color:var(--ink2)}
+.asset .th video{width:100%;height:100%;object-fit:cover}
+.steps{padding-left:1.3em;margin:0 0 14px;max-width:68ch}.steps li{margin-bottom:8px}
+.inp{width:100%;border-collapse:collapse;font-size:15px}.inp td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}.inp td:first-child{color:var(--ink2);padding-right:16px;white-space:nowrap}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px 40px}
+.help{margin-top:28px;background:var(--panel2);border-left:4px solid var(--teal);border-radius:10px;padding:18px 20px}.help p{margin:0}
+
 @media(max-width:860px){.hero .wrap,.two{grid-template-columns:1fr}}
 @media(max-width:860px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.facts{grid-template-columns:1fr}.dates{grid-template-columns:1fr}.stats li{grid-template-columns:5.4em 1fr}.stats b{font-size:20px}}
@@ -95,26 +101,27 @@ footer{font-size:13px;color:var(--ink2)}
   <dl class="facts">
     <div><dt>Early access</dt><dd>Live since 22 November 2026</dd></div>
     <div><dt>Public launch</dt><dd>22 February 2027</dd></div>
-    <div><dt>Platform</dt><dd>Web app, installs on any phone</dd></div>
-    <div><dt>Price</dt><dd>Free to start. Pro £5.99/month or £59.99/year</dd></div>
-    <div><dt>Trial</dt><dd>30 days free, cancel any time</dd></div>
+    <div><dt>Platform</dt><dd>Web app, installs on any phone. No bank login</dd></div>
+    <div><dt>Price</dt><dd>30 days free, then from £3.99 a month</dd></div>
+    <div><dt>Try it free</dt><dd>Demo with no account or card: vault-it.co/demo-a</dd></div>
     <div><dt>Based</dt><dd>Lincoln, UK</dd></div>
   </dl>
+  <p class="src" style="margin-top:14px">Your card is taken at sign-up and first charged on day 31. Cancel before then and you pay nothing. Beta prices, kept while you stay subscribed: Vaulter £3.99 a month or £39.99 a year; Pioneer (adds the Entrepreneur tab and your own house design) £5.99 a month or £49.99 a year. From 22 February 2027: Vaulter £5.99 / £49.99, Pioneer £7.99 / £59.99. One partner joins free on any paid plan.</p>
 </div></section>
 
 <section class="band"><div class="wrap two">
   <div>
-    <h2>Nobody gives people in debt a date for a home</h2>
-    <p>Budgeting apps show you the past. Savings apps like Moneybox and Tembo start once you already have money. Vault-It starts below zero.</p>
-    <p>You put in your income, debts, savings and the home you want. Vault-It works out your keys date and builds your home on screen, brick by brick, as you get closer. The date moves the moment a number does, so you can see what a bit more each month really does.</p>
+    <h2>A date for a home, starting from debt</h2>
+    <p>Most money apps either show you what you've already spent, or start once you have money to save. Vault-It starts from debt.</p>
+    <p>You put in your income, spending, debts and savings. Vault-It clears the debt first, highest interest first, then counts the deposit, and gives you one keys date. It builds your home on screen, brick by brick, as you get closer. The date moves the moment a number does, so you can see what a bit more each month really does.</p>
     <div class="sam">
       <h3>Meet Sam</h3>
-      <p>Sam is 34, rents, and owes £16,874, the average debt of someone who goes to StepChange. After rent, bills and minimum payments on £2,300 take-home pay, Sam has £66 a month left.</p>
+      <p>Sam is 34, rents, and owes £16,874 on a credit card and a loan: the average unsecured debt of a new StepChange client. After rent, bills, food and minimum payments on £2,300 take-home pay, Sam has £66 a month left. On minimums, Sam is debt-free in August 2031.</p>
       <div class="dates">
         <div class="date"><b>Aug 2035</b><span>Sam's keys date on minimum payments</span></div>
         <div class="date k"><b>Aug 2034</b><span>With £50 a month more. A year sooner</span></div>
       </div>
-      <p class="src">Example person. Dates from the Vault-It engine, run 7 November 2026. The keys date is an estimate from your inputs.</p>
+      <p class="src">Example built from published averages (StepChange Statistics Yearbook 2025). Dates from the Vault-It engine, run 7 November 2026. Method and every input below.</p>
     </div>
   </div>
   <div>
@@ -123,8 +130,8 @@ footer{font-size:13px;color:var(--ink2)}
       <li><b>8.4m</b><span>UK adults need debt advice <span class="src">(MaPS, March 2026)</span></span></li>
       <li><b>2.7m</b><span>private renting households in England expect to buy <span class="src">(English Housing Survey 2024-25)</span></span></li>
       <li><b>341,068</b><span>first-time buyers in 2024 <span class="src">(Halifax, 2025)</span></span></li>
-      <li><b>£16,874</b><span>average debt of a StepChange client <span class="src">(StepChange, 2025)</span></span></li>
-      <li><b>9.7 years</b><span>to clear the median debt (£9,999) and save the median deposit (£36,500) at £400 a month <span class="src">(our sum, before interest)</span></span></li>
+      <li><b>£16,874</b><span>average unsecured debt of a new StepChange client <span class="src">(StepChange Statistics Yearbook 2025)</span></span></li>
+      <li><b>8y 9m</b><span>from Sam's run to Sam's keys date, on minimum payments <span class="src">(Vault-It engine, £200,000 home, 10% deposit)</span></span></li>
     </ul>
   </div>
 </div></section>
@@ -133,10 +140,51 @@ footer{font-size:13px;color:var(--ink2)}
   <h2>What it does</h2>
   <div class="feat">
     <div><h3>Keys date</h3><p>One live date for getting the keys, updated with every payment.</p></div>
-    <div><h3>Starts below zero</h3><p>Debt is Stage 0 of seven. A starting line, not a failure screen.</p></div>
+    <div><h3>Debt first</h3><p>Debt is Stage 0 of seven. Debts are cleared, highest interest first, before the deposit is counted.</p></div>
     <div><h3>Three dates, one engine</h3><p>Debt-free date, deposit timeline and mortgage-free date.</p></div>
     <div><h3>House Builder</h3><p>A to-scale 3D house. Every pound saved lays a brick: a Victorian terrace is 14,465 of them.</p></div>
     <div><h3>Net worth in 3D</h3><p>What you own stands on the line. What you owe hangs below it.</p></div>
+    <div><h3>Your figures, typed by you</h3><p>No bank login and no credit check.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="method"><div class="wrap two">
+  <div>
+    <h2>How the keys date is worked out</h2>
+    <ol class="steps">
+      <li>Debts are paid at their minimums. Any money left over goes to the highest-interest debt first. Interest is added monthly at the rates entered.</li>
+      <li>Once the debts are clear, the whole monthly surplus goes to the deposit.</li>
+      <li>Three months are added for the purchase itself.</li>
+    </ol>
+    <p>It doesn't assume interest on savings, house price growth, pay rises or rate changes. A Lifetime ISA bonus is added only if the person has a LISA in the app.</p>
+    <p>With the English Housing Survey median first-time buyer deposit (£36,500) in place of the default, Sam's keys date moves to late 2038.</p>
+  </div>
+  <div>
+    <h2>Sam's inputs</h2>
+    <table class="inp">
+      <tr><td>Take-home pay</td><td>£2,300 a month</td></tr>
+      <tr><td>Rent, bills and food</td><td>£1,850 a month</td></tr>
+      <tr><td>Credit card</td><td>£6,874 at 24.9% APR, £172 minimum</td></tr>
+      <tr><td>Loan</td><td>£10,000 at 9.9% APR, £212 a month</td></tr>
+      <tr><td>Savings</td><td>£600</td></tr>
+      <tr><td>Home</td><td>£200,000, 10% deposit (£20,000): the app's defaults</td></tr>
+    </table>
+    <p class="src">Open vault-it.co/demo-a to see Sam in the app.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Questions journalists ask</h2>
+  <div class="qa">
+    <div><h3>Is Vault-It regulated?</h3><p>No. Vault-It doesn't tell you what to do about any particular debt. It shows the effect of the figures you enter, using the method above. For advice, the app points people to StepChange, National Debtline and MoneyHelper, which are free.</p></div>
+    <div><h3>Why charge people who are in debt?</h3><p>The demo is free with no account or card, and shows the whole app. The paid plan starts at £3.99 a month during the beta, with 30 days free first. If money is tight, free debt advice comes first, and the app says so.</p></div>
+    <div><h3>What happens to my data?</h3><p>You type your own figures. There is no bank login. Your data is kept in your account on servers in the EU (Frankfurt), private to you, and encrypted in transit and at rest. It is not end-to-end encrypted. The code is scanned for security issues by Aikido.</p></div>
+    <div><h3>How do I cancel?</h3><p>Email hello@vault-it.co. Cancel before day 31 of the trial and you pay nothing. Self-serve cancelling online is due before 1 January 2027.</p></div>
+    <div><h3>How many people use it?</h3><p>Early access opened on 22 November 2026. On 2 December 2026 there were 14 accounts, 2 of them paying.</p></div>
+  </div>
+  <div class="help">
+    <h3>Free debt help</h3>
+    <p>If you're struggling with debt, talk to a free, confidential service before taking on new credit: <a href="https://www.stepchange.org">StepChange</a>, <a href="https://www.nationaldebtline.org">National Debtline</a> or <a href="https://www.moneyhelper.org.uk">MoneyHelper</a>.</p>
   </div>
 </div></section>
 
@@ -147,13 +195,13 @@ footer{font-size:13px;color:var(--ink2)}
       <img src="assets/pete-thickett-headshot.jpg" alt="Pete Thickett">
       <div>
         <p><b>Pete Thickett</b>, Founder, Lincoln</p>
-        <p>Pete designed and built Vault-It on his own: the app, the brand and the 3D engine. He has 7+ years in brand, interactive and 3D work for commercial, government and defence clients, was visual communications lead in a Ministry of Defence innovation team, and holds an architecture degree. He has pitched Vault-It at Westminster Business School and Eligent Club in London.</p>
+        <p>Pete designed and built Vault-It on his own: the app, the brand and the 3D engine. He has 7+ years in brand, interactive and 3D work for commercial, government and defence clients, was visual communications lead in a Ministry of Defence innovation team, and holds an architecture degree. He has pitched Vault-It at Westminster Business School and Eligent Club in London. Early access opened on 22 November 2026.</p>
       </div>
     </div>
   </div>
   <div>
     <h2>Quote</h2>
-    <blockquote id="quote">"Nobody gives people in debt a date for a home. Budgeting apps show you the past and savings apps assume you've got money. Vault-It starts below zero and shows you what a bit more each month really does."<cite>Pete Thickett, Founder, Vault-It</cite></blockquote>
+    <blockquote id="quote">"Put in what you owe and what you earn, and you get a date. Then you can see what £50 more a month does to it. For a lot of people in debt, owning a home feels like it's for someone else. A date makes it real."<cite>Pete Thickett, Founder, Vault-It</cite></blockquote>
     <p style="margin-top:18px"><button class="copy" id="cq" type="button">Copy quote</button> <span id="cqs" class="src" aria-live="polite"></span></p>
   </div>
 </div></section>
@@ -164,6 +212,7 @@ footer{font-size:13px;color:var(--ink2)}
     <div class="asset"><div class="th"><img src="assets/vault-it-hero-house-1920x1080.jpg" alt=""></div><p>Hero image</p><small>JPG · 1920×1080</small><a href="assets/vault-it-hero-house-1920x1080.jpg">Open file</a></div>
     <div class="asset"><div class="th"><img src="assets/screenshot-house-builder.jpg" alt=""></div><p>House Builder</p><small>Screenshot · 2560×1600 · demo data</small><a href="assets/screenshot-house-builder.jpg">Open file</a></div>
     <div class="asset"><div class="th"><img src="assets/screenshot-net-worth-3d.jpg" alt=""></div><p>Net worth in 3D</p><small>Screenshot · 2560×1600 · demo data</small><a href="assets/screenshot-net-worth-3d.jpg">Open file</a></div>
+    <div class="asset"><div class="th"><video src="assets/house-build.mp4" muted loop playsinline poster="assets/vault-it-hero-house-1920x1080.jpg" id="vid" aria-label="The Vault-It house building brick by brick"></video></div><p>Demo video</p><small>MP4 · 1920×1080 · 8 seconds</small><a href="assets/house-build.mp4">Open file</a></div>
     <div class="asset"><div class="th"><img class="c" src="assets/vault-it-app-icon-800.png" alt=""></div><p>App icon</p><small>PNG · 800×800 · transparent</small><a href="assets/vault-it-app-icon-800.png">Open file</a></div>
     <div class="asset"><div class="th"><img class="c" src="assets/vault-it-logo-mark-full.svg" alt=""></div><p>Logo mark</p><small>SVG · Night and Daylight</small><a href="assets/vault-it-logo-mark-full.svg">Open file</a></div>
     <div class="asset"><div class="th"><img src="assets/pete-thickett-headshot.jpg" alt=""></div><p>Founder headshot</p><small>JPG · Pete Thickett</small><a href="assets/pete-thickett-headshot.jpg">Open file</a></div>
@@ -180,6 +229,8 @@ footer{font-size:13px;color:var(--ink2)}
 
 <script>
 {
+  const v=document.getElementById('vid');
+  if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.play().catch(()=>{});}
   const b=document.getElementById('cq'),s=document.getElementById('cqs');
   b.addEventListener('click',async()=>{
     const q=document.getElementById('quote').innerText.trim();
