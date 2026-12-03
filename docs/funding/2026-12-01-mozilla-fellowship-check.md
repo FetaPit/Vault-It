@@ -33,11 +33,22 @@ It is real, free to try, pays the founder personally and takes no equity. The fi
 5. **Founder.** "Fellows can be employed or be a student", and there are "no restrictions on concurrent funding", so it can run beside the company. It is still a year's commitment to deliver a second, open project, which investors will ask about.
 6. **Time.** Shortlist invited 16 Feb 2027. Full application due 12 Mar 2027. Decisions by 30 Apr 2027. Start 1 Jun 2027. It does nothing for the bridge.
 
-## Gaps before drafting
+## Update, 3 Dec 2026: full call document read
 
-- Read the full call document for the letter of intent questions, length and the eligibility guidelines.
-- Decide what the open output would be. Without one that the owner would build anyway, this is NO.
-- Mozilla also runs an Incubator for teams with a working product and users, "within a single cohort theme". The current theme was not checked.
+Source: https://assets.mofoprod.net/network/documents/PUBLIC_2027_2028_Fellowship_RFP-3.pdf, read 3 Dec 2026.
+
+- The letter of intent is a form of about 20 short answers (10 to 200 words each). Mozilla puts it at 60 minutes.
+- Five of the ten Fellowships are Independent, and one of those is reserved for creative advocacy.
+- Independent Fellows are described as "senior, recognized innovators with a proven record of independent leadership".
+- IP, in the 2027 call: "All copyright, patent, and other proprietary interests in materials produced by selected Fellows in the course of the Fellowship shall be owned by the Fellow", and Fellows "agree to release code and non-confidential content created during the fellowship under open licenses determined in consultation with Mozilla".
+- Time: "about 5 to 10 hours a month" with the cohort. The call document says attendance at the July 2027 kick-off and MozFest in October 2027 is mandatory; the FAQ says in-person events are not mandatory. Unresolved.
+- AI use: answers must be the applicant's "own original work, ideas, and voice", and the form asks whether AI tools were used and how.
+- The Incubator's current round (Human-Scale AI) closed on 20 Nov 2026.
+
+## Gaps before a full application
+
+- The eligibility guidelines page was not read.
+- How an open engine owned by the Fellow personally sits beside a company that holds the product IP and is raising under SEIS: accountant and solicitor.
 
 ## Changes to make to `docs/funding/SOURCES.md`
 
