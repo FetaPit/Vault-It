@@ -13995,6 +13995,11 @@ html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):n
         <canvas id="debt-bar-chart" class="debt-hist-only" height="260" style="width:100%;display:block"></canvas>
         <canvas id="debt-donut-chart" class="debt-donut-only" height="260" style="width:100%;display:block"></canvas>
     </div>
+    <!-- Free debt help (owner, 3 Dec 2026: "Yes, add it"). Text only, no outside links. -->
+    <div id="debt-help-box" class="ov-chart-card" role="note" aria-label="Free debt help" style="margin-top:16px;border-color:rgb(var(--teal-rgb, 68 192 185) / .35)">
+      <div class="ov-chart-title" style="margin-bottom:6px">Free debt help</div>
+      <p style="margin:0;font-size:max(.72rem,var(--vi-fs-3));line-height:1.5;color:var(--t2)">Struggling with repayments? Talk to <b>StepChange</b>, <b>National Debtline</b> or <b>MoneyHelper</b>. All three are free and confidential. Speak to one of them before taking on new credit.</p>
+    </div>
     </div><!-- /creditors -->
 <div id="debt-form-modal" class="vi-pop" hidden onclick="if(event.target===this)hideDebtForm()" onkeydown="if(event.key==='Escape')hideDebtForm()">
 <div id="debt-form-card" class="ov-data-card vi-pop-card" role="dialog" aria-modal="true" aria-labelledby="debt-form-title" style="display:none">
@@ -28187,7 +28192,15 @@ function fireBuildStages(){
       hint:'Add a cash or savings account in Assets & Liabilities.'},
     // P2 Stabilise
     cashStage('buf500',1,'shield','£500 Buffer','Emergency starter','#c9a84c',500),
-    cashStage('buf1k',1,'shieldCheck','£1k Buffer','Emergency fund','#c9a84c',1000),
+    (function(){var st=cashStage('buf1k',1,'shieldCheck','£1k Emergency fund','Starter safety net','#c9a84c',1000);
+      // Owner, 3 Dec 2026: fixed £1,000 starter, built before clearing debt; the keys date counts it (jrnyEFMonths).
+      st.why=function(){var w=[gbpFmt(cashSaved)+' of £1,000 in cash & savings (accounts in Assets & Liabilities plus your house deposit pot).'];
+        var em=typeof jrnyEFMonths==='function'?jrnyEFMonths():null;
+        if(em>0){var d=new Date();d.setMonth(d.getMonth()+em);w.push('At what you have left after minimum debt payments, you reach £1,000 around '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'. Your keys date counts this.');}
+        else if(em===null)w.push('Add your income and spending in the Budget tab to see when you reach £1,000.');
+        return w;};
+      st.long='A £1,000 safety net, saved before you clear debt, so a surprise bill does not go back on a card. Keep paying the minimums on every debt while you build it, then put everything spare into debt. Hold it in an easy-access savings account kept separate from your spending. Use it for essentials only (a broken boiler, car repair, lost income) and top it back up after you use it.';
+      return st;})(),
     {key:'firstCut',phase:1,ic:'scissors',name:'First Debt Cut',desc:'One debt cleared',col:'#e05c5c',
       check:function(){return noDebt||nothingToCut||debts.some(function(d){return d.balance<=0&&(d.original||0)>0;});},
       prog:function(){return(noDebt||nothingToCut)?1:(debts.length?Math.max.apply(null,debts.map(function(d){return d.original>0?Math.max(0,Math.min(1,1-d.balance/d.original)):0;})):0);},
@@ -29379,9 +29392,17 @@ function jrnyCalcStage() {
   return 0;
 }
 
-function jrnyDebtFreeMonths() {
+// Starter emergency fund (owner, 3 Dec 2026: fixed £1,000, built first, then debt, then deposit).
+var JRNY_EF_STARTER = 1000;
+function jrnyMinPays() {
+  return (debtState.debts||[]).filter(function(d){ return +d.balance > 0; }).reduce(function(a,r){ return a + (+r.min||0); }, 0);
+}
+
+// hold: months at the start paying minimums only (the starter fund is being built). Defaults to the starter fund months.
+function jrnyDebtFreeMonths(hold) {
   var debts = (debtState.debts||[]).filter(function(d){ return +d.balance > 0; });
   if (!debts.length) return 0;
+  if (hold === undefined) hold = jrnyEFMonths() || 0;
   var income   = jrnyIncome();
   var expenses = jrnyExpenses();
   var minPays  = debts.reduce(function(a,r){ return a + (+r.min||0); }, 0);
@@ -29392,7 +29413,7 @@ function jrnyDebtFreeMonths() {
   var rem = sorted.map(function(d){ return { bal: +d.balance||0, rate: +d.rate||0, mo: +d.min||0 }; });
   while (rem.some(function(d){ return d.bal > 0; }) && month < 600) {
     month++;
-    var extra = available;
+    var extra = month <= hold ? 0 : available;
     rem.forEach(function(d) {
       if (d.bal <= 0) return;
       d.bal = Math.max(0, d.bal + d.bal * (d.rate/100/12) - d.mo);
@@ -29402,13 +29423,18 @@ function jrnyDebtFreeMonths() {
   return month > 599 ? null : month;
 }
 
+// Months to the £1,000 starter fund, saved from what is left after minimum debt payments.
 function jrnyEFMonths() {
-  var efTarget = jrnyEFTarget();
-  var totalCash = jrnyTotalCash();
-  var gap = Math.max(0, efTarget - totalCash);
+  var gap = Math.max(0, JRNY_EF_STARTER - jrnyTotalCash());
   if (gap <= 0) return 0;
-  var surplus = jrnySurplus();
-  return surplus > 0 ? Math.ceil(gap / surplus) : null;
+  var spare = jrnySurplus() - jrnyMinPays();
+  return spare > 0 ? Math.ceil(gap / spare) : null;
+}
+
+// Months until deposit saving starts: the starter fund and debt are both done.
+function jrnySaveStartMonths() {
+  var em = jrnyEFMonths() || 0;
+  return Math.max(em, jrnyDebtFreeMonths(em) || 0);
 }
 
 function jrnyDepositMonths() {
@@ -29425,11 +29451,8 @@ function jrnyDepositMonths() {
 function jrnyKeysDate() {
   if (jrnyCalcStage() >= 5) return null;
   var cursor = new Date();
-  var dm = jrnyDebtFreeMonths() || 0;
-  var em = jrnyEFMonths() || 0;
   var dp = jrnyDepositMonths() || 0;
-  cursor.setMonth(cursor.getMonth() + dm);
-  cursor.setMonth(cursor.getMonth() + Math.max(0, em - dm));
+  cursor.setMonth(cursor.getMonth() + jrnySaveStartMonths());
   cursor.setMonth(cursor.getMonth() + dp);
   cursor.setMonth(cursor.getMonth() + 3);
   return cursor;
@@ -29551,6 +29574,7 @@ function renderJrnySVG(currentStage, selectedNode) {
   var dm = jrnyDebtFreeMonths();
   var em = jrnyEFMonths();
   var dp = jrnyDepositMonths();
+  var ss = jrnySaveStartMonths();
   var now = new Date();
 
   function addM(base, months) {
@@ -29565,14 +29589,14 @@ function renderJrnySVG(currentStage, selectedNode) {
     if (i === 2) return (dm !== null) ? jrnyFmtDate(addM(now, dm || 0)) : 'Add cashflow';
     if (i === 3) {
       if (dm === null || em === null) return 'Add cashflow';
-      return jrnyFmtDate(addM(now, (dm || 0) + (em || 0)));
+      return jrnyFmtDate(addM(now, ss));
     }
     if (i === 4) {
-      var m4 = (dm || 0) + Math.max((em || 0) - (dm || 0), 0) + (dp || 0);
+      var m4 = ss + (dp || 0);
       return (dp !== null) ? jrnyFmtDate(addM(now, m4)) : 'Add data';
     }
     if (i === 5) {
-      var m5 = (dm || 0) + Math.max((em || 0) - (dm || 0), 0) + (dp || 0) + 3;
+      var m5 = ss + (dp || 0) + 3;
       return jrnyFmtDate(addM(now, m5));
     }
     if (i === 6) return jrnyFmtDate(addM(now, (journeyState.profile.mortgageTermYears || 25) * 12));
@@ -29849,14 +29873,14 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     var totalDebt1 = jrnyTotalDebt();
     var dm1 = jrnyDebtFreeMonths();
     var em1 = jrnyEFMonths();
-    var efTarget1 = jrnyEFTarget();
+    var efTarget1 = JRNY_EF_STARTER;
     var totalCash1 = jrnyTotalCash();
     var surplus1 = jrnySurplus();
     cells = [
       { lbl: 'Debt Remaining', val: gbpFmt(totalDebt1), sub: dm1 !== null ? 'Debt-free in ' + jrnyFmtMonths(dm1) : 'Add cashflow data', col: '#e05c5c' },
-      { lbl: 'Emergency Fund', val: gbpFmt(totalCash1) + ' of ' + gbpFmt(efTarget1), sub: efTarget1 > 0 ? Math.round(Math.min(100, totalCash1/efTarget1*100)) + '% complete \u00b7 ' + (journeyState.profile.efMonths||3) + ' months expenses target' : 'Add monthly expenses to calculate', col: '#c9a84c' },
+      { lbl: 'Emergency Fund', val: gbpFmt(totalCash1) + ' of ' + gbpFmt(efTarget1), sub: efTarget1 > 0 ? Math.round(Math.min(100, totalCash1/efTarget1*100)) + '% complete \u00b7 starter fund, built before clearing debt' : '', col: '#c9a84c' },
       { lbl: 'Debt-Free Date', val: dm1 !== null ? jrnyFmtMonths(dm1) : 'Calculate', sub: 'Avalanche method \u00b7 highest interest first', col: '#e0894a' },
-      { lbl: 'EF Complete Date', val: em1 !== null ? jrnyFmtMonths(em1) : 'Calculate', sub: 'After debt cleared, redirect payments to savings', col: '#c9a84c' },
+      { lbl: 'EF Complete Date', val: em1 !== null ? jrnyFmtMonths(em1) : 'Calculate', sub: 'Saved first, from what is left after minimum payments', col: '#c9a84c' },
       { lbl: 'Monthly Surplus', val: surplus1 > 0 ? gbpFmt(surplus1) + '/mo' : 'N/A', sub: 'Income minus all expenses', col: '#3ecf8e' },
       { lbl: 'Budget Balance', val: jrnyIncome() > 0 ? gbpFmt(jrnyIncome()) + ' in / ' + gbpFmt(jrnyExpenses()) + ' out' : 'Add cashflow data', sub: 'Track in the Cashflow section on Overview tab', col: '#44c0b9' }
     ];
@@ -33810,7 +33834,7 @@ var INTENTS=[
     var g=0,t=0;if(o.rag)for(var k in o.rag){t++;if(o.rag[k]==='green')g++}
     return 'A rough guide is 4.5 times your yearly income, about <b>'+money(o.maxMort)+'</b>. You meet '+g+' of '+t+' mortgage-ready checks (deposit, debt to income, affordability, credit, no consumer debt). A regulated mortgage adviser can tell you what lenders would really offer.'}},
   {re:/emergency fund|rainy day|buffer/,show:'assets',fn:function(o){if(!o.expenses)return null;
-    return 'You have <b>'+money(o.cash)+'</b> in cash. '+(o.efMonths===0?'Your emergency fund target is met.':o.efMonths?'You could reach your emergency fund target in about '+months(o.efMonths)+'.':'Add a monthly surplus to see when you will reach your emergency fund target.')}},
+    return 'You have <b>'+money(o.cash)+'</b> in cash. '+(o.efMonths===0?'Your £1,000 starter emergency fund is in place.':o.efMonths?'You could reach a £1,000 starter emergency fund in about '+months(o.efMonths)+', from what is left after minimum debt payments. Your keys date counts this.':'Add a monthly surplus to see when you will reach a £1,000 starter emergency fund.')}},
   {re:/my (level|xp)|what level|how much xp/,show:null,fn:function(o){return o.level?'You are at level <b>'+esc(o.level)+'</b>. Keep logging to level up.':null}}
 ];
 function personal(q){var t=' '+q.toLowerCase()+' ',me=/\b(my|i|i'm|im|me|am i|i've|ive|mine)\b/.test(t);

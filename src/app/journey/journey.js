@@ -111,9 +111,17 @@ function jrnyCalcStage() {
   return 0;
 }
 
-function jrnyDebtFreeMonths() {
+// Starter emergency fund (owner, 3 Dec 2026: fixed £1,000, built first, then debt, then deposit).
+var JRNY_EF_STARTER = 1000;
+function jrnyMinPays() {
+  return (debtState.debts||[]).filter(function(d){ return +d.balance > 0; }).reduce(function(a,r){ return a + (+r.min||0); }, 0);
+}
+
+// hold: months at the start paying minimums only (the starter fund is being built). Defaults to the starter fund months.
+function jrnyDebtFreeMonths(hold) {
   var debts = (debtState.debts||[]).filter(function(d){ return +d.balance > 0; });
   if (!debts.length) return 0;
+  if (hold === undefined) hold = jrnyEFMonths() || 0;
   var income   = jrnyIncome();
   var expenses = jrnyExpenses();
   var minPays  = debts.reduce(function(a,r){ return a + (+r.min||0); }, 0);
@@ -124,7 +132,7 @@ function jrnyDebtFreeMonths() {
   var rem = sorted.map(function(d){ return { bal: +d.balance||0, rate: +d.rate||0, mo: +d.min||0 }; });
   while (rem.some(function(d){ return d.bal > 0; }) && month < 600) {
     month++;
-    var extra = available;
+    var extra = month <= hold ? 0 : available;
     rem.forEach(function(d) {
       if (d.bal <= 0) return;
       d.bal = Math.max(0, d.bal + d.bal * (d.rate/100/12) - d.mo);
@@ -134,13 +142,18 @@ function jrnyDebtFreeMonths() {
   return month > 599 ? null : month;
 }
 
+// Months to the £1,000 starter fund, saved from what is left after minimum debt payments.
 function jrnyEFMonths() {
-  var efTarget = jrnyEFTarget();
-  var totalCash = jrnyTotalCash();
-  var gap = Math.max(0, efTarget - totalCash);
+  var gap = Math.max(0, JRNY_EF_STARTER - jrnyTotalCash());
   if (gap <= 0) return 0;
-  var surplus = jrnySurplus();
-  return surplus > 0 ? Math.ceil(gap / surplus) : null;
+  var spare = jrnySurplus() - jrnyMinPays();
+  return spare > 0 ? Math.ceil(gap / spare) : null;
+}
+
+// Months until deposit saving starts: the starter fund and debt are both done.
+function jrnySaveStartMonths() {
+  var em = jrnyEFMonths() || 0;
+  return Math.max(em, jrnyDebtFreeMonths(em) || 0);
 }
 
 function jrnyDepositMonths() {
@@ -157,11 +170,8 @@ function jrnyDepositMonths() {
 function jrnyKeysDate() {
   if (jrnyCalcStage() >= 5) return null;
   var cursor = new Date();
-  var dm = jrnyDebtFreeMonths() || 0;
-  var em = jrnyEFMonths() || 0;
   var dp = jrnyDepositMonths() || 0;
-  cursor.setMonth(cursor.getMonth() + dm);
-  cursor.setMonth(cursor.getMonth() + Math.max(0, em - dm));
+  cursor.setMonth(cursor.getMonth() + jrnySaveStartMonths());
   cursor.setMonth(cursor.getMonth() + dp);
   cursor.setMonth(cursor.getMonth() + 3);
   return cursor;
@@ -283,6 +293,7 @@ function renderJrnySVG(currentStage, selectedNode) {
   var dm = jrnyDebtFreeMonths();
   var em = jrnyEFMonths();
   var dp = jrnyDepositMonths();
+  var ss = jrnySaveStartMonths();
   var now = new Date();
 
   function addM(base, months) {
@@ -297,14 +308,14 @@ function renderJrnySVG(currentStage, selectedNode) {
     if (i === 2) return (dm !== null) ? jrnyFmtDate(addM(now, dm || 0)) : 'Add cashflow';
     if (i === 3) {
       if (dm === null || em === null) return 'Add cashflow';
-      return jrnyFmtDate(addM(now, (dm || 0) + (em || 0)));
+      return jrnyFmtDate(addM(now, ss));
     }
     if (i === 4) {
-      var m4 = (dm || 0) + Math.max((em || 0) - (dm || 0), 0) + (dp || 0);
+      var m4 = ss + (dp || 0);
       return (dp !== null) ? jrnyFmtDate(addM(now, m4)) : 'Add data';
     }
     if (i === 5) {
-      var m5 = (dm || 0) + Math.max((em || 0) - (dm || 0), 0) + (dp || 0) + 3;
+      var m5 = ss + (dp || 0) + 3;
       return jrnyFmtDate(addM(now, m5));
     }
     if (i === 6) return jrnyFmtDate(addM(now, (journeyState.profile.mortgageTermYears || 25) * 12));
@@ -581,14 +592,14 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     var totalDebt1 = jrnyTotalDebt();
     var dm1 = jrnyDebtFreeMonths();
     var em1 = jrnyEFMonths();
-    var efTarget1 = jrnyEFTarget();
+    var efTarget1 = JRNY_EF_STARTER;
     var totalCash1 = jrnyTotalCash();
     var surplus1 = jrnySurplus();
     cells = [
       { lbl: 'Debt Remaining', val: gbpFmt(totalDebt1), sub: dm1 !== null ? 'Debt-free in ' + jrnyFmtMonths(dm1) : 'Add cashflow data', col: '#e05c5c' },
-      { lbl: 'Emergency Fund', val: gbpFmt(totalCash1) + ' of ' + gbpFmt(efTarget1), sub: efTarget1 > 0 ? Math.round(Math.min(100, totalCash1/efTarget1*100)) + '% complete \u00b7 ' + (journeyState.profile.efMonths||3) + ' months expenses target' : 'Add monthly expenses to calculate', col: '#c9a84c' },
+      { lbl: 'Emergency Fund', val: gbpFmt(totalCash1) + ' of ' + gbpFmt(efTarget1), sub: efTarget1 > 0 ? Math.round(Math.min(100, totalCash1/efTarget1*100)) + '% complete \u00b7 starter fund, built before clearing debt' : '', col: '#c9a84c' },
       { lbl: 'Debt-Free Date', val: dm1 !== null ? jrnyFmtMonths(dm1) : 'Calculate', sub: 'Avalanche method \u00b7 highest interest first', col: '#e0894a' },
-      { lbl: 'EF Complete Date', val: em1 !== null ? jrnyFmtMonths(em1) : 'Calculate', sub: 'After debt cleared, redirect payments to savings', col: '#c9a84c' },
+      { lbl: 'EF Complete Date', val: em1 !== null ? jrnyFmtMonths(em1) : 'Calculate', sub: 'Saved first, from what is left after minimum payments', col: '#c9a84c' },
       { lbl: 'Monthly Surplus', val: surplus1 > 0 ? gbpFmt(surplus1) + '/mo' : 'N/A', sub: 'Income minus all expenses', col: '#3ecf8e' },
       { lbl: 'Budget Balance', val: jrnyIncome() > 0 ? gbpFmt(jrnyIncome()) + ' in / ' + gbpFmt(jrnyExpenses()) + ' out' : 'Add cashflow data', sub: 'Track in the Cashflow section on Overview tab', col: '#44c0b9' }
     ];
