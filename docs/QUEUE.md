@@ -407,6 +407,8 @@ The single list of instructed work. Every session reads it at start and before e
 
 - [ ] (Admin, needs owner) Register Stripe and the other services to Vault-It Ltd and separate them from PT Live Design where needed (owner, 4 Dec 2026: "The strip accounts are now going to be registered with vault it and the two sre going to be divorced where needed"). Ask Cobble about moving the two trial customers first; app Stripe links and the privacy notice change only when the move is done.
 
+- [ ] (cloud, Marketing, v0.97) Older pitch pages (site/pitch-eligent/*) still say "published by PT Live Design" and index.html says "incorporation submitted 6 Nov": update to Vault-It Ltd, company 17616791, incorporated 3 Dec 2026 (found 4 Dec 2026 by the footers session).
+
 ## Waiting on the owner
 - [x] (Admin, done 2 Dec: notes uploaded) Upload the Cobble accountants meeting notes (owner, 1 Dec 2026: "Remind me to upload notes from cobbles"); reminder set for 2 Dec 09:00. Then turn them into SEIS, FCA and setup actions.
 - [ ] (Admin, funding) Apply to CoFound Solo (owner, 30 Nov 2026: "https://cofoundpartners.com/solo/apply I need to one to apply to here"). $500K for 10%, solo founders in the US, Canada or UK. The web form needs a browser; email route solo@cofoundpartners.com. Gmail draft written (owner fills the account number, deck and demo links, then sends). Check with the accountant on 1 Dec how a US investor sits with the SEIS plan and the Vault It Ltd set-up.
