@@ -402,6 +402,8 @@ The single list of instructed work. Every session reads it at start and before e
 
 - [ ] (cloud, Marketing) Prep for the meeting with Matt Black on Tuesday 8 Dec 2026 (owner, 4 Dec 2026: "what can we progress before we meet matt on Tuesday"): live deck truth fix released, one agreed account number, decks without unbacked projections if the owner agrees, incorporation and cap table status, meeting brief.
 
+- [~] (cloud, Build) Vault-It Ltd on app footers, website and relevant docs (owner, 4 Dec 2026: "Add Vault-It Ltd. On app footers and website. And in releveant documentation."). Company 17616791, incorporated 3 Dec 2026; registered office to confirm. Session "Vault-It Ltd on footers, site and docs · Build", fresh branch off release/pioneer-v2, ship-item. Truth rule: privacy notice, terms, Stripe and ICO stay PT Live Design until the business has moved; wording put to the owner.
+
 ## Waiting on the owner
 - [x] (Admin, done 2 Dec: notes uploaded) Upload the Cobble accountants meeting notes (owner, 1 Dec 2026: "Remind me to upload notes from cobbles"); reminder set for 2 Dec 09:00. Then turn them into SEIS, FCA and setup actions.
 - [ ] (Admin, funding) Apply to CoFound Solo (owner, 30 Nov 2026: "https://cofoundpartners.com/solo/apply I need to one to apply to here"). $500K for 10%, solo founders in the US, Canada or UK. The web form needs a browser; email route solo@cofoundpartners.com. Gmail draft written (owner fills the account number, deck and demo links, then sends). Check with the accountant on 1 Dec how a US investor sits with the SEIS plan and the Vault It Ltd set-up.
