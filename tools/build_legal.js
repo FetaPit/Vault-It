@@ -33,7 +33,7 @@ function page(slug, n, other) {
     + '<body><header><div class="bar"><a class="lockup" href="/" aria-label="Vault-It home"><span class="wm">Vault<i class="dot"></i><b>It</b></span></a></div></header>\n'
     + '<main><h1>' + esc(n.title) + '</h1>\n<div class="legal">' + n.body + '</div>\n'
     + '<p class="legal-alt">The same ' + (slug === 'privacy' ? 'notice' : 'terms') + ' can be opened inside the app. See also the <a href="/' + other.slug + '">' + esc(other.title) + '</a>.</p></main>\n'
-    + '<footer><strong class="fca">Not regulated by the FCA. Not financial advice.</strong><br>Vault-It is a product of PT Live Design, A57, 11 St Mary’s Street, Lincoln LN5 7EQ · '
+    + '<footer><strong class="fca">Not regulated by the FCA. Not financial advice.</strong><br>Vault-It is a product of Vault-It Ltd, registered in England and Wales, company number 17616791. Registered office: 116 Cannon St, Lincoln, LN2 5EF. Currently operated by PT Live Design, A57, 11 St Mary’s Street, Lincoln LN5 7EQ, while the business transfers · '
     + '<a href="mailto:hello@vault-it.co">hello@vault-it.co</a><br><a href="/">Home</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Beta terms</a><br>© 2026 PT Live Design. All rights reserved.</footer>\n'
     + '</body></html>\n';
 }

@@ -11,7 +11,7 @@ const LTD = 'Vault-It Ltd, registered in England and Wales, company number 17616
 const OFFICE = /Registered office: 116 Cannon St, Lincoln, LN2 5EF\./;
 const FCA = /Not regulated by the FCA\. Not financial advice\./;
 const TRUE_TODAY = /currently operated by PT Live Design/i;
-const pages = ['index.html', 'src/app/shell/footer.html'];
+const pages = ['index.html', 'src/app/shell/footer.html', 'landing.html', 'recover.html', 'site/trust.html', 'site/sign-up/confirm.html', 'site/sign-up/thanks.html', 'site/sign-up/unsubscribe.html', 'tools/build_legal.js'];
 for (const f of pages) {
   const s = rd(f); ok(s !== null, f + ' exists'); if (s === null) continue;
   const n = s.split(LTD).length - 1;
