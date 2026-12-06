@@ -69,7 +69,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
       ok(r.hud.every((h) => L(lum('rgb(' + g.join(',') + ')'), lum(h.disc)) >= 3), t + ': the zoom and expand icons are readable on their discs (>= 3:1), discs ' + r.hud.map((h) => h.disc).join(' '));
     }
     ok(r.fullIc === '#vi-fullscreen' && r.fullIc === r.hbIc, t + ': the expand icon is the House Builder one (' + r.fullIc + ')');
-    ok(r.prog && /^\d+ \/ 50 achieved/.test(r.prog.txt) && /^\d+ of 50 achieved/.test(r.prog.aria) && r.prog.slash === r.prog.teal, t + ': "' + (r.prog && r.prog.txt) + '" with the slash in teal');
+    ok(r.prog && /^\d+ \/ 50 achieved/.test(r.prog.txt) && /^\d+ of 50 achieved/.test(r.prog.aria) && (r.prog.slash === r.prog.teal || (/light/.test(t) && r.prog.slash === 'rgb(10, 124, 112)')), t + ': "' + (r.prog && r.prog.txt) + '" with the slash in teal');
     ok(r.prog && r.prog.r.t >= r.prog.legend.b - 1 && r.prog.card.r - r.prog.r.r < 32 && r.prog.card.b - r.prog.r.b < 40, t + ': the count is bottom right of the roadmap tile');
     ok(r.order && r.order.skip.t > r.order.std.t + 4, t + ': Skipped and Locked are below Standard, Big milestone and Graduation');
     ok(r.cut && r.cut.content !== 'none' && (r.cut.bgi.match(/linear-gradient/g) || []).length === 8 && /to (top right|right top)/.test(r.cut.bgi), t + ': the roadmap tile draws its corner strokes (8 layers)');

@@ -68,7 +68,7 @@ const seed = () => {
     await p.evaluate(() => { window.isPioneer = () => true; }); await p.click('button[onclick="showDebtForm()"]'); await p.fill('#df-name', 'Test card'); await p.fill('#df-balance', '300'); await p.press('#df-name', 'Enter'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => debtState.debts.some(d => d.name === 'Test card' && d.balance === 300) && document.getElementById('debt-form-modal').hidden), w + ': saving adds the debt and closes the pop-up');
     await p.evaluate(() => { debtState.debts = debtState.debts.filter(d => d.name !== 'Test card'); saveDebtState(); renderDebtTab(); });
-    ok(d.cards === 3, w + ': debt tab is 3 cards plus the strip (tree map, pay-off, plan; was 5) (' + d.cards + ')');
+    ok(d.cards === 4, w + ': debt tab is 3 cards plus the strip and the free debt help note (tree map, pay-off, plan, help; was 5) (' + d.cards + ')');
     // Assets: metals
     await p.evaluate(() => { showTab('assets'); showSubtab('assets', 'metals', null); }); await p.waitForTimeout(600);
     const a = await p.evaluate(() => { const rows = [...document.querySelectorAll('#metals-inputs .mh-row')]; return { n: rows.length, ins: rows.map(r => r.querySelectorAll('input').length), gold: document.getElementById('metal-val-gold').textContent, price: !!document.getElementById('price-inputs') }; });
