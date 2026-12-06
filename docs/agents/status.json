@@ -84,9 +84,9 @@
       "name": "Free debt help access",
       "floor": "eng",
       "state": "waiting",
-      "task": "Free debt help access built (19e3303, QC PASS). Owner's yes needed to apply migration 016, then phone check",
+      "task": "Free debt help access built (QC PASS). Migration renumbered to 022. Owner: confirm here to apply 022 to live Supabase",
       "branch": "claude/free-debt-help-access",
-      "updated": "2026-12-03T13:30:00Z"
+      "updated": "2026-12-06T15:45:00Z"
     },
     {
       "id": "session-incorporation",
