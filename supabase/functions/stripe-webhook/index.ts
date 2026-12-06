@@ -152,5 +152,16 @@ Deno.serve(async (req: Request) => {
   const { data, error } = await admin.rpc('stripe_apply', { p_event: ev.id, p_created: iso(ev.created) ?? new Date().toISOString(), ...args })
   if (error) { console.error('stripe-webhook: stripe_apply failed', ev.id, error.message); return json(500, { error: 'not applied' }) }   // Stripe retries
   if (data === 'no_user') console.warn('stripe-webhook: no account matched', ev.id, ev.type)
+  // the renewal reminder's facts (migration 023): the cancel flag, trial end and price. Best effort: a failure here never fails the payment record.
+  if (ev.type.startsWith('customer.subscription.')) {
+    const o = ev.data?.object ?? {}, item = o.items?.data?.[0] ?? {}, price = item.price ?? item.plan ?? {}
+    const interval = price.recurring?.interval ?? price.interval
+    const note = await admin.rpc('stripe_note_subscription', {
+      p_sub: idOf(o.id), p_customer: idOf(o.customer), p_status: ev.type === 'customer.subscription.deleted' ? 'canceled' : String(o.status ?? ''),
+      p_cancel: o.cancel_at_period_end === true || (typeof o.cancel_at === 'number' && o.cancel_at > 0), p_period_end: iso(o.current_period_end ?? item.current_period_end),
+      p_trial_end: iso(o.trial_end), p_billing: interval === 'year' ? 'year' : interval === 'month' ? 'month' : null,
+      p_amount: Number.isInteger(price.unit_amount) ? price.unit_amount : null, p_created: iso(ev.created) })
+    if (note.error) console.warn('stripe-webhook: stripe_note_subscription failed (migration 023 applied?)', ev.id, note.error.message)
+  }
   return json(200, { result: data })
 })

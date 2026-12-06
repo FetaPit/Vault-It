@@ -179,7 +179,7 @@ function viWallPaint() {
   try {
     var lead = document.getElementById('wall-lead'), M = VI_PLANS.vaulter_month;
     if (lead) { var trial = (viPlanTrial('vaulter_month') && viPlanTrial('vaulter_year') && viPlanTrial('pioneer_month') && viPlanTrial('pioneer_year'));
-      if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time before day ' + (M.trialDays + 1) + ' and you pay nothing.';
+      if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time online before day ' + (M.trialDays + 1) + ' for no charge: Settings, Your plan, Manage plan.';
       // some plans carry the 30-day trial and some charge at checkout (a device with vi_beta=false in the beta, 30 Nov 2026): the lead claims neither, each card says when you pay
       else if (['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].some(function (k) { return viPlanTrial(k); })) lead.textContent = 'Every plan opens the whole app. Each plan below says when you pay.';
       else lead.textContent = 'Every plan opens the whole app. You pay at checkout.'; }

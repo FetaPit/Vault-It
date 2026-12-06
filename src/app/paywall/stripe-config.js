@@ -123,10 +123,10 @@ function viPlanLabel(plan) {   // for sentences: "£49.99 a year while in beta, 
 }
 // the full terms of every plan, plain and in full (UK rules for a free trial that takes a card): behind "How billing works" on each card (28 Nov 2026), next to the buttons in Settings
 function viPlanTerms(plan) {
-  var P = VI_PLANS[plan], now = viPlanPrice(plan), cancel = 'To cancel, email ' + VI_CANCEL_EMAIL + '.';
+  var P = VI_PLANS[plan], now = viPlanPrice(plan), cancel = 'Cancel online: Settings, Your plan, Manage plan. Or email ' + VI_CANCEL_EMAIL + '.';
   // UK Consumer Contracts Regulations: the 14-day cancellation information must be given for the one-off digital purchase (docs/OFFER_AND_PRICING.md)
   if (plan === 'founder') return 'One payment for the life of the Vault-It service, charged at checkout. You have 14 days to change your mind: email ' + VI_CANCEL_EMAIL + '.';
-  if (viPlanTrial(plan)) return 'Free for ' + P.trialDays + ' days, then ' + now + P.per + '. Your card is taken now and first charged on day ' + (P.trialDays + 1) + '. Cancel before then and you pay nothing. ' + cancel;
+  if (viPlanTrial(plan)) return 'Free for ' + P.trialDays + ' days, then ' + now + P.per + '. Your card is taken now and first charged on day ' + (P.trialDays + 1) + '. Cancel any time online before day 31 for no charge: Settings, Your plan, Manage plan. Or email ' + VI_CANCEL_EMAIL + '.';
   return now + P.per + ', charged at checkout. ' + cancel;
 }
 // the price on every plan card and button: the price this account pays now with its unit, and while the beta is open the after-beta price

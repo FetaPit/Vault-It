@@ -9,8 +9,8 @@ let src = fs.readFileSync(require('path').join(require('./lib/vi').ROOT, 'supaba
 src = src.replace(/import \{ createClient \} from [^\n]+\n/, 'const createClient=globalThis.__createClient;\n');
 const js = esbuild.transformSync(src, { loader: 'ts', format: 'cjs' }).code;
 
-const calls = []; let dbFail = false;
-globalThis.__createClient = () => ({ rpc: async (fn, a) => { calls.push([fn, a]); return dbFail ? { data: null, error: { message: 'down' } } : { data: 'applied', error: null }; } });
+const calls = [], notes = []; let dbFail = false;
+globalThis.__createClient = () => ({ rpc: async (fn, a) => { if (fn === 'stripe_note_subscription') { notes.push(a); return { data: null, error: null }; } calls.push([fn, a]); return dbFail ? { data: null, error: { message: 'down' } } : { data: 'applied', error: null }; } });
 const SECRET = 'whsec_test_one', SECRET2 = 'whsec_test_two';
 const BASE = { SUPABASE_URL: 'http://x', SUPABASE_SERVICE_ROLE_KEY: 'svc', STRIPE_WEBHOOK_SECRET: SECRET + ', ' + SECRET2 };
 let mod;
