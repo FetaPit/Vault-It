@@ -66,6 +66,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm install --no-save --no-audit --no-fund playwright@${{ env.PLAYWRIGHT_VERSION }}
       - run: npx playwright install --with-deps chromium
+      # tests/test_broker_pack.js reads the generated PDF with pdftotext (poppler-utils), which the runner image lacks
+      - name: Install pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       # The tests were written offline: they mock Supabase and route three.js locally. Keep outside hosts unreachable
       # so a CDN copy of supabase-js (or a font) cannot replace the mocks.
       - name: Keep outside hosts unreachable (as in the offline test environment)
