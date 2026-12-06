@@ -134,7 +134,7 @@ Explains two common ways to order debt payments. It does not say which one to us
 **Slides**
 1. Hook 1.
 2. "Snowball: smallest balance first." One line on why people like it: "Quick, visible wins."
-3. "Avalanche: highest interest rate first." One line: "Can mean less interest paid overall."
+3. "Avalanche: highest interest rate first." One line: "Pays the costliest debt first."
 4. "Neither is right for everyone." Text: "It depends on your debts and how you feel about them."
 5. S4: "In Vault-It you choose the order, and the map shows what it looks like."
 6. S4: "A projected debt-free date, based on the numbers you type in." Label: Sample figures.

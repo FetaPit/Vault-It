@@ -31,3 +31,6 @@ ASK D2 stays: no amount is stated in any post. Safest is to add the figure, but 
 ## Hook rule, 6 Dec (owner's answer relayed by the exec assistant session)
 No hooks aimed at the viewer as a question ("Saving for a deposit?", "Are you in debt?", "Struggling with...?"). IG-01, LI-02 and TT-01 hook rewritten to "Watch your deposit build your home, brick by brick." Other hooks are statements or general questions about the app or topic (for example "Snowball or avalanche?"). Wording-only change; no new claims.
 Open: the owner plans to A/B test two sign-up routes (card up front vs no card). Posts say "Card needed, first charged on day 31", which is true only of the card route. Needs a decision before launch (see plan D2).
+
+## Owner answers, 6 Dec (in session)
+D1 hold; D2 keep while only the card route is live (no-price risk accepted); D4 LI-01 waits for footer fix; D3 unanswered; D5 and D6 owner unsure: IG-05 and TT-04 now say 'Pays the costliest debt first.' (neutral, no interest claim). Re-check of that line still to do.

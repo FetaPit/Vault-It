@@ -54,7 +54,7 @@ General explainer. Does not say which method to use.
 **Beats**
 - 0 to 3 s: text hook 2, plain background.
 - 3 to 11 s: "Snowball: smallest balance first. Quick, visible wins." (text, simple animation)
-- 11 to 19 s: "Avalanche: highest interest rate first. Can mean less interest paid overall."
+- 11 to 19 s: "Avalanche: highest interest rate first. Pays the costliest debt first."
 - 19 to 24 s: "Neither is right for everyone." Then S4: "In Vault-It you choose the order." Label: Sample figures.
 - 24 to 30 s: end card with: "General information, not advice. Free help: moneyhelper.org.uk."
 **Caption** `Two common ways to order debt payments, explained. General information, not advice on your debts. Free, impartial help: moneyhelper.org.uk. Join the beta list, link in bio. Try it free for 30 days. Card needed, first charged on day 31. Terms and prices on the page. Not regulated by the FCA. Not financial advice.` `#ukpersonalfinance #moneytok #budgeting`
