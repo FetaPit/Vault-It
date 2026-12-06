@@ -239,3 +239,10 @@ node tests/test_build_stamp.js  # build stamp: version.json has commit, branch, 
 - test_v096r2_debt_methods.js: v0.96 round 2 item 62 (owner, 1 Dec 2026), Avalanche = highest rate first, Snowball = smallest balance first, tie-breaks, cleared debts last, interest Avalanche <= Snowball <= minimums.
 - test_v096r2_debt_layout.js: v0.96 round 2 items 60 to 70, Debt tab at 390/820/1100 Night and Daylight: "Your plan" title, 50% method switch, Add debt below cards, floating Add debt above the feedback button, 36px purchase button, side by side interest, Daylight gold, Maximise then Delete, Flip bottom right, Maximise view, no sideways scroll.
 - test_v096r2_crypto_icon.js: v0.96 round 2 item 58, the redrawn vi-crypto symbol (currentColor, hairline variable, inside the 2 to 22 box, still used).
+node tests/test_v097_sync_banner.js  # v0.97 (Pedro, v0.96 review): the "Sign in to back up" banner never covers the Feedback button; 390/820/1100, Night and Daylight
+node tests/test_v097_deposit_name.js  # v0.97: the Deposit account tile shows a long bank name in full (wraps, no ellipsis) from 390 to 1100 px; tiles stack up to 599 px
+node tests/test_v097_still_note.js  # v0.97: the House Builder still-picture footnote (WebGL off) stays clear of the fixed tab bar at 390 and 412 px
+node tests/test_v097_figure_glow.js  # v0.97 (Pedro nit a): Overview, Debt and Entrepreneur figures (.ov-kpi-val) have no text-shadow, Night and Daylight, 390 and 1100
+node tests/test_v097_type_floor.js  # v0.97 (Pedro nit b): no visible text under the 10.5 px floor on the seven tabs and the footer, Night and Daylight, 390 and 1100
+node tests/test_v097_hit_areas.js  # v0.97 (Pedro nit c): the 18 px red X (Wealth inventory, Liabilities) and the 32 px pills (Forecast, Open budget, Key) have a 44 px hit area, same look
+node tests/test_v097_slash_contrast.js  # v0.97 (Pedro nit d): the teal slash in "11 / 50" (Overview, Wealth Roadmap) is AA on its tile; in Daylight it reads as an accent beside the digits (3:1)

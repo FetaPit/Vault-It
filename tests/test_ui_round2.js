@@ -126,7 +126,7 @@ async function open(b, theme, w, phone) {
     ok(r.inCard && !r.flow, T + 'history, goals and snapshots are off the dashboard flow, inside the net worth tile');
     ok(r.labels.join() === 'History,Goals,Snapshots' && r.right < 3 && r.below, T + 'History, Goals and Snapshots buttons sit bottom right of the tile (' + r.right.toFixed(1) + ' px from the right edge)');
     ok(r.closed, T + 'all three are collapsed by default');
-    ok(r.hs.every(h => h === 28) && r.rows === 1 && r.fs === '10px', T + '28 px pills, 10 px labels, on one right-aligned row (' + r.hs.join(',') + ')');
+    ok(r.hs.every(h => h === 28) && r.rows === 1 && r.fs === '10.5px', T + '28 px pills, 10.5 px labels, on one right-aligned row (' + r.hs.join(',') + ')');
     // the tests block the network, so Syne falls back to a narrower face; the real Syne measured about 19 px wider at 390 (Pedro review 2),
     // so the fallback row must leave that plus 8 px spare
     if (w <= 420) ok(r.sum <= 317, T + 'the pills leave room for the real Syne at this width (' + Math.round(r.sum) + ' px with the fallback font, 317 allowed)');

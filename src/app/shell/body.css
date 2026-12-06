@@ -556,7 +556,7 @@ body.vi-wide #nwChart { height: 300px !important; }
 html{font-size:calc(var(--vi-base,13px) * var(--vi-scale,1))}
 /* v0.8 type scale (Pedro's spec H): floors under the small sizes, at every width. tools/type_floor.js writes
    max(<size>,var(--vi-fs-N)) by each declaration's source size; sizes from .81rem up are left alone. */
-:root{--vi-fs-0:10px;--vi-fs-1:10.5px;--vi-fs-2:11.5px;--vi-fs-3:12.5px}
+:root{--vi-fs-0:10.5px;--vi-fs-1:10.5px;--vi-fs-2:11.5px;--vi-fs-3:12.5px}
 @media(min-width:1100px){:root{--vi-scale:1.12}}
 @media(min-width:1400px){:root{--vi-scale:1.28}}
 @media(min-width:1700px){:root{--vi-scale:1.45}}

@@ -18,7 +18,7 @@
 }
 .footer-copy {
   font-family: 'Share Tech Mono', monospace;
-  font-size: max(.42rem, 10px);
+  font-size: max(.42rem, 10.5px);
   line-height: 1.3;
   color: var(--t3);
   letter-spacing: .1em;
@@ -33,7 +33,7 @@
 #app-footer { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding-top: 0; transition: transform .24s var(--ease, ease); }
 .ft-strip { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 24px; text-align: center; }
 #app-footer .ft-strip .vi-fca { margin: 0; white-space: normal; }
-.ft-more { display: none; align-items: center; gap: 4px; height: 24px; padding: 0 6px; background: none; border: 0; color: var(--muted); font: 500 10px var(--font-body, 'DM Sans'), sans-serif; cursor: pointer; }
+.ft-more { display: none; align-items: center; gap: 4px; height: 24px; padding: 0 6px; background: none; border: 0; color: var(--muted); font: 500 10.5px var(--font-body, 'DM Sans'), sans-serif; cursor: pointer; }
 .ft-more .vi-ic { width: 14px; height: 14px; transform: none; transition: transform .24s var(--ease, ease); }
 .ft-more[aria-expanded="false"] .vi-ic { transform: rotate(180deg); }
 .ft-more:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
@@ -55,7 +55,7 @@ body.reduced-motion #app-footer, body.reduced-motion #app-footer * { transition:
 .footer-logo span { color: var(--t3); }
 .footer-version {
   font-family: 'Share Tech Mono', monospace;
-  font-size: max(.42rem, 10px);
+  font-size: max(.42rem, 10.5px);
   color: var(--t3);
   letter-spacing: .08em;
 }
