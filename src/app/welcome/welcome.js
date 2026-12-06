@@ -404,6 +404,7 @@ function viBizGate() {
   if (bizGate) bizGate.style.display = locked ? '' : 'none';
   var tab = document.getElementById('tab-biz'); if (tab) tab.classList.toggle('vi-biz-locked', locked);
   try { if (typeof viRoadmapGate === 'function') viRoadmapGate(); } catch (e) {}   // the Wealth Roadmap's Pro parts follow the same check
+  try { if (typeof hbRenderReady === 'function') hbRenderReady(); } catch (e) {}   // and the house tab's Mortgage ready check (v0.97), so a plan change shows at once
 }
 function updateProGate() {
   var tl = document.getElementById('pro-gate-tasklist');
