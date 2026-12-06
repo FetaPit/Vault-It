@@ -1,4 +1,5 @@
--- Vault-It: free debt help access by partner code (owner, 3 Dec 2026: "for those coming for debt advice, engaging in debt advice,
+-- Vault-It 022 (written as 016 on 3 Dec; renumbered 6 Dec because live 016 to 021 came from the release line, 016 being the e-mail
+-- free-access list, a separate feature): free debt help access by partner code (owner, 3 Dec 2026: "for those coming for debt advice, engaging in debt advice,
 -- such as Step Charity or National Debt Line, they can use the tool for free, but just the dashboard, budgeting and debt tabs. The
 -- rest are gated ... So the next step up would be Vaulter subscription." Decided 3 Dec: a partner code unlocks it, no card.
 -- Brief: docs/briefs/FREE_DEBT_HELP_ACCESS.md.)

@@ -1,8 +1,8 @@
-// Migration 016 on a real Postgres (pglite): free debt help access by partner code (owner, 3 Dec 2026: "for those coming for debt
+// Migration 022 (written as 016, renumbered: live 016 to 021 are the release line's) on a real Postgres (pglite): free debt help access by partner code (owner, 3 Dec 2026: "for those coming for debt
 // advice ... they can use the tool for free, but just the dashboard, budgeting and debt tabs"; decided: partner code, no card;
 // docs/briefs/FREE_DEBT_HELP_ACCESS.md). Good code, wrong code, switched-off code, too many tries, the browser cannot write the
 // columns or read the codes, a paid plan wins, and switching a code off keeps access already given.
-// Run: node tests/test_016.mjs   (needs @electric-sql/pglite)
+// Run: node tests/test_022.mjs   (needs @electric-sql/pglite)
 import { PGlite } from '@electric-sql/pglite'; import fs from 'fs'; import { fileURLToPath } from 'url';
 const dir = fileURLToPath(new URL('../supabase/migrations/', import.meta.url));
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
@@ -23,9 +23,9 @@ const prof = async (id) => (await q('select * from public.profiles where id = $1
 await db.exec(`insert into auth.users values ('${U}','u@example.com'), ('${V}','v@example.com'), ('${W}','w@example.com'), ('${X}','x@example.com');
   update public.profiles set is_pioneer = true, plan = 'monthly', tier = 'vaulter', billing = 'month' where id = '${V}';`);   // V pays for Vaulter
 
-ok(await run('016_free_debt_help.sql'), 'migration 016 runs');
-ok(await run('016_free_debt_help.sql'), 'the migration can be run twice');
-await db.exec(grants + ' revoke all on public.partner_codes from anon, authenticated;');   // as Supabase's default grants would be, then 016's own revoke
+ok(await run('022_free_debt_help.sql'), 'migration 022 runs');
+ok(await run('022_free_debt_help.sql'), 'the migration can be run twice');
+await db.exec(grants + ' revoke all on public.partner_codes from anon, authenticated;');   // as Supabase's default grants would be, then 022's own revoke
 
 // the codes the owner may switch on later are there, switched off
 const seeds = await q(`select code, partner, active from public.partner_codes order by code`);

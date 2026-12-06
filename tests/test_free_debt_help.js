@@ -18,13 +18,13 @@ const UNPAID = { is_pioneer: false, is_founder: false, plan: null, paid_until: n
 const FREE = Object.assign({}, UNPAID, { free_access: 'Test Charity', free_access_at: new Date().toISOString() });
 const PAIDFREE = Object.assign({}, FREE, { is_pioneer: true, plan: 'monthly', tier: 'vaulter', billing: 'month', paid_until: new Date(Date.now() + 20 * 864e5).toISOString() });
 const MOCK = (o) => `
-  window.__prof = ${JSON.stringify(o.prof || null)}; window.__old016 = ${!!o.old016};
+  window.__prof = ${JSON.stringify(o.prof || null)}; window.__old022 = ${!!o.old022};
   window.__sess = { user: { id: '${UID}', email: 't@t.com', created_at: new Date().toISOString() } };
   window.__opened = []; window.open = function (u) { window.__opened.push(String(u)); return null; };
   window.__rpcs = []; window.__rpcAnswer = null;
   const pick = (row, cols) => { if (!row || cols === '*') return row; const o = {}; cols.split(',').forEach((c) => { if (c in row) o[c] = row[c]; }); return o; };
   const answer = (t, cols) => {
-    if (t === 'profiles' && window.__old016 && /free_access/.test(cols)) return { data: null, error: { code: '42703', message: 'column profiles.free_access does not exist' } };
+    if (t === 'profiles' && window.__old022 && /free_access/.test(cols)) return { data: null, error: { code: '42703', message: 'column profiles.free_access does not exist' } };
     if (t === 'profiles' && cols !== 'stripe_synced_at') return window.__prof ? { data: pick(window.__prof, cols), error: null } : { data: null, error: { code: 'PGRST116', message: 'no rows' } };
     if (t === 'profiles') return { data: [], error: null };
     return { data: [], error: null };
@@ -166,9 +166,9 @@ const look = (p) => p.evaluate(([LOCKED, FREE_TABS]) => {
   ok(!s.wall && s.plan === 'on' && s.locked.length === 0, '6 a paid plan always wins: on a plan, nothing locked (' + JSON.stringify({ plan: s.plan, locked: s.locked }) + ')');
   ok(await p.evaluate(() => { showTab('house'); const lk = document.getElementById('vi-free-lock'); return !lk || getComputedStyle(lk).display === 'none'; }), '6 on a plan House builder opens as usual');
   await p.context().close();
-  p = await open({ prof: FREE, figs: FIGS, old016: true });
+  p = await open({ prof: FREE, figs: FIGS, old022: true });
   s = await look(p);
-  ok(s.wall && s.state === 'plans' && s.plan === 'off', '6 a server without migration 016 cannot answer for free access: the wall stays up (' + s.state + ')');
+  ok(s.wall && s.state === 'plans' && s.plan === 'off', '6 a server without migration 022 cannot answer for free access: the wall stays up (' + s.state + ')');
   await p.context().close();
 
   ok(errs.length === 0, 'no page errors ' + errs.slice(0, 3).join(' | '));

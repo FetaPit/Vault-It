@@ -9,7 +9,7 @@ Decided 3 Dec (multiple choice): **partner code** to unlock it; **no card**.
 - Settings shows "Free debt help access, via <partner>".
 - A wrong or switched-off code says so plainly. Nothing is ever deleted; Download my data keeps working.
 
-## Server (migration 016: the owner's yes before it is applied, then app release)
+## Server (migration 022, first written as 016; live 016 to 021 are the release line's: the owner's yes before it is applied, then app release)
 - `partner_codes`: code, partner name, active, created. Nobody in the browser can read or list it.
 - `profiles.free_access` (partner name) and `free_access_at`. The browser cannot write them (added to `profiles_paid_guard`, as with `tier`).
 - `redeem_partner_code(code)`: signed-in callers only; checks an active code; sets the two columns; returns the partner name. Limits attempts per account so codes cannot be guessed.

@@ -20170,7 +20170,7 @@ var _viGateway = null;   // null = not known yet · true = the server keeps paid
 // "column does not exist": the read is then repeated with the older columns and the app behaves as before (_viProfileRead).
 var VI_PAID_COLS_OLD = 'is_pioneer,is_founder,plan,paid_until,is_beta,stripe_synced_at';
 var VI_PAID_COLS_015 = VI_PAID_COLS_OLD + ',tier,billing,pro_kept';
-// free_access arrives with migration 016 (free debt help access by partner code, owner 3 Dec 2026). A server without it steps back to
+// free_access arrives with migration 022 (free debt help access by partner code, owner 3 Dec 2026). A server without it steps back to
 // the 015 columns, so nobody gets free access by accident.
 var VI_PAID_COLS = VI_PAID_COLS_015 + ',free_access';
 var _viPaidCols = VI_PAID_COLS;
@@ -20208,7 +20208,7 @@ function viPaidApply(row) {   // mirror the profile onto this device
 // { old } an older server without the paid columns · { err } no answer.
 async function _viProfileRead(uid) {
   var r = await _viProfileReadCols(uid);
-  if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_015; r = await _viProfileReadCols(uid); }   // no free_access column yet (016): ask without it
+  if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_015; r = await _viProfileReadCols(uid); }   // no free_access column yet (022): ask without it
   if (r && r.old && _viPaidCols === VI_PAID_COLS_015) { _viPaidCols = VI_PAID_COLS_OLD; r = await _viProfileReadCols(uid); }   // no tier columns yet: ask for the older ones
   return r;
 }
@@ -27069,7 +27069,7 @@ document.addEventListener('keydown',function(e){
 // key. The answer lives in memory for this page only, so every visit asks again.
 //   'unknown'      not asked yet, or no answer yet     → the wall says "Checking your plan"
 //   'on'           the server says: on a plan          → the app
-//   'free'         the server says: free debt help access (a partner code, migration 016) → Overview, Budget and Debt tracker;
+//   'free'         the server says: free debt help access (a partner code, migration 022) → Overview, Budget and Debt tracker;
 //                  every other tab stays in the nav with a lock and shows "Vaulter unlocks this" (owner, 3 Dec 2026). A paid plan wins.
 //   'off'          the server says: not on a plan      → the wall shows the plans
 //   'unreachable'  the server could not be asked       → the wall says so (never the plans: nobody is asked to pay twice)
@@ -27096,7 +27096,7 @@ function _viPlanStub() {
 // the server's row says on a plan: only stripe_apply (a completed checkout, a live or trialing subscription) or the owner sets these
 function viRowOnPlan(row) { return !!row && (row.is_pioneer === true || row.is_founder === true); }
 function viOnPlan() { return _viPlanState === 'on'; }
-// free debt help access (migration 016): the partner's name on the profile, and the one list of tabs it opens (owner, 3 Dec 2026:
+// free debt help access (migration 022): the partner's name on the profile, and the one list of tabs it opens (owner, 3 Dec 2026:
 // "just the dashboard, budgeting and debt tabs")
 var _viFreeVia = null, VI_FREE_TABS = ['overview', 'budget', 'debt'];
 function viRowFree(row) { return !!row && typeof row.free_access === 'string' && row.free_access.trim() !== ''; }
@@ -27313,7 +27313,7 @@ function viPlanBoot() {
 }
 
 // ── Free debt help access (owner, 3 Dec 2026; docs/briefs/FREE_DEBT_HELP_ACCESS.md) ──
-// A debt charity's code (redeem_partner_code, migration 016) opens Overview, Budget and Debt tracker with no card. Every other tab
+// A debt charity's code (redeem_partner_code, migration 022) opens Overview, Budget and Debt tracker with no card. Every other tab
 // stays in the nav with the brand lock; opening one shows "Vaulter unlocks this" and the Vaulter card. Main tab icons stay as they are.
 function _viTabName(b) { return b ? (b.getAttribute('data-vi-name') || b.getAttribute('aria-label') || b.getAttribute('title') || '') : ''; }   // the tab's own name (some titles are cleared at run time)
 function viFreeTabs() {

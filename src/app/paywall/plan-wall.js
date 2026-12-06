@@ -6,7 +6,7 @@
 // key. The answer lives in memory for this page only, so every visit asks again.
 //   'unknown'      not asked yet, or no answer yet     → the wall says "Checking your plan"
 //   'on'           the server says: on a plan          → the app
-//   'free'         the server says: free debt help access (a partner code, migration 016) → Overview, Budget and Debt tracker;
+//   'free'         the server says: free debt help access (a partner code, migration 022) → Overview, Budget and Debt tracker;
 //                  every other tab stays in the nav with a lock and shows "Vaulter unlocks this" (owner, 3 Dec 2026). A paid plan wins.
 //   'off'          the server says: not on a plan      → the wall shows the plans
 //   'unreachable'  the server could not be asked       → the wall says so (never the plans: nobody is asked to pay twice)
@@ -33,7 +33,7 @@ function _viPlanStub() {
 // the server's row says on a plan: only stripe_apply (a completed checkout, a live or trialing subscription) or the owner sets these
 function viRowOnPlan(row) { return !!row && (row.is_pioneer === true || row.is_founder === true); }
 function viOnPlan() { return _viPlanState === 'on'; }
-// free debt help access (migration 016): the partner's name on the profile, and the one list of tabs it opens (owner, 3 Dec 2026:
+// free debt help access (migration 022): the partner's name on the profile, and the one list of tabs it opens (owner, 3 Dec 2026:
 // "just the dashboard, budgeting and debt tabs")
 var _viFreeVia = null, VI_FREE_TABS = ['overview', 'budget', 'debt'];
 function viRowFree(row) { return !!row && typeof row.free_access === 'string' && row.free_access.trim() !== ''; }
@@ -250,7 +250,7 @@ function viPlanBoot() {
 }
 
 // ── Free debt help access (owner, 3 Dec 2026; docs/briefs/FREE_DEBT_HELP_ACCESS.md) ──
-// A debt charity's code (redeem_partner_code, migration 016) opens Overview, Budget and Debt tracker with no card. Every other tab
+// A debt charity's code (redeem_partner_code, migration 022) opens Overview, Budget and Debt tracker with no card. Every other tab
 // stays in the nav with the brand lock; opening one shows "Vaulter unlocks this" and the Vaulter card. Main tab icons stay as they are.
 function _viTabName(b) { return b ? (b.getAttribute('data-vi-name') || b.getAttribute('aria-label') || b.getAttribute('title') || '') : ''; }   // the tab's own name (some titles are cleared at run time)
 function viFreeTabs() {
