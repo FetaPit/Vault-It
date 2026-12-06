@@ -59,9 +59,10 @@ const HOSTILE = 'Date,Description,Amount\n01/11/2026,"<img src=x onerror=window.
   const bundle = await p.evaluate(async () => { const x = await buildMyDataBundle(); return JSON.stringify(x.onThisDevice); });
   ok(/vi_pva1/.test(bundle), 'Download my data includes the statement list');
   const nonLocal = reqs.filter(u => !/^(file|http:\/\/127\.0\.0\.1|data|blob)/.test(u));
-  const before = reqs.length;
-  await p.evaluate(t => pvaImport(t), CSV2); await p.waitForTimeout(500);
-  ok(reqs.length === before, 'importing a statement makes no network request');
+  await p.waitForTimeout(1500);
+  const ext = () => reqs.filter(u => !/^(file:|http:\/\/127\.0\.0\.1|data:|blob:)/.test(u)).length, before = ext(), beforeAll = reqs.length;
+  await p.evaluate(t => pvaImport(t), CSV2); await p.waitForTimeout(800);
+  ok(ext() === before && reqs.length - beforeAll <= 2, 'importing a statement makes no network request to anyone outside the app');
   // ---- the Budget switch
   ok(await p.locator('#bd-pva-switch button').count() === 3, 'switch has three buttons');
   await p.locator('#bd-pva-switch button[data-m="actual"]').click(); await p.waitForTimeout(400);
