@@ -57,13 +57,13 @@ export function trialTarget(search) {
   return all.length === 1 && /^[A-Za-z0-9_-]{4,40}$/.test(all[0]) ? '/?trial=' + all[0] : '/';
 }
 
-// The bio links (owner, 6 Dec 2026). Source, medium and campaign are fixed by the link, so a mistyped or hostile query cannot change the channel
-// in the reports; only a plain utm_content from a post link (the same characters the sign-up page keeps, up to 100) is passed on.
+// The bio links (owner, 6 Dec 2026). Source and medium (bio) are fixed by the link, so a mistyped or hostile query cannot change the channel
+// in the reports. utm_campaign (default bio) and utm_content from a post link are passed on when plain (the characters the sign-up page keeps, 1 to 100).
 const SOCIAL = { ig: 'instagram', tt: 'tiktok', li: 'linkedin' };
 export function socialTarget(source, search, base) {
-  const q = 'utm_source=' + source + '&utm_medium=social&utm_campaign=bio';
-  const all = new URLSearchParams(search || '').getAll('utm_content');
-  return (base || '') + '/sign-up?' + q + (all.length === 1 && /^[A-Za-z0-9 _.\-+|]{1,100}$/.test(all[0]) ? '&utm_content=' + encodeURIComponent(all[0]) : '');
+  const sp = new URLSearchParams(search || ''), one = (k) => { const all = sp.getAll(k); return all.length === 1 && /^[A-Za-z0-9 _.\-+|]{1,100}$/.test(all[0]) ? all[0] : ''; };
+  const camp = one('utm_campaign') || 'bio', content = one('utm_content');
+  return (base || '') + '/sign-up?utm_source=' + source + '&utm_medium=bio&utm_campaign=' + encodeURIComponent(camp) + (content ? '&utm_content=' + encodeURIComponent(content) : '');
 }
 
 const SECURITY = {

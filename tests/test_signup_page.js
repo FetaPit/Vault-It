@@ -68,20 +68,20 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   const hero0 = (await page.textContent('#chanLine')).trim();
   ok(hero0 === 'Every pound saved builds your future', 'a paid-ad visitor (utm_source=meta) keeps the default hero line');
   for (const [src, line] of [['instagram', 'Saving for a deposit? Watch it build your house.'], ['tiktok', 'Watch your deposit turn into a house, one brick at a time.'], ['linkedin', 'Debts, savings, deposit and net worth on one map. Built in the UK, no bank login.']]) {
-    const c = await page0(390, 844); await c.page.goto(BASE + '/sign-up?utm_source=' + src + '&utm_medium=social&utm_campaign=bio&utm_content=reel-12', { waitUntil: 'load' });
+    const c = await page0(390, 844); await c.page.goto(BASE + '/sign-up?utm_source=' + src + '&utm_medium=bio&utm_campaign=bio&utm_content=reel-12', { waitUntil: 'load' });
     ok((await c.page.textContent('#chanLine')).trim() === line, src + ': the hero line is "' + line + '"');
     const t2 = await c.page.evaluate(() => document.body.innerText);
     ok(!/(\d+) (people|users|members) (have|already)|testimonial|only \d+ spots/i.test(t2) && /Not regulated by the FCA\. Not financial advice\./.test(t2) && /30 days free, then £3\.99 a month/.test(t2.replace(/\s+/g, ' ')), src + ': no invented numbers, the FCA line and the trial wording are still there');
     const hrefs = await c.page.evaluate(() => [...document.querySelectorAll('a.js-trial')].map((a) => Object.fromEntries(new URL(a.href).searchParams)));
-    ok(hrefs.length >= 7 && hrefs.every((q) => q.utm_source === src && q.utm_medium === 'social' && q.utm_campaign === 'bio' && q.utm_content === 'reel-12'), src + ': every trial button carries source, social, bio and the post\'s utm_content into the app');
+    ok(hrefs.length >= 7 && hrefs.every((q) => q.utm_source === src && q.utm_medium === 'bio' && q.utm_campaign === 'bio' && q.utm_content === 'reel-12'), src + ': every trial button carries source, bio, bio and the post\'s utm_content into the app');
     ok(await c.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), src + ': no sideways scroll at 390');
     c.page.posts.length = 0; await c.page.fill('#email', 'lead.' + src + '@example.com'); await c.page.evaluate(() => { window.__vi_captcha_force = false; }); await c.page.click('#go'); await c.page.waitForTimeout(500);
     const jp = c.page.posts[0] || {};
-    ok(jp.action === 'join' && jp.utm && jp.utm.source === src && jp.utm.medium === 'social' && jp.utm.campaign === 'bio' && jp.utm.content === 'reel-12', src + ': the sign-up is stored with utm_source, medium, campaign and content (' + JSON.stringify(jp.utm) + ')');
+    ok(jp.action === 'join' && jp.utm && jp.utm.source === src && jp.utm.medium === 'bio' && jp.utm.campaign === 'bio' && jp.utm.content === 'reel-12', src + ': the sign-up is stored with utm_source, medium, campaign and content (' + JSON.stringify(jp.utm) + ')');
     ok([...c.page.hosts].every((h) => ['fonts.googleapis.com', 'fonts.gstatic.com', 'legpubblzgknxdtvsant.supabase.co', 'challenges.cloudflare.com'].includes(h)), src + ': no new outside host (' + [...c.page.hosts].join(', ') + ')');
     await c.ctx.close();
   }
-  { const c = await page0(1100, 800, 'light'); await c.page.goto(BASE + '/sign-up?utm_source=instagram&utm_medium=social&utm_campaign=bio', { waitUntil: 'load' });
+  { const c = await page0(1100, 800, 'light'); await c.page.goto(BASE + '/sign-up?utm_source=instagram&utm_medium=bio&utm_campaign=bio', { waitUntil: 'load' });
     ok(await c.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && /Saving for a deposit/.test(await c.page.textContent('#chanLine')), 'Daylight at 1100: the channel line shows and nothing scrolls sideways'); await c.ctx.close(); }
   ok(full.includes('30 days free, then £3.99 a month. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.'), 'the agreed trial wording (docs/OFFER_AND_PRICING.md) is on the page');
   ok(await page.evaluate(() => { const a = document.querySelector('header a.btn.js-trial'); return !!a && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Start 30 days free button on screen');

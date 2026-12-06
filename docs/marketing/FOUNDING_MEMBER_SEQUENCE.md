@@ -1,6 +1,6 @@
 # Founding Member email sequence: five emails (DRAFT)
 
-**Draft for the owner's approval. Nothing is sent, scheduled or loaded into Resend or Kit.** Written 6 Dec 2026 for queue item 26.001.35 and the social lead funnel (`docs/marketing/UTM.md`). Voice follows `welcome-email.html` and `tester-card-wall-note.md`: first person, plain, short.
+**Draft for the owner's approval. Nothing is sent, scheduled or loaded into Resend or Kit.** Written 6 Dec 2026 for queue item 26.001.35 and the social lead funnel (`the UTM scheme (docs/marketing/UTM.md on the marketing branches)`). Voice follows `welcome-email.html` and `tester-card-wall-note.md`: first person, plain, short.
 
 ## Before it goes (owner)
 
