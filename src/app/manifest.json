@@ -352,6 +352,11 @@
    "offset": 1
   },
   {
+   "file": "house/what-if.js",
+   "anchor": "// WHAT IF PLANNER: v0.98",
+   "offset": 1
+  },
+  {
    "file": "house/hb3d-app.js",
    "anchor": "// HOUSE BUILDER 3D ",
    "offset": 1
