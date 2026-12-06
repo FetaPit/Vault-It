@@ -370,7 +370,7 @@ The single list of instructed work. Every session reads it at start and before e
 - [ ] (Build, v0.97, Pro) Weekly Collectible: a weekly insights card branded as a trading card, rarity from how close the week was to plan, no money value (owner, 30 Nov 2026, brief in docs/plans/2026-11-30-v097-pro-features.md).
 - [ ] (Build, v0.97, Pro) Plan vs actual: monthly bank statement upload sorted into the budget categories, Budget tab switch Planned / Actual / Side by side showing where the overspend was (owner, 30 Nov 2026). Privacy notice update before it ships.
 - [ ] (Build, v0.97, Pro) Lifetime ISA tracker next to the deposit goal (owner, 30 Nov 2026, pick 2).
-- [ ] (Build, v0.97, Pro) Mortgage ready check: deposit and loan to value, example only, information not advice (owner, 30 Nov 2026, pick 3).
+- [~] (cloud, Build, v0.97, Pro, claimed 6 Dec, branch `v097/mortgage-ready-check` off release/pioneer-v2) Mortgage ready check: deposit and loan to value, example only, information not advice (owner, 30 Nov 2026, pick 3).
 - [ ] (Build, v0.97, Pro) Broker pack: one-tap PDF of income, spending, debts and deposit (owner, 30 Nov 2026, pick 4).
 - [ ] (Build, v0.97, Pro) What if planner: debt faster vs save harder, effect on the estimated deposit date (owner, 30 Nov 2026, pick 6).
 - [x] (cloud, Research, v0.97) Bank links: FCA-authorised open banking provider options, cost, contract, privacy notice, DPIA and the FCA footer wording (owner, 30 Nov 2026: "research bank links"). Done 30 Nov: docs/research/2026-12-bank-links.md on claude/bank-links-research (ccb9fa8). GoCardless closed to new sign-ups; no provider publishes a price; recommendation CSV statement upload read on the device for v0.97, bank links later. Seven owner decisions put to the owner.
