@@ -27,3 +27,7 @@ Still open: the trial is described without a price (D2); bio links must keep `ut
 ## Re-check, 6 Dec (after the owner's trial-line pick, relayed by the exec assistant session)
 PASS with fixes, applied: trial short line added to LI-01, LI-05 and the LI-07 first comment; terms line T aligned to "Try it free for 30 days". No old wording left in live copy; no dashes.
 ASK D2 stays: no amount is stated in any post. Safest is to add the figure, but the page's beta price lapses 31 Dec, so posts dated 1 to 5 Jan (IG-10, IG-11, TT-09 to TT-11, LI-08) would need the later price. If no prices stay, record it as a risk the owner accepts.
+
+## Hook rule, 6 Dec (owner's answer relayed by the exec assistant session)
+No hooks aimed at the viewer as a question ("Saving for a deposit?", "Are you in debt?", "Struggling with...?"). IG-01, LI-02 and TT-01 hook rewritten to "Watch your deposit build your home, brick by brick." Other hooks are statements or general questions about the app or topic (for example "Snowball or avalanche?"). Wording-only change; no new claims.
+Open: the owner plans to A/B test two sign-up routes (card up front vs no card). Posts say "Card needed, first charged on day 31", which is true only of the card route. Needs a decision before launch (see plan D2).

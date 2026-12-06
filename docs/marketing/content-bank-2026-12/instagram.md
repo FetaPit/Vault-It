@@ -10,12 +10,12 @@ Each draft ends with its own `Compliance:` self-check; the independent verdicts 
 Slug `20261209-house-builds` · URL `https://vault-it.co/ig?utm_content=20261209-house-builds` · Screens S2, S1 · 20 s, 9:16
 
 **Hooks (first 2 seconds, pick one)**
-1. "Saving for a deposit? Watch it build your house."
+1. "Watch your deposit build your home, brick by brick."
 2. "This house is made of your savings."
 3. "Every pound you save lays a brick."
 
 **Script**
-- 0 to 2 s: S2, empty plot, house just starting. Text: hook 1. Voiceover: "Saving for a deposit? Watch it build your house."
+- 0 to 2 s: S2, empty plot, house just starting. Text: hook 1. Voiceover: "Watch your deposit build your home, brick by brick."
 - 2 to 8 s: S2, bricks rising as a deposit figure is typed in. Text: "Type in what you've saved." VO: "You type in what you've saved towards your deposit."
 - 8 to 14 s: S2, house reaches the next stage. Text: "The house builds as you save." VO: "The house builds as the deposit grows."
 - 14 to 17 s: S1 quick cut, net worth and debts on one screen. Text: "Debts, savings and deposit. One map." VO: "Your debts, savings and net worth sit on the same map."

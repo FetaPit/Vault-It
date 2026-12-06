@@ -11,7 +11,7 @@ Caption template used below (short form): `<line>. Join the beta list, link in b
 
 ## TT-01 · Fri 11 Dec · from IG-01 · the house that builds
 Slug `20261211-tt-house-builds` · URL `https://vault-it.co/tt?utm_content=20261211-tt-house-builds` · 18 s · Screens S2, S1
-**Hooks** 1. "Your savings, but as a house." 2. "Saving for a deposit? Watch it build your house." 3. "This house is made of savings."
+**Hooks** 1. "Your savings, but as a house." 2. "Watch your deposit build your home, brick by brick." 3. "This house is made of savings."
 **Beats**
 - 0 to 2 s: S2, empty plot. Text: hook 1.
 - 2 to 8 s: S2, a figure is typed, bricks rise. Text: "You type in what you've saved."

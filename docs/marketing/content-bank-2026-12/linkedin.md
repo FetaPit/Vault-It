@@ -33,7 +33,7 @@ Compliance: no customer counts, no investor or funding claims, no PT Live Design
 Slug `20261210-house-builds` · URL `https://vault-it.co/li?utm_content=20261210-house-builds` · Video: IG-01 re-cut square (1080x1080), S2
 
 ```
-Saving for a deposit? Watch it build your house.
+Watch your deposit build your home, brick by brick.
 
 In Vault-It, every pound you add towards your deposit becomes bricks on a 3D house. Your debts, savings and net worth sit on the same map. You type the numbers in, so there's no bank login.
 
