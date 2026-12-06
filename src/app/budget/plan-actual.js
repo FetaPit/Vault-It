@@ -142,7 +142,8 @@ function pvaSetCat(id,cat){
   Object.keys(o.months).forEach(function(mm){o.months[mm].forEach(function(x){if(x.p<0&&(x.id===id||(k&&pvaKey(x.t)===k)))x.c=cat;});});
   pvaSave(o);pvaRender();
 }
-function pvaDeleteMonth(m){var o=pvaLoad();delete o.months[m];pvaSave(o);if(_pvaMonth===m)_pvaMonth='';pvaRender();}
+function pvaDeleteMonth(m){var o=pvaLoad();delete o.months[m];if(!Object.keys(o.months).length){o.rules={};o.cols={};}   // the last month gone: the merchant rules and column layouts go too
+  pvaSave(o);if(_pvaMonth===m)_pvaMonth='';pvaRender();}
 function pvaDeleteAll(){try{localStorage.removeItem(PVA_KEY);}catch(e){}_pvaMonth='';_pvaMsg='';_pvaAsk=null;pvaRender();}
 // ── plan against actual for one month (pence) ──
 function pvaTable(m){
@@ -192,7 +193,7 @@ function pvaRender(){
       +[['d','Date'],['t','Description'],['a','Amount (one column, money out is negative)'],['o','Money out'],['i','Money in']].map(function(f){return '<label class="pva-lbl">'+f[1]+' <select id="pva-map-'+f[0]+'" class="al-inp">'+opt()+'</select></label>';}).join('')
       +'<button type="button" class="btn-add-data" onclick="pvaApplyMap()">Use these columns</button></div>';
   }
-  if(!ms.length){h+='<p class="pva-empty">No statement yet. Download last month’s statement from your bank as a CSV and upload it here to see where your money went against your plan.</p></div>';host.innerHTML=h;return;}
+  if(!ms.length){h+='<p class="pva-empty">No statement yet. Download last month’s statement from your bank as a CSV and upload it here to see where your money went against your plan.</p><p class="pva-fca">Not regulated by the FCA. Not financial advice.</p></div>';host.innerHTML=h;return;}
   var T=pvaTable(_pvaMonth),side=_pvaMode==='side',over=T.spend.filter(function(r){return r.diff>0;}),tp=0,ta=0;
   T.spend.forEach(function(r){tp+=r.plan;ta+=r.act;});ta+=T.unsPence;
   if(side){

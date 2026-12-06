@@ -83,16 +83,28 @@ const HOSTILE = 'Date,Description,Amount\n01/11/2026,"<img src=x onerror=window.
   const rule = await p.evaluate(() => Object.values(pvaLoad().rules));
   ok(rule.indexOf('fun') > -1, 'a correction is kept as a rule');
   // ---- delete
+  await p.evaluate(() => { const o = pvaLoad(); o.rules['TESTKEY'] = 'fun'; o.cols['sig'] = { d: 0 }; pvaSave(o); });
+  await p.evaluate(() => { pvaLoad(); const o = pvaLoad(); Object.keys(o.months).forEach(m => { if (m !== '2026-11') delete o.months[m]; }); pvaSave(o); pvaDeleteMonth('2026-11'); });
+  ok(await p.evaluate(() => Object.keys(pvaLoad().rules).length === 0 && Object.keys(pvaLoad().cols).length === 0), 'deleting the last month also clears the merchant rules and column layouts');
+  await p.evaluate(t => pvaImport(t), CSV1); await p.evaluate(t => pvaImport(t), CSV2);
+  await p.evaluate(() => { pvaSetMonth('2026-11'); });
   await p.evaluate(() => pvaDeleteMonth('2026-11'));
   ok(await p.evaluate(() => !pvaLoad().months['2026-11'] && !!pvaLoad().months['2026-10']), 'delete one month keeps the others');
   await p.evaluate(() => pvaDeleteAll());
   ok(await p.evaluate(() => localStorage.getItem('vi_pva1') === null), 'delete all removes the key');
+  // ---- empty state keeps the FCA line; the account-switch prompt tells the truth about statement lists
+  await p.evaluate(() => { pvaMode('actual'); pvaRender(); });
+  ok(/Not regulated by the FCA/.test(await p.locator('#bd-pva').innerText()), 'FCA line visible on the empty state too');
+  const asked = await p.evaluate(async () => { let msg = ''; const oc = window.confirm; window.confirm = m => { msg = m; return false; };
+    localStorage.setItem('vi_last_email', 'old@t.com'); localStorage.setItem('vi_pva1', '{"months":{},"rules":{},"cols":{}}');
+    try { await _askAccountSwitch('old@t.com', 'new@t.com', 'new@t.com'); } catch (e) {} window.confirm = oc; return msg; });
+  ok(/Bank statement lists are kept on this device only, never in an account/.test(asked), 'the account-switch prompt says statement lists stay on the device only');
   // ---- hostile text rendered as text
   await p.evaluate(t => pvaImport(t), HOSTILE); await p.evaluate(() => { pvaSetMonth('2026-11'); pvaRender(); }); await p.waitForTimeout(300);
   const x = await p.evaluate(() => ({ xss: window.__xss || 0, imgs: document.querySelectorAll('#bd-pva img, #bd-pva script').length }));
   ok(x.xss === 0 && x.imgs === 0, 'statement text never runs or becomes markup');
   // ---- privacy notice
-  const pn = await p.evaluate(() => { showPrivacy(); const t = document.body.innerText; return /Bank statements \(Pro, Plan vs actual\)/.test(t) && /never sent to us or to anyone else/.test(t) && /Delete one month or all of it/.test(t) && /Deleting your account removes it from the device/.test(t) && !/Signing out or deleting/.test(t); });
+  const pn = await p.evaluate(() => { showPrivacy(); const t = document.body.innerText; return /Bank statements \(Pro, Plan vs actual\)/.test(t) && /never sent to us or to anyone else/.test(t) && /Delete this month.{1,40}removes that month.s payments only/.test(t) && /remembers the category you chose for each merchant name/.test(t) && /too full to do that, it is removed instead/.test(t) && /Deleting your account removes it from the device/.test(t) && !/Signing out or deleting/.test(t); });
   ok(pn, 'privacy notice has the Bank statements paragraph');
   // ---- non-Pro
   const np = await mk(390, 'light', 'vaulter');

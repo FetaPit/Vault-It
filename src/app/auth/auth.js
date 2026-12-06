@@ -554,7 +554,7 @@ async function _askAccountSwitch(owner, now, email) {
   var unsent = _lsJSON('vi_dirty', []).length;
   var refuse = function () { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; };
   var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' puts it away on this device, out of sight, so it cannot be seen by someone else, or uploaded to their account. It comes back when ' + owner + ' signs in here again.'
-    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They are kept with it and upload when ' + owner + ' signs in.' : '\n\nIt also stays safe in that account.') + '\n\nContinue?');
+    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They are kept with it and upload when ' + owner + ' signs in.' : '\n\nIt also stays safe in that account.') + (localStorage.getItem('vi_pva1') ? '\n\nBank statement lists are kept on this device only, never in an account.' : '') + '\n\nContinue?');
   if (!ok) return refuse();
   try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}   // photos are not cleared: they belong to the previous account's items, which go aside with its data
   if (!_viPutAside(owner)) {   // storage full: never wipe changes that are only on this device
