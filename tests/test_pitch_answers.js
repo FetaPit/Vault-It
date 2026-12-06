@@ -37,7 +37,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
   const body = await p.evaluate(() => document.body.innerText);
   ok(/Not regulated by the FCA\. Not financial advice\./i.test(body), 'the FCA line is on the page');
-  ok(/Vault-It, published by PT Live Design/.test(body) && !/incorporation submitted/.test(body), 'one owner entity: Vault-It, published by PT Live Design (owner, 8 Nov)');
+  ok(/Vault-It Ltd, company 17616791, incorporated 3 Dec 2026/.test(body) && !/published by PT Live Design/i.test(body) && !/incorporation submitted/.test(body), 'one owner entity: Vault-It Ltd, company 17616791, incorporated 3 Dec 2026 (owner, 6 Dec)');
   ok(!/—/.test(body) && !/—/.test(fs.readFileSync(path.join(ROOT, 'site/pitch-eligent/answers.html'), 'utf8')), 'no em dashes');
   { const html = fs.readFileSync(path.join(ROOT, 'site/pitch-eligent/answers.html'), 'utf8');
     const hosts = [...html.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1]).filter((h, i, a) => a.indexOf(h) === i).sort();
