@@ -11,8 +11,14 @@ const rd = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } ca
 const count = (s, t) => s.split(t).length - 1;
 // the app footer's own wording, so the two stay the same
 const app = rd('index.html'); ok(app && app.includes('<span class="footer-cr">' + LINE + '</span>'), 'the app footer carries the exact line (the source of the wording)');
-for (const f of ['landing.html', 'site/sign-up/confirm.html', 'site/sign-up/thanks.html', 'site/sign-up/unsubscribe.html', 'site/pitch-eligent/index.html', 'site/pitch-eligent/presenter.html']) {
+for (const f of ['landing.html', 'site/sign-up/confirm.html', 'site/sign-up/thanks.html', 'site/sign-up/unsubscribe.html']) {
   const s = rd(f); ok(s !== null && count(s, LINE) === 1, f + ' carries the line once');
+  ok(s !== null && /Not regulated by the FCA\. Not financial advice\./i.test(s), f + ' still shows the FCA line');
+}
+// 6 Dec 2026 (owner, via the exec assistant): the decks and pitch pages say Vault-It Ltd only, no PT Live Design, so the pitch page and its presenter
+// carry the company footer instead of the old copyright line (test_pitch_no_ptlive.js guards the no-PT-Live part)
+for (const f of ['site/pitch-eligent/index.html', 'site/pitch-eligent/presenter.html']) {
+  const s = rd(f); ok(s !== null && count(s, LINE) === 0 && /Vault-It Ltd, company 17616791/.test(s), f + ' carries the Vault-It Ltd company footer, not the PT Live Design line');
   ok(s !== null && /Not regulated by the FCA\. Not financial advice\./i.test(s), f + ' still shows the FCA line');
 }
 ok(!/© 2026 Vault-It/.test(rd('landing.html') || ''), 'landing.html: the old "© 2026 Vault-It" is replaced by the exact line');
