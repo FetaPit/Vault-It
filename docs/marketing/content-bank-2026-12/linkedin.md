@@ -38,7 +38,7 @@ In Vault-It, every pound you add towards your deposit becomes bricks on a 3D hou
 
 Real app, sample figures.
 
-Join the beta list (30 days free, then the plan you choose, terms and prices on the page):
+Join the beta list (try it free for 30 days, card needed, first charged on day 31, terms and prices on the page):
 https://vault-it.co/li?utm_content=20261210-house-builds
 
 Not regulated by the FCA. Not financial advice.
@@ -84,7 +84,7 @@ Six screens from Vault-It: from what you owe to the house you're saving for.
 
 It's a tracker you type your own numbers into. It doesn't give advice, and it doesn't connect to your bank.
 
-Join the beta list (30 days free, then the plan you choose, terms and prices on the page):
+Join the beta list (try it free for 30 days, card needed, first charged on day 31, terms and prices on the page):
 https://vault-it.co/li?utm_content=20261217-debt-to-keys
 
 Not regulated by the FCA. Not financial advice.
@@ -154,7 +154,7 @@ You type your numbers into Vault-It. You can download them, or delete your accou
 
 No bank login. No selling your data. No ad trackers on our sign-up pages.
 
-Beta list (30 days free, then the plan you choose, terms and prices on the page):
+Beta list (try it free for 30 days, card needed, first charged on day 31, terms and prices on the page):
 https://vault-it.co/li?utm_content=20270105-your-data
 
 Not regulated by the FCA. Not financial advice.

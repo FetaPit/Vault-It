@@ -12,8 +12,7 @@ Brief (owner, 6 Dec 2026): "Yes, start both". Queue line: `docs/QUEUE.md`, "Plan
 | LinkedIn | `https://vault-it.co/li` | `https://vault-it.co/li?utm_content=<yyyymmdd>-<short-slug>` |
 
 - The date in the slug is the planned post date. Lowercase, hyphens. Every post in the bank has its own slug in `CALENDAR.md`.
-- The bio links are being built on `v097/social-funnel` (not on the remote yet when this was written). Source, medium and campaign are meant to be added by the bio link itself.
-  - MISSING: whether `/ig`, `/tt` and `/li` keep a `utm_content` passed in. Check before the first post that carries one.
+- The bio links are built on `v097/social-funnel` (cc0dd51f). The worker adds `utm_source` and `utm_medium=bio`, defaults `utm_campaign` to `bio`, and passes a plain `utm_content` through (`worker/index.mjs`). Not released yet; test on a phone first.
   - MISSING: `docs/marketing/UTM.md` is on `v097/decks-ltd`, not on `brand-rollout`. It says `utm_content` is the post slug; the owner's brief for this bank says `<yyyymmdd>-<short-slug>`. This bank follows the brief.
 - Instagram and TikTok captions are not clickable. Use the bio link, or a link sticker on a story with the per-post URL. LinkedIn posts take the full URL in the post or first comment.
 - No link-bearing post goes out before the three bio links are live and tested on a phone.
@@ -23,7 +22,7 @@ Brief (owner, 6 Dec 2026): "Yes, start both". Queue line: `docs/QUEUE.md`, "Plan
 Source: `docs/OFFER_AND_PRICING.md` (13 Nov and 4 Nov decisions) and `landing.html` as it stands on `brand-rollout`.
 
 - **Terms line (T):** "30 days free. Your card is taken when you choose a plan and first charged on day 31. Cancel before then and you pay nothing."
-- **Short CTA (C):** "Join the beta list. 30 days free, then the plan you choose. Terms and prices are on the page."
+- **Short CTA (C):** "Join the beta list. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page."
 - **Founding Member (FM):** a one-payment licence with Pioneer features, a capped number of places, sold through Stripe. Never "lifetime" (owner, 13 Nov), never "invest", never "own it forever", no countdown, no "X left", no "was" price. Posts about FM are marked `HOLD-FM` and wait for the owner (section 6).
 - **No bank login** is true. **Download or delete your data yourself in Settings** is true. Say no more about privacy and security than that.
 - **Not on any post:** "free beta", "no card needed", "no card to join", "free during the beta". These were true of the early intro kit (`marketing/instagram-intro`, slides 5 and 6 and its caption) and are no longer true: since 12 Nov a plan and a card are needed. Do not reuse those slides or that caption.
@@ -32,7 +31,7 @@ Source: `docs/OFFER_AND_PRICING.md` (13 Nov and 4 Nov decisions) and `landing.ht
 ## 3. Prices
 
 The owner's standing rule for public social copy (TEAM.md, 29 Nov) is no prices, discounts or offers. This bank follows it: posts say "30 days free" and send people to the page, which shows the plans.
-Open for the owner: a trial post that names the free period but no price after it can read as leaving out material information. Options are in the plan's decisions (D2).
+Owner's pick (6 Dec, relayed by the exec assistant session): "Try it free for 30 days", with a clear line that a card is needed and the first charge is on day 31. This is an offer in a post, so it replaces the no-offers rule for that line only; no price figures. Still to confirm in the owner's own words in the plan (D2).
 
 ## 4. Shared lines
 
@@ -67,7 +66,7 @@ MISSING: the shots themselves. They are git-ignored and need capturing before an
 ## 6. Open decisions that change what can go out
 
 1. **Founding Member posts (`HOLD-FM`).** Needs the owner's yes on: the exact words about the licence and its cap, whether a price is stated, and that the page the link lands on says the same thing (the sign-up page on `brand-rollout` does not mention Founding Member). The cap must be real at the moment a post goes out. MISSING: whether the pre-sale link is live today and how many places Stripe says are taken.
-2. **Beta end date.** `landing.html` says the beta prices run until 31 December 2026. The queue (line 21) and `stripe-config.js` say the beta ends 22 Feb 2027. No post in this bank states a beta end date or a launch date, so nothing needs changing, but the page and the queue disagree.
+2. **Beta end date.** Owner's pick: 22 February 2027 wherever a beta end or launch date appears. No post states one. `landing.html` on `brand-rollout` still says beta prices run to 31 December 2026, so the page needs aligning before any post names a date.
 3. **Gate 1** (`docs/plans/INVESTOR_ROADMAP.md`): accounts and payments open to the public only after an independent security review. Confirm that driving public traffic to the sign-up page in December is inside that gate.
 4. **Brand name.** The UKIPO word mark VAULTIT (queue, brand rename item) is still on the record. The owner lifted the social hold on 6 Nov ("Name is final, go"). Paid reach and press are separate decisions and are not in this bank.
 5. **Accounts.** MISSING: the Instagram and TikTok accounts and handles. LinkedIn page "Vault-It.co" exists.

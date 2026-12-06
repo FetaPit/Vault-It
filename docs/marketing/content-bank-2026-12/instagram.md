@@ -27,7 +27,7 @@ Every pound you save towards your deposit lays a brick on your own 3D house.
 
 Vault-It puts your debts, savings, deposit and net worth on one map. You type the numbers in. No bank login.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Sample figures. Not regulated by the FCA. Not financial advice.
 
@@ -61,7 +61,7 @@ One map for your debts, savings, house deposit and net worth.
 
 You type the numbers in, so nothing is connected to your bank. The app screens on these slides are the real app on sample figures.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Not regulated by the FCA. Not financial advice.
 
@@ -90,7 +90,7 @@ You choose a house and a deposit target. As you add to your deposit, the house b
 
 The numbers are yours and you type them in. The house just gives you something to look at while you save.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Sample figures. Not regulated by the FCA. Not financial advice.
 
@@ -115,7 +115,7 @@ Slug `20261216-no-bank-login` · URL `https://vault-it.co/ig?utm_content=2026121
 ```
 Vault-It never asks for your bank login. You type your numbers in, and you can download or delete them yourself in Settings.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Sample figures. Not regulated by the FCA. Not financial advice.
 
@@ -148,7 +148,7 @@ In Vault-It you pick the order and see what it looks like on your own numbers.
 
 This is general information, not advice on your debts. Free, impartial help is at moneyhelper.org.uk.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Sample figures. Not regulated by the FCA. Not financial advice.
 
@@ -172,7 +172,7 @@ Slug `20261220-night-daylight` · URL `https://vault-it.co/ig?utm_content=202612
 ```
 Night or Daylight, same house. Switch whenever you like.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Sample figures. Not regulated by the FCA. Not financial advice.
 
@@ -203,7 +203,7 @@ Slug `20261223-tabs-tour` · URL `https://vault-it.co/ig?utm_content=20261223-ta
 ```
 A quick tour of what's inside. Real screens, sample figures.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Not regulated by the FCA. Not financial advice.
 
@@ -229,7 +229,7 @@ Slug `20261227-why-i-built-it` · URL `https://vault-it.co/ig?utm_content=202612
 ```
 I'm Pete, a designer in Lincoln, and I'm building Vault-It. It's in beta, so it's not finished, and I'd like to hear what's confusing.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Not regulated by the FCA. Not financial advice.
 
@@ -282,7 +282,7 @@ Slug `20270101-fresh-map` · URL `https://vault-it.co/ig?utm_content=20270101-fr
 ```
 No resolutions needed. Just where you stand today, on one map.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Sample figures. Not regulated by the FCA. Not financial advice.
 
@@ -309,7 +309,7 @@ Slug `20270103-your-data` · URL `https://vault-it.co/ig?utm_content=20270103-yo
 ```
 You type your numbers in. You can download them or delete your account yourself in Settings.
 
-Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
+Join the beta list, link in bio. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page.
 
 Not regulated by the FCA. Not financial advice.
 
@@ -326,7 +326,7 @@ Do not add "encrypted" or "secure": the page says not end-to-end encrypted. If t
 Slug `20261208-story-intro` · URL `https://vault-it.co/ig?utm_content=20261208-story-intro`
 1. S2 clip. Text: "This house is made of savings." Sticker: none.
 2. S1. Text: "Debts, savings, deposit. One map. You type the numbers in."
-3. Text: "What would you put on your map first?" Poll sticker: "Savings" / "Debts". Link sticker: "Join the beta list". Small text: "30 days free, then the plan you choose. Terms and prices on the page." FCA line small.
+3. Text: "What would you put on your map first?" Poll sticker: "Savings" / "Debts". Link sticker: "Join the beta list". Small text: "Try it free for 30 days. Card needed, first charged on day 31. Terms and prices on the page." FCA line small.
 Compliance: poll is a general preference, no data collection beyond Instagram's own.
 
 ### ST-02 · Thu 17 Dec · question box, 2 frames
@@ -337,4 +337,4 @@ Slug `20261217-story-questions`
 ### ST-03 · Mon 4 Jan · poll, 2 frames
 Slug `20270104-story-poll`
 1. S2 clip. Text: "Which house would you build first?" Poll: "Terraced" / "Detached".
-2. Link sticker: "Join the beta list". Small text: "30 days free, then the plan you choose. Terms and prices on the page." FCA line small.
+2. Link sticker: "Join the beta list". Small text: "Try it free for 30 days. Card needed, first charged on day 31. Terms and prices on the page." FCA line small.
