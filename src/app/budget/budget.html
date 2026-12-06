@@ -1,9 +1,11 @@
 <!-- ═══════════════════════════ BUDGET (zero-based) ═══════════════════════════ -->
 <div id="tab-budget" class="tab-panel" style="display:none">
   <div class="bd-page" style="max-width:1040px;margin:0 auto;padding:24px 20px 60px">
-    <div style="margin-bottom:14px">
+    <div class="pva-keep" style="margin-bottom:14px">
       <div style="font-family:'Chakra Petch',sans-serif;font-size:max(.52rem,var(--vi-fs-0));letter-spacing:.3em;text-transform:uppercase;color:var(--blue);opacity:.8;margin-bottom:6px" class="vi-eyebrow">Vault-It · Budget</div>
     </div>
+    <div class="pva-keep pva-switch-row"><div class="nw3d-seg" id="bd-pva-switch" role="group" aria-label="Budget view"><button type="button" data-m="planned" aria-pressed="true" onclick="pvaMode('planned')">Planned</button><button type="button" data-m="actual" aria-pressed="false" onclick="pvaMode('actual')">Actual</button><button type="button" data-m="side" aria-pressed="false" onclick="pvaMode('side')">Side by side</button></div></div>
+    <div id="bd-pva" class="pva-keep" hidden></div>
     <div class="ov-chart-card" style="margin-bottom:14px"><div id="bd-zero"></div></div>
     <div id="bd-nudge"></div>
     <div id="bd-mtg-host"></div>

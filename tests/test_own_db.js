@@ -178,7 +178,7 @@ const seed = (o) => {
     const t = await p.evaluate(() => { showPrivacy(); const m = document.getElementById('legal-modal'); return m ? m.innerText : ''; });
     ok(/set-up answers/i.test(t) && /own database/i.test(t) && /Supabase, EU/.test(t) && /improve Vault-It/.test(t), '8 the privacy notice says set-up answers are stored with the account in our own database, to improve Vault-It');
     ok(/Founder directory/.test(t) && /first name/.test(t) && /archetype/.test(t) && /level/.test(t) && /only if you switch it on/i.test(t) && /Never your email address or any figure/.test(t), '8 and that the directory shows first name, archetype and level, only on opt-in, never an email or a figure');
-    ok(!/notion/i.test(t) && /last updated 29 November 2026/.test(t), '8 no Notion in it; dated 29 November 2026');
+    ok(!/notion/i.test(t) && /last updated 6 December 2026/.test(t), '8 no Notion in it; dated 6 December 2026');
     await p.context().close();
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? (e.name === 'node_modules' ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
     const files = [...walk(path.join(vi.ROOT, 'src')), ...walk(path.join(vi.ROOT, 'supabase', 'functions')), path.join(vi.ROOT, 'index.html'), path.join(vi.ROOT, 'worker', 'index.mjs'), path.join(vi.ROOT, 'landing.html')].filter((f) => fs.existsSync(f) && !/\.(png|jpe?g|webp|woff2?|glb|ico|gif)$/i.test(f));

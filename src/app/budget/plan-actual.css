@@ -1,0 +1,29 @@
+/* ═══ Plan vs actual (Pro, v0.97): the Budget switch and the statement view ═══ */
+.bd-page.pva-on>*:not(.pva-keep){display:none!important}
+.pva-switch-row{margin:0 0 12px}
+.pva-card{margin-bottom:14px}
+.pva-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pva-lbl{display:flex;flex-direction:column;gap:4px;font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);margin:6px 0}
+.pva-up{position:relative;cursor:pointer;overflow:hidden}
+.pva-up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.pva-note,.pva-msg,.pva-empty,.pva-fca{font-size:max(.58rem,var(--vi-fs-2));color:var(--t3);line-height:1.6;margin:8px 0}
+.pva-msg{color:var(--t2)}
+.pva-fca{margin-top:14px}
+.pva-head{font-size:max(.8rem,var(--vi-fs-3));color:var(--t1);line-height:1.5;margin:12px 0}
+.pva-tbl{margin-top:10px}
+.pva-row{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid rgb(var(--ink-rgb) / .07);font-size:max(.64rem,var(--vi-fs-2))}
+.pva-row .pva-n{flex:1;min-width:0;overflow-wrap:anywhere}
+.pva-row .pva-p,.pva-row .pva-a,.pva-row .pva-d{flex:0 0 auto;min-width:4.2em;text-align:right;font-family:'Share Tech Mono',monospace}
+.pva-th{font-size:max(.52rem,var(--vi-fs-0));letter-spacing:.12em;text-transform:uppercase;color:var(--t3);border-top:0}
+.pva-over .pva-d{color:var(--red)}
+.pva-tot{font-weight:700}
+.pva-uns,.pva-all{margin-top:14px}
+.pva-all summary{cursor:pointer;color:var(--t2);font-size:max(.64rem,var(--vi-fs-2))}
+.pva-pay{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:7px 0;border-top:1px solid rgb(var(--ink-rgb) / .07);font-size:max(.62rem,var(--vi-fs-2))}
+.pva-pd{flex:0 0 3.2em;color:var(--t3);font-family:'Share Tech Mono',monospace}
+.pva-pt{flex:1 1 8em;min-width:0;overflow-wrap:anywhere}
+.pva-pm{flex:0 0 auto;font-family:'Share Tech Mono',monospace}
+.pva-sel{max-width:100%;flex:1 1 11em}
+.pva-in{color:var(--t3)}
+.pva-ask{margin:10px 0;padding:10px;border:1px solid rgb(var(--ink-rgb) / .12);border-radius:10px}
+.pva-del{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}

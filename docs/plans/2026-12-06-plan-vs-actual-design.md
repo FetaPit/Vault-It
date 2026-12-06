@@ -15,7 +15,7 @@ Budget tab gets a switch: **Planned** (today's view), **Actual**, **Side by side
 All on the device, in this order, first hit wins:
 1. **The user's own rules**: a payment description the user has already corrected once (stored as a short normalised key, e.g. `TESCO STORES`).
 2. **The user's budget line names**: description contains the name of one of their lines (e.g. "Netflix").
-3. **The app's existing guess** (`bdGuess` / `BD_GUESS`, the same word list the Budget tab uses when a line is typed).
+3. **Common UK merchants** (Tesco, Netflix, Nando's, Pret and similar: a short list in `plan-actual.js`), then **the app's existing guess** (`bdGuess` / `BD_GUESS`, the same word list the Budget tab uses when a line is typed).
 4. Otherwise **Unsorted**, shown on top for the user to pick a category. Nothing is guessed from amounts.
 
 Money in is not spending: credits are shown as income received and left out of the overspend maths. A "transfer between my own accounts" tick leaves chosen payments out. Saving and investing categories count as saved, as the Budget tab does today (`cfIsSaving`). No figure is invented: a category with no plan shows "no plan set".
@@ -27,13 +27,13 @@ Statement text is **data, never instructions**. Descriptions are cut to 60 chara
 - **Stored per month**, in one browser-storage key `vi_pva1` on this device: for each payment the date, the amount in pence, the shortened description and the category; plus the user's correction rules. About 100 bytes a payment.
 - **Never leaves the device.** `vi_pva1` is not in `_VAULT_KEYS` (`src/app/auth/sync.js`), so it is not synced to Supabase, not in saved versions and not on the user's other devices. No new outside host; the upload code makes no network call. `tests/test_beta_client.js` stays green and gets a test that uploading a statement makes zero requests.
 - **Kept** until the user deletes it. Months older than 12 are offered for deletion, not deleted silently.
-- **Delete:** per month (button on each month), "Delete all my statement data" in Budget, and the key is added to the sign-out wipe and the delete-account wipe (`_wipeDeviceData`). Clearing the browser's site data removes it too.
+- **Delete:** per month (button on each month), "Delete all my statement data" in Budget, and plain sign-out leaves it on the device (the standing rule is never to clear a user's data); deleting the account wipes it (`_wipeDeviceData`), and another account signing in moves it aside, out of sight, with the rest. Clearing the browser's site data removes it too.
 - **Download my data** (Settings, Your data) includes it, so the user can take a copy. Decision for the owner in section 6.
 
 ## 5. Privacy notice wording (needs the owner's yes before any build)
 Goes in `src/app/shell/legal.js` (`showPrivacy`), date `VI_PRIVACY_DATE` moved to the ship date. One bullet in "What we hold, and why":
 
-> **Bank statements (Pro, Plan vs actual)**: if you upload a statement file in the Budget tab, it is read and sorted on your device. The file is never sent to us or to anyone else, and we cannot see it. The app keeps only a short list of that month's payments (date, amount, a shortened description and the category you or the app chose) in your browser's storage on that device. Long account numbers are removed before anything is kept. This list is not saved to your account, not copied to your other devices and not in saved versions. Delete one month or all of it in Budget, or by clearing this app's data in your browser. Signing out or deleting your account removes it from the device. Download my data includes it.
+> **Bank statements (Pro, Plan vs actual)**: if you upload a statement file in the Budget tab, it is read and sorted on your device. The file is never sent to us or to anyone else, and we cannot see it. The app keeps only a short list of that month's payments (date, amount, a shortened description and the category you or the app chose) in your browser's storage on that device. Long account numbers are removed before anything is kept. This list is not saved to your account, not copied to your other devices and not in saved versions. Delete one month or all of it in Budget, or by clearing this app's data in your browser. Deleting your account removes it from the device. If someone else signs in on this device, it is put away out of sight until you sign in again. Download my data includes it.
 
 And one sentence in "On your device": "Statement lists you create in Plan vs actual stay here and are never uploaded."
 

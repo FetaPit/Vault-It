@@ -317,6 +317,11 @@
    "offset": 0
   },
   {
+   "file": "budget/plan-actual.css",
+   "anchor": "/* ═══ Plan vs actual",
+   "offset": 0
+  },
+  {
    "file": "house/hb3d.css",
    "anchor": "/* ═══ House Builder",
    "offset": 0
@@ -400,6 +405,11 @@
    "file": "budget/budget.js",
    "anchor": "function cfTotalIn()",
    "offset": 3
+  },
+  {
+   "file": "budget/plan-actual.js",
+   "anchor": "// PLAN VS ACTUAL (Pro",
+   "offset": 1
   },
   {
    "file": "assets/totals.js",
