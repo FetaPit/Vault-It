@@ -13678,7 +13678,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
   <div class="ov-chart-card bp-card" id="bp-card" style="margin-top:16px">
     <div class="ov-chart-title">Broker pack</div>
     <div id="bp-body">
-      <p class="bp-text">One PDF of your income, spending, debts and deposit, ready to share with a mortgage broker if you choose. It is made on this device from the figures you have entered.</p>
+      <p class="bp-text">One PDF of your income, spending, debts and deposit, to share with a mortgage broker if you choose. It is made on this device from the figures you have entered.</p>
       <p class="bp-fine">Not regulated by the FCA. Not financial advice.</p>
     </div>
     <button type="button" class="bp-btn" id="bp-btn" onclick="brokerPackMake()">Make my Broker pack</button>
@@ -32465,8 +32465,8 @@ function viBizGate() {
   var bizGate = document.getElementById('pro-gate-biz');
   if (bizGate) bizGate.style.display = locked ? '' : 'none';
   var tab = document.getElementById('tab-biz'); if (tab) tab.classList.toggle('vi-biz-locked', locked);
-  try { if (typeof viRoadmapGate === 'function') viRoadmapGate(); } catch (e) {}
-  try { if (typeof viBrokerPackGate === 'function') viBrokerPackGate(); } catch (e) {}   // the Broker pack card follows the same check   // the Wealth Roadmap's Pro parts follow the same check
+  try { if (typeof viRoadmapGate === 'function') viRoadmapGate(); } catch (e) {}   // the Wealth Roadmap's Pro parts follow the same check
+  try { if (typeof viBrokerPackGate === 'function') viBrokerPackGate(); } catch (e) {}   // the Broker pack card follows the same check
 }
 function updateProGate() {
   var tl = document.getElementById('pro-gate-tasklist');
@@ -33230,8 +33230,8 @@ function bpPdf(m) {
   text('Vault-It', MX, y, 11, true, TEAL); text('vault-it.co', PW - MX, y, 9, false, GREY, true); y -= 30;
   text('Broker pack', MX, y, 24, true); y -= 20;
   var d = m.date, dd = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
-  text((m.name ? 'Prepared by ' + m.name + ' on ' : 'Prepared on ') + dd + '. Monthly figures, in pounds.', MX, y, 10, false, GREY); y -= 16;
-  note('These figures were entered by the person named above in Vault-It. They are not verified: Vault-It has not checked them against any bank statement or other document. Please check them against your own records before you share this.', { size: 9 }); y -= 2;
+  text((m.name ? 'Prepared by ' + m.name + ' on ' : 'Prepared on ') + dd + '. Amounts in pounds. Income and spending are monthly.', MX, y, 10, false, GREY); y -= 16;
+  note('These figures were entered by the person who prepared this pack, in Vault-It. They are not verified: Vault-It has not checked them against any bank statement or other document. Please check them against your own records before you share this.', { size: 9 }); y -= 2;
 
   head('Income');
   if (!m.income.length) note('No income entered.');
@@ -33300,7 +33300,7 @@ function brokerPackMake() {
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     showToast('Broker pack saved to this device');
-  } catch (e) { showToast('Could not make the pack: ' + e.message); }
+  } catch (e) { showToast('Could not make the pack. Please try again.'); }
 }
 // The Overview card: the button for Pro, the "Part of Pioneer" gate for a Vaulter. Called from viBizGate (so a plan change repaints it).
 function viBrokerPackGate() {

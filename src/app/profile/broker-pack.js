@@ -70,8 +70,8 @@ function bpPdf(m) {
   text('Vault-It', MX, y, 11, true, TEAL); text('vault-it.co', PW - MX, y, 9, false, GREY, true); y -= 30;
   text('Broker pack', MX, y, 24, true); y -= 20;
   var d = m.date, dd = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
-  text((m.name ? 'Prepared by ' + m.name + ' on ' : 'Prepared on ') + dd + '. Monthly figures, in pounds.', MX, y, 10, false, GREY); y -= 16;
-  note('These figures were entered by the person named above in Vault-It. They are not verified: Vault-It has not checked them against any bank statement or other document. Please check them against your own records before you share this.', { size: 9 }); y -= 2;
+  text((m.name ? 'Prepared by ' + m.name + ' on ' : 'Prepared on ') + dd + '. Amounts in pounds. Income and spending are monthly.', MX, y, 10, false, GREY); y -= 16;
+  note('These figures were entered by the person who prepared this pack, in Vault-It. They are not verified: Vault-It has not checked them against any bank statement or other document. Please check them against your own records before you share this.', { size: 9 }); y -= 2;
 
   head('Income');
   if (!m.income.length) note('No income entered.');
@@ -140,7 +140,7 @@ function brokerPackMake() {
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     showToast('Broker pack saved to this device');
-  } catch (e) { showToast('Could not make the pack: ' + e.message); }
+  } catch (e) { showToast('Could not make the pack. Please try again.'); }
 }
 // The Overview card: the button for Pro, the "Part of Pioneer" gate for a Vaulter. Called from viBizGate (so a plan change repaints it).
 function viBrokerPackGate() {

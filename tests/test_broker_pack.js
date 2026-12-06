@@ -55,6 +55,8 @@ const ROWS = {
   has(/Total debt\s+£8,500/, 'total debt £8,500');
   has(/House price target\s+£250,000/, 'house price target'); has(/Deposit target \(10%\)\s+£25,000/, 'deposit target £25,000 (10%)'); has(/Saved so far\s+£7,500/, 'saved so far £7,500');
   has(/entered by[\s\S]*not verified/i, 'says the figures were entered by the user and are not verified');
+  has(/entered by the person who prepared this pack, in Vault-It/, 'says who entered the figures (works with no saved name)');
+  has(/Amounts in pounds\. Income and spending are monthly\./, 'says the amounts are in pounds and which are monthly');
   has(/Not regulated by the FCA\. Not financial advice\./, 'the FCA line is on the pack');
   const pages = (buf.toString('latin1').match(/\/Type \/Page\b/g) || []).length;
   const fcaCount = (txt.match(/Not regulated by the FCA\. Not financial advice\./g) || []).length;
