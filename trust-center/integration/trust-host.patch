@@ -15,7 +15,7 @@ index 81088811..a4c1808e 100644
  
 diff --git a/tests/test_trust_center.js b/tests/test_trust_center.js
 new file mode 100644
-index 00000000..c997f2fd
+index 00000000..01e93ff2
 --- /dev/null
 +++ b/tests/test_trust_center.js
 @@ -0,0 +1,40 @@
@@ -56,7 +56,7 @@ index 00000000..c997f2fd
 +
 +// every supplier named on the page is named in the notice, and every company the notice names as handling data is on the page
 +const sub = text(pages['subprocessors.html']);
-+const NAMES = ['Supabase', 'Cloudflare', 'Stripe', 'Resend', 'Google', 'GitHub Pages', 'jsDelivr', 'Google Fonts', 'ExchangeRate-API', 'CoinGecko', 'metals.live', 'Openverse', 'Anthropic', 'Yahoo Finance', 'Discogs', 'Meshy'];
++const NAMES = ['Supabase', 'Cloudflare', 'Stripe', 'Resend', 'Google', 'GitHub Pages', 'jsDelivr', 'Google Fonts', 'ExchangeRate-API', 'CoinGecko', 'metals.live', 'Openverse', 'Anthropic', 'Yahoo Finance', 'Discogs', 'Alpha Vantage', 'metals-api.com', 'eBay', 'Reverb', 'PriceCharting', 'Meshy'];
 +ok(NAMES.every((n) => sub.includes(n) && notice.includes(n)), 'the supplier list and the privacy notice name the same companies (' + NAMES.filter((n) => !sub.includes(n) || !notice.includes(n)).join(',') + ')');
 +console.log(fails ? `FAILURES ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 diff --git a/tests/test_worker_trust_route.mjs b/tests/test_worker_trust_route.mjs

@@ -158,7 +158,6 @@ const INDEX = `
   <p class="meta">Last reviewed ${REVIEWED} · covers the Vault-It app and its suppliers</p>
   <ul class="chips" aria-label="Status at a glance">
     <li class="chip"><i aria-hidden="true"></i>EU data storage</li>
-    <li class="chip"><i aria-hidden="true"></i>Independent security scan</li>
     <li class="chip open"><i aria-hidden="true"></i>Building towards ISO 27001</li>
     <li class="chip no"><i aria-hidden="true"></i>No penetration test yet</li>
     <li class="chip no"><i aria-hidden="true"></i>Not end-to-end encrypted</li>
@@ -176,7 +175,7 @@ const INDEX = `
       <tr><td>Do you sell my data?</td><td data-l="Answer">No. We use your figures only to show you your dashboard and keep your devices in step.</td></tr>
       <tr><td>Do you connect to my bank?</td><td data-l="Answer">No. The bank, broker and exchange connections in Settings are locked and connect to nothing.</td></tr>
       <tr><td>Do you see my card details?</td><td data-l="Answer">No. Stripe takes payments. We never see or store card details.</td></tr>
-      <tr><td>Is my data encrypted?</td><td data-l="Answer">Yes in transit (HTTPS) and at rest, by our database provider. It is <strong>not</strong> end-to-end encrypted: the person running Vault-It has technical access to the database for support and security.</td></tr>
+      <tr><td>Is my data encrypted?</td><td data-l="Answer">Yes in transit (HTTPS) and at rest, by our database provider. It is <strong>not</strong> end-to-end encrypted: the person running Vault-It has technical access to the database for support and security. The working copy in your browser is not encrypted by us.</td></tr>
       <tr><td>Can I get my data out, or delete it?</td><td data-l="Answer">Yes, both, in Settings. See <a href="#rights">Your rights</a>.</td></tr>
       <tr><td>Do you use advertising trackers?</td><td data-l="Answer">No. The website and app contain no advertising trackers, pixels or third-party analytics. The app records how it is used in our own database, never your figures or what you type, and you can switch that off in Settings.</td></tr>
       <tr><td>Does Vault-It hold a security standard?</td><td data-l="Answer">No. We are building towards ISO 27001. We are not certified.</td></tr>
@@ -193,7 +192,7 @@ const INDEX = `
       <li><strong>Your plan and payment references</strong>, so the app knows what you have bought.</li>
       <li><strong>The figures you enter</strong> (income, spending, assets, debts, house plans, net-worth history), so we can show your dashboard and keep your devices in step. This is financial information. We do not use it for anything else.</li>
       <li><strong>Security records</strong>: sign-in times, IP addresses and failed-attempt counters, to keep accounts safe.</li>
-      <li><strong>Saved versions</strong> of your data, so you can restore one if something goes wrong. They clear automatically after about 180 days.</li>
+      <li><strong>Saved versions</strong> of your data, so you can restore one if something goes wrong. We aim to clear them after about 180 days.</li>
     </ul>
     <h3>What we never hold</h3>
     <ul>
@@ -213,28 +212,29 @@ const INDEX = `
   </section>
 
   <section class="card" id="protect"><h2>How we protect it</h2>
-    <p>Each line below is something the code or settings do today.</p>
+    <p>Each line below is in place today. What is not in place is listed under <a href="#assurance">Assurance status</a>.</p>
     <h3>In transit and in the browser</h3>
     <ul>
       <li>HTTPS only. Plain web addresses are redirected, and browsers are told to insist on HTTPS (HSTS).</li>
-      <li>A Content Security Policy is enforced on our sites: the browser refuses any script, connection, image, font or frame from a host we have not listed. The app cannot be shown inside another website.</li>
+      <li>A Content Security Policy is enforced on vault-it.co, app.vault-it.co and trust.vault-it.co: the browser refuses any script, connection, image, font or frame from a host we have not listed, and those pages cannot be shown inside another website. The older GitHub Pages address cannot send these headers.</li>
       <li>An automated test fails if the app talks to an outside host that the privacy notice does not name.</li>
       <li>The code that serves our pages keeps no log of request addresses or visitor IPs. Cloudflare, which hosts it, still sees your IP address, as the privacy notice says.</li>
     </ul>
     <h3>Keeping one user’s data from another</h3>
-    <ul><li>Database rules (row-level security) stop one signed-in user reading another’s data. Your 3D model files sit in a private folder that only your own sign-in can open.</li></ul>
+    <ul><li>Database rules (row-level security) are on every table and stop one signed-in user reading another’s data. Your 3D model files sit in a private folder that only your own sign-in can open.</li></ul>
     <h3>Sign-in</h3>
     <ul>
       <li>You sign in with an emailed code, or Continue with Google. A PIN is optional.</li>
       <li>A PIN is six digits, stored only as a salted one-way hash with a secret “pepper” that lives outside the database. After five wrong tries the account locks for 15 minutes, and the lock doubles with every further five.</li>
-      <li>Sign-in emails are rate limited per address, per network and overall, and a Cloudflare Turnstile check runs when you ask for a code or join the beta list.</li>
+      <li>PIN tries are counted before the PIN is checked, so parallel guesses cannot beat the lock. Deleting an account needs your PIN or a sign-in from the last 15 minutes.</li>
+      <li>Sign-in emails are rate limited per address, per network and overall. A Cloudflare Turnstile “are you human” check is built and is being switched on.</li>
+      <li>Abuse counters store salted hashes, never raw email addresses or IPs. Your data download leaves out sign-in tokens, PIN markers and API keys.</li>
     </ul>
     <h3>Secrets, backups and changes</h3>
     <ul>
-      <li>Keys and secrets live in Supabase’s secret store. They are not kept in the code.</li>
+      <li>Keys and secrets live in the secret stores of our suppliers (Supabase, GitHub, Cloudflare). They are not kept in the code.</li>
       <li>Our database provider takes daily backups.</li>
-      <li>The full automated test suite runs on every change. Production moves only when the owner moves it, after the tests pass on that exact version, a phone check and a backup branch.</li>
-      <li>The code is scanned with an independent security platform.</li>
+      <li>The full automated test suite runs on every code change, and the release process takes a backup branch before production moves.</li>
     </ul>
     <p class="note">One person runs Vault-It today. That means we do not yet have separation of duties or an independent internal audit. We say so rather than imply otherwise.</p>
   </section>
@@ -242,7 +242,7 @@ const INDEX = `
   <section class="card" id="rights"><h2>Your rights and controls</h2>
     <ul>
       <li><strong>Download your data:</strong> Settings, Your data, Download my data (your figures, profile and latest 200 saved versions). Email us for photos and security records.</li>
-      <li><strong>Delete your account:</strong> Settings, Danger Zone, Delete my account. It erases your account, data, saved versions, PIN and 3D models straight away, along with the copy on the device you use.</li>
+      <li><strong>Delete your account:</strong> Settings, Danger Zone, Delete my account. It erases your account, data, saved versions, PIN and 3D models straight away, along with the copy on the device you use. Copies in our providers’ backups and logs clear within days.</li>
       <li><strong>Usage tracking:</strong> switch off Share usage in Settings.</li>
       <li><strong>Anything else</strong> under UK GDPR (see, correct, restrict, object, withdraw consent): email <a href="mailto:hello@vault-it.co">hello@vault-it.co</a> and we will reply within one month.</li>
       <li><strong>Complaints:</strong> you can complain to the Information Commissioner’s Office (<a href="https://ico.org.uk">ico.org.uk</a>, 0303 123 1113). We would like the chance to put things right first.</li>
@@ -250,7 +250,7 @@ const INDEX = `
   </section>
 
   <section class="card" id="incident"><h2>If something goes wrong</h2>
-    <p>If a personal data breach is likely to put people at risk, we will report it to the ICO within 72 hours and tell the people affected. We write down what happened, when, and who is affected, whether or not it has to be reported.</p>
+    <p>Unless a personal data breach is unlikely to put people at risk, we will report it to the ICO within 72 hours. If the risk to people is high, we will also tell them. We write down what happened, when, and who is affected, whether or not it has to be reported.</p>
     <p>If you think someone else has got into your account, tell us straight away at <a href="mailto:hello@vault-it.co">hello@vault-it.co</a>.</p>
   </section>
 
@@ -269,7 +269,8 @@ const INDEX = `
     <table>
       <thead><tr><th>Item</th><th>Status</th><th>Detail</th></tr></thead>
       <tbody>
-      <tr><td>Independent security scan</td><td data-l="Status">${OK('Running')}</td><td data-l="Detail">Scanned with an independent security platform.</td></tr>
+      <tr><td>Automated code and dependency scanning</td><td data-l="Status">${OPEN('Being set up')}</td><td data-l="Detail">Set up on our code, with findings still to be reviewed.</td></tr>
+      <tr><td>Turnstile “are you human” check on sign-in</td><td data-l="Status">${OPEN('Being switched on')}</td><td data-l="Detail">Built. Not yet enforced on every sign-in path.</td></tr>
       <tr><td>ISO 27001</td><td data-l="Status">${OPEN('Building towards')}</td><td data-l="Detail">We are building towards ISO 27001. We are not certified.</td></tr>
       <tr><td>Penetration test</td><td data-l="Status">${NO('None yet')}</td><td data-l="Detail">No independent penetration test has been done. We intend to commission one from an accredited tester and will publish a short summary here when it has been done.</td></tr>
       <tr><td>Data protection impact assessment</td><td data-l="Status">${OPEN()}</td><td data-l="Detail">Planned for the money data we sync, including the AI screenshot step.</td></tr>
@@ -309,11 +310,11 @@ const INDEX = `
 const ALWAYS = 'Always', OPT = 'Only if you use the feature', BRW = 'Your browser contacts them directly';
 const SUPPLIERS = [
   ['Supabase', 'Database, file storage for your 3D models, sign-in and our server functions.', 'Your account, profile and figures. Hosted in Frankfurt (EU). The server functions run on Supabase’s network and may run outside the EU.', ALWAYS],
-  ['Cloudflare', 'Serves our web pages and domain (DNS). Runs the Turnstile “are you human” check when you ask for a sign-in code or join the beta list.', 'Your IP address.', ALWAYS],
+  ['Cloudflare', 'Serves our web pages and domain (DNS). Provides the Turnstile “are you human” check, which is being switched on.', 'Your IP address.', ALWAYS],
   ['Stripe', 'Takes payments for plans and the Lifetime licence.', 'Your email address, card details and Vault-It account reference. Sends us a signed record of the payment. We never see your card.', 'When you pay'],
-  ['Resend', 'Delivers sign-in emails, beta-list emails and trial reminder emails. If it is unavailable, Supabase’s own mailer is used for sign-in emails.', 'Your email address and the message.', ALWAYS],
+  ['Resend', 'Delivers sign-in emails and beta-list emails. If it is unavailable, Supabase’s own mailer is used for sign-in emails.', 'Your email address and the message.', ALWAYS],
   ['Google (sign-in)', 'Confirms it is you if you choose Continue with Google.', 'Google sends Supabase your name, email address and profile picture address. We ask for nothing else and never see your Google password.', 'Only if you choose Google sign-in'],
-  ['GitHub Pages', 'Serves the older web address in the same way as Cloudflare.', 'Your IP address.', 'Only on the older address'],
+  ['GitHub Pages', 'Serves the older web address. It cannot send the security headers the other addresses do.', 'Your IP address.', 'Only on the older address'],
   ['jsDelivr and Google Fonts', 'Deliver code libraries and fonts to your browser.', 'Your IP address.', BRW],
   ['Google (logos)', 'Small bank, provider, company and ticker logos.', 'Your IP address, and the website of each bank, card, investment provider or company you add.', BRW],
   ['ExchangeRate-API', 'Exchange rates.', 'Your IP address, each time you open the app.', BRW],
@@ -322,6 +323,8 @@ const SUPPLIERS = [
   ['Anthropic (Claude)', 'Sorts the feedback you send, answers help questions the guide has no ready answer for, and reads the screenshot you upload to find your holdings.', 'Feedback: your words, rating, screen and last few taps, never your figures. Help questions: your question with amounts removed. Screenshots: the whole image, so crop out names and account numbers first. It may keep a screenshot for a limited period under its own terms. Vault-It does not store it.', OPT],
   ['Yahoo Finance', 'Share prices, via our server.', 'Ticker symbols and search words. Never your name or email.', OPT],
   ['Discogs', 'Asking prices for records on a wealth item.', 'Item words you can edit, its kind and condition, via our server. We keep only the resulting numbers.', OPT],
+  ['Alpha Vantage and metals-api.com', 'Prices, only if an earlier version of the app saved a key on your device.', 'Your IP address and that key, from your browser.', 'Only in that case'],
+  ['eBay, Reverb and PriceCharting', 'Second-hand price search for wealth items, once switched on.', 'The same item words, kind and condition as Discogs, via our server. Never your name, email or figures.', 'Not yet switched on'],
   ['Meshy', '3D house designs from text you type.', 'The text you type, via our server.', 'Only if you use it'],
 ];
 const SUBS = `
@@ -343,7 +346,7 @@ ${SUPPLIERS.map(([n, d, r, w]) => `      <tr><td>${esc(n)}</td><td data-l="What 
       <thead><tr><th>Date</th><th>Change</th></tr></thead>
       <tbody><tr><td>${REVIEWED}</td><td data-l="Change">First version, built from the privacy notice of ${PRIVACY_DATE}.</td></tr></tbody>
     </table>
-    <p>A new outside host only reaches the app after the privacy notice names it. A test enforces that, so this list cannot quietly fall behind the app.</p>
+    <p>A test checks the app’s outside hosts against the privacy notice, and this list is built from the notice.</p>
   </section>
   <strong class="fca">Not regulated by the FCA. Not financial advice.</strong>`;
 
