@@ -33,6 +33,11 @@ export function route(hostname, pathname) {
   // code as ?trial=<code> (trialTarget); the app remembers it and the server decides (migration 017). On a preview host, the app on the same host.
   if ((kind === 'root' || kind === 'preview') && /^\/(landing\/)?trial\/?$/.test(pathname)) return { trial: true, site: kind === 'root' ? 'app' : 'preview' };
 
+  // vault-it.co/ig, /tt and /li (owner, 6 Dec 2026): the short bio links for Instagram, TikTok and LinkedIn. Each lands on the sign-up page tagged
+  // with its channel (socialTarget); docs/marketing/UTM.md is the scheme. On a preview host the landing page is under /landing/.
+  const sm = (kind === 'root' || kind === 'preview') && /^\/(?:landing\/)?(ig|tt|li)\/?$/.exec(pathname);
+  if (sm) return { social: SOCIAL[sm[1]], site: kind === 'root' ? 'landing' : 'preview' };
+
   let site, rest = pathname;
   if (kind === 'root') site = 'landing';
   else if (kind === 'app') site = 'app';
@@ -50,6 +55,15 @@ export function route(hostname, pathname) {
 export function trialTarget(search) {
   const all = new URLSearchParams(search || '').getAll('c');
   return all.length === 1 && /^[A-Za-z0-9_-]{4,40}$/.test(all[0]) ? '/?trial=' + all[0] : '/';
+}
+
+// The bio links (owner, 6 Dec 2026). Source, medium and campaign are fixed by the link, so a mistyped or hostile query cannot change the channel
+// in the reports; only a plain utm_content from a post link (the same characters the sign-up page keeps, up to 100) is passed on.
+const SOCIAL = { ig: 'instagram', tt: 'tiktok', li: 'linkedin' };
+export function socialTarget(source, search, base) {
+  const q = 'utm_source=' + source + '&utm_medium=social&utm_campaign=bio';
+  const all = new URLSearchParams(search || '').getAll('utm_content');
+  return (base || '') + '/sign-up?' + q + (all.length === 1 && /^[A-Za-z0-9 _.\-+|]{1,100}$/.test(all[0]) ? '&utm_content=' + encodeURIComponent(all[0]) : '');
 }
 
 const SECURITY = {
@@ -121,6 +135,7 @@ export default {
     const r = route(url.hostname, url.pathname);
     if (r.redirect) return withHeaders(Response.redirect(r.redirect + url.pathname + url.search, 301), { prod: true });
     if (r.trial) return withHeaders(Response.redirect((r.site === 'app' ? 'https://' + HOSTS.app : url.origin) + trialTarget(url.search), 302), { prod: true });   // 302, as the demo link
+    if (r.social) return withHeaders(Response.redirect(url.origin + socialTarget(r.social, url.search, r.site === 'preview' ? '/landing' : ''), 302), { prod: true });   // 302, as the demo and trial links
     if (r.demo) return withHeaders(Response.redirect((r.site === 'app' ? 'https://' + HOSTS.app : url.origin) + r.demo, 302), { prod: true });   // 302: never cached by the browser, so the target can change
     if (r.notFound) return withHeaders(new Response('Not found', { status: 404 }), { prod: true });
 

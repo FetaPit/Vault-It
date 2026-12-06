@@ -322,11 +322,12 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
 <section class="hero" style="border-top:0"><div class="wrap">
   <span class="lbl">30 days free · Built in the UK · No bank login</span>
   <h1>Get out of the <span class="tg-red">red</span> and <em>into your</em> <em class="pulse tg-home">home</em>.</h1>
-  <p class="sub">Every pound saved builds your future</p>
+  <p class="sub" id="chanLine" data-default="Every pound saved builds your future">Every pound saved builds your future</p>
   <p class="lede">Vault-It is the UK app that takes you from debt to owning your home outright, one stage at a time. Your debts, savings, house deposit and net worth on one honest map, and every pound you save towards your deposit becomes bricks on a 3D house.</p>
   <div id="start"><div class="go">
     <a class="btn btn-gold js-trial" data-cta="hero" href="https://app.vault-it.co/">Start 30 days free</a>
     <p class="go-terms"><b>30 days free, then <span data-beta="£3.99" data-after="£5.99">£3.99</span> a month. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.</b> To cancel, email hello@vault-it.co.</p>
+    <p class="go-terms" id="laterLink">Not ready? <a href="#join" data-cta="hero-later">Email me the link</a> and we send one email to confirm. Nothing is charged.</p>
     <ul class="trustline" aria-label="How Vault-It handles your money and data"><li>No bank login: you type the numbers in</li><li>Card handled by Stripe. We never see it</li><li>Built in the UK</li><li>Export or delete your data any time</li><li><a href="/privacy">What we hold and why</a></li></ul>
   </div></div>
 
@@ -611,6 +612,14 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
     try { stored = JSON.parse(sessionStorage.getItem('vi_utm') || 'null'); } catch (e) {}
     ['source', 'medium', 'campaign', 'content', 'term'].forEach(function (k) { var v = String(q.get('utm_' + k) || (stored && stored[k]) || '').replace(/[^A-Za-z0-9 _.\-+|]/g, '').slice(0, 100); if (v) keep[k] = v; });
     var had = !!(keep.source || keep.campaign);
+    // channel-aware hero line (owner, 6 Dec 2026): the one line under the headline changes with utm_source from the bio links (vault-it.co/ig, /tt, /li);
+    // anything else keeps the default. Same page, same offer, same prices.
+    var CHAN = { instagram: 'Saving for a deposit? Watch it build your house.', tiktok: 'Watch your deposit turn into a house, one brick at a time.', linkedin: 'Debts, savings, deposit and net worth on one map. Built in the UK, no bank login.' };
+    var line = document.getElementById('chanLine'), cl = CHAN[String(keep.source || '').toLowerCase()];
+    if (line && cl) line.textContent = cl;
+    // ANALYTICS HOOK (owner, 6 Dec 2026): no analytics service is named in the privacy notice, so this sends nothing. If the owner approves PostHog,
+    // add it to the privacy notice and the CSP first, then send these events from here: trial_click (position) and lead_submitted. Never send the email address.
+    window.viTrack = window.viTrack || function (name, props) {};
     document.querySelectorAll('a.js-trial').forEach(function (a) {
       var u = new URL(a.getAttribute('href')), pos = a.getAttribute('data-cta') || 'link';
       u.searchParams.set('utm_source', keep.source || 'vault-it.co');
@@ -619,6 +628,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
       u.searchParams.set('utm_content', keep.content ? keep.content : pos);
       if (keep.term) u.searchParams.set('utm_term', keep.term);
       a.href = u.toString();
+      a.addEventListener('click', function () { window.viTrack('trial_click', { position: pos, source: keep.source || '', medium: keep.medium || '', campaign: keep.campaign || '' }); });
     });
   })();
   // ── beta prices until launch on 22 February 2027, then the full prices (the same clock as the app: VI_BETA_OPEN)
@@ -704,6 +714,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:16px;margin-top:10px}
     }).then(function (r) {
       clearTimeout(timer);
       if (r.s === 200 && r.b.success) {
+        if (window.viTrack) window.viTrack('lead_submitted', { source: utm.source || '', medium: utm.medium || '', campaign: utm.campaign || '' });
         var parts = email.split('@'); store.set('vi_join_to', parts[0].slice(0, 2) + '…@' + parts[1]);
         location.href = 'sign-up/thanks';
         return;
