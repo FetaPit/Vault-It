@@ -27,7 +27,7 @@ function _viFreeMirror() {
 }
 function viFree() { return !!_viFreeMirror(); }
 function viFreeUntil() { var f = _viFreeMirror(); return f && f.until ? f.until : null; }
-// a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Lifetime licence, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
+// a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Founding Member, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
 function viHandSet() { try { return viPaid() && !isFounder() && localStorage.getItem('vi_plan_src') === 'hand'; } catch (e) { return false; } }
 // the Settings line for free access and hand-set plans: "Free access until 22 February 2027." or, with no end date, "Free access."
 // A QR free trial (migration 017, k = 'trial' in the mirror) says "Free trial: 12 days left. It ends on 29 December 2026." (a gentle countdown, no nagging).
@@ -62,7 +62,7 @@ function viPlan() { try { var p = localStorage.getItem('vi_plan'); return (p ===
 function viTier() { if (!viPaid()) return 'none'; if (isFounder()) return 'founder'; return viPlan() || 'yearly'; }
 // Tier and billing period (migration 015, owner 13 Nov 2026): viTierId() = 'vaulter' | 'pioneer' | 'founder' | 'none', viBilling() = 'month' | 'year' | 'once' | null.
 // They are the device's mirror of profiles.tier / profiles.billing (viPaidApply); with no such columns yet (a server before migration 015) they are read from the
-// old plan name: monthly = Vaulter, yearly = Pioneer, founder = Lifetime licence, and a paid account with no plan recorded counts as Pioneer, as viTier() does.
+// old plan name: monthly = Vaulter, yearly = Pioneer, founder = Founding Member, and a paid account with no plan recorded counts as Pioneer, as viTier() does.
 function viTierId() {
   if (!viPaid()) return 'none';
   if (isFounder()) return 'founder';
@@ -74,7 +74,7 @@ function viBilling() {
   try { var b = localStorage.getItem('vi_billing'); if (b === 'month' || b === 'year' || b === 'once') return b; } catch (e) {}
   var p = viPlan(); return p === 'monthly' ? 'month' : p === 'founder' ? 'once' : 'year';
 }
-// viPro(): the Pro features (the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, and later Level 3, your own 3D house design and the AI house model) belong to Pioneer, to a Lifetime licence, and to the beta testers who
+// viPro(): the Pro features (the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, and later Level 3, your own 3D house design and the AI house model) belong to Pioneer, to a Founding Member, and to the beta testers who
 // were on Vaulter when the tiers split and keep them while they stay subscribed (owner, 13 Nov: "Gate, testers keep"; profiles.pro_kept, set by migration 015). A server
 // that cannot say which tier an account is on (no tier column yet) takes nothing away: Pro stays open for every plan until it can.
 // Not the same as _isPro() (welcome.js), which means "on a plan, the whole app" for everything else.
@@ -92,7 +92,7 @@ function viShotAllowance() { return viTierId() === 'none' ? '3 screenshot reads 
 function viGateDesign(f) {
   if (viBlockEdit()) return true;
   if (viCan(f)) return false;
-  try { var names = VI_PLANS.pioneer_year.name + ' or a ' + VI_PLANS.founder.name; showToast(f === 'aimodel' ? 'Generating a house with AI is part of ' + names + '.' : 'Uploading your own 3D house is part of ' + names + '.'); } catch (e) {}
+  try { var names = VI_PLANS.pioneer_year.name + ' or ' + VI_PLANS.founder.name; showToast(f === 'aimodel' ? 'Generating a house with AI is part of ' + names + '.' : 'Uploading your own 3D house is part of ' + names + '.'); } catch (e) {}
   return true;
 }
 // The first line of every add / edit / delete handler. The card wall already keeps an account without a plan away from every

@@ -7,7 +7,7 @@
 1. **Who gets it.** Only rows on the beta list with `status = 'confirmed'` **and** `marketing_consent = true`. The sign-up box says "Also email me product news and the one-payment licence offer", so offer emails need that tick. Email 1 is also sent only to rows with `marketing_consent = true`, because it carries a call to action and that is promotional under PECR. Someone who confirmed without the tick gets the confirm page and the beta link email only, and nothing from this sequence. Every email has the unsubscribe link (`{{unsubscribe_url}}`).
 2. **Prices and dates** are the ones in `docs/OFFER_AND_PRICING.md` and `src/app/paywall/stripe-config.js` on 6 Dec 2026: Founding Member **£99 once while the beta is open (to and including 21 Feb 2027), £199 once from 22 Feb 2027**, 100 places, the cap enforced by Stripe on the payment link, no free period, 14 days to change your mind. If any of that changes, change the emails first.
 3. **Solicitor's read** of the wording marked `[solicitor]` (the "life of the service" line and the 14-day line), the same read the trial wording is waiting on.
-4. **Naming.** The app's plans screen calls this plan "Lifetime licence"; these emails say "Founding Member" as in the brief. Decide one name before anything is sent, otherwise a reader sees two names for one product. The sign-up page names no one-off price (`tests/test_honest_pricing.js`), so the offer reaches people through these emails and the app only.
+4. **Naming.** Decided by the owner on 6 Dec 2026: the plan is "Founding Member" everywhere (the app, the sign-up page and these emails). The sign-up page now shows the offer (£99 once, 100 places), and the beta ends 22 February 2027.
 5. **Live number.** No email says how many places are left. If you want that, it has to be the real count from the server (`campaign_counts()`, migration 014), shown as it is, never rounded up for effect. The drafts leave a marked slot (`{{places_left}}`) in email 5 that is deleted if you do not want it.
 6. **Links** go to the app with tags, so results show by email: `https://app.vault-it.co/?utm_source=email&utm_medium=email&utm_campaign=founding&utm_content=e1` (e2 to e5 for the others). The app decides the plan and the price at checkout; the Stripe link itself is never pasted into an email.
 7. **Footer on every email** (already in the drafts): the FCA line, PT Live Design and its address, hello@vault-it.co, the unsubscribe link. From: Pete at hello@vault-it.co, one email per person.
@@ -78,7 +78,7 @@ Hi {{first_name|there}},
 
 You may have seen that there is a Founding Member option. Here is what it is, and what it is not.
 
-**What it is.** One payment of **£99** while the beta is open, charged at checkout. It gives you the Pioneer features, and it is for the life of the Vault-It service. `[solicitor]` It does not include AI credits, 3D house generation (that uses your own Meshy key) or premium data feeds. `[solicitor]` There are **100 places**, and the limit is set on the payment link itself, so it stops at 100. There is no free period with this one, because it is a single payment. You have 14 days to change your mind: email hello@vault-it.co. `[solicitor]`
+**What it is.** One payment of **£99** while the beta is open, charged at checkout. It gives you the Pioneer features, and it lasts for as long as Vault-It runs the service (not your lifetime). `[solicitor]` It does not include AI credits, 3D house generation (that uses your own Meshy key) or premium data feeds. `[solicitor]` There are **100 places**, and the limit is set on the payment link itself, so it stops at 100. There is no free period with this one, because it is a single payment. You have 14 days from payment to change your mind (your legal right) and get a full refund: email hello@vault-it.co. `[solicitor]`
 
 **What it is not.** It is not shares, not a share of revenue and not an investment. You are not lending anything to Vault-It and nothing is promised back. It is a licence to use the app.
 
@@ -126,7 +126,7 @@ Hi {{first_name|there}},
 
 A short one, so you have the date.
 
-Beta prices run to and including **21 February 2027**. On 22 February 2027 they go up: Vaulter to £5.99 a month, Pioneer to £7.99 a month or £59.99 a year, Founding Member to £199 once. If you subscribe at a beta price you keep it for as long as you stay subscribed.
+Beta prices run to and including **21 February 2027**. On 22 February 2027 they go up: Vaulter to £5.99 a month or £49.99 a year, Pioneer to £7.99 a month or £59.99 a year, Founding Member to £199 once. If you subscribe at a beta price you keep it for as long as you stay subscribed.
 
 {{places_left|delete this line unless you want it: "X of the 100 Founding Member places are taken." Use the real number from the server, or leave it out.}}
 

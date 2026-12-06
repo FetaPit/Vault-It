@@ -52,7 +52,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
       const terms = await p.evaluate(() => { showTerms(); const t = document.getElementById('legal-modal').textContent.replace(/\s+/g, ' '); document.getElementById('legal-modal').remove(); return t; });
       const s6 = (terms.match(/6\. Paid plans(.*?)7\. Availability/) || [])[1] || '';
       ok(s6 && !/is optional/i.test(s6), '3 the terms no longer call a plan optional');
-      ok(/Vaulter/.test(s6) && /Pioneer/.test(s6) && /Lifetime licence/.test(s6) && /30 days free/.test(s6) && /first charged on day 31/.test(s6) && /hello@vault-it\.co/.test(s6) && /legal rights as a consumer/.test(s6), '3 section 6 names the plans, the free period, the first charge and how to cancel, and keeps the consumer rights sentence (' + s6.slice(0, 90) + ')');
+      ok(/Vaulter/.test(s6) && /Pioneer/.test(s6) && /Founding Member/.test(s6) && /30 days free/.test(s6) && /first charged on day 31/.test(s6) && /hello@vault-it\.co/.test(s6) && /legal rights as a consumer/.test(s6), '3 section 6 names the plans, the free period, the first charge and how to cancel, and keeps the consumer rights sentence (' + s6.slice(0, 90) + ')');
       ok(/last updated 13 November 2026/.test(terms), '3 the terms carry the date of this change');
       // the price promise: the note and the terms say it in the same words (owner, 13 Nov: "1. Yes add" to the terms)
       const SENT = 'You keep your discounted first movers\u2019 price forever while you stay subscribed';

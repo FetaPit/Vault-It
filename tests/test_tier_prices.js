@@ -1,8 +1,8 @@
 // Tier prices, names, links, trial copy and icons on every plan surface.
 // Owner, 4 Nov 2026 ~11:05 (chunk I): Vaulter 3.99 (later £5.99), Pioneer yearly 49.99 (later £59.99), Founding £99 (later £149).
 // Owner, 4 Nov ~20:45 (I2): "card now charge later for 30 day free trial sign up for Alpha testers specifically, Have the link for founder,
-//   pioneer (includes family mode as a feature, not a separate tier) and Lifetime licence charge at checkout with recurring monthly for
-//   founder, yearly for pioneer." Confirmed: Founder £3.99 a month (£5.99 later), Pioneer £49.99 a year (£59.99 later), Lifetime licence
+//   pioneer (includes family mode as a feature, not a separate tier) and Founding Member charge at checkout with recurring monthly for
+//   founder, yearly for pioneer." Confirmed: Founder £3.99 a month (£5.99 later), Pioneer £49.99 a year (£59.99 later), Founding Member
 //   £99 once (£149 later); the alpha trial on monthly and yearly; family mode on Pioneer as "Family mode (coming soon)"; Lifetime always
 //   charged at checkout.
 //   1. VI_PLANS is the single source; the old £3.99, £39.99 and £99 links are gone; the £59.99 slot is named and (since 5 Nov) holds the live link
@@ -10,9 +10,9 @@
 //      with the trial terms and how to cancel next to the button; Lifetime opens the £99 link, charged at checkout
 //   3. not an alpha tester while the beta is open: the same beta prices, charged at checkout, no trial wording
 //   4. beta closed: full prices; Founder £5.99 and Lifetime £149 open their links; Pioneer yearly opens the £59.99 link (5 Nov; it said "coming soon" before)
-//   5. names: Vaulter (monthly), Pioneer (yearly), Lifetime licence, each painted from VI_PLANS; icons on every card
+//   5. names: Vaulter (monthly), Pioneer (yearly), Founding Member, each painted from VI_PLANS; icons on every card
 // Owner, 12 Nov 2026 (card wall, docs/briefs/CARD_WALL.md point 4): "the monthly plan is Vaulter, the yearly plan is Pioneer, the one-off stays
-//   Lifetime licence, everywhere in the app, help and e-mails (VI_PLANS ... is the one source)". This replaces the 5 Nov naming below.
+//   Founding Member, everywhere in the app, help and e-mails (VI_PLANS ... is the one source)". This replaces the 5 Nov naming below.
 // Owner, 5 Nov 2026 (answers to the parent session): "Pioneer" now names both the monthly and the yearly plan (Stripe's product has
 //   always been "Vault·It Pioneer" for both); the tier key and icon stay 'founder' for the monthly card. The £59.99 yearly link exists
 //   in Stripe (cNidR3b5s3IJ0ex2yy2VG0c, price_1TdPyB9mgKf6HntyvjViAMQg, £59.99 a year recurring), so once the beta closes Pioneer yearly
@@ -22,7 +22,7 @@
 //   launch (22 Feb 2027), and the after-beta price shows struck through, worded "after beta", never "was". The £7.99 and £59.99 links do not exist yet:
 //   (SUPERSEDED 29 Nov, see the last note below) pioneer_month_799 and pioneer_year_5999 are empty, so with the beta closed Pioneer opens nothing and says "coming soon" until the owner pastes them.
 //   Hand-worked: beta closed, showUpgrade('annual') -> VI_PLANS.annual.link = 'pioneer_year_5999' -> '' -> "Pioneer is coming soon.", nothing opens.
-//   The Back Vault-It modal carries the card wall's cards (yearly first): Vaulter yearly, Pioneer yearly, Lifetime licence (tests/test_price_cards_minimal.js).
+//   The Back Vault-It modal carries the card wall's cards (yearly first): Vaulter yearly, Pioneer yearly, Founding Member (tests/test_price_cards_minimal.js).
 // Owner, 29 Nov 2026 (v0.96 part D2, "stripe connected to claude so you can do that"): the two after-beta Pioneer links now exist in Stripe (30-day trial,
 //   card taken now): pioneer_month_799 = 00wfZb2yWcffd1jc982VG0k (£7.99 a month), pioneer_year_5999 = bJecMZ0qOgvve5n7SS2VG0l (£59.99 a year). With the beta
 //   closed Pioneer is on sale again: its buttons open those links and the cards say "Free for 30 days". The QR no-trial links are checked in test_qr_trial.js.
@@ -46,7 +46,7 @@ const X = {
   monthly: { now: '£3.99', after: '£5.99', per: 'a month', trial: 'monthly_trial', checkout: 'monthly_tester', full: 'vaulter_month_after', name: 'Vaulter', tier: 'founder' },
   annual: { now: '£49.99', after: '£59.99', per: 'a year', trial: 'annual_trial', checkout: 'annual', full: 'pioneer_year_5999', name: 'Pioneer', tier: 'pioneer' },
   vaulter_year: { now: '£39.99', after: '£49.99', per: 'a year', trial: 'vaulter_year_beta', checkout: 'vaulter_year_beta', full: 'vaulter_year', name: 'Vaulter', tier: 'founder', alwaysTrial: true },   // its one beta link carries the trial, so every device sees the trial words (30 Nov 2026, tests/test_plan_trial_honest.js)
-  founder: { now: '£99', after: '£199', trial: null, checkout: 'founder_tester', full: 'founder_after_beta', name: 'Lifetime licence', tier: 'lifetime' }
+  founder: { now: '£99', after: '£199', trial: null, checkout: 'founder_tester', full: 'founder_after_beta', name: 'Founding Member', tier: 'lifetime' }
 };
 X.pioneer_year = X.annual;   // the modal's cards use the plan keys, Settings and the paywall the aliases
 const TRIAL = (pl) => 'Free for 30 days, then ' + X[pl].now + ' ' + X[pl].per + '. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.';
@@ -67,15 +67,15 @@ const seed = () => {
   ok(P && P.monthly.price === 5.99 && P.monthly.tester === 3.99 && P.annual.price === 59.99 && P.annual.tester === 49.99 && P.pioneer_month.price === 7.99 && P.pioneer_month.tester === 5.99 && P.founder.price === 199 && P.founder.tester === 99,
     'VI_PLANS: monthly 5.99/3.99, annual (Pioneer yearly) 59.99/49.99, Pioneer monthly 7.99/5.99, founder (Lifetime) 199/99 (' + (plans ? plans[1].slice(0, 120) : 'not found') + ')');
   ok(/pioneer_month_799:\s*'https:\/\/buy\.stripe\.com\/00wfZb2yWcffd1jc982VG0k'/.test(src) && /pioneer_year_5999:\s*'https:\/\/buy\.stripe\.com\/bJecMZ0qOgvve5n7SS2VG0l'/.test(src) && P && P.pioneer_month.link === 'pioneer_month_799' && P.annual.link === 'pioneer_year_5999', 'the £7.99 and £59.99 Pioneer links are the live after-beta links (29 Nov), and Pioneer after the beta points at them');
-  ok(P && P.monthly.name === 'Vaulter' && P.monthly.tier === 'founder' && P.annual.name === 'Pioneer' && P.founder.name === 'Lifetime licence', 'VI_PLANS names: Vaulter (monthly, founder icon), Pioneer (yearly), Lifetime licence');
+  ok(P && P.monthly.name === 'Vaulter' && P.monthly.tier === 'founder' && P.annual.name === 'Pioneer' && P.founder.name === 'Founding Member', 'VI_PLANS names: Vaulter (monthly, founder icon), Pioneer (yearly), Founding Member');
   ok(!/data-tier-name>Founder<|data-cta="Become a Founder|name: 'Founder'|\? ?'Founder'|Founder at |Founder \(monthly\)|Founder monthly|Everything in Founder|on Founder|plan: Founder|for Founder,|<b>Founder:/.test(src), 'the monthly plan is never shown as "Founder" any more (owner, 5 Nov)');
   ok(!/6oUeV7b5sbbb7GZ6OO2VG03|3cI8wJ0qO9337GZa102VG06|bJe3cpc9w4MN8L31uu2VG07|annual_tester/.test(src), 'the old £3.99, £39.99 and £99 links are no longer in the app');
   ok(/pioneer_year_after:\s*'https:\/\/buy\.stripe\.com\/cNi00da1o1AB0ex0qq2VG0i'.*RETIRED/.test(src) && /pioneer_month:\s*'https:\/\/buy\.stripe\.com\/cNi28l4H46UV7GZa102VG0h'.*RETIRED/.test(src), 'the £79.99 and £9.99 Pioneer links are kept, marked RETIRED (28 Nov)');
-  ok(!/Founding Member|FOUNDING MEMBER/.test(src), 'no "Founding Member" left in the app, in any case');
+  ok(!/Lifetime licen[cs]e/.test(src.replace(/<!--TIER_ICONS[\s\S]*?-->/, '')), 'no "Lifetime licence" left in the app: the plan is Founding Member everywhere (owner, 6 Dec 2026)');
   // nothing in the built app calls the monthly plan Pioneer any more (comments that tell the history say "both subscriptions were called Pioneer")
   const stale = src.match(/Pioneer at £3\.99|Pioneer £3\.99 a month|Become a Pioneer →" data-cta-trial="Start 30 days free →" onclick="showUpgrade\('monthly'\)/g) || [];
   ok(stale.length === 0, 'no sentence, label or button in the app calls the monthly plan Pioneer (' + stale.slice(0, 4).join(' | ') + ')');
-  ok(/Vaulter is the base app/.test(src) && /Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap/.test(src) && /takes payments for Vaulter and Pioneer \(each monthly or yearly\) and the Lifetime licence/.test(src), 'the help answer and the privacy notice name the plans the same way');
+  ok(/Vaulter is the base app/.test(src) && /Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap/.test(src) && /takes payments for Vaulter and Pioneer \(each monthly or yearly\) and Founding Member/.test(src), 'the help answer and the privacy notice name the plans the same way');
   ok(!/\(was £|was £/.test(src), 'no "was" prices in the app (a struck price is the after-beta price, worded "after beta", owner 28 Nov)');
 
   const b = await chromium.launch(); const errs = [];
@@ -134,8 +134,8 @@ const seed = () => {
       ok(r.icons.includes(X[pl].tier), k + ' ' + pl + ': carries the ' + X[pl].tier + ' icon');
     }
   }
-  ok(R.camp.names.join('|') === 'Vaulter|Pioneer|Lifetime licence', 'crowdfund cards: Vaulter (monthly), Pioneer (yearly), Lifetime licence (' + R.camp.names.join('|') + ')');
-  ok(R.paywall.names.join('|') === 'Vaulter|Pioneer' && R.settings.names.join('|') === 'Vaulter|Pioneer|Lifetime licence', 'paywall and Settings name the tiers (' + R.paywall.names.join('|') + ' / ' + R.settings.names.join('|') + ')');
+  ok(R.camp.names.join('|') === 'Vaulter|Pioneer|Founding Member', 'crowdfund cards: Vaulter (monthly), Pioneer (yearly), Founding Member (' + R.camp.names.join('|') + ')');
+  ok(R.paywall.names.join('|') === 'Vaulter|Pioneer' && R.settings.names.join('|') === 'Vaulter|Pioneer|Founding Member', 'paywall and Settings name the tiers (' + R.paywall.names.join('|') + ' / ' + R.settings.names.join('|') + ')');
   // one source: change a name in VI_PLANS and every surface follows, the confirmation and the allowance line too
   const ONE = await p.evaluate(() => { const keep = VI_PLANS.monthly.name; VI_PLANS.monthly.name = 'Zzz'; viPricePaint(); try { viWallPaint(); } catch (e) {} _refreshPioneerSettingsUI();
     const o = { cards: [...document.querySelectorAll('[data-plan-name="monthly"]')].map(e => e.textContent), n: document.querySelectorAll('[data-plan-name="monthly"]').length, tierNames: [...document.querySelectorAll('[data-tier-name]')].every(e => e.hasAttribute('data-plan-name')), inactive: document.getElementById('set-pioneer-inactive').textContent, allow: viShotAllowance() };
@@ -152,7 +152,7 @@ const seed = () => {
     o.paidBadge = document.getElementById('set-pioneer-badge').textContent; o.line = document.getElementById('set-plan-line').textContent; o.buy = getComputedStyle(document.querySelector('#settings-modal .set-tiers')).display;
     localStorage.setItem('vi_plan', 'yearly'); _refreshPioneerSettingsUI(); o.yearLine = document.getElementById('set-plan-line').textContent;
     localStorage.removeItem('vi_pioneer'); localStorage.removeItem('vi_plan'); _refreshPioneerSettingsUI(); return o; });
-  ok(/NO PLAN/.test(RO.badge) && !/read-only|TRIAL|days/i.test(RO.badge + RO.txt) && /Vaulter at £3\.99 a month/.test(RO.txt) && /Pioneer at £49\.99 a year/.test(RO.txt) && !/Founder/.test(RO.txt) && /Lifetime licence/.test(RO.txt), 'no plan: no trial or read-only wording; the plans are offered by name (' + RO.badge + ' / ' + RO.txt + ')');
+  ok(/NO PLAN/.test(RO.badge) && !/read-only|TRIAL|days/i.test(RO.badge + RO.txt) && /Vaulter at £3\.99 a month/.test(RO.txt) && /Pioneer at £49\.99 a year/.test(RO.txt) && !/Founder/.test(RO.txt) && /Founding Member/.test(RO.txt), 'no plan: no trial or read-only wording; the plans are offered by name (' + RO.badge + ' / ' + RO.txt + ')');
   ok(/ACTIVE/.test(RO.paidBadge) && /You are on Vaulter \(monthly\)/.test(RO.line) && /You are on Pioneer \(yearly\)/.test(RO.yearLine) && RO.buy === 'none', 'on a plan: Settings says which, and the buy buttons are hidden (' + RO.paidBadge + ' / ' + RO.line + ')');
 
   // ── 3. not an alpha tester, beta still open: beta prices charged at checkout, no trial wording ──

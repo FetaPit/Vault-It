@@ -1,6 +1,6 @@
 // The card wall (owner, 12 Nov 2026: "Card required", "Card wall for everyone", "After the questions"; docs/briefs/CARD_WALL.md).
 // Nobody uses the app on an account without a plan. With a stand-in Supabase that answers the profile read:
-//   1  a new sign-up, after the questions, sees Vaulter, Pioneer and the Lifetime licence (yearly first, a Monthly toggle, Household coming soon) and cannot reach any tab
+//   1  a new sign-up, after the questions, sees Vaulter, Pioneer and Founding Member (yearly first, a Monthly toggle, Household coming soon) and cannot reach any tab
 //   2  choosing the monthly plan opens the Stripe link with the 30-day trial, the account id and the e-mail
 //   3  the server's answer decides: on a plan (a trial counts) opens the app on any device; not on a plan shows the wall
 //   4  the device's own paid flags, set by hand, open nothing; nor does the app show before the server has answered
@@ -99,18 +99,18 @@ const shut = (s) => s.wall && s.covered && !s.nav && !s.tab && !s.side && !s.foo
     await p.click('#wz-s2 .wz-skip'); await p.waitForTimeout(250); await p.click('#w-finish'); await p.waitForTimeout(1600);
     s = await look(p);
     ok(shut(s) && s.state === 'plans', T + '1 after the questions the plans screen covers the app: no tab, no menu, no footer (' + JSON.stringify({ wall: s.wall, state: s.state, covered: s.covered, nav: s.nav, tab: s.tab, side: s.side, footer: s.footer }) + ')');
-    ok(s.plans.join() === 'vaulter_year,pioneer_year,founder', T + '1 the plans are offered, yearly first: Vaulter, Pioneer and the Lifetime licence (' + s.plans.join() + ')');
+    ok(s.plans.join() === 'vaulter_year,pioneer_year,founder', T + '1 the plans are offered, yearly first: Vaulter, Pioneer and Founding Member (' + s.plans.join() + ')');
     const readCards = (keys) => p.evaluate((ks) => ks.map((k) => { const card = document.querySelector('#plan-wall [data-tier-card="' + (k === 'founder' ? 'founder' : k.split('_')[0]) + '"]');
       return { name: (card.querySelector('[data-plan-name]') || {}).textContent, price: (card.querySelector('[data-wall-price],[data-plan-price]') || {}).textContent, sub: (card.querySelector('[data-plan-line]') || {}).textContent,
         terms: (card.querySelector('[data-plan-terms]') || {}).textContent, want: { name: VI_PLANS[k].name, price: viPlanPrice(k), terms: viPlanTerms(k) } }; }), keys);
     const cards = await readCards(['vaulter_year', 'pioneer_year', 'founder']);
     ok(cards.every((c) => c.name === c.want.name && c.price.indexOf(c.want.price) === 0 && c.terms === c.want.terms), T + '1 each plan shows its name, price and terms from the one source (' + JSON.stringify(cards.map((c) => [c.name, c.price])) + ')');
-    ok(cards[0].name === 'Vaulter' && cards[1].name === 'Pioneer' && cards[2].name === 'Lifetime licence', T + '1 the plans are named Vaulter, Pioneer and Lifetime licence (' + cards.map((c) => c.name).join(', ') + ')');
+    ok(cards[0].name === 'Vaulter' && cards[1].name === 'Pioneer' && cards[2].name === 'Founding Member', T + '1 the plans are named Vaulter, Pioneer and Founding Member (' + cards.map((c) => c.name).join(', ') + ')');
     // the minimal card (owner, 28 Nov 2026): the price, the after-beta price struck (screen readers: "after the beta"), one line; the detail is tests/test_price_cards_minimal.js
     ok(/^£39\.99\/yr£49\.99 after beta£49\.99 after the beta$/.test(cards[0].price) && /^£49\.99\/yr£59\.99 after beta£59\.99 after the beta$/.test(cards[1].price) && /^£99 once£199 after beta/.test(cards[2].price), T + '1 yearly: £39.99 and £49.99 a year with £49.99 and £59.99 struck after the beta; Lifetime £99 once, £199 struck (' + cards.map((c) => c.price).join(' | ') + ')');
     ok(cards[0].sub === 'Free for 30 days. Cancel any time.' && cards[1].sub === 'Free for 30 days. Cancel any time.' && cards[2].sub === 'One payment.' && /Beta prices are open until 22 February 2027\./.test(s.text), T + '1 one line per card, and the beta end date on the wall (' + cards.map((c) => c.sub).join(' | ') + ')');
     ok(/^Free for 30 days, then £39\.99 a year\. Your card is taken now and first charged on day 31\. Cancel before then and you pay nothing\. To cancel, email hello@vault-it\.co\.$/.test(cards[0].terms), T + '1 the terms say it plainly: free for 30 days, card taken now, charged on day 31, how to cancel (' + cards[0].terms + ')');
-    ok(/One payment for the life of the Vault-It service, charged at checkout\. You have 14 days to change your mind/.test(cards[2].terms), T + '1 the Lifetime licence is charged at checkout');
+    ok(/One payment, for as long as Vault-It runs the service \(not your lifetime\), charged at checkout\. You have 14 days to change your mind \(your legal right, counted from payment\)/.test(cards[2].terms), T + '1 Founding Member is charged at checkout');
     ok(/You keep your discounted first movers’ price forever while you stay subscribed\./.test(s.text) && /Household/i.test(s.text) && /Coming soon/i.test(s.text) && !(await p.evaluate(() => !!document.querySelector('#plan-wall [data-tier-card="household"] button, #plan-wall [data-tier-card="household"] [data-plan]'))), T + '1 the first movers’ price promise is on the wall, and Household is coming soon with no button');
     ok(/Not regulated by the FCA\. Not financial advice\./.test(s.text), T + '1 "Not regulated by the FCA. Not financial advice." is on the wall');
     ok(!s.sideways, T + '1 no sideways scroll');
@@ -150,7 +150,7 @@ const shut = (s) => s.wall && s.covered && !s.nav && !s.tab && !s.side && !s.foo
   ok(open_(s), '3 an account on a plan opens the app on a device that holds no paid flag');
   await p.context().close();
   p = await open({ prof: LIFETIME });
-  ok(open_(await look(p)), '3 a Lifetime licence opens the app');
+  ok(open_(await look(p)), '3 a Founding Member opens the app');
   await p.context().close();
 
   // ── 4  the device's own flags open nothing ──

@@ -38,7 +38,7 @@ ok(p.tier === 'vaulter' && p.billing === 'month' && p.plan === 'monthly', 'an ac
 p = await prof(V);
 ok(p.tier === 'pioneer' && p.billing === 'year' && p.plan === 'yearly', 'an account on the yearly plan reads as Pioneer, yearly');
 p = await prof(W);
-ok(p.tier === 'founder' && p.billing === 'once' && p.plan === 'founder', 'a Lifetime licence reads as founder, once');
+ok(p.tier === 'founder' && p.billing === 'once' && p.plan === 'founder', 'a Founding Member reads as founder, once');
 p = await prof(X);
 ok(p.tier === null && p.billing === null && p.plan === null && p.pro_kept === false, 'an unpaid account has no tier');
 p = await prof(Z);

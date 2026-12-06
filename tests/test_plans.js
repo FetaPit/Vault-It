@@ -43,7 +43,7 @@ const seed = (o) => {
   const m = await p.evaluate(() => { showSettings(); return { monthlyHtml: document.querySelector('#settings-modal [data-plan-price="monthly"]').innerHTML, annualHtml: document.querySelector('#settings-modal [data-plan-price="annual"]').innerHTML, founderTxt: document.querySelector('#settings-modal [data-plan-price="founder"]').textContent }; });
   ok(/^£3\.99/.test(m.monthlyHtml) && /<s aria-hidden="true">£5\.99<\/s>/.test(m.monthlyHtml) && /£5\.99 after the beta/.test(m.monthlyHtml) && !/was £/.test(m.monthlyHtml), 'Vaulter (monthly) shows £3.99 for beta testers with £5.99 struck, "after the beta" for screen readers, never "was"');
   ok(/^£49\.99/.test(m.annualHtml) && /<s aria-hidden="true">£59\.99<\/s>/.test(m.annualHtml) && /£59\.99 after the beta/.test(m.annualHtml), 'Pioneer shows £49.99 for beta testers with £59.99 struck (28 Nov)');
-  ok(/^£99 once£199 after beta£199 after the beta$/.test(m.founderTxt), 'Lifetime licence: £99 once for testers, £199 struck after the beta (' + m.founderTxt + ')');
+  ok(/^£99 once£199 after beta£199 after the beta$/.test(m.founderTxt), 'Founding Member: £99 once for testers, £199 struck after the beta (' + m.founderTxt + ')');
 
   // ── 3. links ──
   const L = await p.evaluate(() => { window._supaUser = { id: 'uid-123', email: 't@t.com' }; showUpgrade('monthly'); showUpgrade('annual'); showUpgrade('founder'); return { opened: window.__opened, links: VI_STRIPE_LINKS }; });
@@ -59,8 +59,8 @@ const seed = (o) => {
 
   // ── 4. Settings ──
   const S = await p.evaluate(() => { VI_BETA_OPEN = true; _refreshPioneerSettingsUI(); return { m: document.getElementById('set-plan-monthly').textContent, a: document.getElementById('set-plan-annual').textContent, f: document.getElementById('set-plan-founder').textContent, extras: document.getElementById('set-plan-extras').textContent, txt: document.getElementById('set-pioneer-inactive').textContent, badge: document.getElementById('set-pioneer-badge').textContent }; });
-  ok(S.m === 'Vaulter£3.99/mo£5.99 after beta£5.99 after the beta' && S.a === 'Pioneer£49.99/yr£59.99 after beta£59.99 after the beta' && S.f === 'Lifetime licence£99 once£199 after beta£199 after the beta', 'Settings buttons carry the tester prices (' + S.m + ' / ' + S.a + ' / ' + S.f + ')');
-  ok(/full Wealth Roadmap/.test(S.extras) && /early access/.test(S.extras) && /base app/.test(S.extras) && /coming later/.test(S.extras) && /Lifetime licence \(one payment, 100 places, beta testers first\)/.test(S.extras) && /Household, for up to 8 people, is coming soon/.test(S.extras), 'Settings names the base app, the Pioneer extras and the Lifetime terms');
+  ok(S.m === 'Vaulter£3.99/mo£5.99 after beta£5.99 after the beta' && S.a === 'Pioneer£49.99/yr£59.99 after beta£59.99 after the beta' && S.f === 'Founding Member£99 once£199 after beta£199 after the beta', 'Settings buttons carry the tester prices (' + S.m + ' / ' + S.a + ' / ' + S.f + ')');
+  ok(/full Wealth Roadmap/.test(S.extras) && /early access/.test(S.extras) && /base app/.test(S.extras) && /coming later/.test(S.extras) && /Founding Member \(one payment, 100 places, beta testers first\)/.test(S.extras) && /Household, for up to 8 people, is coming soon/.test(S.extras), 'Settings names the base app, the Pioneer extras and the Lifetime terms');
   ok(/NO PLAN/.test(S.badge) && !/TRIAL|READ-ONLY|DAYS LEFT/.test(S.badge + S.txt) && /Vaulter at £3\.99 a month while in beta, £5\.99 after; Pioneer at £49\.99 a year while in beta, £59\.99 after/.test(S.txt) && !/Founder/.test(S.txt + S.extras), 'Settings status line (no plan on the device) has no trial wording and uses the tester price (' + S.badge + ')');
   await p.context().close();
 

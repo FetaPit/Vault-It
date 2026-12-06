@@ -12209,7 +12209,7 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
 @keyframes cfFlow{0%,100%{opacity:1}50%{opacity:.62}}
 @media (prefers-reduced-motion:no-preference){body:not(.reduced-motion) .cf-ln{animation:cfFlow 3.6s ease-in-out infinite}}
 /* KPIs: one row on desktop, two rows on phones (three then two) */
-@media (max-width:699px) and (min-width:321px){.ov-kpis:not(.debt-strip){grid-template-columns:repeat(6,minmax(0,1fr))!important}.ov-kpis:not(.debt-strip)>.ov-kpi{grid-column:span 2!important}.ov-kpis:not(.debt-strip)>.ov-kpi:nth-child(n+4){grid-column:span 3!important}}   /* once the days are up, the Lifetime licence (testers first) leads */
+@media (max-width:699px) and (min-width:321px){.ov-kpis:not(.debt-strip){grid-template-columns:repeat(6,minmax(0,1fr))!important}.ov-kpis:not(.debt-strip)>.ov-kpi{grid-column:span 2!important}.ov-kpis:not(.debt-strip)>.ov-kpi:nth-child(n+4){grid-column:span 3!important}}   /* once the days are up, Founding Member (testers first) leads */
 /* House builder: parchment text from the old tracker becomes ink */
 [data-theme="light"] .price-edit-row label,[data-theme="light"] .igrp label,[data-theme="light"] .tgt-amt,[data-theme="light"] .sl,[data-theme="light"] .log-entry,[data-theme="light"] .scene-cap:not(.scene *){color:var(--muted)!important;opacity:1!important}
 [data-theme="light"] .ms-lbl{color:var(--lock)!important;opacity:1!important}
@@ -13180,7 +13180,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
             <div><div class="wall-plan-when" id="camp-founder-slots">100 places</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
           <p class="wall-plan-line" data-plan-line="founder"></p>
           <ul class="wall-plan-list" data-plan-points="founder"></ul>
-          <button class="wall-cta wall-cta-gold" type="button" id="camp-cta-founder" data-plan="founder" data-cta="Get a Lifetime licence →" onclick="viCampChoose('founder')">Get a Lifetime licence →</button>
+          <button class="wall-cta wall-cta-gold" type="button" id="camp-cta-founder" data-plan="founder" data-cta="Become a Founding Member →" onclick="viCampChoose('founder')">Become a Founding Member →</button>
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
@@ -13195,7 +13195,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
      becoming a Vault-it Pioneer and have 30 days on me plus lifetime discounted subscriptions and a limited lifetime license pre launch."
      Wording: Pedro's (docs/briefs/ONBOARDING_FEEDBACK_12NOV.md). Every promise is true of the app: 30 days = the Stripe trial on the monthly
      and yearly links, the price is kept while subscribed, 100 = the Lifetime link's limit. #tw-sub (the subscription sentences) is hidden
-     for an account on a Lifetime licence (viTesterWelcome). The founder's details are only what the sign-up page already says.
+     for an account on a Founding Member (viTesterWelcome). The founder's details are only what the sign-up page already says.
      Owner, 12 Nov 2026, on the first screenshots: "It needs to have a gold outline like the meet the dev tile but say from the founder":
      the tile takes the brass border and the gold bar of the dashboard's Message the Dev tile, and its eyebrow reads "From the founder".
      On the second: "remove designer Lincoln": the line under his name is "Founder, Vault-It."
@@ -13247,7 +13247,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
       </div>
     </div>
     <div class="vi-modal-eyebrow">BETA TESTER</div>
-    <p class="tw-msg" id="tw-msg">Thank you, personally, for becoming a <strong>Vault-It Pioneer</strong>.<span class="tw-sub" id="tw-sub"> Your first <strong>30 days</strong> are on me. You keep your discounted first movers’ price <strong>forever</strong> while you stay subscribed, and you get first call on the <strong>100 Lifetime licences</strong> before launch.</span></p>
+    <p class="tw-msg" id="tw-msg">Thank you, personally, for becoming a <strong>Vault-It Pioneer</strong>.<span class="tw-sub" id="tw-sub"> Your first <strong>30 days</strong> are on me. You keep your discounted first movers’ price <strong>forever</strong> while you stay subscribed, and you get first call on the <strong>100 Founding Members</strong> before launch.</span></p>
     <p class="tw-sign">Pete</p>
     <div class="tw-row">
       <button class="btn-add-data tw-go" onclick="viTesterWelcomeClose()">Let’s go</button>
@@ -13427,7 +13427,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
             <div><div class="wall-plan-when">100 places</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
           <p class="wall-plan-line" data-plan-line="founder"></p>
           <ul class="wall-plan-list" data-plan-points="founder"></ul>
-          <button class="wall-cta wall-cta-gold" type="button" data-plan="founder" data-cta="Get a Lifetime licence" onclick="viWallChoose('founder')">Get a Lifetime licence</button>
+          <button class="wall-cta wall-cta-gold" type="button" data-plan="founder" data-cta="Become a Founding Member" onclick="viWallChoose('founder')">Become a Founding Member</button>
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
@@ -14684,7 +14684,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
     <div data-set-title style="font-family:'Chakra Petch',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:20px;color:var(--tx)">Settings</div>
 
     <!-- 1. Account: email, plan (current price only, painted from VI_PLANS by viPricePaint()), manage or cancel, sign out.
-         Plans (owner, 12 Nov 2026: Vaulter = monthly, Pioneer = yearly (Pro), Lifetime licence = once; every name is painted from VI_PLANS). On a plan the buy buttons are hidden (card wall, 12 Nov 2026: one plan per account). -->
+         Plans (owner, 12 Nov 2026: Vaulter = monthly, Pioneer = yearly (Pro), Founding Member = once; every name is painted from VI_PLANS). On a plan the buy buttons are hidden (card wall, 12 Nov 2026: one plan per account). -->
     <div class="settings-section set-box" id="set-account">
       <div class="settings-section-title">Account</div>
       <div class="set-acct">
@@ -14699,13 +14699,13 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
         </div>
         <div id="set-pioneer-active" style="display:none;font-size:max(.66rem,var(--vi-fs-2));color:var(--gr);margin-bottom:10px;line-height:1.5"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-check"/></svg> <span id="set-plan-line">Your plan is active. Thank you for backing Vault-It.</span></div>
         <div id="set-pioneer-inactive" style="font-size:max(.66rem,var(--vi-fs-2));color:var(--t2);margin-bottom:8px;line-height:1.5"></div>
-        <div id="set-plan-extras" class="settings-hint" style="margin-bottom:10px;line-height:1.55">Vaulter, monthly or yearly, is the base app: budget, debts and payoff, assets and liabilities, net worth now and over time, Net worth in 3D, live stock and portfolio prices, house builder Levels 1 and 2, the deposit tracker, badges, export and sync, with 10 screenshot reads a month. Pioneer, monthly or yearly, is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, early access to new features and roadmap voting. House builder Level 3, your own 3D house design and the AI house model are coming later. The Lifetime licence (one payment, 100 places, beta testers first) is Pioneer for the life of the service. Household, for up to 8 people, is coming soon.</div>
+        <div id="set-plan-extras" class="settings-hint" style="margin-bottom:10px;line-height:1.55">Vaulter, monthly or yearly, is the base app: budget, debts and payoff, assets and liabilities, net worth now and over time, Net worth in 3D, live stock and portfolio prices, house builder Levels 1 and 2, the deposit tracker, badges, export and sync, with 10 screenshot reads a month. Pioneer, monthly or yearly, is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, early access to new features and roadmap voting. House builder Level 3, your own 3D house design and the AI house model are coming later. Founding Member (one payment, 100 places, beta testers first) is Pioneer for the life of the service. Household, for up to 8 people, is coming soon.</div>
         <div class="set-tiers">
           <button type="button" class="set-tier" id="set-plan-monthly" data-plan="monthly" onclick="showUpgrade('monthly')"><svg class="vi-tier-ic" data-tier="founder" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-founder"/></svg><span class="set-tier-name" data-tier-name data-plan-name="monthly">Vaulter</span><span class="set-tier-price" data-plan-price="monthly">£5.99<span>/mo</span></span><span class="set-tier-cta" data-cta=""></span></button>
           <button type="button" class="set-tier" id="set-plan-annual" data-plan="annual" onclick="showUpgrade('annual')"><svg class="vi-tier-ic" data-tier="pioneer" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-pioneer"/></svg><span class="set-tier-name" data-tier-name data-plan-name="annual">Pioneer</span><span class="set-tier-price" data-plan-price="annual">£59.99<span>/yr</span></span><span class="set-tier-cta" data-cta=""></span></button>
-          <button type="button" class="set-tier" id="set-plan-founder" data-plan="founder" onclick="showUpgrade('founder')"><svg class="vi-tier-ic" data-tier="lifetime" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg><span class="set-tier-name" data-tier-name data-plan-name="founder">Lifetime licence</span><span class="set-tier-price" data-plan-price="founder">£149<span> once</span></span><span class="set-tier-cta" data-cta=""></span></button>
+          <button type="button" class="set-tier" id="set-plan-founder" data-plan="founder" onclick="showUpgrade('founder')"><svg class="vi-tier-ic" data-tier="lifetime" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg><span class="set-tier-name" data-tier-name data-plan-name="founder">Founding Member</span><span class="set-tier-price" data-plan-price="founder">£149<span> once</span></span><span class="set-tier-cta" data-cta=""></span></button>
         </div>
-        <div class="set-tier-terms"><p><b><span data-plan-name="monthly">Vaulter</span> (monthly):</b> <span data-plan-terms="monthly"></span></p><p><b><span data-plan-name="annual">Pioneer</span> (yearly):</b> <span data-plan-terms="annual"></span></p><p><b><span data-plan-name="founder">Lifetime licence</span>:</b> <span data-plan-terms="founder"></span></p></div>
+        <div class="set-tier-terms"><p><b><span data-plan-name="monthly">Vaulter</span> (monthly):</b> <span data-plan-terms="monthly"></span></p><p><b><span data-plan-name="annual">Pioneer</span> (yearly):</b> <span data-plan-terms="annual"></span></p><p><b><span data-plan-name="founder">Founding Member</span>:</b> <span data-plan-terms="founder"></span></p></div>
         <div class="set-plan-foot">
           <a class="set-btn primary" id="set-manage-plan" data-manage-plan href="https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00" target="_blank" rel="noopener" aria-label="Manage plan (opens in a new tab)" style="display:none">Manage plan</a>
           <!-- the plan cards on every screen size: the Back Vault-It button is hidden on a phone (nav.css), so Settings opens the same cards (tester report, 20 Nov 2026) -->
@@ -21041,7 +21041,7 @@ function viPaidApply(row) {   // mirror the profile onto this device
     if (row.billing === 'month' || row.billing === 'year' || row.billing === 'once') localStorage.setItem('vi_billing', row.billing); else localStorage.removeItem('vi_billing');
     if (typeof row.pro_kept === 'boolean') localStorage.setItem('vi_pro_kept', row.pro_kept ? 'true' : 'false'); else localStorage.removeItem('vi_pro_kept');
     if (row.is_beta) localStorage.setItem('vi_beta', 'true');
-    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Lifetime licence): Settings says "Free access" and offers no Manage plan
+    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Founding Member): Settings says "Free access" and offers no Manage plan
     if (paid && !row.is_founder && ('stripe_synced_at' in row) && !row.stripe_synced_at && !row.paid_until) localStorage.setItem('vi_plan_src', 'hand'); else localStorage.removeItem('vi_plan_src');
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     if (u && !!u.pro !== paid) { u.pro = paid; localStorage.setItem('vi_user', JSON.stringify(u)); if (typeof _vaultItUser !== 'undefined') _vaultItUser = u; }
@@ -28594,7 +28594,7 @@ function _viFreeMirror() {
 }
 function viFree() { return !!_viFreeMirror(); }
 function viFreeUntil() { var f = _viFreeMirror(); return f && f.until ? f.until : null; }
-// a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Lifetime licence, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
+// a plan set by hand in the database (the beta testers of 19 Nov, tester mo): on a plan, not a Founding Member, and no Stripe record (viPaidApply mirrors it as vi_plan_src)
 function viHandSet() { try { return viPaid() && !isFounder() && localStorage.getItem('vi_plan_src') === 'hand'; } catch (e) { return false; } }
 // the Settings line for free access and hand-set plans: "Free access until 22 February 2027." or, with no end date, "Free access."
 // A QR free trial (migration 017, k = 'trial' in the mirror) says "Free trial: 12 days left. It ends on 29 December 2026." (a gentle countdown, no nagging).
@@ -28629,7 +28629,7 @@ function viPlan() { try { var p = localStorage.getItem('vi_plan'); return (p ===
 function viTier() { if (!viPaid()) return 'none'; if (isFounder()) return 'founder'; return viPlan() || 'yearly'; }
 // Tier and billing period (migration 015, owner 13 Nov 2026): viTierId() = 'vaulter' | 'pioneer' | 'founder' | 'none', viBilling() = 'month' | 'year' | 'once' | null.
 // They are the device's mirror of profiles.tier / profiles.billing (viPaidApply); with no such columns yet (a server before migration 015) they are read from the
-// old plan name: monthly = Vaulter, yearly = Pioneer, founder = Lifetime licence, and a paid account with no plan recorded counts as Pioneer, as viTier() does.
+// old plan name: monthly = Vaulter, yearly = Pioneer, founder = Founding Member, and a paid account with no plan recorded counts as Pioneer, as viTier() does.
 function viTierId() {
   if (!viPaid()) return 'none';
   if (isFounder()) return 'founder';
@@ -28641,7 +28641,7 @@ function viBilling() {
   try { var b = localStorage.getItem('vi_billing'); if (b === 'month' || b === 'year' || b === 'once') return b; } catch (e) {}
   var p = viPlan(); return p === 'monthly' ? 'month' : p === 'founder' ? 'once' : 'year';
 }
-// viPro(): the Pro features (the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, and later Level 3, your own 3D house design and the AI house model) belong to Pioneer, to a Lifetime licence, and to the beta testers who
+// viPro(): the Pro features (the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month, and later Level 3, your own 3D house design and the AI house model) belong to Pioneer, to a Founding Member, and to the beta testers who
 // were on Vaulter when the tiers split and keep them while they stay subscribed (owner, 13 Nov: "Gate, testers keep"; profiles.pro_kept, set by migration 015). A server
 // that cannot say which tier an account is on (no tier column yet) takes nothing away: Pro stays open for every plan until it can.
 // Not the same as _isPro() (welcome.js), which means "on a plan, the whole app" for everything else.
@@ -28659,7 +28659,7 @@ function viShotAllowance() { return viTierId() === 'none' ? '3 screenshot reads 
 function viGateDesign(f) {
   if (viBlockEdit()) return true;
   if (viCan(f)) return false;
-  try { var names = VI_PLANS.pioneer_year.name + ' or a ' + VI_PLANS.founder.name; showToast(f === 'aimodel' ? 'Generating a house with AI is part of ' + names + '.' : 'Uploading your own 3D house is part of ' + names + '.'); } catch (e) {}
+  try { var names = VI_PLANS.pioneer_year.name + ' or ' + VI_PLANS.founder.name; showToast(f === 'aimodel' ? 'Generating a house with AI is part of ' + names + '.' : 'Uploading your own 3D house is part of ' + names + '.'); } catch (e) {}
   return true;
 }
 // The first line of every add / edit / delete handler. The card wall already keeps an account without a plan away from every
@@ -28835,7 +28835,7 @@ function viPlanGate() {
 }
 function _viWallSay(msg) { var st = document.getElementById('wall-status'); if (st) st.textContent = msg || ''; }
 // names, prices, terms and buttons from the one source (VI_PLANS); who is signed in
-// The cards (owner, 13 Nov 2026): Vaulter and Pioneer each in yearly or monthly (a toggle, yearly first), the Lifetime licence, and Household as coming soon with no button.
+// The cards (owner, 13 Nov 2026): Vaulter and Pioneer each in yearly or monthly (a toggle, yearly first), Founding Member, and Household as coming soon with no button.
 // The minimal card (owner, 28 Nov 2026: "reduce the amount of copy to a minimum as its to complex to scan"): the price now with the after-beta price struck
 // through (viPriceHtml), one line (viPlanLine), 3 bullets (VI_PLAN_POINTS), one button, and the full terms behind "How billing works". The "works out at",
 // "Save X%" and "Beta price until ..." lines are gone from the card: the struck price carries the later price, and the date is in #wall-keep.
@@ -32045,7 +32045,7 @@ function gateNudge(tabName, features) {
 
 function _isPro() {
   // Every plan is the whole app (and with the card wall, 12 Nov 2026, an account in the app is on a plan), so no feature is hidden
-  // by this check. Paid status itself is viPaid(); viTier() names the plan (founder = Lifetime licence).
+  // by this check. Paid status itself is viPaid(); viTier() names the plan (founder = Founding Member).
   return true;
 }
 
@@ -32559,8 +32559,8 @@ window.viHomeClips = {
 // Every link here is a live buy.stripe.com Payment Link (Stripe dashboard: Product → Share → Buy link); there are no placeholders left.
 // Stripe Payment Link slugs (live, PT Live Design account). Prices in the app must match what each link charges.
 // Stripe Payment Links (live, created 31 Oct 2026 through the Stripe connector; price ids in docs/OFFER_AND_PRICING.md).
-// Every link sends the buyer back to the app with ?upgraded=1 or ?founded=1. The Lifetime licence links stop after 100 payments (Stripe's own cap).
-// Links as of 4 Nov 2026 evening (owner: "card now charge later for 30 day free trial sign up for Alpha testers specifically ... Lifetime licence
+// Every link sends the buyer back to the app with ?upgraded=1 or ?founded=1. Founding Member links stop after 100 payments (Stripe's own cap).
+// Links as of 4 Nov 2026 evening (owner: "card now charge later for 30 day free trial sign up for Alpha testers specifically ... Founding Member
 // charge at checkout"). Every link carries Stripe metadata plan = monthly / yearly / founder, which the stripe-webhook maps; it counts a trial as paid.
 var VI_STRIPE_LINKS = {
   monthly_trial:     'https://buy.stripe.com/8x2fZbgpMdjjgdv5KK2VG08',   // Vaulter £3.99 a month, alpha testers: 30-day free trial, card taken now, first charge on day 31
@@ -32569,7 +32569,7 @@ var VI_STRIPE_LINKS = {
   annual_trial:      'https://buy.stripe.com/3cI14hc9w1ABe5na102VG0a',   // Pioneer £49.99 a year, alpha testers: 30-day free trial, card taken now, first charge on day 31
   annual:            'https://buy.stripe.com/dRm3cp6Pccff2mFa102VG02',   // Pioneer £49.99 a year, charged at checkout (beta price, not on the alpha trial)
   annual_after_beta: 'https://buy.stripe.com/cNidR3b5s3IJ0ex2yy2VG0c',   // RETIRED, no plan uses it (13 Nov 2026): the older £59.99 yearly Pioneer link (it predates the 13 Nov tier metadata; check its trial before any reuse). Pioneer yearly after the beta is pioneer_year_5999 (£59.99, 28 Nov). Switched off at launch, 22 Feb 2027
-  founder_tester:    'https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b',   // Lifetime licence £99 once, charged at checkout, 100 places
+  founder_tester:    'https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b',   // Founding Member £99 once, charged at checkout, 100 places
   founder:           'https://buy.stripe.com/eVq28l0qO6UV3qJc982VG05',   // RETIRED, no plan uses it (13 Nov 2026): the £149 Lifetime link. After the beta it is founder_after_beta (£199). Switched off at launch, 22 Feb 2027
   // 13 Nov 2026, the plan cards (owner: "Go with plan cards"; docs/OFFER_AND_PRICING.md "Stripe as set up on 13 Nov 2026"). All carry 30 days free, card taken now,
   // first charge on day 31 (Lifetime: no trial), metadata tier + interval for the stripe-webhook, and sit OFF in Stripe until the app that uses them is released.
@@ -32580,7 +32580,7 @@ var VI_STRIPE_LINKS = {
   pioneer_month_beta:  'https://buy.stripe.com/8x2cMZflI3IJ0ex1uu2VG0g',   // Pioneer £5.99 a month (beta)
   pioneer_month:       'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £9.99 a month. After the beta Pioneer monthly is pioneer_month_799 (£7.99)
   pioneer_year_after:  'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £79.99 a year. After the beta Pioneer yearly is pioneer_year_5999 (£59.99)
-  founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',   // Lifetime licence £199 once (after the beta), Stripe stops the link after 100 payments
+  founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',   // Founding Member £199 once (after the beta), Stripe stops the link after 100 payments
   // Owner, 28 Nov 2026 (second round): after the beta Pioneer is £7.99 a month and £59.99 a year. Owner, 29 Nov 2026 ("stripe connected to claude so
   // you can do that"): both links now exist in live Stripe (made through the Stripe connector, switched OFF until the release): 30-day trial, card taken now,
   // metadata tier pioneer + interval month / year + stage after_beta. A plan whose slot is ever empty says "Coming soon" (viPlanLink returns '').
@@ -32595,7 +32595,7 @@ var VI_STRIPE_LINKS = {
   pioneer_month_beta_now: 'https://buy.stripe.com/bJebIVa1obbb2mF2yy2VG0n'   // Pioneer £5.99 a month (beta), NO trial: plink_1Uh1TS9mgKf6HntyNVmaTjUs, price_1UbPbu9mgKf6HntyyTMlEK8Y
 };
 // The one source for every plan surface and every plan name (owner, 13 Nov 2026: "Vaulter is always going to be the tier without additional pro features,
-// with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Lifetime licence, owner 12 Nov). Prices from the
+// with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Founding Member, owner 12 Nov). Prices from the
 // pricing session's table of 13 Nov (docs/OFFER_AND_PRICING.md), Pioneer after the beta changed on 28 Nov (£7.99 a month, £59.99 a year): price = after
 // the beta, tester = beta price while the beta is open (it closes at launch, 22 Feb 2027).
 // Five plans: vaulter_month, vaulter_year, pioneer_month, pioneer_year, founder. Household is shown as coming soon and has no plan here, so it has no button.
@@ -32607,7 +32607,7 @@ var VI_PLANS = {
   vaulter_year:  { tierId: 'vaulter', billing: 'year',  price: 49.99, tester: 39.99, per: ' a year',  short: '/yr', link: 'vaulter_year',        testerLink: 'vaulter_year_beta', trialLink: 'vaulter_year_beta',  noTrialLink: 'vaulter_year_beta_now',  trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
   pioneer_month: { tierId: 'pioneer', billing: 'month', price: 7.99,  tester: 5.99,  per: ' a month', short: '/mo', link: 'pioneer_month_799',   testerLink: 'pioneer_month_beta', trialLink: 'pioneer_month_beta', noTrialLink: 'pioneer_month_beta_now', trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
   pioneer_year:  { tierId: 'pioneer', billing: 'year',  price: 59.99, tester: 49.99, per: ' a year',  short: '/yr', link: 'pioneer_year_5999',   testerLink: 'annual',            trialLink: 'annual_trial',       noTrialLink: 'annual',                trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
-  founder:       { tierId: 'founder', billing: 'once',  price: 199,   tester: 99,    per: ' once',    short: ' once', link: 'founder_after_beta', testerLink: 'founder_tester', name: 'Lifetime licence', tier: 'lifetime' }
+  founder:       { tierId: 'founder', billing: 'once',  price: 199,   tester: 99,    per: ' once',    short: ' once', link: 'founder_after_beta', testerLink: 'founder_tester', name: 'Founding Member', tier: 'lifetime' }
 };
 VI_PLANS.monthly = VI_PLANS.vaulter_month; VI_PLANS.annual = VI_PLANS.pioneer_year;
 // the order the cards show them in
@@ -32617,7 +32617,7 @@ var VI_PLAN_KEYS = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_y
 var VI_PLAN_POINTS = {
   vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 10 a month'],
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
-  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
+  founder: ['Pioneer features while Vault-It runs', 'AI screenshot reader, 30 a month', 'Founding Member badge and name in credits']
 };
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
@@ -32682,7 +32682,7 @@ function viPlanLabel(plan) {   // for sentences: "£49.99 a year while in beta, 
 function viPlanTerms(plan) {
   var P = VI_PLANS[plan], now = viPlanPrice(plan), cancel = 'To cancel, email ' + VI_CANCEL_EMAIL + '.';
   // UK Consumer Contracts Regulations: the 14-day cancellation information must be given for the one-off digital purchase (docs/OFFER_AND_PRICING.md)
-  if (plan === 'founder') return 'One payment for the life of the Vault-It service, charged at checkout. You have 14 days to change your mind: email ' + VI_CANCEL_EMAIL + '.';
+  if (plan === 'founder') return 'One payment, for as long as Vault-It runs the service (not your lifetime), charged at checkout. You have 14 days to change your mind (your legal right, counted from payment): email ' + VI_CANCEL_EMAIL + ' for a full refund.';
   if (viPlanTrial(plan)) return 'Free for ' + P.trialDays + ' days, then ' + now + P.per + '. Your card is taken now and first charged on day ' + (P.trialDays + 1) + '. Cancel before then and you pay nothing. ' + cancel;
   return now + P.per + ', charged at checkout. ' + cancel;
 }
@@ -32754,7 +32754,7 @@ function showUpgrade(plan) {
   q.push('client_reference_id=' + encodeURIComponent(acct));
   var checkoutUrl = link + (q.length ? '?' + q.join('&') : '');
   window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
-  showToast(plan === 'founder' ? 'Opening the Lifetime licence checkout…' : 'Opening secure checkout…');
+  showToast(plan === 'founder' ? 'Opening the Founding Member checkout…' : 'Opening secure checkout…');
 }
 // Founding Master Licence — £7.77 one-time (set via Settings or paste here)
 var VI_FOUNDING_LINK = localStorage.getItem('vi_founding_link') || '';
@@ -32882,7 +32882,7 @@ function applySbProfileMode() {
 // the tier medal, a wall of the 20 Wealth Roadmap levels laid up to the current one, the archetypes, and a footer with the old alpha adoption number (only where the
 // account has one), "Member since" (Vaulter, Pioneer) or the server's member number (Lifetime). One markup; the CSS (profile/pioneer-card.css) lays it out as a
 // landscape card from 420 px wide and as the compact side bar card below that. Everything on it comes from the app's own values: nothing is made up.
-var VI_CARD_TIERS = { vaulter: { word: 'Vaulter', medal: 'tier-founder' }, pioneer: { word: 'Pioneer', medal: 'tier-pioneer' }, lifetime: { word: 'Lifetime licence', medal: 'tier-lifetime' } };
+var VI_CARD_TIERS = { vaulter: { word: 'Vaulter', medal: 'tier-founder' }, pioneer: { word: 'Pioneer', medal: 'tier-pioneer' }, lifetime: { word: 'Founding Member', medal: 'tier-lifetime' } };
 var VI_CARD_ARCH_IC = { 'The Squirrel': 'vi-repeat', 'The Sniper': 'vi-target', 'The Investor': 'vi-trend-base', 'The Tidal Saver': 'vi-water', 'The Minimalist': 'vi-check', 'Experience Seeker': 'vi-ticket', 'Comfort Spender': 'vi-bag', 'Impulse Reactor': 'vi-bolt' };
 var VI_ALPHA_TOTAL = 33;   // the alpha testers' adoption numbers run 001 to 033
 function _vcEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -32988,8 +32988,8 @@ function renderPioneerCard() {
   } catch(e) { console.warn('[Vault-It] renderPioneerCard error:', e); }
 }
 
-// ── Lifetime licence card (v0.96 Part G, owner 29 Nov 2026) ──
-// A Lifetime account (the server's is_founder, mirrored as vi_founder) gets the "Lifetime licence" tier and medal and its member number on the card,
+// ── Founding Member card (v0.96 Part G, owner 29 Nov 2026) ──
+// A Lifetime account (the server's is_founder, mirrored as vi_founder) gets the "Founding Member" tier and medal and its member number on the card,
 // and a "Share my card" button. The number comes from the server alone (vi_member_number(), network/own-db.js): 0 reads "Founder #000", buyers "#001" to "#100".
 function viIsLifetimeCard() { try { return typeof isFounder === 'function' && isFounder(); } catch(e) { return false; } }
 function viTierIconImage(id) {   // a brand book tier medal, from the page's own sprite, as a picture (a data address: nothing is fetched)
@@ -33161,7 +33161,7 @@ function showPrivacy() {
       + '<li><strong>Your profile</strong>: your name, phone number, profession and aspirations, goal, and the saving- and spending-style answers from the set-up questions.</li>'
       + '<li><strong>Your set-up answers</strong>: the goal you pick in the welcome questions and the profession you type in your profile. They are stored with your account in our own database (Supabase, EU), so we can improve Vault-It and understand who it helps. Only your own sign-in can write or read your row; there are no money figures in it. It is deleted with your account.</li>'
       + '<li><strong>Founder directory</strong>: only if you switch it on in the Network tab: your first name, your saving or spending archetype and your level are stored in our database and shown to other signed-in members who open the directory. Never your email address or any figure. Switch it off and the card is deleted.</li>'
-      + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or a Lifetime licence, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. For a Lifetime licence, also your member number (the order in which you paid), which appears on your profile card. If you joined with the free trial link from our printed QR code, which link it was and when your trial started and ends. We never see or store your card details.</li>'
+      + '<li><strong>Your plan</strong>: which plan you bought (Vaulter, Pioneer or Founding Member, monthly or yearly), when you paid and when it renews or ends, whether you are a beta tester (an address confirmed on the beta list gets the tester price), and the Stripe customer and subscription references that link a payment to your account. For Founding Member, also your member number (the order in which you paid), which appears on your profile card. If you joined with the free trial link from our printed QR code, which link it was and when your trial started and ends. We never see or store your card details.</li>'
       + '<li><strong>The figures you enter</strong>: income, spending, assets, debts, house plans and net-worth history, and anything else you add: notes, small item photos, and the names and contact details of clients or leads if you use that tab (only add other people’s details if you have a good reason to). This is financial information. We use it only to show you your dashboard, roadmap and House Builder and to keep your devices in step. We do not use it for anything else, and we do not sell it. Full-size photos stay on your device.</li>'
       + '<li><strong>Your 3D models</strong>: a 3D file you upload for an item, up to 25 MB, is stored with your account in our own Supabase storage (EU, Frankfurt), in a private folder only your own sign-in can open, so it appears on every device you sign in on. It is deleted when you delete your account, and when you remove or replace the model, remove the item or reset your financial data (if you are signed out at the time, the next time you open Vault-It signed in on that device). A bigger file stays on the device you added it on; one added while you are signed out is copied the next time you open Vault-It signed in on that device. Models from the Vault-It library are not stored with your account.</li>'
       + '<li><strong>Your PIN</strong>: on our server only as a salted, peppered one-way hash; we cannot read it. Your browser keeps just a marker that a PIN is set, not the PIN or anything derived from it.</li>'
@@ -33173,7 +33173,7 @@ function showPrivacy() {
     '<p>These companies process data for us, only to run Vault-It:</p>',
     '<ul style="margin:0 0 0 16px;padding:0"><li><strong>Supabase</strong>: database, file storage for your 3D models, and sign-in, hosted in the EU (Frankfurt), and the server functions, which run on Supabase’s network and may run outside the EU.</li>'
       + '<li><strong>Google</strong>: only if you choose <strong>Continue with Google</strong>. Google confirms it is you and sends Supabase your name, email address and the web address of your Google profile picture, which Supabase keeps with your account. The app uses your name and email address; it does not load the picture. We never see your Google password, and ask Google for nothing else in your account.</li>'
-      + '<li><strong>Stripe</strong>: takes payments for Vaulter and Pioneer (each monthly or yearly) and the Lifetime licence. When you pay, Stripe receives your email address, your card details and your Vault-It account reference, and sends our server a signed record of the payment (the plan, and when it renews or ends).</li>'
+      + '<li><strong>Stripe</strong>: takes payments for Vaulter and Pioneer (each monthly or yearly) and Founding Member. When you pay, Stripe receives your email address, your card details and your Vault-It account reference, and sends our server a signed record of the payment (the plan, and when it renews or ends).</li>'
       + '<li><strong>' + (VI_MAIL_PROVIDER === 'lettermint' ? 'Lettermint' : 'Resend') + '</strong>: delivers your sign-in emails (your email address and the code), the beta-list emails and the trial reminder emails. If it is unavailable, Supabase’s own mailer is used for sign-in emails instead.</li>'
       + '<li><strong>Cloudflare</strong>: serves the app’s web pages and our domain’s DNS, and runs the “are you human” check (Turnstile) when you ask for a sign-in code or join the beta list. It sees your IP address. <strong>GitHub Pages</strong> serves the older address in the same way.</li>'
       + '<li><strong>jsDelivr and Google Fonts</strong>: deliver code libraries and fonts to your browser, and see your IP address.</li></ul>',
@@ -33206,7 +33206,7 @@ function showTerms() {
     _lh('5. Your data and your feedback'),
     '<p>Your data stays yours. We use it only to run the app for you, as set out in the Privacy Notice. Feedback and ideas you share can be used to improve Vault-It without payment to you.</p>',
     _lh('6. Paid plans'),
-    '<p>Using Vault-It needs a plan: Vaulter or Pioneer (each monthly or yearly) or a Lifetime licence (one payment). Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. If you join with the free trial link from our printed QR code, a new account gets 30 days with no card; after that a plan is needed, nothing you entered is deleted, and if your trial started while the beta was open you get the beta price. The price, the billing period and the date of the first charge are shown before you give your card, and payment is taken by Stripe. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31, and if you cancel before then you pay nothing. A subscription renews until you cancel; a yearly plan is charged once a year and a monthly plan once a month. If you subscribe while the beta is open, you pay a discounted first movers’ price. You keep your discounted first movers’ price forever while you stay subscribed. If you cancel and subscribe again later, the price on sale then applies. You can cancel at any time by emailing hello@vault-it.co. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected.</p>',
+    '<p>Using Vault-It needs a plan: Vaulter or Pioneer (each monthly or yearly) or Founding Member (one payment, which lasts for as long as Vault-It operates the app, not your lifetime). Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. If you join with the free trial link from our printed QR code, a new account gets 30 days with no card; after that a plan is needed, nothing you entered is deleted, and if your trial started while the beta was open you get the beta price. The price, the billing period and the date of the first charge are shown before you give your card, and payment is taken by Stripe. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31, and if you cancel before then you pay nothing. A subscription renews until you cancel; a yearly plan is charged once a year and a monthly plan once a month. If you subscribe while the beta is open, you pay a discounted first movers’ price. You keep your discounted first movers’ price forever while you stay subscribed. If you cancel and subscribe again later, the price on sale then applies. You can cancel at any time by emailing hello@vault-it.co. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected.</p>',
     _lh('7. Availability and liability'),
     '<p>The beta is provided “as is”, and we cannot promise it will always be available or error-free. Nothing in these terms limits liability that cannot lawfully be limited, including for death or personal injury caused by negligence, or for fraud, or affects your statutory rights as a consumer. Subject to that, we are not responsible for losses from decisions you make using the app or for data lost during the beta, and our total liability to you is limited to £100 or, if you have paid for a plan, what you paid us in the last 12 months if that is more.</p>',
     _lh('8. Ending'),
@@ -35608,9 +35608,9 @@ var KB=[
   {c:'Assets and tracking',q:'What is the Wealth Roadmap and XP?',k:'xp level badge points reward streak achievements roadmap token free month',a:'The Wealth Roadmap tab shows the same roadmap as the Overview, plus your level (the full roadmap, next steps, side quests and level ladder are part of Pioneer; your level and badges are in every plan). Each of the 30 stages has up to three steps, and every step earns XP. Badges and saving habits are side quests that count in any order. Twenty levels run from Spare Change to Vault Legend. Reach Level 8 and use Vault-It on 30 different days to claim a free month.'},
 
   {c:'Plans and trial',q:'What does PRO or "Part of Pioneer" mean?',k:'pro pioneer badge locked gate part of what unlocks upgrade',a:'Pioneer is the Pro plan. A <b>PRO</b> badge or a <b>Part of Pioneer</b> note marks what it adds: the Entrepreneur tab and the full Wealth Roadmap. Everything else, including Net worth in 3D and House builder Levels 1 and 2, is in Vaulter. Level 3 and your own 3D house design are shown locked as part of Pro.',act:[{l:'Open Settings',fn:'showSettings'}]},
-  {c:'Plans and trial',q:'How long is the free trial?',k:'trial free 30 days how long card charged first payment',a:'The monthly and yearly plans start with 30 days free. Your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing. The Lifetime licence is one payment, charged at checkout.'},
+  {c:'Plans and trial',q:'How long is the free trial?',k:'trial free 30 days how long card charged first payment',a:'The monthly and yearly plans start with 30 days free. Your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing. Founding Member is one payment, charged at checkout.'},
   {c:'Plans and trial',q:'What happens if my plan ends?',k:'plan ends ended cancel cancelled failed payment renew locked wall trial',a:'Vault-It closes and shows the plans screen until you choose a plan again. Nothing you entered is deleted: it stays on your device and in your account, and Download my data works from the plans screen.'},
-  {c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro founder vaulter pioneer monthly yearly lifetime licence trial cancel plan subscription upgrade',a:'Vaulter is the base app, including net worth over time, Net worth in 3D and live prices, with 10 screenshot reads a month. Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month and early access. Level 3, your own 3D house design and the AI house model are coming later. Each plan comes monthly or yearly, and yearly costs less. There is also a one-off Lifetime licence, which is Pioneer for the life of the service, and Household for up to 8 people is coming soon. Every Vaulter and Pioneer plan starts with 30 days free: the card is taken at checkout and first charged on day 31. To change or cancel, open Settings, Your plan, and choose Manage plan, or email hello@vault-it.co. Beta testers pay a lower price; each plan shows its price after the beta too. The plans screen shows the prices before you choose, and Settings, <b>Your plan</b>, shows the plan you are on.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro founder vaulter pioneer monthly yearly lifetime licence founding member trial cancel plan subscription upgrade',a:'Vaulter is the base app, including net worth over time, Net worth in 3D and live prices, with 10 screenshot reads a month. Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month and early access. Level 3, your own 3D house design and the AI house model are coming later. Each plan comes monthly or yearly, and yearly costs less. There is also a one-off Founding Member plan, which is Pioneer for as long as Vault-It runs the service (not your lifetime), and Household for up to 8 people is coming soon. Every Vaulter and Pioneer plan starts with 30 days free: the card is taken at checkout and first charged on day 31. To change or cancel, open Settings, Your plan, and choose Manage plan, or email hello@vault-it.co. Beta testers pay a lower price; each plan shows its price after the beta too. The plans screen shows the prices before you choose, and Settings, <b>Your plan</b>, shows the plan you are on.',act:[{l:'Open Settings',fn:'showSettings'}]},
 
   {c:'Settings and feedback',q:'How do I send feedback or report a bug?',k:'bug feedback report problem issue idea suggestion broken',a:'Tap <b>Feedback</b> (bottom right, on every screen). Write a sentence and press Send. It adds the screen you are on and a picture of it with every figure hidden. Pete reads every one.',act:[{l:'Send feedback',fn:'viFbOpen'}]},
   {c:'Settings and feedback',q:'Where are Settings?',k:'settings find open menu',a:'Open the side panel (the tab on the left edge of the screen) and tap <b>Settings</b>, the button under your profile card.',act:[{l:'Open Settings',fn:'showSettings'}]},

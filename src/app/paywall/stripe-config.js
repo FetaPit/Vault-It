@@ -2,8 +2,8 @@
 // Every link here is a live buy.stripe.com Payment Link (Stripe dashboard: Product → Share → Buy link); there are no placeholders left.
 // Stripe Payment Link slugs (live, PT Live Design account). Prices in the app must match what each link charges.
 // Stripe Payment Links (live, created 31 Oct 2026 through the Stripe connector; price ids in docs/OFFER_AND_PRICING.md).
-// Every link sends the buyer back to the app with ?upgraded=1 or ?founded=1. The Lifetime licence links stop after 100 payments (Stripe's own cap).
-// Links as of 4 Nov 2026 evening (owner: "card now charge later for 30 day free trial sign up for Alpha testers specifically ... Lifetime licence
+// Every link sends the buyer back to the app with ?upgraded=1 or ?founded=1. Founding Member links stop after 100 payments (Stripe's own cap).
+// Links as of 4 Nov 2026 evening (owner: "card now charge later for 30 day free trial sign up for Alpha testers specifically ... Founding Member
 // charge at checkout"). Every link carries Stripe metadata plan = monthly / yearly / founder, which the stripe-webhook maps; it counts a trial as paid.
 var VI_STRIPE_LINKS = {
   monthly_trial:     'https://buy.stripe.com/8x2fZbgpMdjjgdv5KK2VG08',   // Vaulter £3.99 a month, alpha testers: 30-day free trial, card taken now, first charge on day 31
@@ -12,7 +12,7 @@ var VI_STRIPE_LINKS = {
   annual_trial:      'https://buy.stripe.com/3cI14hc9w1ABe5na102VG0a',   // Pioneer £49.99 a year, alpha testers: 30-day free trial, card taken now, first charge on day 31
   annual:            'https://buy.stripe.com/dRm3cp6Pccff2mFa102VG02',   // Pioneer £49.99 a year, charged at checkout (beta price, not on the alpha trial)
   annual_after_beta: 'https://buy.stripe.com/cNidR3b5s3IJ0ex2yy2VG0c',   // RETIRED, no plan uses it (13 Nov 2026): the older £59.99 yearly Pioneer link (it predates the 13 Nov tier metadata; check its trial before any reuse). Pioneer yearly after the beta is pioneer_year_5999 (£59.99, 28 Nov). Switched off at launch, 22 Feb 2027
-  founder_tester:    'https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b',   // Lifetime licence £99 once, charged at checkout, 100 places
+  founder_tester:    'https://buy.stripe.com/4gM6oB5L87YZ5yRflk2VG0b',   // Founding Member £99 once, charged at checkout, 100 places
   founder:           'https://buy.stripe.com/eVq28l0qO6UV3qJc982VG05',   // RETIRED, no plan uses it (13 Nov 2026): the £149 Lifetime link. After the beta it is founder_after_beta (£199). Switched off at launch, 22 Feb 2027
   // 13 Nov 2026, the plan cards (owner: "Go with plan cards"; docs/OFFER_AND_PRICING.md "Stripe as set up on 13 Nov 2026"). All carry 30 days free, card taken now,
   // first charge on day 31 (Lifetime: no trial), metadata tier + interval for the stripe-webhook, and sit OFF in Stripe until the app that uses them is released.
@@ -23,7 +23,7 @@ var VI_STRIPE_LINKS = {
   pioneer_month_beta:  'https://buy.stripe.com/8x2cMZflI3IJ0ex1uu2VG0g',   // Pioneer £5.99 a month (beta)
   pioneer_month:       'https://buy.stripe.com/cNi28l4H46UV7GZa102VG0h',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £9.99 a month. After the beta Pioneer monthly is pioneer_month_799 (£7.99)
   pioneer_year_after:  'https://buy.stripe.com/cNi00da1o1AB0ex0qq2VG0i',   // RETIRED, no plan uses it (owner, 28 Nov 2026): Pioneer £79.99 a year. After the beta Pioneer yearly is pioneer_year_5999 (£59.99)
-  founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',   // Lifetime licence £199 once (after the beta), Stripe stops the link after 100 payments
+  founder_after_beta:  'https://buy.stripe.com/4gM7sF7Tg5QR8L3c982VG0j',   // Founding Member £199 once (after the beta), Stripe stops the link after 100 payments
   // Owner, 28 Nov 2026 (second round): after the beta Pioneer is £7.99 a month and £59.99 a year. Owner, 29 Nov 2026 ("stripe connected to claude so
   // you can do that"): both links now exist in live Stripe (made through the Stripe connector, switched OFF until the release): 30-day trial, card taken now,
   // metadata tier pioneer + interval month / year + stage after_beta. A plan whose slot is ever empty says "Coming soon" (viPlanLink returns '').
@@ -38,7 +38,7 @@ var VI_STRIPE_LINKS = {
   pioneer_month_beta_now: 'https://buy.stripe.com/bJebIVa1obbb2mF2yy2VG0n'   // Pioneer £5.99 a month (beta), NO trial: plink_1Uh1TS9mgKf6HntyNVmaTjUs, price_1UbPbu9mgKf6HntyyTMlEK8Y
 };
 // The one source for every plan surface and every plan name (owner, 13 Nov 2026: "Vaulter is always going to be the tier without additional pro features,
-// with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Lifetime licence, owner 12 Nov). Prices from the
+// with a yearly discount, Pioneer is the Pro subscription and with a yearly option"; the one-off stays Founding Member, owner 12 Nov). Prices from the
 // pricing session's table of 13 Nov (docs/OFFER_AND_PRICING.md), Pioneer after the beta changed on 28 Nov (£7.99 a month, £59.99 a year): price = after
 // the beta, tester = beta price while the beta is open (it closes at launch, 22 Feb 2027).
 // Five plans: vaulter_month, vaulter_year, pioneer_month, pioneer_year, founder. Household is shown as coming soon and has no plan here, so it has no button.
@@ -50,7 +50,7 @@ var VI_PLANS = {
   vaulter_year:  { tierId: 'vaulter', billing: 'year',  price: 49.99, tester: 39.99, per: ' a year',  short: '/yr', link: 'vaulter_year',        testerLink: 'vaulter_year_beta', trialLink: 'vaulter_year_beta',  noTrialLink: 'vaulter_year_beta_now',  trialDays: 30, trialAfter: true, name: 'Vaulter', tier: 'founder' },
   pioneer_month: { tierId: 'pioneer', billing: 'month', price: 7.99,  tester: 5.99,  per: ' a month', short: '/mo', link: 'pioneer_month_799',   testerLink: 'pioneer_month_beta', trialLink: 'pioneer_month_beta', noTrialLink: 'pioneer_month_beta_now', trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
   pioneer_year:  { tierId: 'pioneer', billing: 'year',  price: 59.99, tester: 49.99, per: ' a year',  short: '/yr', link: 'pioneer_year_5999',   testerLink: 'annual',            trialLink: 'annual_trial',       noTrialLink: 'annual',                trialDays: 30, trialAfter: true, name: 'Pioneer', tier: 'pioneer' },
-  founder:       { tierId: 'founder', billing: 'once',  price: 199,   tester: 99,    per: ' once',    short: ' once', link: 'founder_after_beta', testerLink: 'founder_tester', name: 'Lifetime licence', tier: 'lifetime' }
+  founder:       { tierId: 'founder', billing: 'once',  price: 199,   tester: 99,    per: ' once',    short: ' once', link: 'founder_after_beta', testerLink: 'founder_tester', name: 'Founding Member', tier: 'lifetime' }
 };
 VI_PLANS.monthly = VI_PLANS.vaulter_month; VI_PLANS.annual = VI_PLANS.pioneer_year;
 // the order the cards show them in
@@ -60,7 +60,7 @@ var VI_PLAN_KEYS = ['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_y
 var VI_PLAN_POINTS = {
   vaulter: ['Full access to Vault-It base app', 'All six house types, Levels 1 and 2', 'AI screenshot reader, 10 a month'],
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
-  founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
+  founder: ['Pioneer features while Vault-It runs', 'AI screenshot reader, 30 a month', 'Founding Member badge and name in credits']
 };
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
@@ -125,7 +125,7 @@ function viPlanLabel(plan) {   // for sentences: "£49.99 a year while in beta, 
 function viPlanTerms(plan) {
   var P = VI_PLANS[plan], now = viPlanPrice(plan), cancel = 'To cancel, email ' + VI_CANCEL_EMAIL + '.';
   // UK Consumer Contracts Regulations: the 14-day cancellation information must be given for the one-off digital purchase (docs/OFFER_AND_PRICING.md)
-  if (plan === 'founder') return 'One payment for the life of the Vault-It service, charged at checkout. You have 14 days to change your mind: email ' + VI_CANCEL_EMAIL + '.';
+  if (plan === 'founder') return 'One payment, for as long as Vault-It runs the service (not your lifetime), charged at checkout. You have 14 days to change your mind (your legal right, counted from payment): email ' + VI_CANCEL_EMAIL + ' for a full refund.';
   if (viPlanTrial(plan)) return 'Free for ' + P.trialDays + ' days, then ' + now + P.per + '. Your card is taken now and first charged on day ' + (P.trialDays + 1) + '. Cancel before then and you pay nothing. ' + cancel;
   return now + P.per + ', charged at checkout. ' + cancel;
 }
@@ -197,7 +197,7 @@ function showUpgrade(plan) {
   q.push('client_reference_id=' + encodeURIComponent(acct));
   var checkoutUrl = link + (q.length ? '?' + q.join('&') : '');
   window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
-  showToast(plan === 'founder' ? 'Opening the Lifetime licence checkout…' : 'Opening secure checkout…');
+  showToast(plan === 'founder' ? 'Opening the Founding Member checkout…' : 'Opening secure checkout…');
 }
 // Founding Master Licence — £7.77 one-time (set via Settings or paste here)
 var VI_FOUNDING_LINK = localStorage.getItem('vi_founding_link') || '';

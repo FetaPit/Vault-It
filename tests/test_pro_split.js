@@ -73,7 +73,7 @@ const ROWS = {
   ok(c.pts.vaulter.some((t) => /10 a month/.test(t)) && !c.pts.vaulter.some((t) => /30/.test(t)), 'Vaulter card: 10 screenshot reads a month');
   ok(c.pts.pioneer.some((t) => /Entrepreneur tab/.test(t) && /Wealth Roadmap/.test(t)) && c.pts.pioneer.some((t) => /30 a month/.test(t)), 'Pioneer card: Entrepreneur tab, full Wealth Roadmap, 30 a month');
   ok(!c.pts.pioneer.some((t) => /own 3D house design|AI house model|Level 3/.test(t)), 'Pioneer card does not promise own design, the AI house model or Level 3 (coming later)');
-  ok(!/Lifetime[^.]*10 screenshot reads/.test(c.set) && !/Lifetime licence \(10/.test(help0), 'Settings and Help no longer give Lifetime 10 reads');
+  ok(!/Lifetime[^.]*10 screenshot reads/.test(c.set) && !/Founding Member \(10/.test(help0), 'Settings and Help no longer give Lifetime 10 reads');
   ok(/10 screenshot reads/.test(c.set) && /30 screenshot reads/.test(c.set) && /full Wealth Roadmap/.test(c.set) && /coming later/.test(c.set) && /Household[^.]*coming soon/.test(c.set), 'Settings plan text: 10 / 30 reads, full Wealth Roadmap, coming later, Household coming soon');
   ok(/net worth/i.test(c.set) && /live (stock|prices)/i.test(c.set), 'Settings plan text names net worth history and live prices as every-plan features');
   const help = (require('fs').readFileSync(require('path').join(require('./lib/vi').ROOT, 'src/app/help/help.js'), 'utf8').split('\n').find((l) => l.indexOf('What plans are there and what do they cost?') > -1) || '');

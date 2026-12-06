@@ -97,7 +97,7 @@ const AFTER = Object.values(VI_PLANS).map((p) => money(p.price));
   const lines = (t) => t.split('\n').filter(Boolean).length;
   ok(d29.text.length < d23.text.length * 0.75 && lines(d29.text) < lines(d23.text), `3 day 29 is shorter than day 23 (${d29.text.length} v ${d23.text.length} characters)`);
   for (const [p, label] of [[VI_PLANS.vaulter_month, 'Vaulter'], [VI_PLANS.pioneer_month, 'Pioneer']]) ok(d23.text.includes(label) && d23.text.includes(money(p.tester)), `3 day 23 names ${label} at the beta monthly price ${money(p.tester)}`);
-  ok(d23.text.includes('£39.99') && d23.text.includes('£49.99') && d23.text.includes('£99 once') && /Lifetime/.test(d23.text), '3 day 23: yearly prices and the Lifetime licence at £99 once');
+  ok(d23.text.includes('£39.99') && d23.text.includes('£49.99') && d23.text.includes('£99 once') && /Lifetime/.test(d23.text), '3 day 23: yearly prices and Founding Member at £99 once');
   ok(/beta price/i.test(d23.text) && /22 February 2027/.test(d23.text), '3 a beta trial is told why it sees beta prices');
   const late = E.renderReminder(ctx('day23', { startedAt: '2027-03-01T10:00:00Z', endsAt: '2027-03-31T10:00:00Z' }));
   ok(late.text.includes('£199 once') && late.text.includes('£5.99') && !/beta price/i.test(late.text), '3 a trial started after the beta: the after-beta prices, no beta wording');

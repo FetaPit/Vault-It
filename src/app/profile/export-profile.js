@@ -97,7 +97,7 @@ function applySbProfileMode() {
 // the tier medal, a wall of the 20 Wealth Roadmap levels laid up to the current one, the archetypes, and a footer with the old alpha adoption number (only where the
 // account has one), "Member since" (Vaulter, Pioneer) or the server's member number (Lifetime). One markup; the CSS (profile/pioneer-card.css) lays it out as a
 // landscape card from 420 px wide and as the compact side bar card below that. Everything on it comes from the app's own values: nothing is made up.
-var VI_CARD_TIERS = { vaulter: { word: 'Vaulter', medal: 'tier-founder' }, pioneer: { word: 'Pioneer', medal: 'tier-pioneer' }, lifetime: { word: 'Lifetime licence', medal: 'tier-lifetime' } };
+var VI_CARD_TIERS = { vaulter: { word: 'Vaulter', medal: 'tier-founder' }, pioneer: { word: 'Pioneer', medal: 'tier-pioneer' }, lifetime: { word: 'Founding Member', medal: 'tier-lifetime' } };
 var VI_CARD_ARCH_IC = { 'The Squirrel': 'vi-repeat', 'The Sniper': 'vi-target', 'The Investor': 'vi-trend-base', 'The Tidal Saver': 'vi-water', 'The Minimalist': 'vi-check', 'Experience Seeker': 'vi-ticket', 'Comfort Spender': 'vi-bag', 'Impulse Reactor': 'vi-bolt' };
 var VI_ALPHA_TOTAL = 33;   // the alpha testers' adoption numbers run 001 to 033
 function _vcEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -203,8 +203,8 @@ function renderPioneerCard() {
   } catch(e) { console.warn('[Vault-It] renderPioneerCard error:', e); }
 }
 
-// ── Lifetime licence card (v0.96 Part G, owner 29 Nov 2026) ──
-// A Lifetime account (the server's is_founder, mirrored as vi_founder) gets the "Lifetime licence" tier and medal and its member number on the card,
+// ── Founding Member card (v0.96 Part G, owner 29 Nov 2026) ──
+// A Lifetime account (the server's is_founder, mirrored as vi_founder) gets the "Founding Member" tier and medal and its member number on the card,
 // and a "Share my card" button. The number comes from the server alone (vi_member_number(), network/own-db.js): 0 reads "Founder #000", buyers "#001" to "#100".
 function viIsLifetimeCard() { try { return typeof isFounder === 'function' && isFounder(); } catch(e) { return false; } }
 function viTierIconImage(id) {   // a brand book tier medal, from the page's own sprite, as a picture (a data address: nothing is fetched)

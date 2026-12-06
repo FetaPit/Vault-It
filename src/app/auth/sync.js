@@ -683,7 +683,7 @@ function viPaidApply(row) {   // mirror the profile onto this device
     if (row.billing === 'month' || row.billing === 'year' || row.billing === 'once') localStorage.setItem('vi_billing', row.billing); else localStorage.removeItem('vi_billing');
     if (typeof row.pro_kept === 'boolean') localStorage.setItem('vi_pro_kept', row.pro_kept ? 'true' : 'false'); else localStorage.removeItem('vi_pro_kept');
     if (row.is_beta) localStorage.setItem('vi_beta', 'true');
-    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Lifetime licence): Settings says "Free access" and offers no Manage plan
+    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Founding Member): Settings says "Free access" and offers no Manage plan
     if (paid && !row.is_founder && ('stripe_synced_at' in row) && !row.stripe_synced_at && !row.paid_until) localStorage.setItem('vi_plan_src', 'hand'); else localStorage.removeItem('vi_plan_src');
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     if (u && !!u.pro !== paid) { u.pro = paid; localStorage.setItem('vi_user', JSON.stringify(u)); if (typeof _vaultItUser !== 'undefined') _vaultItUser = u; }

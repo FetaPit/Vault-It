@@ -27,7 +27,8 @@ const planPrices = (k) => (app.match(new RegExp(k + ':\\s+\\{ tierId: \\S+ billi
 const per = { month: ['vaulter_month', 'pioneer_month'], year: ['vaulter_year', 'pioneer_year'] };
 const allowed = (period) => per[period].flatMap(planPrices).map((x) => '£' + x + (period === 'month' ? ' a month' : ' a year'));
 const pence = [...new Set(page.match(/£\d+\.\d\d/g) || [])], okPence = per.month.concat(per.year).flatMap(planPrices).map((x) => '£' + x);
-ok(allowed('month').length === 4 && allowed('year').length === 4 && priced.length > 0 && priced.every((m) => allowed('month').includes(m) || allowed('year').includes(m)) && pence.every((x) => okPence.includes(x)) && !/£149|£99|£199/.test(page),
-  'the sign-up page names only the plan prices the app charges (Vaulter and Pioneer, monthly and yearly, beta and after the beta), and no one-off price (' + [...new Set(priced)].concat(pence).join(', ') + ')');
+const oneOff = planPrices('founder').map((x) => '£' + x + ' once');   // Founding Member (owner, 6 Dec 2026: "Yes, show it"): the one payment, exactly the two prices VI_PLANS holds (beta, after the beta)
+ok(allowed('month').length === 4 && allowed('year').length === 4 && oneOff.length === 2 && priced.length > 0 && priced.every((m) => allowed('month').includes(m) || allowed('year').includes(m) || oneOff.includes(m)) && page.includes('data-beta="£' + planPrices('founder')[1] + '" data-after="£' + planPrices('founder')[0] + '"') && pence.every((x) => okPence.includes(x)) && !/£149/.test(page) && !/lifetime licen[cs]e/i.test(page),
+  'the sign-up page names only the plan prices the app charges (Vaulter and Pioneer, monthly and yearly, beta and after the beta), and only the Founding Member one payment, no £149 and no lifetime licence (' + [...new Set(priced)].concat(pence).join(', ') + ')');
 ok(/A57, 11 St Mary’s Street, Lincoln LN5 7EQ/.test(page) && /Lincoln LN5 7EQ/.test(app), 'trader address on the sign-up page and in the privacy notice');
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASSED'); process.exit(fails ? 1 : 0);

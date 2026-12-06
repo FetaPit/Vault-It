@@ -40,7 +40,7 @@ const seed = () => {
   s = await apply({ is_pioneer: true, plan: 'yearly', tier: 'pioneer', billing: 'month', pro_kept: false });
   ok(s.tier === 'pioneer' && s.billing === 'month' && s.pro === true, 'Pioneer monthly is Pioneer, and has the Pro features');
   s = await apply({ is_pioneer: true, is_founder: true, plan: 'founder', tier: 'founder', billing: 'once', pro_kept: false });
-  ok(s.tier === 'founder' && s.billing === 'once' && s.pro === true, 'a Lifetime licence has the Pro features');
+  ok(s.tier === 'founder' && s.billing === 'once' && s.pro === true, 'a Founding Member has the Pro features');
   s = await apply({ is_pioneer: false, plan: 'monthly', tier: 'vaulter', billing: 'month', pro_kept: true });
   ok(!s.paid && s.tier === 'none' && s.pro === false && s.design === false, 'an account whose plan has ended has no tier and no Pro features, whatever the flag says');
   // an older server: no tier columns come back
@@ -85,7 +85,7 @@ const seed = () => {
   // the toast for the design tools
   await apply({ is_pioneer: true, plan: 'monthly', tier: 'vaulter', billing: 'month', pro_kept: false });
   const t = await p.evaluate(() => { const r = viGateDesign('design'); return { r, toast: document.getElementById('toast').textContent }; });
-  ok(t.r === true && /part of Pioneer or a Lifetime licence/.test(t.toast) && !/needs a plan/.test(t.toast), 'the own-design upload says it is part of Pioneer or a Lifetime licence (' + t.toast + ')');
+  ok(t.r === true && /part of Pioneer or Founding Member/.test(t.toast) && !/needs a plan/.test(t.toast), 'the own-design upload says it is part of Pioneer or Founding Member (' + t.toast + ')');
 
   // ── 4. the config ──
   const C = await p.evaluate(() => {

@@ -103,7 +103,7 @@ await refuse(NEW2, null, 'code', 'no code');
 await refuse(NEW2, "x' or '1'='1", 'code', 'a code that is not a code');
 await refuse(OLD, 'TESTOPEN1', 'not_new', 'an account 25 hours old');
 await refuse(PAID, 'TESTOPEN1', 'on_plan', 'an account on Pioneer');
-await refuse(FOUNDER, 'TESTOPEN1', 'on_plan', 'a Lifetime licence');
+await refuse(FOUNDER, 'TESTOPEN1', 'on_plan', 'a Founding Member');
 const ghost = await claim('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'TESTOPEN1');
 ok(ghost && ghost.ok === false && ghost.reason === 'signin', '3 a sign-in with no account row is refused (' + JSON.stringify(ghost) + ')');
 r = await claim(null, 'TESTOPEN1');

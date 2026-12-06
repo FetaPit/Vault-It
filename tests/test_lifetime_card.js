@@ -1,7 +1,7 @@
 // The Lifetime holographic profile card (v0.96 Part G; migration 020, tests/test_020.mjs for the server side). Owner, 29 Nov 2026: "keep lifetime and generted
-// profile card which allow lifetime access"; "its the holographic profile card that has my name archetyoe, livel etc"; badge "Lifetime licence"; the owner is
+// profile card which allow lifetime access"; "its the holographic profile card that has my name archetyoe, livel etc"; badge "Founding Member"; the owner is
 // "Founder #000", buyers #001 to #100; sharing "PNG + phone share". With a stand-in Supabase that answers vi_member_number():
-//   1  a Lifetime account: the card shows the "Lifetime licence" badge (the brand book icon) and the number the server gave: "Founder #000" for 0, "#001" for 1
+//   1  a Lifetime account: the card shows the "Founding Member" badge (the brand book icon) and the number the server gave: "Founder #000" for 0, "#001" for 1
 //   2  the number is the server's alone: no answer (or an older server without migration 020) = badge only; nothing about it is stored on the device; a number
 //      kept in the old device-only keys is never shown
 //   3  a non-Lifetime account: the card is as before (no badge, no number, no Share button) and the server is not even asked
@@ -75,7 +75,7 @@ const seed = (o) => {
   for (const [n, want] of [[0, 'Founder #000'], [1, '#001'], [100, '#100']]) {
     const p = await open({ life: true, num: n });
     const l = await life(p);
-    ok(l.has && /^Lifetime licence$/i.test(l.tier), '1 #' + n + ': the card header names the "Lifetime licence" tier (' + l.tier + ')');
+    ok(l.has && /^Founding Member$/i.test(l.tier), '1 #' + n + ': the card header names the "Founding Member" tier (' + l.tier + ')');
     ok(l.use === '#tier-lifetime', '1 #' + n + ': with the brand book Lifetime medal (' + l.use + ')');
     ok(l.num === want, '1 #' + n + ': the number reads "' + want + '" (got "' + l.num + '")');
     ok(!/Member/.test(l.foot) && (n === 0 ? /Founder/.test(l.text) : !/Founder/.test(l.text)), '1 #' + n + ': "Founder" only for the owner\'s 0, no "Member since" on a Lifetime card (' + l.foot + ')');
@@ -129,7 +129,7 @@ const seed = (o) => {
     const late = p.reqs.slice(before).filter((u) => !/cdn\.jsdelivr|unpkg|googleapis|gstatic/.test(u));   // (the page's own late library loads, refused here, are not the share's)
     ok(late.length === 0 && (await p.evaluate(() => window.__net.length)) === 0, '4 drawing and sharing made no network request (' + late.join(', ') + ')');
     const txt = await p.evaluate(() => window.__text);
-    const expectTxt = ['Ada Lovelace', 'Lifetime licence', '#001'];
+    const expectTxt = ['Ada Lovelace', 'Founding Member', '#001'];
     ok(expectTxt.every((t) => txt.some((x) => x.toLowerCase().includes(t.toLowerCase()))), '4 the picture holds the name, the badge and the number (' + JSON.stringify(txt) + ')');
     ok(txt.some((x) => /^LV \d+$/i.test(x)) && txt.some((x) => /^Level \d+ of 20$/i.test(x)) && txt.some((x) => /Squirrel/.test(x)) && txt.some((x) => /Fox/.test(x)), '4 and the level (pill and "Level n of 20") and both archetypes');
     ok(!txt.some((x) => /@|£|\bXP\b|example\.com|Analyst|Own a home|[0-9],[0-9]{3}/.test(x)), '4 and nothing else: no email, figure, job or dream');
@@ -233,7 +233,7 @@ const seed = (o) => {
   {
     const p = await open({ life: true, num: 1 });
     const t = await p.evaluate(() => { showPrivacy(); const m = document.getElementById('legal-modal'); return m ? m.textContent : ''; });
-    ok(/member number \(the order in which you paid\)/.test(t), '7 the privacy notice says a Lifetime licence stores your member number, the order you paid in');
+    ok(/member number \(the order in which you paid\)/.test(t), '7 the privacy notice says a Founding Member stores your member number, the order you paid in');
     await p.context().close();
   }
   ok(errs.length === 0, 'no page errors (' + errs.slice(0, 2).join(' | ') + ')');

@@ -36,7 +36,7 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   const text = await page.evaluate(() => document.body.innerText);
   ok(!/spots? (remaining|left)|only \d+ spots|before they.re gone/i.test(text), 'no scarcity claims');
   ok(!/Sarah M|James T|Priya K|From our pioneers|already on the climb/i.test(text), 'no unsourced testimonials');
-  ok(!/works offline|seven modules|live spot|most popular|invest once|lifetime/i.test(text), 'none of the false or risky badges from the old page');
+  ok(!/works offline|seven modules|live spot|most popular|invest once|lifetime licen[cs]e/i.test(text), 'none of the false or risky badges from the old page');
   ok(/Not regulated by the FCA\. Not financial advice\./.test(text), 'FCA line is shown (owner, 30 Oct)');
   // the card wall (owner, 12 Nov 2026, "Card required"): no "free, no card" promise; what happens instead; prices that match the app's Stripe links
   const full = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ' '); });
@@ -58,16 +58,19 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   const ctas = await page.evaluate(() => [...document.querySelectorAll('a.js-trial')].map((a) => ({ pos: a.dataset.cta, href: a.href, text: a.textContent.trim() })));
   ok(['header', 'hero', 'after-house', 'after-how', 'after-pricing', 'sticky', 'final'].every((p) => ctas.some((c) => c.pos === p)), 'a sign-up point in the header, hero, after the 3D house, after how it works, after pricing, a sticky bar and the final section: ' + ctas.map((c) => c.pos).join(', '));
   ok(ctas.every((c) => { const u = new URL(c.href); return u.origin === 'https://app.vault-it.co' && u.searchParams.get('utm_source') === 'meta' && u.searchParams.get('utm_medium') === 'paid' && u.searchParams.get('utm_campaign') === 'beta-oct' && u.searchParams.get('utm_content') === c.pos && !c.href.includes('fbclid'); }), 'every trial button goes to app.vault-it.co (sign-up, plans, card) with the visitor\'s campaign tags and its own position');
-  ok(ctas.every((c) => /Start (30 days )?free/.test(c.text)), 'the trial buttons all say Start 30 days free');
-  // Founding Member: a one-off price stays off this page (tests/test_honest_pricing.js, "the page never says lifetime"); it is offered in the app's plans screen and in the Founding Member emails (docs/marketing/FOUNDING_MEMBER_SEQUENCE.md)
-  ok(!/Founding Member|£99 once|£199 once/.test(full), 'no one-off price on the sign-up page (the owner decides whether Founding Member joins it)');
+  ok(ctas.every((c) => c.pos === 'plan-founding' ? /Choose it in the app/.test(c.text) : /Start (30 days )?free/.test(c.text)), 'the trial buttons all say Start 30 days free (the Founding Member card says Choose it in the app: it has no free period)');
+  // Founding Member (owner, 6 Dec 2026: "Yes, show it"): one payment at the price the app and the Stripe link charge, 100 places, no free period, no live counter, no scarcity wording
+  const FM = (cfg.match(/founder:\s+\{ tierId: \S+ billing: \S+\s+price: ([\d.]+),\s+tester: ([\d.]+)/) || []);
+  const fmText = (await page.textContent('#founding')).replace(/\s+/g, ' ');
+  ok(FM[1] && FM[2] && fmText.includes('£' + FM[2] + ' once') && fmText.includes('£' + FM[1] + ' once after the beta') && /100 places/.test(fmText) && /no free period/.test(fmText) && /14 days to change your mind/.test(fmText) && !/only \d+|spots? left|places? left|hurry|ends soon|lifetime licen[cs]e/i.test(fmText), 'Founding Member card: £' + FM[2] + ' once, £' + FM[1] + ' once after the beta, 100 places, no free period, 14 days to change your mind, no scarcity or live count (matches src/app/paywall/stripe-config.js)');
+  ok(await page.evaluate(() => { const a = document.querySelector('#founding a.btn'); return !!a && new URL(a.href).origin === 'https://app.vault-it.co' && new URL(a.href).searchParams.get('utm_content') === 'plan-founding'; }), 'the Founding Member button goes to the app, tagged');
   // the lead capture: the double opt-in "email me the link" form stays the lead, with a link from the hero (no new outside host)
   ok(await page.evaluate(() => { const a = document.querySelector('#laterLink a'); return !!a && a.getAttribute('href') === '#join' && !!document.getElementById('join') && /one email to confirm/.test(document.getElementById('laterLink').textContent) && /Nothing is charged/.test(document.getElementById('laterLink').textContent); }), 'the hero links to the email-me-the-link form (double opt-in: one email to confirm, nothing charged)');
-  ok(await page.evaluate(() => typeof window.viTrack === 'function'), 'the analytics hook exists and sends nothing (no analytics service is named in the privacy notice)');
+  ok(await page.evaluate(() => typeof window.viTrack === 'undefined') && !/posthog/i.test(await page.content()), 'no analytics hook or service on the page (owner, 6 Dec 2026: database counts only)');
   // channel-aware hero line (owner, 6 Dec 2026): the bio links' utm_source swaps one line; the same page, offer and prices
   const hero0 = (await page.textContent('#chanLine')).trim();
   ok(hero0 === 'Every pound saved builds your future', 'a paid-ad visitor (utm_source=meta) keeps the default hero line');
-  for (const [src, line] of [['instagram', 'Saving for a deposit? Watch it build your house.'], ['tiktok', 'Watch your deposit turn into a house, one brick at a time.'], ['linkedin', 'Debts, savings, deposit and net worth on one map. Built in the UK, no bank login.']]) {
+  for (const [src, line] of [['instagram', 'Watch your deposit build your home, brick by brick.'], ['tiktok', 'Watch your deposit turn into a house, one brick at a time.'], ['linkedin', 'Debts, savings, deposit and net worth on one map. Built in the UK, no bank login.']]) {
     const c = await page0(390, 844); await c.page.goto(BASE + '/sign-up?utm_source=' + src + '&utm_medium=bio&utm_campaign=bio&utm_content=reel-12', { waitUntil: 'load' });
     ok((await c.page.textContent('#chanLine')).trim() === line, src + ': the hero line is "' + line + '"');
     const t2 = await c.page.evaluate(() => document.body.innerText);
@@ -82,7 +85,7 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
     await c.ctx.close();
   }
   { const c = await page0(1100, 800, 'light'); await c.page.goto(BASE + '/sign-up?utm_source=instagram&utm_medium=bio&utm_campaign=bio', { waitUntil: 'load' });
-    ok(await c.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && /Saving for a deposit/.test(await c.page.textContent('#chanLine')), 'Daylight at 1100: the channel line shows and nothing scrolls sideways'); await c.ctx.close(); }
+    ok(await c.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && /Watch your deposit build your home/.test(await c.page.textContent('#chanLine')), 'Daylight at 1100: the channel line shows and nothing scrolls sideways'); await c.ctx.close(); }
   ok(full.includes('30 days free, then £3.99 a month. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.'), 'the agreed trial wording (docs/OFFER_AND_PRICING.md) is on the page');
   ok(await page.evaluate(() => { const a = document.querySelector('header a.btn.js-trial'); return !!a && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Start 30 days free button on screen');
   ok(await page.evaluate(() => [...document.querySelectorAll('.go')].every((g) => !!g.querySelector('.trustline a[href="/privacy"]') && /No bank login/.test(g.textContent) && /Stripe/.test(g.textContent))), 'next to every card ask: no bank login, card handled by Stripe, and a link to what we hold (the privacy notice until the trust page is approved)');

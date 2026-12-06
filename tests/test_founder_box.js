@@ -17,7 +17,7 @@
 //   5. the founder styles name no font family by hand: headings use var(--font-display), the eyebrow var(--font-mono)
 //      Owner, 12 Nov 2026, later: "Make it more concice and bold the important phrases like vault-it pioneer  forever  1100 lifetime
 //      licences  Remove the last para from Try it with your...": the note is short, its key phrases are bold, and nothing follows
-//      the Lifetime licences sentence (the number is 100, the Lifetime link's limit)
+//      Founding Members sentence (the number is 100, the Lifetime link's limit)
 //      Owner, 12 Nov 2026, then: "text not bold but teal highlighted on both light and dark mode": the key phrases are teal (the
 //      --teal token, so Night and Daylight each get their own teal) in the regular weight, readable on the note (4.5:1 or better)
 //      Owner, 12 Nov 2026, then: "remove tell Pete something, this can wait until they are in the app": the note keeps one button
@@ -28,13 +28,13 @@
 //      medium weight (500, not bold) as well as --teal-deep; Night stays the regular weight
 //      Owner, 12 Nov 2026, then: "add a subtle glow to the teal words": the brand's text glow, the --tglow token (a soft teal halo in
 //      Night; the token is none in Daylight, where the brand draws no glows)
-//   6. an account on a Lifetime licence is not told about 30 free days or a subscription price: those sentences are left out
+//   6. an account on a Founding Member is not told about 30 free days or a subscription price: those sentences are left out
 // Run: node tests/test_founder_box.js
 const vi = require('./lib/vi');   // serves file:// app URLs over http; every context meets the app as an account on a plan
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
-const NOTE = 'Thank you, personally, for becoming a Vault-It Pioneer. Your first 30 days are on me. You keep your discounted first movers’ price forever while you stay subscribed, and you get first call on the 100 Lifetime licences before launch.';
+const NOTE = 'Thank you, personally, for becoming a Vault-It Pioneer. Your first 30 days are on me. You keep your discounted first movers’ price forever while you stay subscribed, and you get first call on the 100 Founding Members before launch.';
 const LIFETIME_NOTE = 'Thank you, personally, for becoming a Vault-It Pioneer.';
 
 (async () => {
@@ -114,24 +114,24 @@ const LIFETIME_NOTE = 'Thank you, personally, for becoming a Vault-It Pioneer.';
       ok(/Let.s go/.test(B.go || '') && !B.mail && B.buttons === 1, T + '3 one button, "Let\'s go": "Tell Pete something" is gone (owner, 12 Nov: "remove tell Pete something, this can wait until they are in the app")');
       ok(/You keep your discounted first movers’ price forever while you stay subscribed/.test(B.msg), T + '3 the price sentence says "first movers\u2019 price" (owner, 13 Nov: "first movers prive"), keeps "discounted" and "forever", with the condition the paywall states');
       const WT = theme === 'light' ? 'medium' : 'regular';   // owner, 13 Nov: "medium" for the Daylight teal; Night stays regular
-      ok(B.bold === ['Vault-It Pioneer', '30 days', 'forever', '100 Lifetime licences'].map(x => x + ':' + WT + ':teal:glow').join(' | '), T + '3 the key phrases are teal, not bold, with the brand\'s text glow (owner: "text not bold but teal highlighted on both light and dark mode", "add a subtle glow to the teal words"): Vault-It Pioneer, 30 days, forever, 100 Lifetime licences (' + B.bold + ')');
+      ok(B.bold === ['Vault-It Pioneer', '30 days', 'forever', '100 Founding Members'].map(x => x + ':' + WT + ':teal:glow').join(' | '), T + '3 the key phrases are teal, not bold, with the brand\'s text glow (owner: "text not bold but teal highlighted on both light and dark mode", "add a subtle glow to the teal words"): Vault-It Pioneer, 30 days, forever, 100 Founding Members (' + B.bold + ')');
       ok((theme === 'dark') === (B.glowSeen !== 'none'), T + '3 the glow is the --tglow token: a soft halo in Night (' + B.glowSeen.slice(0, 44) + '), none in Daylight by the brand\'s own rule');
       ok(B.contrast >= 4.5 && B.tileContrast >= 4.5, T + '3 the teal phrases read on the note and on the tile: contrast ' + B.contrast + ':1 and ' + B.tileContrast + ':1 (4.5:1 or better)');
-      ok(/before launch\.$/.test(B.msg) && !/Try it with your|tell me what|real figures|I read every message/i.test(B.msg) && B.msg.split(' ').length <= 45, T + '3 concise: nothing follows the Lifetime licences sentence ("Try it with your..." to the end is gone; ' + B.msg.split(' ').length + ' words)');
+      ok(/before launch\.$/.test(B.msg) && !/Try it with your|tell me what|real figures|I read every message/i.test(B.msg) && B.msg.split(' ').length <= 45, T + '3 concise: nothing follows Founding Members sentence ("Try it with your..." to the end is gone; ' + B.msg.split(' ').length + ' words)');
       ok(!/Pioneer price/.test(B.msg), T + '3 the note no longer says "Pioneer price"');
-      ok(!/—/.test(B.msg) && !/no card|free beta/i.test(B.msg) && !/1100/.test(B.msg), T + '3 no em dash, no "no card", and the number of Lifetime licences is 100');
+      ok(!/—/.test(B.msg) && !/no card|free beta/i.test(B.msg) && !/1100/.test(B.msg), T + '3 no em dash, no "no card", and the number of Founding Members is 100');
     }
     // ── 4  no outside host ──
     ok([...hosts].length === 1 && [...hosts][0] === new URL(p.url()).host, T + '4 the portrait is asked from the app\'s own address only (' + [...hosts].join(', ') + ')');
     if (theme === 'dark' && w === 390) {
-      // ── 6  a Lifetime licence holder ──
+      // ── 6  a Founding Member holder ──
       const L = await p.evaluate(() => { localStorage.removeItem('vi_tester_note'); localStorage.setItem('vi_pioneer', 'true'); localStorage.setItem('vi_founder', 'true'); localStorage.setItem('vi_plan', 'founder');
         const shown = viTesterWelcome(); const vis = (e) => !!e && getComputedStyle(e).display !== 'none'; const m = document.getElementById('tw-msg');
         const seen = [...m.childNodes].map(n => n.nodeType === 3 ? n.textContent : (vis(n) ? n.textContent : '')).join('').replace(/\s+/g, ' ').trim();
         viTesterWelcomeClose(); localStorage.removeItem('vi_tester_note'); localStorage.removeItem('vi_pioneer'); localStorage.removeItem('vi_founder'); localStorage.removeItem('vi_plan');
         const again = viTesterWelcome(); const seen2 = [...m.childNodes].map(n => n.nodeType === 3 ? n.textContent : (vis(n) ? n.textContent : '')).join('').replace(/\s+/g, ' ').trim(); viTesterWelcomeClose();
         return { shown, seen, again, seen2 }; });
-      ok(L.shown && L.seen === LIFETIME_NOTE, '6 a Lifetime licence holder is not told about 30 free days or a subscription price; nothing is added (' + L.seen.slice(0, 90) + ')');
+      ok(L.shown && L.seen === LIFETIME_NOTE, '6 a Founding Member holder is not told about 30 free days or a subscription price; nothing is added (' + L.seen.slice(0, 90) + ')');
       ok(L.again && L.seen2 === NOTE, '6 and an account on a subscription reads the whole note');
     }
     await ctx.close();

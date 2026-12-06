@@ -94,9 +94,9 @@ const openTerms = (p, root) => p.evaluate((root) => { const out = [];
         ok(c.summary === 'How billing works' && !c.open && !c.termsSeen, T + L + 'a closed "How billing works" control, the full terms behind it (' + c.summary + ')');
       }
       const terms = await openTerms(p, root);
-      ok(terms.length === 3 && terms.every((t, i) => t.open && t.seen && t.text === cards[i].want.terms) && /Your card is taken now and first charged on day 31\. Cancel before then and you pay nothing\. To cancel, email hello@vault-it\.co\./.test(terms[0].text) && /One payment for the life of the Vault-It service, charged at checkout\./.test(terms[2].text),
+      ok(terms.length === 3 && terms.every((t, i) => t.open && t.seen && t.text === cards[i].want.terms) && /Your card is taken now and first charged on day 31\. Cancel before then and you pay nothing\. To cancel, email hello@vault-it\.co\./.test(terms[0].text) && /One payment, for as long as Vault-It runs the service \(not your lifetime\), charged at checkout\./.test(terms[2].text),
         T + bill + ': "How billing works" reveals the full terms from viPlanTerms (' + terms.map((t) => t.text.slice(0, 50)).join(' | ') + ')');
-      ok(terms[2] && /14 days to change your mind: email hello@vault-it\.co\./.test(terms[2].text), T + bill + ': the Lifetime terms give the 14-day cancellation right (Consumer Contracts Regulations)');
+      ok(terms[2] && /14 days to change your mind \(your legal right, counted from payment\): email hello@vault-it\.co for a full refund\./.test(terms[2].text), T + bill + ': the Lifetime terms give the 14-day cancellation right (Consumer Contracts Regulations)');
     }
     await p.evaluate(() => viWallBilling('year'));
   };

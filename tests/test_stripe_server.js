@@ -83,7 +83,7 @@ const tb = (a) => a.p_tier + '/' + a.p_billing;
   r = await post(evt('checkout.session.completed', session({ payment_link: 'plink_1UYB4d9mgKf6HntyxEOhC5nM', payment_status: 'no_payment_required', amount_total: 0, metadata: { plan: 'yearly', variant: 'pioneer_yearly_alpha_trial' } })));
   ok(r.s === 200 && tb(last()[1]) === 'pioneer/year', 'a yearly trial checkout is applied as yearly');
   r = await post(evt('checkout.session.completed', session({ payment_link: 'plink_1UYB4f9mgKf6HntyrxjivlM7', mode: 'payment', subscription: null, amount_total: 9900, metadata: { plan: 'founder', variant: 'lifetime_licence_tester' } })));
-  ok(r.s === 200 && tb(last()[1]) === 'founder/once' && last()[1].p_paid_until === null, 'the Lifetime licence link in use today is applied as founder, no end date');
+  ok(r.s === 200 && tb(last()[1]) === 'founder/once' && last()[1].p_paid_until === null, 'Founding Member link in use today is applied as founder, no end date');
   r = await post(evt('customer.subscription.created', { id: 'sub_trial', customer: 'cus_1', status: 'trialing', metadata: { plan: 'monthly' }, items: { data: [{ current_period_end: NOW + 30 * 86400, price: { id: 'price_trial_unlisted', recurring: { interval: 'month' } } }] } }));
   a = last()[1]; ok(a.p_status === 'trialing' && tb(a) === 'vaulter/month' && +new Date(a.p_paid_until) === (NOW + 30 * 86400) * 1000, 'a trialing subscription passes its status, plan and the day the trial ends');
 

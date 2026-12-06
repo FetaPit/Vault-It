@@ -4,7 +4,7 @@
 
 function _isPro() {
   // Every plan is the whole app (and with the card wall, 12 Nov 2026, an account in the app is on a plan), so no feature is hidden
-  // by this check. Paid status itself is viPaid(); viTier() names the plan (founder = Lifetime licence).
+  // by this check. Paid status itself is viPaid(); viTier() names the plan (founder = Founding Member).
   return true;
 }
 

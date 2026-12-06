@@ -127,7 +127,7 @@ function viPlanGate() {
 }
 function _viWallSay(msg) { var st = document.getElementById('wall-status'); if (st) st.textContent = msg || ''; }
 // names, prices, terms and buttons from the one source (VI_PLANS); who is signed in
-// The cards (owner, 13 Nov 2026): Vaulter and Pioneer each in yearly or monthly (a toggle, yearly first), the Lifetime licence, and Household as coming soon with no button.
+// The cards (owner, 13 Nov 2026): Vaulter and Pioneer each in yearly or monthly (a toggle, yearly first), Founding Member, and Household as coming soon with no button.
 // The minimal card (owner, 28 Nov 2026: "reduce the amount of copy to a minimum as its to complex to scan"): the price now with the after-beta price struck
 // through (viPriceHtml), one line (viPlanLine), 3 bullets (VI_PLAN_POINTS), one button, and the full terms behind "How billing works". The "works out at",
 // "Save X%" and "Beta price until ..." lines are gone from the card: the struck price carries the later price, and the date is in #wall-keep.
