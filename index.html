@@ -11316,7 +11316,14 @@ html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
 .hb-lv.done{border-color:rgb(var(--green-rgb) / .5);color:var(--green)}
 .hb-lv.lock{opacity:.45;cursor:not-allowed}
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
-@media (max-width:699px){.hb-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 14px;padding:2px 0 4px;overflow:visible}.hb-lv{flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px 6px;border-radius:16px;text-align:center;white-space:normal;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;min-height:44px}}   /* the three levels fit side by side on a phone, every name whole, none cut off (owner via coordinator, 1 Dec 2026: "Delete th" at 390) */
+.hb-lv-wrap{position:relative}
+.hb-lv-chev{display:none}
+/* phones, under 600 px (owner, 2 and 6 Dec 2026): one-line pills in a swipe row, the selected pill whole, the next cut off, chevrons only where there is more to scroll */
+@media (max-width:599px){.hb-levels{flex-wrap:nowrap;justify-content:flex-start;gap:12px;margin:10px 0 14px;padding:2px 0 4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hb-levels::-webkit-scrollbar{display:none}.hb-lv{flex:0 0 auto;scroll-snap-align:center;white-space:nowrap;min-height:44px;padding:6px 14px;gap:6px}
+.hb-lv-chev{position:absolute;top:2px;bottom:6px;width:30px;display:none;place-items:center;color:var(--teal);font:700 22px/1 'Chakra Petch',sans-serif;pointer-events:none;z-index:2;background:linear-gradient(90deg,var(--bg,#05080c) 45%,transparent)}.hb-lv-chev.r{right:0;background:linear-gradient(270deg,var(--bg,#05080c) 45%,transparent)}.hb-lv-chev.l{left:0}.hb-lv-chev.show{display:grid}}
+html[data-theme="light"] .hb-lv-chev{color:#185550}
+@media (min-width:600px) and (max-width:679px){.hb-levels{flex-wrap:nowrap;gap:6px}.hb-lv{padding:8px 5px;gap:4px;white-space:nowrap;letter-spacing:0}}
+@media (min-width:680px) and (max-width:759px){.hb-levels{flex-wrap:nowrap;gap:12px}.hb-lv{padding:8px 10px;gap:6px;white-space:nowrap}}
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
 /* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
 html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}
@@ -13901,10 +13908,10 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
   <!-- v0.96 round 2 (owner, 1 Dec 2026, items 47 to 52): no eyebrow; the title follows the level ("new home" at Level 1, "equity" at Level 2, set by
        levels.js hbRenderLevels); under it a small "Powered by Vault-It's Laymora engine" line with the four-brick L mark after it (batch B, 1 Dec) -->
   <header class="hb-head">
-    <h1 id="hb-title" class="hb-title">Let's build your <span id="hb-title-em" class="hb-title-em">new home</span></h1>
-    <div class="hb-powered"><span>Powered by Vault-It's <b class="hb-lay-name">Laymora</b> engine</span><svg class="hb-laymora-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vi-laymora"/></svg></div>
+    <h1 id="hb-title" class="hb-title">Home builder</h1>
+    <div class="hb-powered"><span>Powered by <b class="hb-lay-name">Laymora</b></span><svg class="hb-laymora-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#vi-laymora"/></svg></div>
   </header>
-  <div id="hb-levels" class="hb-levels"></div>
+  <div class="hb-lv-wrap"><span class="hb-lv-chev l" aria-hidden="true">&#8249;</span><div id="hb-levels" class="hb-levels"></div><span class="hb-lv-chev r" aria-hidden="true">&#8250;</span></div>
   <div class="grid">
     <div class="scene-card" id="houseSceneCard">
       <div class="scene-lbl" id="sceneLabel" style="display:none"></div>
@@ -16504,8 +16511,8 @@ html.cf-big-open,html.cf-big-open body{overflow:hidden}
    space below so the viewport comes up on the first screen. The line is subtle by size and place, not by opacity (it reads at AA). */
 .hb-head{text-align:center;margin-bottom:20px}
 @media(min-width:820px){.hb-head{margin-bottom:28px}}
-.hb-title{font-family:'Chakra Petch',sans-serif;font-size:clamp(1.4rem,3.5vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em;margin:0}
-.hb-title-em{color:var(--teal)}
+.hb-title{font-family:'Chakra Petch',sans-serif;font-size:clamp(1.8rem,7.4vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em;margin:0}
+.hb-title-em{color:var(--teal)}   /* kept for old saved copies; the title is "Home builder" alone since v0.97 */
 .hb-powered{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font:400 10.5px/1.3 'DM Sans',sans-serif;letter-spacing:.04em;color:var(--muted)}   /* smaller (owner, 1 Dec 2026, batch B), at the 10.5 px floor */
 .hb-powered .hb-lay-name{font-weight:400;color:var(--teal)}   /* "Laymora" in teal */
 .hb-powered .hb-laymora-ic{width:18px!important;height:18px!important;flex:none;color:var(--teal)}
@@ -16525,7 +16532,7 @@ html[data-theme="light"] .hb-tip .hb-tip-ttl{color:#60480B}
 .hb-lv .hb-lv-ic{width:20px;height:20px;--vi-sw:1.5;flex:none;color:currentColor}
 .hb-lv.lock .hb-lv-ic{color:var(--muted)}
 /* item 5: the Laymora line in a gold corner-bracket frame, a light stroke on the four corners only */
-.hb-powered{width:fit-content;max-width:100%;margin:10px auto 0;padding:7px 16px;--bk:rgb(var(--gold-rgb) / .7);--bl:7px;--bt:1px;position:relative;
+.hb-powered{width:fit-content;max-width:100%;margin:10px auto 0;padding:3px 10px;--bk:rgb(var(--gold-rgb) / .7);--bl:7px;--bt:1px;position:relative;
   background:linear-gradient(var(--bk),var(--bk)) left top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left top/var(--bt) var(--bl) no-repeat,
   linear-gradient(var(--bk),var(--bk)) right top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) right top/var(--bt) var(--bl) no-repeat,
   linear-gradient(var(--bk),var(--bk)) left bottom/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left bottom/var(--bt) var(--bl) no-repeat,
@@ -18182,13 +18189,25 @@ function hbUseMonthly(v){state.monthly=Math.max(0,Math.round(v));save();updateUI
 function hbRenderLevels(){
   var el=document.getElementById('hb-levels');if(!el)return;
   var cur=hbLevel(),view=hbView();
-  var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
     if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>'+hbLvIc('vi-rocket',1)+'</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
     return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+hbLvIc(l.ic,l.n>cur)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
   }).join('');
+  hbLvCarousel(true);
 }
+// v0.97 (owner, 2 and 6 Dec 2026): under 600 px the Level pills are a one-line swipe row. The selected pill is brought whole into view, the next one
+// is cut off, and a chevron shows only on a side with more to scroll. The chevrons are indicators (no taps); a swipe only pans, a tap still selects.
+function hbLvCarousel(center){
+  var el=document.getElementById('hb-levels');if(!el)return;
+  var wrap=el.parentNode,l=wrap.querySelector('.hb-lv-chev.l'),r=wrap.querySelector('.hb-lv-chev.r');
+  if(center){var on=el.querySelector('.hb-lv.on');if(on&&el.scrollWidth>el.clientWidth+4)el.scrollLeft=Math.max(0,on.offsetLeft-el.offsetLeft-12);}
+  var more=el.scrollWidth>el.clientWidth+4;
+  if(l)l.classList.toggle('show',more&&el.scrollLeft>3);
+  if(r)r.classList.toggle('show',more&&el.scrollLeft+el.clientWidth<el.scrollWidth-4);
+}
+document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('hb-levels');if(!el)return;el.addEventListener('scroll',function(){hbLvCarousel(false);},{passive:true});if(window.ResizeObserver)new ResizeObserver(function(){hbLvCarousel(true);}).observe(el);});   // the observer also fires when the House tab is first shown
+window.addEventListener('resize',function(){hbLvCarousel(true);});
 // which brick row the deposit has reached (3D engine only): row n of N, £ per row, £ left to finish the row you are on
 function hbRowStats(){
   var sm = hbSceneMode(), m = hb3dModelIfReady(sm.type, sm.floor); if (!m || !m.rows || sm.mode === 'site' && !(+state.saved > 0)) return m && m.rows ? { n: m.rows.n, row: 0, per: depositTarget() / m.rows.n, toRow: depositTarget() / m.rows.n, focus: !!m.focus, floor: sm.floor, p: 0 } : null;

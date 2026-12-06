@@ -31,13 +31,25 @@ function hbUseMonthly(v){state.monthly=Math.max(0,Math.round(v));save();updateUI
 function hbRenderLevels(){
   var el=document.getElementById('hb-levels');if(!el)return;
   var cur=hbLevel(),view=hbView();
-  var te=document.getElementById('hb-title-em');if(te)te.textContent=view===2?'equity':'new home';   // owner, 1 Dec 2026: "Let's build your new home" at Level 1, "... equity" at Level 2
   el.innerHTML=HB_LEVELS.map(function(l){
     var cls='hb-lv'+(l.n===view?' on':'')+(l.n<cur?' done':'')+(l.n>cur?' lock':'');
     if(l.n>=3)return '<button class="hb-lv lock" onclick="hbSetView(3)" title="'+HB_L3_LOCKED+'"><span>'+hbLvIc('vi-rocket',1)+'</span>Level 3\u00a0· '+l.name+' <span class="hb-own-pro">PRO</span></button>';   // locked for everyone (owner, 1 Nov)
     return '<button class="'+cls+'" onclick="hbSetView('+l.n+')" title="'+(l.n>cur?'Locked: finish Level '+(l.n-1):'')+'"><span>'+hbLvIc(l.ic,l.n>cur)+'</span>Level '+l.n+'\u00a0· '+l.name+(l.n<cur?' <b><svg class="vi-ic g" role="img" aria-label="Done"><use href="#vi-check"/></svg></b>':'')+'</button>';
   }).join('');
+  hbLvCarousel(true);
 }
+// v0.97 (owner, 2 and 6 Dec 2026): under 600 px the Level pills are a one-line swipe row. The selected pill is brought whole into view, the next one
+// is cut off, and a chevron shows only on a side with more to scroll. The chevrons are indicators (no taps); a swipe only pans, a tap still selects.
+function hbLvCarousel(center){
+  var el=document.getElementById('hb-levels');if(!el)return;
+  var wrap=el.parentNode,l=wrap.querySelector('.hb-lv-chev.l'),r=wrap.querySelector('.hb-lv-chev.r');
+  if(center){var on=el.querySelector('.hb-lv.on');if(on&&el.scrollWidth>el.clientWidth+4)el.scrollLeft=Math.max(0,on.offsetLeft-el.offsetLeft-12);}
+  var more=el.scrollWidth>el.clientWidth+4;
+  if(l)l.classList.toggle('show',more&&el.scrollLeft>3);
+  if(r)r.classList.toggle('show',more&&el.scrollLeft+el.clientWidth<el.scrollWidth-4);
+}
+document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('hb-levels');if(!el)return;el.addEventListener('scroll',function(){hbLvCarousel(false);},{passive:true});if(window.ResizeObserver)new ResizeObserver(function(){hbLvCarousel(true);}).observe(el);});   // the observer also fires when the House tab is first shown
+window.addEventListener('resize',function(){hbLvCarousel(true);});
 // which brick row the deposit has reached (3D engine only): row n of N, £ per row, £ left to finish the row you are on
 function hbRowStats(){
   var sm = hbSceneMode(), m = hb3dModelIfReady(sm.type, sm.floor); if (!m || !m.rows || sm.mode === 'site' && !(+state.saved > 0)) return m && m.rows ? { n: m.rows.n, row: 0, per: depositTarget() / m.rows.n, toRow: depositTarget() / m.rows.n, focus: !!m.focus, floor: sm.floor, p: 0 } : null;
