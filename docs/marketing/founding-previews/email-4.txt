@@ -1,0 +1,32 @@
+Subject: The questions I would ask
+Preview: Bank logins, your data, and who is behind this.
+Sent: day 9
+
+Vault-It
+Get out of the red and into your home.
+
+Hi there,
+
+If I were you, I would want to know a few things before putting money in. Here they are, with straight answers.
+
+Does it need my bank login? No. You type the numbers in yourself.
+
+Where does my data live? In your Vault-It account, on servers in Frankfurt. It is not end-to-end encrypted, and I will not tell you otherwise. You can download all of it or delete it any time.
+
+Who sees my card? Stripe. Vault-It never sees or stores your card number.
+
+Is this financial advice? No. Vault-It helps you track and plan. Forecasts are estimates from what you enter. Speak to a regulated adviser before big money decisions.
+
+Who is behind it? Me. I run Vault-It Ltd in Lincoln. I built Vault-It because I wanted to see what I was working towards, and exactly how much I needed to put in to lay one more brick.
+
+Our privacy notice lists every outside service the app talks to: vault-it.co/privacy.
+
+Open Vault-It: https://app.vault-it.co/?utm_source=email&utm_medium=email&utm_campaign=founding&utm_content=e4
+
+Pete
+
+--
+Not regulated by the FCA. Not financial advice.
+Vault-It Ltd, company 17616791, 116 Cannon Street, Lincoln LN2 5EF. hello@vault-it.co
+You are getting this because you joined the Vault-It beta list and ticked the box for news and offers.
+Unsubscribe: https://vault-it.co/sign-up/unsubscribe?u=EXAMPLE-ID&s=EXAMPLE-SIGNATURE

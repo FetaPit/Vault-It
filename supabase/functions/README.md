@@ -285,3 +285,10 @@ Until then the app answers from the FAQ list only, and unanswered questions stil
 but without the instant e-mail.
 
 Tests: `tests/test_help_server.js` (both functions, with stubs), `tests/test_help_centre.js` (the app).
+
+## Founding Member sequence (founding-sequence)
+
+The five Founding Member emails (owner, 6 Dec 2026 pick "Email engine live"), from `Pete at Vault-It <hello@vault-it.co>` through the shared mail adapter. Database side: migration 022 (written, not applied). Full description, rules and the ordered live steps: `docs/FOUNDING_SEQUENCE.md`.
+
+- `POST` with header `x-sequence-key` (constant-time check against `FOUNDING_SEQUENCE_KEY`) is the daily run from pg_cron (`docs/FOUNDING_SEQUENCE_DEPLOY.sql`); `?dry=1` sends and records nothing. Only confirmed, consenting list members; once each; weekdays; claimed in the database before each send.
+- Secrets: `FOUNDING_SEQUENCE_KEY`, `FOUNDING_SEQUENCE_STEPS` (emails that are on, e.g. `1,2,4,5`; empty = nothing sends), `PIN_PEPPER` (read only, signs unsubscribe links), the mail key. Deploy with `--no-verify-jwt`. Apply 022 first.

@@ -1,5 +1,7 @@
 # Founding Member email sequence: five emails (DRAFT)
 
+> **Updated 6 Dec 2026 with the owner's decisions** (plan name "Founding Member"; the beta ends 22 February 2027, 21 February is the last day at beta prices; no live counter; footer "Vault-It Ltd, company 17616791, 116 Cannon Street, Lincoln LN2 5EF"). **The sendable copy now lives in `supabase/functions/founding-sequence/email.ts`** and is built, tested and rendered in `docs/marketing/founding-previews/`; how it sends: `docs/FOUNDING_SEQUENCE.md`. The text below is the original draft; where it differs (beta dates, `{{places_left}}`, the PT Live Design footer, "Lifetime licence" worries), the code and the previews win.
+
 **Draft for the owner's approval. Nothing is sent, scheduled or loaded into Resend or Kit.** Written 6 Dec 2026 for queue item 26.001.35 and the social lead funnel (`the UTM scheme (docs/marketing/UTM.md on the marketing branches)`). Voice follows `welcome-email.html` and `tester-card-wall-note.md`: first person, plain, short.
 
 ## Before it goes (owner)

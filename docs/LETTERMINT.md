@@ -9,21 +9,25 @@ Owner, 29 Nov 2026, on a developer's advice: "Use Letter mint instead of resend"
 - The privacy notice names the provider in use through `VI_MAIL_PROVIDER` in `src/app/shell/legal.js` (value `'resend'` today). `tests/test_beta_client.js` checks the notice names that company and not the other.
 - Tests: `tests/test_mail_adapter.js` (both providers, mocked HTTP), plus the existing function tests and `test_beta_client`.
 
-## Not confirmed (this session could not open lettermint.co)
-The session's network blocked `lettermint.co` and `docs.lettermint.co`, so the details below come from search results quoting Lettermint's docs. Check each against the dashboard and `lettermint.co/docs/api-reference/sending/send` before the first live send:
-- Send endpoint `POST https://api.lettermint.co/v1/send`, token in header `x-lettermint-token` (a project "Sending API" token). Seen in the docs.
-- Body fields `from`, `to`, `subject`, `html`, `text`, `headers`. `to` as an array and `reply_to` as an array are my reading; **unconfirmed**.
-- Success is HTTP 202 with a message id. **Unconfirmed.** The adapter treats any 2xx as sent.
-- Custom headers such as `List-Unsubscribe` and `List-Unsubscribe-Post` are passed through. **Unconfirmed.** Check "Show original" on a sign-up confirmation after the switch.
-- Free plan size, prices and where Lettermint stores data (I believe the EU, **unconfirmed**; needed for the privacy notice and the DPA).
+## Checked against Lettermint's own pages (29 Nov 2026)
+Read from lettermint.co/docs (send API and OpenAPI file, domains, SPF), /pricing and /dpa. The adapter matches all of it, so no code change was needed:
+- `POST https://api.lettermint.co/v1/send`, header `x-lettermint-token` with a **project** token (a team token is refused).
+- Required: `from`, `to` (array), `subject`. Optional: `html`, `text`, `reply_to` (array), `headers` (object of strings), `tag`, `metadata`. Success is **202** with `{"message_id","status":"pending"}`. Errors: 401 bad token, 422 validation, 429 rate limited (`Retry-After`), 500.
+- An optional `Idempotency-Key` header makes a repeat send within 24 hours return the first result. Not used yet: the functions do not retry a send.
+- Data: Lettermint says it processes and stores e-mail data only in the EU. Its data processing agreement (updated 9 Oct 2026) applies to every customer automatically and is countersigned on request (legal@lettermint.co). Message data is kept 28 days. Its sub-processor list (lettermint.co/subprocessors) was not read: owner to read it.
+- Lettermint is quoted in euros; Resend in dollars.
+
+**Still unconfirmed (check with the first real send):**
+- `List-Unsubscribe` and `List-Unsubscribe-Post`. Lettermint passes any custom header through, but its docs do not name these two. Send a beta-list confirmation to a Gmail address and check "Show original" for the header.
+- The exact DKIM target values and the DMARC wording: Lettermint shows them in its dashboard once the domain is added.
 
 ## DNS records to add in Cloudflare (you do this, in Lettermint first)
-Add `vault-it.co` in Lettermint (Domains). It shows the exact values; copy them from there. Expect three things (names from Lettermint's docs, values come from the dashboard):
-1. **DKIM**: two records, selectors `lm1` and `lm2` (`lm1._domainkey`, `lm2._domainkey`). Keep both: Lettermint rotates between them.
-2. **Return path** (this also does SPF): a CNAME on a sub-domain such as `lm-bounces` pointing to `bounces.lmta.net`. No `include:` is needed in the apex SPF record, so leave the Cloudflare Email Routing SPF alone.
-3. **DMARC**: `_dmarc` already exists (`v=DMARC1; p=none;`, see `docs/CUTOVER.md`). Keep it. Tighten later, once reports are clean.
+Add `vault-it.co` in Lettermint (Domains), open its DNS page and copy the values from there. Lettermint recommends a sending sub-domain such as `mail.vault-it.co`; the root domain also works here, because none of its three names clash with the Email Routing records. Expect:
+1. **DKIM**: two CNAME records, `lm1._domainkey` and `lm2._domainkey`. Keep both: Lettermint rotates between them.
+2. **Return path (also does SPF)**: CNAME `lm-bounces` pointing to `bounces.lmta.net`. No `include:` is needed in the apex SPF record, so leave the Email Routing SPF alone.
+3. **DMARC**: `_dmarc` already exists (`v=DMARC1; p=none;`, `docs/CUTOVER.md`). Keep it. Lettermint only blocks verification if DMARC says `aspf=s`; ours has no `aspf`, so it passes. If the dashboard shows "Needs update", change `aspf=s` to `aspf=r`.
 
-In Cloudflare set every CNAME to **DNS only** (grey cloud). Resend's records (`resend._domainkey`, `send`, `rsend-euw1`) can stay until the rollback window ends; they do not clash. Then press Verify in Lettermint and wait for the domain to show verified.
+Every CNAME must be **DNS only** (grey cloud), not Proxied. Resend's records (`resend._domainkey`, `send`, `rsend-euw1`) stay until the rollback window ends. Then press "Verify all" in Lettermint; DNS can take minutes, up to 48 hours. Check from a terminal: `dig CNAME lm-bounces.vault-it.co +short` should print `bounces.lmta.net.`
 
 ## Secrets (you set these in Supabase, never in chat or code)
 - `LETTERMINT_API_TOKEN`: the project's Sending API token from Lettermint.
@@ -44,13 +48,15 @@ Never touch `PIN_PEPPER`.
 ## Rollback
 Delete the `MAIL_PROVIDER` secret (or set it to `resend`): the next send uses Resend again, no deploy needed, as long as `RESEND_API_KEY` is still set. Then set `VI_MAIL_PROVIDER` back to `'resend'` and release so the notice matches. If sign-in e-mails fail, the app already falls back to Supabase's own mailer for codes.
 
-## Free tier and cost (estimates; confirm on the pricing pages)
-Sending volume assumed: about 4 sign-in codes a user a month plus one beta-list e-mail. It is a guess, not a measurement; replace it with real counts from the function logs.
+## Free tier and cost (Lettermint prices from its pricing page, 29 Nov 2026, in euros)
+Lettermint: Free is 300 e-mails a month, a hard cap, one domain. Starter is 10,000 for EUR 10, 50,000 for EUR 40; overage EUR 1.50 per 1,000 (Growth and Pro cost a little more and add domains and features). Paid plans pause at a spend limit you set instead of billing overage. Resend's figures (free 100 a day and 3,000 a month, paid from about USD 20) are from earlier repo notes and **not re-checked** today.
 
-| Users | E-mails a month | Resend (as in the repo notes: free 100 a day, 3,000 a month) | Lettermint (free Developer plan about 300 a month, paid tiers from 10,000 a month; **prices unconfirmed**) |
+Volume assumed: about 4 sign-in codes a user a month plus one beta-list e-mail. A guess, not a measurement; replace it with real counts from the function logs.
+
+| Users | E-mails a month | Lettermint plan | Lettermint cost |
 | --- | --- | --- | --- |
-| 100 | about 500 | free tier is enough | over the free 300, so a paid tier is needed |
-| 1,000 | about 5,000 | paid plan (the daily cap would bite on a busy launch day) | first paid tier (10,000) |
-| 10,000 | about 50,000 | larger paid plan | paid tier above 10,000 |
+| 100 | about 500 | over the free 300, so Starter 10k | EUR 10 a month |
+| 1,000 | about 5,000 | Starter 10k | EUR 10 a month |
+| 10,000 | about 50,000 | Starter 50k | EUR 40 a month |
 
-So Lettermint is not cheaper at 100 users, because Resend's free tier is bigger. The reasons to move are EU data handling and your developer's advice, not price. Re-check both vendors with the `stack-limits` skill when it exists.
+Resend's free tier is bigger, so Lettermint is not cheaper at 100 users. The reasons to move are EU-only e-mail processing and your developer's advice. Re-check both vendors with the `stack-limits` skill.
