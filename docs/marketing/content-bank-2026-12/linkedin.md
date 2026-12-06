@@ -3,7 +3,7 @@
 Two voices. Founder posts are Pete's, from his own profile: short, plain, honest about what is unfinished. Page posts are from "Vault-It.co". Shared lines, link rule and screen IDs: `00-FACTS-AND-RULES.md`. Dates, times, slugs: `CALENDAR.md`.
 LinkedIn links are clickable: put the per-post URL as the last line of the post, or in the first comment if the owner prefers (decision for him; the draft shows it in the post).
 Page set-up (owner does it): custom call to action button "Join the beta list" pointing to `https://vault-it.co/li`.
-Product posts carry the FCA line. No hashtags beyond three. No broetry, no "it's not X, it's Y".
+Audience is adults (18+). Product posts carry the FCA line. No hashtags beyond three. No broetry, no "it's not X, it's Y".
 
 ---
 
@@ -23,7 +23,7 @@ https://vault-it.co/li?utm_content=20261208-vault-it-ltd
 
 Not regulated by the FCA. Not financial advice.
 ```
-Facts: incorporation date from the queue (3 Dec 2026, owner). Company number is public but left out; add it only if Pete wants.
+ASK D4: the landing page footer still names PT Live Design; align it first or accept the mismatch. Facts: incorporation date from the queue (3 Dec 2026, owner). Company number is public but left out; add it only if Pete wants.
 Compliance: no customer counts, no investor or funding claims, no PT Live Design mention, FCA line.
 
 ---
@@ -120,7 +120,7 @@ FOUNDER. Waits on D1. Exact wording must match the page it lands on.
 ```
 Why I'm offering a Founding Member licence.
 
-Founding Member is a one-payment licence for Vault-It, with the Pioneer features. It's for people who'd like to back the product early. It is not an investment: no shares, no return.
+Founding Member is a one-payment licence for Vault-It, with the Pioneer features. It's for people who want the Pioneer features without a subscription. It is not an investment: no shares, no return.
 
 The number of places is capped, and the cap is enforced by Stripe, not by me. The page has the details.
 
@@ -141,7 +141,7 @@ Slug `20261231-first-on-the-map` · URL (first comment) `https://vault-it.co/li?
 When you sit down to sort your money, what do you look at first?
 ```
 Poll options (30 characters each at most): `My savings` · `What I owe` · `My house deposit` · `My net worth`
-First comment: "Thanks for voting. I'm building Vault-It around the answer. Beta list: [link]" + FCA line.
+First comment: "Thanks for voting. I'm building Vault-It around the answer. Beta list: https://vault-it.co/li?utm_content=20261231-first-on-the-map" + FCA line.
 Compliance: general preference poll; no personal data collected by Vault-It.
 
 ---
@@ -152,7 +152,7 @@ Slug `20270105-your-data` · URL `https://vault-it.co/li?utm_content=20270105-yo
 ```
 You type your numbers into Vault-It. You can download them, or delete your account and everything in it, yourself in Settings.
 
-No bank login. No selling your data. No ad trackers on our pages.
+No bank login. No selling your data. No ad trackers on our sign-up pages.
 
 Beta list (30 days free, then the plan you choose, terms and prices on the page):
 https://vault-it.co/li?utm_content=20270105-your-data

@@ -17,8 +17,8 @@ Link rule and `utm_content` format: `00-FACTS-AND-RULES.md`. Full URL for a row 
 | Tue 15 Dec | 08:00 | LI | LI-03 | Founder text post | 20261215-build-notes | Build in public | draft |
 | Wed 16 Dec | 19:00 | IG | IG-04 | Reel | 20261216-no-bank-login | No bank login | draft |
 | Thu 17 Dec | 08:00 | LI | LI-04 | Document carousel, 6 pages | 20261217-debt-to-keys | Debt to keys | draft |
-| Thu 17 Dec | 19:30 | TT | TT-03 | Video (from IG-04) | 20261217-tt-no-bank-login | No bank login | draft |
 | Thu 17 Dec | 19:00 | IG | ST-02 | Stories, question box | 20261217-story-questions | Build in public | draft |
+| Thu 17 Dec | 19:30 | TT | TT-03 | Video (from IG-04) | 20261217-tt-no-bank-login | No bank login | draft |
 | Fri 18 Dec | 18:30 | IG | IG-05 | Carousel, 7 slides | 20261218-snowball-avalanche | Debt to keys | draft |
 | Sat 19 Dec | 11:00 | TT | TT-04 | Video (from IG-05) | 20261219-tt-snowball-avalanche | Debt to keys | draft |
 | Sun 20 Dec | 10:00 | IG | IG-06 | Reel | 20261220-night-daylight | House that builds | draft |

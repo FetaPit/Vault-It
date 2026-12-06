@@ -1,6 +1,6 @@
 # Instagram: 11 posts and 3 story sets (draft)
 
-Shared lines, link rule, screen IDs (S1 to S11) and the terms line (T): `00-FACTS-AND-RULES.md`. Dates, times and slugs: `CALENDAR.md`.
+Audience is adults (18+); never boost or target under-18s. Shared lines, link rule, screen IDs (S1 to S11) and the terms line (T): `00-FACTS-AND-RULES.md`. Dates, times and slugs: `CALENDAR.md`.
 Captions end with the FCA line where money is discussed. Instagram links are not clickable in captions, so every CTA says "Link in bio". Per-post URL is for a story link sticker or the bio swap.
 Each draft ends with its own `Compliance:` self-check; the independent verdicts are in `COMPLIANCE.md`.
 
@@ -39,7 +39,7 @@ Compliance: no promise, no price, FCA line present, real screens, trial describe
 ---
 
 ## IG-02 · Fri 11 Dec · Carousel, 7 slides · one map
-Slug `20261211-one-map` · Screens S1, S3, S4, S5, S6 · 1080x1350
+Slug `20261211-one-map` · URL `https://vault-it.co/ig?utm_content=20261211-one-map` · Screens S1, S3, S4, S5, S6 · 1080x1350
 
 **Hooks (slide 1)**
 1. "Your money lives in too many places."
@@ -59,7 +59,7 @@ Slug `20261211-one-map` · Screens S1, S3, S4, S5, S6 · 1080x1350
 ```
 One map for your debts, savings, house deposit and net worth.
 
-You type the numbers in, so nothing is connected to your bank. Everything on these slides is the real app on sample figures.
+You type the numbers in, so nothing is connected to your bank. The app screens on these slides are the real app on sample figures.
 
 Join the beta list, link in bio. 30 days free, then the plan you choose. Terms and prices are on the page.
 
@@ -72,7 +72,7 @@ Compliance: describes the tool, not a result; sample figures labelled.
 ---
 
 ## IG-03 · Sun 13 Dec · Carousel, 6 slides · how the house builds
-Slug `20261213-bricks-explained` · Screens S2, S11 · 1080x1350
+Slug `20261213-bricks-explained` · URL `https://vault-it.co/ig?utm_content=20261213-bricks-explained` · Screens S2, S11 · 1080x1350
 
 **Hooks** 1. "How does a house build from your savings?" 2. "What a brick means in Vault-It." 3. "Pick a house. Set a target. Start saving."
 
@@ -82,7 +82,7 @@ Slug `20261213-bricks-explained` · Screens S2, S11 · 1080x1350
 3. S2: "Pick a house type. Terraced, semi, detached, flat and more."
 4. S2 mid-build: "Each pound you add towards the deposit becomes bricks."
 5. S2 fuller: "The house fills in as the deposit grows."
-6. "Free to look around in the sample. Join the beta list, link in bio." + terms line T in small text + FCA line.
+6. "Join the beta list, link in bio." + terms line T in small text + FCA line.
 
 **Caption**
 ```
@@ -96,13 +96,12 @@ Sample figures. Not regulated by the FCA. Not financial advice.
 
 #firsttimebuyer #housedeposit #savingmoney #ukpersonalfinance
 ```
-Check at capture: slide 6 says "the sample" only if vault-it.co/demo-a is live and needs no account. If not, drop that sentence.
 Compliance: no outcome promise ("builds as you save", not "you will buy").
 
 ---
 
 ## IG-04 · Wed 16 Dec · Reel · no bank login
-Slug `20261216-no-bank-login` · Screens S11, S1 · 18 s
+Slug `20261216-no-bank-login` · URL `https://vault-it.co/ig?utm_content=20261216-no-bank-login` · Screens S11, S1 · 18 s
 
 **Hooks** 1. "No bank login. Really." 2. "You don't have to connect your bank." 3. "Type it in. Keep it yours."
 
@@ -127,7 +126,7 @@ Sample figures. Not regulated by the FCA. Not financial advice.
 ---
 
 ## IG-05 · Fri 18 Dec · Carousel, 7 slides · snowball or avalanche
-Slug `20261218-snowball-avalanche` · Screens S4 · 1080x1350
+Slug `20261218-snowball-avalanche` · URL `https://vault-it.co/ig?utm_content=20261218-snowball-avalanche` · Screens S4 · 1080x1350
 Explains two common ways to order debt payments. It does not say which one to use.
 
 **Hooks** 1. "Snowball or avalanche? Two ways to order your debts." 2. "Two ways people order their debt payments." 3. "You choose the order. Here's what the two methods mean."
@@ -135,7 +134,7 @@ Explains two common ways to order debt payments. It does not say which one to us
 **Slides**
 1. Hook 1.
 2. "Snowball: smallest balance first." One line on why people like it: "Quick, visible wins."
-3. "Avalanche: highest interest rate first." One line: "Usually less interest over time."
+3. "Avalanche: highest interest rate first." One line: "Can mean less interest paid overall."
 4. "Neither is right for everyone." Text: "It depends on your debts and how you feel about them."
 5. S4: "In Vault-It you choose the order, and the map shows what it looks like."
 6. S4: "A projected debt-free date, based on the numbers you type in." Label: Sample figures.
@@ -160,7 +159,7 @@ Compliance: general explanation, no personal recommendation, no "you should", si
 ---
 
 ## IG-06 · Sun 20 Dec · Reel · Night and Daylight
-Slug `20261220-night-daylight` · Screens S9, S2 · 15 s
+Slug `20261220-night-daylight` · URL `https://vault-it.co/ig?utm_content=20261220-night-daylight` · Screens S9, S2 · 15 s
 
 **Hooks** 1. "Same house. Night or Daylight." 2. "Your money app, in two moods." 3. "Dark mode people, this one's for you."
 
@@ -185,9 +184,9 @@ Compliance: no claim beyond the screens.
 ---
 
 ## IG-07 · Wed 23 Dec · Carousel, 8 slides · tab by tab
-Slug `20261223-tabs-tour` · Screens S1, S3, S2, S5, S4, S6 · 1080x1350
+Slug `20261223-tabs-tour` · URL `https://vault-it.co/ig?utm_content=20261223-tabs-tour` · Screens S1, S3, S2, S5, S4, S6 · 1080x1350
 
-**Hooks** 1. "What's inside Vault-It, tab by tab." 2. "Six tabs. One map." 3. "A quick tour, no login needed."
+**Hooks** 1. "What's inside Vault-It, tab by tab." 2. "Six tabs. One map." 3. "A quick tour, no bank login."
 
 **Slides** (one line each, the real tab name and its screen)
 1. Hook 1.
@@ -215,7 +214,7 @@ Compliance: tab descriptions copied from the live page. Crypto and shares named 
 ---
 
 ## IG-08 · Sun 27 Dec · Reel · founder, why I built it
-Slug `20261227-why-i-built-it` · FOUNDER: Pete records this. 25 s, 9:16, captions burned in
+Slug `20261227-why-i-built-it` · URL `https://vault-it.co/ig?utm_content=20261227-why-i-built-it` · FOUNDER: Pete records this. 25 s, 9:16, captions burned in
 
 **Hooks** 1. "I'm Pete. This is why I'm building Vault-It." 2. "I got tired of money living in six places." 3. "Here's what I'm building, and what isn't done yet."
 
@@ -242,23 +241,23 @@ Compliance: no invented story; founder reason is MISSING and Pete's to write.
 ---
 
 ## IG-09 · Wed 30 Dec · Carousel, 6 slides · Founding Member · `HOLD-FM`
-Slug `20261230-founding-member` · Screens S8, S2 · waits for decision D1 in the plan
+Slug `20261230-founding-member` · URL `https://vault-it.co/ig?utm_content=20261230-founding-member` · Screens S8, S2 · waits for decision D1 in the plan
 
 **Hooks** 1. "What Founding Member means." 2. "One payment instead of a subscription." 3. "A capped number of places. Here's how it works."
 
 **Slides**
 1. Hook 1.
 2. "Founding Member is a one-payment licence, with the Pioneer features."
-3. S2: "Pioneer features include the Entrepreneur tab and your own house design. House builder level 3 is coming." (Match the live product text; check at capture.)
+3. S2: "Pioneer features include the Entrepreneur tab. House builder level 3 is coming." (Match the live product text; check at capture.)
 4. "It is not an investment and gives no shares or return."
 5. "The number of places is capped. The page shows the details." (No count, no "left".)
-6. "Join the beta list. Link in bio." + "You have a 14-day right to cancel. Details at checkout." + FCA line.
+6. "See the details on the page. Link in bio." + "You have a 14-day right to cancel. Details at checkout." + FCA line.
 
 **Caption**
 ```
 Founding Member is a one-payment licence for Vault-It, with the Pioneer features. It is not an investment, and it doesn't give you shares or any return.
 
-The number of places is capped, and the page has the details. Join the beta list, link in bio.
+The number of places is capped, and the page has the details. Link in bio.
 
 Not regulated by the FCA. Not financial advice.
 
@@ -270,7 +269,7 @@ Compliance: no "lifetime", no price, no "left", no urgency. The 14-day line stat
 ---
 
 ## IG-10 · Fri 1 Jan · Reel · a fresh map
-Slug `20270101-fresh-map` · Screens S11, S1 · 18 s
+Slug `20270101-fresh-map` · URL `https://vault-it.co/ig?utm_content=20270101-fresh-map` · Screens S11, S1 · 18 s
 
 **Hooks** 1. "New year, blank map." 2. "Start the year knowing where you stand." 3. "No resolutions. Just your numbers on one screen."
 
@@ -294,16 +293,16 @@ Sample figures. Not regulated by the FCA. Not financial advice.
 ---
 
 ## IG-11 · Sun 3 Jan · Carousel, 6 slides · your data
-Slug `20270103-your-data` · Screens S7, S11 · 1080x1350
+Slug `20270103-your-data` · URL `https://vault-it.co/ig?utm_content=20270103-your-data` · Screens S7, S11 · 1080x1350
 
-**Hooks** 1. "Your numbers stay yours." 2. "How Vault-It handles your data." 3. "Download it. Delete it. Your call."
+**Hooks** 1. "Your numbers, your call." 2. "How Vault-It handles your data." 3. "Download it. Delete it."
 
 **Slides**
 1. Hook 1.
 2. "You type everything in. Vault-It never asks for your bank login."
 3. S7: "Download all your data in Settings, any time."
 4. S7: "Delete your account and everything in it, yourself, in Settings."
-5. "We don't sell your data, and our pages carry no ad trackers." (Taken from the live page. Re-check against the privacy notice at capture.)
+5. "We don't sell your data, and our sign-up pages carry no ad trackers." (Taken from the live page. Re-check against the privacy notice at capture.)
 6. "Join the beta list. Link in bio." + T + FCA line.
 
 **Caption**
@@ -314,7 +313,7 @@ Join the beta list, link in bio. 30 days free, then the plan you choose. Terms a
 
 Not regulated by the FCA. Not financial advice.
 
-#dataprivacy #ukpersonalfinance #budgeting
+#ukpersonalfinance #budgeting
 ```
 Do not add "encrypted" or "secure": the page says not end-to-end encrypted. If the owner wants a hosting line, use the live page's: "held by Supabase in Frankfurt, encrypted in transit and at rest, not end-to-end encrypted."
 **Reuse** TT-11, LI-08.
@@ -327,15 +326,15 @@ Do not add "encrypted" or "secure": the page says not end-to-end encrypted. If t
 Slug `20261208-story-intro` · URL `https://vault-it.co/ig?utm_content=20261208-story-intro`
 1. S2 clip. Text: "This house is made of savings." Sticker: none.
 2. S1. Text: "Debts, savings, deposit. One map. You type the numbers in."
-3. Text: "What would you put on your map first?" Poll sticker: "Savings" / "Debts". Link sticker: "Join the beta list". FCA line small.
+3. Text: "What would you put on your map first?" Poll sticker: "Savings" / "Debts". Link sticker: "Join the beta list". Small text: "30 days free, then the plan you choose. Terms and prices on the page." FCA line small.
 Compliance: poll is a general preference, no data collection beyond Instagram's own.
 
 ### ST-02 · Thu 17 Dec · question box, 2 frames
 Slug `20261217-story-questions`
-1. Text: "Ask me anything about Vault-It." Question box sticker.
+1. Text: "Ask me anything about Vault-It." Question box sticker. FCA line small. Rule: Pete's replies never recommend a debt order, a product or what anyone should do with their money; he points to MoneyHelper instead.
 2. Text: "I'll answer the best ones here this week." (Pete answers by hand. Replies are drafted by `community-manager`, pasted by Pete, never auto-sent.)
 
 ### ST-03 · Mon 4 Jan · poll, 2 frames
 Slug `20270104-story-poll`
 1. S2 clip. Text: "Which house would you build first?" Poll: "Terraced" / "Detached".
-2. Link sticker: "Join the beta list". FCA line small.
+2. Link sticker: "Join the beta list". Small text: "30 days free, then the plan you choose. Terms and prices on the page." FCA line small.
