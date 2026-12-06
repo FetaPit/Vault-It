@@ -37,7 +37,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
   const body = await p.evaluate(() => document.body.innerText);
   ok(/Not regulated by the FCA\. Not financial advice\./i.test(body), 'the FCA line is on the page');
-  ok(/Vault-It, published by PT Live Design/.test(body) && !/incorporation submitted/.test(body), 'one owner entity: Vault-It, published by PT Live Design (owner, 8 Nov)');
+  ok(/Vault-It Ltd, company 17616791, incorporated 3 Dec 2026/.test(body) && !/published by PT Live Design/i.test(body) && !/incorporation submitted/.test(body), 'one owner entity: Vault-It Ltd, company 17616791, incorporated 3 Dec 2026 (owner, 6 Dec)');
   ok(!/—/.test(body) && !/—/.test(fs.readFileSync(path.join(ROOT, 'site/pitch-eligent/answers.html'), 'utf8')), 'no em dashes');
   { const html = fs.readFileSync(path.join(ROOT, 'site/pitch-eligent/answers.html'), 'utf8');
     const hosts = [...html.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].map((m) => m[1]).filter((h, i, a) => a.indexOf(h) === i).sort();
@@ -57,7 +57,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
     const pct = uf.map((x) => x[0]).join('/'), sum = uf.reduce((s, x) => s + +(x[1].match(/£([\d,]+)/) || [0, '0'])[1].replace(/,/g, ''), 0);
     ok(pct === '35/20/15/15/15' && sum === 250000, 'use of funds 35/20/15/15/15 adds to £250,000: ' + pct + ' = £' + sum);
     ok(/partner white label and Vault-It integration/.test(uf[0][1]) && /FCA regulation and compliance/.test(uf[0][1]) && /Barbican Creative Hub studio/.test(uf[0][1]), 'Build it names white label, Vault-It integration and FCA regulation and compliance (owner, 8 Nov)'); }
-  { const f = await txt(p, 'founders'); ok(/Pete Thickett/.test(f) && /Solo founder today/.test(f) && /15 to 20% equity/.test(f) && /Operations.focused technical co.founder/.test(f) && !/25%/.test(f) && /two seats open/i.test(f) && ['David Amor', 'Malcolm McPhee', 'Rita Fortes', 'Chris Gueffier'].every((x) => f.includes(x)), 'founders: one today, two seats, the technical co-founder at 15 to 20%, the four advisers the owner named'); }
+  { const f = await txt(p, 'founders'); ok(/Pete Thickett/.test(f) && /Solo founder today/.test(f) && /15 to 20% equity/.test(f) && /Operations.focused technical co.founder/.test(f) && !/25%/.test(f) && /two seats open/i.test(f) && ['David Amor', 'Rita Fortes', 'Chris Gueffier'].every((x) => f.includes(x)) && !/McPhee/.test(f), 'founders: one today, two seats, the technical co-founder at 15 to 20%, the three advisers the owner still names, no Malcolm McPhee'); }
   { const imgs = await p.evaluate(() => [...document.querySelectorAll('img')].map((i) => ({ src: i.getAttribute('src'), ok: i.complete && i.naturalWidth > 0 })));
     ok(imgs.length >= 4 && imgs.every((i) => i.ok), 'every image on the page loads: ' + JSON.stringify(imgs.filter((i) => !i.ok)));
     const k = await p.evaluate(() => ['gap', 'solution', 'features', 'evidence'].map((id) => document.querySelector('#' + id + ' p').textContent));
