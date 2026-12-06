@@ -16,6 +16,7 @@
 .nw-more-btns button[aria-expanded="true"] .nw-more-chev{transform:rotate(180deg)}
 .nw-more-btns button:hover{color:var(--text)}.nw-more-btns button[aria-expanded="true"]:hover{color:var(--teal)}
 .nw-more-btns button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.nw-more-btns button{position:relative;z-index:1}.nw-more-btns button::after{content:'';position:absolute;top:-9px;bottom:-11px;left:-1px;right:-1px}   /* v0.97 item 4c: the 28 px pills get a 44 px tall tap area, mostly below (the legend pill sits just above); the look is unchanged */
 @media (prefers-reduced-motion:reduce){.nw-more-btns button .nw-more-chev{transition:none}}
 @media (max-width:420px){.nw-more .nw-more-btns{gap:4px}.nw-more-btns button{letter-spacing:.04em;padding:0 6px 0 5px}}   /* one row at 390 with the real Chakra Petch loaded (Pedro review 2) */
 .nw-more-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}

@@ -1,4 +1,4 @@
-// v0.97 (Pedro, v0.96 review nit c): the 18 px red X and the 32 px pills have a hit area of at least 44 x 44 px without changing how they look.
+// v0.97 (Pedro, v0.96 review nit c): the 18 px red X and the 32 px pills (and the 28 px History, Goals and Snapshots pills, added 6 Dec) have a hit area of at least 44 x 44 px without changing how they look.
 // Run: node tests/test_v097_hit_areas.js
 const vi = require('./lib/vi');
 const routeThree = require('./three_route');
@@ -34,7 +34,7 @@ function PROBE([sel]) {
       ok(r.found && r.miss <= 1 && r.w === 18 && r.h === 18 && r.hitW >= 44 && r.hitH >= 44, t + sub + ': red X looks 18 x 18 with a 44 px hit area (' + JSON.stringify(r) + '; one probe corner may fall in the tile\'s rounded corner)');
     }
     await p.evaluate(() => showTab('overview')); await p.waitForTimeout(1200);
-    for (const sel of ['#nw3d-fc', '#ov-cf-card .cf-open-btn', '.nw3d-legend-wrap summary']) {
+    for (const sel of ['#nw3d-fc', '#ov-cf-card .cf-open-btn', '.nw3d-legend-wrap summary', '.nw-more-btns button:nth-child(1)', '.nw-more-btns button:nth-child(2)', '.nw-more-btns button:nth-child(3)']) {
       const r = await p.evaluate(PROBE, [sel]);
       ok(r.found && r.miss === 0 && r.h <= 34 && r.hitH >= 44 && r.hitW >= 44, t + sel + ': pill keeps its look (' + r.h + ' px tall) with a 44 px hit area (' + JSON.stringify(r) + ')');
     }

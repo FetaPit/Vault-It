@@ -28,7 +28,7 @@
 @media(max-width:600px){#nw3d-hero-stage{height:min(88vw,340px)}#nw3d-trk-stage{height:min(92vw,360px)}}
 .nw3d-seg{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:visible;flex:none}   /* v0.97: visible so the 44 px tap area can reach past the pill; the ends round themselves below */
 .nw3d-seg button:first-child{border-radius:999px 0 0 999px}.nw3d-seg button:last-child{border-radius:0 999px 999px 0}.nw3d-seg button:only-child{border-radius:999px}
-.nw3d-seg button{position:relative}.nw3d-seg button::after{content:'';position:absolute;top:-7px;bottom:-7px;left:0;right:0}.nw3d-legend-wrap summary::before{content:'';position:absolute;top:-8px;bottom:-8px;left:-2px;right:-2px}   /* v0.97: 32 px pills get a 44 px tall tap area */
+.nw3d-seg button{position:relative}.nw3d-seg button::after{content:'';position:absolute;top:-7px;bottom:-7px;left:0;right:0}.nw3d-legend-wrap summary::before{content:'';position:absolute;top:-10px;bottom:-6px;left:-2px;right:-2px}   /* v0.97: 32 px pills get a 44 px tall tap area */
 .nw3d-legend-wrap summary{position:relative;z-index:2}
 .nw3d-seg button{font:700 max(.55rem,var(--vi-fs-2)) var(--font-display);letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:32px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .nw3d-seg button .vi-ic{width:14px;height:14px}
