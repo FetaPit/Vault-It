@@ -24,6 +24,7 @@ function showTab(id){
   if(id==='budget'){renderCashflow();}
   try{viNavReveal();}catch(e){}
   if(id==='house')setTimeout(redraw,30);
+  if(id==='house')setTimeout(function(){try{if(window.viMtgTourMaybe)viMtgTourMaybe();}catch(e){}},900);   // the Budget mortgage tour, once (help.js)
   if(id==='assets'){setTimeout(()=>{renderAlTab();var on=document.querySelector('#assets-page .subtab-panel.active');if(on&&on.id==='assets-cash')renderCashISO();else renderMetalsISO();},30);}
   if(id==='debt'){renderDebtTab();setTimeout(function(){drawDebtHistogram();drawDebtDonut();},80);}
   if(id==='biz'){renderBizTab();updateProGate();}

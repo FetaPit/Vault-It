@@ -87,10 +87,10 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
   ok(nums.fcDefault, 'Forecast is on by default (owner, 31 Oct)');
   ok(/Net worth/.test(nums.keyTxt) && /Debt/.test(nums.keyTxt) && /Monthly income/.test(nums.keyTxt) && nums.keySw >= 6, 'the progress key names its three colours, each with a 3D swatch (' + nums.keyTxt + ')');
   ok(nums.tag === nums.net && Math.abs(nums.sum - nums.net) < 1, 'scene tag = computeNetWorth (' + nums.tag + ') and the columns add up to it (' + nums.sum.toFixed(2) + ')');
-  ok(/cash,deposit,metals,inv,debt:loan,debt:credit,liabval,running/.test(nums.cols), 'asset classes in order, the debt columns right after the inventory cubes (owner, 31 Oct), then the rest (' + nums.cols + ')');
+  ok(/cash,deposit,metals,inv,debt:loan,debt:credit,liabval/.test(nums.cols) && !/running/.test(nums.cols), 'asset classes in order, the debt columns right after the inventory cubes (owner, 31 Oct), then the rest; no running-costs block below the line (owner, 29 Nov: a car is owned) (' + nums.cols + ')');
   ok(nums.cash && nums.cash.blocks === 6 && nums.cash.cubes === 4 && nums.unit === 1000, '£6,420 of cash = 6 £1,000 blocks + 4 £100 cubes (a fraction tops it)');
   ok(JSON.stringify(nums.ptsNw) === JSON.stringify(nums.trkNw) && JSON.stringify(nums.ptsDebt) === JSON.stringify(nums.trkDebt) && nums.todayNw === nums.net, '3D blocks show the graph\'s own points (' + nums.trkNw.join(', ') + '), today = net worth');
-  ok(nums.read.indexOf('Net worth £' + nums.net.toLocaleString('en-GB')) >= 0 && nums.tip.indexOf('net worth £' + nums.net.toLocaleString('en-GB')) >= 0, 'readouts under both 3D views say the same net worth');
+  ok(nums.read === '' && nums.tip.indexOf('net worth £' + nums.net.toLocaleString('en-GB')) >= 0, 'no Own/Owe/Net worth line under the scene (owner, 30 Nov: duplicate); the progress readout is screen-reader only and still says the net worth');
   // unit scales so the tallest column stays under about 14 blocks
   const big = await p.evaluate(() => { alState.cashAccounts[0].balance = 64200; drawChart(); const t = nw3d.hero.totals(); const r = { unit: t.unit, blocks: t.cols.cash.blocks, key: document.getElementById('nw3d-hero-key').textContent, tag: +document.getElementById('nw3d-hero-cv').dataset.net, net: Math.round(computeNetWorth()) }; alState.cashAccounts[0].balance = 6420; drawChart(); return r; });
   await p.evaluate(() => nw3d.setMain('3d', true)); await p.waitForTimeout(300);
@@ -102,8 +102,8 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
     const r = { cols, cards: t.cols['debt:credit'] && Math.round(t.cols['debt:credit'].v), loan: t.cols['debt:loan'] && Math.round(t.cols['debt:loan'].v), n: Object.keys(t.cols).filter(k => k.indexOf('debt') === 0).length, sw, legend: lg ? lg.textContent : '' };
     debtState.debts.pop(); drawChart(); return r; });
   ok(stk.n === 2 && stk.cards === 2800 && stk.loan === 3650, 'two cards share one column (£2,800) beside the loan column (£3,650), no third debt column (' + stk.cols + ')');
-  ok(stk.sw.length === 2 && stk.sw[0] !== stk.sw[1] && /Barclaycard £2,000/.test(stk.legend) && /Vanquis £800/.test(stk.legend), 'the legend shows both cards in their own colours (' + stk.sw.join(' | ') + ')');
-  // zoom: buttons, ctrl + wheel (trackpad pinch) and reset
+  ok(stk.sw.length === 2 && stk.sw[0] !== stk.sw[1] && !/Barclaycard|Vanquis/.test(stk.legend), 'the Key shows both cards as colours only, no card names (owner, 30 Nov) (' + stk.sw.join(' | ') + ')');
+  // zoom: buttons, ctrl + wheel (trackpad pinch) and reset (no button any more, owner 1 Dec 2026)
   const z0 = await p.evaluate(() => nw3d.hero.st.zoom);
   await tap(p, '#nw3d-hero-stage [data-z="in"]'); await tap(p, '#nw3d-hero-stage [data-z="in"]');
   const z1 = await p.evaluate(() => nw3d.hero.st.zoom);
@@ -111,7 +111,7 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
   const zb = await p.locator("#nw3d-hero-cv").boundingBox(); await p.mouse.move(zb.x + zb.width / 2, zb.y + zb.height / 2);
   await p.keyboard.down('Control'); await p.mouse.wheel(0, -400); await p.keyboard.up('Control'); await p.waitForTimeout(100);
   const z3 = await p.evaluate(() => nw3d.hero.st.zoom);
-  await tap(p, '#nw3d-hero-stage [data-z="reset"]'); const z4 = await p.evaluate(() => nw3d.hero.st.zoom);
+  await p.evaluate(() => nw3d.hero.reset()); const z4 = await p.evaluate(() => nw3d.hero.st.zoom);
   ok(Math.abs(z0 - 1.2) < 1e-9 && Math.abs(z1 - 1.2 * 1.5625) < 1e-6 && z2 < z1 && z3 > z2 && Math.abs(z4 - 1.2) < 1e-9, 'the scene rests 20% closer (owner, 31 Oct): zoom in twice (' + z1.toFixed(3) + '), out (' + z2.toFixed(3) + '), ctrl+wheel in (' + z3.toFixed(3) + '), reset to 1.2 (' + z4 + ')');
 
   // ── 3. Graph (the backup) and back: same numbers, the choice remembered ──
@@ -190,8 +190,9 @@ const hash = (id) => { const c = document.getElementById(id), d = c.getContext('
       ok(c.n >= 8 && c.out.length === 0, 'Daylight: the new text passes WCAG AA (' + c.n + ' checked) ' + c.out.join(' | '));
       const fca = await p.evaluate(() => { const e = document.querySelector('.vi-fca'); return !!(e && e.offsetParent && /Not regulated by the FCA\. Not financial advice\./.test(e.textContent)); });
       ok(fca, 'the FCA line is still visible');
-      const night = await p.evaluate(() => getComputedStyle(document.getElementById('nw3d-hero-stage')).getPropertyValue('--teal').trim());
-      ok(night.toUpperCase() === '#44C0B9', 'the 3D viewport keeps the Night look in Daylight (' + night + ')');
+      // v0.96 (owner, 29 Nov 2026, "Golden hour lite"): the net worth scene takes the house builder's Daylight stage and ink (was: Night in Daylight, 30 Oct)
+      const day = await p.evaluate(() => { const cs = getComputedStyle(document.getElementById('nw3d-hero-stage')); return { teal: cs.getPropertyValue('--teal').trim(), img: cs.backgroundImage }; });
+      ok(day.teal.toUpperCase() === '#185550' && /247, 228, 184/.test(day.img), 'the 3D viewport stands in the Daylight golden hour stage (' + day.teal + ')');
     }
     await p.context().close();
   }

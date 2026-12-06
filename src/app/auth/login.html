@@ -10,6 +10,8 @@
     <!-- Step 1: email -->
     <div id="auth-email-step" class="auth-step active">
       <!-- PIN offered later (owner, 10 Nov 2026): a first PIN needs a fresh sign-in (pin-auth), so "Set a PIN" on a later visit proves the email with a code first -->
+      <!-- The printed QR's free trial (owner, 28 Nov 2026): shown only when this tab arrived with a trial code (viQrTrialPaint) -->
+      <div id="auth-qr-trial" class="auth-qr-trial" hidden>30 days free, no card needed.</div>
       <div id="auth-pinlater-note" class="auth-pinlater" hidden>To set your PIN, first confirm it is you with a code we email you.</div>
       <div class="auth-intro">Track your net worth, clear your debt and build towards your house goal, all in one private vault.</div>
       <!-- Sign up or sign in with Google (owner, 5 Nov 2026): hidden until the Supabase Google provider is switched on (viGoogleCheck) -->

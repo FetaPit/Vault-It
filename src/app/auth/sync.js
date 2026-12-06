@@ -13,7 +13,7 @@ var _VAULT_KEYS = ['pos_ov1','pos_al1','pos_debt1','pos_biz1','pos_ach1',
   'vi_settings','vi_user','vi_debt','vi_ov'];
 // Paid status is not user data: it comes from the profile (the server, set by Stripe), never from the synced vault, so an old
 // vault row or a restored version cannot make an account paid (secure paid gateway, migration 011).
-var VI_SERVER_KEYS = ['vi_pioneer','vi_founder','vi_plan'];
+var VI_SERVER_KEYS = ['vi_pioneer','vi_founder','vi_plan','vi_tier','vi_billing','vi_pro_kept'];
 
 // ── SAFE SYNC ─────────────────────────────────────────────────
 // Every edit to a vault key is time-stamped (vi_ts) and queued (vi_dirty) until the cloud confirms it.
@@ -76,7 +76,7 @@ var VI_SAMPLE_ROWS = {
   pos_biz1: [['clients', 'name', 'monthly', [['Northgate Health', 700], ['Fernbrook Studio', 500]]],
     ['leads', 'name', 'value', [['Nova Retail', 900], ['Harbour & Co', 600], ['Lumen Fintech', 1200]]],
     ['streams', 'name', 'monthly', [['Consulting day rate', 1200]]],
-    ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Notion templates shop', 85]]]]
+    ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Templates shop', 85]]]]
 };
 // the sample's seven House Builder deposits (date, amount): a welcome pot or the user's own deposits on top of them stay
 var VI_SAMPLE_DEPOSITS = [['01/04/2026', 3000], ['01/05/2026', 2500], ['01/06/2026', 2800], ['01/07/2026', 2600], ['01/08/2026', 2400], ['01/09/2026', 2700], ['01/10/2026', 2500]];
@@ -457,9 +457,17 @@ function _initSupabase() {
     { auth: { lock: function(name, acquireTimeout, fn) { return fn(); } } }   // a stuck cross-tab lock froze sign-in; the session is only used by this tab
   );
   // Handle magic link returns and token refresh — fires when user clicks email link
-  _supaClient.auth.onAuthStateChange(async function(event, session) {
+  // v0.96 (owner, 29 Nov 2026: "the checking my plan page takes too long"): supabase-js awaits this callback inside its own start-up
+  // (initialize → the saved sign-in → SIGNED_IN, or a renewal → TOKEN_REFRESHED). Every supabase-js call waits for that start-up, so
+  // a call awaited in here (the data and plan reads below) waited for itself until its 8 s timeout ran out, on every return visit:
+  // the card wall said "Checking your plan" for about 9 s. The work now runs just after the callback returns (supabase-js's own advice:
+  // dispatch async work with setTimeout), so the start-up ends at once and the plan question goes straight out.
+  _supaClient.auth.onAuthStateChange(function (event, session) { setTimeout(function () { _viAuthChange(event, session); }, 0); });
+}
+async function _viAuthChange(event, session) {   // the auth-state work (body as it was inside the callback)
     if (event === 'SIGNED_OUT') {
       _supaUser = null; _syncReady = false;
+      try { viPlanReset(); } catch (e) {}   // the next person to sign in on this page is asked about their own plan
       var ov = document.getElementById('login-overlay');
       if (ov) { ov.style.display = ''; _showAuthStep('email'); }
       return;
@@ -470,6 +478,7 @@ function _initSupabase() {
       // A Google or magic-link return lands here, not in _afterVerified: a different person on a device that still holds someone
       // else's data is asked first, before anything is read from or written to their account (owner, 12 Nov 2026).
       if (!(await _guardAccountSwitch(session.user.email || '', _signInKey(session.user)))) return;
+      try { viPlanReset(); viPlanCheck(); } catch (e) {}   // the card wall: ask the server about this account's plan now, not after the data has loaded
       var wiped = _dropDemoBeforeSync(_supaUser.email) || (_viBootDemo && localStorage.getItem('vi_demo_mode') !== 'true');   // v0.95: see _viRestartAfterWipe; also a tab that started on the sample after another tab dropped it
       var hydrated = await _hydrateFromSupabase(_supaUser.id);
       if (wiped) { _viRestartAfterWipe(_supaUser.email, hydrated); return; }
@@ -507,13 +516,13 @@ function _initSupabase() {
           try { if(typeof renderDebtTab==='function') renderDebtTab(); } catch(e) {}
           try { if(typeof renderAlTab==='function') renderAlTab(); } catch(e) {}
           try { if(typeof renderPioneerCard==='function') renderPioneerCard(); } catch(e) {}
+          try { if(typeof drawChart==='function') drawChart(); } catch(e) {}   // the chart, and with it the Net worth in 3D scene (nw3d/app.js wraps drawChart): its first paint was drawn before the restore (tester journey 'lee', 29 Nov 2026)
         }, 150);
         showToast('Vault restored ✓');
       } else {
         showToast('Vault ready ✓');
       }
     }
-  });
 }
 
 // Belt-and-suspenders: re-try init if CDN loaded after DOMContentLoaded
@@ -642,16 +651,21 @@ async function _hydrateFromSupabase(uid) {
     _reloadAllState();
     _syncReady = true;
     _flushDirty();
+    try { if (typeof i3dCloudSoon === 'function') i3dCloudSoon(); } catch (e) {}   // model sync: the user's own 3D files on this device that are not in the account yet go up, in the background (assets/item-3d.js)
     return rows.length > 0;
   } catch(e) { _hydrating = false; return false; }
 }
 
 // ── Paid status from the server (secure paid gateway: migration 011 + the stripe-webhook function) ──
-// Once the server keeps paid status (the profile has the Stripe columns), the profile is the only source: the device mirrors it,
-// up or down, and nothing the browser sets (a URL, an e-mail typed in, a storage flag) makes an account paid. On an older server
-// (the columns are missing) everything works as before, so the app can ship before or after the migration.
+// The profile is the only source of paid status (migration 011, applied in production): the device mirrors it, up or down, and
+// nothing the browser sets (a URL, an e-mail typed in, a storage flag) makes an account paid. A server without the paid columns
+// cannot answer, so nothing is unlocked (the device-side unlocks for an "older server" went with the card wall, 12 Nov 2026).
 var _viGateway = null;   // null = not known yet · true = the server keeps paid status · false = older server
-var VI_PAID_COLS = 'is_pioneer,is_founder,plan,paid_until,is_beta,stripe_synced_at';
+// tier / billing / pro_kept arrive with migration 015 (tier and billing period recorded separately, owner 13 Nov 2026). A server that has not had it yet answers
+// "column does not exist": the read is then repeated with the older columns and the app behaves as before (_viProfileRead).
+var VI_PAID_COLS_OLD = 'is_pioneer,is_founder,plan,paid_until,is_beta,stripe_synced_at';
+var VI_PAID_COLS = VI_PAID_COLS_OLD + ',tier,billing,pro_kept';
+var _viPaidCols = VI_PAID_COLS;
 function _viColumnMissing(err) { return !!err && (err.code === '42703' || err.code === 'PGRST204' || /does not exist|could not find .*column/i.test(err.message || '')); }
 async function viGatewayCheck() {   // works signed out too: an unknown column is an error whatever the row rules return
   if (_viGateway !== null || !_supaClient) return _viGateway;
@@ -664,41 +678,159 @@ function viPaidApply(row) {   // mirror the profile onto this device
     if (paid) localStorage.setItem('vi_pioneer', 'true'); else localStorage.removeItem('vi_pioneer');
     if (row.is_founder) localStorage.setItem('vi_founder', 'true'); else localStorage.removeItem('vi_founder');
     if (row.plan === 'monthly' || row.plan === 'yearly' || row.plan === 'founder') localStorage.setItem('vi_plan', row.plan); else if (!paid) localStorage.removeItem('vi_plan');
+    // tier, billing period and the testers' Pro flag: a mirror of the profile, up and down. Absent columns (an older server) remove them, which leaves Pro open (viPro).
+    if (row.tier === 'vaulter' || row.tier === 'pioneer' || row.tier === 'founder') localStorage.setItem('vi_tier', row.tier); else localStorage.removeItem('vi_tier');
+    if (row.billing === 'month' || row.billing === 'year' || row.billing === 'once') localStorage.setItem('vi_billing', row.billing); else localStorage.removeItem('vi_billing');
+    if (typeof row.pro_kept === 'boolean') localStorage.setItem('vi_pro_kept', row.pro_kept ? 'true' : 'false'); else localStorage.removeItem('vi_pro_kept');
     if (row.is_beta) localStorage.setItem('vi_beta', 'true');
+    // a plan set by hand in the database (no Stripe record: no sync time, no paid-until date, not a Lifetime licence): Settings says "Free access" and offers no Manage plan
+    if (paid && !row.is_founder && ('stripe_synced_at' in row) && !row.stripe_synced_at && !row.paid_until) localStorage.setItem('vi_plan_src', 'hand'); else localStorage.removeItem('vi_plan_src');
     var u = JSON.parse(localStorage.getItem('vi_user') || 'null');
     if (u && !!u.pro !== paid) { u.pro = paid; localStorage.setItem('vi_user', JSON.stringify(u)); if (typeof _vaultItUser !== 'undefined') _vaultItUser = u; }
   } catch (e) {}
   if (paid) {
     var pend = null; try { pend = localStorage.getItem('vi_pay_pending'); localStorage.removeItem('vi_pay_pending'); } catch (e) {}
-    if (pend && !was) { try { showToast(row.is_founder ? 'Welcome! Your Lifetime licence is confirmed.' : row.plan === 'monthly' ? 'Welcome, Pioneer. Your plan is confirmed.' : 'Welcome, Pioneer. Your payment is confirmed.'); } catch (e) {} }
+    if (pend && !was) { try { showToast(row.is_founder ? 'Welcome! Your ' + VI_PLANS.founder.name + ' is confirmed.' : 'Welcome, ' + VI_PLANS[row.plan === 'monthly' ? 'monthly' : 'annual'].name + '. Your plan is confirmed.'); } catch (e) {} }
   }
+  try { viPaidChrome(); } catch (e) {}
+  try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}   // the tier may have changed with no change of paid status
   if (was !== paid) { try { if (typeof applyPaywall === 'function') applyPaywall(); } catch (e) {} try { if (typeof renderPioneerCard === 'function') renderPioneerCard(); } catch (e) {} try { if (row.is_founder) viApplyFounderBadge(); } catch (e) {} }
 }
 
-async function _syncPioneerFromProfile(uid) {
-  if (!_supaClient) return null;
-  var row = null;
+// Read this account's paid columns from the server: supabase-js first, then a direct request with the saved sign-in (a frozen
+// phone tab can leave supabase-js stalled). The card wall opens on this answer and nothing else (paywall/plan-wall.js), so every
+// outcome is told apart:  { row } the profile · { none } signed in, no profile row · { auth } no usable sign-in on this device ·
+// { old } an older server without the paid columns · { err } no answer.
+async function _viProfileRead(uid) {
+  var r = await _viProfileReadCols(uid);
+  if (r && r.old && _viPaidCols === VI_PAID_COLS) { _viPaidCols = VI_PAID_COLS_OLD; r = await _viProfileReadCols(uid); }   // no tier columns yet: ask for the older ones
+  return r;
+}
+// The answers to the same questions, asked as the page started (shell/head-guards.html, window.__viPlanEarly): each is taken once, for the
+// account it was asked about only, with the same server address and columns; otherwise null and the app asks the normal way.
+function _viEarlyTake(kind, uid) {
+  var E = window.__viPlanEarly;
+  if (!E || !uid || E.uid !== uid || E.url !== _SUPA_URL || E.cols !== VI_PAID_COLS || !E.used || E.used[kind] || !E[kind]) return null;
+  E.used[kind] = true; return E[kind];
+}
+async function _viProfileReadCols(uid) {
+  var why = '', lost = false;
+  var early = _viPaidCols === VI_PAID_COLS ? _viEarlyTake('profile', uid) : null;
+  if (early) {   // a clean answer only (the same reading as the direct request below); anything else is asked again
+    var ex = null; try { ex = await early; } catch (e) {}
+    if (ex && ex.status === 200 && Array.isArray(ex.body)) return ex.body.length ? { row: ex.body[0] } : { none: true };
+  }
+  if (_supaClient && !_sjsStalled) {
+    var ask = function () { return _withTimeout(_supaClient.from('profiles').select(_viPaidCols).eq('id', uid).single().then(function (x) { return x; }, function (e) { return { error: e }; }), 8000, null); };
+    var r; try { r = await ask(); } catch (e) { r = { error: e }; }
+    if (r && r.error && /jwt|expired|401/i.test(String(r.error.message || r.error.code || '')) && await _refreshAuth()) { try { r = await ask(); } catch (e) { r = { error: e }; } }
+    if (r && !r.error && r.data) return { row: r.data };
+    if (r && _viColumnMissing(r.error)) return { old: true };
+    if (r && r.error && r.error.code === 'PGRST116') {   // no row came back: the account has none, or supabase-js has lost its sign-in and asked as nobody
+      var g = null; try { g = await _withTimeout(_supaClient.auth.getSession(), 3000, null); } catch (e) {}
+      if (g && g.data && g.data.session && g.data.session.user && g.data.session.user.id === uid) return { none: true };
+      lost = true;
+    } else { why = !r ? 'connection stalled' : String((r.error && (r.error.message || r.error.code)) || 'no data'); if (!r) _sjsStalled = true; }
+  }
   try {
-    var res = await _supaClient.from('profiles').select(VI_PAID_COLS).eq('id', uid).single();
-    if (res && !res.error && res.data) { _viGateway = true; row = res.data; viPaidApply(row); }
-    else if (res && _viColumnMissing(res.error)) {
-      _viGateway = false;   // older server: as before, a paid flag on the profile is copied down
-      var old = await _supaClient.from('profiles').select('is_pioneer').eq('id', uid).single();
-      if (old.data && old.data.is_pioneer && localStorage.getItem('vi_pioneer') !== 'true') _lsOrig.call(localStorage, 'vi_pioneer', 'true');
-    }
+    var tok = await _freshAccessToken(); if (!tok) return (lost || !_supaClient) ? { auth: true } : { err: why || 'no saved session on this device' };
+    var get = async function (tk) {
+      var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
+      var res = await fetch(_SUPA_URL + '/rest/v1/profiles?select=' + _viPaidCols + '&id=eq.' + encodeURIComponent(uid), { headers: { apikey: _SUPA_KEY, authorization: 'Bearer ' + tk }, signal: ctl.signal });
+      clearTimeout(t); return res;
+    };
+    var res = await get(tok);
+    if (res.status === 401) { var nt = await _directRefresh(); if (!nt) return { auth: true }; res = await get(nt); if (res.status === 401) return { auth: true }; }
+    if (res.status === 400) { var bj = null; try { bj = await res.json(); } catch (e) {} if (_viColumnMissing(bj)) return { old: true }; }
+    if (!res.ok) return { err: (why ? why + '; ' : '') + 'server said ' + res.status };
+    var j = await res.json(); if (!Array.isArray(j)) return { err: 'unexpected reply' };
+    return j.length ? { row: j[0] } : { none: true };
+  } catch (e) { return { err: (why ? why + '; ' : '') + 'no connection' }; }
+}
+// Free access (migration 016): the server's answer for the signed-in account only, { free, until }. Anything but a clear yes is a no: before the
+// migration is applied the function does not exist, and the app behaves exactly as it did (fails closed, no error shown).
+// Migration 017 adds kind ('list' | 'trial') and trial_started_at (this account's QR trial start, also after it ends): the start is kept in memory
+// only (_viQrStart, the beta price honour); an answer with no start, or no answer, leaves no honour.
+async function _viFreeRead(uid) {
+  var r = null, early = _viEarlyTake('free', uid);
+  if (early) {   // asked as the page started: a 200 is the answer, a refusal reads as _rpc would; no answer or an expired sign-in is asked again
+    var ex = null; try { ex = await early; } catch (e) {}
+    if (ex && ex.status === 200) r = { data: ex.body, error: null };
+    else if (ex && ex.status !== 401 && ex.status !== 403) r = { error: { message: (ex.body && (ex.body.message || ex.body.hint)) || ('server said ' + ex.status), code: ex.body && ex.body.code } };
+  }
+  if (!r) { try { r = await _withTimeout(_rpc('vi_free_access', {}), 9000, null); } catch (e) {} }
+  var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+  if (row && typeof row === 'object') { var ts = row.trial_started_at ? Date.parse(row.trial_started_at) : NaN; _viQrStart = isFinite(ts) ? ts : 0; }
+  return row && typeof row === 'object' && row.free === true ? { free: true, until: row.until || null, kind: row.kind === 'trial' && row.until ? 'trial' : null } : { free: false };
+}
+function viFreeApply(uid, fr) {   // mirror the answer onto this device (labels only; the card wall follows the server's answer in memory)
+  try { if (fr && fr.free) { var m = { u: uid, until: fr.until || null }; if (fr.kind === 'trial') m.k = 'trial'; localStorage.setItem('vi_free', JSON.stringify(m)); } else localStorage.removeItem('vi_free'); } catch (e) {}
+  try { viPaidChrome(); } catch (e) {}
+  try { if (typeof viBizGate === 'function') viBizGate(); } catch (e) {}
+  try { viQrTrialPaint(); } catch (e) {}
+}
+// The QR trial claim (migration 017): once, for an account the profile does not open, with the code this tab arrived with. A clear answer
+// (granted or refused) uses the code up; no answer (offline, or a server without 017) keeps it for the next check. The server decides who
+// gets the trial; a refusal only adds one plain line to the card wall (viQrWallNote).
+var _viQrClaimBusy = null;   // one claim at a time: the start-up and the plan check both read the profile, and both wait for the same answer
+function _viQrTrialClaim(uid) {   // resolves to the server's clear answer { ok, reason, ends_at }, or null (no code, or no clear answer)
+  if (_viQrClaimBusy) return _viQrClaimBusy;
+  var code = viQrTrialCode(); if (!code) return Promise.resolve(null);
+  var E = window.__viPlanEarly, early = E && E.code === code ? _viEarlyTake('claim', uid) : null;   // already asked, with this code, as the page started
+  _viQrClaimBusy = (async function () {
+    var r = null, ex = null;
+    if (early) { try { ex = await early; } catch (e) {} if (ex && ex.status === 200) r = { data: ex.body, error: null }; }
+    if (!r && !(ex && ex.status && ex.status !== 401 && ex.status !== 403)) { try { r = await _withTimeout(_rpc('vi_start_qr_trial', { p_code: code }), 9000, null); } catch (e) {} }   // no answer (or an expired sign-in): asked again; a refusal is the answer
+    var row = r && !r.error ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+    if (!row || typeof row !== 'object' || typeof row.ok !== 'boolean') return null;
+    _viQrRefused = row.ok ? '' : String(row.reason || 'code');
+    viQrTrialDrop();
+    return row;
+  })().then(function (row) { _viQrClaimBusy = null; return row; }, function () { _viQrClaimBusy = null; return null; });
+  return _viQrClaimBusy;
+}
+async function _syncPioneerFromProfile(uid) {
+  if (!uid) return null;
+  setTimeout(function () { try { viAnswersFlush(); } catch (e) {} }, 1500);   // onboarding answers kept on this device since before sign-in go to the account's own row (migration 018)
+  var row = null, res = null;
+  try {
+    res = await _viProfileRead(uid);
+    if (res.row) { _viGateway = true; row = res.row; viPaidApply(row); }
+    else if (res.old) _viGateway = false;   // a server without the paid columns cannot say who is on a plan: nothing is copied down, the wall stays shut
   } catch(e) {}
-  try { viTrialRefresh(); } catch (e) {}   // the account date is known now: the trial line and Settings follow it
+  // free access is asked only when the profile does not open the app by itself (no flicker and no extra call for a paying account); the card wall
+  // then waits for both answers, so a free-access account never sees the plans first. A plan set by hand asks afterwards, for the end date in Settings.
+  // v0.96 (owner, 29 Nov 2026: "near immediate"): the QR claim (only with a remembered code) and vi_free_access go out together, not one after the
+  // other, and the answers are combined: the server's free-access answer when it says free (the list, or a trial it already holds); otherwise a
+  // claim the server has just granted is the server's own answer: free, on a trial until its ends_at, started now (vi_free_access, asked at the same
+  // moment, may not have seen it yet, so it is asked once more afterwards for the server's own trial_started_at, the beta price honour, and end date).
+  var hand = false, recheck = false;
+  try {
+    hand = !!(res && res.row && viRowOnPlan(res.row) && viHandSet());
+    if (res && (res.none || (res.row && !viRowOnPlan(res.row)))) {
+      var both = await Promise.all([_viQrTrialClaim(uid), _viFreeRead(uid)]), cl = both[0], fr = both[1];
+      if (!fr.free && cl && cl.ok === true) { fr = { free: true, until: cl.ends_at || null, kind: cl.ends_at ? 'trial' : null }; if (!_viQrStart) _viQrStart = Date.now(); recheck = true; }
+      res.free = !!fr.free; viFreeApply(uid, fr);
+    }
+    else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
+    if (res && res.row && viRowOnPlan(res.row)) viQrTrialDrop();   // on a plan already: a QR code is not needed (the server would refuse it)
+  } catch (e) {}
+  if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
+  if (recheck) _viFreeRead().then(function (fr) { if (fr.free) viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // the trial just granted: the server's own start and end, after the wall's answer
+  try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)
+  try { _refreshPioneerSettingsUI(); } catch (e) {}   // Settings follows the server's answer
   return row;
 }
 
 async function _initSupabaseSession() {
-  if (!_supaClient) return;
+  if (!_supaClient) { if (document.readyState === 'complete') { try { viPlanNoSession(); } catch (e) {} } return; }   // the library never loaded: the card wall asks with the saved sign-in, or says to sign in again
   try {
     var res = await _withTimeout(_supaClient.auth.getSession(), 6000, null);
     var session = res && res.data && res.data.session;
-    if (!session || !session.user) return;
+    if (!session || !session.user) { try { viPlanNoSession(); } catch (e) {} return; }
     _supaUser = session.user;
     if (!(await _guardAccountSwitch(session.user.email || '', _signInKey(session.user)))) return;   // a session found at start (the page a Google return opens): the same question as the auth-state path, before any read or upload
+    try { viPlanCheck(); } catch (e) {}   // the card wall: ask the server about this account's plan now, not after the data has loaded
     var wiped = _dropDemoBeforeSync(_supaUser.email);   // v0.95: see _viRestartAfterWipe
     var hydrated = await _hydrateFromSupabase(_supaUser.id);
     if (wiped) { _viRestartAfterWipe(_supaUser.email, hydrated); return; }
@@ -735,6 +867,7 @@ async function _initSupabaseSession() {
       try { if(typeof renderDebtTab==='function') renderDebtTab(); } catch(e) {}
       try { if(typeof renderAlTab==='function') renderAlTab(); } catch(e) {}
       try { if(typeof renderPioneerCard==='function') renderPioneerCard(); } catch(e) {}
+      try { if(typeof drawChart==='function') drawChart(); } catch(e) {}   // the chart, and with it the Net worth in 3D scene (nw3d/app.js wraps drawChart): its first paint was drawn before the restore (tester journey 'lee', 29 Nov 2026)
     }
     setTimeout(function () { try { viPinOfferMaybe(false); } catch (e) {} }, 2500);   // the PIN, offered on a later visit
   } catch(e) {}

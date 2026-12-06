@@ -107,7 +107,7 @@ const seed = (o) => {
       return { a, b, c, hdr: !!document.getElementById('vi-theme-btn') }; });
     ok(T.a.attr === 'light' && T.a.st === 'light' && T.a.act, 'Daylight sets the theme and remembers it');
     ok(T.b.attr === 'dark' && T.b.st === 'dark', 'Night sets it back');
-    ok(T.c.st === null && T.c.act, 'Follow my device forgets the saved choice (the device decides)');
+    ok(T.c.st === 'auto' && T.c.act, 'Follow my device is saved as an explicit choice (owner, 30 Nov 2026: no saved choice now means Night)');
     ok(T.hdr, 'header theme button is still there');
     // live prices off stops automatic refreshes, Refresh still works
     const calls = await p.evaluate(async () => { let n = 0; const of = window.fetch; window.fetch = function () { n++; return Promise.resolve(new Response('{}', { status: 200 })); };
@@ -123,8 +123,8 @@ const seed = (o) => {
     ok(S.claude === 'sk-ant-saved' && S.cg === 'CG-saved', 'saved keys are kept, not wiped');
     await p.context().close();
     const q = await open({ theme: 'dark', w: 1100, owner: true }); await showS(q);
-    const V = await q.evaluate(() => { const vis = i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }; return { sec: vis('set-owner-tools'), notion: vis('set-notion-token'), claude: vis('set-claude-key'), val: (document.getElementById('set-claude-key') || {}).value }; });
-    ok(V.sec && V.notion && V.claude && V.val === 'sk-ant-saved', 'owner flag shows the owner section with the saved key');
+    const V = await q.evaluate(() => { const vis = i => { const e = document.getElementById(i); return !!e && getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0; }; return { sec: vis('set-owner-tools'), claude: vis('set-claude-key'), val: (document.getElementById('set-claude-key') || {}).value }; });
+    ok(V.sec && V.claude && V.val === 'sk-ant-saved', 'owner flag shows the owner section with the saved key (the Notion field is gone since 29 Nov 2026)');
     await q.context().close();
   }
 

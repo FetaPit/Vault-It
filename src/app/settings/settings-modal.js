@@ -2,16 +2,24 @@ function _refreshPioneerSettingsUI(){
   var active=document.getElementById('set-pioneer-active');
   var inactive=document.getElementById('set-pioneer-inactive');
   var badge=document.getElementById('set-pioneer-badge');
-  var st=viTrialState(),pioneer=st==='paid',left=viTrialDaysLeft(),day=viTrialDay();
-  if(active)active.style.display=pioneer?'block':'none';
-  if(inactive){inactive.style.display=pioneer?'none':'block';
-    inactive.textContent=st==='ended'?'Your 30 days are up, so the vault is read-only: every number is safe and still here. Pick a plan to carry on editing: Pioneer at '+viPlanLabel('monthly')+'; Pioneer at '+viPlanLabel('annual')+'; or a Lifetime licence at '+viPlanLabel('founder')+'.'
-      :'Day '+day+' of your 30 free days ('+left+(left===1?' day':' days')+' left). Everything is open. After day 30 the vault turns read-only until you pick a plan: Pioneer at '+viPlanLabel('monthly')+'; Pioneer at '+viPlanLabel('annual')+'; or a Lifetime licence at '+viPlanLabel('founder')+'.';}
+  var line=document.getElementById('set-plan-line');
+  // on a plan, or not (card wall, 12 Nov 2026): no trial day, no countdown. With no plan the wall is up, so this side is only seen on the sample.
+  var paid=viPaid(),key=!paid?null:isFounder()?'founder':viPlan()==='monthly'?'monthly':viPlan()==='yearly'?'annual':null;
+  // free access (migration 016) and a plan set by hand with no Stripe record say what they are: "Free access", never "yearly" or "thank you for backing" (tester mo, 29 Nov 2026)
+  var free=viFree()||viHandSet(),on=paid||free;
+  if(active)active.style.display=on?'block':'none';
+  // the name and billing period come from the recorded tier and billing (a Vaulter yearly buyer is not on "Vaulter (monthly)")
+  var tid=viTierId(),bil=viBilling(),pname=tid==='founder'?VI_PLANS.founder.name:tid==='vaulter'?VI_PLANS.vaulter_month.name:tid==='pioneer'?VI_PLANS.pioneer_year.name:null;
+  if(line)line.textContent=free?viFreeLine():key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
+  if(inactive){inactive.style.display=on?'none':'block';
+    inactive.textContent='This account is not on a plan. The plans: '+VI_PLANS.monthly.name+' at '+viPlanLabel('monthly')+'; '+VI_PLANS.annual.name+' at '+viPlanLabel('annual')+'; or a '+VI_PLANS.founder.name+' at '+viPlanLabel('founder')+'.';}
+  // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes through Manage plan (Stripe's portal), or by email
+  try{viManagePlanPaint();}catch(e){}
+  [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=on?'none':'';});
   try{viPricePaint();}catch(e){}
-  if(badge)badge.innerHTML=pioneer
+  if(badge)badge.innerHTML=on
     ?'<span style="color:var(--go);background:rgb(var(--brass-rgb) / .12);padding:2px 7px;border-radius:10px;border:1px solid rgb(var(--brass-rgb) / .3)">◆ ACTIVE</span>'
-    :st==='ended'?'<span style="color:var(--amber);background:rgb(var(--amber-rgb) / .12);padding:2px 7px;border-radius:10px;border:1px solid rgb(var(--amber-rgb) / .35)">READ-ONLY</span>'
-    :'<span style="color:var(--t3);background:var(--c3);padding:2px 7px;border-radius:10px;border:1px solid var(--bd)">TRIAL · '+left+' DAYS LEFT</span>';
+    :'<span style="color:var(--t3);background:var(--c3);padding:2px 7px;border-radius:10px;border:1px solid var(--bd)">NO PLAN</span>';
 }
 
 function showSettings(){
@@ -22,7 +30,7 @@ function showSettings(){
   if(em){var u={};try{u=JSON.parse(localStorage.getItem('vi_user')||'{}')||{};}catch(e){}em.textContent=u.email||'This device only (not signed in)';}
   // owner and developer tools: only when the owner flag is set on this device (?owner=1 once; ?owner=0 clears it)
   var own=viOwner(),ot=document.getElementById('set-owner-tools');if(ot)ot.hidden=!own;
-  if(own){[['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-notion-token','notion_token'],['set-founding-link','vi_founding_link'],['set-nft-contract','vi_nft_contract']].forEach(function(x){var el=document.getElementById(x[0]);if(el)el.value=localStorage.getItem(x[1])||'';});}
+  if(own){[['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-founding-link','vi_founding_link'],['set-nft-contract','vi_nft_contract']].forEach(function(x){var el=document.getElementById(x[0]);if(el)el.value=localStorage.getItem(x[1])||'';});}
   _refreshPioneerSettingsUI();
   try{viCheckinPaint();}catch(e){}
   document.getElementById('settings-modal').style.display='flex';
@@ -47,7 +55,7 @@ function viSetCheckinDay(d){
 function viSetPhone(v){var u=_viUserRead();if(!u)return;u.phone=String(v||'').trim();_viUserWrite(u);}
 function viOwner(){try{var q=new URLSearchParams(location.search).get('owner');if(q==='1')localStorage.setItem('vi-owner','1');else if(q==='0')localStorage.removeItem('vi-owner');return localStorage.getItem('vi-owner')==='1';}catch(e){return false;}}
 function saveSettings(){   // owner and developer tools only; the user-facing settings save as you tap them
-  [['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key'],['set-notion-token','notion_token']].forEach(function(x){var el=document.getElementById(x[0]),v=el&&el.value?el.value.trim():'';if(v)localStorage.setItem(x[1],v);});
+  [['set-claude-key','claude_api_key'],['set-meshy-key','meshy_api_key']].forEach(function(x){var el=document.getElementById(x[0]),v=el&&el.value?el.value.trim():'';if(v)localStorage.setItem(x[1],v);});
   var fl=(document.getElementById('set-founding-link')||{}).value||'';
   var nc=(document.getElementById('set-nft-contract')||{}).value||'';
   if(fl){localStorage.setItem('vi_founding_link',fl.trim());VI_FOUNDING_LINK=fl.trim();}

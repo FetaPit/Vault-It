@@ -12,22 +12,20 @@
 /* secondary buttons (Cancel and the like): outline, ink text, AA on paper */
 [data-theme="light"] .btn-add-data[style*="color:var(--t3)"]{color:var(--text)!important;background:transparent!important;border-color:var(--lock)!important}
 [data-theme="light"] #sync-banner{color:var(--text)!important;border-color:var(--amber)!important}
-/* trial then paid: the plans prompt (no free column, Lifetime licence first) and the foot-of-page trial line */
-#pro-offer-modal.vi-trial-end .vi-tier-founder{order:-1}
 /* brand build (owner, 31 Oct: the screen recording is the target): the view controls sit in a row at the top right, in the
    recording's order (+, −, auto-orbit, reset); "show my row" and full screen follow, so nothing is lost */
 /* Brand build camera rail (brand book .rail + 31 Oct recording): line icons, vertical on the right at desktop, a row top right on phones. The stage keeps the Night look in Daylight too. */
 .hud-btn .hb-ico{display:none}
 /* camera pill (v0.7 E18, owner 1 Nov): one row, bottom centre, 12 px up; buttons drawn 36 px inside a 44 px hit area; 18 px line icons in teal */
-html #house-scene.hb-brand .hud-bar{position:absolute;left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 16px);background:var(--rail-bg);border:1px solid rgba(68,192,185,.3);border-radius:var(--r-pill);box-shadow:none}
-html #house-scene.hb-brand .hud-bar .hud-sep{display:none}
-html #house-scene.hb-brand .hud-btn{position:relative;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;line-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#44c0b9;box-shadow:none}
-html #house-scene.hb-brand .hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(68,192,185,.22);background:var(--rail-btn);transition:border-color .15s,box-shadow .15s}
-html #house-scene.hb-brand .hud-btn svg{position:relative;width:18px;height:18px;display:block}
-html #house-scene.hb-brand .hud-btn:hover::before,html #house-scene.hb-brand .hud-btn:focus-visible::before{border-color:#44c0b9}
-html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active{background:transparent!important;box-shadow:none!important;border:0!important}
-html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before{border-color:#44c0b9;box-shadow:var(--dglow);background:var(--rail-btn)}
-html #house-scene.hb-brand #hb3d-cap{left:14px;right:14px;bottom:72px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#B6D8D6;text-shadow:0 0 8px #000;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;z-index:2}
+html #house-scene.hb-brand .hud-bar,html .i3d-stage .hud-bar{position:absolute;left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);flex-direction:row;align-items:center;gap:4px;padding:4px;max-width:calc(100% - 16px);background:var(--rail-bg);border:1px solid rgba(68,192,185,.3);border-radius:var(--r-pill);box-shadow:none}
+html #house-scene.hb-brand .hud-bar .hud-sep,html .i3d-stage .hud-bar .hud-sep{display:none}
+html #house-scene.hb-brand .hud-btn,html .i3d-stage .hud-btn{position:relative;box-sizing:border-box;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;font-size:0!important;line-height:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#44c0b9;box-shadow:none}
+html #house-scene.hb-brand .hud-btn::before,html .i3d-stage .hud-btn::before{content:"";position:absolute;inset:4px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(68,192,185,.22);background:var(--rail-btn);transition:border-color .15s,box-shadow .15s}
+html #house-scene.hb-brand .hud-btn svg,html .i3d-stage .hud-btn svg{position:relative;width:18px;height:18px;display:block}
+html #house-scene.hb-brand .hud-btn:hover::before,html #house-scene.hb-brand .hud-btn:focus-visible::before,html .i3d-stage .hud-btn:hover::before,html .i3d-stage .hud-btn:focus-visible::before{border-color:#44c0b9}
+html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active,html .i3d-stage .hud-btn.hud-toggle.orbit-active{background:transparent!important;box-shadow:none!important;border:0!important}
+html #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#44c0b9;box-shadow:var(--dglow);background:var(--rail-btn)}
+html #house-scene.hb-brand #hb3d-cap,html .i3d-stage .i3d-cap{left:14px;right:14px;bottom:72px;font-family:'Share Tech Mono',monospace;font-size:clamp(11px,1.5vw,14px);letter-spacing:.08em;color:#B6D8D6;text-shadow:0 0 8px #000;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35;z-index:2}
 @media(max-width:640px){html #house-scene.hb-brand #hb3d-cap{font-size:11px}}
 @media(max-width:599.98px){html #house-scene.hb-brand #hb3d-cap{left:44px}}   /* v0.8 (Pete, 2 Nov): clear of the left-hand controls on phones; caption only */
 /* Simplified / Advanced view (owner, 31 Oct) */
@@ -42,20 +40,20 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
 .w-view-pick{margin-top:14px;text-align:left}
 #tester-welcome .tw-box{max-width:440px;padding:24px 24px 20px}
 .tw-msg{font-size:max(.66rem,var(--vi-fs-2));line-height:1.65;color:var(--t2);margin:12px 0 6px}
-.tw-sign{font-family:'Syne',sans-serif;font-weight:700;font-size:max(.66rem,var(--vi-fs-2));color:var(--gold);margin:0 0 16px}
+.tw-sign{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.66rem,var(--vi-fs-2));color:var(--gold);margin:0 0 16px}
 .tw-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tw-go{flex:1;min-width:140px;min-height:44px;margin:0!important;font-size:max(.62rem,var(--vi-fs-2))!important}
 .tw-mail{font-size:max(.56rem,var(--vi-fs-2));color:var(--teal);text-decoration:underline;text-underline-offset:3px;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
-.w-view-lbl{font-family:'Syne',sans-serif;font-weight:700;font-size:max(.56rem,var(--vi-fs-2));color:var(--tx);margin-bottom:8px}
+.w-view-lbl{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.56rem,var(--vi-fs-2));color:var(--tx);margin-bottom:8px}
 .w-view-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .w-view-opt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--bd2);background:var(--c3);color:var(--t2);cursor:pointer;min-height:44px}
-.w-view-opt b{font-family:'Syne',sans-serif;font-size:max(.6rem,var(--vi-fs-2));color:var(--tx)}
+.w-view-opt b{font-family:'Chakra Petch',sans-serif;font-size:max(.6rem,var(--vi-fs-2));color:var(--tx)}
 .w-view-opt span{font-size:max(.48rem,var(--vi-fs-1));line-height:1.4}
 .w-view-opt.active{border-color:var(--teal);background:rgb(var(--teal-rgb) / .1);box-shadow:inset 0 0 0 1px rgb(var(--teal-rgb) / .4)}
 .w-view-note{font-size:max(.46rem,var(--vi-fs-1));color:var(--t3);margin-top:6px}
 .ov-ach-all{background:none;border:1px solid var(--bd2);border-radius:6px;color:var(--t2);font-size:max(.5rem,var(--vi-fs-1));padding:6px 10px;cursor:pointer;min-height:32px}
 .ov-ach-top{display:flex;align-items:center;gap:14px;padding:4px 2px 10px}
 .ov-ach-lv{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:'Share Tech Mono',monospace;font-size:1rem;color:var(--brass);border:1.5px solid var(--brass);background:rgb(var(--brass-rgb) / .08)}
-.ov-ach-meta{flex:1;min-width:0}.ov-ach-meta b{font-family:'Syne',sans-serif;font-size:max(.66rem,var(--vi-fs-2));color:var(--tx)}.ov-ach-meta small{display:block;font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);margin-top:4px}
+.ov-ach-meta{flex:1;min-width:0}.ov-ach-meta b{font-family:'Chakra Petch',sans-serif;font-size:max(.66rem,var(--vi-fs-2));color:var(--tx)}.ov-ach-meta small{display:block;font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);margin-top:4px}
 .ov-ach-bar{height:6px;border-radius:3px;background:rgb(var(--ink-rgb) / .08);margin-top:6px;overflow:hidden}.ov-ach-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brass),var(--gold))}
 .ov-ach-streak{flex:none;text-align:center}.ov-ach-streak b{display:block;font-family:'Share Tech Mono',monospace;font-size:1.1rem;color:var(--gold)}.ov-ach-streak small{font-size:max(.44rem,var(--vi-fs-1));color:var(--t3)}
 .ov-ach-badges{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ov-ach-badge{font-size:1.1rem;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:rgb(var(--brass-rgb) / .08);border:1px solid rgb(var(--brass-rgb) / .25)}
@@ -65,10 +63,6 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
 @media (prefers-reduced-motion:no-preference){body:not(.reduced-motion) .cf-ln{animation:cfFlow 3.6s ease-in-out infinite}}
 /* KPIs: one row on desktop, two rows on phones (three then two) */
 @media (max-width:699px) and (min-width:321px){.ov-kpis:not(.debt-strip){grid-template-columns:repeat(6,minmax(0,1fr))!important}.ov-kpis:not(.debt-strip)>.ov-kpi{grid-column:span 2!important}.ov-kpis:not(.debt-strip)>.ov-kpi:nth-child(n+4){grid-column:span 3!important}}   /* once the days are up, the Lifetime licence (testers first) leads */
-#trial-banner{position:fixed;left:8px;right:8px;bottom:8px;z-index:10001;background:var(--panel);color:var(--text);border:1px solid var(--teal);border-radius:10px;padding:10px 12px;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 24px rgb(0 0 0 / .25)}
-#trial-banner.trial-warn{border-color:var(--amber)}
-#trial-banner .trial-msg{flex:1;min-width:180px;line-height:1.45}
-#trial-banner .trial-x{background:none;border:0;color:var(--t2);font-size:14px;cursor:pointer;padding:2px 6px;min-width:32px;min-height:32px}
 /* House builder: parchment text from the old tracker becomes ink */
 [data-theme="light"] .price-edit-row label,[data-theme="light"] .igrp label,[data-theme="light"] .tgt-amt,[data-theme="light"] .sl,[data-theme="light"] .log-entry,[data-theme="light"] .scene-cap:not(.scene *){color:var(--muted)!important;opacity:1!important}
 [data-theme="light"] .ms-lbl{color:var(--lock)!important;opacity:1!important}
@@ -100,4 +94,82 @@ body.vi-simple .bd-page>.bd-sankey-card{order:1;margin:0 0 14px!important}
 [data-theme="light"] #nw-zoom-hint{color:var(--muted)!important}
 /* outside brand colours on paper */
 [data-theme="light"] a[href*="wa.me"]{color:#08502C!important}
+/* ── v0.96 Daylight 3D: "Golden hour lite" (owner, 29 Nov 2026, option C picked). The house builder stage gets a warm cream sky with a low
+   gold sun at the top left easing into a soft teal ground; src/hb3d/house_gl.js draws the ground, shadow, haze and warmer bricks to match.
+   Text over the scene takes Daylight ink (the Night token block in tokens.css still wins for every other stage). Night is untouched. ── */
+html[data-theme="light"] #house-scene{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--t1:#0B1F22;--t2:#3A5052;--tx:#0B1F22;
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--stat:#1E4A48;--stext:none;--dglow:none;--popglow:none;--scan:none;
+  --dl-sky:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%);
+  background:var(--dl-sky)}
+html[data-theme="light"] #house-scene.hb-brand .hud-bar,html[data-theme="light"] .i3d-stage .hud-bar{border-color:rgba(24,85,80,.22);box-shadow:0 8px 22px -14px rgba(0,90,88,.45)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn,html[data-theme="light"] .i3d-stage .hud-btn{color:#185550}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn::before,html[data-theme="light"] .i3d-stage .hud-btn::before{border-color:rgba(24,85,80,.22)}
+html[data-theme="light"] #house-scene.hb-brand .hud-btn:hover::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn:focus-visible::before,html[data-theme="light"] #house-scene.hb-brand .hud-btn.hud-toggle.orbit-active::before,html[data-theme="light"] .i3d-stage .hud-btn:hover::before,html[data-theme="light"] .i3d-stage .hud-btn:focus-visible::before,html[data-theme="light"] .i3d-stage .hud-btn.hud-toggle.orbit-active::before{border-color:#185550}
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap,html[data-theme="light"] .i3d-stage .i3d-cap{color:#1E4A48;text-shadow:none;right:auto;max-width:calc(100% - 58px);width:fit-content;box-sizing:border-box;padding:5px 10px;border-radius:8px;background:rgba(248,251,250,.86);border:1px solid rgba(24,85,80,.14);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}   /* ink on a frosted paper strip: the scene behind is softened, never the text */
+html[data-theme="light"] #house-scene.hb-brand #hb3d-cap:empty,html[data-theme="light"] .i3d-stage .i3d-cap:empty{display:none}
+html[data-theme="light"] #house-scene .hbt-chip-txt small{color:#0B1F22;text-shadow:0 0 6px rgba(255,255,255,.9)}
+html[data-theme="light"] #house-scene .hbt-chip-txt b{color:var(--gold);text-shadow:0 0 6px rgba(255,255,255,.9)}   /* the type in thin gold (#60480B on the golden hour sky, >= 4.5:1) */
+html[data-theme="light"] #hb3d-bpill{background:rgba(255,255,255,.92);color:#60480B;border:1px solid rgba(96,72,11,.3)}
+html[data-theme="light"] #hb3d-lead .ld{stroke:rgba(184,134,46,.95)}
+html[data-theme="light"] #hb3d-lead .dot{fill:#B8862E}
+html[data-theme="light"] #hb3d-lead .ring,html[data-theme="light"] #hb3d-lead .ticks{stroke:#B8862E}
+html[data-theme="light"] #hb3d-lead .keys{stroke:#B8862E;filter:none}
+html[data-theme="light"] #hb3d-upglabel,html[data-theme="light"] #hb3d-plotlabel span{text-shadow:none;color:#3A5052}
+/* Net worth in 3D (the net worth card and its progress blocks) shares the stage: the same golden hour sky in Daylight, its own HUD in Daylight
+   ink. The engine (src/app/nw3d/engine.js) draws the ground glow, grid and the loose labels to match; blocks, label plates and figures stay. */
+html[data-theme="light"] #nw3d-hero-stage,html[data-theme="light"] #nw3d-trk-stage,html[data-theme="light"] #cf3d-stage,html[data-theme="light"] #bd3d-stage{color-scheme:light;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#60480B;--line2:#A2BBB8;
+  --teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--scan:none;--dglow:none;--popglow:none;background-color:#F9ECCD;
+  background-image:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button,html[data-theme="light"] #cf3d-stage .nw3d-hud button,html[data-theme="light"] #bd3d-stage .nw3d-hud button{background:rgba(255,255,255,.92);color:#185550;border-color:rgba(24,85,80,.3)}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:hover,html[data-theme="light"] #cf3d-stage .nw3d-hud button:hover,html[data-theme="light"] #bd3d-stage .nw3d-hud button:hover{border-color:#185550;color:#0B1F22}
+html[data-theme="light"] #nw3d-hero-stage .nw3d-hud button:focus-visible,html[data-theme="light"] #cf3d-stage .nw3d-hud button:focus-visible,html[data-theme="light"] #bd3d-stage .nw3d-hud button:focus-visible{outline-color:#185550}
+/* v0.96 colour tune (owner, 29 Nov 2026: "change the colours of the networth 3d builder and networth over time catogories so they are more
+   distinct and complimentary to the daylight mode. Keep the catagory colours within the same shade like red, for debt etc. But tweak the
+   valhes so it looks classier and more clear"): Daylight category colours, each in its Night hue family, deeper and calmer, every pair at least
+   12 apart (CIEDE2000) and each at least 3:1 on the golden hour sky and on paper. Read by Net worth in 3D (nw3d/app.js), its progress blocks
+   (nw3d/engine.js PAL_D, the same values) and Net worth over time (overview.js drawChart and its legend). Night has none of these. */
+html[data-theme="light"]{--nwc-cash-rgb:42 141 56;--nwc-bizcash-rgb:212 80 30;--nwc-deposit-rgb:0 134 138;--nwc-stocks-rgb:6 107 87;--nwc-metals-rgb:149 124 0;
+  --nwc-crypto-rgb:28 130 190;--nwc-inv-rgb:122 79 208;--nwc-debt-rgb:215 38 61;--nwc-debt2-rgb:154 23 48;--nwc-liabval-rgb:184 106 0;--nwc-owed-rgb:47 95 207;
+  --nwc-other-rgb:107 112 117;--nwc-nw-rgb:0 134 138;--nwc-inc-rgb:0 150 0;--nwc-nw:#00868A;--nwc-debt:#D7263D;--nwc-inc:#009600;
+  --cat-ce:#CF5B6F;--cat-ve:#C76820;--cat-cn:#A17C10;--cat-vn:#6E8B28;--cat-sv:#33925D;--cat-iv:#258F93;
+  --cat-ce-tx:#B8354B;--cat-ve-tx:#9D531A;--cat-cn-tx:#7F620D;--cat-vn-tx:#576E20;--cat-sv-tx:#297349;--cat-iv-tx:#1D7174}   /* v0.96 round 2 (owner, 30 Nov night): toned down and more distinct, same hue families as Night (Pedro, docs/briefs/v096-round2-plan.md); Night untouched */
+/* v0.96 Daylight pass (owner, 30 Nov 2026: "adjust the X values and make them more clear and vibrant to suit daylight mode ... The non-committed
+   expenses, committed expenses, variable ... the budget colour scheme, also needs to change just to daylight mode"): the net worth categories above
+   keep their hue families with more colour, and the six budget groups get their own Daylight colours (--cat-*, read through CF_GROUPS in
+   shell/state.js wherever a group shows: bars, chips, tiles, the flow and the 3D blocks) plus a deeper text colour each (--cat-*-tx, >= 4.5:1 on
+   paper and on the golden hour sky). Every fill is >= 3:1 on the sky and on paper, the blocks' lit top face included; every pair of net worth
+   categories is >= CIEDE2000 13 apart, every pair of budget groups >= 15. Night has none of these. */
+/* the Liabilities and Wealth inventory viewers (the full viewer and the tile's live view) stand in the House Builder's golden hour light in
+   Daylight (owner: "the same style as the house builder viewport"); item-3d.js I3D_ENV.day draws the ground to match. The saved still pictures
+   on the tiles keep the stage they were drawn with. */
+html[data-theme="light"] .inv-stage.i3d-stage,html[data-theme="light"] .wi-img-area .i3d-live{--scan:none;--rail-bg:rgba(248,251,250,.9);--rail-btn:#FFFFFF;--dglow:none;
+  --stage-bg:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%);background-color:#F9ECCD}   /* round 2, item 55: less yellow (owner, 1 Dec 2026) */
+html[data-theme="light"] .i3d-stage .i3d-cap{text-shadow:none}
+html[data-theme="light"] .i3d-stage .inv-empty{color:#3A5052}
+html[data-theme="light"] .wi-img-area .i3d-live .i3d-hint{background:rgba(248,251,250,.92);color:#0B1F22;border:1px solid rgba(24,85,80,.18)}
+/* v0.96 Daylight pass (owner, 30 Nov 2026: "not all of the viewports are in daylight mode ... the cache tab, that viewport needs to be daylight"):
+   the cash and precious metals stages stand in the House Builder's golden hour light in Daylight too (cash-metals-3d.js draws the floor to match).
+   The account flags become paper plates with ink text; the amount keeps its brand colour, deepened toward the ink so it reads on paper. */
+html[data-theme="light"] .scene.v3-on{color-scheme:light;--scan:none;--dglow:none;--popglow:none;--teal-rgb:24 85 80;--panel-rgb:248 251 250;--ink-rgb:11 31 34;--text:#0B1F22;--muted:#3A5052;
+  --stage-bg:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%);
+  background:var(--stage-bg);background-color:#F9ECCD}
+html[data-theme="light"] .scene.v3-on .v3-host{background-color:#F9ECCD}
+html[data-theme="light"] .scene.v3-on::after,html[data-theme="light"] .scene.v3-on::before{background-image:none}
+html[data-theme="light"] .scene.v3-on .v3-chip{background:rgba(248,251,250,.95);color:#0B1F22;box-shadow:0 4px 12px -8px rgba(0,60,58,.45)}
+html[data-theme="light"] .scene.v3-on .v3-chip-s,html[data-theme="light"] .scene.v3-on .v3-chip-r{color:#3A5052;opacity:1}
+html[data-theme="light"] .scene.v3-on .v3-chip-a{color:color-mix(in srgb,var(--bc) 55%,#0B1F22)}
+/* the tile's still picture redrawn in Daylight (item-3d.js i3dDayPaint) is transparent round the model and its ground: the golden hour sky is behind it */
+html[data-theme="light"] img.i3d-thumb.i3d-day{background-color:#F9ECCD;background-image:radial-gradient(50% 60% at 14% 6%,rgba(214,128,36,.3) 0%,rgba(214,128,36,0) 100%),linear-gradient(180deg,#F7E4B8 0%,#F9ECCD 30%,#F9F1DF 48%,#E7EFEA 64%,#DCEAE6 100%)}
+/* on the Daylight tile picture the "3D" badge and the expand button are paper with deep teal, as the House Builder's controls (Night unchanged) */
+html[data-theme="light"] .wi-img-area .i3d-badge{background:rgba(248,251,250,.92)!important;color:#185550!important;border-color:rgba(24,85,80,.35)!important}
+html[data-theme="light"] .wi-img-area .i3d-badge[aria-pressed="true"]{background:#DDEFE8!important;border-color:#185550!important}
+html[data-theme="light"] .wi-img-area .inv-exp{background:rgba(248,251,250,.92);color:#185550;border-color:rgba(24,85,80,.35)}
+html[data-theme="light"] .wi-img-area .inv-exp:hover{background:#FFFFFF;border-color:#185550}
+html[data-theme="light"] .wi-tile .wi-del{background:rgba(248,251,250,.92);color:#B0202E;border:1px solid rgba(176,32,46,.35)}
+html[data-theme="light"] .wi-tile .wi-del:hover{background:#FFFFFF;color:#8E1823;border-color:#B0202E}
+/* v0.96 batch F (owner, 1 Dec 2026: "when it says total cache, change that to a teal box so it stands out above it"): in Daylight the scene
+   readouts (the cash and metals total) are a deep teal box with light ink. Net worth in 3D draws its tag in the
+   same teal (nw3d/engine.js). Night keeps the gold box. */
+html[data-theme="light"] .scene.v3-on .v3-total{background:#185550;color:#F8FBFA;box-shadow:0 6px 16px -8px rgba(11,31,34,.55)}
+html[data-theme="light"] #hb3d-rowlabel.brand{box-shadow:0 6px 16px -8px rgba(96,72,11,.55)}   /* the House Builder row tag stays gold for now (owner being asked, 1 Dec) */
 </style>

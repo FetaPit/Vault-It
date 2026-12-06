@@ -9,7 +9,7 @@
 /* the net worth tile's foot: History, Goals, Snapshots bottom right, each panel opens under the chart at full tile width (owner, 2 Nov; Pedro's v0.8 spec E) */
 .nw-more{margin-top:10px}
 .nw-more .nw-more-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
-.nw-more-btns button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 8px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--muted);font:700 10px/1 'Syne',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.nw-more-btns button{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 8px;border:1px solid var(--line2);border-radius:999px;background:transparent;color:var(--muted);font:700 10px/1 'Chakra Petch',sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
 .nw-more-btns button .vi-ic{width:14px;height:14px}
 .nw-more-btns button .nw-more-chev{width:12px;height:12px;transition:transform .2s}
 .nw-more-btns button[aria-expanded="true"]{border-color:var(--teal);color:var(--teal)}
@@ -17,7 +17,7 @@
 .nw-more-btns button:hover{color:var(--text)}.nw-more-btns button[aria-expanded="true"]:hover{color:var(--teal)}
 .nw-more-btns button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.nw-more-btns button .nw-more-chev{transition:none}}
-@media (max-width:420px){.nw-more .nw-more-btns{gap:4px}.nw-more-btns button{letter-spacing:.04em;padding:0 7px 0 6px}}   /* one row at 390 with the real Syne loaded (Pedro review 2) */
+@media (max-width:420px){.nw-more .nw-more-btns{gap:4px}.nw-more-btns button{letter-spacing:.04em;padding:0 7px 0 6px}}   /* one row at 390 with the real Chakra Petch loaded (Pedro review 2) */
 .nw-more-panel{margin-top:12px;padding-top:12px;border-top:1px solid var(--bd)}
 .nw-more-panel[hidden]{display:none!important}
 .nw-more-hist{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
@@ -68,7 +68,7 @@
 .bd-tile.folded .bd-tile-hd{border-bottom-color:transparent}
 .bd-tile-ic{flex:none;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--t);background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 55%,transparent)}
 .bd-tile-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.bd-tile-tt b{font:800 .77rem/1.25 'Syne',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t);text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* two lines at most, never under the amount (owner, 2 Nov, v0.8) */
+.bd-tile-tt b{font:800 .77rem/1.25 'Chakra Petch',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--t);text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}   /* two lines at most, never under the amount (owner, 2 Nov, v0.8) */
 .bd-tile-tt em{font:normal max(.56rem,var(--vi-fs-2)) 'DM Sans',sans-serif;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-tile-sum{flex:none;display:flex;flex-direction:column;align-items:flex-end;font:700 .92rem 'Share Tech Mono',monospace;color:var(--tx);white-space:nowrap}
 .bd-tile-sum small{font:max(.5rem,var(--vi-fs-1))/1.2 'Share Tech Mono',monospace;color:var(--t3);font-weight:400;white-space:normal;max-width:7ch;text-align:right}
@@ -92,12 +92,12 @@
 .bd-tile.folded{align-self:start}
 .bd-tile-body{flex:1;display:flex;flex-direction:column}
 .bd-qa{margin-top:auto;padding-top:12px}
-.bd-qa-t{font:700 max(.56rem,var(--vi-fs-2)) 'Syne',sans-serif;letter-spacing:.08em;color:var(--t);margin-bottom:6px;text-transform:uppercase;opacity:.85}
+.bd-qa-t{font:700 max(.56rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--t);margin-bottom:6px;text-transform:uppercase;opacity:.85}
 .bd-qa-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;gap:6px}
 .bd-qa-row input{min-width:0;background:rgba(0,0,0,.28);border:1px solid color-mix(in srgb,var(--c) 40%,transparent);border-radius:7px;color:var(--tx);font:max(.74rem,var(--vi-fs-3)) 'Share Tech Mono',monospace;padding:8px 9px}
 .bd-qa-row .btn-add-data{padding:8px 14px}
 .bd-per100{margin-top:6px}
-.bd-p100-t{font:700 max(.64rem,var(--vi-fs-2)) 'Syne',sans-serif;letter-spacing:.08em;color:var(--t2);margin:16px 0 10px}
+.bd-p100-t{font:700 max(.64rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--t2);margin:16px 0 10px}
 .bd-p100-row{display:grid;grid-template-columns:22px minmax(0,9.5em) 1fr 3.2em;align-items:center;gap:8px;margin-bottom:8px;font-size:max(.72rem,var(--vi-fs-3));color:var(--t1)}
 .bd-p100-ic{color:var(--t);display:flex}
 .bd-p100-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -105,3 +105,51 @@
 .bd-p100-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff))}
 .bd-p100-row b{font:700 max(.78rem,var(--vi-fs-3)) 'Share Tech Mono',monospace;text-align:right;color:var(--tx)}
 
+
+/* ── v0.96 (owner, 29 Nov 2026): hover, focus and tap details plus an enlarged view for "Where your income flows". Theme tokens only. ── */
+.cf-nd{outline:none}
+.cf-scroll svg .cf-nd,.cf-scroll svg .cf-ln{cursor:pointer}
+@media (hover:hover){#bd-sankey svg,#bd-sankey svg .cf-nd,#bd-sankey svg .cf-ln{cursor:zoom-in}}
+svg.cf-hov .cf-nd:not(.cf-on){opacity:.3}
+svg.cf-hov .cf-ln:not(.cf-on){opacity:.14}
+svg.cf-hov .cf-ln.cf-on{fill-opacity:.62}
+.cf-scroll svg.cf-hov .cf-ln,.cf-big-body svg.cf-hov .cf-ln{animation:none}
+.cf-nd:focus-visible .cf-bar{stroke:var(--tx);stroke-width:2.5;stroke-opacity:1}
+.cf-nd:focus-visible .cf-chip rect{stroke-opacity:1;stroke-width:2}
+@media (prefers-reduced-motion:no-preference){body:not(.reduced-motion) .cf-nd,body:not(.reduced-motion) .cf-ln{transition:opacity .15s}}
+.cf-tip{position:fixed;z-index:3200;max-width:min(280px,calc(100vw - 16px));pointer-events:none;display:grid;grid-template-columns:auto 1fr;column-gap:8px;row-gap:2px;align-items:center;padding:9px 12px;border-radius:8px;
+  background:rgb(var(--panel-rgb));color:var(--tx);border:1px solid var(--line2);box-shadow:0 6px 22px rgb(0 0 0 / .35)}
+.cf-tip[hidden]{display:none}
+.cf-tip-sw{width:10px;height:10px;border-radius:3px;grid-row:1}
+.cf-tip-nm{font:700 max(.82rem,14px) 'DM Sans',sans-serif;overflow-wrap:anywhere}
+.cf-tip-v,.cf-tip-p{grid-column:2;font:max(.8rem,13px) 'Share Tech Mono',monospace;color:var(--tx)}
+.cf-tip-p{color:var(--t2)}
+.cf-big{position:fixed;inset:0;z-index:3150;background:rgb(0 0 0 / .66);display:flex;align-items:stretch;justify-content:stretch;padding:10px}
+.cf-big[hidden]{display:none}
+.cf-big-card{flex:1;min-width:0;display:flex;flex-direction:column;border-radius:12px;background:rgb(var(--panel-rgb));border:1px solid var(--line2);overflow:hidden}
+.cf-big-hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border-bottom:1px solid var(--line2);flex:none}
+.cf-big-hd .ov-chart-title{flex:1;min-width:0;white-space:nowrap}
+.cf-big-hint{order:3;flex:1 0 100%;font:max(.7rem,11px) 'Share Tech Mono',monospace;color:var(--t2)}
+.cf-big-hint[hidden]{display:none}
+.cf-big-x{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--tx);font:700 max(.62rem,var(--vi-fs-2)) 'Chakra Petch',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.cf-big-x .vi-ic{width:14px;height:14px}
+.cf-big-x:hover{border-color:var(--teal)}
+.cf-big-x:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.cf-big-body{flex:1;min-height:0;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px}
+.cf-big-body svg.cf-big-svg{display:block;flex:none;margin:auto;max-width:none}
+html.cf-big-open,html.cf-big-open body{overflow:hidden}
+@media (min-width:900px){.cf-big{padding:2vh 1.5vw}}
+@media (prefers-reduced-motion:reduce){.cf-big,.cf-big *,.cf-nd,.cf-ln{animation:none!important;transition:none!important}}
+/* The Budget mortgage entry (owner, 29 Nov 2026): the payment the House Builder Level 2 follows (bdRenderMortgage) */
+.bd-mtg{margin:0 0 14px;padding:14px 16px}
+.bd-mtg-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:'Chakra Petch',sans-serif;font-size:max(.7rem,var(--vi-fs-3));color:var(--tx)}
+.bd-mtg-hd b{font-weight:700}
+.bd-mtg-ic{display:inline-flex}
+.bd-mtg-sub{color:var(--t3);font-family:'DM Sans',sans-serif;font-size:max(.55rem,var(--vi-fs-1))}
+.bd-mtg-sum{margin-left:auto;font-family:'Share Tech Mono',monospace;color:var(--cat-ce-tx,var(--coral))}
+.bd-mtg-ex,.bd-mtg-note{margin:6px 0 0;font-size:max(.55rem,var(--vi-fs-1));line-height:1.5;color:var(--t2)}
+.bd-mtg-note{color:var(--t3)}
+.bd-mtg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.bd-mtg-lbl{font-size:max(.55rem,var(--vi-fs-1));color:var(--t2);min-width:8.5em}
+.bd-mtg-row input{flex:1 1 120px;min-width:0;max-width:200px}
+@media (pointer:coarse){.bd-mtg-row input,.bd-mtg-row .btn-add-data{min-height:44px}}

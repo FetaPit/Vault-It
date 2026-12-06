@@ -1,3 +1,5 @@
+> E-mail goes through `_shared/mail.ts`: Resend by default, Lettermint when the `MAIL_PROVIDER=lettermint` secret is set (`LETTERMINT_API_TOKEN`). Switch-over, DNS and rollback: `docs/LETTERMINT.md`.
+
 # Vault-It — Supabase Edge Functions
 
 ## send-auth-email
@@ -171,8 +173,17 @@ Stripe ids on its profile: a trigger silently keeps the server's values.
 
 Handled: `checkout.session.completed` and `checkout.session.async_payment_succeeded` (the account comes from `client_reference_id`,
 which the app adds to every Payment Link; else the Stripe customer; else the checkout e-mail), `customer.subscription.created`,
-`.updated`, `.deleted` (renewals, late payments, cancellations). The plan comes from the Payment Link id, then the link's
-`metadata.plan`, then the price. Test-mode events are ignored unless `STRIPE_ALLOW_TEST=1`.
+`.updated`, `.deleted` (renewals, late payments, cancellations). A payment says its **tier** (`vaulter`, `pioneer`, `founder`) and **billing**
+(`month`, `year`, `once`), read from our own Payment Link and price ids, then `metadata.tier` + `metadata.interval` (what the 13 Nov 2026 links,
+prices and subscriptions carry), then the old `metadata.plan` names (monthly = Vaulter monthly, yearly = Pioneer yearly). The interval alone is
+never used to guess a tier. A checkout whose tier cannot be told changes nothing; a subscription event whose tier cannot be told still updates
+status and dates and leaves the tier as recorded. Test-mode events are ignored unless `STRIPE_ALLOW_TEST=1`.
+
+**Tier and billing (migration 015, 13 Nov 2026; written and tested, not applied).** `profiles.tier`, `profiles.billing` and `profiles.pro_kept`;
+`plan` stays as a mirror for older app builds (vaulter = monthly, pioneer = yearly, founder = founder). `pro_kept` is true for an account already on
+Vaulter when 015 is applied (owner, 13 Nov: "Gate, testers keep"): it keeps the Pro features while it stays on that subscription. Run order, needs
+Pete's yes for each production step: apply `015_plan_tier.sql`, then deploy `stripe-webhook` (an older database refuses the new arguments, so the
+function must not go first), then release the app, then switch the new Payment Links on (they are inactive in Stripe until then).
 
 **Go-live order (needs Pete's yes; production database and functions).** Done 31 Oct 2026: steps 1 to 3 (endpoint `we_1UWd6t9mgKf6Hntyhibk3fEK`) and 5; step 4 (the secret) is Pete's, in the Supabase dashboard.
 1. Apply `supabase/migrations/011_paid_gateway.sql`.
@@ -183,9 +194,9 @@ which the app adds to every Payment Link; else the Stripe customer; else the che
 4. `supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_…` (comma-separate two while rotating).
 5. Release the app (it detects the new columns and switches to the profile by itself; on an older server it behaves as before).
 6. Check: `select id, kind, result, received_at from stripe_events order by received_at desc limit 20;` A `no_user` row has the
-   checkout e-mail so it can be linked by hand: `update profiles set is_pioneer = true, plan = 'monthly' where id = '…';`
+   checkout e-mail so it can be linked by hand: `update profiles set is_pioneer = true, plan = 'monthly', tier = 'vaulter', billing = 'month' where id = '…';` (Pioneer yearly: `plan = 'yearly', tier = 'pioneer', billing = 'year'`; Lifetime: `is_founder = true, plan = 'founder', tier = 'founder', billing = 'once'`)
 
-Tests: `tests/test_011.mjs` (database, real Postgres), `tests/test_stripe_server.js` (function), `tests/test_paid_gateway.js` (app).
+Tests: `tests/test_011.mjs` and `tests/test_015.mjs` (database, real Postgres), `tests/test_stripe_server.js` (function), `tests/test_paid_gateway.js` (app).
 
 ## Tester feedback (tester-feedback, feedback-digest)
 
@@ -236,6 +247,18 @@ supabase secrets set OWNER_EMAIL=<owner's address> FEEDBACK_DIGEST_KEY=<openssl 
 5. Release the app with the Feedback button and the updated privacy notice.
 
 Tests: `tests/test_012.mjs` (database on pglite), `tests/test_feedback_server.js` (both functions, with stubs).
+
+## Trial reminders (trial-reminders)
+
+The QR trial reminder emails, day 23 and day 29 (owner, 28 and 29 Nov 2026), from `hello@vault-it.co` through Resend, the way `send-auth-email` sends. Database side: migration `019_trial_reminders.sql`
+(once-only record, opt-out, four service-role functions). The function has three files: `logic.ts` (who is due: London calendar days from `qr_trials.started_at`; not on a plan, not on the
+free-access list, not opted out, not sent already), `email.ts` (the two emails, prices equal to `VI_PLANS`), `index.ts` (the handler).
+
+- `POST` with header `x-reminders-key` (constant-time check against `TRIAL_REMINDERS_KEY`; without that secret everything is refused) is the daily run, called by pg_cron. `?dry=1` lists who would get what (addresses masked) and sends and records nothing.
+- `GET` or `POST` with `?stop=<user id>.<signature>` is the stop link in every email (also sent as `List-Unsubscribe` with one-click POST). The signature is an HMAC of the user id under `TRIAL_REMINDERS_KEY`. The answer is plain text (Supabase serves HTML from the function address as text).
+- No figures from anyone's vault are read. The emails carry the day reached, what Vault-It is for and the plan prices.
+- Secrets: `TRIAL_REMINDERS_KEY` (new, required), `RESEND_API_KEY` (already set); optional `REMINDER_FROM` (default `Vault-It <hello@vault-it.co>`, which needs the vault-it.co domain verified in Resend), `APP_URL`.
+- Order, each with the owner's yes: apply 019, set the secret, `supabase functions deploy trial-reminders --no-verify-jwt`, a dry run, then the schedule in `docs/TRIAL_REMINDERS_DEPLOY.sql`.
 
 ## Help centre (help-ask; tester-feedback for unanswered questions)
 

@@ -1,5 +1,5 @@
-// v0.9.1 round 2, chunk A (chrome): R1 wordmark in proportion + swinging dial, R23/R24 profile card (credit-card ratio, bigger photo, no foil on the photo),
-// R25 Daylight page background more saturated, R26 Night header in Daylight (?hdr=paper keeps the paper one), R27 animated Night/Daylight switch.
+// v0.9.1 round 2, chunk A (chrome): R1 wordmark in proportion + swinging dial, R23/R24 profile card (nothing cut off, the photo, no foil on the photo; the credit-card ratio went with the v0.96 redesign),
+// R25 Daylight page background off white with a faint teal (was: more saturated beige), R26 Night header in Daylight (?hdr=paper keeps the paper one), R27 animated Night/Daylight switch.
 // Run: node tests/test_v091r2_chrome.js   (VI_INDEX points the test at another checkout, as in test_v091_chrome.js)
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -43,35 +43,41 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     ok(new Set(m.angs.map(Math.abs)).size >= 3 && m.angs.every(a => Math.abs(a) <= 60), T + 'by varying degrees, never more than 60 (' + m.angs.join(', ') + ')');
     ok(await p.evaluate(() => { const d = document.documentElement; return d.scrollWidth <= d.clientWidth + 1; }), T + 'no sideways scroll with the bigger wordmark');
 
-    // ── R23/R24: the sidebar profile card ──
+    // ── R23/R24, as redesigned in v0.96 (option C, owner 29 Nov 2026: "I likw this design"): the side bar profile card. The credit-card ratio went with the
+    //    redesign (the card is now as tall as its wall needs); still checked: nothing cut off with any rank name, the photo shows, no foil on the photo, the edge keeps it
     if (w >= 1024 || w === 390) {
-      if (w === 390) await p.evaluate(() => { try { toggleSidebar(); } catch (e) {} });
+      const opened = await p.evaluate(() => { const sb = document.getElementById('left-sidebar'); if (sb && !sb.classList.contains('open')) { try { toggleSidebar(); return true; } catch (e) {} } return false; });
+      await p.waitForTimeout(500);
       const c = await p.evaluate(() => {
-        renderPioneerCard(); const card = document.querySelector('#sb-pioneer-card .pioneer-card'), wrap = document.querySelector('#sb-pioneer-card .pioneer-card-wrap');
-        const av = document.querySelector('#sb-pioneer-card .pc-avatar-wrap'), inn = document.querySelector('#sb-pioneer-card .pc-avatar-inner'), img = inn.querySelector('img');
-        const wr = wrap.getBoundingClientRect(), cs = getComputedStyle(av), ir = inn.getBoundingClientRect();
-        return { ratio: wr.width / wr.height, w: Math.round(wr.width), h: Math.round(wr.height), over: card.scrollHeight - card.clientHeight, photo: Math.round(ir.width), photoH: Math.round(ir.height), img: !!img,
-          anim: cs.animationName, filter: cs.filter, ishadow: getComputedStyle(inn).filter, imgFilter: getComputedStyle(img).filter, imgAnim: getComputedStyle(img).animationName };
+        renderPioneerCard(); const f = document.querySelector('#sb-pioneer-card .vc-face'), av = f.querySelector('.vc-av'), img = av.querySelector('img'), ar = av.getBoundingClientRect();
+        return { over: f.scrollHeight - f.clientHeight, overW: f.scrollWidth - f.clientWidth, photo: Math.round(ar.width), photoH: Math.round(ar.height), img: !!img,
+          anim: getComputedStyle(av).animationName, filter: getComputedStyle(av).filter, imgFilter: img ? getComputedStyle(img).filter : 'none', imgAnim: img ? getComputedStyle(img).animationName : 'none' };
       });
       const lv = await p.evaluate(() => { const out = []; for (const n of [0, 745, 4000, 20000, 90000]) { try { const w = wrState(); w.s = { 'firstLog.0': n }; w.q = {}; w.m = {}; w.h = {}; } catch (e) {} renderPioneerCard();
-        const card = document.querySelector('#sb-pioneer-card .pioneer-card'), bd = card.querySelector('.pc-level-badge'); const ar = card.querySelector('.pc-archetypes').getBoundingClientRect(), ft = card.querySelector('.pc-footer').getBoundingClientRect(); const chipCut = [...card.querySelectorAll('.pc-archetype')].some(c => { const r = c.getBoundingClientRect(); return r.bottom > ar.bottom + 0.5 || r.bottom > ft.top + 0.5 || c.scrollHeight > c.clientHeight + 1 || r.right > ar.right; }); out.push({ n, name: bd.textContent, over: card.scrollHeight - card.clientHeight + (chipCut ? 99 : 0), bh: 0 }); } return out; });
-      ok(lv.every(r => r.over <= 1), T + 'with every rank name the card holds its shape and nothing is cut off (' + lv.map(r => r.name + ' ' + r.over + '/' + r.bh).join('; ') + ')');
-      ok(c.ratio >= 1.5 && c.ratio <= 1.68, T + 'profile card is credit-card shaped, 85.60 x 53.98 = 1.586 (' + c.w + ' x ' + c.h + ' = ' + c.ratio.toFixed(2) + ')');
-      ok(c.over <= 1, T + 'nothing is cut off inside the shorter card (overflow ' + c.over + ' px)');
-      ok(c.photo >= 64 && c.photoH >= 64, T + 'the profile photo has more room, at least 64 px (' + c.photo + ' x ' + c.photoH + ')');
+        const f = document.querySelector('#sb-pioneer-card .vc-face'), fr = f.getBoundingClientRect();
+        const cut = [...f.querySelectorAll('*')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < fr.left - 0.5 || r.right > fr.right + 0.5 || r.bottom > fr.bottom + 0.5 || (e.children.length === 0 && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible')); }).length;
+        out.push({ n, name: f.querySelector('.vc-lvname').textContent, over: f.scrollHeight - f.clientHeight + f.scrollWidth - f.clientWidth + cut * 99 }); } return out; });
+      ok(lv.every(r => r.over <= 1), T + 'with every rank name the card holds and nothing is cut off (' + lv.map(r => r.name + ' ' + r.over).join('; ') + ')');
+      ok(c.over <= 1 && c.overW <= 1, T + 'nothing is cut off inside the card (overflow ' + c.over + ' / ' + c.overW + ' px)');
+      ok(c.img && c.photo >= 48 && c.photoH >= 48, T + 'the profile photo shows in the tile (' + c.photo + ' x ' + c.photoH + ')');
       ok(c.anim === 'none' && c.filter === 'none' && c.imgFilter === 'none' && c.imgAnim === 'none', T + 'no holographic effect on the photo (animation ' + c.anim + ', filter ' + c.filter + ')');
-      ok(await p.evaluate(() => getComputedStyle(document.querySelector('#sb-pioneer-card .pioneer-card-wrap')).animationName !== 'none'), T + 'the card itself keeps its holographic edge');
+      await p.evaluate(() => document.querySelector('#sb-pioneer-card .vc').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400);   // the foil runs while the card is in view
+      ok(await p.evaluate(() => getComputedStyle(document.querySelector('#sb-pioneer-card .vc')).animationName !== 'none'), T + 'the card itself keeps its holographic edge while it is on screen');
+      if (opened && w >= 1024) { await p.evaluate(() => { try { toggleSidebar(); } catch (e) {} }); await p.waitForTimeout(300); }
     }
 
     // ── R25 / R26: Daylight page background, header ──
     const d = await p.evaluate(() => { const nav = getComputedStyle(document.getElementById('topnav')), body = getComputedStyle(document.body);
       const q = s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width ? getComputedStyle(e).color : null; };
-      return { navBg: nav.backgroundColor, body: body.backgroundColor, tab: q('#topnav .tab-btn .nav-tab-label') || q('#topnav .tab-btn'), nw: q('#nav-nw'), wm: q('#topnav .logo.wm'), hdr: document.documentElement.getAttribute('data-hdr') }; });
+      return { navBg: nav.backgroundColor, body: body.backgroundColor, tab: q('#topnav .tab-btn .nav-tab-label') || q('#topnav .tab-btn'), nw: q('#nav-nw'), wm: q('#topnav .logo.wm'), hdr: document.documentElement.getAttribute('data-hdr') , icons: [...document.querySelectorAll('#vi-tabs .tab-btn:not([hidden])')].map(t => { let e = t.parentElement, bg = null; while (e && !bg) { const c = getComputedStyle(e).backgroundColor; if (!/rgba\(0, 0, 0, 0\)/.test(c)) bg = c; e = e.parentElement; } return [t.dataset.tab, getComputedStyle(t.querySelector('.vi-ic')).color, bg]; }), wmB: getComputedStyle(document.querySelector('#topnav .logo.wm')).color, wmIt: getComputedStyle(document.querySelector('#topnav .logo.wm b')).color }; });
     if (theme === 'light') {
       const s = hsl(d.body);
-      ok(s.s >= 0.2 && s.s <= 0.36 && s.l >= 0.72 && s.l <= 0.8, T + 'Daylight page background is more saturated, lightness unchanged (' + d.body + ', S ' + s.s.toFixed(2) + ', L ' + s.l.toFixed(2) + ')');
-      ok(d.navBg === 'rgb(8, 8, 8)', T + 'the Daylight header is the Night header, dark (' + d.navBg + ')');
-      ok(d.tab && contrast(d.tab, d.navBg) >= 4.5 && contrast(d.nw, d.navBg) >= 4.5 && contrast(d.wm, d.navBg) >= 4.5, T + 'header text reads on the dark bar (tab ' + d.tab + ', net worth ' + d.nw + ', wordmark ' + d.wm + ')');
+      ok(s.s >= 0.1 && s.s <= 0.25 && s.l >= 0.93 && s.l <= 0.97, T + 'Daylight page background is off white with a faint teal (owner, 29 Nov: #F1F5F4) (' + d.body + ', S ' + s.s.toFixed(2) + ', L ' + s.l.toFixed(2) + ')');
+      // owner, 30 Nov 2026: "the icons on the top, the menu tab, create a daylight version of those" (replaces R26, the Night header in Daylight)
+      ok(d.navBg !== 'rgb(8, 8, 8)' && hsl(d.navBg).l > 0.9, T + 'the Daylight header is light (' + d.navBg + ')');
+      ok(d.tab && contrast(d.tab, d.navBg) >= 4.5 && contrast(d.nw, d.navBg) >= 4.5 && contrast(d.wm, d.navBg) >= 4.5, T + 'header text reads on the light bar (tab ' + d.tab + ', net worth ' + d.nw + ', wordmark ' + d.wm + ')');
+      ok(d.icons.length >= 7 && d.icons.every(x => contrast(x[1], x[2]) >= 3), T + 'every tab icon keeps its colour role and reads on the light tab bar, AA 3:1 (' + d.icons.map(x => x[0] + ' ' + contrast(x[1], x[2]).toFixed(1)).join(', ') + ')');
+      ok(d.wmB === 'rgb(11, 31, 34)' && (([r, g, bl]) => g > r * 2 && bl > r * 2)(d.wmIt.match(/[\d.]+/g).map(Number)) && contrast(d.wmIt, d.navBg) >= 4.5, T + 'wordmark: Vault in ink, It in teal (' + d.wmB + ', ' + d.wmIt + ')');
     } else ok(d.navBg === 'rgb(8, 8, 8)' && !d.hdr, T + 'Night header is unchanged (' + d.navBg + ')');
     ok(p.errs.length === 0, T + 'no page errors ' + p.errs.slice(0, 1));
 
@@ -110,12 +116,12 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     await p.context().close();
   }
 
-  // first visit follows the device; the stored choice beats the device
-  for (const [scheme, want] of [['light', 'light'], ['dark', 'dark']]) {
+  // first visit is Night whatever the device says (owner, 30 Nov 2026; before that it followed the device); the stored choice beats the device
+  for (const [scheme, want] of [['light', 'dark'], ['dark', 'dark']]) {
     const ctx = await b.newContext({ viewport: { width: 1100, height: 900 }, colorScheme: scheme }); const p = await ctx.newPage();
     await p.addInitScript(() => { localStorage.setItem('vi_declined_demo', 'true'); }); await p.goto(INDEX); await p.waitForTimeout(700);
     const got = await p.evaluate(() => [document.documentElement.getAttribute('data-theme'), document.getElementById('vi-theme-btn').getAttribute('aria-checked')]);
-    ok(got[0] === want && got[1] === (want === 'dark' ? 'true' : 'false'), 'first visit on a ' + scheme + ' device starts in ' + want + ' with the switch to match (' + got + ')');
+    ok(got[0] === want && got[1] === (want === 'dark' ? 'true' : 'false'), 'first visit (no saved choice) on a ' + scheme + ' device starts in ' + want + ' with the switch to match (' + got + ')');
     await ctx.close();
   }
   {
@@ -125,10 +131,10 @@ const hsl = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(Number).
     await ctx.close();
   }
 
-  // ?hdr=paper keeps the paper header in Daylight, so the owner can compare
-  { const p = await open(b, 1100, 900, 'light', { q: '?hdr=paper' });
+  // ?hdr=night shows the old Night header in Daylight (R26), so the owner can compare
+  { const p = await open(b, 1100, 900, 'light', { q: '?hdr=night' });
     const nb = await p.evaluate(() => getComputedStyle(document.getElementById('topnav')).backgroundColor);
-    ok(nb !== 'rgb(8, 8, 8)' && hsl(nb).l > 0.6, '?hdr=paper keeps the paper header in Daylight (' + nb + ')');
+    ok(nb === 'rgb(8, 8, 8)', '?hdr=night shows the Night header in Daylight (' + nb + ')');
     await p.context().close(); }
 
   // reduced motion: the dial stays still, the switch has no transition, the card has no animation on the photo

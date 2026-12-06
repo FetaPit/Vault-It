@@ -20,12 +20,15 @@
 .cf-rail:hover .cf-thumb,.cf-rail.drag .cf-thumb{top:5px;height:10px;background:rgb(var(--teal-rgb) / .8)}
 .cf-rail.drag .cf-thumb{cursor:grabbing}
 @media (prefers-reduced-motion:reduce){.cf-rail .cf-thumb{transition:none}}
-html[data-theme="light"] .cf-chip{--teal:#44C0B9;--green:#3ECF8E;--green2:#3FB585;--coral:#E5535F;--salmon:#FFA38A;--amber:#F59E0B;--yellow:#F5DC4A}
-html[data-theme="light"] .cf-chip rect{fill-opacity:1}   /* solid black in Daylight so the paper does not show through (AA for the coral amounts); the chips stay black in Daylight, so their text keeps the Night colours */
-.cf-sub{font-family:'Syne',sans-serif;font-size:max(.52rem,var(--vi-fs-1));font-weight:800;letter-spacing:.16em;color:var(--t3);margin:14px 0 6px}
+/* v0.96 Daylight pass (owner, 30 Nov 2026: "where your money flows ... needs to be the same daylight mode"): in Daylight each label is a paper chip, the
+   name in ink and the amount in its category's Daylight text colour (>= 4.5:1 on the chip); the stroke takes the same deeper colour. Night is unchanged. */
+html[data-theme="light"] .cf-chip{--cat-ce:var(--cat-ce-tx);--cat-ve:var(--cat-ve-tx);--cat-cn:var(--cat-cn-tx);--cat-vn:var(--cat-vn-tx);--cat-sv:var(--cat-sv-tx);--cat-iv:var(--cat-iv-tx);--cf-short:#525B6B}
+html[data-theme="light"] .cf-chip rect{fill:#F8FBFA;fill-opacity:1}
+html[data-theme="light"] .cf-chip text:first-of-type{fill:#0B1F22}
+.cf-sub{font-family:'Chakra Petch',sans-serif;font-size:max(.52rem,var(--vi-fs-1));font-weight:800;letter-spacing:.16em;color:var(--t3);margin:14px 0 6px}
 .cf-empty{padding:34px 12px;text-align:center;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t3)}
 .cf-presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
-.cf-chip{font-family:'Syne',sans-serif;font-size:max(.46rem,var(--vi-fs-1));font-weight:700;padding:3px 8px;border-radius:99px;cursor:pointer;background:transparent;border:1px solid;letter-spacing:.03em;transition:background .15s}
+.cf-chip{font-family:'Chakra Petch',sans-serif;font-size:max(.46rem,var(--vi-fs-1));font-weight:700;padding:3px 8px;border-radius:99px;cursor:pointer;background:transparent;border:1px solid;letter-spacing:.03em;transition:background .15s}
 .cf-chip:hover{background:rgb(var(--ink-rgb) / .07)}
 .cf-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;cursor:pointer;border:0;padding:0;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
 .cf-row{display:flex;align-items:center;gap:8px}
@@ -36,3 +39,15 @@ html[data-theme="light"] .cf-chip rect{fill-opacity:1}   /* solid black in Dayli
 .cf-nudge b{color:var(--amber)}
 .fr-legend{display:flex;gap:16px;flex-wrap:wrap;align-items:center;padding:6px 4px 8px;font-family:'Share Tech Mono',monospace;font-size:max(.48rem,var(--vi-fs-1));color:var(--t2)}
 .fr-legend span{display:inline-flex;align-items:center;gap:6px}
+/* v0.96 round 2 (owner, 30 Nov night, items 37 and 38): block swatches in the category chips; Open budget in the Budget tab's blue */
+.cf-legend .cf-sw{flex:none;display:block}
+/* the same pill as the Forecast switch on Net worth progress, in Budget blue (owner, 1 Dec 2026) */
+.nw3d-seg.cf-open-seg{border-color:var(--blue)}
+.cf-open-seg .cf-open-btn{color:var(--blue);background:rgb(var(--blue-rgb) / .10)}
+.cf-open-seg .cf-open-btn:hover{background:rgb(var(--blue-rgb) / .18)}.cf-open-seg .cf-open-btn:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+#cf3d-read:empty{display:none}
+/* the Overview tile's category pills: two to a row on a phone, so three rows, not five (owner, 1 Dec 2026, on the phone screenshot) */
+@media(max-width:700px){#cf-legend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important}
+#cf-legend span{height:auto!important;min-height:30px;padding:3px 8px 3px 6px!important;white-space:normal!important;line-height:1.15;border-radius:15px!important;min-width:0}
+#cf-legend span>s{flex:none}}
+

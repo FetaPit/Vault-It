@@ -100,7 +100,7 @@ body.vi-compact .ov-data-card,
 body.vi-compact .ov-ms-card { padding: 10px 12px !important; }
 body.vi-compact .ov-kpis { gap: 6px !important; }
 body.vi-compact .ov-kpi { padding: 8px 10px !important; }
-body.vi-compact .ov-kpi-val { font-size: max(.8rem,var(--vi-fs-3)) !important; }
+body.vi-compact .ov-kpi-val { font-size: 18px !important; }   /* figures stay 18 px and up in compact too */
 body.vi-compact .ov-kpi-lbl { font-size: max(.44rem,var(--vi-fs-1)) !important; }
 body.vi-compact .ov-kpi-sub { display: none !important; }
 body.vi-compact .advisor-card { padding: 10px 12px !important; font-size: max(.54rem,var(--vi-fs-1)) !important; }
@@ -203,7 +203,7 @@ body.vi-wide #nwChart { height: 300px !important; }
   .ov-legend { flex-wrap: wrap; gap: 8px !important; font-size: max(.44rem,var(--vi-fs-1)) !important; }
 }
 @container (max-width: 320px) {
-  .ov-kpi-val { font-size: max(.78rem,var(--vi-fs-3)) !important; }
+  .ov-kpi-val { font-size: 18px !important; }   /* brand: figures are 18 px and up (owner, 16 Nov 2026) */
   .ov-kpi-lbl { font-size: max(.4rem,var(--vi-fs-1)) !important; }
   .chart-filter-btn, .chart-metric-btn { padding: 2px 5px !important; font-size: max(.4rem,var(--vi-fs-1)) !important; }
 }
@@ -222,7 +222,7 @@ body.vi-wide #nwChart { height: 300px !important; }
   display: flex; align-items: center;
   justify-content: space-between; margin-bottom: 10px;
 }
-.nwh-card-yr { font-family:'Syne',sans-serif; font-weight:800; font-size:max(.78rem,var(--vi-fs-3)); color:var(--em); }
+.nwh-card-yr { font-family:'Chakra Petch',sans-serif; font-weight:800; font-size:max(.78rem,var(--vi-fs-3)); color:var(--em); }
 .nwh-card-nw { font-family:'Share Tech Mono',monospace; font-size:.82rem; font-weight:700; }
 .nwh-card-fields { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-top:6px; }
 .nwh-card-field { display:flex; flex-direction:column; gap:2px; }
@@ -243,10 +243,10 @@ body.vi-wide #nwChart { height: 300px !important; }
 
 /* ── NWH modal internals ── */
 .nwh-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--bd);flex-wrap:wrap;gap:8px}
-.nwh-title{font-family:'Syne',sans-serif;font-weight:800;font-size:max(.8rem,var(--vi-fs-0));color:var(--tx);letter-spacing:.08em;text-transform:uppercase}
+.nwh-title{font-family:'Chakra Petch',sans-serif;font-weight:800;font-size:max(.8rem,var(--vi-fs-0));color:var(--tx);letter-spacing:.08em;text-transform:uppercase}
 .nwh-body{flex:1;overflow-y:auto;padding:20px}
 .nwh-wizard{max-width:480px;margin:0 auto}
-.nwh-q-text{font-family:'Syne',sans-serif;font-weight:700;font-size:max(.8rem,var(--vi-fs-3));color:var(--tx);margin-bottom:8px;line-height:1.4}
+.nwh-q-text{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.8rem,var(--vi-fs-3));color:var(--tx);margin-bottom:8px;line-height:1.4}
 .nwh-q-sub{font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);margin-bottom:12px;line-height:1.6}
 .nwh-input{width:100%;background:rgb(var(--ink-rgb) / .04);border:1px solid var(--bd);color:var(--tx);font-family:'Share Tech Mono',monospace;font-size:max(.72rem,var(--vi-fs-3));padding:10px 14px;outline:none;box-sizing:border-box;margin-bottom:8px}
 .nwh-input:focus{border-color:rgb(var(--teal-rgb) / .4)}
@@ -275,7 +275,6 @@ body.vi-wide #nwChart { height: 300px !important; }
 .vi-tier-col:last-child { border-right: none; }
 .vi-tier-col.vi-tier-featured { background: rgb(var(--teal-rgb) / .05); position: relative; }
 .vi-tier-col.vi-tier-founder  { background: rgb(var(--brass-rgb) / .04); }
-.vi-tier-col.vi-tier-readonly { background: rgb(var(--ink-rgb) / .035); }
 .vi-tier-price s { color: var(--t3); font-size: max(.58rem,var(--vi-fs-2)); font-weight: 400; margin-right: 5px; text-decoration-thickness: 1.5px; }
 .stk-allow{font-family:'Share Tech Mono',monospace;font-size:max(.42rem,var(--vi-fs-1));letter-spacing:.06em;color:var(--t3);align-self:center;margin-left:6px;white-space:normal;min-width:0}   /* wraps on a phone: the allowance names both plans that get 30 and must not run off the screen */
 .vi-tier-tester { display:block; font-family:'Share Tech Mono',monospace; font-size:max(.4rem,var(--vi-fs-1)); letter-spacing:.08em; text-transform:uppercase; color:var(--gr); margin-top:3px; }
@@ -283,7 +282,7 @@ body.vi-wide #nwChart { height: 300px !important; }
    48 px on the paywall, the full card 88 px wide on the crowdfund. The later price sits under the price as "£X after the beta". */
 .vi-tier-ic { display:block; flex:none; width:56px; height:56px; margin:0 0 8px; }
 .vi-tier-lock { display:block; flex:none; box-sizing:border-box; width:56px; height:56px; padding:15px; margin:0 0 8px; border:2px dashed var(--bd); border-radius:50%; color:var(--t3); --vi-sw:1.4; }
-[data-plan-price] .vi-tier-after { display:block; font-family:'DM Sans',sans-serif; font-size:max(.44rem,var(--vi-fs-1)); font-weight:400; letter-spacing:0; opacity:1; color:var(--t2); margin-top:4px; line-height:1.3; }
+[data-plan-price] .vi-tier-after { display:block; font-family:'Share Tech Mono',monospace; font-size:max(.44rem,var(--vi-fs-1)); font-weight:400; letter-spacing:0; opacity:1; color:var(--t2); margin-top:4px; line-height:1.3; }
 .vi-camp-tier .vi-tier-card { width:88px; height:112px; margin:0 0 4px; }
 .vi-plan-off { opacity:.6; cursor:not-allowed !important; }
 /* the terms next to each plan button (I2, owner 4 Nov evening): the alpha trial in full, or charged at checkout; how to cancel */
@@ -296,25 +295,24 @@ body.vi-wide #nwChart { height: 300px !important; }
 .set-tiers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
 .set-tier { display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; text-align:center; background:var(--c3); border:1px solid rgb(var(--brass-rgb) / .4); border-radius:8px; padding:10px 6px; cursor:pointer; color:var(--go); }
 .set-tier .vi-tier-ic { width:52px; height:52px; margin:0 0 3px; }
-.set-tier-name { font-family:'Syne',sans-serif; font-weight:800; font-size:max(.5rem,var(--vi-fs-1)); color:var(--tx); line-height:1.2; }
+.set-tier-name { font-family:'Chakra Petch',sans-serif; font-weight:800; font-size:max(.5rem,var(--vi-fs-1)); color:var(--tx); line-height:1.2; }
 .set-tier-price { font-family:'Share Tech Mono',monospace; font-weight:700; font-size:max(.56rem,var(--vi-fs-2)); color:var(--go); }
 .set-tier-price > span:not(.vi-tier-after) { opacity:.7; font-weight:400; }
 .set-tier-cta, .pw-tier-cta { font-family:'DM Sans',sans-serif; font-size:var(--vi-fs-1); color:var(--t3); }
 .set-tier-cta:empty, .pw-tier-cta:empty { display:none; }
 .pw-plan .vi-tier-ic { width:48px; height:48px; margin:0 0 4px; }
-.pw-tier-name { font-family:'Syne',sans-serif; font-weight:800; font-size:max(.56rem,var(--vi-fs-2)); color:var(--tx); }
-.pw-tier-price { font-family:'Syne',sans-serif; font-size:1.15rem; font-weight:900; color:var(--go); line-height:1; }
+.pw-tier-name { font-family:'Chakra Petch',sans-serif; font-weight:800; font-size:max(.56rem,var(--vi-fs-2)); color:var(--tx); }
+.pw-tier-price { font-family:'Chakra Petch',sans-serif; font-size:1.15rem; font-weight:900; color:var(--go); line-height:1; }
 .pw-tier-price > span:not(.vi-tier-after) { font-size:max(.5rem,var(--vi-fs-1)); opacity:.7; font-weight:400; }
 .pw-tier-note { font-size:max(.42rem,var(--vi-fs-1)); color:var(--em); margin-top:2px; }
-#pro-offer-modal .vi-modal-box { width: min(880px, 94vw); max-width: 880px; }   /* the shared .vi-modal-box is 440 px wide, which cut the Lifetime column off on desktop (Pedro, 4 Nov) */
 @media (max-width: 760px) { .vi-tier-table { grid-template-columns: 1fr 1fr; } .vi-tier-col { border-bottom: 1px solid var(--bd); } .vi-tier-col:nth-child(2n) { border-right: none; } }
 .vi-tier-popular {
-  font-family:'Syne',sans-serif; font-weight:800;
+  font-family:'Chakra Petch',sans-serif; font-weight:800;
   font-size:max(.38rem,var(--vi-fs-0)); letter-spacing:.18em; text-transform:uppercase;
   color: var(--em); margin-bottom: 6px; min-height: 14px;
 }
 .vi-tier-col.vi-tier-founder .vi-tier-popular { color: var(--go); }
-.vi-tier-name { font-family:'Syne',sans-serif; font-weight:800; font-size:max(.64rem,var(--vi-fs-2)); color:var(--tx); margin-bottom:4px; }
+.vi-tier-name { font-family:'Chakra Petch',sans-serif; font-weight:800; font-size:max(.64rem,var(--vi-fs-2)); color:var(--tx); margin-bottom:4px; }
 .vi-tier-price { font-family:'Share Tech Mono',monospace; font-size:.96rem; font-weight:700; color:var(--em); line-height:1; }
 .vi-tier-col.vi-tier-founder .vi-tier-price { color: var(--go); }
 .vi-tier-price span { font-size:max(.52rem,var(--vi-fs-1)); opacity:.7; font-weight:400; }
@@ -328,7 +326,7 @@ body.vi-wide #nwChart { height: 300px !important; }
 .vi-tier-features li.vi-no::before { content:'✗'; color:var(--t3); }
 .vi-tier-features li.vi-no { color: var(--t3); }
 .vi-tier-cta {
-  width:100%; padding:8px 10px; font-family:'Syne',sans-serif; min-height:44px;
+  width:100%; padding:8px 10px; font-family:'Chakra Petch',sans-serif; min-height:44px;
   font-size:max(14px,var(--vi-fs-3)); font-weight:700; letter-spacing:.1em; text-transform:uppercase;
   cursor:pointer; border-radius:4px; transition:all .18s; margin-top:4px;
 }
@@ -364,7 +362,7 @@ body.vi-wide #nwChart { height: 300px !important; }
 }
 #vi-campaign-modal.hidden { display: none; }
 .vi-camp-wrap {
-  width: 100%; max-width: 660px;
+  width: 100%; max-width: 1040px;   /* the card wall's three cards side by side (28 Nov 2026) */
   background: rgb(var(--panel-rgb) / .98);
   border: 1px solid var(--bd); border-radius: 12px;
   overflow: hidden;
@@ -384,12 +382,12 @@ body.vi-wide #nwChart { height: 300px !important; }
 }
 .vi-camp-close:hover { color: var(--tx); }
 .vi-camp-eyebrow {
-  font-family:'Syne',sans-serif; font-weight:800; font-size:max(.44rem,var(--vi-fs-0));
+  font-family:'Chakra Petch',sans-serif; font-weight:800; font-size:max(.44rem,var(--vi-fs-0));
   letter-spacing:.22em; text-transform:uppercase;
   color: var(--go); margin-bottom:8px;
 }
 .vi-camp-headline {
-  font-family:'Syne',sans-serif; font-weight:700;
+  font-family:'Chakra Petch',sans-serif; font-weight:700;
   font-size:clamp(1rem,2.5vw + .6rem,1.5rem);
   color:var(--tx); line-height:1.2; margin-bottom:6px;
 }
@@ -411,7 +409,7 @@ body.vi-wide #nwChart { height: 300px !important; }
   font-size:1.1rem; font-weight:700; color:var(--em); line-height:1;
 }
 .vi-camp-stat-lbl {
-  display: block; font-family:'Syne',sans-serif;
+  display: block; font-family:'Chakra Petch',sans-serif;
   font-size:max(.4rem,var(--vi-fs-0)); font-weight:700; letter-spacing:.14em;
   text-transform:uppercase; color:var(--t3); margin-top:4px;
 }
@@ -425,7 +423,12 @@ body.vi-wide #nwChart { height: 300px !important; }
   border-radius: 4px; transition: width .6s ease;
 }
 .vi-camp-bar-lbl { font-size:max(.44rem,var(--vi-fs-1)); color:var(--t3); text-align:right; }
-/* Tier cards */
+/* Plan cards: the card wall's own cards and toggle (src/app/paywall/plan-wall.html styles them), since 28 Nov 2026 */
+#vi-campaign-modal .vi-camp-plans { margin-bottom: 16px; }
+#vi-campaign-modal .vi-trial { color: var(--gold); font-weight: 700; }
+.vi-camp-foot { font-size: 13px; color: var(--t3); text-align: center; line-height: 1.6; margin: 0 0 6px; }
+.vi-camp-fca { font-size: 13px; color: var(--muted, var(--t3)); text-align: center; margin: 0; }
+/* Tier cards (the older crowdfund cards; no longer in the markup) */
 .vi-camp-tiers { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
 .vi-camp-tier {
   background: rgb(var(--ink-rgb) / .025);
@@ -435,12 +438,12 @@ body.vi-wide #nwChart { height: 300px !important; }
 .vi-camp-tier.vi-camp-featured { border-color: rgb(var(--teal-rgb) / .35); background: rgb(var(--teal-rgb) / .06); }
 .vi-camp-tier.vi-camp-gold-tier{ border-color: rgb(var(--brass-rgb) / .35); background: rgb(var(--brass-rgb) / .05); }
 .vi-camp-tier-badge {
-  font-family:'Syne',sans-serif; font-size:max(.38rem,var(--vi-fs-0)); font-weight:800;
+  font-family:'Chakra Petch',sans-serif; font-size:max(.38rem,var(--vi-fs-0)); font-weight:800;
   letter-spacing:.18em; text-transform:uppercase; min-height:14px;
 }
 .vi-camp-featured .vi-camp-tier-badge { color:var(--em); }
 .vi-camp-gold-tier .vi-camp-tier-badge { color:var(--go); }
-.vi-camp-tier-name { font-family:'Syne',sans-serif; font-weight:800; font-size:max(.7rem,var(--vi-fs-3)); color:var(--tx); }
+.vi-camp-tier-name { font-family:'Chakra Petch',sans-serif; font-weight:800; font-size:max(.7rem,var(--vi-fs-3)); color:var(--tx); }
 .vi-camp-tier-price { font-family:'Share Tech Mono',monospace; font-size:1rem; font-weight:700; color:var(--em); }
 .vi-camp-gold-tier .vi-camp-tier-price { color:var(--go); }
 .vi-camp-tier-price span { font-size:max(.5rem,var(--vi-fs-1)); opacity:.7; }
@@ -452,7 +455,7 @@ body.vi-wide #nwChart { height: 300px !important; }
 .vi-camp-tier-features li.vi-dim::before { content:'·'; color:var(--t3); }
 .vi-camp-tier-cta {
   margin-top:10px; width:100%; padding:8px 10px; min-height:44px;
-  font-family:'Syne',sans-serif; font-size:max(14px,var(--vi-fs-3)); font-weight:700;
+  font-family:'Chakra Petch',sans-serif; font-size:max(14px,var(--vi-fs-3)); font-weight:700;
   letter-spacing:.1em; text-transform:uppercase;
   cursor:pointer; border-radius:4px; transition:all .18s;
 }
@@ -477,7 +480,7 @@ body.vi-wide #nwChart { height: 300px !important; }
   border: 1px solid rgb(var(--brass-rgb) / .32);
   border-radius: 4px;
   color: var(--go);
-  font-family:'Syne',sans-serif; font-size:max(.46rem,var(--vi-fs-2)); font-weight:800;
+  font-family:'Chakra Petch',sans-serif; font-size:max(.46rem,var(--vi-fs-2)); font-weight:800;
   letter-spacing:.14em; text-transform:uppercase;
   padding: 5px 12px; cursor:pointer; white-space:nowrap;
   transition: all .2s;
@@ -590,7 +593,7 @@ html{font-size:calc(var(--vi-base,13px) * var(--vi-scale,1))}
 
 /* ── swipe hints ── */
 .swipe-wrap{position:relative}
-.swipe-arrow{position:absolute;top:0;bottom:0;width:30px;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:6;font:800 1.1rem 'Syne',sans-serif;color:var(--em)}
+.swipe-arrow{position:absolute;top:0;bottom:0;width:30px;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s;z-index:6;font:800 1.1rem 'Chakra Petch',sans-serif;color:var(--em)}
 .swipe-arrow.r{right:0;background:linear-gradient(90deg,transparent,rgb(var(--panel-rgb) / .92) 70%)}
 .swipe-arrow.l{left:0;background:linear-gradient(270deg,transparent,rgb(var(--panel-rgb) / .92) 70%)}
 .swipe-arrow.on{opacity:1}
@@ -614,7 +617,7 @@ html{font-size:calc(var(--vi-base,13px) * var(--vi-scale,1))}
 
 /* ── phones: calmer overlays ── */
 @media(max-width:700px){
-  #sync-banner,#trial-banner{left:6px!important;right:6px!important;bottom:6px!important;padding:6px 8px!important;font-size:max(10px,var(--vi-fs-1))!important;gap:6px!important;border-radius:8px!important}
+  #sync-banner{left:6px!important;right:6px!important;bottom:6px!important;padding:6px 8px!important;font-size:max(10px,var(--vi-fs-1))!important;gap:6px!important;border-radius:8px!important}
   #sync-banner span:first-child{min-width:0!important;line-height:1.3}
   #sync-banner .btn-add-data{padding:4px 8px!important;font-size:max(10px,var(--vi-fs-1))!important}
   #sidebar-toggle{width:20px!important;opacity:.8}

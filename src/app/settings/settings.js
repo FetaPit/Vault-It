@@ -9,9 +9,6 @@ function captureEmailToList(email, name, goal) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
   }).then(function(r){ if(r.ok) console.log('[Vault-It] Pioneer email captured'); })
     .catch(function(e){ console.log('[Vault-It] Email capture failed silently:', e.message); });
-  // Also sync to Notion
-  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user')||'null'); } catch(e){}
-  if (u && u.email) syncToNotion(Object.assign({}, u, { goal: goal }), 'Welcome Quiz');
 }
 function captureEmailMailchimp(email, name, goal) {
   // Mailchimp replaced by ConvertKit — captureEmailToList() handles all list sign-ups
@@ -120,6 +117,16 @@ function checkStreak() {
   var last  = localStorage.getItem('vi_last_visit');
   var streak = parseInt(localStorage.getItem('vi_streak') || '0');
   var yesterday = new Date(Date.now() - 86400000).toDateString();
+  // the days this device opened Vault-It, for the "Checking your plan" screen (owner, 1 Dec 2026: days since last here and a streak of dots): local dates, last 30, device only
+  try {
+    var _vd = JSON.parse(localStorage.getItem('vi_visit_days') || 'null'), _pad = function (n) { return String(n).padStart(2, '0'); }, _iso = function (d) { return d.getFullYear() + '-' + _pad(d.getMonth() + 1) + '-' + _pad(d.getDate()); };
+    if (!Array.isArray(_vd)) {                                                              // an existing user: the days of the running streak, ending on the last visit
+      _vd = []; var _lv = last ? new Date(last) : null;
+      if (_lv && !isNaN(_lv) && streak > 0) for (var _i = Math.min(streak, 30) - 1; _i >= 0; _i--) { var _x = new Date(_lv.getFullYear(), _lv.getMonth(), _lv.getDate() - _i); _vd.push(_iso(_x)); }
+    }
+    var _t = _iso(new Date()); if (_vd.indexOf(_t) < 0) _vd.push(_t);
+    localStorage.setItem('vi_visit_days', JSON.stringify(_vd.slice(-30)));
+  } catch (e) {}
   if (last === today) return;
   if (last === yesterday) { streak++; }
   else { streak = 1; }
@@ -134,3 +141,24 @@ function checkStreak() {
   }
 }
 
+
+// The build on screen (owner, 30 Nov 2026: "make sure it doesn't happen again"): Settings, Help and app tour shows the short commit, the
+// version name when the build has one, and the branch, read from this build's own version.json (tools/build_site.js writes it). A file
+// opened straight from disk, or a build with no stamp, says "local build". Same address as the app, so no outside host.
+function viBuildText(v) {
+  if (!v || !v.sha || v.sha === 'unknown') return 'local build';
+  var t = (v.name ? v.name + ' · ' : '') + String(v.sha).slice(0, 7);
+  if (v.branch) t += ' · ' + v.branch;
+  return t;
+}
+function viBuildPaint(v) {
+  var el = document.getElementById('set-build'); if (!el) return;
+  var t = viBuildText(v); el.textContent = 'Build: ' + t; el.setAttribute('data-build', t === 'local build' ? 'local' : 'stamped');
+}
+(function () {
+  var go = function () {
+    if (!/^https?:$/.test(location.protocol) || typeof fetch !== 'function') { viBuildPaint(null); return; }
+    try { fetch('version.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(viBuildPaint, function () { viBuildPaint(null); }); } catch (e) { viBuildPaint(null); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();

@@ -53,15 +53,24 @@ const OVL = '#welcome-overlay{display:none!important}';
       if (!c) return null; const R = e => e.getBoundingClientRect(), cr = R(c), sr = R(s), br = R(bar), gr = g ? R(g) : null;
       const hit = (a, b2) => b2 && !(a.right <= b2.left || a.left >= b2.right || a.bottom <= b2.top || a.top >= b2.bottom);
       const small = []; c.querySelectorAll('*').forEach(e => { if (!e.children.length && e.textContent.trim() && getComputedStyle(e).display !== 'none') { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 11.5) small.push(f); } });
-      return { inScene: s.contains(c), vis: cr.width > 0 && cr.height > 0 && getComputedStyle(c).visibility !== 'hidden', dr: sr.right - cr.right, dt: cr.top - sr.top,
+      return { inScene: s.contains(c), vis: cr.width > 0 && cr.height > 0 && getComputedStyle(c).visibility !== 'hidden', dl: sr.right - cr.right, dt: cr.top - sr.top,
         txt: c.textContent.replace(/\s+/g, ' ').trim(), slate: !!c.querySelector('svg.wt-svg'), bar: hit(cr, br), guide: hit(cr, gr), tag: c.tagName,
-        expanded: c.getAttribute('aria-expanded'), h: cr.height, small };
+        expanded: c.getAttribute('aria-expanded'), h: cr.height, small,
+        bg: getComputedStyle(c).backgroundColor, bgi: getComputedStyle(c).backgroundImage, bw: ['Top','Right','Bottom','Left'].map(x => getComputedStyle(c)['border' + x + 'Width']).join(','), bsh: getComputedStyle(c).boxShadow, bf: getComputedStyle(c).backdropFilter,
+        tok: (() => { const k = [...c.querySelectorAll('svg.wt-svg')].find(x => x.getBoundingClientRect().width > 0); return k ? k.getBoundingClientRect().width : 0; })(),
+        slateVis: !!(c.querySelector('.hbt-chip-sl') && c.querySelector('.hbt-chip-sl').getBoundingClientRect().width > 0), medVis: !!(c.querySelector('.hbt-chip-med svg.hbt-medal') && c.querySelector('.hbt-chip-med svg.hbt-medal').getBoundingClientRect().width > 0) };
     });
     ok(chip && chip.inScene && chip.vis && chip.tag === 'BUTTON', t + 'R13 a chip button sits in the viewport');
-    ok(chip && chip.dr >= 0 && chip.dr <= 24 && chip.dt >= 0 && chip.dt <= 24, t + 'R13 chip is top right (' + (chip && chip.dr) + ',' + (chip && chip.dt) + ')');
+    ok(chip && chip.dl >= 0 && chip.dl <= 24 && chip.dt >= 0 && chip.dt <= 24, t + 'R13 chip is top right (owner, 1 Dec 2026, batch E, reversing B5) (' + (chip && chip.dl) + ',' + (chip && chip.dt) + ')');
     ok(chip && /Semi-detached/i.test(chip.txt) && chip.slate, t + 'R13 chip shows the chosen type as a slate (' + (chip && chip.txt) + ')');
     ok(chip && !chip.bar && !chip.guide && chip.h >= 44, t + 'R13 chip clear of camera bar and guide, 44 px tap target (' + (chip && chip.h) + ')');
     ok(chip && chip.expanded === 'false' && chip.small.length === 0, t + 'R13 chip aria-expanded false, no text under 11.5 px (' + (chip && chip.small) + ')');
+
+    // owner, 29 Nov: "remove the background card on the house builder section and make icon larger": the chip floats, no card; icon 34 -> 60 px
+    ok(chip && /^(rgba\(0, 0, 0, 0\)|transparent)$/.test(chip.bg) && chip.bgi === 'none' && /^0px(,0px){3}$/.test(chip.bw) && chip.bsh === 'none' && (!chip.bf || chip.bf === 'none'), t + 'chip has no background, border, shadow or blur (' + (chip && [chip.bg, chip.bw, chip.bsh, chip.bf]) + ')');
+    // owner, 30 Nov: "the icon in the top right of the House Builder tab needs to be smaller on tablet and mobile and not be on a slate, just be the circle":
+    // second phone check (owner, 30 Nov 2026: "the icon top right of the viewport smaller"): every width, Night and Daylight, the round medallion alone, 30 to 40 px
+    ok(chip && chip.medVis && !chip.slateVis && chip.tok >= 40 && chip.tok <= 50 && chip.h >= 44, t + 'chip shows the circle alone, no slate, smaller (' + (chip && [chip.tok, chip.slateVis, chip.medVis, chip.h]) + ')');
 
     // R13 + R14: tap opens the panel
     await p.click('#hbt-chip').catch(() => {}); await p.waitForTimeout(400);
@@ -103,6 +112,8 @@ const OVL = '#welcome-overlay{display:none!important}';
     await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     const shut = await p.evaluate(() => ({ open: getComputedStyle(document.getElementById('hbt-pan')).display !== 'none', focus: document.activeElement && document.activeElement.id }));
     ok(!shut.open && shut.focus === 'hbt-chip', t + 'Escape closes the panel and returns focus to the chip (' + shut.focus + ')');
+    const ring = await p.evaluate(() => { const c = getComputedStyle(document.getElementById('hbt-chip')); return { st: c.outlineStyle, w: parseFloat(c.outlineWidth), m: document.getElementById('hbt-chip').matches(':focus-visible') }; });
+    ok(!ring.m || (ring.st !== 'none' && ring.w >= 2), t + 'chip keeps a visible keyboard focus ring (' + JSON.stringify(ring) + ')');
     ok(errs.length === 0, t + 'no page errors (' + errs.slice(0, 2).join(' | ') + ')');
     await ctx.close();
   }
@@ -137,14 +148,16 @@ const OVL = '#welcome-overlay{display:none!important}';
     ok(errs.length === 0, t + 'no page errors (' + errs.slice(0, 2).join(' | ') + ')');
     await ctx.close();
   }
-  // skip path: no pick keeps today's behaviour (type and prices unchanged, target as typed)
+  // skip path: no pick keeps the type; the typed value becomes that type's price, as Set price does, so it survives a reload
+  // (owner, 12 Nov 2026 session A: before, only the target changed and shell/init.js reset it from the price on the next load)
   {
     const ctx = await b.newContext({ viewport: { width: 390, height: 900 } }); await routeThree(ctx); await ctx.route(/open\.er-api\.com/, r => r.abort());
     const p = await ctx.newPage(); await p.addInitScript(FRESH, 'dark'); await p.goto(APP); await p.waitForTimeout(1800); await p.addStyleTag({ content: HIDE });
-    const before = await p.evaluate(() => ({ type: state.houseType, prices: JSON.stringify(state.prices) }));
+    const before = await p.evaluate(() => ({ type: state.houseType, prices: Object.assign({}, state.prices) }));
     await p.evaluate(() => { document.getElementById('w-house').value = '250000'; wStep2Submit(); }); await p.waitForTimeout(600);
-    const af = await p.evaluate(() => ({ type: state.houseType, prices: JSON.stringify(state.prices), target: state.target }));
-    ok(af.type === before.type && af.prices === before.prices && af.target === 250000, 'onboarding skip: no pick keeps type and prices, target as typed (' + af.type + ' ' + af.target + ')');
+    const af = await p.evaluate(() => ({ type: state.houseType, prices: Object.assign({}, state.prices), target: state.target }));
+    const others = Object.keys(before.prices).filter(k => k !== before.type).every(k => af.prices[k] === before.prices[k]);
+    ok(af.type === before.type && af.prices[af.type] === 250000 && others && af.target === 250000, 'onboarding skip: no pick keeps the type, its price and the target become the £250,000 typed, other prices unchanged (' + af.type + ' ' + af.target + ')');
     await ctx.close();
   }
   await b.close();

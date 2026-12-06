@@ -29,7 +29,7 @@ html .subtab-btn[data-sub="cash"]{--sa:var(--green);--sa-rgb:var(--green-rgb)}
 html .subtab-btn[data-sub="other"]{--sa:var(--purple);--sa-rgb:var(--purple-rgb)}
 html .subtab-btn[data-sub="liabilities"]{--sa:var(--amber);--sa-rgb:var(--amber-rgb)}
 html .subtab-btn[data-sub="stocks"]{--sa:var(--green2);--sa-rgb:var(--green2-rgb)}
-html #assets-page .subtab-btn{gap:8px;border-radius:12px;font:600 max(.62rem,var(--vi-fs-0))/1.2 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:none}
+html #assets-page .subtab-btn{gap:8px;border-radius:12px;font:400 max(.62rem,var(--vi-fs-0))/1.2 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:none}
 html #assets-page .subtab-btn .vi-ic.sti{--vi-sw:1.5;width:18px;height:18px;color:var(--sa)!important;opacity:.75;transform:none!important;fill:none!important;stroke:none!important}
 html #assets-page .subtab-btn:hover{color:var(--text)!important;border-color:rgb(var(--sa-rgb) / .6)!important}
 html #assets-page .subtab-btn.active{color:var(--text)!important;border-color:var(--sa)!important;background:rgb(var(--sa-rgb) / .1)!important;box-shadow:0 0 14px -4px rgb(var(--sa-rgb) / .7)!important}
@@ -37,7 +37,9 @@ html[data-theme="light"] #assets-page .subtab-btn.active{box-shadow:none!importa
 html #assets-page .subtab-btn.active .vi-ic.sti{opacity:1}
 html #assets-page .subtab-btn:focus-visible{outline:2px solid var(--sa);outline-offset:2px}
 /* owner, 3 Nov: Assets & liabilities sub-tab icons all sit on the left edge, labels beside them, every icon fully visible */
-html #assets-page .subtab-btn{justify-content:flex-start!important;text-align:left!important;padding-left:14px!important}
+html #assets-page .subtab-btn{justify-content:flex-start!important;text-align:center!important;padding-left:14px!important}
+/* owner, 29 Nov: the sub-tab labels are a lighter weight (Chakra Petch 400, was 600) and centred, both lines, on the same centre line as their icon */
+html #assets-page .subtab-btn>span{text-align:center;font-weight:400}
 html #assets-page .subtab-btn .vi-ic.sti{opacity:1!important;flex:none}
 
 @keyframes vi-tabglow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 4px currentColor)}}
@@ -73,6 +75,7 @@ html #topnav{display:grid!important;grid-template-columns:auto 1fr auto auto aut
 #topnav .vi-nw-wrap>span:first-child{white-space:nowrap}   /* v0.8: the label never wraps; under 380 px it reads NW (Pedro, 2 Nov) */
 @media (max-width:379.98px){#topnav .vi-nw-wrap>span:first-child{font-size:0!important;letter-spacing:0!important}#topnav .vi-nw-wrap>span:first-child::after{content:'NW';font-size:max(.44rem,var(--vi-fs-0));letter-spacing:.22em}}
 #vi-back-us-btn{grid-row:1;grid-column:3}
+html.vi-paid #vi-back-us-btn{display:none!important}
 #vi-theme-btn{grid-row:1;grid-column:4;margin-left:0!important}
 #vi-density-btn{grid-row:1;grid-column:5;margin-left:0!important}
 #topnav .vi-tabs{grid-row:2;grid-column:1/-1;height:50px;border-top:1px solid var(--line);margin:0 -16px;padding:0 12px;justify-content:center}
@@ -121,7 +124,7 @@ html #topnav{display:grid!important;grid-template-columns:auto 1fr auto auto aut
   #topnav .vi-usp,#topnav .vi-pro{top:4px;right:4px}
   #left-sidebar{top:46px!important}
   #app-footer{position:static;margin-top:16px;padding-right:64px}   /* v0.8: the text wraps clear of the fixed Feedback button */
-  html body #sync-banner,html body #trial-banner{bottom:calc(var(--footer-h) + 6px)!important}
+  html body #sync-banner{bottom:calc(var(--footer-h) + 6px)!important}
 }
 /* tablets, unfolded folds and wider (v0.7 E1, owner 1 Nov; Pedro B): from 600 px the tabs sit at the top as on desktop, icons only,
    22 px icons in 44 px targets, spread evenly; the active tab is outlined in its own colour. Phones (599 and under) keep the bottom bar. */
@@ -148,6 +151,11 @@ html #topnav{display:grid!important;grid-template-columns:auto 1fr auto auto aut
 .vh-tabs{display:flex;gap:4px;padding:8px 14px 0;border-bottom:1px solid var(--line2)}
 .vh-tab{flex:1;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:var(--font-display);font-weight:700;font-size:max(.62rem,var(--vi-fs-0));letter-spacing:.12em;text-transform:uppercase;padding:10px 4px;cursor:pointer;min-height:44px}
 .vh-tab[aria-selected="true"]{color:var(--teal);border-bottom-color:var(--teal)}
+.vh-fb{display:flex;align-items:center;gap:10px;margin:8px 14px 0;padding:0 14px;min-height:44px;background:rgb(var(--teal-rgb) / .08);border:1px solid rgb(var(--teal-rgb) / .35);border-radius:10px;color:var(--text);cursor:pointer;text-align:left;font-family:var(--font-display);font-weight:700;font-size:max(.74rem,var(--vi-fs-3))}
+.vh-fb .vi-ic{width:18px;height:18px;color:var(--teal);flex:none}
+.vh-fb em{margin-left:auto;font-style:normal;font-family:var(--font-body,inherit);font-weight:400;font-size:max(.64rem,var(--vi-fs-2));color:var(--muted)}
+.vh-fb:hover{border-color:var(--teal)}
+@media(max-width:420px){.vh-fb em{display:none}}
 .vh-view{flex:1;min-height:0;display:none;flex-direction:column}
 .vh-view.on{display:flex}
 .vh-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px 14px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -200,6 +208,8 @@ html #topnav{display:grid!important;grid-template-columns:auto 1fr auto auto aut
 #vt-spot.none{width:0!important;height:0!important;left:50%!important;top:40%!important;border-color:transparent}
 #vt-card{position:fixed;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid rgb(var(--teal-rgb) / .45);border-radius:12px;padding:14px 14px 12px;box-shadow:0 14px 44px rgba(0,0,0,.5);font-family:var(--font-body);color:var(--text);transition:top .28s var(--ease,ease),left .28s var(--ease,ease)}
 #vt-card:focus{outline:none}
+/* the "changes are only on this device" banner (z 10002) sits under the tour while it is open, so it never covers the card */
+body:has(#vi-tour.on) #sync-banner{z-index:9540!important}
 .vt-step{font-family:var(--font-mono);font-size:max(.62rem,var(--vi-fs-2));color:var(--teal);letter-spacing:.12em;margin-bottom:4px}
 .vt-title{font-family:var(--font-display);font-weight:800;font-size:.95rem;margin:0 0 6px}
 .vt-body{font-size:max(.8rem,var(--vi-fs-3));line-height:1.55;color:var(--muted);margin:0 0 12px}

@@ -11,15 +11,48 @@ function rgba(c,a){return "rgba("+(c[0]|0)+","+(c[1]|0)+","+(c[2]|0)+","+a.toFix
 function ease3(t){return 1-Math.pow(1-t,3)}
 /* a column's block colour as a label colour: the colour itself, mixed toward white in 10% steps only until it reaches 4.5:1 on the dark label plate (#080808); never darkened (Pedro's v0.8 spec D) */
 var LABC={};
-function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgba(PAL.gold,.95);var k=col.join(","),h=LABC[k];if(h)return h;
+function labCol(cc){var col=cc.col;if(!col)return cc.dir<0?rgba(PAL.red,.95):rgba(PAL.gold,.95);var k=col.join(","),h=LABC[k];if(PAL.plateOn)return labColD(col);if(h)return h;
   var lum=function(v){var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])},t=0,o=col;
   while(t<.95){o=col.map(function(v){return Math.round(v+(255-v)*t)});if((lum(o)+.05)/(lum([8,8,8])+.05)>=4.5)break;t+=.1}
   return LABC[k]=rgba(o,.95)}
+/* v0.96 Daylight: the name on its paper plate is the column's colour, darkened toward the ink (#0B1F22) in 10% steps only until it reads at
+   4.5:1 on the plate at its darkest (the plate over black: PAL_D.plateOn); never lightened. Solid, so the figure behind does not show through. */
+var LABD={};
+function labColD(col){var k=col.join(","),h=LABD[k];if(h)return h;
+  var lum=function(v){var f=function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])},t=0,o=col,ink=[11,31,34],bg=PAL_D.plateOn;
+  while(t<.95){o=col.map(function(v,i){return Math.round(v+(ink[i]-v)*t)});if((lum(bg)+.05)/(lum(o)+.05)>=4.5)break;t+=.1}
+  return LABD[k]="rgb("+o.join(",")+")"}
 /* build/intro timings, ms (owner, 2 Nov: all 3D build animations were too fast, slowed by 100%: every duration doubled) */
 var NW_D={drop:1400,flash:2000,leave:1800,dropStep:120,subStep:80,stack:1400,stackStep:90,pileMs:1800,goMs:1700,spread:4200,cellStep:140,land:1000};
 var LD=(function(){var v=[-.45,.7,.55],l=Math.hypot(v[0],v[1],v[2]);return [v[0]/l,v[1]/l,v[2]/l]})();
-/* Night palette (nwPal dark). 3D viewports keep the Night look in Daylight too (owner, 30 Oct). */
-var PAL={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)"};
+/* Night palette (nwPal dark). Since the v0.96 Daylight pass (owner, 30 Nov 2026: every viewport in Daylight) every scene here takes PAL_D in Daylight. */
+var PAL_N={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],inc:[70,255,90],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[68,192,185],glowA:.18,grid:[68,192,185],gridA:.28,planeS:[232,197,106],planeF:[232,197,106],planeFA:.09,blur:14,label:"rgba(168,176,176,.95)",txtGold:[232,197,106]};
+/* v0.96 Daylight (owner, 29 Nov 2026, "Golden hour lite"): the net worth scenes stand in the house builder's golden hour light. Only the ground
+   (cream pad, soft teal grid, a deeper gold line) and the words drawn straight on the sky (month names, TODAY) change, to ink that reads at 4.5:1
+   on it; the gold tags and every figure are the Night ones. The sky is CSS (shell/daylight.css).
+   v0.96 colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the same
+   shade like red, for debt etc. But tweak the valhes so it looks classier and more clear"): the blocks take the Daylight category colours
+   (--nwc-* in shell/daylight.css, read by nw3d/app.js; the progress blocks' three below, the same values), and the names sit on paper plates
+   (plate, plateOn) in their column's colour, deepened only as far as 4.5:1 needs. */
+var PAL_D={teal:[68,192,185],red:[224,92,92],gold:[232,197,106],nw:[0,134,138],debt:[215,38,61],inc:[0,150,0],fa:.72,shMin:.5,edgeMix:[255,255,255],edgeK:.35,flash:[232,197,106],glow:[255,246,221],glowA:.85,grid:[11,95,91],gridA:.42,planeS:[138,100,20],planeF:[232,197,106],planeFA:.2,hz:[197,213,205],hi:[243,214,156],tagBg:[24,85,80],tagInk:"#F8FBFA",blur:6,label:"#3A5052",txtGold:[96,72,11],
+  plate:"rgba(248,251,250,.9)",plateOn:[223,226,225],plateLine:"rgba(24,85,80,.22)",hoverInk:"#0B1F22"};
+/* v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker ... a darker teal ... make the horizons quite clear ... when it says total
+   cache, change that to a teal box ... just make the bounding rectangle a darker stroke of gold. Keep the plane the same color"): in Daylight the
+   grid is #0B5F5B at .42, the gold plane's stroke is #8A6414 (its fill unchanged), the ground ends in a cool teal haze against a warm gold band
+   at the horizon (horizon() below), and the tags are a teal box (tagBg) with light ink. Night (PAL_N) has none of these. */
+var PAL=PAL_N,HZ=null;
+/* Daylight only: the horizon, where the ground plane meets the sky. A far point straight ahead on the ground gives its height on screen; above
+   it a warm band (hi) fades up into the CSS sky, below it the teal haze (hz) fades down into the ground, so the line between them is clear. */
+function horizon(c,P){
+  if(!PAL.hz){HZ=null;return}
+  var p=P.pos,l=Math.hypot(p[0],p[2])||1,q=P.pt(p[0]-p[0]/l*1e6,0,p[2]-p[2]/l*1e6),y=q[1],cv=c.canvas,W=cv.clientWidth||cv.width,H=cv.clientHeight||cv.height;HZ=Math.round(y);
+  if(y<-H*.4||y>H*1.2)return;
+  c.save();
+  var up=c.createLinearGradient(0,y-H*.22,0,y);up.addColorStop(0,rgba(PAL.hi,0));up.addColorStop(1,rgba(PAL.hi,.95));c.fillStyle=up;c.fillRect(-W,y-H*.22,W*3,H*.22);
+  var dn=c.createLinearGradient(0,y,0,y+H*.45);dn.addColorStop(0,rgba(PAL.hz,.95));dn.addColorStop(1,rgba(PAL.hz,0));c.fillStyle=dn;c.fillRect(-W,y,W*3,H*.45);
+  c.restore();
+}
+function dayStage(){try{return document.documentElement.getAttribute('data-theme')==='light'}catch(e){return false}}
 function Proj(st,rect){
   var cp=Math.cos(st.pitch),sp=Math.sin(st.pitch),d=st.dist/st.zoom;
   var pos=[d*Math.sin(st.yaw)*cp,st.ty+d*sp,d*Math.cos(st.yaw)*cp];
@@ -34,7 +67,7 @@ function Proj(st,rect){
     if(Z<1)Z=1;var s=focal/Z;return [cx+X*s,cy-Y*s,Z,s]};
 }
 /* shared orbit and zoom (owner, 30 Oct 2026: the viewport must zoom in and out and orbit, not just turn).
- * Drag orbits (one finger: horizontal only, so the page still scrolls). Two fingers pinch to zoom. The wheel zooms with ctrl or cmd held
+ * Drag orbits, left and right and up and down, with one finger too (v0.96, owner 30 Nov 2026); the page scrolls from outside the viewport. Two fingers pinch to zoom. The wheel zooms with ctrl or cmd held
  * (a trackpad pinch), or plain once the viewport has been touched, so a page scroll over an untouched scene is never hijacked.
  * Arrows rotate and tilt, + and - zoom, 0 resets. zoom(f) and reset() serve on-screen buttons. */
 var ZMIN=.55,ZMAX=2.6;
@@ -49,7 +82,7 @@ function orbit(cv,st,hooks){
     if(pinch){var L=ptList();if(L.length>=2){var d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(pinch.d>0)st.zoom=clamp(pinch.zoom*d/pinch.d,ZMIN,ZMAX)}touched();return}
     if(!drag)return;
     st.yaw=drag.yaw-(e.clientX-drag.x)*.008;
-    if(e.pointerType==="mouse")st.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.006,.1,1.2);touched()});
+    st.pitch=clamp(drag.pitch+(e.clientY-drag.y)*.006,.1,1.2);touched()});   /* v0.96 (owner, 30 Nov 2026: "if I'm moving my finger up and down on the viewport, it should orbit along the y-axis like it does with the x-axis"): a finger tilts too, never below the floor (.1) */
   function end(e){if(e&&e.pointerId!=null)delete pts[e.pointerId];var L=ptList();if(L.length<2)pinch=null;if(!L.length)drag=null;else if(!pinch&&L.length===1&&!drag)drag={x:L[0].x,y:L[0].y,yaw:st.yaw,pitch:st.pitch};
     if(!L.length)cv.style.cursor="grab";if(hooks.touch)hooks.touch()}
   cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
@@ -88,10 +121,13 @@ function drawBox(c,P,g,PL,col,fillA,edgeA,edgeK){
     c.beginPath();c.moveTo(s[0][0],s[0][1]);for(var k=1;k<4;k++)c.lineTo(s[k][0],s[k][1]);c.closePath();
     c.fillStyle=rgba(cc,fillA);c.fill();c.strokeStyle=rgba(mix(col,PAL.edgeMix,edgeK),edgeA);c.lineWidth=1;c.stroke()});
 }
-function ground(c,P,st,halfX,z0,z1,red,ts,rm,spacing){
-  var i,c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
+function glowPad(c,P,st,halfX,z0,z1){
+  horizon(c,P);var c0=P.pt(0,0,(z0+z1)/2);c.save();c.translate(c0[0],c0[1]);c.scale(1,Math.max(.3,Math.sin(st.pitch)));
   var R=c0[3]*Math.max(70,halfX*1.15),gr=c.createRadialGradient(0,0,0,0,0,R);gr.addColorStop(0,rgba(PAL.glow,PAL.glowA));gr.addColorStop(1,rgba(PAL.glow,0));
   c.fillStyle=gr;c.beginPath();c.arc(0,0,R,0,Math.PI*2);c.fill();c.restore();
+}
+function ground(c,P,st,halfX,z0,z1,red,ts,rm,spacing,noGlow){   /* noGlow: the caller drew the glow already (glowPad), under what hangs below the floor */
+  var i;if(!noGlow)glowPad(c,P,st,halfX,z0,z1);
   c.lineWidth=1;var nx=Math.ceil((halfX+12)/spacing),gz0=z0-12,gz1=z1+12,A,B;
   for(i=-nx;i<=nx;i++){c.strokeStyle=rgba(PAL.grid,PAL.gridA*(1-Math.abs(i)/(nx+1.5)));A=P.pt(i*spacing,0,gz0);B=P.pt(i*spacing,0,gz1);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
   for(var z=Math.ceil(gz0/spacing)*spacing;z<=gz1;z+=spacing){c.strokeStyle=rgba(PAL.grid,PAL.gridA*.8);A=P.pt(-nx*spacing,0,z);B=P.pt(nx*spacing,0,z);c.beginPath();c.moveTo(A[0],A[1]);c.lineTo(B[0],B[1]);c.stroke()}
@@ -102,15 +138,25 @@ function ground(c,P,st,halfX,z0,z1,red,ts,rm,spacing){
     c.beginPath();c.moveTo(rq[0][0],rq[0][1]);for(i=1;i<4;i++)c.lineTo(rq[i][0],rq[i][1]);c.closePath();c.strokeStyle=rgba(CS,(1-pg)*.45);c.lineWidth=1.4;c.stroke()}
   return CS;
 }
-function stage(cv,o,draw){
+/* a full-screen overlay in front (sign-in, or the welcome with its house selector): the scenes behind it hold still and draw again when it
+   closes (owner, 19 Nov 2026: "the house selector dialogue box also slows the tool down"; at 6x CPU the Overview scene drew 23 frames a
+   second under the selector). Read at most every 250 ms; an observer on the two overlays wakes the scenes at once when they close. */
+var COVER={at:-1e9,on:false,ss:[],mo:false};
+function coverRead(){var ids=['login-overlay','welcome-overlay'];for(var i=0;i<ids.length;i++){var e=document.getElementById(ids[i]);if(e&&e.style.display!=='none'&&getComputedStyle(e).display!=='none')return true}return false}
+function covered(){var now=performance.now();if(now-COVER.at>250){COVER.at=now;COVER.on=coverRead()}
+  if(!COVER.mo&&typeof MutationObserver!=='undefined'){COVER.mo=true;try{var mo=new MutationObserver(function(){var was=COVER.on;COVER.at=performance.now();COVER.on=coverRead();if(was&&!COVER.on)COVER.ss.forEach(function(S){S.kick()})});
+    ['login-overlay','welcome-overlay'].forEach(function(id){var e=document.getElementById(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']})})}catch(e){}}
+  return COVER.on}
+function stage(cv,o,draw,day){   /* day: the scene follows Daylight (the net worth scenes); the others keep the Night palette */
   /* sizing, pixel ratio cap, visible-only rendering, frame cap: shared by both scenes */
   var c=cv.getContext("2d"),S={c:c,cw:300,ch:200,dpr:1,vis:false,mid:false,raf:0,last:0};
   /* pixel budget: about 1.6M canvas pixels (a 1500 x 520 stage on a big phone would otherwise be 6M at 2x), 1.25x once LITE */
   function size(){var r=cv.getBoundingClientRect();S.cw=Math.max(2,r.width);S.ch=Math.max(2,r.height);S.dpr=Math.max(1,Math.min(window.innerWidth<700?1.5:2,window.devicePixelRatio||1,Math.sqrt(1.6e6/(S.cw*S.ch)),LITE?1.25:9));cv.width=Math.round(S.cw*S.dpr);cv.height=Math.round(S.ch*S.dpr);S.kick()}
   /* 'mid': the canvas is about half on screen (a tall one, half the screen); once true it stays true. Intros start on it, not at the first pixel (owner, 2 Nov) */
   function midNow(){var r=cv.getBoundingClientRect(),vh=window.innerHeight||0,seen=Math.min(r.bottom,vh)-Math.max(r.top,0);return r.height>2&&seen>=Math.min(.55*r.height,.55*vh)}
-  function frame(ts){S.raf=0;if(!S.vis||document.hidden)return;if(!S.mid&&midNow())S.mid=true;var fps=LITE?30:(o.fps||30);if(S.last&&ts-S.last<1000/fps-2){S.raf=requestAnimationFrame(frame);return}
-    var dt=Math.min(.05,(ts-(S.last||ts))/1000);S.last=ts;c.setTransform(S.dpr,0,0,S.dpr,0,0);c.clearRect(0,0,S.cw,S.ch);var t0=performance.now();draw(ts,dt,S);
+  function frame(ts){S.raf=0;if(!S.vis||document.hidden||document.body.classList.contains('vi-fb-open'))return;
+    if(covered()){clearTimeout(S.cto);S.cto=setTimeout(S.kick,700);return}   /* under the sign-in or the welcome: no drawing; look again in 0.7 s (the observer wakes it sooner) */if(!S.mid&&midNow())S.mid=true;var fps=LITE?30:(o.fps||30);if(S.last&&ts-S.last<1000/fps-2){S.raf=requestAnimationFrame(frame);return}
+    var dt=Math.min(.05,(ts-(S.last||ts))/1000);S.last=ts;c.setTransform(S.dpr,0,0,S.dpr,0,0);c.clearRect(0,0,S.cw,S.ch);var t0=performance.now();PAL=day&&dayStage()?PAL_D:PAL_N;draw(ts,dt,S);PAL=PAL_N;
     var cost=performance.now()-t0;S.ema=S.ema==null?cost:S.ema*.85+cost*.15;S.n=(S.n||0)+1;if(!LITE&&S.n>12&&S.ema>16){LITE=true;size()}   // frames over ~16 ms of drawing: go lite for good
     if(!S.raf)S.raf=requestAnimationFrame(frame)}   // size() may already have queued the next frame: never run two loops
   /* a canvas that is plainly on screen counts as visible even if the observer has not said so yet (phones, 31 Oct: the scene
@@ -119,7 +165,7 @@ function stage(cv,o,draw){
   S.kick=function(){if(!S.vis&&onScreen()){S.vis=true;if(o.onShow)o.onShow()}if(S.vis&&!S.raf){S.last=0;S.raf=requestAnimationFrame(frame)}};
   if("ResizeObserver" in window)new ResizeObserver(size).observe(cv);else window.addEventListener("resize",size);
   if("IntersectionObserver" in window)new IntersectionObserver(function(es){var was=S.vis;S.vis=es[es.length-1].isIntersecting;if(!S.mid&&midNow())S.mid=true;if(S.vis&&!was&&o.onShow)o.onShow();S.kick()},{threshold:[.01,.3,.55,.8]}).observe(cv);else{S.vis=true}
-  document.addEventListener("visibilitychange",S.kick);
+  document.addEventListener("visibilitychange",S.kick);document.addEventListener("vi-fb-closed",S.kick);COVER.ss.push(S);
   size();return S;
 }
 /* icons on the 3D labels (owner, 4 Nov 2026, v0.9.1 round 2 R2 and R9): the app's own category icons, drawn from the page's icon sprite into the canvas.
@@ -136,11 +182,11 @@ function cfIcon(k){return CF_ICO[k]||"vi-coin"}
 function tag(c,cw,l1,l2,red,anchor){
   var fs=clamp(cw*.026,11,17);
   c.font=fs+"px 'Share Tech Mono',monospace";var w1=c.measureText(l1).width;c.font=(fs*1.5)+"px 'Share Tech Mono',monospace";var w2=c.measureText(l2).width;
-  var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6,tx=cw-tw-14,ty=14,CS=red?PAL.red:PAL.planeS;
+  var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6,tx=cw-tw-14,ty=14,TB=!red&&PAL.tagBg,CS=red?PAL.red:TB||PAL.planeS;   /* TB: Daylight's teal box (batch F) */
   c.save();if(anchor){c.strokeStyle=rgba(CS,.9);c.lineWidth=1.2;c.beginPath();c.moveTo(anchor[0],anchor[1]);c.lineTo(tx+tw*.5,ty+th);c.stroke();
     c.fillStyle=rgba(CS,1);c.beginPath();c.arc(anchor[0],anchor[1],3,0,Math.PI*2);c.fill()}
-  c.shadowColor=rgba(CS,.55);c.shadowBlur=LITE?0:18;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=red?"#E05C5C":"#E8C56A";c.fill();c.restore();
-  c.fillStyle=red?"#1A0606":"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";c.font=fs+"px 'Share Tech Mono',monospace";c.fillText(l1,tx+fs*.75,ty+fs*1.15);
+  c.shadowColor=rgba(CS,.55);c.shadowBlur=LITE?0:18;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=red?"#E05C5C":TB?rgba(TB,1):"#E8C56A";c.fill();c.restore();
+  c.fillStyle=red?"#1A0606":TB?PAL.tagInk:"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";c.font=fs+"px 'Share Tech Mono',monospace";c.fillText(l1,tx+fs*.75,ty+fs*1.15);
   c.font=(fs*1.5)+"px 'Share Tech Mono',monospace";c.fillText(l2,tx+fs*.75,ty+fs*2.9);
 }
 
@@ -229,9 +275,12 @@ function makeNW(cv,o){
     boxes=boxes.filter(function(b){return !(b.leave&&ts-b.leave>=900)});
     function paint(g){var col=g.fl>0?mix(g.col,PAL.flash,g.fl):g.col;if(hover===g.k)col=mix(col,PAL.flash,.45);drawBox(c,P,g,PL,col,(PAL.fa+.08*PL)*g.al,(.62+.3*PL)*g.al,PAL.edgeK)}
     c.save();
+    /* v0.96 Daylight pass (Pedro: the debts hanging below read 1.5:1 under the cream glow): in Daylight the glow goes down first, under the
+       debt blocks, so what you owe keeps its colour through the floor; Night paints as before */
+    var DYg=PAL===PAL_D;if(DYg)glowPad(c,P,st,box.x,box.z0,box.z1);
     items.forEach(function(g){if(g.dir<0)paint(g)});
     var red=net<0;
-    ground(c,P,st,box.x,box.z0,box.z1,red,ts,rm,12);
+    ground(c,P,st,box.x,box.z0,box.z1,red,ts,rm,12,DYg);
     /* column names on the floor, staggered when they would collide: the back row's behind the stacks, the front row's in front */
     var lf=clamp(cw*.022,10,12),lines={};
     function names(back){c.font=lf+"px 'Share Tech Mono',monospace";c.textAlign="center";c.textBaseline="alphabetic";
@@ -239,8 +288,8 @@ function makeNW(cv,o){
       var placed=lines.box=lines.box||[],tw=c.measureText(L.c.short).width,isz=Math.round(lf*1.3),w=tw+isz+4,r=null;L.q[0]=clamp(L.q[0],w/2+4,cw-w/2-(L.q[1]>ch*.45?54:4));   /* clear of the zoom buttons */L.q[1]=Math.min(L.q[1],ch-14-3*(lf+3));   /* full names (owner, 31 Oct): up to three staggered lines, never off the stage, never over another name */
       var rows=[0,1,2,-1,-2,3];for(var j=0;j<rows.length&&r===null;j++){var yy=L.q[1]+rows[j]*(lf+3),x0=L.q[0]-w/2-3,x1=L.q[0]+w/2+3;if(yy>lf+2&&!placed.some(function(B){return Math.abs(B.y-yy)<lf+2&&x0<B.x1&&x1>B.x0}))r=rows[j]}   /* the icon makes a name wider: when its own three rows are taken it may sit above its column instead (R2) */
       if(r===null)return;placed.push({x0:L.q[0]-w/2-3,x1:L.q[0]+w/2+3,y:L.q[1]+r*(lf+3)});
-      var ly=L.q[1]+r*(lf+3);c.fillStyle="rgba(8,8,8,.72)";c.fillRect(L.q[0]-w/2-3,ly-lf*1.05,w+6,lf*1.5);   /* the income flow's label plate: transparent black behind the name (owner, 31 Oct) */
-      var lc=labCol(L.c);if(hover===L.c.key)lc='#fff';c.fillStyle=lc;var im=icoImg(nwIcon(L.c.key),lc,isz*2,S.kick);if(im)c.drawImage(im,L.q[0]-w/2,ly-lf*1.05+(lf*1.5-isz)/2,isz,isz);c.textAlign="left";   /* each name in its own column's colour (owner, 2 Nov), lightened only as far as the dark label plate needs to read */c.fillText(L.c.short,L.q[0]-w/2+isz+4,ly)})}
+      var ly=L.q[1]+r*(lf+3);c.fillStyle=PAL.plate||"rgba(8,8,8,.72)";c.fillRect(L.q[0]-w/2-3,ly-lf*1.05,w+6,lf*1.5);if(PAL.plateLine){c.strokeStyle=PAL.plateLine;c.lineWidth=1;c.strokeRect(L.q[0]-w/2-2.5,ly-lf*1.05+.5,w+5,lf*1.5-1)}   /* the income flow's label plate: transparent black behind the name (owner, 31 Oct) */
+      var lc=labCol(L.c);if(hover===L.c.key)lc=PAL.hoverInk||'#fff';c.fillStyle=lc;var im=icoImg(nwIcon(L.c.key),lc,isz*2,S.kick);if(im)c.drawImage(im,L.q[0]-w/2,ly-lf*1.05+(lf*1.5-isz)/2,isz,isz);c.textAlign="left";   /* each name in its own column's colour (owner, 2 Nov), lightened only as far as the dark label plate needs to read */c.fillText(L.c.short,L.q[0]-w/2+isz+4,ly)})}
     if(narrow){items.forEach(function(g){if(g.dir>0)paint(g)});names(true);names(false)}   /* phones: names on top of the blocks, so none hides behind a column */
     else{names(true);items.forEach(function(g){if(g.dir>0)paint(g)});names(false)}
     var l1=debt<=0&&net>=0?"OUT OF THE RED":red?"IN THE RED":"NET WORTH";
@@ -257,7 +306,7 @@ function makeNW(cv,o){
   cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!e.buttons)pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerdown",function(e){pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&hover){hover=null;if(o.onPick)o.onPick(null)}});
-  var S=stage(cv,o,draw);
+  var S=stage(cv,o,draw,true);
   return self;
 }
 
@@ -304,9 +353,9 @@ function makeTracker(cv,o){
       if(q.f>.03&&q.s<9){var hh=SM*q.f;items.push({x:xc+(q.s%3-1)*3.45,z:zc+(Math.floor(q.s/3)-1)*3.45,w:SM,d:SM,h:hh,y:dir>0?base:base+SM-hh,col:col,ghost:ghost,i:idx})}
     }
     for(i=0;i<N;i++){if(!shown(i))continue;var x=(i-mid)*sp,fc=i>TODAY,e=CO(ts,i);
-      if(sel.nw)stack(x,Ln.nw,Math.abs(D.nw[i])*e,D.nw[i]<0?-1:1,PAL.teal,fc,i);
-      if(sel.debt)stack(x,Ln.debt,(D.debt[i]||0)*e,-1,PAL.red,fc,i);
-      if(sel.inc&&!fc)stack(x,Ln.inc,(D.inc[i]||0)*e,1,PAL.gold,fc,i)}
+      if(sel.nw)stack(x,Ln.nw,Math.abs(D.nw[i])*e,D.nw[i]<0?-1:1,PAL.nw||PAL.teal,fc,i);
+      if(sel.debt)stack(x,Ln.debt,(D.debt[i]||0)*e,-1,PAL.debt||PAL.red,fc,i);
+      if(sel.inc&&!fc)stack(x,Ln.inc,(D.inc[i]||0)*e,1,PAL.inc||PAL.gold,fc,i)}
     items.forEach(function(g){g.dz=Math.hypot(P.pos[0]-g.x,P.pos[1]-(g.y+g.h/2),P.pos[2]-g.z)});items.sort(function(p,q){return q.dz-p.dz});
     var half=(cnt*sp)/2+6;
     function box(g){var hl=g.i===hover,col=hl?mix(g.col,PAL.flash,.55):g.col;
@@ -317,10 +366,10 @@ function makeTracker(cv,o){
     ground(c,P,st,half,Ln.zMin,Ln.zMax,negNow,ts,rm,sp);
     if(TODAY>=0&&TODAY<N){var tx=(TODAY-mid)*sp+sp/2,y0=-dn-4,y1=up+4,T1=P.pt(tx,y0,Ln.zMin),T2=P.pt(tx,y1,Ln.zMin),T3=P.pt(tx,y1,Ln.zMax),T4=P.pt(tx,y0,Ln.zMax);
       {c.beginPath();c.moveTo(T1[0],T1[1]);c.lineTo(T2[0],T2[1]);c.lineTo(T3[0],T3[1]);c.lineTo(T4[0],T4[1]);c.closePath();c.fillStyle=rgba(PAL.planeF,.06);c.fill();c.setLineDash([5,5]);c.strokeStyle=rgba(PAL.planeS,.7);c.lineWidth=1;c.stroke();c.setLineDash([]);
-        c.fillStyle=rgba(PAL.planeS,1);c.font="11px 'Share Tech Mono',monospace";c.textAlign="center";c.fillText("TODAY",T2[0],T2[1]-6)}}
+        c.fillStyle=rgba(PAL.txtGold,1);c.font="11px 'Share Tech Mono',monospace";c.textAlign="center";c.fillText("TODAY",T2[0],T2[1]-6)}}
     var ls=clamp(cw*.02,9,12);c.font=ls+"px 'Share Tech Mono',monospace";c.textAlign="center";c.fillStyle=PAL.label;
-    var step=Math.max(1,Math.round(cnt/(cw<520?4:7)));for(i=0;i<N;i+=step){if(!shown(i))continue;var q=P.pt((i-mid)*sp,0,Ln.zMax+7);c.fillStyle=i===hover?rgba(PAL.gold,1):PAL.label;c.fillText(D.labels[i],q[0],q[1]+ls)}
-    if(hover>=0&&(hover%step)){q=P.pt((hover-mid)*sp,0,Ln.zMax+7);c.fillStyle=rgba(PAL.gold,1);c.fillText(D.labels[hover],q[0],q[1]+ls)}
+    var step=Math.max(1,Math.round(cnt/(cw<520?4:7)));for(i=0;i<N;i+=step){if(!shown(i))continue;var q=P.pt((i-mid)*sp,0,Ln.zMax+7);c.fillStyle=i===hover?rgba(PAL.txtGold,1):PAL.label;c.fillText(D.labels[i],q[0],q[1]+ls)}
+    if(hover>=0&&(hover%step)){q=P.pt((hover-mid)*sp,0,Ln.zMax+7);c.fillStyle=rgba(PAL.txtGold,1);c.fillText(D.labels[hover],q[0],q[1]+ls)}
     items.forEach(function(g){if(g.y>=0)box(g)});
     c.restore();
     tagBox(c,cw);
@@ -329,8 +378,8 @@ function makeTracker(cv,o){
     if(!N)return;var i=cur(),fs=clamp(cw*.024,10,15),fc=i>TODAY;
     var rows=[(fc?"FORECAST  ":"")+D.labels[i]];if(sel.nw)rows.push("NET WORTH  "+fmt(D.nw[i]));if(sel.debt)rows.push("DEBT       "+fmt(D.debt[i]||0));if(sel.inc&&!fc)rows.push("INCOME     "+fmt(D.inc[i]||0));
     c.font=fs+"px 'Share Tech Mono',monospace";var tw=0;rows.forEach(function(r){tw=Math.max(tw,c.measureText(r).width)});tw+=fs*1.5;var th=fs*(rows.length*1.25+.9),tx=14,ty=12;
-    c.save();c.shadowColor=rgba(PAL.planeS,.5);c.shadowBlur=16;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle="#E8C56A";c.fill();c.restore();
-    c.fillStyle="#1A1400";c.textAlign="left";c.textBaseline="alphabetic";rows.forEach(function(r,k){c.fillText(r,tx+fs*.75,ty+fs*(1.25*k+1.3))});
+    var TB=PAL.tagBg;c.save();c.shadowColor=rgba(TB||PAL.planeS,.5);c.shadowBlur=16;c.beginPath();if(c.roundRect)c.roundRect(tx,ty,tw,th,fs*.4);else c.rect(tx,ty,tw,th);c.fillStyle=TB?rgba(TB,1):"#E8C56A";c.fill();c.restore();
+    c.fillStyle=TB?PAL.tagInk:"#1A1400";c.textAlign="left";c.textBaseline="alphabetic";rows.forEach(function(r,k){c.fillText(r,tx+fs*.75,ty+fs*(1.25*k+1.3))});
   }
   /* tap or hover a month to read it */
   function pick(ex,ey){var r=cv.getBoundingClientRect(),mx=ex-r.left,my=ey-r.top,best=-1,bd=1e9,P=self._P;if(!P)return;
@@ -342,7 +391,7 @@ function makeTracker(cv,o){
   cv.addEventListener("keydown",function(e){if(e.key==="Home"||e.key==="End"||e.key==="PageUp"||e.key==="PageDown"){var i=cur();i=e.key==="Home"?0:e.key==="End"?N-1:e.key==="PageUp"?Math.max(0,i-1):Math.min(N-1,i+1);hover=i;emit();e.preventDefault()}});
   var ob=orbit(cv,st,{touch:function(){idle=performance.now()},reset:function(){idle=-9999;S.kick()}});
   self.zoom=ob.zoom;self.reset=ob.reset;
-  var S=stage(cv,{fps:o.fps||30,onShow:function(){if(!played)t0=performance.now()}},draw);
+  var S=stage(cv,{fps:o.fps||30,onShow:function(){if(!played)t0=performance.now()}},draw,true);
   return self;
 }
 /* ===== budget in 3D (owner, 31 Oct 2026): where the monthly income goes, as a tree map of £100 blocks =====
@@ -454,7 +503,8 @@ function makeTreeMap(cv,o){
        (name in DM Sans, amount in Share Tech Mono in the group colour). Projected every frame, so the posts turn with the orbit; only the chip
        faces the screen. A chip that would cover another is raised one chip height at a time (at most three), then shows the amount only; it
        never slides off its post. Reduced motion: the posts stand at full height at once. */
-    var NF="600 11px 'DM Sans',sans-serif",AF="10.5px 'Share Tech Mono',monospace",PX=6,PY=4,HC=19,IS=13,IW=IS+4,placed=[],flags=[],todo=[];
+    /* v0.96 round 2 (owner, 30 Nov night, items 45 and 46): the chips are a little larger at the normal view (zoom up to 1.25; a zoomed view keeps today's size, which the owner called right), and every chip's icon is 16 px */
+    var BIG=st.zoom<=1.25,KS=BIG?[0,1,2,3,4,5,-1,-2]:[0,1,2,3],NRW=cw<520,NF="600 "+(BIG?(NRW?12.5:12):11)+"px 'DM Sans',sans-serif",AF=(BIG?(NRW?12:11.5):10.5)+"px 'Share Tech Mono',monospace",PX=BIG?7:6,PY=4,HC=BIG?(NRW?24:22):19,IS=16,IW=IS+4,placed=[],flags=[],todo=[];
     (function(){var fs=clamp(cw*.026,11,17);cx.font=fs+"px 'Share Tech Mono',monospace";var w1=cx.measureText("MONTHLY INCOME").width;cx.font=(fs*1.5)+"px 'Share Tech Mono',monospace";var w2=cx.measureText(fmt(total)).width;
       var tw=Math.max(w1,w2)+fs*1.5,th=fs*3.6;placed.push({x:cw-tw-14-4,y:14-4,w:tw+8,h:th+8});self._tag={x:cw-tw-14,y:14,w:tw,h:th}})();   // the Monthly income tag (drawn last, top right) is in the way too
     var fl=rects.map(function(r){var ix=Math.min(IN,r.w*.25),iz=Math.min(IN,r.d*.25),bx=r.x+ix,bz=r.z+iz;return {r:r,bx:bx,bz:bz,base:Pr.pt(bx,.02,bz),top:Pr.pt(bx,CH*3,bz)}});
@@ -466,7 +516,7 @@ function makeTreeMap(cv,o){
       var fit=function(only,k,left){var w=PX*2+IW+(only?0:nw)+aw,dx=tp[0],dy=tp[1]-k*(HC+2),x=left?dx-w:dx;   // the chip hangs right of its post, or left of it, its corner exactly on the dot (Pedro round 1: no gap)
         return {x:x,y:dy-HC,w:w,h:HC,dot:[dx,dy],k:k,only:only}};
       var clash=function(c){return c.y<0||c.x<0||c.x+c.w>cw||placed.some(function(b){return c.x<b.x+b.w+3&&b.x<c.x+c.w+3&&c.y<b.y+b.h+2&&b.y<c.y+c.h+2})};
-      var c=null;[false,true].some(function(only){for(var k=0;k<=3;k++)for(var sd=0;sd<2;sd++){var t=fit(only,k,sd===1);if(!clash(t)){c=t;return true}}return false});
+      var c=null;[false,true].some(function(only){for(var ki=0;ki<KS.length;ki++)for(var sd=0;sd<2;sd++){var k=KS[ki],t=fit(only,k,sd===1);if(!clash(t)){c=t;return true}}return false});
       var none=!c;if(none)c=fit(true,0,false);else placed.push(c);   // no room at all: the post and its dot stand without a chip rather than cover another (the readout below names every group)
       todo.push({o:o,r:r,a:a,c:c,none:none,name:name,amt:amt,nw:nw,rise:rise});});
     todo.forEach(function(t){var r=t.r,c=t.c;cx.globalAlpha=t.a;   // every post first, then every chip on top, so no post crosses a chip
@@ -474,13 +524,14 @@ function makeTreeMap(cv,o){
       cx.fillStyle=rgba(r.g.col,1);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1});
     todo.forEach(function(t){var r=t.r,c=t.c,a=t.a,o=t.o,name=t.name,amt=t.amt,nw=t.nw,rise=t.rise;
       if(t.none){flags.push({group:r.g.key,name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:null,raise:0,amountOnly:true,worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:null});return}
-      cx.globalAlpha=a;cx.beginPath();if(cx.roundRect)cx.roundRect(c.x+.5,c.y+.5,c.w-1,c.h-1,4);else cx.rect(c.x+.5,c.y+.5,c.w-1,c.h-1);cx.fillStyle='rgba(8,8,8,0.88)';cx.fill();cx.strokeStyle=rgba(r.g.col,.5);cx.lineWidth=1;cx.stroke();
+      var DY=PAL===PAL_D,CF=DY?PAL.plate:'rgba(8,8,8,0.88)',CN=DY?PAL.hoverInk:'#E8E8E8',CA=DY?labColD(r.g.col):rgba(r.g.col,1);   /* Daylight (owner, 30 Nov 2026: "the budget ... viewport needs to be daylight"): the chip is a paper plate, ink name, the amount in its group colour deepened to 4.5:1 */
+      cx.globalAlpha=a;cx.beginPath();if(cx.roundRect)cx.roundRect(c.x+.5,c.y+.5,c.w-1,c.h-1,4);else cx.rect(c.x+.5,c.y+.5,c.w-1,c.h-1);cx.fillStyle=CF;cx.fill();cx.strokeStyle=rgba(r.g.col,.5);cx.lineWidth=1;cx.stroke();
       cx.textBaseline='middle';cx.textAlign='left';var ty=c.y+c.h/2+.5,tx=c.x+PX;
-      var im=icoImg(cfIcon(r.g.key),rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
-      if(!c.only){cx.font=NF;cx.fillStyle='#E8E8E8';cx.fillText(name+' \u00b7 ',tx,ty);tx+=nw}
-      cx.font=AF;cx.fillStyle=rgba(r.g.col,1);cx.fillText(amt,tx,ty);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1;   // the dot again on the chip's corner, so the anchor shows
-      flags.push({group:r.g.key,icon:cfIcon(r.g.key),name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
-        worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:{fill:'rgba(8,8,8,0.88)',stroke:.5,radius:4,padX:PX,padY:PY,nameFont:NF,amtFont:AF,nameCol:'#E8E8E8',post:1,dot:3}})});
+      var im=icoImg(cfIcon(r.g.key),DY?CA:rgba(r.g.col,1),IS*2,S.kick);if(im)cx.drawImage(im,tx,c.y+(c.h-IS)/2,IS,IS);tx+=IW;   /* the group's own icon, left of the name (owner, 4 Nov, R9) */
+      if(!c.only){cx.font=NF;cx.fillStyle=CN;cx.fillText(name+' \u00b7 ',tx,ty);tx+=nw}
+      cx.font=AF;cx.fillStyle=CA;cx.fillText(amt,tx,ty);cx.fillStyle=rgba(r.g.col,1);cx.beginPath();cx.arc(c.dot[0],c.dot[1],1.5,0,Math.PI*2);cx.fill();cx.globalAlpha=1;   // the dot again on the chip's corner, so the anchor shows
+      flags.push({group:r.g.key,icon:cfIcon(r.g.key),iconPx:IS,name:name,amount:amt,col:r.g.col.slice(),base:o.base.slice(0,2),dot:c.dot.slice(),chip:{x:c.x,y:c.y,w:c.w,h:c.h},raise:c.k,amountOnly:c.only,
+        worldTop:CH*3,blockH:CH,rise:rise,alpha:a,style:{fill:CF,stroke:.5,radius:4,padX:PX,padY:PY,nameFont:NF,amtFont:AF,nameCol:CN,amtCol:CA,post:1,dot:3}})});
     self._flags=flags;
     var lf=clamp(cw*.02,9,12);   // the caption's size (it was set by the floor labels this replaces)
     tag(cx,cw,"MONTHLY INCOME",fmt(total),false,null);
@@ -498,9 +549,9 @@ function makeTreeMap(cv,o){
   cv.addEventListener("pointermove",function(e){if(e.pointerType==="mouse"&&!e.buttons)pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerdown",function(e){pick(e.clientX,e.clientY)});
   cv.addEventListener("pointerleave",function(e){if(e.pointerType==="mouse"&&hover){hover=null;if(o.onPick)o.onPick(null);S.kick()}});
-  var S=stage(cv,o,draw);self._narrow=S.cw<520;
+  var S=stage(cv,o,draw,true);self._narrow=S.cw<520;   /* v0.96 Daylight pass (owner, 30 Nov 2026): the cash flow and budget tree map stand in the golden hour light too */
   return self;
 }
-window.ViNW3D={nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
+window.ViNW3D={pal:function(){return {N:PAL_N,D:PAL_D}},horizon:function(){return HZ},nwIcon:nwIcon,cfIcon:cfIcon,timing:NW_D,makeNW:makeNW,makeTracker:makeTracker,makeTreeMap:makeTreeMap,niceUnit:niceUnit,split:split,reduceMotion:reduceMotion,lite:function(v){if(v!=null)LITE=!!v;return LITE},coarse:COARSE};
 })();
 </script>

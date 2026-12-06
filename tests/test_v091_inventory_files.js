@@ -1,6 +1,6 @@
 // v0.9.1 E29: inventory items take .glb, single-file .gltf, .stl, .obj, .fbx and .3mf (one file per item).
 // Each previews and survives a reload; an old record that only has `glb` still opens; STL is tinted with the item's colour;
-// a file over 25 MB or a wrong type shows a one-line error; no host outside the jsDelivr three@0.128.0 path is used.
+// a file over 100 MB (the most a device opens; v0.96 model sync: 25 MB to 100 MB stay on the device, tests/test_v096_model_sync.js) or a wrong type shows a one-line error; no host outside the jsDelivr three@0.128.0 path is used.
 // Run: node tests/test_v091_inventory_files.js
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright');
@@ -192,9 +192,10 @@ const probe = p => p.evaluate(() => { const V = _i3dView; if (!V || !V.obj) retu
       await p.keyboard.press('Escape');
     }
     // oversize and wrong type: one-line error, nothing saved
-    for (const [nm, buf, re] of [['huge.stl', Buffer.alloc(26 * 1048576), /over 25 MB/], ['notes.pdf', Buffer.from('%PDF-1.4'), /not supported|\.glb/], ['photo.jpg', Buffer.from([255, 216, 255]), /not supported|\.glb/]]) {
+    const HUGE = require('path').join(require('os').tmpdir(), 'vi-huge-' + process.pid + '.stl'); require('fs').writeFileSync(HUGE, ''); require('fs').truncateSync(HUGE, 101 * 1048576); process.on('exit', () => { try { require('fs').unlinkSync(HUGE); } catch (e) {} });   // sparse: 101 MB on paper (Playwright takes a buffer up to 50 MB only)
+    for (const [nm, buf, re] of [['huge.stl', HUGE, /over 100 MB/], ['notes.pdf', Buffer.from('%PDF-1.4'), /not supported|\.glb/], ['photo.jpg', Buffer.from([255, 216, 255]), /not supported|\.glb/]]) {
       await p.evaluate(() => { const it = i3dItem('wi', 14); delete it.model; i3dDel('wi', 14); i3dPick('wi', 14); });
-      await p.setInputFiles('#i3d-modal input[type=file]', { name: nm, mimeType: 'application/octet-stream', buffer: buf });
+      await p.setInputFiles('#i3d-modal input[type=file]', typeof buf === 'string' ? buf : { name: nm, mimeType: 'application/octet-stream', buffer: buf });
       await p.waitForTimeout(500);
       const m = await p.evaluate(() => { const e = document.getElementById('i3d-msg'); return { t: e.textContent, bad: /bad/.test(e.className) }; });
       ok(m.bad && re.test(m.t) && !/\n/.test(m.t), theme + ': ' + nm + ' shows a one-line error (' + m.t + ')');
@@ -215,10 +216,11 @@ const probe = p => p.evaluate(() => { const V = _i3dView; if (!V || !V.obj) retu
       ok(up >= 43.5, theme + ' ' + w + ': upload button is at least 44 px high (' + up + ')');
       await p.evaluate(() => i3dOpen('wi', 13));
       await p.waitForFunction(() => window._i3dView && _i3dView.ctl, null, { timeout: 20000 }).catch(() => {});
-      const t = await p.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }; const v = _i3dView.cam.view; return { x: r('#i3d-modal .inv-x'), d: [...document.querySelectorAll('#i3d-modal .i3d-row .dep-btn')].map(b => b.getBoundingClientRect().height), off: v && v.enabled ? v.offsetX : null }; });
+      const t = await p.evaluate(() => { const r = q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.width, b.height]; }; const v = _i3dView.cam.view; return { x: r('#i3d-modal .inv-x'), d: [...document.querySelectorAll('#i3d-modal .i3d-row .dep-btn')].map(b => b.getBoundingClientRect().height), off: v && v.enabled ? v.offsetX : null, pill: [...document.querySelectorAll('#i3d-stage .hud-bar .hud-btn')].map(b => Math.round(b.getBoundingClientRect().width)) }; });
       ok(t.x[0] >= 43.5 && t.x[1] >= 43.5, theme + ' ' + w + ': close button is 44 px (' + t.x + ')');
       ok(t.d.length >= 2 && t.d.every(h => h >= 43.5), theme + ' ' + w + ': Change and Remove are 44 px high (' + t.d + ')');
-      ok(w === 390 ? t.off === 28 : t.off === null, theme + ' ' + w + ': picture offset clear of the controls only on a narrow stage (' + t.off + ')');
+      // v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the camera pill sits bottom centre, so the picture is not slid aside at any width
+      ok(t.off === null && t.pill.length === 4 && t.pill.every(x => x === 44), theme + ' ' + w + ': the House Builder camera pill (four 44 px buttons), picture not offset (' + t.off + ', ' + t.pill + ')');
       await p.keyboard.press('Escape');
     }
     await p.setViewportSize({ width: 1100, height: 900 });

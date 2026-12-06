@@ -1,0 +1,18 @@
+#!/bin/bash
+# Git-level QC gate (30 Nov 2026). The Claude Code hook .claude/hooks/qc-gate.sh only runs when Claude Code loads this
+# repo's .claude/settings.json; cloud sessions rooted elsewhere, sub-agents and plain git skip it. This runs inside
+# whichever checkout or worktree is committing. Same rule: a commit that stages app code needs shots/qc/QC_PASS equal to
+# the sha256 of the staged diff (written by the rollout-qc agent). Docs, tests, tools and queue commits pass.
+# Turned on per clone by: git config core.hooksPath .githooks (the session-start hook does it in cloud sessions).
+app=$(git diff --cached --name-only | grep -E '^(index\.html|landing\.html|recover\.html|sw\.js|manifest\.webmanifest|src/|site/|worker/|supabase/)')
+[ -z "$app" ] && exit 0
+if printf '%s' "$app" | grep -qE '^(index\.html|src/app/)' && [ -f src/app/manifest.json ]; then
+  node tools/build_app.js --check >/dev/null 2>&1 || { echo "Build gate: index.html does not match src/app. Run node tools/build_app.js and stage index.html." >&2; exit 1; }
+fi
+want=$(git diff --cached --binary | sha256sum | cut -d' ' -f1)
+have=$(cat shots/qc/QC_PASS 2>/dev/null)
+if [ "$want" != "$have" ]; then
+  echo "QC gate: the staged app change ($(printf '%s\n' "$app" | wc -l) file(s)) has no rollout-qc PASS for exactly this diff. Run rollout-qc on the staged change (ship-item step 4), then commit." >&2
+  exit 1
+fi
+exit 0

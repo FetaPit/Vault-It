@@ -4,7 +4,7 @@
 .tab-btn[onclick*="budget"]{--ta:var(--blue)}
 #budget-badge{display:none;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-left:5px;box-shadow:0 0 8px var(--amber);vertical-align:middle}
 .bd-zero-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
-.bd-big{font-family:'Syne',sans-serif;font-size:clamp(1.3rem,3.2vw,2rem);font-weight:800;letter-spacing:-.01em;line-height:1.15}
+.bd-big{font-family:var(--font-fig);font-size:clamp(1.3rem,3.2vw,2rem);font-weight:700;letter-spacing:-.01em;line-height:1.15}
 .bd-msg{font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);margin-top:6px;max-width:520px;line-height:1.55}
 .bd-stats{display:flex;gap:18px}
 .bd-stats label{display:block;font-family:'Share Tech Mono',monospace;font-size:max(.42rem,var(--vi-fs-1));color:var(--t3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px}
@@ -14,7 +14,7 @@
 .bd-assign{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-family:'Share Tech Mono',monospace;font-size:max(.5rem,var(--vi-fs-1));color:var(--t2)}
 .bd-picks{display:flex;flex-wrap:wrap;gap:6px}
 .bd-pick-lbl{font-family:'Share Tech Mono',monospace;font-size:max(.44rem,var(--vi-fs-1));letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin:12px 0 6px}
-.bd-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:99px;cursor:pointer;background:transparent;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);color:var(--t2);font-family:'Syne',sans-serif;font-size:max(.5rem,var(--vi-fs-1));font-weight:700;transition:background .15s,border-color .15s}
+.bd-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:99px;cursor:pointer;background:transparent;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);color:var(--t2);font-family:'Chakra Petch',sans-serif;font-size:max(.5rem,var(--vi-fs-1));font-weight:700;transition:background .15s,border-color .15s}
 .bd-chip:hover{background:color-mix(in srgb,var(--c) 14%,transparent)}
 .bd-chip.on{background:color-mix(in srgb,var(--c) 20%,transparent);border-color:var(--c);color:var(--tx)}
 .bd-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgb(var(--ink-rgb) / .05)}
@@ -24,7 +24,7 @@ button.bd-ic{cursor:pointer}
 .bd-cat{display:block;font-size:max(.44rem,var(--vi-fs-1));color:var(--t3)}
 .bd-amt{font-family:'Share Tech Mono',monospace;font-size:max(.66rem,var(--vi-fs-2));font-weight:700;white-space:nowrap}
 .bd-amt em{font-style:normal;font-weight:400;color:var(--t3);font-size:max(.46rem,var(--vi-fs-1));margin-left:2px}
-.bd-grp{display:flex;justify-content:space-between;margin:12px 0 2px;padding-left:8px;border-left:3px solid var(--c);font-family:'Syne',sans-serif;font-size:max(.5rem,var(--vi-fs-0));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.bd-grp{display:flex;justify-content:space-between;margin:12px 0 2px;padding-left:8px;border-left:3px solid var(--c);font-family:'Chakra Petch',sans-serif;font-size:max(.5rem,var(--vi-fs-0));font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
 .bd-grp span:last-child{font-family:'Share Tech Mono',monospace;font-weight:400;color:var(--t2);letter-spacing:0}
 .bd-grp:first-child{margin-top:0}
 .bd-empty{font-size:max(.58rem,var(--vi-fs-2));color:var(--t3);padding:10px 0;line-height:1.5}
@@ -60,8 +60,20 @@ button.bd-ic{cursor:pointer}
 .bd-x{margin-left:2px;padding:0 3px;border-radius:50%;color:var(--t3);font-size:max(.7rem,var(--vi-fs-3));line-height:1}
 .bd-x:hover{color:var(--red)}
 .bd-new{margin-top:10px;padding:12px;border:1px dashed rgb(var(--blue-rgb) / .4);border-radius:10px;background:rgb(var(--blue-rgb) / .04)}
-.bd-new-t{font-family:'Syne',sans-serif;font-size:max(.6rem,var(--vi-fs-2));font-weight:800;color:var(--blue);margin-bottom:8px}
+.bd-new-t{font-family:'Chakra Petch',sans-serif;font-size:max(.6rem,var(--vi-fs-2));font-weight:800;color:var(--blue);margin-bottom:8px}
 .bd-new-row{display:flex;gap:8px;flex-wrap:wrap}
 .bd-new-row .al-inp{flex:1 1 150px;min-width:0}
 .bd-new-lbl{font-family:'Share Tech Mono',monospace;font-size:max(.44rem,var(--vi-fs-1));letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin:10px 0 6px}
 .cf-legend{gap:8px 14px}
+/* v0.96 round 2 (owner, 30 Nov night, items 43 and 44): the category list shows each option's icon; the new-line icon slot */
+.bd-catw{position:relative;flex:1 1 180px;min-width:0}
+.bd-catbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;padding:3px 8px;background:rgb(var(--ink-rgb) / .04);border:1px solid rgb(var(--ink-rgb) / .1);border-radius:5px;color:var(--t2);font:400 max(.62rem,var(--vi-fs-2)) 'DM Sans',sans-serif;cursor:pointer;text-align:left}
+.bd-catbtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-catbtn .bd-catch{width:12px;height:12px;flex:none;transform:rotate(90deg)}.bd-catbtn[aria-expanded="true"] .bd-catch{transform:rotate(-90deg)}
+.bd-catbtn:focus-visible,.bd-catlist:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bd-catlist{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);max-height:min(50vh,320px);overflow-y:auto;background:var(--bg-panel,rgb(var(--panel-rgb)));border:1px solid rgb(var(--ink-rgb) / .18);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .35);padding:4px}
+.bd-catopt{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 10px;border-radius:6px;color:var(--text);font:400 13px 'DM Sans',sans-serif;cursor:pointer}
+.bd-catopt span{flex:1;min-width:0}.bd-catopt:hover,.bd-catopt.act{background:rgb(var(--ink-rgb) / .08)}.bd-catopt[aria-selected="true"]{background:rgb(var(--blue-rgb) / .12)}
+.bd-catopt .bd-cattick{width:14px;height:14px;color:var(--blue)}
+@media(max-width:600px){.bd-catopt{min-height:44px}.bd-catbtn{min-height:44px}}
+.bd-name-ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none;border-radius:50%;background:rgb(var(--ink-rgb) / .06);color:var(--t2)}

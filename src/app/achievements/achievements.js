@@ -64,7 +64,7 @@ function checkAchievements(){
       achState.unlocked.push(b.id);
       achState.xp=(achState.xp||0)+(b.xp||50);
       gained++;
-      var tb=document.getElementById('toast');if(window._viActed&&!(tb&&tb.classList.contains('show')))showToast('Badge unlocked: '+b.name+'. +'+b.xp+' XP');   // as wrSync: only after the user did something, never over a toast already showing; the badge and its XP still count
+      var tb=document.getElementById('toast');if(window._viActed&&!viWallOpen()&&!(tb&&tb.classList.contains('show')))showToast('Badge unlocked: '+b.name+'. +'+b.xp+' XP');   // as wrSync: only after the user did something, never over a toast already showing; the badge and its XP still count
     }
   });
   if(gained>0){saveAch();renderAchievements();}
@@ -91,9 +91,16 @@ function wrIcon(id,x,y,s){
   var ic=FIRE_ICONS[id]||(typeof BD_ICONS!=='undefined'&&BD_ICONS[id])||FIRE_ICONS.gem,pth=function(d){return '<path d="'+d+'"/>';};
   return '<g transform="translate('+x+' '+y+') scale('+(s/24).toFixed(3)+')"><g class="wt-icf">'+ic.f.map(pth).join('')+'</g><g class="wt-ics">'+ic.d.map(pth).join('')+'</g></g>';
 }
-// side name width in card units: Syne 800 at 12.5 px with 1 px letter spacing, measured per character. A name wider than the
+// side name width in card units: Chakra Petch 800 at 12.5 px with 1 px letter spacing, measured per character. A name wider than the
 // 76 units beside the medal is squeezed to fit below the card's top corner; one that fits keeps its width (owner, 9 Nov: "Yes, fix side names")
-function wrSideW(s){var W={' ':6,',':5,"'":5,'.':5.5,'-':8.5,'+':11,'I':6.5,'1':7.5,'L':13,'J':13.5,'5':13.5,'S':14,'2':14,'3':14,'7':14,'Y':14.5,'4':14.5,'8':14.5,'£':14.5,'F':15,'T':15,'6':15,'K':16,'Z':16,'R':16.5,'&':16.5,'H':17,'U':17,'%':17,'C':17.5,'D':17.5,'N':17.5,'O':17.5,'Q':17.5,'G':18,'M':21,'W':24.5},w=0;for(var i=0;i<s.length;i++)w+=W[s[i]]||15.5;return w;}
+function wrSideW(s){var W={' ':4.4,',':4,"'":4.2,'.':4,'-':6.4,'+':8,'I':4.5,'1':5.8,'L':8,'J':8.3,'5':8.6,'S':9,'2':8.2,'3':8.5,'7':7.5,'Y':8.9,'4':8.2,'8':9,'£':8.9,'F':8.2,'T':8.3,'6':8.8,'K':9.1,'Z':8.4,'R':9.4,'&':9.3,'H':9.7,'U':9.8,'%':11.9,'C':9.2,'D':9.6,'N':9.7,'O':9.8,'Q':9.8,'G':9.5,'M':11,'W':12,'0':9.1,'9':8.8,'A':9.1,'B':9.4,'E':8.6,'P':9.1,'V':9.1,'X':9.1},w=0;for(var i=0;i<s.length;i++)w+=W[s[i]]||9.2;return w*.985;}   // measured: Chakra Petch 700, 12.5px, 1px letter-spacing (the .wt-side style), 19 Nov 2026
+// the medal on its own (round 4): a metal rim with four rivets, a deep tick dial, a tier-edged face, an engraved ring and a glass highlight,
+// centred at 46,74 in card units, radius 37.5. wrTok draws it on the card; the house type pickers draw it alone (owner, 14 and 19 Nov: the circle only)
+function wrMedal(dim){
+  return '<circle cx="46" cy="74" r="37.5" class="wt-metal" fill="url(#wtm'+(dim?'-lock':'')+')"/><circle class="wt-mrim" cx="46" cy="74" r="35.8"/>'+WR_DIAL+WR_RIVETS
+    +'<circle class="wt-mface" cx="46" cy="74" r="32"/><circle class="wt-mring" cx="46" cy="74" r="29.4"/><circle class="wt-mdots" cx="46" cy="74" r="30.7"/>'   // v0.95 (owner, 9 Nov): larger inner circle (was 29)
+    +'<path class="wt-gloss" d="M19.8 65.5a27 27 0 0 1 35.4-20.9"/>';
+}
 function wrTok(o){
   var t=o.tier||'starter',st=o.st||'done',px=o.px||100,sc=o.sc||px/118,L=st==='lock',dim=L||st==='skip'||st==='todo',K=wrPts(WR_CARD),n=o.bars||0,lit=o.lit==null?n:o.lit,k;   // todo: an achievement not met yet that nothing locks
   var out='<g class="wt t-'+t+' st-'+st+'">';
@@ -104,9 +111,7 @@ function wrTok(o){
   out+='</g><polygon class="wt-rimline" points="'+K+'"/>';
   if(o.ol)out+='<polygon class="wt-ol" points="'+K+'" style="stroke:'+o.ol+'"/>';   // section colour outline (R4)
   // the medal (round 4): a metal rim with four rivets, a deep tick dial, a tier-edged face, an engraved ring and a glass highlight
-  out+='<circle cx="46" cy="74" r="37.5" class="wt-metal" fill="url(#wtm'+(dim?'-lock':'')+')"/><circle class="wt-mrim" cx="46" cy="74" r="35.8"/>'+WR_DIAL+WR_RIVETS
-    +'<circle class="wt-mface" cx="46" cy="74" r="32"/><circle class="wt-mring" cx="46" cy="74" r="29.4"/><circle class="wt-mdots" cx="46" cy="74" r="30.7"/>'   // v0.95 (owner, 9 Nov): larger inner circle (was 29)
-    +'<path class="wt-gloss" d="M19.8 65.5a27 27 0 0 1 35.4-20.9"/>';
+  out+=wrMedal(dim);
   if(o.num!=null){var ns=String(o.num),fs=ns.length<=2?26:ns.length===3?16:11;out+='<text class="wt-num" x="46" y="'+(74+fs*.32).toFixed(1)+'" text-anchor="middle" style="font-size:'+fs+'px">'+ns+'</text>';}   // sized so the number clears the inner ring
   else out+=wrIcon(L?'vi-lock':o.ic,21,49,50);
   if(n>0){var bw=2.6,gp=n>4?1.8:2.6,x0=46-(n*bw+(n-1)*gp)/2;for(k=0;k<n;k++)out+='<rect class="fire-stud wt-bar'+(k<lit?' on':'')+'" x="'+(x0+k*(bw+gp)).toFixed(1)+'" y="118" width="'+bw+'" height="8"/>';}
@@ -152,7 +157,7 @@ function wrSync(S){
   var lv=wrLevel(after),tb=document.getElementById('toast');
   // XP and level toasts only follow something the user did, never on the House Builder tab, and never replace a toast already showing
   var onHouse=!!(document.getElementById('tab-house')&&document.getElementById('tab-house').classList.contains('active'));   // the House Builder has its own pop-ups and milestone toasts
-  if(!first&&!onHouse&&window._viActed&&!(tb&&tb.classList.contains('show'))&&typeof showToast==='function')showToast(lv.n>lv0?'Level up: Level '+lv.n+', '+lv.name+'. +'+(after-before)+' XP':'+'+(after-before)+' XP · '+gain[0]);
+  if(!first&&!onHouse&&window._viActed&&!viWallOpen()&&!(tb&&tb.classList.contains('show'))&&typeof showToast==='function')showToast(lv.n>lv0?'Level up: Level '+lv.n+', '+lv.name+'. +'+(after-before)+' XP':'+'+(after-before)+' XP · '+gain[0]);
   if(document.getElementById('tab-achievements')&&document.getElementById('tab-achievements').classList.contains('active'))setTimeout(renderAchievements,0);
   try{renderOvAch();}catch(e){}
 }
@@ -197,7 +202,7 @@ function renderAchievements(){
   var S=null;try{S=renderFIREroadmap._stages||fireBuildStages();}catch(e){}
   try{renderFIREroadmap();}catch(e){}
   var xp=wrTotalXp(),lv=wrLevel(xp),nx=wrNextLevel(xp),rk=WR_RANKS[lv.rank],pc=nx?(xp-lv.xp)/(nx.xp-lv.xp):1,src=wrSourceSplit(),fmt=function(v){return Math.round(v).toLocaleString('en-GB');};
-  var cnt=document.getElementById('wr-count');if(cnt&&S)cnt.textContent=(S.doneCount+(S.bonusDone||0))+' of '+S.length+' achieved';
+  var cnt=document.getElementById('wr-count');if(cnt&&S){var _n=S.doneCount+(S.bonusDone||0);cnt.innerHTML='<b>'+_n+'</b><i class="fr-sl"> / </i><b>'+S.length+'</b> achieved';cnt.setAttribute('aria-label',_n+' of '+S.length+' achieved');}   // "15 / 50", the slash in teal (owner, 1 Dec 2026)
   var rkEl=document.getElementById('wr-rank');
   if(rkEl)rkEl.innerHTML='<div class="wr-rank-main"><div class="wr-rank-tok" id="ach-level-badge">'+wrTokSvg({tier:rk.t,st:'done',bars:8,lit:Math.floor(pc*8),num:lv.n,tl:'LV',name:rk.n},160,'Level '+lv.n+' of 20, '+lv.name+', rank '+rk.n)+'</div>'
     +'<div class="wr-rank-meta"><span class="wr-eyebrow">Rank: '+rk.n+' · Level '+lv.n+' of 20</span><div class="wr-rank-name" id="wr-rank-name">'+lv.name+'</div>'
@@ -221,6 +226,16 @@ function renderAchievements(){
       return '<button type="button" class="wr-chip wr-tier t-'+k+(f===k?' on':'')+'" onclick="wrFilter(\''+k+'\')">'+WR_TIERS[k].n+' '+all.filter(function(b){return un.indexOf(b.id)>-1;}).length+'/'+all.length+'</button>';}).join('');}
   if(cEl)cEl.innerHTML=BADGES.map(function(b){var u=un.indexOf(b.id)>-1,tier=wrXpTier(b.xp||50);
     return '<div class="wr-tok t-'+tier+(u?' got':'')+'">'+wrTokSvg({tier:tier,st:u?'own':'lock',ic:WR_BADGE_IC[b.id]||'vi-gem',chip:u?'':'lock',tl:'+'+(b.xp||50),name:b.name},160,b.name+(u?', earned':', locked'))+'<b>'+b.name+'</b><small>+'+(b.xp||50)+' XP · '+WR_TIERS[tier].n+'</small><span>'+(u?'Earned':b.desc)+'</span></div>';}).join('');
-  if(!_isPro()){document.querySelectorAll('#tab-achievements .wr-pro').forEach(function(e){e.style.filter='blur(5px)';e.style.pointerEvents='none';});}
+  viRoadmapGate();
+}
+// The full Wealth Roadmap is a Pro feature (owner, 30 Nov 2026): the roadmap path, next steps, side quests and the level ladder. Pioneer, Lifetime, the testers who keep
+// Pro and free access see them; a Vaulter sees the gate in their place. Level, XP and the badges are open on every plan. Only the screen is covered: XP still counts and
+// nothing saved is changed. Called from renderAchievements and viBizGate (so a plan change from the server repaints it).
+function viRoadmapGate(){
+  var locked=false;try{locked=typeof viPro==='function'&&!viPro()&&typeof viPaid==='function'&&viPaid();}catch(e){}
+  var g=document.getElementById('wr-pro-gate');if(g)g.style.display=locked?'':'none';
+  var og=document.getElementById('ov-roadmap-gate');if(og)og.style.display=locked?'':'none';   // the dashboard copy of the roadmap card is Pro too (owner, 30 Nov 2026)
+  document.documentElement.classList.toggle('vi-roadmap-locked',locked);
+  var t=document.getElementById('tab-achievements');if(t)t.classList.toggle('vi-wr-locked',locked);
 }
 function wrFilter(k){var c=document.getElementById('wr-collection');if(c)c.setAttribute('data-f',k);renderAchievements();}

@@ -16,12 +16,13 @@
 // Money figures never reach the server on purpose: the app hides them before sending, and this function strips any amount or
 // digits it still finds in the action trail and event labels.
 //
-// Secrets: ANTHROPIC_API_KEY (triage; without it feedback is still stored), RESEND_API_KEY + OWNER_EMAIL (urgent e-mail),
+// Secrets: ANTHROPIC_API_KEY (triage; without it feedback is still stored), the mail key (RESEND_API_KEY or LETTERMINT_API_TOKEN) + OWNER_EMAIL (urgent e-mail),
 //          optional FEEDBACK_MODEL (default claude-haiku-5-5), FEEDBACK_VISION, FROM_EMAIL, FEEDBACK_VIEW_URL, ANTHROPIC_WORKSPACE_ID,
 //          FEEDBACK_PER_DAY (20), FEEDBACK_EVENT_BATCHES_PER_HOUR (60).
 // Deploy with --no-verify-jwt (the function checks the user's token itself, like portfolio-vision).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -31,9 +32,8 @@ const AI = {
   workspace: Deno.env.get('ANTHROPIC_WORKSPACE_ID') ?? '',   // only needed when the API key is not scoped to one workspace
 }
 const VISION         = Deno.env.get('FEEDBACK_VISION') === '1'
-const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? ''
 const OWNER_EMAIL    = Deno.env.get('OWNER_EMAIL') ?? ''
-const FROM_EMAIL     = Deno.env.get('FROM_EMAIL') ?? 'Vault-It <onboarding@resend.dev>'
+const FROM_EMAIL     = Deno.env.get('FROM_EMAIL') ?? defaultFrom()
 const VIEW_URL       = Deno.env.get('FEEDBACK_VIEW_URL') ?? ''
 const num = (k: string, d: number) => { const n = parseInt(Deno.env.get(k) ?? '', 10); return n > 0 ? n : d }
 const PER_DAY        = num('FEEDBACK_PER_DAY', 20)
@@ -367,16 +367,8 @@ ${t.steps.length ? `<p style="margin:16px 0 6px;color:#9AA0A6;font-size:13px">Li
 const viewLink = (id: number | string) => VIEW_URL ? VIEW_URL.replace('{id}', String(id)) : ''
 
 async function emailOwner(subject: string, html: string, text: string): Promise<boolean> {
-  if (!RESEND_API_KEY || !OWNER_EMAIL) { console.error('urgent feedback e-mail skipped: RESEND_API_KEY or OWNER_EMAIL not set'); return false }
-  try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM_EMAIL, to: [OWNER_EMAIL], subject, html, text }),
-    })
-    if (!r.ok) { console.error('Resend error:', r.status); return false }
-    return true
-  } catch (e) { console.error('Resend unreachable:', String(e).slice(0, 120)); return false }
+  if (!mailConfigured() || !OWNER_EMAIL) { console.error('urgent feedback e-mail skipped: mail key or OWNER_EMAIL not set'); return false }
+  return (await sendMail({ from: FROM_EMAIL, to: [OWNER_EMAIL], subject, html, text })).ok
 }
 
 // ── help questions the in-app guide could not answer (owner, 1 Nov 2026: "an email sent to me for each unanswered question")

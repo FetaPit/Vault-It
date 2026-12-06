@@ -18,8 +18,8 @@ let fails=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL:',m);} else cons
   const toast=()=>page.evaluate(()=>{const t=document.getElementById('toast');const s={txt:t.textContent,show:t.classList.contains('show')};t.textContent='';t.classList.remove('show');return s;});
   ok(await page.evaluate(()=>hbLevel()===2&&hbView()===2),'a purchased house is on Level 2');
   // the chip: a locked PRO button
-  const chip=await page.evaluate(()=>{const c=[...document.querySelectorAll('#hb-levels .hb-lv')].find(x=>/Level 3/.test(x.textContent));return c?{cls:c.className,txt:c.textContent,tag:c.tagName,title:c.title}:null;});
-  ok(chip&&chip.tag==='BUTTON'&&/\block\b/.test(chip.cls)&&/🔒/.test(chip.txt)&&/PRO/.test(chip.txt),'Level 3 chip is a locked button with 🔒 and a PRO tag ('+(chip&&chip.txt)+')');
+  const chip=await page.evaluate(()=>{const c=[...document.querySelectorAll('#hb-levels .hb-lv')].find(x=>/Level 3/.test(x.textContent));return c?{lk:!!c.querySelector('.hb-lv-lk use[href="#vi-lock"]'),cls:c.className,txt:c.textContent,tag:c.tagName,title:c.title}:null;});
+  ok(chip&&chip.tag==='BUTTON'&&/\block\b/.test(chip.cls)&&chip.lk&&/PRO/.test(chip.txt),'Level 3 chip is a locked button with the pack lock and a PRO tag ('+(chip&&chip.txt)+')');
   ok(chip&&chip.title===MSG,'the chip says why');
   // the card
   let t=await hud();

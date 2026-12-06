@@ -18,6 +18,13 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function n(f){try{var v=f();return isFinite(v)?+v:0;}catch(e){return 0;}}
 /* colours: the Night values of the colour-code tokens, read from the stage (3D viewports stay Night in both themes) */
 function tok(el,name){var cs=getComputedStyle(el),v=cs.getPropertyValue('--'+name+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):(parseCol(cs.getPropertyValue('--'+name))||[128,128,128])}
+/* v0.96 Daylight colour tune (owner, 29 Nov 2026: "more distinct and complimentary to the daylight mode ... Keep the catagory colours within the
+   same shade like red, for debt"): a category's Daylight colour (--nwc-<key>-rgb, shell/daylight.css); Night has none, so it is the token above */
+function cat(el,key,name){var v=getComputedStyle(el).getPropertyValue('--nwc-'+key+'-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):tok(el,name)}
+/* monthly income: a vibrant green in both modes (owner, 30 Nov 2026; teal stays net worth). Daylight reads --nwc-inc-rgb, Night is this neon green,
+   the same as the engine's PAL_N.inc */
+var INC_NIGHT=[70,255,90];
+function incCol(el){var v=getComputedStyle(el).getPropertyValue('--nwc-inc-rgb').trim().split(/[\s,\/]+/).map(Number);return v.length>=3&&v.slice(0,3).every(function(x){return x>=0})?v.slice(0,3):INC_NIGHT}
 function parseCol(s){s=String(s||'').trim();var m=s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(m){var h=m[1];if(h.length===3)h=h.replace(/./g,'$&$&');return [0,2,4].map(function(k){return parseInt(h.substr(k,2),16)})}
   m=s.match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/i);return m?[+m[1],+m[2],+m[3]]:null}
 
@@ -27,12 +34,12 @@ if(!chartCard)return;
 /* owner, 30 Oct 2026: the 3D scene is the main view of the net worth card; the chart is the backup behind a 3D | Graph switch */
 var hero=document.createElement('div');
 hero.className='nw3d-hero-in';hero.id='nw3d-hero';
-hero.innerHTML='<span class="nw3d-sub" style="margin:0 0 10px">What you own stands on the gold line. What you owe hangs below it. Tap a column to read it, drag to turn it, pinch or scroll to zoom.</span>'
+hero.innerHTML='<ul class="nw3d-sub nw3d-bullets" style="margin:0 0 10px"><li>What you own stands on the gold line.</li><li>What you owe hangs below it.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-hero-stage"><canvas id="nw3d-hero-cv" tabindex="0" role="img" aria-label="Net worth in 3D"></canvas>'
- +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" data-z="in" aria-label="Zoom in" title="Zoom in">+</button><button type="button" data-z="out" aria-label="Zoom out" title="Zoom out">&minus;</button><button type="button" data-z="reset" aria-label="Reset view" title="Reset view">&#8634;</button></div></div>'
+ +'<div class="nw3d-hud" role="group" aria-label="View controls"><button type="button" class="hud-btn" data-z="in" aria-label="Zoom in" title="Zoom in"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-in"/></svg></button><button type="button" class="hud-btn" data-z="out" aria-label="Zoom out" title="Zoom out"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-zoom-out"/></svg></button><button type="button" class="hud-btn" data-z="full" aria-label="Full screen" aria-pressed="false" title="Full screen"><svg class="vi-ic sm" aria-hidden="true"><use href="#vi-fullscreen"/></svg></button></div></div>'
  +'<p class="nw3d-read" id="nw3d-hero-read" aria-live="polite"></p>'
- +'<details class="nw3d-legend-wrap"><summary>What each column is</summary><div class="nw3d-legend" id="nw3d-hero-legend"></div></details>'
- +'<p class="nw3d-key" id="nw3d-hero-key"></p>';
+ +'<details class="nw3d-legend-wrap"><summary><span>Key</span><span class="nw3d-chev" aria-hidden="true"><svg class="vi-ic"><use href="#vi-chevron"/></svg><svg class="vi-ic"><use href="#vi-chevron"/></svg></span></summary><div class="nw3d-legend" id="nw3d-hero-legend"></div><p class="nw3d-key" id="nw3d-hero-key"></p></details>'   /* the Key sits above History, Goals and Snapshots, in its own pill (owner, 1 Dec 2026) */
+ +'<div id="nw3d-hero-more"></div>';   /* History, Goals and Snapshots move here in 3D (owner, 30 Nov 2026: immediately underneath the viewport) */
 var hd=chartCard.querySelector('.ov-chart-hd'),ttl=chartCard.querySelector('.ov-chart-title');hd.parentNode.insertBefore(hero,hd.nextSibling);
 var top=document.createElement('div');top.className='nw3d-top';hd.insertBefore(top,hd.firstChild);top.appendChild(ttl);
 var mseg=document.createElement('div');mseg.className='nw3d-seg';mseg.id='nw3d-main';mseg.setAttribute('role','group');mseg.setAttribute('aria-label','Net worth view');
@@ -46,9 +53,9 @@ var tip=document.getElementById('chart-tooltip');tip.classList.add('nw3d-graph-o
 var tcard=document.createElement('div');tcard.className='ov-chart-card nw3d-trk-card';tcard.id='nw3d-trk-card';
 tcard.innerHTML='<div class="nw3d-top"><span class="ov-chart-title">Net worth progress</span>'
  +'<div class="nw3d-seg" role="group" aria-label="Forecast"><button type="button" class="nw3d-fc" id="nw3d-fc" aria-pressed="false"><svg class="vi-ic" aria-hidden="true"><use href="#vi-forecast"/></svg>Forecast</button></div></div>'
- +'<span class="nw3d-sub">Your net worth month by month, one column of blocks a month. Forecast adds the next six months as see-through blocks. Tap or hover a month to read it, drag to turn it.</span>'
+ +'<ul class="nw3d-sub nw3d-bullets"><li>Your net worth month by month, one column of blocks a month.</li><li>Forecast adds the next six months as see-through blocks.</li></ul>'
  +'<div class="nw3d-stage" id="nw3d-trk-stage"><canvas id="nw3d-trk-cv" tabindex="0" role="img" aria-label="Net worth progress in 3D blocks. Tap a month to read it, drag to turn it."></canvas></div>'
- +'<p class="nw3d-read" id="nw3d-trk-read" aria-live="polite"></p>'
+ +'<p class="nw3d-read nw3d-sr" id="nw3d-trk-read" aria-live="polite"></p>'   /* owner, 30 Nov 2026: the month, net worth, debt and income line is a duplicate of the blocks' own tag; kept for screen readers only */
  +'<p class="nw3d-key" id="nw3d-trk-key"></p>';   /* no forecast note here (owner, 2 Nov: "not relevant"); the Graph view keeps it */
 chartCard.parentNode.insertBefore(tcard,chartCard.nextSibling);
 var tst=document.getElementById('nw3d-trk-stage'),tkey=document.getElementById('nw3d-trk-key'),trkRead=document.getElementById('nw3d-trk-read'),fcBtn=document.getElementById('nw3d-fc');
@@ -65,7 +72,7 @@ function iso(col,a,b,h,u,ghost){
   return '<svg aria-hidden="true" width="'+Math.ceil(maxX-minX+2)+'" height="'+Math.ceil(maxY-minY+2)+'">'
    +'<polygon points="'+F(lf)+'"'+(st||' fill="'+sh(.78)+'"')+'/><polygon points="'+F(rt)+'"'+(st||' fill="'+sh(.55)+'"')+'/><polygon points="'+F(top)+'"'+(st||' fill="'+sh(1.25)+'"')+'/></svg>'}
 function keyHtml(U,ghost){var t=tok(document.getElementById('nw3d-hero-stage'),'teal');
-  return '<span>'+iso(t,2.6,1,1,7)+'1 block = '+full(U)+'</span><span>'+iso(t,1,1,1,7)+'1 cube = '+full(U/10)+'</span>'+(ghost?'<span>'+iso(t,2.6,1,1,7,true)+'Forecast</span>':'<span>Nine cubes, then a block</span>')}
+  return '<span>'+iso(t,2.6,1,1,7)+'1 block = '+full(U)+'</span><span>'+iso(t,1,1,1,7)+'1 cube = '+full(U/10)+'</span>'+(ghost?'<span>'+iso(t,2.6,1,1,7,true)+'Forecast</span>':'')}
 
 /* ── the scene: one column per asset class in its colour code; debts grouped by kind (owner, 30 Oct 2026): every credit card stacks in
  * one column, one on top of the other, each in its own card colour; loans, car finance, overdrafts and so on each get their own column ── */
@@ -75,16 +82,16 @@ function sceneData(){
   function add(key,name,short,col,v,dir){cols.push({key:key,name:name,short:short,col:col,v:Math.max(0,v)*r,dir:dir})}
   var L=window.VI_LABELS||{};   /* the dashboard's own names on the floor (owner, 31 Oct) */
   var bizC=n(function(){return typeof alTotalBizCash==='function'?alTotalBizCash():0});
-  add('cash',L.cash,L.cash,tok(st,'green'),n(alTotalCash)-bizC,1);
-  if(bizC>0)add('bizcash','Business accounts','Business',tok(st,'orange'),bizC,1);
-  add('deposit',L.deposit,L.deposit,tok(st,'teal'),n(function(){return state?state.saved:0}),1);
-  add('stocks',L.stocks,L.stocks,tok(st,'green2'),n(alTotalStocks),1);
-  add('metals',L.metals,L.metals,tok(st,'gold'),n(alTotalMetals),1);
-  add('crypto',L.crypto,L.crypto,tok(st,'teal'),n(alTotalCrypto),1);
-  add('inv',L.inv,L.inv,tok(st,'purple'),n(alTotalOther),1);
+  add('cash',L.cash,L.cash,cat(st,'cash','green'),n(alTotalCash)-bizC,1);
+  if(bizC>0)add('bizcash','Business accounts','Business',cat(st,'bizcash','orange'),bizC,1);
+  add('deposit',L.deposit,L.deposit,cat(st,'deposit','teal'),n(function(){return state?state.saved:0}),1);
+  add('stocks',L.stocks,L.stocks,cat(st,'stocks','green2'),n(alTotalStocks),1);
+  add('metals',L.metals,L.metals,cat(st,'metals','gold'),n(alTotalMetals),1);
+  add('crypto',L.crypto,L.crypto,cat(st,'crypto','teal'),n(alTotalCrypto),1);
+  add('inv',L.inv,L.inv,cat(st,'inv','purple'),n(alTotalOther),1);
   var debts=((typeof debtState!=='undefined'&&debtState.debts)||[]).filter(function(d){return d.balance>0}).sort(function(a,b){return (b.balance-a.balance)||((+a.id||0)-(+b.id||0))});
   var ramp={};try{ramp=debtChartRamp(debts)||{}}catch(e){}
-  var red=tok(st,'red'),pan=tok(st,'panel'),groups={},order=[];
+  var red=cat(st,'debt','red'),pan=cat(st,'debt2','panel'),groups={},order=[];   /* Daylight: the debts shade from the debt red to a deeper wine (--nwc-debt2), never toward the paper, so each still stands out */
   debts.forEach(function(d){
     var m=ramp[d.id]||{},col=m.brand?parseCol(m.c1):null;
     if(!col){var k=m.k!=null?m.k:1;col=red.map(function(c,j){return Math.round(pan[j]+(c-pan[j])*(.45+.55*k))})}
@@ -94,27 +101,36 @@ function sceneData(){
   order.sort(function(a,b){return groups[b].v-groups[a].v}).forEach(function(kind){var g=groups[kind],one=g.segs.length===1;
     add('debt:'+kind,one?g.segs[0].name:DEBT_KINDS[kind][0],DEBT_KINDS[kind][1],g.segs[0].col,g.v,-1);cols[cols.length-1].segs=one?null:g.segs});
   /* the debt columns stand right after the inventory cubes (owner, 31 Oct: the cards alongside the wealth inventory); the rest follow */
-  add('liabval','Liabilities, value',L.liab,tok(st,'amber'),n(alLiabAssetTotal),1);
-  add('owed',L.owed,L.owed,tok(st,'blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
-  add('other','Other assets','Other assets',tok(st,'muted'),n(totalAssets),1);
+  add('liabval','Liabilities, value',L.liab,cat(st,'liabval','amber'),n(alLiabAssetTotal),1);
+  add('owed',L.owed,L.owed,cat(st,'owed','blue'),n(function(){return typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0}),1);
+  add('other','Other assets','Other assets',cat(st,'other','muted'),n(totalAssets),1);
   add('debtov','Debts added on the Overview','DEBTS',red,n(totalDebts),-1);
-  add('running','Running costs so far','Running costs',tok(st,'amber'),n(alTotalLiab),-1);
+  /* Liabilities (a car) stand above the line as owned; their running costs are spending, not a debt, so no block hangs below for them (owner, 29 Nov 2026) */
   var net=n(computeNetWorth)*r,debtNow=(n(debtTotal)+n(totalDebts))*r;
   return {cols:cols,net:net,debt:debtNow,fmt:full};
 }
 var heroLast='',heroSummary='',prevNet=null,prevDebt=null;
 var heroEng=E.makeNW(heroCv,{fps:E.coarse?30:60,fmt:full,onPick:function(c){heroRead.textContent=c?(c.name+(c.dir<0?', owed ':' ')+full(c.v)+(c.segs?': '+c.segs.map(function(s){return s.name+' '+full(s.v)}).join(' · '):'')):heroSummary}});
+/* the expand button fills the screen with the viewport and swaps to the collapse icon (owner, 1 Dec 2026: the same icon style as the House Builder viewport) */
+function heroFull(on){var st=document.getElementById('nw3d-hero-stage'),b=st.querySelector('[data-z="full"]');if(!b)return;on=on===undefined?!st.classList.contains('nw3d-full'):!!on;
+  /* the tile is clipped (cut corners), which would clip a full-screen child too: the stage moves to the page while it is open and back when it closes */
+  if(on&&!heroFull.ph){heroFull.ph=document.createComment('nw3d-hero-stage');st.parentNode.insertBefore(heroFull.ph,st);document.body.appendChild(st)}
+  else if(!on&&heroFull.ph){heroFull.ph.parentNode.insertBefore(st,heroFull.ph);heroFull.ph.remove();heroFull.ph=null}
+  st.classList.toggle('nw3d-full',on);document.documentElement.classList.toggle('nw3d-full-on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  b.setAttribute('aria-label',on?'Close full screen':'Full screen');b.title=on?'Close full screen':'Full screen';
+  var u=b.querySelector('use');if(u)u.setAttribute('href',on?'#vi-collapse':'#vi-fullscreen');if(on){try{b.focus({preventScroll:true})}catch(x){}}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('nw3d-hero-stage').classList.contains('nw3d-full'))heroFull(false)});
 document.getElementById('nw3d-hero-stage').addEventListener('click',function(e){var b=e.target.closest('[data-z]');if(!b)return;
-  if(b.dataset.z==='reset')heroEng.reset();else heroEng.zoom(b.dataset.z==='in'?1.25:.8)});
+  if(b.dataset.z==='full')heroFull();else if(b.dataset.z==='reset')heroEng.reset();else heroEng.zoom(b.dataset.z==='in'?1.25:.8)});
 function refreshHero(){
   var d=sceneData(),sig=JSON.stringify([Math.round(d.net),Math.round(d.debt),d.cols.map(function(c){return [c.key,Math.round(c.v),c.col,c.segs?c.segs.map(function(x){return [x.key,Math.round(x.v),x.col]}):0]}),sym()]);
   if(sig===heroLast)return;heroLast=sig;
   var t=heroEng.setData(d),shown=d.cols.filter(function(c){return c.v>=.5});
-  heroSummary='Own '+full(t.assets)+' · Owe '+full(t.debt)+' · Net worth '+full(d.net);heroRead.textContent=heroSummary;
+  heroSummary='';heroRead.textContent=heroSummary;   /* owner, 30 Nov 2026: "Own, Owe, Net worth" under the viewport duplicated the tile; a picked column still reads here */
   heroCv.setAttribute('aria-label','Net worth '+full(d.net)+'. What you own, '+full(t.assets)+', stands above the gold line in blocks. What you owe, '+full(t.debt)+', hangs below it. Drag to turn it, pinch or scroll to zoom, or use the + and - buttons.');
   document.getElementById('nw3d-hero-legend').innerHTML=shown.length?shown.map(function(c){var sw=function(col){return iso(col.map(Math.round),1,1,1,8).replace('<svg ','<svg data-col="rgb('+col.map(Math.round).join(',')+')" ')};
-    if(c.segs)return '<span class="below stack">'+c.segs.map(function(s){return sw(s.col)}).join('')+esc(c.name)+' <b>-'+full(c.v)+'</b>'+c.segs.map(function(s){return '<em>'+esc(s.name)+' '+full(s.v)+'</em>'}).join('')+'</span>';
-    return '<span class="'+(c.dir<0?'below':'above')+'">'+sw(c.col)+esc(c.name)+' <b>'+(c.dir<0?'-':'')+full(c.v)+'</b></span>'}).join(''):'<span>Add your savings, investments or debts and they will stack up here.</span>';
+    if(c.segs)return '<span class="below stack">'+c.segs.map(function(s){return sw(s.col)}).join('')+'<span class="lg">'+esc(c.name)+' <b>-'+full(c.v)+'</b></span></span>';   /* credit cards: their colours only, not each card (owner, 30 Nov 2026) */
+    return '<span class="'+(c.dir<0?'below':'above')+'">'+sw(c.col)+'<span class="lg">'+esc(c.name)+' <b>'+(c.dir<0?'-':'')+full(c.v)+'</b></span></span>'}).join(''):'<span>Add your savings, investments or debts and they will stack up here.</span>';
   document.getElementById('nw3d-hero-key').innerHTML=keyHtml(t.unit,false);
   /* something moves, a number changes, a line confirms: the stage flashes gold when net worth goes up, green when the last debt goes */
   if(prevNet!==null&&!E.reduceMotion()){var hs=document.getElementById('nw3d-hero-stage'),cls=prevDebt>0&&d.debt<=0?'flashg':(Math.round(d.net)>Math.round(prevNet)?'flash':'');
@@ -127,7 +143,7 @@ function refreshHero(){
 var trkLast='';
 /* the progress key names its three colours (owner, 31 Oct): net worth, debt, monthly income, then the block sizes */
 function trkKey(s){var st=document.getElementById('nw3d-hero-stage'),out='';
-  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','gold','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(tok(st,x[1]),1,1,1,7)+x[2]+'</span>'});
+  [['nw','teal','Net worth'],['debt','red','Debt'],['inc','green','Monthly income']].forEach(function(x){if(!s.sel||s.sel[x[0]]!==false)out+='<span>'+iso(x[0]==='inc'?incCol(st):cat(st,x[0],x[1]),1,1,1,7)+x[2]+'</span>'});
   return out+keyHtml(s.unit,true)}
 var trk=E.makeTracker(trkCv,{fps:30,fmt:full,onChange:function(s){
   tkey.innerHTML=trkKey(s);
@@ -150,8 +166,10 @@ function refresh(){try{refreshHero()}catch(e){console.warn('nw3d scene',e);heroL
 /* ── the view switch: 3D first, Graph one tap away, the choice remembered on this device ── */
 function getMain(){try{return localStorage.getItem('vi-nw-main')==='graph'?'graph':'3d'}catch(e){return '3d'}}
 function curMain(){return chartCard.classList.contains('nw3d-main-3d')?'3d':'graph'}
+var more=document.getElementById('nw-more'),moreHome=more&&more.parentNode,moreNext=more&&more.nextSibling,moreHost=document.getElementById('nw3d-hero-more');
+function moreSync(v){if(!more||!moreHost)return;if(v==='3d')moreHost.appendChild(more);else if(more.parentNode===moreHost)moreHome.insertBefore(more,moreNext&&moreNext.parentNode===moreHome?moreNext:null)}   /* owner, 30 Nov 2026: History, Goals, Snapshots straight under the 3D viewport; at the card's foot in the Graph view as before */
 function setMain(v,user){
-  chartCard.classList.toggle('nw3d-main-3d',v==='3d');
+  chartCard.classList.toggle('nw3d-main-3d',v==='3d');moreSync(v);
   mseg.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-m')===v?'true':'false')});
   if(ttl)ttl.textContent=v==='3d'?'Net worth in 3D':'Net worth over time';
   if(user){try{localStorage.setItem('vi-nw-main',v)}catch(e){}}
@@ -165,7 +183,7 @@ setMain(getMain());
 var _draw=drawChart;
 window.drawChart=drawChart=function(){var r=_draw.apply(this,arguments);refresh();return r};
 function disable(){   // back to the classic card exactly as it was built
-  hero.remove();mseg.remove();tcard.remove();hd.insertBefore(ttl,top);top.remove();
+  moreSync('graph');hero.remove();mseg.remove();tcard.remove();hd.insertBefore(ttl,top);top.remove();
   wrap.classList.remove('nw3d-wrap');tip.classList.remove('nw3d-graph-only');
   [].forEach.call(chartCard.querySelectorAll('.nw3d-graph-only'),function(e){e.classList.remove('nw3d-graph-only')});
   chartCard.classList.remove('nw3d-main-3d');if(ttl)ttl.textContent='Net Worth Progress';
@@ -201,14 +219,14 @@ function make(cvId,readId){
   if(!window.ViNW3D||!ViNW3D.makeTreeMap||!el(cvId))return null;
   var read=el(readId);
   var e=ViNW3D.makeTreeMap(el(cvId),{fmt:function(v){return gbpFmt(v)},onPick:function(p){if(!read)return;
-    read.textContent=p?p.group+' · '+p.name+': '+gbpFmt(p.v)+' a month, '+Math.round(p.share*100)+'% of your income ('+p.blocks+' block'+(p.blocks===1?'':'s')+' of up to '+gbpFmt(p.unit)+')':readDefault()+(readId==='bd3d-read'?' · Tap or hover a block to read it, drag to turn it':'')}});
+    read.textContent=p?p.group+' · '+p.name+': '+gbpFmt(p.v)+' a month, '+Math.round(p.share*100)+'% of your income ('+p.blocks+' block'+(p.blocks===1?'':'s')+' of up to '+gbpFmt(p.unit)+')':(readId==='cf3d-read'?'':readDefault()+(readId==='bd3d-read'?' · Tap or hover a block to read it, drag to turn it':''))}});   /* the dashboard tile has no default line (owner, 30 Nov night, item 34): a tap still reads a block */
   /* zoom out / in / reset on every viewport (owner, 3 Nov: "add a zoom out function on each of the viewports") */
   var stage=el(cvId).parentNode;
   stage.addEventListener('click',function(ev){var b=ev.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='reset')e.reset();else e.zoom(b.dataset.z==='in'?1.25:.8)});
   return e;
 }
 function ensure(){if(!eng)eng=make('bd3d-cv','bd3d-read');return eng}
-function readDefault(){var m=cfModel();return m.tIn>0?'Income '+gbpFmt(m.tIn)+' a month'+(m.overflow>0?' · '+gbpFmt(m.overflow)+' not assigned yet':'')+(m.shortfall>0?' · spending is '+gbpFmt(m.shortfall)+' more than income':''):'Add your income and spending to see where every pound goes'}
+function readDefault(){var m=cfModel();return m.tIn>0?'Income '+gbpFmt(m.tIn)+' a month'+(m.overflow>0?' · '+gbpFmt(m.overflow)+' not assigned yet':'')+(m.shortfall>=0.005?' · spending is '+gbpFmt(m.shortfall)+' more than income':''):'Add your income and spending to see where every pound goes'}
 function sigOf(d){return JSON.stringify(d.groups.map(function(g){return [g.key,g.items.map(function(i){return [i.name,i.v]})]}))+'|'+d.total}
 function refresh(force){
   if(cur==='3d'&&ensure()){
@@ -217,7 +235,7 @@ function refresh(force){
     if(sg!==sig||force){sig=sg;eng.setData(d)}
   }
   if(!dash)dash=make('cf3d-cv','cf3d-read');
-  if(dash){var d2=data('cf3d-stage'),s2=sigOf(d2),r2=el('cf3d-read');if(r2&&!r2.dataset.hold)r2.textContent=readDefault();if(s2!==dsig||force){dsig=s2;dash.setData(d2)}}
+  if(dash){var d2=data('cf3d-stage'),s2=sigOf(d2),r2=el('cf3d-read');if(r2&&!r2.dataset.hold)r2.textContent='';if(s2!==dsig||force){dsig=s2;dash.setData(d2)}}
 }
 function show(v,user){
   cur=v==='3d'?'3d':'flow';var card=document.querySelector('.bd-sankey-card');

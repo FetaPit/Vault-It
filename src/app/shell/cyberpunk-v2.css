@@ -107,20 +107,44 @@
   z-index: 2;
 }
 
-/* ── CORNER TICK MARKS — bottom-right accent ─────────────────────── */
-/* A small L-shaped bracket in the corner using ::after */
-
+/* ── CORNER STROKES (owner, 1 Dec 2026: "the corners are cut off on the top right and bottom left, but there's no line there, so add an outline like in the bottom right, a bit of a thicker stroke ... Add that detail on all of the tiles") ──
+   One overlay per tile draws a short stroke along each edge, across the cut and a little way along the other edge at the top right and the
+   bottom left, and the same L at the bottom right as before. --cut is the tile's own corner cut, --cc the stroke colour (each tab tints it). */
+.ov-chart-card,.ov-kpi,.jrny-cell,.jrny-gary-card,.debt-row,.badge-card,.conn-card,.hb-kpi,.hb-section{--cut:6px;--leg:8px;--st:1.5px;--cc:rgb(var(--teal-rgb) / .5)}
+.ov-chart-card{--cut:10px}.ov-kpi{--cut:7px}.jrny-cell{--cut:5px}.jrny-gary-card{--cut:8px}
 .ov-chart-card::after,
 .ov-kpi::after,
-.jrny-cell::after {
+.jrny-cell::after,
+.jrny-gary-card::after,
+.debt-row::after,
+.badge-card::after,
+.conn-card::after,
+.hb-kpi::after,
+.hb-section::after {
   content: '';
   position: absolute;
-  bottom: 0; right: 0;
-  width: 8px; height: 8px;
-  border-bottom: 1px solid rgb(var(--teal-rgb) / .35);
-  border-right:  1px solid rgb(var(--teal-rgb) / .35);
+  inset: 0;
   pointer-events: none;
   z-index: 2;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(var(--cc), var(--cc)), linear-gradient(var(--cc), var(--cc)),                     /* bottom right: along the bottom, up the right */
+    linear-gradient(var(--cc), var(--cc)), linear-gradient(var(--cc), var(--cc)),                     /* top right: along the top, down the right */
+    linear-gradient(to top right, transparent calc(50% - var(--st) / 2 - .6px), var(--cc) calc(50% - var(--st) / 2), var(--cc) calc(50% + var(--st) / 2), transparent calc(50% + var(--st) / 2 + .6px)),
+    linear-gradient(var(--cc), var(--cc)), linear-gradient(var(--cc), var(--cc)),                     /* bottom left: along the bottom, up the left */
+    linear-gradient(to top right, transparent calc(50% - var(--st) / 2 - .6px), var(--cc) calc(50% - var(--st) / 2), var(--cc) calc(50% + var(--st) / 2), transparent calc(50% + var(--st) / 2 + .6px));
+  background-position:
+    right bottom, right bottom,
+    right var(--cut) top, right 0 top var(--cut),
+    right top,
+    left var(--cut) bottom, left 0 bottom var(--cut),
+    left bottom;
+  background-size:
+    var(--leg) var(--st), var(--st) var(--leg),
+    var(--leg) var(--st), var(--st) var(--leg),
+    var(--cut) var(--cut),
+    var(--leg) var(--st), var(--st) var(--leg),
+    var(--cut) var(--cut);
 }
 
 /* ── CARD BACKGROUND — subtle circuit board texture ─────────────── */
@@ -293,20 +317,20 @@
 }
 #tab-house .ov-chart-card::after,
 #tab-house .hb-kpi::after {
-  border-color: rgb(var(--brass-rgb) / .3);
+  --cc: rgb(var(--brass-rgb) / .45);
 }
 
 /* Assets tab — green accent */
 #tab-assets .ov-chart-card::before { background: linear-gradient(90deg, var(--gr) 0%, rgb(var(--green-rgb) / .2) 50%, transparent 100%); }
-#tab-assets .ov-chart-card::after  { border-color: rgb(var(--green-rgb) / .25); }
+#tab-assets .ov-chart-card::after  { --cc: rgb(var(--green-rgb) / .45); }
 
 /* Debt tab — red accent */
 #tab-debt .ov-chart-card::before { background: linear-gradient(90deg, var(--re) 0%, rgb(var(--red-rgb) / .2) 50%, transparent 100%); }
-#tab-debt .ov-chart-card::after  { border-color: rgb(var(--red-rgb) / .25); }
+#tab-debt .ov-chart-card::after  { --cc: rgb(var(--red-rgb) / .45); }
 
 /* Entrepreneur tab — orange accent */
 #tab-biz .ov-chart-card::before { background: linear-gradient(90deg, var(--or) 0%, rgb(var(--orange-rgb) / .2) 50%, transparent 100%); }
-#tab-biz .ov-chart-card::after  { border-color: rgb(var(--orange-rgb) / .25); }
+#tab-biz .ov-chart-card::after  { --cc: rgb(var(--orange-rgb) / .45); }
 
 /* Achievements tab — gold accent */
 #tab-achievements .ov-chart-card::before,
@@ -315,7 +339,7 @@
 }
 #tab-achievements .ov-chart-card::after,
 #tab-achievements .badge-card::after {
-  border-color: rgb(var(--brass-rgb) / .3);
+  --cc: rgb(var(--brass-rgb) / .45);
 }
 
 /* Connections tab — purple accent */
@@ -325,7 +349,7 @@
 }
 #tab-connections .ov-chart-card::after,
 #tab-connections .conn-card::after {
-  border-color: rgb(var(--purple-rgb) / .3);
+  --cc: rgb(var(--purple-rgb) / .45);
 }
 
 /* Network tab — teal/gold hybrid */
@@ -335,7 +359,7 @@
 }
 #tab-network .ov-chart-card::after,
 #tab-network .nw-card::after {
-  border-color: rgb(var(--teal-rgb) / .3);
+  --cc: rgb(var(--teal-rgb) / .45);
 }
 .nw-card {
   background: var(--c2);
@@ -386,20 +410,17 @@
   border-radius: 8px;
   padding: 12px 10px;
   text-align: center;
-  cursor: pointer;
-  transition: border-color .2s, background .2s;
 }
-.nw-profile-chip:hover { border-color: var(--em); background: rgb(var(--teal-rgb) / .06); }
 .nw-profile-chip .nw-pc-avatar {
   width: 36px; height: 36px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--em), rgb(var(--brass-rgb) / .7));
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Syne', sans-serif; font-weight: 800; font-size: max(.7rem,var(--vi-fs-3));
+  font-family: 'Chakra Petch', sans-serif; font-weight: 800; font-size: max(.7rem,var(--vi-fs-3));
   color: #000; margin: 0 auto 6px;
 }
 .nw-profile-chip .nw-pc-name {
-  font-family: 'Syne', sans-serif; font-size: max(.48rem,var(--vi-fs-1)); font-weight: 700;
+  font-family: 'Chakra Petch', sans-serif; font-size: max(.48rem,var(--vi-fs-1)); font-weight: 700;
   color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .nw-profile-chip .nw-pc-num {
@@ -514,12 +535,6 @@ input[type="password"], input[type="month"], textarea, select {
 input:focus, textarea:focus, select:focus {
   box-shadow: 0 0 0 1px var(--em), 0 0 8px rgb(var(--teal-rgb) / .12) !important;
   outline: none !important;
-}
-
-/* ── PRO OFFER MODAL ─────────────────────────────────────────────── */
-#pro-offer-modal > div {
-  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px)) !important;
-  box-shadow: 0 0 40px rgb(var(--brass-rgb) / .1), 0 0 80px rgb(var(--teal-rgb) / .05);
 }
 
 </style>

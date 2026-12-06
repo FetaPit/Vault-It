@@ -1,9 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
-const RESEND_API_KEY        = Deno.env.get('RESEND_API_KEY') ?? ''
 const SUPABASE_URL          = Deno.env.get('SUPABASE_URL') ?? ''
 const SUPABASE_SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-const FROM_EMAIL            = Deno.env.get('FROM_EMAIL') ?? 'Vault-It <onboarding@resend.dev>'
+const FROM_EMAIL            = Deno.env.get('FROM_EMAIL') ?? defaultFrom()
 const APP_URL               = Deno.env.get('APP_URL') ?? 'https://app.vault-it.co/'
 const TURNSTILE_SECRET      = Deno.env.get('TURNSTILE_SECRET') ?? ''     // Cloudflare Turnstile ("are you human"); unset = no check yet
 // Sites a token may have been minted on (Cloudflare reports the hostname in its answer): the app, and the older GitHub address.
@@ -137,7 +137,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return err('Method not allowed', 405)
 
-  if (!RESEND_API_KEY)       return err('Server not configured', 500)
+  if (!mailConfigured())     return err('Server not configured', 500)
   if (!SUPABASE_SERVICE_KEY) return err('Server not configured', 500)
 
   let email: string, captchaToken = ''
@@ -186,26 +186,9 @@ Deno.serve(async (req: Request) => {
 
   const otpCode = data.properties.email_otp
 
-  // Send via Resend HTTP API
-  const resendRes = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from:    FROM_EMAIL,
-      to:      [email],
-      subject: 'Your Vault-It sign-in code',
-      html:    emailHtml(otpCode, email),
-    }),
-  })
-
-  if (!resendRes.ok) {
-    const resendErr = await resendRes.json().catch(() => ({}))
-    console.error('Resend error:', resendErr)
-    return err('Could not send the sign-in e-mail', 502)
-  }
+  // Send through the shared mail adapter (Resend by default, Lettermint when MAIL_PROVIDER says so)
+  const sent = await sendMail({ from: FROM_EMAIL, to: [email], subject: 'Your Vault-It sign-in code', html: emailHtml(otpCode, email) })
+  if (!sent.ok) return err('Could not send the sign-in e-mail', 502)
 
   return ok({ success: true })
 })

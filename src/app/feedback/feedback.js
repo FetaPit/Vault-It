@@ -5,7 +5,7 @@
  * During the beta it also keeps a light activity log (screens opened, features used, errors, session length) in our own
  * database; Settings > Share usage turns it off. The server function sorts feedback with Claude and emails the owner. */
 (function(){
-var TRAIL=[],ERRS=[],EVQ=[],SES=null,SES_T0=Date.now(),TAB='overview',TAB_T0=Date.now(),KEY_ACT='vi-fb-activity',FN='tester-feedback',H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+var TRAIL=[],ERRS=[],EVQ=[],SES=null,SES_T0=Date.now(),TAB='overview',TAB_T0=Date.now(),KEY_ACT='vi-fb-activity',FN='tester-feedback',H2C='https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
 var shot=null,shotBusy=null,rating=null,moment=null,returnTo=null;
 function now(){return new Date().toISOString()}
 /* labels in the trail: a button's id or short visible text, with every figure removed */
@@ -39,7 +39,7 @@ function context(){
   return {build:document.lastModified,host:location.host,tab:TAB,viewport:innerWidth+'x'+innerHeight,dpr:window.devicePixelRatio||1,touch:'ontouchstart' in window,
     theme:document.documentElement.dataset.theme||'dark',flags:flags,standalone:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),online:navigator.onLine,
     sync:(function(){try{return JSON.parse(localStorage.getItem('vi_dirty')||'[]').length?'waiting':'ok'}catch(e){return '?'}})(),
-    trialDay:(function(){try{return viTrialDay()}catch(e){return null}})(),ua:navigator.userAgent.slice(0,160),errors:ERRS.slice(-20),trail:TRAIL.slice(-50)};
+    trialDay:(function(){try{return viAccountDay()}catch(e){return null}})(),ua:navigator.userAgent.slice(0,160),errors:ERRS.slice(-20),trail:TRAIL.slice(-50)};
 }
 /* ---- the activity log: batched, sent every minute and when the page is hidden ---- */
 var _tok=null;
@@ -56,8 +56,29 @@ setInterval(function(){flush(false)},60000);
 document.addEventListener('visibilitychange',function(){if(document.hidden){rec('session_end',null,Date.now()-SES_T0);flush(true)}else{SES_T0=Date.now();rec('session_start')}});
 /* ---- the picture of the screen, every figure hidden before it leaves the device ---- */
 function loadH2C(){if(window.html2canvas)return Promise.resolve(window.html2canvas);
-  return new Promise(function(res,rej){var s=document.createElement('script');s.src=H2C;s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s);setTimeout(function(){rej(new Error('timeout'))},8000)})}
+  return new Promise(function(res,rej){var s=document.createElement('script');s.src=H2C;viSriSet(s,H2C);s.onload=function(){res(window.html2canvas)};s.onerror=rej;document.head.appendChild(s);setTimeout(function(){rej(new Error('timeout'))},8000)})}
+/* html2canvas 1.4.1 cannot read CSS color-mix() (owner, 19 Nov 2026: the picture failed on Overview and Budget). In the copy only, never in the app,
+ * each color-mix(...) becomes a plain translucent grey, so the library can parse every rule. The picture is for finding bugs and is pixelated and masked anyway. */
+function plainMix(t){var o='',i=0,k;while((k=t.indexOf('color-mix(',i))>=0){o+=t.slice(i,k);var d=0,j=k+9;for(;j<t.length;j++){if(t[j]==='(')d++;else if(t[j]===')'){d--;if(!d)break}}o+='rgba(136,153,170,.3)';i=j+1}return o+t.slice(i)}
+function plainColours(doc){
+  [].forEach.call(doc.querySelectorAll('style'),function(st){var t=st.textContent;if(t&&t.indexOf('color-mix(')>=0)st.textContent=plainMix(t)});
+  [].forEach.call(doc.querySelectorAll('[style*="color-mix"]'),function(e){e.setAttribute('style',plainMix(e.getAttribute('style')))});
+}
+/* Pseudo-elements (::before, ::after) are read from the LIVE page, not the copy, so a colour variable defined with color-mix() must be plain while the picture is taken.
+ * For that moment only, each such variable gets its resolved colour as a !important override, removed again straight after. */
+function liveFlat(){
+  var st=null;try{var cv=document.createElement('canvas');cv.width=cv.height=1;var cx=cv.getContext('2d',{willReadFrequently:true}),pr=document.createElement('i'),css='';pr.style.cssText='position:absolute;visibility:hidden';document.body.appendChild(pr);
+    var seen={};
+    [].forEach.call(document.styleSheets,function(ss){var rs;try{rs=ss.cssRules}catch(e){return}
+      [].forEach.call(rs||[],function(r){if(!r.style||!r.selectorText)return;
+        for(var i=0;i<r.style.length;i++){var n=r.style[i];if(n.indexOf('--')!==0)continue;var v=r.style.getPropertyValue(n);if(v.indexOf('color-mix(')<0)continue;
+          var k=r.selectorText+'|'+n;if(seen[k])continue;seen[k]=1;pr.style.color='';pr.style.color=v;if(!pr.style.color)continue;
+          var c=getComputedStyle(pr).color;cx.clearRect(0,0,1,1);cx.fillStyle='#000';cx.fillStyle=c;cx.fillRect(0,0,1,1);var d=cx.getImageData(0,0,1,1).data;
+          css+=r.selectorText+'{'+n+':rgba('+d[0]+','+d[1]+','+d[2]+','+(d[3]/255).toFixed(3)+')!important}'}})});
+    pr.remove();if(css){st=document.createElement('style');st.id='vi-fb-flat';st.textContent=css;document.head.appendChild(st)}}catch(e){}
+  return function(){if(st&&st.parentNode)st.remove()}}
 function maskDoc(doc){
+  try{plainColours(doc)}catch(e){}
   var w=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(/\d/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\d/g,'•');
   [].forEach.call(doc.querySelectorAll('input,textarea'),function(i){if(/checkbox|radio|button|submit/.test(i.type))return;var v=String(i.value||'').replace(/\d/g,'•');i.value=v;i.setAttribute('value',v);if(i.placeholder)i.placeholder=i.placeholder.replace(/\d/g,'•')});
   var fb=doc.getElementById('vi-fb');if(fb)fb.remove();var bt=doc.getElementById('vi-fb-btn');if(bt)bt.remove();
@@ -68,19 +89,27 @@ function pixelate(out,scale){   /* charts and 3D scenes are pictures, so their f
     var x=Math.max(0,r.left)*scale,y=Math.max(0,r.top)*scale,w=(Math.min(innerWidth,r.right)-Math.max(0,r.left))*scale,h=(Math.min(innerHeight,r.bottom)-Math.max(0,r.top))*scale;if(w<2||h<2)return;
     var t=document.createElement('canvas'),k=14;t.width=Math.max(1,Math.round(w/k));t.height=Math.max(1,Math.round(h/k));var tc=t.getContext('2d');tc.drawImage(out,x,y,w,h,0,0,t.width,t.height);c.drawImage(t,0,0,t.width,t.height,x,y,w,h)});
 }
+/* html2canvas copies the computed style of every element it is given, which on this app (about 8,000 elements across all tabs) held the page for 10 to 15 seconds in a test browser.
+ * Hidden tabs and anything off screen are skipped before they are copied (stylesheets and anything outside the body are always kept). Roughly halves the cost; the real fix is that it now runs at Send. */
+function skipEl(el){
+  if(el.id==='vi-fb'||el.id==='vi-fb-btn')return true;
+  try{if(!document.body.contains(el)||/^(STYLE|LINK|SCRIPT)$/.test(el.tagName))return false;
+    var cs=getComputedStyle(el);if(cs.display==='none')return true;
+    if(cs.position!=='fixed'){var r=el.getBoundingClientRect();if(r.width>0&&r.height>0&&(r.bottom<-40||r.top>innerHeight+40||r.right<-40||r.left>innerWidth+40))return true}}catch(e){}
+  return false}
 function capture(){
   if(shotBusy)return shotBusy;
-  shotBusy=loadH2C().then(function(h2c){var scale=Math.min(1,960/innerWidth);
+  var unflat=null;
+  shotBusy=loadH2C().then(function(h2c){var scale=Math.min(1,960/innerWidth);unflat=liveFlat();
     return h2c(document.body,{x:scrollX,y:scrollY,width:innerWidth,height:innerHeight,windowWidth:innerWidth,windowHeight:innerHeight,scale:scale,logging:false,useCORS:false,
-      backgroundColor:getComputedStyle(document.body).backgroundColor,ignoreElements:function(el){return el.id==='vi-fb'||el.id==='vi-fb-btn'},onclone:function(d){maskDoc(d)}})
+      backgroundColor:getComputedStyle(document.body).backgroundColor,ignoreElements:skipEl,onclone:function(d){maskDoc(d)}})
       .then(function(out){pixelate(out,out.width/innerWidth);var q=.62,u=out.toDataURL('image/jpeg',q);while(u.length>680000&&q>.25){q-=.12;u=out.toDataURL('image/jpeg',q)}return u.length>680000?null:u})})
-    .catch(function(e){console.warn('[Vault-It] feedback picture',e);return null}).then(function(u){shot=u;shotBusy=null;paintShot();return u});
+    .catch(function(e){console.warn('[Vault-It] feedback picture',e);return null}).then(function(u){if(unflat)unflat();shot=u;shotBusy=null;paintShot();return u});
   return shotBusy;
 }
-function paintShot(){var p=document.getElementById('vi-fb-shot'),cb=document.getElementById('vi-fb-pic'),st=document.getElementById('vi-fb-picst');if(!p)return;
-  if(shot){p.src=shot;p.hidden=false;if(st)st.textContent='Your figures are hidden in the picture.';if(cb)cb.disabled=false}
-  else if(shotBusy){p.hidden=true;if(st)st.textContent='Taking the picture…'}
-  else{p.hidden=true;if(cb){cb.checked=false;cb.disabled=true}if(st)st.textContent='A picture of the screen is not available here; your words are enough.'}}
+function paintShot(){var p=document.getElementById('vi-fb-shot'),st=document.getElementById('vi-fb-picst');if(!p)return;
+  /* owner, 18 Nov 2026: the sheet froze on "Taking the picture…" and nothing could be typed. The picture is now taken when Send is pressed, never when the sheet opens. */
+  p.hidden=true;if(st)st.textContent=shotBusy?'Taking the picture…':'The picture is taken when you press Send, with every figure hidden.'}
 /* ---- the sheet ---- */
 function sheet(){
   var m=document.getElementById('vi-fb');if(m)return m;
@@ -106,19 +135,23 @@ window.viFbOpen=function(mo){
   [].forEach.call(m.querySelectorAll('.vi-fb-rate button'),function(b){b.setAttribute('aria-pressed','false')});
   var cb=document.getElementById('vi-fb-pic');cb.checked=true;cb.disabled=false;
   shot=null;rec('feedback_open',mo||'button',null,false);
-  m.hidden=false;document.body.classList.add('vi-pop-open');capture();paintShot();
+  m.hidden=false;document.body.classList.add('vi-pop-open','vi-fb-open');paintShot();
   if(!signedIn())document.getElementById('vi-fb-msg').innerHTML='Sign in to send feedback from here, or email <a href="mailto:hello@vault-it.co?subject=Vault-It%20beta%20feedback">hello@vault-it.co</a>.';
   setTimeout(function(){var t=document.getElementById('vi-fb-text');if(t)t.focus()},40);
 };
-window.viFbClose=function(){var m=document.getElementById('vi-fb');if(m)m.hidden=true;document.body.classList.remove('vi-pop-open');var b=returnTo;returnTo=null;if(b&&b.focus)setTimeout(function(){try{b.focus()}catch(e){}},0)};
+window.viFbClose=function(){var m=document.getElementById('vi-fb');if(m)m.hidden=true;document.body.classList.remove('vi-pop-open','vi-fb-open');try{document.dispatchEvent(new Event('vi-fb-closed'))}catch(e){}var b=returnTo;returnTo=null;if(b&&b.focus)setTimeout(function(){try{b.focus()}catch(e){}},0)};
 window.viFbRate=function(n){rating=n;[].forEach.call(document.querySelectorAll('#vi-fb .vi-fb-rate button'),function(b){b.setAttribute('aria-pressed',String(+b.dataset.r===n))})};
 window.viFbSend=async function(){
   var msg=document.getElementById('vi-fb-msg'),txt=document.getElementById('vi-fb-text').value.trim(),btn=document.getElementById('vi-fb-send');
   if(!signedIn()){msg.innerHTML='Sign in to send feedback from here, or email <a href="mailto:hello@vault-it.co?subject=Vault-It%20beta%20feedback">hello@vault-it.co</a>.';return}
   if(!txt&&!rating){msg.textContent='Write a sentence or pick a number first.';document.getElementById('vi-fb-text').focus();return}
-  btn.disabled=true;msg.textContent='Sending…';
-  if(document.getElementById('vi-fb-pic').checked&&shotBusy){try{await shotBusy}catch(e){}}
-  var body={kind:'feedback',text:txt.slice(0,4000),rating:rating,moment:moment||null,screenshot:document.getElementById('vi-fb-pic').checked?shot:null,context:context()};
+  btn.disabled=true;var wantPic=document.getElementById('vi-fb-pic').checked;
+  if(wantPic){msg.textContent='Taking the picture, one moment…';
+    /* let that line paint before the page is busy */
+    await new Promise(function(r){var d=false,f=function(){if(!d){d=true;r()}};requestAnimationFrame(function(){setTimeout(f,30)});setTimeout(f,150)});
+    try{await capture()}catch(e){}}
+  msg.textContent='Sending…';
+  var body={kind:'feedback',text:txt.slice(0,4000),rating:rating,moment:moment||null,screenshot:wantPic?shot:null,context:context()};
   var r=null;try{r=await _fnInvoke(FN,body,20000)}catch(e){r={error:e}}
   btn.disabled=false;
   if(r&&!r.error&&r.data&&r.data.ok){rec('feedback_sent',moment||'button');viFbClose();try{showToast('Thank you. Pete reads every one.')}catch(e){}flush(false);return}
@@ -149,8 +182,8 @@ var VI_FB_SURVEYS={
     {q:'who',t:'Who do you think would get the most from it?',x:'Type your answer'},
     {q:'improve',t:'What one thing would make it more useful to you?',x:'Type your answer'},
     {q:'distrust',t:'Is there anything you do not trust about it?',c:['No','Yes'],x:'What? (optional)'}]},
-  day25:{t:'Your free 30 days end soon',n:'Two minutes, five questions. Honest answers help most, the critical ones especially.',q:[
-    {q:'keep',t:'Will you keep using Vault-It after your free 30 days?',c:['Yes','Not sure','No']},
+  day25:{t:'A few weeks in',n:'Two minutes, five questions. Honest answers help most, the critical ones especially.',q:[
+    {q:'keep',t:'Will you keep using Vault-It?',c:['Yes','Not sure','No']},
     {q:'change_mind',t:'What would change your mind, or make it a clear yes?',x:'Type your answer'},
     {q:'price',t:'At the tester price of £3.99 a month, Vault-It feels:',c:['Too cheap to trust','A bargain','About right','Getting expensive','Too expensive']},
     {q:'recommend',t:'How likely are you to recommend it to a friend?',s:1},
@@ -224,9 +257,9 @@ window.viFbAskNext=async function(skip){
   if(r&&!r.error&&r.data&&r.data.ok){rec('question_sent',a.k);viFbAskClose();try{showToast('Thank you. That really helps.')}catch(e){}return}
   msg.innerHTML='Could not send just now. Try again in a moment, or email <a href="mailto:hello@vault-it.co?subject=Vault-It%20beta%20feedback">hello@vault-it.co</a>.';
 };
-/* when to ask: check-ins on trial days 3, 14 and 25 come first; otherwise the oldest waiting question */
+/* when to ask: check-ins on the account's days 3, 14 and 25 come first; otherwise the oldest waiting question */
 function askDue(){
-  if(!signedIn()||_asked)return;var day=0;try{day=viTrialDay()}catch(e){}
+  if(!signedIn()||_asked)return;var day=0;try{day=viAccountDay()}catch(e){}
   var sv=day>=25&&day<=30?'day25':day>=14&&day<=18?'day14':day>=3&&day<=7?'day3':null;
   if(sv&&!done(sv)){viFbMoment(sv,true);return}
   var pq=pendingGet().filter(function(k){return !done(k)});if(pq.length)viFbMoment(pq[0],true);

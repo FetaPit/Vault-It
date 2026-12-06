@@ -9,13 +9,15 @@ var _nwZoom=1, _nwPanMs=0; // net worth chart zoom (1=default) and pan offset in
 // ── Spending types: committed vs variable × essential vs non-essential, plus savings & investments ──
 /* one set of names for what you own, used by the dashboard, the 3D scenes and the ledger (owner, 31 Oct: labels must match everywhere) */
 var VI_LABELS={cash:'Cash and savings',deposit:'House deposit',stocks:'Stocks and shares',metals:'Precious metals',inv:'Wealth inventory',crypto:'Crypto',owed:'Owed to you',liab:'Liabilities',debt:'Debt'};
+/* v0.96 Daylight pass (owner, 30 Nov 2026: the budget colour scheme "also needs to change just to daylight mode"): --cat-* and --cat-*-tx are
+   set only in Daylight (shell/daylight.css); Night has none, so it keeps the tokens after the comma, as before */
 var CF_GROUPS={
-  ce:{label:'Committed · essential',     short:'Committed essential',     col:'var(--coral)',tx:'var(--coral)',ex:'Rent, mortgage, insurance'},
-  ve:{label:'Variable · essential',      short:'Variable essential',      col:'var(--salmon)',tx:'var(--salmon)',ex:'Groceries, fuel, utilities'},
-  cn:{label:'Committed · non-essential', short:'Committed non-essential', col:'var(--amber)',tx:'var(--amber)',ex:'Subscriptions, gym, the same every month'},
-  vn:{label:'Variable · non-essential',  short:'Variable non-essential',  col:'var(--yellow)',tx:'var(--yellow)',ex:'Takeaways, shopping, days out'},
-  sv:{label:'Savings',                   short:'Savings',                 col:'var(--green)',tx:'var(--green)',ex:'Emergency fund, house deposit'},
-  iv:{label:'Investments',               short:'Investments',             col:'var(--green2)',tx:'var(--green2)',ex:'ISA, pension, shares'}
+  ce:{label:'Committed · essential',     short:'Committed essential',     col:'var(--cat-ce,var(--coral))',tx:'var(--cat-ce-tx,var(--coral))',ex:'Rent, mortgage, insurance'},
+  ve:{label:'Variable · essential',      short:'Variable essential',      col:'var(--cat-ve,var(--salmon))',tx:'var(--cat-ve-tx,var(--salmon))',ex:'Groceries, fuel, utilities'},
+  cn:{label:'Committed · non-essential', short:'Committed non-essential', col:'var(--cat-cn,var(--amber))',tx:'var(--cat-cn-tx,var(--amber))',ex:'Subscriptions, gym, the same every month'},
+  vn:{label:'Variable · non-essential',  short:'Variable non-essential',  col:'var(--cat-vn,var(--yellow))',tx:'var(--cat-vn-tx,var(--yellow))',ex:'Takeaways, shopping, days out'},
+  sv:{label:'Savings',                   short:'Savings',                 col:'var(--cat-sv,var(--green))',tx:'var(--cat-sv-tx,var(--green))',ex:'Emergency fund, house deposit'},
+  iv:{label:'Investments',               short:'Investments',             col:'var(--cat-iv,var(--green2))',tx:'var(--cat-iv-tx,var(--green2))',ex:'ISA, pension, shares'}
 };
 var CF_GROUP_ORDER=['ce','ve','cn','vn','sv','iv'];
 var CF_LEGACY={ce:'necessity',ve:'necessity',cn:'discretionary',vn:'discretionary',sv:'investment',iv:'investment'};

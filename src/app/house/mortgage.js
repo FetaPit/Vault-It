@@ -22,7 +22,8 @@ function hbNormalise(o){
     allowance:{pct:hbNum(o.allowance&&o.allowance.pct,10),basis:(o.allowance&&o.allowance.basis)||'anniversary',enforce:o.allowance?o.allowance.enforce!==false:false,cap:!!(o.allowance&&o.allowance.cap)},
     erc:(o.erc||[]).map(hbNum),
     fees:{arrangement:Math.max(0,hbNum(o.fees&&o.fees.arrangement)),addToLoan:!!(o.fees&&o.fees.addToLoan),other:Math.max(0,hbNum(o.fees&&o.fees.other))},
-    valuation:hbNum(o.valuation),growthPct:hbNum(o.growthPct)
+    valuation:hbNum(o.valuation),growthPct:hbNum(o.growthPct),
+    fixedPay:isFinite(hbNum(o.fixedPay))&&hbNum(o.fixedPay)>0?hbNum(o.fixedPay):0   // a set monthly payment (the Budget mortgage, hbL2Schedule) instead of the annuity
   };
   return n;
 }
@@ -74,12 +75,16 @@ function hbSimulate(opts){
     else if(o.interestMode==='annual')interest=Math.max(0,annualBal-offEff)*r/12;   // annual rest: interest runs on the balance at the start of the year; payments only count from the next charge date
     else {var yd=(new Date(Date.UTC(date.getUTCFullYear(),11,31))-new Date(Date.UTC(date.getUTCFullYear()-1,11,31)))/864e5;interest=Math.max(0,B-offEff)*r*days/yd;}
     // contractual payment
-    var pay;
-    if(o.repayment==='interest-only')pay=interest;
+    var pay,shortM=0;
+    if(o.fixedPay>0)pay=o.fixedPay;   // a set payment: the same every month, whatever the repayment type; nothing forces it to clear at the end of the term
+    else if(o.repayment==='interest-only')pay=interest;
     else pay=payRep+(Bio>0?Bio*r/12:0);
-    var final=false,clearAmt=(o.repayment==='repayment')?B:Brep;   // part-and-part: only the repayment slice is cleared
-    if(o.repayment!=='interest-only'&&(pay>=clearAmt+interest-0.005||m===term)){pay=clearAmt+interest;final=true;}
+    var final=false,clearAmt=(o.repayment==='repayment'||o.fixedPay>0)?B:Brep;   // part-and-part: only the repayment slice is cleared
+    if(o.fixedPay>0){if(pay>=clearAmt+interest-0.005){pay=clearAmt+interest;final=true;}}
+    else if(o.repayment!=='interest-only'&&(pay>=clearAmt+interest-0.005||m===term)){pay=clearAmt+interest;final=true;}
     var principal=Math.max(0,pay-interest);
+    // a set payment below the interest (negative amortisation): the unpaid interest is still owed, so it is added to the balance
+    if(o.fixedPay>0&&pay<interest){shortM=interest-pay;if(Bio>0&&Brep<=0)Bio+=shortM;else Brep+=shortM;}
     var pRep=Math.min(principal,Brep);Brep-=pRep;var pIo=Math.min(principal-pRep,Bio);Bio-=pIo;
     // reference path (no overpayments) for term mode
     if(o.outcome==='term'&&Bref>0){var refInt=Bref*r/12;Bref=Math.max(0,Bref-Math.max(0,hbPmt(Bref+0,r/12,term-m+1)-refInt));}
@@ -93,7 +98,7 @@ function hbSimulate(opts){
     var close=Math.max(0,Brep+Bio);if(close<0.005){Brep=0;Bio=0;close=0;}
     out.totalInterest+=interest;out.totalPaid+=pay+overM+lumpM+ercM;out.ercTotal+=ercM;
     if(m===1)out.payment0=pay;
-    out.schedule.push({m:m,date:date.toISOString().slice(0,10),open:B+lumpM,interest:interest,principal:pRep+pIo,pay:pay,overpay:overM+lumpM,erc:ercM,close:close,rate:r*100,offset:off});
+    out.schedule.push({m:m,date:date.toISOString().slice(0,10),open:B+lumpM,interest:interest,principal:pRep+pIo-shortM,pay:pay,overpay:overM+lumpM,erc:ercM,close:close,rate:r*100,offset:off});
     if(close<=0)break;
   }
   var rem=Brep+Bio;if(rem>0.005){out.balloon=rem;out.warnings.push(o.repayment==='repayment'?'Balance not cleared by the end of the term.':'Interest-only: £'+Math.round(rem).toLocaleString('en-GB')+' is still owed at the end of the term and must be repaid from another source.');}
@@ -113,6 +118,68 @@ function hbEquityAt(sim,m){
 function hbCompare(base,scn){
   return{interestSaved:base.totalInterest-scn.totalInterest,monthsSaved:base.months-scn.months,costSaved:base.totalCost-scn.totalCost,
     base:base,scn:scn};
+}
+// ── Level 2 equity today (owner, 29 Nov 2026: "real by defaults allowing an advanced manual option"). Pure: no state, no DOM.
+// m = {borrowed, start 'YYYY-MM', end 'YYYY-MM', rate (% a year, null = not entered), repayment, ioAmount, typedBal,
+//      adv {on, bal, at 'YYYY-MM', over (£ a month)}, lumps [{ym, amount}] (payments logged since), value}; nowYM = 'YYYY-MM'.
+// Modes: 'real' (start + borrowed + end + rate: the monthly repayment schedule), 'estimate' (no rate: equal steps start to end),
+// 'manual' (opted in: the statement balance in its month, carried forward the same way), 'typed' (no start month: the typed balance, as before).
+// Interest is worked monthly (monthly rate = annual rate / 12 on the opening balance), one payment at each month end after the start.
+// Worked case: £200,000 at 4.5% over 300 months: payment £1,111.66, month 1 interest £750.00 and capital £361.66; after 60 payments £175,715.81.
+// Logged payments (owner, 29 Nov 2026: "1") are overpayments on top of the schedule, never the regular payment: each one comes off the
+// capital once, at the start of the month it was paid (before that month's interest), and the payment stays the same, so the term shortens.
+// Worked case: the same loan with £10,000 paid in month 13 (12 payments made): after 60 payments 175,715.8068 - 10,000 x 1.00375^48
+// = £163,747.66; it clears in 275 payments, 25 months sooner.
+// Equity = value - balance, the true figure (owner, 29 Nov 2026: "Show the true figure"): no deposit floor, and below zero it is negative
+// equity. It can never be above the value because the balance is never below zero. own (the house fill) is never below 0.
+// The Budget mortgage (owner, 29 Nov 2026: "the house buikder will automatically follow the budget applied to mortgage set in the budget"):
+// m.budPay (£ a month, from the Budget's mortgage entry) replaces the annuity payment on the schedule (real and statement modes; with no rate
+// the payment cannot be split into interest and capital, so the equal-step estimate stays). Each month: interest = balance x rate / 12,
+// capital = payment - interest. Worked case: £200,000 at 4.5%, £1,200 a month: month 1 £750.00 interest, £450.00 capital, £199,550.00 owed;
+// £194,487.22 after 12, £169,784.50 after 60, clear in 263 payments. Below the interest the unpaid interest is still owed, so the balance
+// grows (£700 a month: £200,050.00 after one, out.short) and the basis box says so; exactly the interest keeps it flat (out.flat). A payment
+// that does not clear the loan by the end of the term leaves the rest owed (out.notCleared). No Budget amount (0, empty, NaN): the annuity, as before.
+function hbYmOk(s){return typeof s==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(s);}
+function hbYmDiff(a,b){return(+b.slice(0,4)-(+a.slice(0,4)))*12+(+b.slice(5,7)-(+a.slice(5,7)));}   // months from a to b
+function hbL2Schedule(m,nowYM){
+  m=m||{};var f=function(v){v=parseFloat(v);return isFinite(v)?v:NaN;};
+  var rate=m.rate==null||m.rate===''||!isFinite(f(m.rate))||f(m.rate)<0?null:f(m.rate),rep=m.repayment==='interest-only'||m.repayment==='part'?m.repayment:'repayment';
+  var bp=f(m.budPay);bp=isFinite(bp)&&bp>0?bp:null;
+  var a=m.adv||{},out={budPay:bp,short:false,flat:false,notCleared:false,mode:'typed',how:'held',k:0,n:0,anchor:null,end:hbYmOk(m.end)?m.end:null,rate:rate,repayment:rep,over:0,pay:null,interest:null,capital:null,io:0,lumpN:0,lumpSum:0};
+  var aBal=NaN;
+  if(a.on&&isFinite(f(a.bal))&&f(a.bal)>=0&&hbYmOk(a.at)){out.mode='manual';out.anchor=a.at;aBal=f(a.bal);out.over=Math.max(0,f(a.over)||0);}
+  else if(hbYmOk(m.start)&&f(m.borrowed)>0&&out.end&&hbYmDiff(m.start,out.end)>=1){out.mode=rate!=null?'real':'estimate';out.anchor=m.start;aBal=f(m.borrowed);}
+  var bal;
+  if(out.mode==='typed'){bal=Math.max(0,f(m.typedBal)||0);}
+  else{
+    out.n=out.end?hbYmDiff(out.anchor,out.end):0;out.k=Math.max(0,hbYmDiff(out.anchor,nowYM));if(out.n>=1)out.k=Math.min(out.k,out.n);   // payments made so far (never more than the term)
+    var io=rep==='interest-only'?aBal:(rep==='part'?Math.min(Math.max(0,f(m.ioAmount)||0),aBal):0);out.io=io;
+    var inSim=[],after=0,all=0;
+    (m.lumps||[]).forEach(function(l){var amt=f(l&&l.amount);if(!(amt>0)||!hbYmOk(l.ym))return;var j=hbYmDiff(out.anchor,l.ym);if(j<0)return;all+=amt;out.lumpN++;if(j<out.k)inSim.push({month:j+1,amount:amt});else after+=amt;});
+    if(out.n>=1&&rate!=null){
+      out.how='schedule';
+      // A: the path actually taken (logged payments this month go in at the start of the next payment month); C: the contract, no overpayments
+      var sc={loan:aBal,termMonths:out.n,start:out.anchor+'-01',repayment:rep,ioAmount:io,products:[{months:null,type:'fixed',rate:rate}],interestMode:'monthly',fixedPay:bp||0};
+      var sim=hbSimulate(Object.assign({},sc,{over:{monthly:out.over,lumps:after>0?inSim.concat([{month:out.k+1,amount:after}]):inSim}})),con=hbSimulate(sc);
+      var S=sim.schedule,C=con.schedule,at=function(R,k){return k<=0||!R.length?aBal:R[Math.min(k,R.length)-1].close;},paidInt=function(R,k){for(var t=0,i=0;i<Math.min(k,R.length);i++)t+=R[i].interest;return t;};
+      bal=Math.max(0,at(S,out.k)-after);
+      out.cBal=at(C,out.k);   // what the contract alone would leave today: cBal - bal is the capital overpaid so far
+      out.intSaved=paidInt(C,out.k)-paidInt(S,out.k);   // interest already avoided by the overpayments
+      out.months=sim.months;out.shaved=Math.max(0,con.months-sim.months);out.intSavedAll=con.totalInterest-sim.totalInterest;   // with no more overpayments
+      var nx=S[out.k];if(nx&&bal>0){out.pay=nx.pay;out.interest=nx.interest;out.capital=nx.principal;}
+      if(bp&&bal>0){var mi=bal*rate/1200;out.short=bp<mi-0.005;out.flat=!out.short&&bp<mi+0.005;out.notCleared=sim.balloon>0.005||out.k>=out.n;}
+    }else if(out.n>=1){   // no rate: the repayment part comes down in equal steps from the start to the end
+      out.how='equal';var kk=Math.min(out.k,out.n);
+      bal=Math.max(0,io+(aBal-io)*(1-kk/out.n)-out.over*kk-all);
+      if(!(io>0)){var step=aBal/out.n+out.over,t=step>0?Math.ceil((aBal-all)/step-1e-9):out.n;t=Math.max(Math.min(t,out.n),kk);   // overpaid: the equal steps reach zero sooner
+        var fd=new Date(Date.UTC(+out.anchor.slice(0,4),+out.anchor.slice(5,7)-1+t,1));out.free=fd.getUTCFullYear()+'-'+String(fd.getUTCMonth()+1).padStart(2,'0');}
+    }else{out.how='held';bal=Math.max(0,aBal-out.over*out.k-all);}   // statement balance with no end month: held, less what has been overpaid
+    out.lumpSum=all;   // the logged overpayments counted (for the basis line)
+  }
+  if(bal<0.005)bal=0;
+  var val=f(m.value)>0?f(m.value):0,eq=val>0?val-bal:0;   // the true figure: negative when the home is worth less than is owed
+  out.bal=bal;out.value=val;out.equity=eq;out.own=val>0?Math.max(0,eq/val):0;
+  return out;
 }
 // HB_MORTGAGE_ENGINE>>
 

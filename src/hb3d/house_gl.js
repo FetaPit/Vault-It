@@ -20,12 +20,39 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
 (function (H) {
   'use strict';
   var CH = 0.075, K = 1 / CH;                       // metres -> courses
-  var C = H.BRAND_C;                                // Night palette (THG.dark), kept in Daylight too (owner, 1 Nov)
+  var C = H.BRAND_C;                                // Night palette (THG.dark); Daylight draws DAY.pal below (v0.96, owner 29 Nov)
   var TEAL = [68, 192, 185], GOLD = [232, 197, 106], RAFTER = 'rgba(120,230,222,.85)', WIRE = 'rgba(68,192,185,.34)';
   var TYPE = { brick: 1, roof: 2, trim: 3, frame: 4, glass: 5, door: 6, gold: 7, ctx: 8 };
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
   function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + clamp(a, 0, 1).toFixed(3) + ')'; }
+  // ── Daylight 3D environment: "Golden hour lite" (v0.96, owner 29 Nov 2026: "the daylight mode coupled with exising 3d viewport
+  // environment is jarring ... make a comlimentary daylight 3d viewport environment"; option C picked). In Daylight the house stands in
+  // late-afternoon light: a warm cream sky with a low gold sun (CSS, src/app/shell/daylight.css), a light ground pad, a long soft shadow,
+  // a gentle haze on the far side and warmer teal bricks. In Night dl() is null and every draw below is today's, value for value.
+  // pal: the brick uniforms; env: the 2D ground layer (pad, grid, shadow, lines). hbStill() (the still picture) reads the same values.
+  // v0.96 colour tune (owner, 29 Nov: "make the house shading a bit lighter"): the shaded side lifted (shMin .62 -> .74), a softer teal bevel
+  // (edge and edgeK), the brick and tile a step lighter in the same teal, so the house reads lighter on the cream sky. Level 2's real colours
+  // stay solid and the unpaid share stays a faint hologram, so the paid line is as clear as before.
+  var DAY = { name: 'golden',
+    pal: { brick: [0.4, 0.79, 0.73], trim: [0.66, 0.88, 0.81], tile: [0.29, 0.62, 0.66], frame: [1.0, 0.97, 0.9], glass: [0.6, 0.76, 0.76], glassLit: [0.98, 0.8, 0.45],
+      door: [0.14, 0.36, 0.34], edge: [0.22, 0.38, 0.35], sheen: [0.99, 0.88, 0.6], flash: [0.91, 0.77, 0.42], shMin: 0.74, edgeK: 0.3, front: 0.96, back: 0.05 },
+    env: { pad: [255, 246, 221, 0.85], grid: [11, 95, 91, 0.36], hz: [197, 213, 205], hi: [243, 214, 156], shadow: [33, 84, 81, 0.15], blur: 14, len: 1.6, ao: 0.12, line: [0, 107, 103], wire: 'rgba(33,84,81,.28)', rafter: 'rgba(0,107,103,.7)', gold: [184, 134, 46], fog: [0.93, 0.92, 0.85, 0.38] } };
+  function dl() { try { return document.documentElement.getAttribute('data-theme') === 'light' ? DAY : null; } catch (e) { return null; } }
+  // v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker on all the viewports ... a darker teal, so the ground plane's more
+  // apparent ... make the horizons quite clear"): in Daylight the grid is #0B5F5B at .36 and a horizon is drawn where the ground meets the sky:
+  // a cool teal haze (hz) below the line, a warm gold band (hi) above it, both fading out. H.horizonY() is its height on screen (null at Night).
+  H.DAYLIGHT = DAY;
+  var HZY = null;
+  H.horizonY = function () { return HZY; };
+  H.daylight = function () { var o = dl(); return o ? o.name : null; };
+  function hull(P) {   // convex hull of screen points (monotone chain)
+    P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var cr = function (o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }, lo = [], up = [], i;
+    for (i = 0; i < P.length; i++) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], P[i]) <= 0) lo.pop(); lo.push(P[i]); }
+    for (i = P.length - 1; i >= 0; i--) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], P[i]) <= 0) up.pop(); up.push(P[i]); }
+    up.pop(); lo.pop(); return lo.concat(up);
+  }
   var lowerBound = H._lowerBound;
   var mqRM = null;
   function reduced() {
@@ -72,7 +99,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     'precision mediump float;',
     'varying vec3 vN; varying vec2 vUV; varying vec2 vFS; varying vec3 vW; varying float vFlash; varying float vAlpha; varying float vType; varying float vSeed; varying float vLast; varying vec3 vCol; varying float vColOn; varying float vPx;',
     'uniform vec3 uBrick; uniform vec3 uTrim; uniform vec3 uTile; uniform vec3 uFrame; uniform vec3 uGlass; uniform vec3 uGlassLit; uniform vec3 uDoor; uniform vec3 uEdge; uniform vec3 uSheen; uniform vec3 uFlashCol;',
-    'uniform float uPulse; uniform float uBuilt; uniform float uSweep; uniform float uSweepOn; uniform float uBack; uniform float uFrontA; uniform float uBackA; uniform float uShMin; uniform float uEdgeK; uniform vec2 uLit; uniform highp float uVc;',
+    'uniform float uPulse; uniform float uBuilt; uniform float uSweep; uniform float uSweepOn; uniform float uBack; uniform float uFrontA; uniform float uBackA; uniform float uShMin; uniform float uEdgeK; uniform vec2 uLit; uniform highp float uVc; uniform vec4 uFog; uniform vec2 uFogR;',
     'void main() {',
     '  vec3 L = normalize(vec3(-0.45, 0.7, 0.55)); float lt = max(0.0, dot(normalize(vN), L)); float sh = uShMin + (1.0 - uShMin) * lt;',
     '  float t = vType; vec3 base;',
@@ -88,6 +115,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     '  if (vLast > 0.5) { col = mix(col, vec3(1.0, 0.94, 0.64), 0.88) * (1.08 + 0.3 * uPulse); }',
     '  col *= 0.95 + 0.1 * uPulse;',
     '  float s = 1.0 - clamp(abs(vW.y - uSweep) / 6.0, 0.0, 1.0); col = mix(col, uSheen, s * 0.5 * uSweepOn * (1.0 - vColOn));',
+    '  if (uFog.a > 0.0) col = mix(col, uFog.rgb, uFog.a * smoothstep(uFogR.x, uFogR.y, vPx));',   // Daylight haze, far side paler (uFog.a is 0 in Night, so nothing changes)
     '  float a;',
     '  if (t > 7.5) a = 0.06 * vAlpha;',                                                 // flats: the rest of the block, a faint silhouette
     '  else if (uBack > 0.5) a = uBackA * vAlpha;',
@@ -140,20 +168,34 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   }
 
   // ── GL context and program (one for the stage) ──
-  var UNIFORMS = ['uVP', 'uFocal', 'uNow', 'uLast', 'uFlash', 'uGlaze', 'uVc', 'uBrick', 'uTrim', 'uTile', 'uFrame', 'uGlass', 'uGlassLit', 'uDoor', 'uEdge', 'uSheen', 'uFlashCol', 'uPulse', 'uBuilt', 'uSweep', 'uSweepOn', 'uBack', 'uFrontA', 'uBackA', 'uShMin', 'uEdgeK', 'uLit', 'uExp', 'uPush', 'uPtr', 'uCtr', 'uAsp'];
+  var UNIFORMS = ['uVP', 'uFocal', 'uNow', 'uLast', 'uFlash', 'uGlaze', 'uVc', 'uBrick', 'uTrim', 'uTile', 'uFrame', 'uGlass', 'uGlassLit', 'uDoor', 'uEdge', 'uSheen', 'uFlashCol', 'uPulse', 'uBuilt', 'uSweep', 'uSweepOn', 'uBack', 'uFrontA', 'uBackA', 'uShMin', 'uEdgeK', 'uLit', 'uExp', 'uPush', 'uPtr', 'uCtr', 'uAsp', 'uFog', 'uFogR'];
   var ATTRS = ['aPos', 'aNrm', 'aUV', 'aOff', 'aSize', 'aRot', 'aMeta', 'aCol', 'aTime'];
-  function makeGL(cv) {
+  // lazy (the house tiles): the shaders compile while the page goes on (KHR_parallel_shader_compile); the caller polls R.pending() in its
+  // frames and calls R.finish() once it is false. Asking for the result straight away makes the main thread wait for the whole compile
+  // (stress-doctor, 15 Nov 2026: 250 to 435 ms at phone-class load on the welcome screen).
+  function makeGL(cv, lazy) {
     var opts = { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' };
     var gl = cv.getContext('webgl2', opts) || cv.getContext('webgl', opts) || cv.getContext('experimental-webgl', opts);
     if (!gl) return null;
     var g2 = (typeof WebGL2RenderingContext !== 'undefined') && (gl instanceof WebGL2RenderingContext), ext = g2 ? null : gl.getExtension('ANGLE_instanced_arrays');
     if (!g2 && !ext) return null;
-    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('house_gl shader: ' + gl.getShaderInfoLog(s)); return s; }
-    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error('house_gl program: ' + gl.getProgramInfoLog(pr));
-    var R = { gl: gl, pr: pr, g2: g2, ext: ext, A: {}, U: {}, geo: {}, geoN: {} };
-    ATTRS.forEach(function (n) { R.A[n] = gl.getAttribLocation(pr, n); });
-    UNIFORMS.forEach(function (n) { R.U[n] = gl.getUniformLocation(pr, n); });
+    var par = lazy ? gl.getExtension('KHR_parallel_shader_compile') : null;
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+    var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS), pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
+    var R = { gl: gl, pr: pr, g2: g2, ext: ext, A: {}, U: {}, geo: {}, geoN: {}, ok: false };
+    R.pending = function () { return !R.ok && !!par && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR); };
+    R.finish = function () {
+      if (R.ok) return true;
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) {
+        if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) throw new Error('house_gl shader: ' + gl.getShaderInfoLog(vs));
+        if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) throw new Error('house_gl shader: ' + gl.getShaderInfoLog(fs));
+        throw new Error('house_gl program: ' + gl.getProgramInfoLog(pr));
+      }
+      ATTRS.forEach(function (n) { R.A[n] = gl.getAttribLocation(pr, n); });
+      UNIFORMS.forEach(function (n) { R.U[n] = gl.getUniformLocation(pr, n); });
+      R.ok = true; return true;
+    };
+    if (!lazy) R.finish();
     var S = shapes();
     Object.keys(S).forEach(function (k) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, S[k], gl.STATIC_DRAW); R.geo[k] = b; R.geoN[k] = S[k].length / 8; });
     R.div = function (loc, d) { if (loc < 0) return; if (g2) gl.vertexAttribDivisor(loc, d); else ext.vertexAttribDivisorANGLE(loc, d); };
@@ -281,7 +323,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
       if (self._idleFrames > 3) return;   // nothing moving: sleep until woken (reduced motion, or a software GPU; a live stage keeps its pulse, sweep and ping)
       self._raf = requestAnimationFrame(self._loop);
     };
-    // input: the brand book's orbit (yaw .008 rad/px, pitch .006 mouse only, auto-rotate after 2.5 s), wheel and pinch zoom, two-finger / right-button pan
+    // input: the brand book's orbit (yaw .008 rad/px, pitch .006 (a finger too since v0.96), auto-rotate after 2.5 s), wheel and pinch zoom, two-finger / right-button pan
     var cv = this.cv, ptrs = {};
     var pos = function (e) { return [e.clientX, e.clientY]; };
     cv.addEventListener('pointerdown', function (e) {
@@ -301,7 +343,7 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
       } else if (self._drag) {
         var D = self._drag, dx = e.clientX - D.x, dy = e.clientY - D.y;
         if (D.mode === 'pan') self._panBy(D.pan, dx, dy);
-        else { self.yawA = D.yaw - dx * 0.008; if (D.type === 'mouse') self.pitch = clamp(D.pitch + dy * 0.006, 0.1, 1.2); }
+        else { self.yawA = D.yaw - dx * 0.008; self.pitch = clamp(D.pitch + dy * 0.006, 0.1, 1.2); }   // v0.96 (owner, 30 Nov 2026): one finger orbits up and down too, never under the ground (0.1)
         self._viewChanged();
       }
       self._touch = performance.now(); self.wake();
@@ -324,6 +366,8 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     }
     this._onVis = function () { if (!document.hidden) self.wake(); };
     document.addEventListener('visibilitychange', this._onVis);
+    this._onTheme = function () { self._dirty = true; self.wake(); };   // Night <-> Daylight: one fresh frame in the other light (the loop may be asleep)
+    document.addEventListener('vi-theme', this._onTheme);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true; self.stop(); if (self.onLost) self.onLost(); });
     cv.addEventListener('webglcontextrestored', function () {
       try { self.R = makeGL(cv); var g = self.R.gl; g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.enable(g.CULL_FACE); g.depthFunc(g.LEQUAL); } catch (e) { return; }
@@ -561,33 +605,45 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     this._cam = null; var cam = this._cam = this._camera();
     // ── 2D underlay ──
     var g = this.g2u, W = this.w, Hh = this.h, dpr = this.dpr, self = this;
+    var D = dl(), EV = D && D.env, CP = D ? D.pal : C, LT = EV ? EV.line : TEAL, GD = EV ? EV.gold : GOLD;   // Daylight (golden hour), else today's Night look
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
     var pt = function (x, y, z) { return self._pt(x, y, z); };
+    HZY = null;
+    if (EV && EV.hz) {   // Daylight: the horizon (batch F)
+      var cf = cam.f, fl = Math.hypot(cf[0], cf[2]) || 1, hq = pt(cam.pos[0] + cf[0] / fl * 1e6, 0, cam.pos[2] + cf[2] / fl * 1e6), hy = hq[1]; HZY = Math.round(hy);
+      if (hy > -Hh * 0.4 && hy < Hh * 1.2) {
+        var hu = g.createLinearGradient(0, hy - Hh * 0.22, 0, hy); hu.addColorStop(0, rgba(EV.hi, 0)); hu.addColorStop(1, rgba(EV.hi, 0.95)); g.fillStyle = hu; g.fillRect(0, hy - Hh * 0.22, W, Hh * 0.22);
+        var hd = g.createLinearGradient(0, hy, 0, hy + Hh * 0.45); hd.addColorStop(0, rgba(EV.hz, 0.95)); hd.addColorStop(1, rgba(EV.hz, 0)); g.fillStyle = hd; g.fillRect(0, hy, W, Hh * 0.45);
+      }
+    }
     var c0 = pt(HG.cx, 0, HG.cz), rad = 1.14 * HG.big * c0[3];
     g.save(); g.translate(c0[0], c0[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
-    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7); gr.addColorStop(0, rgba(TEAL, 0.24)); gr.addColorStop(0.6, rgba(TEAL, 0.24 * 0.3)); gr.addColorStop(1, rgba(TEAL, 0));
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, rad * 1.7);
+    if (EV) { gr.addColorStop(0, rgba(EV.pad, EV.pad[3])); gr.addColorStop(0.55, rgba(EV.pad, EV.pad[3] * 0.7)); gr.addColorStop(1, rgba(EV.pad, 0)); }   // the floor pad under the model
+    else { gr.addColorStop(0, rgba(TEAL, 0.24)); gr.addColorStop(0.6, rgba(TEAL, 0.24 * 0.3)); gr.addColorStop(1, rgba(TEAL, 0)); }
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rad * 1.7, 0, Math.PI * 2); g.fill(); g.restore();
     var E = HG.big * 1.25, sp = E / 5, i;
     g.lineWidth = 1;
     for (i = -5; i <= 5; i++) {
-      g.strokeStyle = rgba(TEAL, 0.30 * (1 - Math.abs(i) / 6.5));
+      g.strokeStyle = EV ? rgba(EV.grid, EV.grid[3] * (1 - Math.abs(i) / 6.5)) : rgba(TEAL, 0.30 * (1 - Math.abs(i) / 6.5));
       var a1 = pt(HG.cx + i * sp, 0, HG.cz - E), b1 = pt(HG.cx + i * sp, 0, HG.cz + E); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
       a1 = pt(HG.cx - E, 0, HG.cz + i * sp); b1 = pt(HG.cx + E, 0, HG.cz + i * sp); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
     }
+    if (EV) this._dlShadow(g, EV, HG, pt);
     var path = function (pts) { g.beginPath(); pts.forEach(function (q, k) { var s = pt(q[0], q[1], q[2]); if (k) g.lineTo(s[0], s[1]); else g.moveTo(s[0], s[1]); }); g.closePath(); };
     var sb = seg(p, 0.005, 0.03), fnd = seg(p, 0, 0.03), y0 = HG.y0;
-    if (sb > 0) { g.setLineDash([8, 6]); g.strokeStyle = rgba(TEAL, 0.55 * sb); g.lineWidth = 1.2; path([[HG.x0 - 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z1 + 20], [HG.x0 - 20, y0, HG.z1 + 20]]); g.stroke(); g.setLineDash([]); }
-    if (fnd > 0) { HG.rects.forEach(function (r) { path([[r[0], y0, r[1]], [r[2], y0, r[1]], [r[2], y0, r[3]], [r[0], y0, r[3]]]); g.fillStyle = rgba(TEAL, 0.14 * fnd); g.fill(); g.strokeStyle = rgba(TEAL, 0.75 * fnd); g.lineWidth = 1.4; g.stroke(); }); }
+    if (sb > 0) { g.setLineDash([8, 6]); g.strokeStyle = rgba(LT, 0.55 * sb); g.lineWidth = 1.2; path([[HG.x0 - 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z0 - 20], [HG.x1 + 20, y0, HG.z1 + 20], [HG.x0 - 20, y0, HG.z1 + 20]]); g.stroke(); g.setLineDash([]); }
+    if (fnd > 0) { HG.rects.forEach(function (r) { path([[r[0], y0, r[1]], [r[2], y0, r[1]], [r[2], y0, r[3]], [r[0], y0, r[3]]]); g.fillStyle = rgba(LT, 0.14 * fnd); g.fill(); g.strokeStyle = rgba(LT, 0.75 * fnd); g.lineWidth = 1.4; g.stroke(); }); }
     // the ground ping (E15, owner 1 Nov: gold, every 2.8 s; brand book sizing: grows 75 units, alpha (1 - ping) x (.1 + .4 x seg(p, .5, 1)))
     this._pingA = 0;
     if (p > 0.05 && !this._L2 && !red && !this._soft) {   // reduced motion: no ping (Pedro's spec, section 10)
       var rg = ping * 75 * (HG.big / 120), ra = (1 - ping) * (0.1 + 0.4 * seg(p, 0.5, 1)); this._pingA = ra;
-      path([[HG.x0 - rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z1 + rg], [HG.x0 - rg, y0, HG.z1 + rg]]); g.strokeStyle = rgba(GOLD, ra); g.lineWidth = 2; g.stroke();
+      path([[HG.x0 - rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z0 - rg], [HG.x1 + rg, y0, HG.z1 + rg], [HG.x0 - rg, y0, HG.z1 + rg]]); g.strokeStyle = rgba(GD, ra); g.lineWidth = 2; g.stroke();
     }
-    g.strokeStyle = WIRE; g.lineWidth = 1; g.beginPath();
+    g.strokeStyle = EV ? EV.wire : WIRE; g.lineWidth = 1; g.beginPath();
     HG.wire.forEach(function (e) { var a = pt(e[0], e[1], e[2]), b = pt(e[3], e[4], e[5]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); g.stroke();
     var nT = Math.ceil(seg(p, 0.60, 0.80) * HG.NR);
-    if (nT > 0 && HG.roofs.length) { g.strokeStyle = RAFTER; g.lineWidth = 1.6; g.beginPath();
+    if (nT > 0 && HG.roofs.length) { g.strokeStyle = EV ? EV.rafter : RAFTER; g.lineWidth = 1.6; g.beginPath();
       HG.roofs.forEach(function (list) { for (var r = 0; r < nT; r++) list[r].forEach(function (s) { var a = pt(s[0], s[1], s[2]), b = pt(s[3], s[4], s[5]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); }); }); g.stroke(); }
     // ── GL: the bricks ──
     gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -595,12 +651,14 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     if (this._stampDirty) { gl.bindBuffer(gl.ARRAY_BUFFER, this._buf.time); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HG.stamp); this._stampDirty = false; }
     gl.uniformMatrix4fv(U.uVP, false, this._vp()); gl.uniform1f(U.uFocal, this._focal() * this.dpr);
     gl.uniform1f(U.uNow, tnow); gl.uniform1f(U.uLast, this._lastIdx); gl.uniform1f(U.uFlash, red ? 0 : 1); gl.uniform1f(U.uGlaze, wa); gl.uniform1f(U.uVc, this._Vc);
-    gl.uniform3fv(U.uBrick, C.brick); gl.uniform3fv(U.uTrim, C.trim); gl.uniform3fv(U.uTile, C.tile); gl.uniform3fv(U.uFrame, C.frame); gl.uniform3fv(U.uGlass, C.glass); gl.uniform3fv(U.uGlassLit, C.glassLit);
-    gl.uniform3fv(U.uDoor, C.door); gl.uniform3fv(U.uEdge, C.edge); gl.uniform3fv(U.uSheen, C.sheen); gl.uniform3fv(U.uFlashCol, C.flash);
+    gl.uniform3fv(U.uBrick, CP.brick); gl.uniform3fv(U.uTrim, CP.trim); gl.uniform3fv(U.uTile, CP.tile); gl.uniform3fv(U.uFrame, CP.frame); gl.uniform3fv(U.uGlass, CP.glass); gl.uniform3fv(U.uGlassLit, CP.glassLit);
+    gl.uniform3fv(U.uDoor, CP.door); gl.uniform3fv(U.uEdge, CP.edge); gl.uniform3fv(U.uSheen, CP.sheen); gl.uniform3fv(U.uFlashCol, CP.flash);
     gl.uniform1f(U.uPulse, pulse); gl.uniform1f(U.uBuilt, built);
     var top = Math.max(P.rows.y1, P.rows.y0 + 1) * K, span = top - HG.y0;
     gl.uniform1f(U.uSweep, HG.y0 + ((tnow * 20) % (span + 40)) - 10); gl.uniform1f(U.uSweepOn, (red || this._soft) ? 0 : 1);
-    gl.uniform1f(U.uShMin, C.shMin); gl.uniform1f(U.uEdgeK, C.edgeK); gl.uniform1f(U.uFrontA, C.front); gl.uniform1f(U.uBackA, C.back); gl.uniform2f(U.uLit, lit, dec);
+    gl.uniform1f(U.uShMin, CP.shMin); gl.uniform1f(U.uEdgeK, CP.edgeK); gl.uniform1f(U.uFrontA, CP.front); gl.uniform1f(U.uBackA, CP.back);
+    var FG = EV && EV.fog, Ff = this._focal() * this.dpr, Rr = HG.big * 0.5;   // Daylight haze; zero (off) in Night
+    if (FG) { gl.uniform4f(U.uFog, FG[0], FG[1], FG[2], FG[3]); gl.uniform2f(U.uFogR, (this.dist - Rr * 0.4) / Ff, (this.dist + Rr * 1.2) / Ff); } else gl.uniform4f(U.uFog, 0, 0, 0, 0); gl.uniform2f(U.uLit, lit, dec);
     var bindGeo = function (name) { gl.bindBuffer(gl.ARRAY_BUFFER, R.geo[name]);
       gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, 32, 0); R.div(A.aPos, 0);
       gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, 32, 12); R.div(A.aNrm, 0);
@@ -627,18 +685,35 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
         var g2 = o2.createRadialGradient(q[0], q[1], 0, q[0], q[1], r); g2.addColorStop(0, rgba(GOLD, al)); g2.addColorStop(1, rgba(GOLD, 0)); o2.fillStyle = g2; o2.beginPath(); o2.arc(q[0], q[1], r, 0, Math.PI * 2); o2.fill(); });
       o2.restore(); }
     var pa = this._pa;
-    if (pa > 0 && p > 0) { var lv = this._sy * K, mg = 14; o2.save(); o2.shadowColor = rgba(GOLD, 0.8 * pa); o2.shadowBlur = 14;
+    if (pa > 0 && p > 0) { var lv = this._sy * K, mg = 14; o2.save(); o2.shadowColor = rgba(GD, (EV ? 0.35 : 0.8) * pa); o2.shadowBlur = EV ? 6 : 14;
       o2.beginPath(); [[HG.x0 - mg, lv, HG.z0 - mg], [HG.x1 + mg, lv, HG.z0 - mg], [HG.x1 + mg, lv, HG.z1 + mg], [HG.x0 - mg, lv, HG.z1 + mg]].forEach(function (q, k) { var s = pt(q[0], q[1], q[2]); if (k) o2.lineTo(s[0], s[1]); else o2.moveTo(s[0], s[1]); }); o2.closePath();
-      o2.fillStyle = rgba(GOLD, 0.11 * pa); o2.fill(); o2.strokeStyle = rgba(GOLD, 0.95 * pa); o2.lineWidth = 1.6; o2.stroke(); o2.restore(); }
+      o2.fillStyle = rgba(GOLD, (EV ? 0.2 : 0.11) * pa); o2.fill(); o2.strokeStyle = rgba(GD, 0.95 * pa); o2.lineWidth = 1.6; o2.stroke(); o2.restore(); }
     this._dirty = false; this._bDraws++;
     if (this._stats.firstFrameMs == null) this._stats.firstFrameMs = performance.now() - this._stats.t0;
     if (H.perf) H.perf.frame(this);   // ?perf=1 overlay (index.html): one call per drawn frame
     if (this.onRender) this.onRender(this);
   };
+  VP._dlShadow = function (g, EV, HG, pt) {   // Daylight: contact shade and the house's shadow on the ground, cast away from the shader's light
+    var y0 = HG.y0, top = (this._L2 || this._pNow >= 0.999) ? HG.top : Math.max(y0, (this._sy || 0) * K), h = (top - y0) * EV.len, dx = 0.643 * h, dz = -0.786 * h;   // L = (-.45, .7, .55): -Lx/Ly, -Lz/Ly
+    var c = pt(HG.cx, y0, HG.cz), rr = 0.62 * Math.max(HG.x1 - HG.x0, HG.z1 - HG.z0) * c[3];
+    if (EV.ao > 0 && rr > 1) { g.save(); g.translate(c[0], c[1]); g.scale(1, Math.max(0.3, Math.sin(this.pitch)));
+      var ga = g.createRadialGradient(0, 0, 0, 0, 0, rr); ga.addColorStop(0, rgba(EV.shadow, EV.ao)); ga.addColorStop(1, rgba(EV.shadow, 0)); g.fillStyle = ga; g.beginPath(); g.arc(0, 0, rr, 0, Math.PI * 2); g.fill(); g.restore(); }
+    if (!(h > 0.5)) return;
+    var hulls = HG.rects.map(function (r) { var q = [];
+      [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].forEach(function (k) { var a = pt(k[0], y0, k[1]), b = pt(k[0] + dx, y0, k[1] + dz); q.push([a[0], a[1]], [b[0], b[1]]); });
+      return hull(q); });
+    var dpr = this.dpr, off = EV.blur ? this.under.width + 200 : 0;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath();
+    hulls.forEach(function (H2) { H2.forEach(function (q, k) { var x = q[0] * dpr - off, y = q[1] * dpr; if (k) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); });
+    if (EV.blur) { g.shadowColor = rgba(EV.shadow, EV.shadow[3]); g.shadowBlur = EV.blur * dpr; g.shadowOffsetX = off; g.fillStyle = '#000'; }   // soft: only the blurred copy lands on the canvas
+    else g.fillStyle = rgba(EV.shadow, EV.shadow[3]);
+    g.fill('nonzero'); g.restore();
+  };
   VP.dispose = function () {
     this.stop();
     if (this._ro) this._ro.disconnect(); if (this._io) this._io.disconnect();
     if (this._onVis) document.removeEventListener('visibilitychange', this._onVis);
+    if (this._onTheme) document.removeEventListener('vi-theme', this._onTheme);
     try { var gl = this.R.gl; if (this._buf) { gl.deleteBuffer(this._buf.inst); gl.deleteBuffer(this._buf.time); } var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
     var self = this; [this.under, this.cv, this.over].forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
     this.model = null; this._hg = null;
@@ -672,7 +747,8 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
   // uExp (whole house eases out) and uPush (stronger near the pointer) are 0 everywhere else.
   H.houseGLData = function (m) {
     var HG = buildHouse(m);
-    return { n: HG.n, data: HG.data, ranges: HG.ranges, cx: HG.cx, cz: HG.cz, y0: HG.y0, top: HG.top, big: HG.big, x0: HG.x0, x1: HG.x1, z0: HG.z0, z1: HG.z1 };
+    var F = m.focus;   // flats: the user's own floor (the house tiles frame it, as the House Builder does)
+    return { n: HG.n, data: HG.data, ranges: HG.ranges, cx: HG.cx, cz: HG.cz, y0: HG.y0, top: HG.top, big: HG.big, x0: HG.x0, x1: HG.x1, z0: HG.z0, z1: HG.z1, fy0: F ? F.y0 * K : null, fy1: F ? F.y1 * K : null };
   };
   function SigninHouse(container, opts) {
     var self = this; opts = opts || {};
@@ -826,6 +902,199 @@ var HB3D = (typeof HB3D !== 'undefined' && HB3D) || {};
     try { var gl = this.R.gl; if (this._inst) gl.deleteBuffer(this._inst); if (this._time) gl.deleteBuffer(this._time); var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
     if (this.cv.parentNode) this.cv.parentNode.removeChild(this.cv);
     this.HG = null;
+  };
+
+  // ── house type tiles (onboarding chunk 2; owner, 12 Nov 2026: "Make the icons for the house type in the app minuture 3D models of
+  // our exisiting models that we use in the house builder that can be rotated with the same viewport background"; 15 Nov: "Go with the
+  // 3D house tiles"). Six finished houses, small, in ONE canvas over the tile grid (phones cap WebGL contexts): each tile is a scissored
+  // viewport of its own, with its own turn. No DOM here: it draws on any canvas, normally an OffscreenCanvas in a worker (H.tilesWorker),
+  // so making the WebGL context, compiling the shaders and every frame stay off the page's main thread (stress-doctor, 15 Nov 2026: on the
+  // main thread the context alone blocked the welcome for 200 to 340 ms at phone-class load). The page measures the tiles and sends
+  // setRects(); it turns a model with turn(). Each house is H.houseGLData from the build worker, handed in with load(key, data). The same
+  // shaders and palette as the House Builder, the finished house (every brick settled, windows lit); only the near faces and the glass (no
+  // faint far-face pass: at this size it cannot be seen and it would double the cost). The buffer is kept between frames, so a frame
+  // redraws only the tiles that moved. Idle spin only for the picked tile (setSpin; stress-doctor, 15 Nov: six spinning tiles kept the GPU
+  // busy enough to slow the page's taps at phone-class load; a still tile costs nothing), one turn every 30 s, 30 frames a second at most,
+  // none with reduced motion; a device whose tile loop runs slower than 10 frames a second (median over 2 s) stops the idle spin. Turning
+  // any tile by hand always works.
+  function TileHouses(cv, opts) {
+    var self = this; opts = opts || {};
+    this.cv = cv;
+    var o = { alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' };
+    var gl = cv.getContext('webgl2', o) || cv.getContext('webgl', o) || cv.getContext('experimental-webgl', o);
+    var g2 = gl && (typeof WebGL2RenderingContext !== 'undefined') && (gl instanceof WebGL2RenderingContext);
+    if (!gl || (!g2 && !gl.getExtension('ANGLE_instanced_arrays'))) throw new Error('house_gl: WebGL with instancing is not available');
+    this.R = makeGL(cv, true);   // the context made above (getContext hands back the same one), now with the program; it compiles while we go on
+    if (!this.R) throw new Error('house_gl: WebGL with instancing is not available');
+    this.soft = softGL(gl);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL);
+    this.turnS = opts.turn || 30; this.day = !!opts.day; this.red = !!opts.reduced;
+    this.tiles = {}; this.order = [];
+    (opts.keys || []).forEach(function (k) { self.tiles[k] = { key: k, HG: null, yaw: 32 * Math.PI / 180, pitch: 18 * Math.PI / 180, touch: -1e9, frames: 0, dirty: false, rect: null }; self.order.push(k); });
+    this.w = 0; this.h = 0; this.dpr = 1; this.active = false; this.lost = false; this._raf = 0; this._t = 0; this._last = 0; this._clear = false;
+    this.spin = true; this.keepSpin = !!opts.keepSpin; this._gaps = []; this._loadAt = 0; this.spinKey = opts.spinKey || null;
+    var raf = typeof requestAnimationFrame === 'function' ? function (f) { return requestAnimationFrame(f); } : function (f) { return setTimeout(f, 16); };
+    var caf = typeof cancelAnimationFrame === 'function' ? function (h) { cancelAnimationFrame(h); } : function (h) { clearTimeout(h); };
+    this._rafFn = raf; this._cafFn = caf;
+    this._loop = function () {
+      self._raf = 0;
+      if (!self.active || self.lost) { self._t = 0; return; }
+      var now = performance.now();
+      if (now - self._last < 32) { self._raf = raf(self._loop); return; }   // 30 frames a second is plenty for a tile
+      var gap = self._t ? now - self._t : 0; self._t = now; self._last = now;
+      var more = self._frame(now, Math.min(0.1, gap / 1000));
+      if (gap > 0 && self._spinning && now - self._loadAt > 600 && !self.keepSpin) {   // the median gap of the tile loop over 2 s: an odd slow frame, or a house just handed in, does not count
+        var sa = self._gaps; sa.push([now, gap]); while (sa.length && now - sa[0][0] > 2000) sa.shift();
+        if (sa.length >= 8 && now - sa[0][0] > 1500) { var gs = sa.map(function (q) { return q[1]; }).sort(function (a, b) { return a - b; }); if (gs[gs.length >> 1] > 100) { self.spin = false; if (self.onState) self.onState(); } }
+      }
+      if (more) self._raf = raf(self._loop);   // nothing turning (reduced motion, no spin): sleep until turn() or load()
+      else self._t = 0;
+    };
+    if (cv.addEventListener) cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); self.lost = true; self.stop(); if (self.onLost) self.onLost(); });
+  }
+  H.TileHouses = TileHouses; TileHouses.supported = supported;
+  var TP = TileHouses.prototype;
+  TP.load = function (key, HG) {
+    var t = this.tiles[key]; if (!t || this.lost) return;
+    var gl = this.R.gl;
+    if (HG.fy0 != null) {   // a flat: the user's floor with one faint storey above and below it, not the whole block cut off at the tile's edges (Pedro, 15 Nov)
+      var sh = HG.fy1 - HG.fy0, b0 = HG.fy0 - sh - 1, b1 = HG.fy1 + sh + 1, src = HG.data, keep = new Float32Array(src.length), at = 0, rg = {};
+      GROUPS.forEach(function (g) {
+        var r = HG.ranges[g]; if (!r) return; var s0 = at;
+        for (var i = r[0]; i < r[0] + r[1]; i++) { var j = i * STRIDE; if (src[j + 9] > 7.5 && (src[j + 1] < b0 || src[j + 1] > b1)) continue; keep.set(src.subarray(j, j + STRIDE), at * STRIDE); at++; }
+        if (at > s0) rg[g] = [s0, at - s0];
+      });
+      HG.data = keep.subarray(0, at * STRIDE); HG.n = at; HG.ranges = rg; HG.y0 = b0; HG.top = b1;
+    }
+    t.inst = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, t.inst); gl.bufferData(gl.ARRAY_BUFFER, HG.data, gl.STATIC_DRAW);
+    var st = new Float32Array(HG.n * 2); for (var i = 0; i < HG.n; i++) { st[i * 2] = -1e9; st[i * 2 + 1] = -5; }   // every brick laid and settled
+    t.time = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, t.time); gl.bufferData(gl.ARRAY_BUFFER, st, gl.STATIC_DRAW);
+    HG.data = null; t.HG = HG; t.n = HG.n; this._loadAt = performance.now();
+    var Hh = HG.top - HG.y0, w = HG.x1 - HG.x0, d = HG.z1 - HG.z0;
+    t.rad = Math.sqrt(w * w + d * d + Hh * Hh) / 2;
+    t.tgt = [HG.cx, HG.y0 + Hh * 0.45, HG.cz];
+    if (HG.fy0 != null) t.tgt = [HG.cx, (HG.fy0 + HG.fy1) / 2, HG.cz];   // a flat: framed on its own floor, in the middle of the three storeys kept above
+    t.dirty = true; this.wake();
+  };
+  // the page measures: the grid's size in CSS pixels, the pixel ratio, and each tile's icon box relative to the grid
+  TP.setRects = function (W, Hh, dpr, rects) {
+    var self = this;
+    if (W !== this.w || Hh !== this.h || dpr !== this.dpr) { this.w = W; this.h = Hh; this.dpr = dpr; this.cv.width = Math.max(1, Math.round(W * dpr)); this.cv.height = Math.max(1, Math.round(Hh * dpr)); }
+    Object.keys(rects || {}).forEach(function (k) { if (self.tiles[k]) self.tiles[k].rect = rects[k]; });
+    this._clear = true; this._all(); this.wake();
+  };
+  TP.setDay = function (day) { if (this.day !== !!day) { this.day = !!day; this._all(); this.wake(); } };
+  TP.setReduced = function (r) { this.red = !!r; this.wake(); };
+  TP.setSpin = function (key) { this.spinKey = key || null; this._gaps = []; this.wake(); };   // the picked tile turns on its own; null: none
+  TP._all = function () { var self = this; this.order.forEach(function (k) { self.tiles[k].dirty = true; }); };
+  TP.turn = function (key, dYaw, dPitch) {   // by hand: drag, swipe or the arrow keys
+    var t = this.tiles[key]; if (!t) return;
+    t.yaw += dYaw || 0; if (dPitch) t.pitch = clamp(t.pitch + dPitch, 0.05, 1.1);
+    t.touch = performance.now(); t.dirty = true; this.wake();
+  };
+  TP.hold = function (key, on) { var t = this.tiles[key]; if (t) { t.held = !!on; t.touch = performance.now(); this.wake(); } };   // a finger is on this tile: no idle spin under it
+  TP.yaw = function (key) { var t = this.tiles[key]; return t ? t.yaw : 0; };
+  TP.frames = function (key) { var t = this.tiles[key]; return t ? t.frames : 0; };
+  TP.state = function () { var self = this, o = { yaw: {}, frames: {}, n: {}, spin: this.spin && !this.red }; this.order.forEach(function (k) { var t = self.tiles[k]; o.yaw[k] = t.yaw; o.frames[k] = t.frames; o.n[k] = t.n || 0; }); return o; };
+  TP.start = function () { this.active = true; this.wake(); };
+  TP.wake = function () { if (this.active && !this._raf && !this.lost) this._raf = this._rafFn(this._loop); };
+  TP.stop = function () { this.active = false; if (this._raf) { this._cafFn(this._raf); this._raf = 0; } };
+  TP.running = function () { return this.active && !this.lost; };
+  TP._frame = function (now, dt) {
+    if (!this.R.ok) {   // the shaders are still compiling: look again next frame, never wait for them
+      if (this.R.pending()) return true;
+      try { this.R.finish(); } catch (e) { this.lost = true; this.stop(); if (this.onLost) this.onLost(); return false; }
+    }
+    if (!(this.w > 2 && this.h > 2)) return false;   // no layout yet: setRects() wakes us
+    var spin = this.spin && !this.red, self = this, R = this.R, gl = R.gl, more = false;
+    if (this._clear) { this._clear = false; gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, this.cv.width, this.cv.height); gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); }
+    this._spinning = false;
+    this.order.forEach(function (k) {
+      var t = self.tiles[k]; if (!t.HG) return;
+      var sp = spin && k === self.spinKey;
+      if (sp && !t.held && now - t.touch > 2500) { t.yaw += dt * 2 * Math.PI / self.turnS; t.dirty = true; self._spinning = true; }
+      if (t.held || sp) more = true;
+    });
+    var any = this.order.some(function (k) { return self.tiles[k].dirty && self.tiles[k].HG; });
+    if (!any) return more;
+    var C2 = C, day = this.day, A = R.A, U = R.U, SB = STRIDE * 4, dpr = this.dpr, CH2 = this.cv.height;
+    gl.useProgram(R.pr); gl.enable(gl.SCISSOR_TEST);
+    gl.uniform1f(U.uNow, 0); gl.uniform1f(U.uLast, -10); gl.uniform1f(U.uFlash, 0); gl.uniform1f(U.uGlaze, 1); gl.uniform1f(U.uVc, -1);
+    gl.uniform3fv(U.uBrick, C2.brick); gl.uniform3fv(U.uTrim, C2.trim); gl.uniform3fv(U.uTile, C2.tile); gl.uniform3fv(U.uFrame, C2.frame); gl.uniform3fv(U.uGlass, C2.glass); gl.uniform3fv(U.uGlassLit, C2.glassLit);
+    gl.uniform3fv(U.uDoor, C2.door); gl.uniform3fv(U.uEdge, C2.edge); gl.uniform3fv(U.uSheen, C2.sheen); gl.uniform3fv(U.uFlashCol, C2.flash);
+    gl.uniform1f(U.uPulse, 0); gl.uniform1f(U.uBuilt, 1); gl.uniform1f(U.uSweep, -1e4); gl.uniform1f(U.uSweepOn, 0);
+    gl.uniform1f(U.uShMin, C2.shMin); gl.uniform1f(U.uEdgeK, C2.edgeK); gl.uniform1f(U.uFrontA, day ? 0.97 : C2.front); gl.uniform1f(U.uBackA, C2.back); gl.uniform2f(U.uLit, 1, 0);
+    gl.uniform1f(U.uExp, 0); gl.uniform1f(U.uPush, 0); gl.uniform2f(U.uPtr, 0, 0); gl.uniform3fv(U.uCtr, [0, 0, 0]); gl.uniform1f(U.uAsp, 1); gl.uniform1f(U.uBack, 0);
+    gl.enable(gl.DEPTH_TEST); gl.cullFace(gl.BACK);
+    var bindGeo = function (name) { gl.bindBuffer(gl.ARRAY_BUFFER, R.geo[name]);
+      gl.enableVertexAttribArray(A.aPos); gl.vertexAttribPointer(A.aPos, 3, gl.FLOAT, false, 32, 0); R.div(A.aPos, 0);
+      gl.enableVertexAttribArray(A.aNrm); gl.vertexAttribPointer(A.aNrm, 3, gl.FLOAT, false, 32, 12); R.div(A.aNrm, 0);
+      gl.enableVertexAttribArray(A.aUV); gl.vertexAttribPointer(A.aUV, 2, gl.FLOAT, false, 32, 24); R.div(A.aUV, 0); };
+    var firsts = [];
+    this.order.forEach(function (k) {
+      var t = self.tiles[k], q = t.rect; if (!t.HG || !t.dirty || !q || q.w < 4 || q.h < 4) return;
+      var x = Math.round(q.x * dpr), y = Math.round(CH2 - (q.y + q.h) * dpr), w = Math.round(q.w * dpr), h = Math.round(q.h * dpr);
+      gl.viewport(x, y, w, h); gl.scissor(x, y, w, h);
+      gl.clearColor(0, 0, 0, 0); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      // camera: the finished house fills the tile, seen a little from above, turning about its own centre
+      var cam = { tgt: t.tgt, pan: [0, 0, 0], pitch: t.pitch, yawA: t.yaw, w: q.w, h: q.h, _radius: t.rad, controls: { target: {} }, _camera: VP._camera, _focal: VP._focal };
+      var asp = q.w / q.h, sn = Math.sin(18 * Math.PI / 180);
+      cam.dist = t.rad / sn * (asp < 1 ? 0.9 / asp : 0.9);   // the bounding sphere is generous: 0.9 still keeps every house inside its tile at any turn
+      gl.uniformMatrix4fv(U.uVP, false, VP._vp.call(cam)); gl.uniform1f(U.uFocal, VP._focal.call(cam) * dpr);
+      var inst = t.inst, time = t.time;
+      var bindInst = function (start) { var o = start * SB; gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+        gl.enableVertexAttribArray(A.aOff); gl.vertexAttribPointer(A.aOff, 3, gl.FLOAT, false, SB, o); R.div(A.aOff, 1);
+        gl.enableVertexAttribArray(A.aSize); gl.vertexAttribPointer(A.aSize, 3, gl.FLOAT, false, SB, o + 12); R.div(A.aSize, 1);
+        gl.enableVertexAttribArray(A.aRot); gl.vertexAttribPointer(A.aRot, 3, gl.FLOAT, false, SB, o + 24); R.div(A.aRot, 1);
+        gl.enableVertexAttribArray(A.aMeta); gl.vertexAttribPointer(A.aMeta, 4, gl.FLOAT, false, SB, o + 36); R.div(A.aMeta, 1);
+        gl.enableVertexAttribArray(A.aCol); gl.vertexAttribPointer(A.aCol, 3, gl.FLOAT, false, SB, o + 52); R.div(A.aCol, 1);
+        gl.bindBuffer(gl.ARRAY_BUFFER, time); gl.enableVertexAttribArray(A.aTime); gl.vertexAttribPointer(A.aTime, 2, gl.FLOAT, false, 8, start * 8); R.div(A.aTime, 1); };
+      var draw = function (glass) { GROUPS.forEach(function (g) { var rg = t.HG.ranges[g]; if (!rg || (/glass/.test(g) !== glass)) return; var s = g.replace('-glass', ''); bindGeo(s); bindInst(rg[0]); R.drawInst(0, R.geoN[s], rg[1]); }); };
+      draw(false); gl.depthMask(false); draw(true); gl.depthMask(true);
+      t.dirty = false; t.frames++;
+      if (t.frames === 1) firsts.push(k);
+    });
+    gl.disable(gl.SCISSOR_TEST);
+    if (firsts.length && this.onFirstFrame) firsts.forEach(function (k) { try { self.onFirstFrame(k); } catch (e) {} });
+    if (this.onState) this.onState();
+    return more;
+  };
+  TP.dispose = function () {
+    this.stop();
+    var self = this;
+    try { var gl = this.R.gl; this.order.forEach(function (k) { var t = self.tiles[k]; if (t.inst) gl.deleteBuffer(t.inst); if (t.time) gl.deleteBuffer(t.time); t.HG = null; }); var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); } catch (e) {}
+  };
+  // the worker side (house-tiles.js runs it from the engine text on an OffscreenCanvas): messages in, first frames and state out
+  H.tilesWorker = function (scope) {
+    var th = null, lastPost = 0, timer = 0;
+    var post = function (force) {   // the turn of each tile, for the page's tests and info(); a few times a second at most
+      if (!th) return; var now = performance.now();
+      if (!force && now - lastPost < 100) { if (!timer) timer = setTimeout(function () { timer = 0; post(true); }, 100); return; }
+      lastPost = now; scope.postMessage({ t: 'state', s: th.state() });
+    };
+    scope.onmessage = function (e) {
+      var m = e.data || {};
+      try {
+        if (m.t === 'init') {
+          try { th = new TileHouses(m.canvas, m.opts); } catch (err) { th = null; scope.postMessage({ t: 'fail', why: String((err && err.message) || err) }); return; }
+          if (th.soft && !m.opts.forced) { th.dispose(); th = null; scope.postMessage({ t: 'fail', why: 'soft' }); return; }   // a software GPU: the slates
+          th.onFirstFrame = function (k) { scope.postMessage({ t: 'first', k: k }); };
+          th.onLost = function () { scope.postMessage({ t: 'lost' }); };
+          th.onState = function () { post(false); };
+          scope.postMessage({ t: 'ready' });
+        } else if (!th) return;
+        else if (m.t === 'load') th.load(m.k, m.d);
+        else if (m.t === 'rects') th.setRects(m.w, m.h, m.dpr, m.rects);
+        else if (m.t === 'turn') th.turn(m.k, m.dy, m.dp);
+        else if (m.t === 'hold') th.hold(m.k, m.on);
+        else if (m.t === 'start') th.start();
+        else if (m.t === 'stop') th.stop();
+        else if (m.t === 'day') th.setDay(m.on);
+        else if (m.t === 'reduced') th.setReduced(m.on);
+        else if (m.t === 'spin') th.setSpin(m.k);
+        else if (m.t === 'dispose') { th.dispose(); th = null; }
+      } catch (err) { scope.postMessage({ t: 'lost' }); }
+    };
   };
 })(HB3D);
 if (typeof module !== 'undefined') module.exports = HB3D;

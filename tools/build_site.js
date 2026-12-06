@@ -8,10 +8,20 @@ const ROOT = path.join(__dirname, '..'), OUT = process.env.SITE_OUT ? path.resol
 
 const SITE = {
   app:     [['index.html', 'index.html'], ['recover.html', 'recover.html'], ['sw.js', 'sw.js'], ['manifest.webmanifest', 'manifest.webmanifest'], ['logo.png', 'logo.png'], ['og-image.png', 'og-image.png'],
-           ['img/signin-house-bg-night.webp', 'img/signin-house-bg-night.webp'], ['img/signin-house-bg-day.webp', 'img/signin-house-bg-day.webp']],   // the sign-in house still (v0.9.2)
+           ['img/signin-house-bg-night.webp', 'img/signin-house-bg-night.webp'], ['img/signin-house-bg-day.webp', 'img/signin-house-bg-day.webp'],   // the sign-in house still (v0.9.2)
+           ['img/founder.jpg', 'img/founder.jpg'],   // Meet the founder (12 Nov 2026): a copy of site/founder.jpg, served from the app's own address
+           // the welcome's "Which home are you saving for?" clips (owner, 30 Nov 2026; made by tools/render_home_clips.js): six homes, Night and Daylight, WebM + MP4 + still
+           ...['terraced', 'semi', 'detached', 'mansion', 'flat', 'apartment'].flatMap(t => ['night', 'day'].flatMap(th => ['webm', 'mp4', 'webp'].map(x => ['img/homes/' + t + '-' + th + '.' + x, 'img/homes/' + t + '-' + th + '.' + x]))),
+           // supabase-js 2.50.0, the exact npm file (dist/umd/supabase.js, the hash the page pins), served from the app's own address since v0.96 so the
+           // sign-in and the plan question never wait on another host; its MIT licence travels with it
+           ['vendor/supabase-js-2.50.0.js', 'vendor/supabase-js-2.50.0.js'], ['vendor/supabase-js-2.50.0.LICENSE', 'vendor/supabase-js-2.50.0.LICENSE']],
   landing: [['landing.html', 'index.html'], ['landing.html', 'sign-up.html'], ['og-image.png', 'og-image.png'],
             ['site/brand-hero.js', 'brand-hero.js'], ['site/email/lockup.gif', 'email/lockup.gif'], ['site/step-1-numbers.jpg', 'img/step-1-numbers.jpg'], ['site/step-2-picture.jpg', 'img/step-2-picture.jpg'], ['site/step-3-house.jpg', 'img/step-3-house.jpg'], ['site/founder.jpg', 'img/founder.jpg'],
-            ['site/sign-up/thanks.html', 'sign-up/thanks.html'], ['site/sign-up/confirm.html', 'sign-up/confirm.html'],
+            ['site/sign-up/thanks.html', 'sign-up/thanks.html'],
+            // trust page (DRAFT copy, docs/plans/TRUST_PAGE_V1_COPY.md), the plain page for AI crawlers, and the self-hosted Chakra Petch (OFL) the pages use
+            ['site/llms.txt', 'llms.txt'],
+            ['brand/fonts/chakra-petch/chakra-petch-300.woff2', 'fonts/chakra-petch-300.woff2'], ['brand/fonts/chakra-petch/chakra-petch-400.woff2', 'fonts/chakra-petch-400.woff2'],
+            ['brand/fonts/chakra-petch/chakra-petch-700.woff2', 'fonts/chakra-petch-700.woff2'], ['brand/fonts/chakra-petch/chakra-petch-figures-700.woff2', 'fonts/chakra-petch-figures-700.woff2'], ['site/sign-up/confirm.html', 'sign-up/confirm.html'],
             ['site/sign-up/unsubscribe.html', 'sign-up/unsubscribe.html'], ['site/sign-up/style.css', 'sign-up/style.css'],
             // investor pitch for the Eligent Club event: vault-it.co/pitch-Eligent (and a lower-case alias)
             ['site/pitch-eligent/index.html', 'pitch-Eligent.html'], ['site/pitch-eligent/index.html', 'pitch-eligent.html'], ['site/pitch-eligent/presenter.html', 'pitch-Eligent-presenter.html'], ['site/pitch-eligent/presenter.html', 'pitch-eligent-presenter.html'],
@@ -20,8 +30,6 @@ const SITE = {
             ['site/pitch-eligent/pitch/logo-full.png', 'pitch/logo-full.png'], ['site/pitch-eligent/pitch/logo-mid.png', 'pitch/logo-mid.png'], ['site/pitch-eligent/pitch/founder.jpg', 'pitch/founder.jpg'],
             // the short follow-up deck answering an investor's four questions (owner, 8 Nov 2026): vault-it.co/pitch-Eligent-answers (and a lower-case alias)
             ['site/pitch-eligent/answers.html', 'pitch-Eligent-answers.html'], ['site/pitch-eligent/answers.html', 'pitch-eligent-answers.html'],
-            // the five-minute pitch, problem first, with the spoken script and a timer in its Notes view (owner, 19 Nov 2026): vault-it.co/pitch-Eligent-five (and a lower-case alias)
-            ['site/pitch-eligent/five.html', 'pitch-Eligent-five.html'], ['site/pitch-eligent/five.html', 'pitch-eligent-five.html'], ['site/pitch-eligent/pitch/Vault-It-five-minute-pitch-Dec-2026.pdf', 'pitch/Vault-It-five-minute-pitch-Dec-2026.pdf'],
             // the eight-slide investor deck for Matt Black in the current brand, with its self-hosted fonts and a PDF copy (owner, 27 Nov 2026): vault-it.co/pitch-Matt (and a lower-case alias)
             ['site/pitch-eligent/matt.html', 'pitch-Matt.html'], ['site/pitch-eligent/matt.html', 'pitch-matt.html'],
             // the Vault-It Alternate deck: the pre-seed story in sixteen short slides, with a PDF copy (owner, 2 Dec 2026): vault-it.co/pitch-Alternate (and a lower-case alias)
@@ -35,7 +43,11 @@ const SITE = {
 };
 // the 3D model library (v0.9.1, E30): only what the app reads, same address as the app, so no outside host
 const MODELS = ['catalog.json', 'CREDITS.md'];
-const ROBOTS = { app: 'User-agent: *\nDisallow: /\n', landing: 'User-agent: *\nAllow: /\n' };
+const ROBOTS = { app: 'User-agent: *\nDisallow: /\n',
+  // AI crawlers named so a later blanket rule cannot shut them out by accident (docs/SEO_GEO_STRATEGY.md, section 3)
+  landing: 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://vault-it.co/sitemap.xml\n' };
+// the public pages worth indexing on vault-it.co (the pitch decks, the card and the sign-up follow-on pages are left out)
+const SITEMAP = ['/', '/privacy', '/terms']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
 
 function sha() {
   if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA;
@@ -63,9 +75,16 @@ for (const [site, files] of Object.entries(SITE)) {
     for (const [f, html] of Object.entries(pages)) fs.writeFileSync(path.join(dir, f), html);
   }
   fs.writeFileSync(path.join(dir, 'robots.txt'), ROBOTS[site]);
+  if (site === 'landing') fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + SITEMAP.map((u) => '  <url><loc>https://vault-it.co' + u + '</loc></url>\n').join('') + '</urlset>\n');
   fs.writeFileSync(path.join(dir, '404.html'), '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Vault-It</title><body style="margin:0;background:#04090f;color:#9bb0bd;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center"><div><div style="font-size:2rem;color:#44c0b9;margin-bottom:8px">404</div>That page does not exist. <a style="color:#44c0b9" href="/">Back to Vault-It</a></div>');
 }
-fs.writeFileSync(path.join(OUT, 'app', 'version.json'), JSON.stringify({ sha: sha(), built: new Date().toISOString() }) + '\n');
+function gitOut(args) { try { return cp.execSync('git ' + args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { return ''; } }
+// version.json: the commit, when it was built, and (when known) the branch and a version name (VI_VERSION_NAME, else the nearest tag), shown in Settings
+const stamp = { sha: sha(), built: new Date().toISOString() };
+const branch = process.env.WORKERS_CI_BRANCH || gitOut('rev-parse --abbrev-ref HEAD'); if (branch && branch !== 'HEAD') stamp.branch = branch;
+const vfile = (() => { try { return fs.readFileSync(path.join(__dirname, '..', 'VERSION'), 'utf8').trim(); } catch (e) { return ''; } })();   // VERSION file (docs/VERSIONING.md), e.g. v0.96
+const vname = process.env.VI_VERSION_NAME || vfile || gitOut('describe --tags --abbrev=0'); if (vname) stamp.name = vname;
+fs.writeFileSync(path.join(OUT, 'app', 'version.json'), JSON.stringify(stamp) + '\n');
 // the service worker's cache is named after the commit, so a release never serves a stale shell
 const swPath = path.join(OUT, 'app', 'sw.js'); fs.writeFileSync(swPath, fs.readFileSync(swPath, 'utf8').replace('__SW_VERSION__', sha().slice(0, 12)));
 const list = (d) => fs.readdirSync(path.join(OUT, d), { recursive: true }).map(String).filter((f) => !/^models[\\/](glb|thumb)[\\/]/.test(f)).sort().join(', ');

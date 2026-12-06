@@ -28,15 +28,24 @@ function hbStill(){
   var sm=hbSceneMode(); HB3DAPP.want=sm;
   var W=Math.max(1,el.clientWidth), H=Math.max(1,el.clientHeight); if(W<4||H<4)return;
   var m=(typeof HB3D!=='undefined'&&HB3D.build&&HB3D.brandPlan)?hb3dModel(sm.type==='custom'?state.houseType:sm.type, sm.floor):null;
-  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),W,H,!!m].join('|'); if(cv._key===key)return; cv._key=key;
+  var day=document.documentElement.getAttribute('data-theme')==='light', DY=day&&typeof HB3D!=='undefined'&&HB3D.DAYLIGHT||null;   // v0.96: Daylight draws the 3D's golden hour light (house_gl.js DAYLIGHT)
+  var key=[sm.mode,sm.type,sm.floor,(sm.p||0).toFixed(4),(sm.eq||0).toFixed(4),Math.round(sm.neg||0),W,H,!!m,day].join('|'); if(cv._key===key)return; cv._key=key;
   var dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
   var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  if(day){   // the golden hour sky of the 3D stage (shell/daylight.css; v0.96 batch F, owner 1 Dec: "more orange, more darker yellow"): deep gold into soft teal, a low orange sun at the top left
+    var sk=g.createLinearGradient(0,0,0,H); sk.addColorStop(0,'#F7E4B8'); sk.addColorStop(.3,'#F9ECCD'); sk.addColorStop(.48,'#F9F1DF'); sk.addColorStop(.64,'#E7EFEA'); sk.addColorStop(1,'#DCEAE6');
+    g.fillStyle=sk; g.fillRect(0,0,W,H);
+    var ks=(H*.6)/(W*.5), sun=g.createRadialGradient(0,0,0,0,0,W*.5); sun.addColorStop(0,'rgba(214,128,36,.3)'); sun.addColorStop(1,'rgba(214,128,36,0)');   // an ellipse 50% wide, 60% high
+    g.save(); g.translate(W*.14,H*.06); g.scale(1,ks); g.fillStyle=sun; g.fillRect(-W*.14,-H*.06/ks,W,H/ks); g.restore();
+  } else {
   var bg=g.createRadialGradient(W/2,H,0,W/2,H,Math.max(W,H)*1.1); bg.addColorStop(0,'#06242A'); bg.addColorStop(.45,'#00131A'); bg.addColorStop(1,'#080808');
   g.fillStyle=bg; g.fillRect(0,0,W,H);
+  }
+  var inkNote=day?'#3A5052':'rgba(182,216,214,.85)';
   var standIn=hb3dOn()&&!(typeof HB3D!=='undefined'&&HB3D._failed);   // v0.7: the still also stands in while the 3D starts (no note then; the 3D takes over)
   var cap=document.getElementById('hb3d-cap'), note=standIn?'':'Still picture: 3D is not available on this device';
-  if(!m){ g.fillStyle='rgba(182,216,214,.8)'; g.font='12px "Share Tech Mono",monospace'; g.fillText(note,14,22); if(cap)cap.textContent=''; return; }
-  var P=HB3D.brandPlan(m), B=HB3D.BRAND_C||{}, L2=sm.mode==='equity'||sm.mode==='complete', p=sm.mode==='site'?0:(L2?1:sm.p);
+  if(!m){ g.fillStyle=day?'#3A5052':'rgba(182,216,214,.8)'; g.font='12px "Share Tech Mono",monospace'; g.fillText(note,14,22); if(cap)cap.textContent=''; return; }
+  var P=HB3D.brandPlan(m), B=(DY&&DY.pal)||HB3D.BRAND_C||{}, L2=sm.mode==='equity'||sm.mode==='complete', p=sm.mode==='site'?0:(L2?1:sm.p);
   var V=HB3D.brandUnits(P,p), R=m.rows, Vc=L2?HB3D.brandColourUnits(P,sm.mode==='complete'?1:(sm.eq||0)):-1;   // Level 2: the equity share is in real colours
   // camera: from the front right and above, as the 3D opens
   var yaw=0.62, pit=0.5, Vx=Math.sin(yaw)*Math.cos(pit), Vy=Math.sin(pit), Vz=Math.cos(yaw)*Math.cos(pit);
@@ -49,10 +58,10 @@ function hbStill(){
   // ground grid: 11 lines each way, strongest in the middle (as the 3D stage)
   var cx=(bb.min[0]+bb.max[0])/2, cz=(bb.min[2]+bb.max[2])/2, big=Math.max(bb.max[0]-bb.min[0],bb.max[2]-bb.min[2],6), E=big*1.25, sp=E/5;
   g.lineWidth=1;
-  for(i=-5;i<=5;i++){var a=0.3*(1-Math.abs(i)/6.5); g.strokeStyle='rgba(68,192,185,'+a.toFixed(3)+')';
+  for(i=-5;i<=5;i++){var a=(day?0.36:0.3)*(1-Math.abs(i)/6.5); g.strokeStyle=(day?'rgba(11,95,91,':'rgba(68,192,185,')+a.toFixed(3)+')';   // Daylight: the 3D's darker teal grid (batch F, house_gl.js DAY.env.grid)
     var A=PX(cx+i*sp,0,cz-E),Bq=PX(cx+i*sp,0,cz+E),Cq=PX(cx-E,0,cz+i*sp),D=PX(cx+E,0,cz+i*sp); g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(Bq[0],Bq[1]); g.moveTo(Cq[0],Cq[1]); g.lineTo(D[0],D[1]); g.stroke();}
   // the laid parts, as lit boxes (top and the two faces towards the camera), far to near
-  var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln];
+  var Ld=[-0.45,0.7,0.55], ln=Math.hypot(Ld[0],Ld[1],Ld[2]); Ld=[Ld[0]/ln,Ld[1]/ln,Ld[2]/ln]; var shm=DY&&DY.pal.shMin||0.5;   // Daylight: the 3D's lighter shading (DAYLIGHT.pal.shMin); Night 0.5 as before
   var col=function(part){ if(part==='brick')return B.brick; if(part==='roof')return B.tile; if(part==='glass')return sm.mode==='complete'?B.glassLit:B.glass; if(part==='door')return sm.mode==='complete'?B.flash:B.door; if(part==='frame')return B.frame; if(part==='gold')return B.flash; return B.trim; };
   var items=[];
   m.batches.forEach(function(b,bi){
@@ -79,7 +88,7 @@ function hbStill(){
         for(var f=0;f<6;f++){
           var nl=face[f], nx=M[0]*nl[0]+M[1]*nl[1]+M[2]*nl[2], ny=M[3]*nl[0]+M[4]*nl[1]+M[5]*nl[2], nz=M[6]*nl[0]+M[7]*nl[1]+M[8]*nl[2];
           if(nx*Vx+ny*Vy+nz*Vz<=0.02)continue;
-          var sh=0.5+0.5*Math.max(0,nx*Ld[0]+ny*Ld[1]+nz*Ld[2]);
+          var sh=shm+(1-shm)*Math.max(0,nx*Ld[0]+ny*Ld[1]+nz*Ld[2]);
           var key=Math.round(c[0]*sh*63)+','+Math.round(c[1]*sh*63)+','+Math.round(c[2]*sh*63)+','+it[10];
           var pth=paths[key]; if(!pth){pth=paths[key]=new Path2D();order.push(key);}
           var u=nl[1]?[1,0,0]:(nl[0]?[0,1,0]:[1,0,0]), w=nl[1]?[0,0,1]:(nl[0]?[0,0,1]:[0,1,0]);
@@ -97,11 +106,11 @@ function hbStill(){
     // Level 2: the gold paid line round the house; Level 1: the gold slice at the course being laid
     var gy=sm.mode==='equity'&&Vc>0&&Vc<P.N+P.T?(Vc<=P.N?P.top[Vc-1]:P.tileTop[Math.min(P.T-1,Vc-P.N-1)]):(sm.mode==='build'&&p>0&&p<0.97?HB3D.brandStats(m,p).y:null);
     if(gy!=null){var m2=14*0.075, c1=PX(bb.min[0]-m2,gy,bb.min[2]-m2),c2=PX(bb.max[0]+m2,gy,bb.min[2]-m2),c3=PX(bb.max[0]+m2,gy,bb.max[2]+m2),c4=PX(bb.min[0]-m2,gy,bb.max[2]+m2);
-      g.strokeStyle='rgba(232,197,106,.95)'; g.fillStyle='rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
-    var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%':sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
-    g.font='600 13px "Share Tech Mono",monospace'; var tw=g.measureText(tag).width+18, tx=Math.max(14,Math.min(W-tw-14,W/2-tw/2)), ty=18;
+      g.strokeStyle=day?'rgba(184,134,46,.95)':'rgba(232,197,106,.95)'; g.fillStyle=day?'rgba(232,197,106,.2)':'rgba(232,197,106,.11)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(c1[0],c1[1]); g.lineTo(c2[0],c2[1]); g.lineTo(c3[0],c3[1]); g.lineTo(c4[0],c4[1]); g.closePath(); g.fill(); g.stroke();}
+    var tag=sm.mode==='complete'?'MORTGAGE FREE':sm.mode==='equity'?'MORTGAGE '+(Math.floor((sm.paid||0)*1000)/10)+'% PAID · '+(sm.neg>0?'NEGATIVE EQUITY '+hbMoney(sm.neg):'YOU OWN '+(Math.floor((sm.eq||0)*1000)/10)+'%'):sm.mode==='site'?'YOUR PLOT':(p*100).toFixed(1)+'% OF DEPOSIT';
+    g.font='600 13px "Share Tech Mono",monospace'; var tw=g.measureText(tag).width+18, tx=Math.max(14,Math.min(W-tw-14,W/2-tw/2)), ty=54;   // below the HOME TYPE chip at the top (Pedro, 1 Dec)
     g.fillStyle='#E8C56A'; g.fillRect(tx,ty,tw,24); g.fillStyle='#1A1400'; g.fillText(tag,tx+9,ty+16);
-    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle='rgba(182,216,214,.85)'; g.fillText(note,14,H-14);}
+    if(note){g.font='11px "Share Tech Mono",monospace'; g.fillStyle=inkNote; g.fillText(note,14,H-14);}
   };
   drawSome();
   if(cap){var st=HB3D.brandStats(m,p), nm=(m.name||'').replace(/^./,function(c){return c.toUpperCase();});
@@ -126,7 +135,7 @@ function updateUI(){
   var mortgageComplete=document.getElementById('house-mortgage-complete');
   var noDeposits=state.saved<=0&&(!state.deposits||state.deposits.length===0);
   if(noDeposits){cap.textContent='Set your deposit goal to break ground';}
-  else if(state.houseMode==='purchased'&&state.mortgageBalance<=0){cap.textContent='🏠 Mortgage free: your home is fully yours!';}
+  else if(state.houseMode==='purchased'&&hbL2Bal()<=0){cap.textContent='🏠 Mortgage free: your home is fully yours!';}
   else if(state.houseMode==='purchased'){cap.textContent='🏠 In your home, mortgage tracker active';}
   else if(p===0)cap.textContent='Foundations being laid…';
   else if(p<.20)cap.textContent='Bricks going up, row by row…';
@@ -136,12 +145,13 @@ function updateUI(){
   else if(p<1)cap.textContent='Almost home, lights are on!';
   else cap.textContent='🎉 Deposit goal reached!';
   if(purchasedBanner)purchasedBanner.style.display=(p>=1&&!state.houseMode&&!noDeposits)?'block':'none';
-  if(mortgageComplete)mortgageComplete.style.display=(state.houseMode==='purchased'&&state.mortgageBalance<=0)?'block':'none';
+  if(mortgageComplete)mortgageComplete.style.display=(state.houseMode==='purchased'&&hbL2Bal()<=0)?'block':'none';
   var _bought=state.houseMode==='purchased',_ab=document.getElementById('btnAdd'),_al=document.getElementById('hb-lay'),_aa=document.getElementById('hb-add-amt'),_ai='<svg class="vi-ic" aria-hidden="true"><use href="#vi-brick-wall"/></svg> ';
-  if(_ab)_ab.innerHTML=_ai+(_bought?'Pay off the mortgage':'Lay the bricks');if(_al)_al.setAttribute('aria-label',_bought?'Pay off your mortgage':'Lay the bricks');if(_aa)_aa.textContent=_bought?'Amount paid':'Amount to add to your deposit';var _si=document.getElementById('savingsInput');if(_si)_si.setAttribute('aria-label',_aa.textContent);
+  var _ov=_bought&&hbL2OnSchedule();   // on a schedule the regular payment is already counted, so a logged payment is an overpayment (owner, 29 Nov 2026)
+  if(_ab)_ab.innerHTML=_ai+(_ov?'Overpay the mortgage':_bought?'Pay off the mortgage':'Lay the bricks');if(_al)_al.setAttribute('aria-label',_ov?'Overpay your mortgage':_bought?'Pay off your mortgage':'Lay the bricks');if(_aa)_aa.textContent=_ov?'Amount overpaid':_bought?'Amount paid':'Amount to add to your deposit';var _si=document.getElementById('savingsInput');if(_si)_si.setAttribute('aria-label',_aa.textContent);
   const list=document.getElementById('logList');
   if(!state.deposits.length){list.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:rgb(var(--ink-rgb) / .18);text-align:center;padding:10px 0">No deposits yet</div>';}
-  else list.innerHTML=(state.payments||[]).slice().reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date} · mortgage</span><span class="la">-${gbpFmt(Number(d.amount))}</span></div>`).join('')+[...state.deposits].reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date}${d.acct?hbDepLogChip(d.acct):''}</span><span class="la">+${gbpFmt(Number(d.amount))}</span></div>`).join('');
+  else list.innerHTML=(state.payments||[]).slice().reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date} · mortgage</span><span class="la">-${gbpFmt(Number(d.amount))}</span></div>`).join('')+[...state.deposits].reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date}${d.adj?' · '+HB_ADJ_NOTE:''}${d.acct?hbDepLogChip(d.acct):''}</span><span class="la">${Number(d.amount)<0?'\u2212':'+'}${gbpFmt(Math.abs(Number(d.amount)))}</span></div>`).join('');   // v0.96: a balance update (d.adj) is labelled and can be negative
   renderHabitTracker();
   updateFloorSelector();
   redraw();
@@ -223,19 +233,27 @@ function hbTypeSlate(t,px,st){
   if(typeof wrTokSvg!=='function'||typeof WR_CARD==='undefined'||!WR_CARD)return '';
   var r=HB_TYPES[t]||HB_TYPES.terraced;return wrTokSvg({tier:r[1],st:st||'done',ic:'vi-ht-'+(HB_TYPES[t]?t:'terraced')},px);
 }
+// the house type as its round medallion alone, no token card (owner, 14 Nov: "Remove the card from the outside and just focus on the circle,
+// circle kind of medallion"; 19 Nov: "make the circle the whole design remove the outer card"): the Change house type grid and the welcome picker
+function hbTypeMedal(t,px){
+  if(typeof wrMedal!=='function'||typeof wrIcon!=='function'||typeof WR_DIAL==='undefined')return '';
+  var r=HB_TYPES[t]||HB_TYPES.terraced;
+  return '<svg class="wt-svg hbt-medal" viewBox="7.5 35.5 77 77" width="'+px+'" height="'+px+'" aria-hidden="true"><g class="wt t-'+r[1]+' st-done">'+wrMedal(false)+wrIcon('vi-ht-'+(HB_TYPES[t]?t:'terraced'),21,49,50)+'</g></svg>';
+}
 function hbtPaint(){
   var t=(typeof state!=='undefined'&&state&&state.houseType)||'terraced',nm=hbTypeName(t);
   document.querySelectorAll('#htypes .hbtn').forEach(function(b){
-    var on=b.dataset.type===t,ic=b.querySelector('.ico'),k=on?'on':'off';
+    var on=b.dataset.type===t,ic=b.querySelector('.ico');
     b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));
-    if(ic&&ic.getAttribute('data-k')!==k){var h=hbTypeSlate(b.dataset.type,64,on?'next':'done');if(h){ic.innerHTML=h;ic.setAttribute('data-k',k);}}
+    if(ic&&!ic.getAttribute('data-m')){var h=hbTypeMedal(b.dataset.type,64);if(h){ic.innerHTML=h;ic.setAttribute('data-m','1');}}   // the picked one is ringed in CSS
   });
-  document.querySelectorAll('#w-htypes .w-ht .ico').forEach(function(ic){if(!ic.firstChild)ic.innerHTML=hbTypeSlate(ic.parentNode.dataset.type,56,'done');});
+  document.querySelectorAll('#w-htypes .w-ht .ico').forEach(function(ic){if(!ic.firstChild)ic.innerHTML=hbTypeMedal(ic.parentNode.dataset.type,56);});
   var c=document.getElementById('hbt-chip');
-  if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','House type: '+nm+'. Open the snapshot and change it');
-    if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeSlate(t,34,'done');if(s){ct.innerHTML=s;ct.setAttribute('data-t',t);}}}
+  if(c){var cn=document.getElementById('hbt-chip-nm'),ct=c.querySelector('.hbt-chip-tok');if(cn)cn.textContent=nm;c.setAttribute('aria-label','Home type: '+nm+'. Open the snapshot and change it');
+    // the round medallion alone, no slate, small, right of the words (owner, 30 Nov 2026, second phone check: "the icon top right of the viewport smaller")
+    if(ct&&ct.getAttribute('data-t')!==t){var s=hbTypeMedal(t,38);if(s){ct.innerHTML='<span class="hbt-chip-med">'+s+'</span>';ct.setAttribute('data-t',t);}}}
   var ti=document.getElementById('hbt-title'),ht=document.querySelector('#hbt-pan .hbt-hd-tok');if(ti)ti.textContent=nm;
-  if(ht&&ht.getAttribute('data-t')!==t){var s2=hbTypeSlate(t,52,'done');if(s2){ht.innerHTML=s2;ht.setAttribute('data-t',t);}}
+  if(ht&&ht.getAttribute('data-t')!==t){var s2=hbTypeMedal(t,48);if(s2){ht.innerHTML=s2;ht.setAttribute('data-t',t);}}   // the chosen type's circle, ringed teal as in Change house type, no grey card (owner, 30 Nov 2026)
 }
 // the build status and a compressed copy of the stat tiles under the viewport (R14): same values, same colour roles, no ids
 function hbtFill(){
@@ -339,7 +357,7 @@ document.getElementById('btnAdd').addEventListener('click',()=>{
   const v=parseFloat(document.getElementById('savingsInput').value);
   if(!v||v<=0){toast('Enter a valid amount');return;}
   const vBase=v/(window.VI_CURRENCY_RATE||1);
-  if(state.houseMode==='purchased'){if(!(+state.mortgageBalance>0)){toast('Your mortgage is already paid off');return;}hbPayMortgage(vBase);document.getElementById('savingsInput').value='';hbBrickLineUpdate();return;}
+  if(state.houseMode==='purchased'){if(!((hbL2OnSchedule()?hbL2Bal():+state.mortgageBalance)>0)){toast('Your mortgage is already paid off');return;}hbPayMortgage(vBase);document.getElementById('savingsInput').value='';hbBrickLineUpdate();return;}
   const p0=pct();
   state.saved+=vBase;
   const _dep={amount:vBase,date:new Date().toLocaleDateString('en-GB')},_da=state.depAcct;
@@ -481,9 +499,9 @@ function renderHabitTracker(){
         +'</div>';
     }
     // Year label
-    html+='<div class="hc-year">';   // one group per year: a plain row on desktop, a wrapping block on a phone (see house-verbatim.css)
+    html+='<div class="hc-year'+(mode==='weekly'?' hc-wk':'')+'">';   // one group per year: a plain row on desktop, a wrapping block on a phone (see house-verbatim.css)
     html+='<div class="hc-ylbl" style="display:flex;flex-direction:column;align-items:center;margin-right:4px;flex-shrink:0">'
-      +'<span style="font-size:var(--hy,.4rem);font-weight:700;letter-spacing:.08em;color:var(--em);font-family:\'Syne\',sans-serif;writing-mode:horizontal-tb;white-space:nowrap">'+yr+'</span>'
+      +'<span style="font-size:var(--hy,.4rem);font-weight:700;letter-spacing:.08em;color:var(--em);font-family:\'Chakra Petch\',sans-serif;writing-mode:horizontal-tb;white-space:nowrap">'+yr+'</span>'
       +'</div>';
 
     for(var p=0;p<periods.length;p++){
@@ -499,13 +517,14 @@ function renderHabitTracker(){
       else{cs+='rgba(90,96,104,0.28);background:transparent';}
       var nextPk=periods[p+1];
       var nextEntry=nextPk?(function(k){return log.find(function(h){return h.date===k;});})(nextPk):null;
-      var lineC=(filled&&nextEntry&&!isFuture)?'rgba(68,192,185,0.55)':'rgba(90,96,104,0.1)';
+      var lineOn=!!(filled&&nextEntry&&!isFuture);   // a line joins two contributing periods in a row, and breaks wherever one is empty (owner, 30 Nov night, item 54)
       var lbl=mode==='monthly'?MONTH_SHORT[parseInt(pk.slice(5))-1]:'W'+String(parseInt(pk.split('-W')[1]));
       html+='<div style="display:flex;flex-direction:column;align-items:center;gap:1px;flex-shrink:0">'
         +'<div style="'+cs+'" title="'+pk+(entry?' · £'+Math.round(entry.amount||0):'')+'"></div>'
-        +'<span style="font-size:var(--hf,.32rem);color:var(--t3);font-family:\'Share Tech Mono\',monospace;white-space:nowrap">'+lbl+'</span>'
+        +'<span style="font-size:var(--hf,.32rem);color:var(--t3);font-family:\'Share Tech Mono\',monospace;white-space:nowrap"><span class="hc-l3">'+lbl+'</span><span class="hc-l1" aria-hidden="true">'+(mode==='monthly'?lbl.charAt(0):lbl.slice(1))+'</span></span>'
         +'</div>'
-        +(p<periods.length-1?'<div class="hc-line" style="width:var(--hl,2px);height:1px;background:'+lineC+';align-self:center;margin-bottom:12px;flex-shrink:0"></div>':'');
+        +(p<periods.length-1&&!(mode==='weekly'&&p%12===11)?'<div class="hc-line'+(lineOn?' on':'')+'"></div>':'')
+        +(mode==='weekly'&&p%12===11&&p<periods.length-1?'<div class="hc-br"></div>':'');   /* a phone shows a weekly year in rows of 12 (owner, 30 Nov night, item 53) */
     }
     html+='</div>';
   }
@@ -520,24 +539,56 @@ function hbBackup(){try{localStorage.setItem('vi_bak_ht3',JSON.stringify({at:new
 // Owner's Level 2 rule: what is left to pay after the deposit goal is the whole Level 2 house.
 // £100,000 house, 20% goal: £80,000 is 100%, so £2,000 over the goal builds 2.5%.
 function hbL2Base(){var pu=state.purchase||{},price=+pu.price||+state.valuation||+state.target||0,dtp=+pu.depositTarget||price*(+state.depositPct||0)/100;return Math.max(1,price-dtp);}
-function hbL2Progress(){var bal=Math.max(0,+state.mortgageBalance||0),base=hbL2Base();return Math.min(1,Math.max(0,(base-bal)/base));}
+// Level 2 balance today (owner, 29 Nov 2026): the real repayment schedule from the start month, amount borrowed, rate and end of term the
+// person entered; equal steps (an estimate) with no rate; their statement figures when they opt in; the typed balance when no start month
+// is given. hbL2Schedule (mortgage.js) does the maths. Payments logged since the start count as overpayments on top of the schedule
+// (owner, 29 Nov 2026: "1"), never as the regular payment; on a schedule the button reads "Overpay the mortgage".
+// The end of the term is the month the mortgage was entered plus the years left then. state.mortgageBalance (the typed balance) is never rewritten.
+function hbYmOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function hbPayYm(s){s=String(s||'');var x=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(x)return x[3]+'-'+('0'+x[2]).slice(-2);x=s.match(/^(\d{4})-(\d{2})/);return x?x[1]+'-'+x[2]:null;}   // logged as en-GB dd/mm/yyyy
+// Payments logged before the schedule was turned on (QC, 29 Nov 2026): until then "Pay off the mortgage" was the only way to record any
+// payment, so older logs are most likely the regular monthly payment, which the schedule already counts. state.mortgage.overFrom (an ISO
+// time, set when the schedule's start is first saved or moves) marks that moment: only payments logged on or after it count as
+// overpayments, unless the person says yes to the earlier ones (overFrom then moves back to the start month). No overFrom (old saves,
+// imports): all count. A payment's time is its 'at' (ISO, logged since this change) or else its en-GB date, which sorts before any time
+// that day, so a payment logged earlier on the day the schedule is turned on stays out.
+function hbPayKey(x){if(x&&typeof x.at==='string'&&/^\d{4}-\d{2}-\d{2}/.test(x.at))return x.at;var s=String(x&&x.date||''),d=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(d)return d[3]+'-'+('0'+d[2]).slice(-2)+'-'+('0'+d[1]).slice(-2);d=s.match(/^(\d{4}-\d{2}-\d{2})/);return d?d[1]:'';}
+function hbOverFrom(m){var v=String((m||{}).overFrom||'');return /^\d{4}-\d{2}-\d{2}/.test(v)?v:null;}
+function hbPayCounts(x,from){return !from||hbPayKey(x)>=from;}
+// the payments a schedule from anchorYm would count, but which are logged before 'from' (left out unless the person says yes)
+function hbL2Earlier(anchorYm,from){var n=0,sum=0;if(!from||!hbYmOk(anchorYm))return{n:0,sum:0};
+  (state.payments||[]).forEach(function(x){var a=+(x&&x.amount),ym=hbPayYm(x&&x.date);if(!(a>0)||!ym||ym<anchorYm||hbPayCounts(x,from))return;n++;sum+=a;});
+  return{n:n,sum:Math.round(sum*100)/100};}
+function hbL2Inputs(){
+  var m=state.mortgage||{},pu=state.purchase||{},c=state.calc||{},end=null,ent=String(m.termFrom||m.entered||''),from=hbOverFrom(m);
+  if(+m.termYears>0&&/^\d{4}-\d{2}/.test(ent)){var e=new Date(Date.UTC(+ent.slice(0,4),+ent.slice(5,7)-1+Math.round(+m.termYears*12),1));end=e.getUTCFullYear()+'-'+String(e.getUTCMonth()+1).padStart(2,'0');}
+  // budPay: the Budget's mortgage entry, £ a month (bdMortgagePay, budget.js); the schedule uses it instead of the annuity when it is set
+  var bp=0;try{bp=typeof bdMortgagePay==='function'?bdMortgagePay():0;}catch(e){bp=0;}
+  return{typedBal:+state.mortgageBalance||0,borrowed:m.borrowed,start:m.start,end:end,rate:m.rate,repayment:c.repay,ioAmount:c.io,adv:m.adv,budPay:bp>0?bp:null,
+    overFrom:from,lumps:(state.payments||[]).filter(function(x){return hbPayCounts(x,from);}).map(function(x){return{ym:hbPayYm(x&&x.date),amount:x&&x.amount};}),value:+state.valuation||+pu.price||+state.target||0};
+}
+var _hbL2Memo={k:null,v:null};
+function hbL2Now(){var inp=hbL2Inputs(),now=hbYmOf(new Date()),key=JSON.stringify(inp)+now;if(_hbL2Memo.k!==key){_hbL2Memo.k=key;_hbL2Memo.v=hbL2Schedule(inp,now);_hbL2Memo.v.skip=_hbL2Memo.v.mode!=='typed'?hbL2Earlier(_hbL2Memo.v.anchor,inp.overFrom):{n:0,sum:0};}return _hbL2Memo.v;}
+function hbL2Bal(){return hbL2Now().bal;}
+function hbL2OnSchedule(){var h=hbL2Now().how;return h==='schedule'||h==='equal';}   // the balance comes down by itself (real, estimate or statement carried forward)
+function hbL2Progress(){var bal=hbL2Bal(),base=hbL2Base();return Math.min(1,Math.max(0,(base-bal)/base));}
 // the share of the home you own: (value - mortgage balance) / value, deposit included. Level 2 lays this share of the bricks in full colour (owner, 1 Nov 2026)
-function hbL2Own(){var pu=state.purchase||{},val=+state.valuation||+pu.price||+state.target||0,bal=Math.max(0,+state.mortgageBalance||0);return val>0?Math.min(1,Math.max(0,(val-bal)/val)):0;}
+function hbL2Own(){return hbL2Now().own;}   // the fill: never above 1, and 0 (an empty house) in negative equity (hbL2Schedule)
 function hbPayMortgage(vBase){if(viBlockEdit())return;
-  var before=Math.max(0,+state.mortgageBalance||0),paid=Math.min(before,vBase);
-  state.mortgageBalance=Math.round((before-paid)*100)/100;
-  (state.payments=state.payments||[]).push({amount:paid,date:new Date().toLocaleDateString('en-GB')});
+  var before=Math.max(0,+state.mortgageBalance||0),onS=hbL2OnSchedule(),paid=Math.min(onS?hbL2Bal():before,vBase);   // on a schedule: up to what it says is owed today
+  state.mortgageBalance=Math.round(Math.max(0,before-paid)*100)/100;   // the typed balance follows as before (the roadmap reads it); the schedule ignores it, so nothing counts twice
+  (state.payments=state.payments||[]).push({amount:paid,date:new Date().toLocaleDateString('en-GB'),at:new Date().toISOString()});   // at: additive, for overFrom
   recordHabitContribution(paid);save();updateUI();
   var sym=window.VI_CURRENCY_SYMBOL||'£';
-  toast(state.mortgageBalance<=0?'Mortgage paid off. The house is all yours!':'-'+sym+(paid*(window.VI_CURRENCY_RATE||1)).toLocaleString('en-GB',{maximumFractionDigits:2})+' off the mortgage');
+  toast((onS?hbL2Bal():state.mortgageBalance)<=0?'Mortgage paid off. The house is all yours!':'-'+sym+(paid*(window.VI_CURRENCY_RATE||1)).toLocaleString('en-GB',{maximumFractionDigits:2})+' off the mortgage');
 }
 function hbUndoPurchase(){if(viBlockEdit())return;
   if(state.houseMode!=='purchased')return;
-  if(!confirm('Not bought yet? This takes the house back to Level 1 (saving for the deposit). Your savings log, house type, price and deposit % are kept.'))return;
+  if(!confirm('Not bought yet? This takes the house back to Level 1 (saving for the deposit). Your savings log, home type, price and deposit % are kept.'))return;
   hbBackup();hbClearPurchase();prevP=0;save();updateUI();updateKPIs();toast('Back to Level 1: saving for your deposit');
 }
 document.getElementById('btnReset').addEventListener('click',()=>{
-  if(!confirm('Reset the house builder? This clears your savings log and takes the house back to Level 1. Your house type, price and deposit % are kept.'))return;
+  if(!confirm('Reset the house builder? This clears your savings log and takes the house back to Level 1. Your home type, price and deposit % are kept.'))return;
   hbBackup();state.saved=0;state.deposits=[];hbClearPurchase();prevP=0;save();updateUI();updateKPIs();drawChart();toast('Tracker reset. Start saving!');
 });
 

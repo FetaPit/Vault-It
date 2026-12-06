@@ -23,8 +23,9 @@ function viCampaignPaint() {   // owner, 3 Nov: the Founding badge says just "N 
   var taken = known ? Math.min(c.founderSlots, Math.max(0, c.founderTaken)) : 0;
   e.textContent = taken > 0 ? (c.founderSlots - taken) + ' of ' + c.founderSlots + ' founding places left' : c.founderSlots + ' founding places · Be one of the first';
 }
-// the crowdfund cards: every price and button comes from VI_PLANS through viPricePaint, so a price change there is the only edit
-function viCampaignPrices() { viPricePaint(); }
+// the crowdfund cards are the card wall's cards (28 Nov 2026): every price, line, bullet and button comes from VI_PLANS through _viWallCard and viPricePaint
+function viCampaignPrices() { try { viWallPaint(); } catch (e) { viPricePaint(); } }
+function viCampChoose(plan) { showUpgrade(plan); document.getElementById('vi-campaign-modal').classList.add('hidden'); }
 // real counts only: the server's campaign_counts() gives backers per plan and nothing personal; until it is live (or offline) the counts stay 0
 function viCampaignLoad() {
   try {

@@ -27,3 +27,4 @@ Owner dictates, Chief of Staff queues it, Pedro writes the brief, David splits i
 
 ## Not yet connected
 Slack, a meeting-capture tool and a Notion command centre are proposed in the 2 Nov research session, not built. Until then the queue file is the single list.
+| Exec assistant | `.claude/agents/exec-assistant.md` | Subagent | Haiku | read, write drafts | Drafts, summaries, calendar, non-build tasks. Never sends |

@@ -147,7 +147,6 @@ function gbpFmt(n) {
 function updateKPIs() {
   var assets   = totalAssets() + alTotalAssets();
   var debtOnly = totalDebts() + debtTotal();
-  var liabOnly = alTotalLiab();
   var nw       = computeNetWorth();
 
   var el = function(id) { return document.getElementById(id); };
@@ -158,7 +157,7 @@ function updateKPIs() {
   el('kpi-assets').textContent  = gbpFmt(assets);
   var dtEl = el('kpi-debt-total');
   if (dtEl) dtEl.textContent = gbpFmt(debtOnly);
-  el('kpi-liab').textContent    = gbpFmt(alLiabAssetTotal());   // value logged; running costs come off net worth
+  el('kpi-liab').textContent    = gbpFmt(alLiabAssetTotal());   // the value counts towards net worth; running costs show as a monthly cost
   el('kpi-liab-sub').textContent = alLiabCostLine();
   // Add biz income streams to KPI total
   var bizMonthly = 0;
@@ -251,7 +250,13 @@ function updateSidebar(){
 function viRenderLedger(){
   var el=document.getElementById('sb-ledger');if(!el)return;
   var L=VI_LABELS,out=[],f=function(v){return gbpFmt(v)},m=function(v){return gbpFmt(v)+'/mo'};
-  function sec(t){out.push('<div class="sb-label sb-lg-h">'+t+'</div>')}
+  /* Collapsible categories (owner, 29 Nov 2026: "allow users to collapse sections in side bar"): each is a header button over a body; closed ones are remembered per device */
+  var shut=viSbShut(),secOpen=false;
+  function sec(k,t){
+    if(secOpen)out.push('</div></div></div>');
+    var c=shut.indexOf(k)>=0;secOpen=true;
+    out.push('<div class="sb-lg-sec'+(c?' is-closed':'')+'" data-sec="'+k+'"><button type="button" class="sb-label sb-lg-h" data-sec="'+k+'" aria-expanded="'+(c?'false':'true')+'" aria-controls="sb-sec-'+k+'" onclick="viSbToggle(\''+k+'\')"><span>'+t+'</span><svg class="vi-ic sb-lg-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button><div class="sb-lg-body" id="sb-sec-'+k+'"><div class="sb-lg-in">');
+  }
   function line(ic,col,label,val,id,vcol,note){out.push('<div class="sb-row sb-lg" data-k="'+(id||'')+'">'+ovIcon(ic,col)+'<span class="sb-lg-l" style="color:'+col+'">'+ccEsc(label)+'</span><span class="sb-val"'+(id?' id="'+id+'"':'')+(vcol?' style="color:'+vcol+'"':'')+'>'+val+'</span>'+(note?'<span class="sb-lg-n">'+ccEsc(note)+'</span>':'')+'</div>')}
   // live prices older than a day are flagged on their line, from the timestamps each tab already keeps (typed prices carry none)
   var DAYMS=864e5,now=Date.now();
@@ -263,13 +268,13 @@ function viRenderLedger(){
   var assets=totalAssets()+alTotalAssets(),debtOnly=totalDebts()+debtTotal(),nw=computeNetWorth(),biz=0;
   if(typeof bizState!=='undefined'&&bizState.incomeStreams)bizState.incomeStreams.forEach(function(s){biz+=(+s.monthlyIncome||0)});
   var inc=cfTotalIn(),outM=cfTotalOut(),sur=inc+biz-outM;
-  sec('Overview');
+  sec('overview','Overview');
   line('nw',nw>=0?'var(--teal)':'var(--red)','Net worth',f(nw),'sb-nw',nw>=0?'var(--teal)':'var(--red)');
   line('inv','var(--green)','Total assets',f(assets),'sb-assets','var(--green)');
   line('card','var(--red)','Total debt',f(debtOnly),'sb-debt','var(--red)');
   line('warn','var(--amber)',L.liab,f(alLiabAssetTotal()),'sb-liab');
   line('plus',sur>=0?'var(--blue)':'var(--red)','Monthly surplus',m(sur),'sb-surplus',sur>=0?'var(--blue)':'var(--red)');
-  sec('What you own');
+  sec('own','What you own');
   var bizC=alTotalBizCash();
   line('cash','var(--green)',L.cash,f(alTotalCash()-bizC),'sb-cash');
   if(bizC>0)line('biz','var(--orange)','Business accounts',f(bizC),'sb-biz-cash');
@@ -280,18 +285,20 @@ function viRenderLedger(){
   line('crypto','var(--teal)',L.crypto,f(alTotalCrypto()),'sb-crypto','',stale(crOld));
   if(typeof alTotalOwedToMe==='function')line('owed','var(--blue)',L.owed,f(alTotalOwedToMe()),'sb-owed');
   if(totalAssets()>0)line('inv','var(--t2)','Other assets',f(totalAssets()),'sb-other-assets');
-  sec('House deposit');
+  sec('deposit','House deposit');
   var p=typeof pct==='function'?pct():0,ht=(state&&state.houseType)||'terraced';
   line('house','var(--teal)',ht.charAt(0).toUpperCase()+ht.slice(1)+' · '+(p*100).toFixed(1)+'% saved',f(state?state.saved:0),'sb-house-saved');
   line('flag','var(--gold)','Deposit target',f(typeof depositTarget==='function'?depositTarget():0),'sb-house-deposit');
   line('house','var(--t2)','House price',f(state?state.target:0),'sb-house-target');
   out.push('<div class="sb-bar-wrap"><div class="sb-bar-fill" id="sb-house-bar" style="width:'+Math.min(100,p*100).toFixed(1)+'%"></div></div>');
   var debts=(typeof debtState!=='undefined'&&debtState.debts)||[],liabs=(alState.liabilities||[]);
-  if(debts.length||liabs.length){sec('What you owe');
-    debts.forEach(function(d){line((d.type==='credit'||d.type==='bnpl')?'card':'loan','var(--red)',d.name||'Debt',f(+d.balance||0),'sb-debt-'+d.id,'var(--red)')});
+  /* What you owe is the Debt tracker only; Liabilities (a car) are owned, so they get their own section (owner, 29 Nov 2026) */
+  if(debts.length){sec('owe','What you owe');
+    debts.forEach(function(d){line((d.type==='credit'||d.type==='bnpl')?'card':'loan','var(--red)',d.name||'Debt',f(+d.balance||0),'sb-debt-'+d.id,'var(--red)')});}
+  if(liabs.length){sec('liab',L.liab);
     liabs.forEach(function(l){line('warn','var(--amber)',l.name||'Liability',f(depreciatedValue(l)),'sb-liab-'+l.id)});
-    if(alTotalLiab()>0)line('warn','var(--amber)','Running costs so far',f(alTotalLiab()),'sb-running');}
-  sec('Monthly budget');
+    if(alLiabMonthly()>0)line('warn','var(--amber)','Running costs',m(alLiabMonthly()),'sb-running');}
+  sec('budget','Monthly budget');
   line('income','var(--teal)','Income',m(inc),'sb-income');
   var by=cfItemsByGroup();
   CF_GROUP_ORDER.forEach(function(g){var t=(by[g]||[]).reduce(function(a,r){return a+(+r.amount||0)},0);if(t>0)line(g==='sv'?'cash':g==='iv'?'stocks':'out',CF_GROUPS[g].col,CF_GROUPS[g].short,m(t),'sb-bd-'+g)});
@@ -300,10 +307,21 @@ function viRenderLedger(){
   line('plus',sur>=0?'var(--blue)':'var(--red)','Surplus',m(sur),'sb-surplus-2',sur>=0?'var(--blue)':'var(--red)');
   line('plus',mdl.surplus>=0?'var(--blue)':'var(--red)','Savings rate',(mdl.tIn>0?Math.max(-999,Math.round((mdl.surplus/mdl.tIn)*100)):0)+'%','sb-savings-rate',mdl.surplus>=0?'var(--blue)':'var(--red)');   /* Budget's Save rate: same surplus, same income, same rounding */
   var mrr=typeof bizMRR==='function'?bizMRR():0,cl=typeof bizState!=='undefined'?(bizState.clients||[]).filter(function(c){return c.status==='Active'}).length:0;
-  if(mrr>0||cl>0||bizC>0){sec('Business');
+  if(mrr>0||cl>0||bizC>0){sec('business','Business');
     if(mrr>0||cl>0){line('biz','var(--orange)','Monthly recurring revenue',m(mrr),'sb-mrr');line('biz','var(--orange)','Active clients',String(cl),'sb-clients');}
     if(bizC>0){line('cash','var(--orange)','Business current',f(alTotalBizCash('biz-current')),'sb-biz-current');line('cash','var(--orange)','Business savings',f(alTotalBizCash('biz-savings')),'sb-biz-savings');}}
+  if(secOpen)out.push('</div></div></div>');
   el.innerHTML=out.join('');
+}
+/* Which categories are folded away, kept on this device only (a per-viewer convenience, never part of the saved plan). Default: all open. Reads and writes never throw. */
+var VI_SB_KEYS=['overview','own','deposit','owe','liab','budget','business'],VI_SB_STORE='vi-sb-collapsed';
+function viSbShut(){try{var a=JSON.parse(localStorage.getItem(VI_SB_STORE)||'[]');return Array.isArray(a)?a.filter(function(k){return VI_SB_KEYS.indexOf(k)>=0}):[];}catch(e){return [];}}
+function viSbToggle(k){
+  var sec=document.querySelector('#sb-ledger .sb-lg-sec[data-sec="'+k+'"]');if(!sec)return;
+  var shut=viSbShut(),i=shut.indexOf(k);if(i>=0)shut.splice(i,1);else shut.push(k);
+  var c=shut.indexOf(k)>=0;sec.classList.toggle('is-closed',c);
+  var h=sec.querySelector('.sb-lg-h');if(h)h.setAttribute('aria-expanded',c?'false':'true');
+  try{if(shut.length)localStorage.setItem(VI_SB_STORE,JSON.stringify(shut));else localStorage.removeItem(VI_SB_STORE);}catch(e){}
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -333,7 +351,7 @@ function viFcBalances() {
   return { sav: cash + dep, inv: inv };
 }
 function viForecast(months, start) {
-  start = start || { nw: computeNetWorth(), debt: debtTotal() + alTotalLiab() };
+  start = start || { nw: computeNetWorth(), debt: debtTotal() };   // owed = the Debt tracker only (Liabilities are owned, 29 Nov 2026)
   var bal = viFcBalances(), sav0 = start.sav != null ? +start.sav : bal.sav, inv0 = start.inv != null ? +start.inv : bal.inv;
   var inc = cfTotalIn(), lines = (ovState.expenses || []).filter(function (e) { return (+e.amount || 0) > 0; });
   var hasBudget = inc > 0 || lines.length > 0, sv = 0, iv = 0, spend = 0, repay = 0;
@@ -378,6 +396,11 @@ function viFcNote(f, ahead) {
   }
   var tx = document.getElementById('nw-fc-txt'); (tx || el).textContent = t; el.hidden = !t;
 }
+/* v0.96 Daylight colour tune (owner, 29 Nov 2026: the net worth over time categories "more distinct and complimentary to the daylight mode"):
+   in Daylight the series take the net worth category colours (--nwc-* in shell/daylight.css, the same as Net worth in 3D); Night has no
+   --nwc-* tokens, so it reads the brand tokens exactly as before. */
+function nwcCss(k,tok){var v=viLight()?getComputedStyle(document.documentElement).getPropertyValue('--nwc-'+k).trim():'';return v||viCss(tok);}
+function nwcRgba(k,tok,a){var v=viLight()?getComputedStyle(document.documentElement).getPropertyValue('--nwc-'+k+'-rgb').trim():'';return v?'rgb('+v+' / '+a+')':viRgba(tok,a);}
 function drawChart() {
   var canvas = document.getElementById('nwChart');
   if (!canvas) return;
@@ -401,7 +424,7 @@ function drawChart() {
   var now = new Date();
   var curMonth = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
   var curNW = computeNetWorth();
-  var curDebt = debtTotal() + alTotalLiab();
+  var curDebt = debtTotal();   // the Debt tracker only: a Liabilities item (a car) is owned, its running costs are spending
   var curIncome = cfTotalIn();
 
   // Build data points: snapshots + current
@@ -529,7 +552,7 @@ function drawChart() {
     ctx.beginPath(); ctx.moveTo(mid, PAD.t); ctx.lineTo(mid, H-PAD.b); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = viRgba('gold',.9);
-    ctx.font = "bold 9px 'Syne',sans-serif";
+    ctx.font = "bold 9px 'Chakra Petch',sans-serif";
     ctx.textAlign = NOW_FRAC >= 1 ? 'right' : 'center';
     ctx.fillText('TODAY', NOW_FRAC >= 1 ? mid + 2 : mid, PAD.t - 4);
     var tw = ctx.measureText('TODAY').width, tx = NOW_FRAC >= 1 ? mid + 2 - tw : mid - tw / 2;
@@ -550,7 +573,7 @@ function drawChart() {
         ctx.beginPath(); ctx.moveTo(qx, PAD.t); ctx.lineTo(qx, H-PAD.b); ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = viLight() ? viCss('teal') : 'rgba(68,192,185,0.4)';
-        ctx.font = "bold 8px 'Syne',sans-serif";
+        ctx.font = "bold 8px 'Chakra Petch',sans-serif";
         ctx.textAlign = 'center';
         var qLabel = 'Q'+(Math.floor(q.getMonth()/3)+1)+' \'' +String(q.getFullYear()).slice(2);
         var qw = ctx.measureText(qLabel).width, q0 = qx - qw / 2, q1 = qx + qw / 2, tops = canvas._topLabels || [];
@@ -600,7 +623,7 @@ function drawChart() {
   // label moves below its line, so labels never overlap. canvas._msLabels keeps the plates for the tests.
   var msShown=msAll.filter(function(it){return it.m>0&&it.m>=minV&&it.m<=maxV;}).map(function(it){return{it:it,y:yp(it.m)};}).sort(function(a,b){return a.y-b.y;});
   canvas._msLabels=[];
-  ctx.save(); ctx.font="10px 'Syne',sans-serif";
+  ctx.save(); ctx.font="10px 'Chakra Petch',sans-serif";
   var LH=14, placed=[];
   msShown.forEach(function(o,i){
     var it=o.it,my=o.y,txt=it.label+' '+gbpFmt(it.m),tw=Math.ceil(ctx.measureText(txt).width),pw=tw+6;
@@ -648,10 +671,10 @@ function drawChart() {
   var showIncome = !chartState||!chartState.metrics||chartState.metrics.income;
   var showNW     = !chartState||!chartState.metrics||chartState.metrics.nw;
 
-  if (showDebt)   drawLine(ptCoords('debt'),  viRgba('red',.4), 1.5, viRgba('red',.04));
-  if (showDebt)   drawLine(ptCoords('debt'),  viCss('red'), 2);
-  if (showIncome) drawLine(ptCoords('income'),viCss('gold'), 1.8, viRgba('gold',.05));
-  if (showNW)     drawLine(ptCoords('nw'),    viCss('teal'), 2.5, viRgba('teal',.07));
+  if (showDebt)   drawLine(ptCoords('debt'),  nwcRgba('debt','red',.4), 1.5, nwcRgba('debt','red',.04));
+  if (showDebt)   drawLine(ptCoords('debt'),  nwcCss('debt','red'), 2);
+  if (showIncome) drawLine(ptCoords('income'),viLight()?nwcCss('inc','gold'):'#46FF5A', 1.8, viLight()?nwcRgba('inc','gold',.05):'rgba(70,255,90,.05)');   // income is a vibrant green in both modes (owner, 30 Nov 2026)
+  if (showNW)     drawLine(ptCoords('nw'),    nwcCss('nw','teal'), 2.5, nwcRgba('nw','teal',.07));
 
   // ── Forecast (dashed): from the Budget, see viForecast ──
   viFcNote(fc, PROJ_MO);
@@ -671,12 +694,12 @@ function drawChart() {
 
     ctx.save(); ctx.setLineDash([6,4]); ctx.globalAlpha=0.65; ctx.lineWidth=1.5;
     if (showNW) {
-      ctx.strokeStyle=viRgba('teal',.6); ctx.beginPath();
+      ctx.strokeStyle=nwcRgba('nw','teal',.6); ctx.beginPath();
       projPts_nw.forEach(function(pt,i){i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     }
     if (showDebt) {
-      ctx.strokeStyle=viRgba('red',.6); ctx.beginPath();
+      ctx.strokeStyle=nwcRgba('debt','red',.6); ctx.beginPath();
       projPts_dt.forEach(function(pt,i){i===0?ctx.moveTo(pt.x,pt.y):ctx.lineTo(pt.x,pt.y);});
       ctx.stroke();
     }
@@ -687,7 +710,7 @@ function drawChart() {
   if (showNW) {
     points.forEach(function(p,i){
       ctx.beginPath(); ctx.arc(xp(i), yp(p.nw), 4, 0, Math.PI*2);
-      ctx.fillStyle=viCss('teal'); ctx.fill();
+      ctx.fillStyle=nwcCss('nw','teal'); ctx.fill();
       ctx.strokeStyle='rgba(8,8,8,0.8)'; ctx.lineWidth=1.5; ctx.stroke();
     });
   }

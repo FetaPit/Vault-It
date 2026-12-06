@@ -27,11 +27,11 @@ ok(mj.name === 'Vault-It' && mj.description === TAG && mj.icons.some(i => i.size
     await p.addInitScript(t => { localStorage.setItem('vi-theme', t); localStorage.setItem('vi_declined_demo', 'true'); localStorage.setItem('vi_session', JSON.stringify({ email: 't@t.com', expiry: Date.now() + 1e10 })); localStorage.setItem('vi_user', JSON.stringify({ name: 'T', email: 't@t.com' })); }, theme);
     await p.goto(require('./lib/vi').FILE_URL); await p.waitForTimeout(1500); await p.addStyleTag({ content: '#welcome-overlay,#login-overlay{display:none!important}' });
     const h = await p.evaluate(() => { const wm = document.querySelector('#topnav .wm'), fca = document.querySelector('.vi-fca'), vis = e => !!e && e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
-      const night = document.querySelector('.vi-mark-night'), day = document.querySelector('.vi-mark-day');
+      const night = document.querySelector('#topnav .vi-mark-night'), day = document.querySelector('#topnav .vi-mark-day');
       return { wm: vis(wm) && !!wm.querySelector('.dot') && wm.textContent === 'VaultIt', fca: vis(fca), mark: (getComputedStyle(night).display !== 'none') !== (getComputedStyle(day).display !== 'none'), dayMark: getComputedStyle(day).display !== 'none', spin: getComputedStyle(document.querySelector('.vi-mark')).animationName };
     });
     ok(h.wm, theme + ': header shows the brick wordmark');
-    ok(h.mark && h.dayMark === false && h.spin === 'none', theme + ': header mark is the Night variant (the header bar is dark in Daylight too since v0.9.1 round 2, R26), still');
+    ok(h.mark && h.dayMark === (theme === 'light') && h.spin === 'none', theme + ': header mark matches the bar (Daylight has its own light header and day mark, owner 30 Nov 2026; Night the night mark), still');
     ok(h.fca, theme + ': FCA line visible in the footer');
   }
   ok(errs.length === 0, 'no page errors ' + errs.join('|'));

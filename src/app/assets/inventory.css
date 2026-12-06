@@ -19,7 +19,7 @@
 .cr-tile{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"tk tk" "pr pr" "ins ins" "va pl" "x x";gap:10px 12px;padding:18px 14px 14px;min-width:0;border:1px solid rgb(var(--teal-rgb) / .2);border-radius:12px;background:rgb(var(--panel-rgb) / .9)}
 .cr-tile .c-tk{grid-area:tk;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .cr-tile .stk-tkb{flex:none;width:100%}
-.cr-tile .stk-tk{justify-content:center;font:800 1.15rem 'Syne',sans-serif}
+.cr-tile .stk-tk{justify-content:center;font:800 1.15rem 'Chakra Petch',sans-serif}
 .cr-tile .stk-nm{white-space:normal;font-family:'Share Tech Mono',monospace}
 .cr-tile .stk-hl{border-radius:50%;background:rgb(var(--ink-rgb) / .06);box-shadow:0 0 0 2px rgb(var(--teal-rgb) / .45),0 0 20px -4px rgb(var(--teal-rgb) / .6)}
 .cr-tile .stk-hl img{padding:0}
@@ -64,7 +64,7 @@
 .inv-modal{position:fixed;inset:0;z-index:9000;background:rgb(var(--panel-rgb) / .94);display:flex;align-items:center;justify-content:center;padding:14px;outline:none}
 .inv-card{width:min(900px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid rgb(var(--blue-rgb) / .3);border-radius:14px;padding:14px;overflow:auto}
 .inv-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.inv-t{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;color:var(--tx)}
+.inv-t{font-family:'Chakra Petch',sans-serif;font-size:.9rem;font-weight:800;color:var(--tx)}
 .inv-s{font-family:'Share Tech Mono',monospace;font-size:max(.55rem,var(--vi-fs-1));color:var(--t2);margin-top:2px}
 /* F2 (R18): while the item 3D viewer is open, decorative animations behind it hold still, so they do not restyle the page every frame */
 body.i3d-open :not(#i3d-modal,#i3d-modal *){animation-play-state:paused!important}
@@ -88,8 +88,17 @@ body.i3d-open :not(#i3d-modal,#i3d-modal *){animation-play-state:paused!importan
 .inv-hint{font-size:max(.52rem,var(--vi-fs-1));color:var(--t2);line-height:1.5}
 .i3d-stage{touch-action:none}
 .i3d-stage canvas.i3d-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
-.wi-img-area .i3d-live{position:absolute;inset:0;z-index:2}.wi-img-area .i3d-live canvas{width:100%!important;height:100%!important;cursor:grab;display:block;touch-action:pan-y}
+.wi-img-area .i3d-live{position:absolute;inset:0;z-index:2}.wi-img-area .i3d-live canvas{width:100%!important;height:100%!important;cursor:grab;display:block;touch-action:none}
 .wi-img-area img.i3d-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;cursor:zoom-in}
+/* v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the House Builder's stage token behind a transparent canvas,
+   its scan lines (nw3d.css), camera pill and caption (daylight.css, the hb-brand rules); the Night stage in both themes, as the House Builder */
+html .inv-stage.i3d-stage,html .wi-img-area .i3d-live{background-color:#080808;background-image:var(--stage-bg)}
+.i3d-stage .i3d-cap{position:absolute;top:12px;bottom:auto!important;pointer-events:none}
+/* the tile's orbit pill is a button (v0.96): a tap turns the model, the next one pauses it; a 44 px hit area round the small pill */
+.wi-img-area .i3d-badge{pointer-events:auto;cursor:pointer;z-index:3;appearance:none;-webkit-appearance:none;margin:0;text-transform:none}
+.wi-img-area .i3d-badge::after{content:"";position:absolute;inset:-12px -6px -12px -6px}
+.wi-img-area .i3d-badge[aria-pressed="true"]{background:rgb(var(--green-rgb) / .34)!important;border-color:var(--green)!important}
+.wi-img-area .i3d-badge:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .i3d-badge{font-size:10px!important;display:inline-flex;align-items:center;gap:4px;border-color:rgb(var(--green-rgb) / .6)!important;background:rgb(var(--green-rgb) / .18)!important;color:var(--green)!important}
 .wi-img-area .i3d-badge{max-width:calc(100% - 62px);line-height:1.25}   /* R17: clear of the expand and remove buttons top right (it wraps on a narrow phone tile) */
 .i3d-btn{font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));font-weight:700;color:var(--green)}
@@ -129,6 +138,21 @@ body.i3d-open :not(#i3d-modal,#i3d-modal *){animation-play-state:paused!importan
 .inv-tb button:disabled{opacity:.25;cursor:default}
 .inv-tb button:hover:not(:disabled){color:var(--blue)}
 .inv-add{flex:0 0 74px;height:74px;border-radius:8px;border:1px dashed rgb(var(--blue-rgb) / .5);color:#9bd0ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:1.1rem;cursor:pointer;text-align:center}
-.inv-add span{font-family:'Syne',sans-serif;font-size:max(.42rem,var(--vi-fs-1));font-weight:700}
+.inv-add span{font-family:'Chakra Petch',sans-serif;font-size:max(.42rem,var(--vi-fs-1));font-weight:700}
 .inv-add:hover{background:rgb(var(--blue-rgb) / .1)}
+/* batch C (owner, 1 Dec 2026): Wealth inventory and Liabilities tiles in one shape. Expand bottom right in the House Builder's circular style and icon, bigger; the
+   photo / search / icon / 3D tools always on show under the viewport; the red X stays top right. */
+.wi-img-area .inv-exp{top:auto;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;border:1px solid rgb(var(--teal-rgb) / .4);background:rgb(var(--panel-rgb) / .82);color:var(--teal);font-size:0;display:grid;place-items:center;padding:0}
+.wi-img-area .inv-exp .vi-ic{width:21px;height:21px;--vi-sw:1.4}
+.wi-img-area .inv-exp:hover,.wi-img-area .inv-exp:focus-visible{border-color:var(--teal);background:rgb(var(--teal-rgb) / .22)}
+.wi-img-area .inv-exp:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.wi-tools{display:flex;gap:4px;padding:6px 6px 2px;justify-content:center}
+.wi-tool{flex:1 1 0;min-width:0;min-height:44px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border-radius:8px;border:1px solid rgb(var(--teal-rgb) / .35);background:rgb(var(--teal-rgb) / .1);color:var(--teal);cursor:pointer;font:700 12px 'Share Tech Mono',monospace}
+.wi-tool .vi-ic{width:18px;height:18px;--vi-sw:1.4}
+.wi-tool:hover,.wi-tool:focus-visible{background:rgb(var(--teal-rgb) / .22);border-color:var(--teal)}
+.wi-tool:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.wi-tool.i3d-btn{color:var(--teal)}
+.wi-tile .wi-img-area .iso-cap{display:none}   /* no name label in the viewport: the name and the price are on the tile (owner, 1 Dec 2026, batch C; the viewport shows the picture only) */
+.wi-tile{container-type:inline-size}
+@container (max-width:215px){.wi-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.wi-tool{min-width:44px}}   /* four 44 px buttons do not fit a narrow tile: two by two, every one 44 x 44 or more */
 </style>

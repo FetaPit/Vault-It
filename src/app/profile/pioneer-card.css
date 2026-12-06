@@ -1,193 +1,119 @@
-/* ── PIONEER CARD (holographic) ── */
-@keyframes holo-cycle {
-  0%   { background-position: 0% 50%;   filter: hue-rotate(0deg)   brightness(1.05); }
-  50%  { background-position: 100% 50%; filter: hue-rotate(200deg) brightness(1.15); }
-  100% { background-position: 0% 50%;   filter: hue-rotate(360deg) brightness(1.05); }
-}
-@keyframes holo-glow {
-  0%,100%{ box-shadow: 0 0 14px 3px rgb(var(--teal-rgb) / .5), 0 0 32px 6px rgb(var(--teal-rgb) / .15); }
-  25%    { box-shadow: 0 0 14px 3px rgba(240,100,200,.5), 0 0 32px 6px rgba(240,100,200,.15); }
-  50%    { box-shadow: 0 0 14px 3px rgba(120,120,255,.5), 0 0 32px 6px rgba(120,120,255,.15); }
-  75%    { box-shadow: 0 0 14px 3px rgb(var(--brass-rgb) / .6),  0 0 32px 6px rgb(var(--brass-rgb) / .18); }
-}
-@keyframes holo-sheen {
-  0%   { background-position: -200% 50%; }
-  100% { background-position:  200% 50%; }
-}
-@keyframes holo-foil {
-  0%   { background-position: 0% 0%;   opacity:.7; }
-  50%  { background-position: 100% 100%; opacity:1; }
-  100% { background-position: 0% 0%;   opacity:.7; }
-}
+/* ── PIONEER CARD (the profile card; v0.96 redesign, option C: a licence for the tier with the wall of the 20 Wealth Roadmap levels) ── */
+/* Markup: renderPioneerCard() / viCardHtml() in profile/export-profile.js. Tier colours: --tc text and labels, --ta fills and rims, --tl the light stop.
+   Night uses the medal colours, Daylight darker values; everything else is theme tokens. Landscape from 420 px wide, the compact side bar card below. */
 @keyframes card-num-pulse {
   0%,100%{ opacity:.9; text-shadow:0 0 8px rgb(var(--brass-rgb) / .4); }
   50%    { opacity:1;  text-shadow:0 0 18px rgb(var(--brass-rgb) / .9),0 0 4px rgb(var(--brass-rgb) / .5); }
 }
-.pioneer-card-wrap {
-  padding: 2px;
-  border-radius: 13px;
-  background: linear-gradient(135deg,var(--teal),var(--brass),#e040fb,#4488ff,var(--green),var(--teal));
-  background-size: 400% 400%;
-  animation: holo-cycle 6s ease infinite, holo-glow 6s ease infinite;
-  margin-top: 12px;
-  position: relative;
+@keyframes vc-foil{to{background-position:100% 0}}
+@keyframes vc-sweep{from{background-position:130% 0}to{background-position:-30% 0}}
+@keyframes vc-lay{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 12px 1px var(--ta)}}
+#sb-pioneer-card{container:vcard / inline-size;padding-top:30px}   /* room for the edit pencil above the card (a margin would collapse through and take the pencil down with it) */
+.vc{--tc:#44C0B9;--ta:#44C0B9;--tl:#A9ECE8;--vc-sheen:rgba(255,255,255,.07);
+  background:linear-gradient(115deg,var(--ta) 0%,#44C0B9 18%,#C9A84C 36%,#E040FB 56%,#4488FF 76%,var(--ta) 100%);background-size:300% 100%;background-position:35% 0;
+  width:100%;max-width:480px;padding:1.5px;border-radius:18px;box-shadow:var(--glow);box-sizing:border-box;font-family:var(--font-body);text-align:left}
+.vc[data-tier=pioneer]{--tc:#B9A2E0;--ta:#9B7EC8;--tl:#D9C9F2}
+.vc[data-tier=lifetime]{--tc:#E8C56A;--ta:#C9A84C;--tl:#F3E2A8}
+[data-theme="light"] .vc{--tc:#185550;--ta:#007F7B;--tl:#7FD0CB;--vc-sheen:rgba(255,255,255,.55)}
+[data-theme="light"] .vc[data-tier=pioneer]{--tc:#583F81;--ta:#7B5CAD;--tl:#C9B6E8}
+[data-theme="light"] .vc[data-tier=lifetime]{--tc:#5B4A19;--ta:#B8902E;--tl:#F0D878}
+.vc *{box-sizing:border-box}
+.vc-face{position:relative;border-radius:16.5px;background:var(--scan) 0 0/var(--scan-size),var(--surf);background-color:var(--surf);padding:26px 30px 22px;overflow:hidden;isolation:isolate;color:var(--text)}
+.vc-face::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 70% at 92% 14%,color-mix(in srgb,var(--ta) 22%,transparent),transparent 70%);pointer-events:none}
+.vc-face::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 38%,var(--vc-sheen) 50%,transparent 62%) 40% 0/250% 100%;pointer-events:none}
+/* motion only while the card is on screen (viCardWatch) and only when motion is welcome; the browser pauses it in a hidden tab */
+@media (prefers-reduced-motion:no-preference){
+  .vc.is-on{animation:vc-foil 9s linear infinite alternate}
+  .vc.is-on .vc-face::after{animation:vc-sweep 7s ease-in-out infinite}
+  .vc.is-on .vc-wall i.cur{animation:vc-lay 2.8s ease-in-out infinite}
 }
-.pioneer-card {
-  background: linear-gradient(170deg,var(--panel) 0%,var(--panel) 40%,var(--panel) 100%);
-  border-radius: 11px;
-  padding: 0;
-  position: relative;
-  overflow: hidden;
+.vc-cb{position:absolute;width:10px;height:10px;border:0 solid var(--ta);opacity:.6;pointer-events:none}
+.vc-cb.tl{top:9px;left:9px;border-width:1.5px 0 0 1.5px}.vc-cb.tr{top:9px;right:9px;border-width:1.5px 1.5px 0 0}
+.vc-cb.bl{bottom:9px;left:9px;border-width:0 0 1.5px 1.5px}.vc-cb.br{bottom:9px;right:9px;border-width:0 1.5px 1.5px 0}
+.vc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.vc-brand{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:1;min-width:0}
+.vc .wm{font-size:21px;line-height:1}
+.vc-tier{font:11px/1.2 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--tc);white-space:nowrap}
+.vc-medal{display:block;flex:none;height:auto;aspect-ratio:1}
+.vc-medal-sm{display:none;width:48px}
+.vc-medal-lg{width:108px}
+.vc-face .vc-medal{filter:drop-shadow(0 0 10px color-mix(in srgb,var(--ta) 45%,transparent))}
+[data-theme="light"] .vc-face .vc-medal{filter:drop-shadow(0 4px 6px rgba(0,60,58,.25))}
+.vc-main{display:grid;grid-template-columns:72px minmax(0,1fr) 108px;gap:22px;align-items:center}
+.vc-main.no-medal{grid-template-columns:72px minmax(0,1fr)}
+.vc-av{width:72px;height:72px;flex:none;border-radius:6px;border:1.5px solid var(--ta);background:linear-gradient(135deg,var(--panel2),var(--track));display:grid;place-items:center;overflow:hidden}
+.vc-av span{font:700 26px/1 var(--font-display);color:var(--tc);letter-spacing:.04em}
+.vc-av img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.vc-id{min-width:0}
+.vc-name{font:700 22px/1.15 var(--font-display);margin:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc-lvrow{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;min-width:0}
+.vc-pill{font:300 12px/1 var(--font-display);letter-spacing:.12em;padding:4px 9px 3px;border:1px solid var(--ta);border-radius:999px;color:var(--tc);white-space:nowrap}
+.vc-lvname{font:700 14px/1.2 var(--font-display);color:var(--tc)}
+.vc-xp{font:11px/1.45 var(--font-mono);color:var(--muted);letter-spacing:.04em;margin-top:10px}
+.vc-nb{white-space:nowrap}
+.vc-lower{display:flex;gap:28px;align-items:center;margin-top:24px}
+/* the wall: 5 courses of 4 bricks, 43 x 18 with a 3 px gap (36 x 15 in the side bar) */
+.vc-wall{--bw:43px;--bh:18px;--bgap:3px;display:flex;flex-direction:column;gap:var(--bgap);flex:none}
+.vc-course{display:flex;gap:var(--bgap)}
+.vc-course.odd{margin-left:calc(var(--bw) / 2 + var(--bgap) / 2)}
+.vc-wall i{display:block;width:var(--bw);height:var(--bh);border-radius:2.5px;background:var(--track);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line2) 70%,transparent)}
+.vc-wall i.on{background:linear-gradient(180deg,color-mix(in srgb,var(--tl) 55%,var(--ta)),var(--ta));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.vc-wall i.next{background:linear-gradient(90deg,color-mix(in srgb,var(--ta) 75%,transparent) var(--p),transparent var(--p));box-shadow:inset 0 0 0 1px var(--ta)}
+.vc-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.vc-lvof{font:11px/1.3 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.vc-arch{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.vc-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 10px 4px 8px;border:1px solid;font:11px/1.2 var(--font-mono);letter-spacing:.02em;white-space:nowrap;
+  clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px))}
+.vc-chip>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.vc-chip .vi-ic{--vi-sw:1.5;width:14px;height:14px}
+.vc-chip.save{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:color-mix(in srgb,var(--gold) 9%,transparent)}
+.vc-chip.spend{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:color-mix(in srgb,var(--teal) 9%,transparent)}
+.vc-chip.ask{color:var(--muted);border-style:dashed;border-color:var(--line2);background:transparent;cursor:pointer;min-height:26px;clip-path:none;border-radius:2px}
+.vc-chip.ask:hover,.vc-chip.ask:focus-visible{color:var(--text);border-color:var(--teal)}
+.vc-chip.ask:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.vc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line2)}
+.vc-num,.vc-numin{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
+.vc-numlbl{font:11px/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.vc-numval{font:700 24px/1 var(--font-fig);color:var(--text);letter-spacing:.02em;white-space:nowrap;text-shadow:none}
+.vc[data-tier=lifetime] .vc-numval{color:var(--tc)}
+.vc-adopt{display:flex;flex-direction:column;gap:4px}
+.vc-adoptval{font:13px/1 var(--font-mono);letter-spacing:.1em;color:var(--muted)}
+/* the compact card, for the side bar and anything narrower than 420 px */
+@container vcard (max-width:419px){
+  .vc-face{padding:18px 18px 16px}
+  .vc-cb.tl{top:7px;left:7px}.vc-cb.tr{top:7px;right:7px}.vc-cb.bl{bottom:7px;left:7px}.vc-cb.br{bottom:7px;right:7px}
+  .vc-top{margin-bottom:16px}
+  .vc-brand{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px}
+  .vc .wm{font-size:17px}
+  .vc-tier{letter-spacing:.12em}
+  .vc-medal-sm{display:block}
+  .vc-medal-lg{display:none}
+  .vc-main,.vc-main.no-medal{grid-template-columns:52px minmax(0,1fr);gap:6px 12px}
+  .vc-id{display:contents}
+  .vc-av{grid-row:1 / 3;width:52px;height:52px}
+  .vc-av span{font-size:18px}
+  .vc-name{grid-column:2;align-self:end;font-size:17px}
+  .vc-lvrow{grid-column:2;align-self:start;margin-top:0;gap:6px}
+  .vc-xp{grid-column:1 / -1;margin-top:8px}
+  .vc-lower{flex-direction:column;align-items:stretch;gap:12px;margin-top:18px}
+  .vc-wall{--bw:36px;--bh:15px;align-self:center}
+  .vc-side{gap:10px}
+  .vc-foot{margin-top:18px;padding-top:12px}
+  .vc-numval{font-size:19px}
+  .vc-numlbl{letter-spacing:.12em}
 }
-/* Holographic foil rainbow overlay */
-.pioneer-card::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(
-    105deg,
-    rgb(var(--teal-rgb) / .0) 0%,
-    rgb(var(--teal-rgb) / .05) 15%,
-    rgb(var(--brass-rgb) / .07) 25%,
-    rgba(224,64,251,.05) 38%,
-    rgba(68,136,255,.06) 50%,
-    rgb(var(--green-rgb) / .05) 62%,
-    rgb(var(--teal-rgb) / .04) 75%,
-    rgb(var(--teal-rgb) / .0) 100%
-  );
-  background-size: 300% 300%;
-  animation: holo-foil 7s ease infinite;
-  pointer-events: none; z-index: 2; border-radius: 11px;
-}
-/* Scanline texture */
-.pioneer-card::after {
-  content: '';
-  position: absolute; inset: 0;
-  background: repeating-linear-gradient(
-    0deg, transparent, transparent 2px,
-    rgb(var(--teal-rgb) / .018) 2px, rgb(var(--teal-rgb) / .018) 3px
-  );
-  pointer-events: none; z-index: 1; border-radius: 11px;
-}
-/* ── Header band ── */
-.pc-header {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 10px 5px;
-  border-bottom: 1px solid rgb(var(--brass-rgb) / .18);
-  position: relative; z-index: 3;
-  background: linear-gradient(90deg,rgb(var(--panel-rgb) / .95),rgb(var(--panel-rgb) / .95));
-}
-.pc-logo {
-  font-family: 'Syne', sans-serif; font-size: max(.48rem,var(--vi-fs-0)); font-weight: 900;
-  letter-spacing: .22em; text-transform: uppercase;
-  background: linear-gradient(90deg,#b8902e,#f0d878,var(--brass));
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.pc-rarity {
-  display: flex; align-items: center; gap: 4px;
-}
-.pc-rarity-stars { font-size: max(.52rem,var(--vi-fs-1)); letter-spacing: 1px; }
-.pc-rarity-label {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.32rem,var(--vi-fs-1));
-  letter-spacing: .18em; color: var(--go); opacity: .7;
-}
-/* ── Body ── */
-.pc-body {
-  padding: 9px 10px 7px;
-  display: flex; gap: 9px; align-items: flex-start;
-  position: relative; z-index: 3;
-}
-.pc-avatar-wrap {
-  flex-shrink: 0;
-  padding: 2px; border-radius: 7px;
-  background: linear-gradient(135deg,#b8902e,#f0d878,var(--brass),#b8902e);
-  background-size: 200% 200%;
-  animation: holo-cycle 4s ease infinite;
-  box-shadow: 0 0 10px rgb(var(--brass-rgb) / .4);
-}
-.pc-avatar-inner {
-  width: 52px; height: 52px; border-radius: 5px;
-  overflow: hidden; background: var(--panel);
-  display: flex; align-items: center; justify-content: center;
-}
-.pc-avatar-inner img { width:100%; height:100%; object-fit:cover; object-position:50% 0%; display:block; }
-.pc-info { flex: 1; min-width: 0; }
-.pc-name {
-  font-family: 'Syne', sans-serif; font-weight: 800; font-size: max(.62rem,var(--vi-fs-2));
-  color: #fff; line-height: 1.1; margin-bottom: 3px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.pc-level-row {
-  display: flex; align-items: center; gap: 5px; margin-bottom: 5px;
-}
-.pc-level-badge {
-  font-family: 'Syne', sans-serif; font-size: max(.34rem,var(--vi-fs-0)); font-weight: 800;
-  letter-spacing: .12em; padding: 2px 6px; border-radius: 3px;
-  text-transform: uppercase;
-}
-.pc-xp-label {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.38rem,var(--vi-fs-1)); color: var(--t2);
-}
-.pc-xp-track {
-  height: 4px; background: rgb(var(--ink-rgb) / .07); border-radius: 2px;
-  overflow: hidden; margin-bottom: 3px;
-}
-.pc-xp-fill {
-  height: 100%; border-radius: 2px;
-  background: linear-gradient(90deg,var(--teal),var(--brass));
-  transition: width .5s ease;
-}
-.pc-xp-meta {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.33rem,var(--vi-fs-1));
-  color: rgb(var(--teal-rgb) / .55); text-align: right;
-}
-/* ── Archetypes row ── */
-.pc-archetypes {
-  display: flex; gap: 4px; padding: 5px 10px 5px;
-  border-top: 1px solid rgb(var(--teal-rgb) / .08);
-  position: relative; z-index: 3; flex-wrap: wrap;
-}
-.pc-archetype {
-  display: inline-block; padding: 2px 7px;
-  background: rgb(var(--teal-rgb) / .07);
-  border: 1px solid rgb(var(--teal-rgb) / .18);
-  font-family: 'Share Tech Mono', monospace; font-size: max(.35rem,var(--vi-fs-1));
-  color: var(--em);
-  clip-path: polygon(0 0,calc(100% - 3px) 0,100% 3px,100% 100%,3px 100%,0 calc(100% - 3px));
-}
-.pc-archetype.gold {
-  background: rgb(var(--brass-rgb) / .07); border-color: rgb(var(--brass-rgb) / .25); color: var(--go);
-}
-/* ── Job / dream ── */
-.pc-roles {
-  padding: 4px 10px 5px;
-  position: relative; z-index: 3;
-  border-top: 1px solid rgb(var(--ink-rgb) / .04);
-}
-/* ── Adoption number footer ── */
-.pc-footer {
-  border-top: 1px solid rgb(var(--brass-rgb) / .2);
-  padding: 7px 10px 8px;
-  position: relative; z-index: 3;
-  background: linear-gradient(90deg,rgb(var(--panel-rgb) / .9),rgb(var(--panel-rgb) / .9));
-  display: flex; align-items: center; justify-content: space-between;
-}
-.pc-adoption-num {
-  font-family: 'Syne', sans-serif; font-weight: 900;
-  font-size: .95rem; letter-spacing: .06em;
-  color: #fff; line-height: 1;
-  animation: card-num-pulse 3s ease-in-out infinite;
-}
-.pc-adoption-denom {
-  font-size: max(.5rem,var(--vi-fs-1)); color: rgb(var(--brass-rgb) / .55); font-weight: 400;
-}
-.pc-footer-meta {
-  font-family: 'Share Tech Mono', monospace; font-size: max(.33rem,var(--vi-fs-1));
-  color: rgb(var(--ink-rgb) / .25); letter-spacing: .12em; text-align: right; line-height: 1.6;
-}
+.vc-empty{text-align:center;padding:10px 0;font:max(10.5px,var(--vi-fs-1)) var(--font-mono);color:var(--muted);letter-spacing:.06em}
+/* Share my card (Lifetime accounts only) */
+.pc-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;max-width:480px;min-height:40px;margin-top:10px;cursor:pointer;
+  border:1px solid var(--teal-deep);border-radius:8px;background:var(--btn1);color:#fff;font:700 13px var(--font-display);letter-spacing:.04em;padding:8px 12px}
+.pc-share .vi-ic{--vi-sw:1.5;width:16px;height:16px}
+.pc-share:hover{filter:brightness(1.1)}
+.pc-share:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion: reduce) { .pc-share { transition: none; animation: none; } }
 /* sidebar profile select/input styling */
 .sb-select {
   width: 100%; background: var(--c3); border: 1px solid var(--bd);
-  color: var(--t2); font-family: 'Syne', sans-serif; font-size: max(.55rem,var(--vi-fs-1));
+  color: var(--t2); font-family: 'Chakra Petch', sans-serif; font-size: max(.55rem,var(--vi-fs-1));
   padding: 5px 7px; outline: none; cursor: pointer;
   clip-path: polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));
   -webkit-appearance: none; appearance: none;
@@ -197,7 +123,7 @@
 }
 .sb-select:focus { border-color: var(--em); }
 .sb-field-lbl {
-  display: block; font-family: 'Syne', sans-serif; font-size: max(.4rem,var(--vi-fs-0));
+  display: block; font-family: 'Chakra Petch', sans-serif; font-size: max(.4rem,var(--vi-fs-0));
   font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
   color: var(--t3); margin-bottom: 3px;
 }

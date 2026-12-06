@@ -40,6 +40,18 @@
 .vp-guide-tab:hover,.vp-guide-tab:active{background:rgb(var(--teal-rgb) / .14)}
 .vp-guide-tab svg{transition:opacity .15s;opacity:.45}
 .vp-guide-tab:hover svg,.vp-guide.open .vp-guide-tab svg{opacity:.85}
+/* v0.96 (owner, 30 Nov 2026: "a better icon than the burger bar ... it needs to be rotated so the curved edges are facing towards the viewport and the
+   flat edge towards the edge ... add an arrow as well, and then in the top of the bar add an information symbol, small one"): flat against the
+   viewport's left edge, rounded toward the scene, a small info mark at the top and an arrow that turns back once the guide is open */
+.vp-guide-tab{position:relative;width:22px;border-radius:0 8px 8px 0;border-left:none;justify-content:flex-start;gap:9px;padding:7px 0 12px;color:var(--teal);min-height:56px}
+.vp-guide-tab svg{opacity:.8}
+.vp-guide-tab:hover svg,.vp-guide-tab:focus-visible svg,.vp-guide.open .vp-guide-tab svg{opacity:1}
+.vp-guide-tab:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.vp-guide-tab::before{content:"";position:absolute;inset:-6px -16px -6px 0}   /* a 44 px wide tap area round the slim tab */
+.vp-gt-arrow{transition:transform .2s}
+.vp-guide.open .vp-gt-arrow{transform:scaleX(-1)}
+.vp-guide.open .vp-guide-tab{border-radius:0}
+@media(prefers-reduced-motion:reduce){.vp-gt-arrow{transition:none}}
 .vp-guide-panel{width:0;overflow:hidden;transition:width .24s cubic-bezier(.4,0,.2,1);background:rgb(var(--panel-rgb) / .9);border:1px solid rgb(var(--teal-rgb) / .2);border-left:none;border-radius:0 6px 6px 0;backdrop-filter:blur(12px)}
 .vp-guide.open .vp-guide-panel{width:108px}
 .vp-gi{width:108px;padding:9px 10px 10px 9px;display:flex;flex-direction:column;gap:0}
@@ -271,3 +283,7 @@
   border-top: none;
 }
 
+/* the guide's words read at AA (Pedro, second phone check: the description at .42 was 2.1:1 in Daylight): heading and text at full teal, Night and Daylight */
+.vp-guide .vp-gi-hd{color:var(--teal)}
+.vp-guide .vp-gi-lbl{color:rgb(var(--ink-rgb) / .78)}
+.vp-guide .vp-gi-lbl b{color:var(--teal)}

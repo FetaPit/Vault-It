@@ -47,7 +47,7 @@ function _loadEthers() {
   return new Promise(function(resolve, reject) {
     if (window.ethers) { resolve(window.ethers); return; }
     var s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js';
+    s.src = 'https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js'; viSriSet(s, s.src);
     s.onload = function() { resolve(window.ethers); };
     s.onerror = function() { reject(new Error('ethers.js failed to load')); };
     document.head.appendChild(s);
@@ -149,13 +149,25 @@ async function mintOnShibarium() {
 }
 
 // ── Network opt-in toggle ─────────────────────────────────────
-function toggleNetworkOptIn() {
-  var current = localStorage.getItem('vi_network_optin') === 'true';
-  var next = !current;
-  localStorage.setItem('vi_network_optin', next ? 'true' : 'false');
-  _renderNetworkToggle(next);
-  showToast(next ? 'You\'re now visible on the Vault Network' : 'Network profile hidden');
-  _syncNetworkOptIn(next);
+// The founder directory (migration 018, src/app/network/own-db.js): opting in writes this account's own card (first name, archetype, level) to
+// Vault-It's database; opting out deletes it. If the server cannot be reached the switch stays as it was, so the screen never says "private"
+// while a card is still showing.
+var _nwOptBusy = false;
+function _nwOptedIn() { return localStorage.getItem('vi_network_optin') === 'true' && !!_supaUser && localStorage.getItem('vi_network_optin_uid') === _supaUser.id; }   // the choice belongs to the account that made it, not to the device
+async function toggleNetworkOptIn() {
+  if (_nwOptBusy) return;
+  if (!_supaUser || !_supaUser.id) { showToast('Sign in to join the founder directory'); return; }
+  var next = !_nwOptedIn();
+  if (next && !_viDirCard().first_name) { showToast('Add your name in your profile first. The directory shows your first name.'); return; }
+  _nwOptBusy = true;
+  try {
+    var r = next ? await viDirectoryPublish() : await viDirectoryRemove();
+    if (r.err) { showToast('Could not update the directory just now. Try again.'); return; }
+    localStorage.setItem('vi_network_optin', next ? 'true' : 'false'); localStorage.setItem('vi_network_optin_uid', _supaUser.id);
+    _renderNetworkToggle(next);
+    showToast(next ? (r.missing ? 'You\'re on the list. Your card shows when the directory opens' : 'You\'re now in the founder directory') : 'You\'re out of the founder directory');
+    loadCommunityProfiles();
+  } finally { _nwOptBusy = false; }
 }
 
 function _renderNetworkToggle(on) {
@@ -164,91 +176,33 @@ function _renderNetworkToggle(on) {
   var msg = document.getElementById('nw-optin-msg');
   if (toggle) toggle.style.background = on ? 'var(--em)' : 'var(--c3)';
   if (thumb) { thumb.style.left = on ? '22px' : '2px'; thumb.style.background = on ? '#000' : 'var(--t3)'; }
-  if (msg) msg.textContent = on ? 'Your profile is visible to fellow founders on the Vault Network.' : 'Network opt-in is off. Your profile is private.';
-}
-
-function _syncNetworkOptIn(on) {
-  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}'); } catch(e) {}
-  if (!u.email) return;
-  var token = localStorage.getItem('notion_token') || '';
-  if (!token) return;
-  var dbId = localStorage.getItem('vi_notion_db_id') || '';
-  if (!dbId) return;
-  var pageId = localStorage.getItem('vi_notion_page_id') || '';
-  if (!pageId) return;
-  var body = { properties: { 'Network Opt-In': { checkbox: on } } };
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/pages/' + pageId), {
-    method: 'PATCH',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' },
-    body: JSON.stringify(body)
-  }).catch(function() {});
+  if (msg) msg.textContent = on ? 'Fellow founders can see your first name, archetype and level. Nothing else.' : 'Network opt-in is off. Your profile is private.';
 }
 
 // ── Community profile grid ────────────────────────────────────
-function loadCommunityProfiles() {
+function _nwEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var _NW_GRID_EMPTY = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">The founder directory is coming soon.</div>';
+async function loadCommunityProfiles() {   // founders who opted in: first name, archetype and level, from vi_directory() in Vault-It's own database
   var grid = document.getElementById('nw-community-grid');
   if (!grid) return;
-  var token = localStorage.getItem('notion_token') || '';
-  var dbId = localStorage.getItem('vi_notion_db_id') || '';
-  if (!token || !dbId) {
-    grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Connect Notion in Settings → Connections to see the live grid.</div>';
-    return;
-  }
-  grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Loading founders…</div>';
-  fetch('https://corsproxy.io/?' + encodeURIComponent('https://api.notion.com/v1/databases/' + dbId + '/query'), {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', 'Notion-Version': '2022-06-28' },
-    body: JSON.stringify({ filter: { property: 'Network Opt-In', checkbox: { equals: true } }, page_size: 33 })
-  })
-  .then(function(r) { return r.json(); })
-  .then(function(data) {
-    var pages = (data.results || []);
-    if (!pages.length) {
-      grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">No founders have opted in yet. Be the first!</div>';
-      return;
-    }
-    var html = '<div class="nw-profile-grid">';
-    pages.forEach(function(p, i) {
-      var props = p.properties || {};
-      var nameArr = (props['Name'] && props['Name'].title) || [];
-      var name = nameArr.length ? (nameArr[0].plain_text || 'Pioneer') : 'Pioneer';
-      var initials = name.split(' ').slice(0,2).map(function(w){return w[0]||'';}).join('').toUpperCase() || '?';
-      var numProp = props['Adoption Number'];
-      var num = numProp ? (numProp.number || (i+1)) : (i+1);
-      html += '<div class="nw-profile-chip" onclick="openNetworkProfile(\'' + name.replace(/'/g,'') + '\',' + num + ')">'
-        + '<div class="nw-pc-avatar">' + initials + '</div>'
-        + '<div class="nw-pc-name">' + name + '</div>'
-        + '<div class="nw-pc-num">#' + num + '</div>'
-        + '</div>';
-    });
-    html += '</div>';
-    grid.innerHTML = html;
-  })
-  .catch(function() {
-    grid.innerHTML = '<div style="font-size:max(.48rem,var(--vi-fs-1));color:var(--t3);text-align:center;padding:20px 0">Could not load profiles. Check your Notion token in Settings.</div>';
-  });
+  var rows = await viDirectoryRead();
+  grid = document.getElementById('nw-community-grid'); if (!grid) return;
+  if (!rows || !rows.length) { grid.innerHTML = _NW_GRID_EMPTY; return; }
+  grid.innerHTML = '<div class="nw-profile-grid">' + rows.slice(0, 200).map(function (r) {
+    var name = String(r.first_name || '').slice(0, 40), lv = Math.max(1, Math.min(99, parseInt(r.level, 10) || 1));
+    return '<div class="nw-profile-chip"><div class="nw-pc-avatar" aria-hidden="true">' + _nwEsc(name.charAt(0).toUpperCase() || '?') + '</div>'
+      + '<div class="nw-pc-name">' + _nwEsc(name) + '</div>'
+      + (r.archetype ? '<div style="font-size:max(.44rem,var(--vi-fs-1));color:var(--t2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + _nwEsc(String(r.archetype).slice(0, 40)) + '</div>' : '')
+      + '<div class="nw-pc-num">Level ' + lv + '</div></div>';
+  }).join('') + '</div>';
 }
 
-function openNetworkProfile(name, num) {
-  showToast('Direct collaboration features coming in v0.8: ' + name + ' #' + num);
-}
-
-// ── Share profile URL ─────────────────────────────────────────
-function shareNetworkProfile() {
-  var u = {}; try { u = JSON.parse(localStorage.getItem('vi_user') || '{}'); } catch(e) {}
-  var num = localStorage.getItem('vi_founder_num') || '?';
-  var url = window.location.origin + window.location.pathname + '?pioneer=' + encodeURIComponent(u.email || '') + '&num=' + num;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(function() { showToast('Profile URL copied to clipboard'); }).catch(function() { prompt('Copy your profile URL:', url); });
-  } else {
-    prompt('Copy your profile URL:', url);
-  }
-}
+// (The "Share Profile URL" link was removed 29 Nov 2026: it put the email address in a ?pioneer= link that nothing opened. The Lifetime card has "Share my card", a picture with no email.)
 
 // ── Main render ───────────────────────────────────────────────
 function renderNetworkTab() {
   var founder = isFounder();
-  var optIn = localStorage.getItem('vi_network_optin') === 'true';
+  var optIn = _nwOptedIn();
   var founderNum = localStorage.getItem('vi_founder_num') || '?';
 
   // Founding card state
@@ -303,7 +257,8 @@ function renderNetworkTab() {
   // Opt-in toggle
   _renderNetworkToggle(optIn);
 
-  // Load community grid
-  loadCommunityProfiles();
+  // Opted in: keep this account's card in step with the profile and level (a quiet write), then load the grid
+  if (optIn && _supaUser && _supaUser.id) viDirectoryPublish().then(function () { loadCommunityProfiles(); }, function () { loadCommunityProfiles(); });
+  else loadCommunityProfiles();
 }
 

@@ -3,6 +3,7 @@ function resetVaultData() {if(viBlockEdit())return;
   if (!confirm('RESET FINANCIAL DATA\n\nThis clears your current:\n• Assets & liabilities\n• Debts\n• Cashflow history\n• Business data\n• Achievements & XP\n\nYour profile, plan, and API keys are kept.\n\nEarlier versions stay in Version history & restore for up to 180 days. To remove everything for good, delete your account in Settings.\n\nContinue?')) return;
   var dataKeys = ['pos_al1','pos_debt1','pos_ov1','pos_biz1','pos_ach1','pos4','pos_house','ht3','pos_journey','vi_jrny_events','vi_nw_history','vi_debt','vi_ov'];
   // clear the account's cloud copy too — otherwise signing in brings the old figures straight back
+  try { if (typeof i3dCloudDropAll === 'function') i3dCloudDropAll(); } catch (e) {}   // and the items' 3D files kept with the account (model sync; noted first, so the reload below cannot lose them)
   _resetCloudKeys(dataKeys).then(function(cloudOk) {
     dataKeys.forEach(function(k) { localStorage.removeItem(k); });
     try { var d = _lsJSON('vi_dirty', []).filter(function(k) { return dataKeys.indexOf(k) < 0; }); _lsOrig.call(localStorage, 'vi_dirty', JSON.stringify(d)); } catch (e) {}
@@ -28,8 +29,8 @@ async function _resetCloudKeys(keys) {
 
 // ── YOUR DATA: download a copy, delete the account (UK GDPR access / portability / erasure) ──────────
 // Everything the app keeps on this device that is yours (never sign-in tokens, PIN hashes or API keys) plus the copy in the account.
-var _VI_EXPORT_KEYS = _VAULT_KEYS.concat(['vi_last_email','vi_waitlist','vi_streak','vi_visit_count','vi_last_visit','vi_hb_design','vi_hb3d','vi_hb_detail','vi_stk_chart','vi_density','vi_bd_fold','vi_debt_view','vi_pioneer_email','vi_pioneer_num','vi_founder_num','vi_founder_email','vi_network_optin','vi_wallet_addr']);
-var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|notion|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
+var _VI_EXPORT_KEYS = _VAULT_KEYS.concat(['vi_last_email','vi_waitlist','vi_streak','vi_visit_count','vi_last_visit','vi_visit_days','vi_hb_design','vi_hb3d','vi_hb_detail','vi_stk_chart','vi_density','vi_bd_fold','vi_debt_view','vi_pioneer_email','vi_pioneer_num','vi_founder_num','vi_founder_email','vi_network_optin','vi_wallet_addr']);
+var _VI_NOT_EXPORTED = /(^sb-|pin|token|secret|password|api[_-]?key|_key$|emailjs|convertkit|_tl_|auth_code|verifier|^vi_(ts|dirty|last_sync|session)$)/i;   // safety net on top of the allow-list
 async function buildMyDataBundle() {
   var out = { app: 'Vault-It', exported: new Date().toISOString(), account: { email: (_supaUser && _supaUser.email) || localStorage.getItem('vi_last_email') || null },
     note: 'A copy of your Vault-It data. "onThisDevice" is what this browser stores for you; "inYourAccount" is the copy in your cloud account (the latest 200 saved versions). Sign-in tokens, PIN hashes and API keys are left out on purpose. Not included: Wealth Inventory photos and any 3D house design you uploaded (they live only in this browser), and technical security records held by our providers. Email hello@vault-it.co for those.',
@@ -44,12 +45,14 @@ async function buildMyDataBundle() {
     }
   } catch (e) { out.problems.push('device: ' + e.message); }
   if (_supaUser && _supaClient) {
-    var cloud = { profile: null, vaultData: [], netWorthHistory: [], versionHistory: [] };
+    var cloud = { profile: null, onboardingAnswers: null, directoryCard: null, vaultData: [], netWorthHistory: [], versionHistory: [] };
     var grab = async function(label, make, put) {
       try { var r = await _withTimeout(make().then(function(x) { return x; }, function(e) { return { error: e }; }), 12000, null); if (!r) out.problems.push(label + ': timed out'); else if (r.error) out.problems.push(label + ': ' + (r.error.message || r.error)); else put(r.data); }
       catch (e) { out.problems.push(label + ': ' + (e && e.message || e)); }
     };
     await grab('profile', function() { return _supaClient.from('profiles').select('*').eq('id', _supaUser.id).maybeSingle(); }, function(d) { cloud.profile = d; });
+    await grab('onboarding answers', function() { return _supaClient.from('member_answers').select('goal,job,heard_from,source,updated_at').eq('user_id', _supaUser.id).maybeSingle(); }, function(d) { cloud.onboardingAnswers = d; });
+    await grab('founder directory card', function() { return _supaClient.from('member_directory').select('first_name,archetype,level,opted_in,updated_at').eq('user_id', _supaUser.id).maybeSingle(); }, function(d) { cloud.directoryCard = d; });
     await grab('saved data', function() { return _supaClient.from('vault_data').select('key,value,updated_at').eq('user_id', _supaUser.id); }, function(d) { cloud.vaultData = d || []; });
     await grab('net-worth history', function() { return _supaClient.from('nw_history').select('recorded_at,value').eq('user_id', _supaUser.id); }, function(d) { cloud.netWorthHistory = d || []; });
     await grab('version history', function() { return _supaClient.rpc('vault_history_list', { p_limit: 200 }); }, function(d) { cloud.versionHistory = d || []; if (cloud.versionHistory.length >= 200) out.problems.push('Only your latest 200 saved versions are included; email hello@vault-it.co for the rest.'); });
@@ -88,7 +91,7 @@ function openDeleteAccount() {
   m.style.cssText = 'position:fixed;inset:0;z-index:20001;background:rgb(var(--panel-rgb) / .95);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);padding:12px';
   m.innerHTML = '<div style="background:var(--c1);border:1px solid rgba(231,76,60,.5);border-radius:10px;width:min(460px,94vw);max-height:90vh;overflow-y:auto;padding:22px 20px;position:relative;font-family:\'DM Sans\',sans-serif">'
     + '<button onclick="document.getElementById(\'delete-modal\').remove()" aria-label="Close" style="position:absolute;top:10px;right:12px;background:none;border:none;color:var(--t3);font-size:.9rem;cursor:pointer"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>'
-    + '<div style="font-family:\'Syne\',sans-serif;font-size:.85rem;font-weight:800;color:#e74c3c;margin-bottom:10px">Delete your account</div>'
+    + '<div style="font-family:\'Chakra Petch\',sans-serif;font-size:.85rem;font-weight:800;color:#e74c3c;margin-bottom:10px">Delete your account</div>'
     + '<div style="font-size:max(.6rem,var(--vi-fs-2));color:var(--t2);line-height:1.7;margin-bottom:12px">This permanently erases your Vault-It account and <strong>everything in it</strong>: your budget, debts, assets, house plan, net-worth history, saved versions and PIN, in the cloud and on this device. <strong>It cannot be undone.</strong> Short-lived backups and logs kept by our providers clear out within days. Other devices where you have used Vault-It keep a local copy until you clear it there.</div>'
     + '<button id="del-export" class="btn-add-data" style="width:100%;margin-bottom:12px" onclick="exportFromDeleteDialog(this)">⬇ Download my data first</button>'
     + '<label style="font-size:max(.52rem,var(--vi-fs-1));color:var(--t3);display:block;margin-bottom:4px">Your 6-digit PIN <span style="opacity:.7">(leave empty only if you never set one)</span></label>'

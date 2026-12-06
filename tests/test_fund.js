@@ -42,6 +42,9 @@ let fails=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL:',m);} else cons
   await page.click('#stk-pies button:has-text("Add fund / share")'); await page.fill('#afs-sym','IE00B4L5Y983'); await page.waitForSelector('#afs-suggest div'); await page.click('#afs-suggest div:first-child'); await page.fill('#afs-units','5'); await page.click('.stk-shot-ft .btn-add-data'); await page.waitForTimeout(1200);
   ok(await page.evaluate(()=>alState.stocks.some(x=>x.sym==='IE00B4L5Y983'&&x.units===5)),'an ISIN holding with no live price is still added');
   ok(/no live price was found/.test(await page.evaluate(()=>[...document.querySelectorAll('#toast, .toast')].map(e=>e.textContent).join(' '))),'…and the app tells you there is no live price (instead of silently showing £0)');
+  // the Add window focuses the ticker box after 100 ms, but never takes focus from a box you are already typing in (CI, 1 Dec 2026: the price typed went into the ticker box)
+  const foc=await page.evaluate(async()=>{stkAddFundOpen();const px=document.getElementById('afs-px');px.focus();await new Promise(r=>setTimeout(r,300));const id=document.activeElement&&document.activeElement.id;stkShotClose();return id;});
+  ok(foc==='afs-px','opening the Add window does not pull focus away from a box you are typing in ('+foc+')');
   // no live price anywhere, but you know the unit price from your platform → £ held ÷ your price, and it is kept
   await page.click('#stk-pies button:has-text("Add fund / share")'); await page.fill('#afs-sym','NOPRICEFUND'); await page.fill('#afs-amt','112.40'); await page.fill('#afs-px','11.24'); await page.click('.stk-shot-ft .btn-add-data'); await page.waitForTimeout(1200);
   const mp=await page.evaluate(()=>alState.stocks.find(x=>x.sym==='NOPRICEFUND'));

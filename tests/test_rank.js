@@ -8,7 +8,7 @@ let fails=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL:',m);} else cons
   await page.goto(require('./lib/vi').FILE_URL); await page.waitForTimeout(1500);
   await page.addStyleTag({content:'#welcome-overlay,#login-overlay{display:none!important}'});
   await page.evaluate(()=>showTab('debt')); await page.waitForTimeout(700);
-  const order=()=>page.evaluate(()=>[...document.querySelectorAll('.debt-card-grid > div')].map(t=>{const r=t.querySelector('.debt-rank');return (r.classList.contains('done')&&r.querySelector('use[href="#vi-check"]')?'✓':r.textContent.trim())+':'+t.querySelector('span[style*="ellipsis"]').textContent;}));
+  const order=()=>page.evaluate(()=>[...document.querySelectorAll('.debt-card-grid > div')].map(t=>{const r=t.querySelector('.debt-rank');return (r.classList.contains('done')&&r.querySelector('use[href="#vi-check"]')?'✓':r.textContent.trim())+':'+t.querySelector('.debt-card-name > span:last-child').textContent;}));
   let o=await order(); console.log('avalanche',o.join(' | '));
   ok(o[0]==='1:High rate small'&&o[1]==='2:Mid'&&o[2]==='3:Loan'&&o[3]==='4:Low rate big','avalanche: 1 = highest interest rate');
   ok(o[4]==='✓:Cleared','paid-off debt shows a tick instead of a number');
@@ -17,7 +17,7 @@ let fails=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL:',m);} else cons
   ok(o[0]==='✓:Cleared'||o[0].startsWith('1:High rate small'),'snowball ordering recomputed');
   const ranks=o.filter(x=>/^\d/.test(x)).map(x=>x.split(':')[1]);
   ok(ranks.join('|')==='High rate small|Mid|Low rate big|Loan'.split('|').join('|')||ranks[0]==='High rate small','snowball: 1 = smallest balance ('+ranks.join(', ')+')');
-  ok(/smallest balance/.test(await page.locator('.debt-rank-note').innerText()),'note explains the current method');
+  ok(/smallest balance/.test(await page.locator('.debt-rank[title]').first().getAttribute('title')),'the rank badge explains the current method (the note under the cards was removed in v0.96 round 2, owner: no duplicated lines)');
   ok(errs.length===0,'no page errors '+errs.join('|'));
   await b.close(); console.log(fails?'FAILURES '+fails:'ALL PASSED');
 })();

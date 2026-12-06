@@ -158,8 +158,9 @@ async function open(b, theme, w, phone) {
       return { snap: n1 === n0 + 1, goal: g1 === g0 + 1, up, pro, modal: shown, up2, free };
     });
     ok(r.snap && r.goal, T + 'adding a snapshot and a goal still works from the folded panels');
-    ok(r.pro ? (r.modal === 'flex' && r.up === 0) : (r.up === 1 && r.modal !== 'flex'), T + 'Net Worth History keeps its Pro gate (Pro: ' + r.pro + ', upgrade shown ' + r.up + ', history opened: ' + (r.modal === 'flex') + ')');
-    ok(r.up2 === 1 && r.free !== 'flex', T + 'without Pro, History offers the upgrade instead of opening');
+    // Pro split (owner, 30 Nov 2026: "Net worth history and 3D net worth are in vaulter"): History opens on every plan, no upgrade prompt
+    ok(r.modal === 'flex' && r.up === 0, T + 'Net Worth History opens with no upgrade prompt (upgrade shown ' + r.up + ', history opened: ' + (r.modal === 'flex') + ')');
+    ok(r.up2 === 0 && r.free === 'flex', T + 'without Pro, History still opens (it is part of Vaulter)');
     // and in the 3D view the buttons are there too
     r = await p.evaluate(() => { nw3d.setMain('3d'); const b = document.querySelector('#nw-more .nw-more-btns'); return b.offsetParent !== null && document.getElementById('ov-ms-card').hidden; });
     ok(r, T + 'the buttons show in the 3D view as well, panels still closed');

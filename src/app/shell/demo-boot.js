@@ -147,7 +147,7 @@ function loadDemoData(force) {
       incomeStreams: [
         { id: _now + 1, name: 'Product consulting', icon: '💼', type: 'active', monthlyIncome: 1200, status: 'active', steps: [], progress: 100, totalInvested: 350, monthlyHistory: [600, 700, 700, 1200, 1200, 1200],
           tasks: [{ id: _now + 11, text: 'Send Nova Retail proposal', stage: 'done' }, { id: _now + 12, text: 'Northgate roadmap review', stage: 'inprogress' }, { id: _now + 13, text: 'Harbour & Co product audit quote', stage: 'todo' }, { id: _now + 14, text: 'Invoice Fernbrook for October', stage: 'todo' }] },
-        { id: _now + 2, name: 'Notion templates shop', icon: '📝', type: 'passive', monthlyIncome: 85, status: 'building', steps: [], progress: 40, totalInvested: 120, monthlyHistory: [0, 20, 45, 60],
+        { id: _now + 2, name: 'Templates shop', icon: '📝', type: 'passive', monthlyIncome: 85, status: 'building', steps: [], progress: 40, totalInvested: 120, monthlyHistory: [0, 20, 45, 60],
           tasks: [{ id: _now + 21, text: 'Design the budget planner template', stage: 'done' }, { id: _now + 22, text: 'Set up the Gumroad page', stage: 'inprogress' }, { id: _now + 23, text: 'Post the launch thread', stage: 'todo' }] }
       ]
     }));
@@ -197,7 +197,9 @@ function initDemoMode() {
   // loading the demo there used to drop the new sign-in a moment later (found 31 Oct by test_beta_client)
   var session = null; try { session = JSON.parse(localStorage.getItem('vi_session') || 'null'); } catch (e) {}
   var signedIn = !!(session && session.email && session.expiry > Date.now());
-  if (!isDemo && !hasData && !signedIn && loadDemoData()) {
+  // a visitor from the printed QR (?trial=<code>, paywall/plan-wall.js) is signing up: a blank profile, never the sample (owner, 28 Nov 2026)
+  var qrVisit = false; try { qrVisit = typeof viQrTrialCode === 'function' && !!viQrTrialCode(); } catch (e) {}
+  if (!isDemo && !hasData && !signedIn && !qrVisit && loadDemoData()) {
     isDemo = true; try { _viBootDemo = true; } catch (e) {}   // v0.95: this page is on the sample from here on (see the setItem guard)
     // the seed lands after the app's state has loaded: read it back and redraw, so the first visit is not empty until a reload (release chat, 1 Nov)
     try { _reloadAllState(); } catch (e) {}
@@ -225,8 +227,8 @@ function initWelcome() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', function() { _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); viTrialBoot(); initDemoMode(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000); });
+  document.addEventListener('DOMContentLoaded', function() { _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); initDemoMode(); viPlanBoot(); viPaidChrome(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000); });
 } else {
-  _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); viTrialBoot(); initDemoMode(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000);
+  _initSupabase(); _initSupabaseSession(); initWelcome(); initProOffer(); initDemoMode(); viPlanBoot(); viPaidChrome(); loadViSettings(); checkStreak(); applyProgressiveNav(); handleOAuthCallback(); nwhRenderMini(); loadDensity(); viApplyFounderBadge(); _checkAlphaTestSeed(); initQuickLogin(); setTimeout(stkAutoRefresh, 4000);
 }
 

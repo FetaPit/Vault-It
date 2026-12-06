@@ -147,7 +147,8 @@ function measure() {
   // the Roadmap's phone carousel still fades the coins away from the centre (its scale floor is 1 so names keep their size)
   {
     const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p2 = await c2.newPage();
-    await p2.addInitScript(() => { try { localStorage.setItem('vi_declined_demo', 'true'); } catch (e) {} });
+    // Daylight fades the whole stage (Night fades only the card art), and since 30 Nov 2026 a device with no saved theme opens in Night, so this check saves Daylight itself
+    await p2.addInitScript(() => { try { localStorage.setItem('vi_declined_demo', 'true'); localStorage.setItem('vi-theme', 'light'); } catch (e) {} });
     await p2.goto(URL_); await p2.waitForTimeout(1100); await p2.addStyleTag({ content: '#welcome-overlay,#login-overlay{display:none!important}' });
     await p2.evaluate("showTab('overview')"); await p2.waitForTimeout(800);
     const co = await p2.evaluate(() => { try { fireCarousel(); } catch (e) {} return [...document.querySelectorAll('#fire-roadmap-svg .fire-coin')].map(g => [parseFloat(g.style.opacity || '1'), (g.style.transform.match(/scale\(([\d.]+)\)/) || [0, 1])[1] * 1]); });

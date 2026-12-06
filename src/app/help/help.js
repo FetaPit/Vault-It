@@ -8,23 +8,35 @@
 // ── tour steps. sel: a CSS selector, or find(): an element. tab: switched to first. optional: skipped when the target is not on
 //    screen (Simplified view hides some). when(): the step only runs when true.
 var simple=function(){return document.body.classList.contains('vi-simple')};
+// Vaulter: on a plan but not Pro, so the Overview roadmap card is covered by its "Part of Pioneer" gate (same test as viRoadmapGate in achievements.js)
+var proLocked=function(){try{return typeof viPro==='function'&&!viPro()&&typeof viPaid==='function'&&viPaid()}catch(e){return false}};
 var STEPS=[
   {id:'welcome',title:'Welcome to Vault-It',body:'Want a 60-second tour? You can skip it now and access it later under ? Help.',first:true},
-  {id:'nav',sel:'#vi-tabs',title:'Your tabs',body:'Each tab is one part of the road from debt to your own front door. On a phone they sit along the bottom of the screen.'},
+  {id:'nav',sel:'#vi-tabs',title:'Your tabs',body:'Each tab is one part of the road from debt to your own front door. A PRO badge marks a Pioneer feature, and USP marks the House builder, the part that sets Vault-It apart. On a phone the tabs sit along the bottom of the screen.'},
   {id:'ov-kpis',tab:'overview',sel:'#tab-overview .ov-kpis',title:'Your numbers at a glance',body:'Net worth is everything you own minus everything you owe. These figures update as you add things anywhere in the app.'},
-  {id:'ov-nw',tab:'overview',find:function(){return document.getElementById('nw3d-hero')||(document.getElementById('nwChart')&&document.getElementById('nwChart').closest('.ov-chart-card'))},optional:true,title:'Net worth in 3D',body:'What you own stands on the gold line and what you owe hangs below it. Tap a column to read it, drag to turn it.'},
-  {id:'fire',tab:'overview',sel:'#fire-roadmap-card',optional:true,title:'Financial freedom roadmap',body:'Milestones from your first log to owning your home outright. They tick off as your numbers grow. Tap one to see what it takes.'},
-  {id:'budget',tab:'budget',sel:'.bd-sankey-card',optional:true,title:'Budget: start here',body:'Add your income and spending. This shows where every pound goes, and your monthly surplus powers every date and forecast in the app.'},
-  {id:'house',tab:'house',sel:'#houseSceneCard',optional:true,title:'Your house, brick by brick',body:'Pick a house and a deposit target. While you save, the house is drawn as a ghost; once you buy, it fills with colour as you pay the mortgage down.'},
+  {id:'ov-nw',tab:'overview',find:function(){return document.getElementById('nw3d-hero')||(document.getElementById('nwChart')&&document.getElementById('nwChart').closest('.ov-chart-card'))},optional:true,title:'Net worth in 3D',body:'What you own stands on the gold line and what you owe hangs below it.'},
+  {id:'fire',tab:'overview',sel:'#fire-roadmap-card',optional:true,when:function(){return !proLocked()},title:'Financial freedom roadmap',body:'Milestones from your first log to owning your home outright. They tick off as your numbers grow. Tap one to see what it takes.'},
+  {id:'fire-gate',tab:'overview',sel:'#ov-roadmap-gate',optional:true,when:proLocked,title:'Financial freedom roadmap',body:'The full roadmap, from your first log to owning your home outright, is part of Pioneer. Your level, XP and badges are open on every plan.'},
+  {id:'budget',tab:'budget',sel:'.bd-sankey-card',optional:true,title:'Budget: start here',body:'Add your income and spending. This shows where every pound goes, and your monthly surplus powers every date and forecast in the app. If you have a mortgage, add its monthly payment here too.'},
+  {id:'house',tab:'house',sel:'#houseSceneCard',optional:true,title:'Your house, brick by brick',body:'Choose your home type from the Home type button on the picture. While you save, the house is drawn as a hologram; once you buy, it fills with colour as you pay the mortgage down. Your price and deposit target are in Your house plan, under the picture.'},
   {id:'house-save',tab:'house',sel:'#hb-lay',optional:true,title:'Lay the bricks',body:'Each time you save towards your deposit, add it here and watch the bricks go down.'},
-  {id:'assets',tab:'assets',sel:'#assets-page .subtab-nav',optional:true,title:'Assets and liabilities',body:'Cash and savings, shares, metals, crypto, valuables and other liabilities. Live prices can keep the values up to date.'},
-  {id:'debt',tab:'debt',find:function(){var b=document.getElementById('debt-method-btn-avalanche');return b&&(b.closest('.ov-chart-card')||b.parentNode)},optional:true,title:'Debt tracker',body:'List every debt, then choose Avalanche (highest interest first, saves the most) or Snowball (smallest balance first, quick wins). Tick "I’ve mapped every debt" to unlock the next roadmap step.'},
-  {id:'biz',sel:'#vi-tabs .tab-btn[data-tab="biz"]',optional:true,when:function(){return !simple()},title:'Entrepreneur',body:'Build a second income with income streams, leads and clients.'},
-  {id:'ach',tab:'achievements',find:function(){var b=document.getElementById('ach-level-badge');return b&&(b.closest('.ov-chart-card')||b)},optional:true,when:function(){return !simple()},title:'Wealth Roadmap',body:'Every roadmap step, badge and saving habit earns XP. Twenty levels run from Spare Change to Vault Legend, and Level 8 with 30 days of use earns a free month.'},
+  {id:'assets',tab:'assets',sel:'#assets-page .subtab-nav',optional:true,title:'Assets and liabilities',body:'Cash and savings, stocks and shares, precious metals, wealth inventory, crypto and liabilities. Live prices can keep the values up to date.'},
+  {id:'debt',tab:'debt',find:function(){var b=document.getElementById('debt-method-btn-avalanche');return b&&(b.closest('.ov-chart-card')||b.parentNode)},optional:true,title:'Debt tracker',body:'List every debt, then choose Avalanche (highest interest first, saves the most) or Snowball (smallest balance first, quick wins). Once your list is complete, tick the box under it to say so.'},
+  {id:'biz',sel:'#vi-tabs .tab-btn[data-tab="biz"]',optional:true,when:function(){return !simple()},title:'Entrepreneur',body:'Build a second income with income streams, leads and clients. Part of Pioneer.'},
+  {id:'ach',tab:'achievements',find:function(){var b=document.getElementById('ach-level-badge');return b&&(b.closest('.ov-chart-card')||b)},optional:true,when:function(){return !simple()},title:'Wealth Roadmap',body:'Every step, badge and saving habit earns XP. Twenty levels run from Spare Change to Vault Legend, and Level 8 with 30 days of use earns a free month. The full roadmap, next steps and side quests are part of Pioneer.'},
   {id:'ach-simple',tab:'overview',sel:'#ov-ach-card',optional:true,when:simple,title:'Achievements',body:'Earn XP and badges as you hit milestones. Coming back each day builds a streak.'},
-  {id:'feedback',sel:'#vi-fb-btn',optional:true,title:'Tell Pete what you think',body:'Tap Feedback on any screen to send a sentence and, if you like, a picture of the screen with every figure hidden.'},
-  {id:'settings',sel:'#sidebar-toggle',optional:true,title:'Quick view and Settings',body:'Open this side panel for your key numbers. Settings is at the bottom of it: your plan, data, sign-in PIN and a button to replay this tour.'},
+  {id:'feedback',sel:'#vi-fb-btn',optional:true,title:'Tell Pete what you think',body:'Tap the Feedback button on any screen (on a phone it is the round icon) to send a sentence and, if you like, a picture of the screen with every figure hidden.'},
+  {id:'settings',sel:'#sidebar-toggle',optional:true,title:'Side panel and Settings',body:'Open this side panel for your profile, Settings and key numbers. Settings is the button under your profile card: your plan, data, sign-in PIN and a button to replay this tour.'},
   {id:'help',sel:'#vi-help-btn',title:'Help is always here',body:'Tap ? to ask a question, browse the FAQs or replay this tour. That is it. Over to you.'}
+];
+// The Budget mortgage tour (owner, 29 Nov 2026: "this should be explained in a new tour prompting a new entry in budget tab for mortage with
+// edplainerer and the house buikder will automatically follow the budget applied to mortgage set in the budget. Prompting to allocate money
+// for overpayments which would be manual"). Once per device (vi_tour_mtg), for a Level 2 user whose Budget has no mortgage entry, when the
+// House Builder opens; only after the first-run tour has been offered, so it never stacks on it. Close or Esc skips it; Finish puts the
+// cursor in the Budget mortgage amount. Nothing is entered or moved for them.
+var MTG_STEPS=[
+  {id:'mtg-house',tab:'house',sel:'#tab-house .hb-basis',title:'Your house can follow your Budget',body:'Add your monthly mortgage payment to your Budget and this follows it. Overpayments are never added for you: log each one here by hand when you pay.'},
+  {id:'mtg-budget',tab:'budget',sel:'#bd-mtg',title:'Add your mortgage here',body:'Your monthly mortgage payment. The House Builder uses it to show how much of your home you own. Tap Finish and type it in.'}
 ];
 var TOUR_TABS=[['overview','Overview','Net worth, roadmap'],['budget','Budget','Income and spending'],['house','House builder','Your deposit in 3D'],['assets','Assets and liabilities','What you own and owe'],['debt','Debt tracker','Avalanche or snowball']];
 
@@ -34,7 +46,7 @@ var KB=[
   {c:'Getting started',q:'Where should I start?',k:'first steps begin setup new',a:'Start with the <b>Budget</b>: add your income and spending. Then list your debts in <b>Debt tracker</b> and set a house and deposit target in <b>House builder</b>. Those three power most dates and forecasts.',act:[{l:'Show me the budget',show:'budget'}]},
   {c:'Getting started',q:'How do I add income or spending?',k:'salary wage pay bills expenses outgoings',a:'Open <b>Budget</b>. Add each income and each bill or spending line with its monthly amount. The aim is that income minus spending minus saving comes to zero, so every pound has a job.',act:[{l:'Show me',show:'budget'}]},
   {c:'Getting started',q:'What is the demo data?',k:'sample example fake numbers student loan barclaycard',a:'Before you sign in, sample figures load so you can look around. Tap <b>Start with your own data</b> in the bar at the top to clear them. Signing in clears them too.'},
-  {c:'Getting started',q:'What is Simplified and Advanced view?',k:'simple simplified advanced view more tabs hidden entrepreneur achievements',a:'<b>Simplified</b> keeps the main tabs and hides the extra cards, Entrepreneur and the full Achievements tab. <b>Advanced</b> shows everything. Switch any time in Settings, View.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Getting started',q:'What is Simplified and Advanced view?',k:'simple simplified advanced view more tabs hidden entrepreneur achievements',a:'<b>Simplified</b> keeps the main tabs and hides the extra cards, Entrepreneur and the Wealth Roadmap tab. <b>Advanced</b> shows everything your plan includes. Switch any time in Settings, View.',act:[{l:'Open Settings',fn:'showSettings'}]},
   {c:'Getting started',q:'Can I take the tour again?',k:'walkthrough guide replay tutorial onboarding',a:'Yes. Open <b>Settings</b> and tap <b>Replay the app tour</b>, or tap <b>?</b> then <b>Tour</b>. You can replay the whole tour or one tab.',act:[{l:'Start the tour',fn:'viTourStart'}]},
   {c:'Getting started',q:'Can I install it on my phone?',k:'install home screen app offline iphone android pwa',a:'Yes. On Android, tap <b>Install</b> when the banner appears. On iPhone, open the app in Safari, tap Share, then <b>Add to Home Screen</b>. Once installed it opens full screen and the app itself opens without a connection.'},
 
@@ -45,33 +57,35 @@ var KB=[
   {c:'Sign-in and your data',q:'How do I download my data?',k:'download export copy backup file',a:'Settings, Your data, <b>Download my data</b>. You get a file with your figures, profile and recent saved versions.',act:[{l:'Open Settings',fn:'showSettings'}]},
   {c:'Sign-in and your data',q:'How do I delete my account?',k:'delete remove erase account close',a:'Settings, Danger Zone, <b>Delete my account permanently</b>. It asks for your PIN and offers a download first. It erases your account, your data and the copy on that device.'},
   {c:'Sign-in and your data',q:'Is this financial advice?',k:'advice regulated fca adviser recommendation',a:'No. Vault-It is a planning and tracking tool. Not regulated by the FCA. Not financial advice. Dates and values are estimates from what you enter. Speak to a regulated adviser before big money decisions.'},
-  {c:'Sign-in and your data',q:'How does this help guide work?',k:'chatbot assistant ai bot claude ask answers',a:'Answers come from this guide and from your own numbers, worked out on your device. When you are signed in and the guide has no ready answer, your question (with amounts removed, never your figures) is sent to Anthropic’s Claude to answer from the guide. Questions it still cannot answer go to Pete so he can add one.'},
+  {c:'Sign-in and your data',q:'How does this help guide work?',k:'chatbot assistant ai bot claude ask answers',a:'I am V, the guide. Answers come from this guide and from your own numbers, worked out on your device. When you are signed in and the guide has no ready answer, your question (with amounts removed, never your figures) is sent to Anthropic’s Claude to answer from the guide. Questions it still cannot answer go to Pete so he can add one.'},
 
-  {c:'Budget and debts',q:'What does the budget diagram show?',k:'sankey flow diagram 3d budget where income goes blocks',a:'<b>Where your income flows</b> shows each pound of income running into spending, saving and debt payments. Switch to <b>3D</b> to see it as blocks, each worth up to a set amount.',act:[{l:'Show me',show:'budget'}]},
+  {c:'Budget and debts',q:'What does the budget diagram show?',k:'sankey flow diagram 3d budget where income goes blocks',a:'<b>Where your income flows</b> shows each pound of income running into spending, saving and debt payments. Switch to <b>3D</b> to see it as blocks, each worth up to a set amount. Point at a flow (or tap it on a phone) to read its name, amount and share of income, and press <b>Enlarge</b> for a full-screen view.',act:[{l:'Show me',show:'budget'}]},
   {c:'Budget and debts',q:'Avalanche or snowball: which should I use?',k:'avalanche snowball method strategy pay off order',a:'<b>Avalanche</b> pays the highest interest rate first, which saves the most money. <b>Snowball</b> clears the smallest balance first for quick wins. Debt tracker shows the interest cost of both so you can compare.',act:[{l:'Show me',show:'debt'}]},
   {c:'Budget and debts',q:'How do I add a debt?',k:'add debt loan credit card overdraft finance bnpl',a:'Open <b>Debt tracker</b> and add the name, balance, interest rate (APR), minimum monthly payment and type.',act:[{l:'Show me',show:'debt'}]},
-  {c:'Budget and debts',q:'What does "I’ve mapped every debt" do?',k:'mapped every debt tick roadmap unlock next step',a:'Tick it in Debt tracker once every debt you owe is listed. It tells the roadmap your debt picture is complete and unlocks the next step.',act:[{l:'Show me',show:'debt'}]},
+  {c:'Budget and debts',q:'What does "I’ve mapped every debt" do?',k:'mapped every debt tick roadmap unlock next step',a:'Tick it in Debt tracker once every debt you owe is listed. With no debts the tick reads <b>I don\'t have any debts</b>. On Pioneer, the tick tells the roadmap your debt picture is complete and unlocks the next step.',act:[{l:'Show me',show:'debt'}]},
   {c:'Budget and debts',q:'How is my debt-free date worked out?',k:'debt free date when clear calculate',a:'Minimum payments on every debt, plus your spare monthly surplus on the highest-rate debt first, with interest added each month.'},
   {c:'Budget and debts',q:'Where can I get free debt help?',k:'struggling help support debt charity stepchange',a:'Free, confidential help: <b>StepChange</b>, <b>National Debtline</b> and <b>MoneyHelper</b>. If you are struggling, talk to one of them before taking on new credit.'},
 
-  {c:'House builder',q:'How does the house builder work?',k:'3d bricks build ghost colour levels house',a:'Pick a house type, price and deposit. <b>Level 1</b>: the house is drawn as a ghost and bricks go down as you save your deposit. When you buy, <b>Level 2</b> starts: enter your mortgage and the house fills with colour as your share grows.',act:[{l:'Show me',show:'house'}]},
+  {c:'House builder',q:'How does the house builder work?',k:'3d bricks build hologram colour levels house mortgage overpayment',a:'Pick a home type, price and deposit. <b>Level 1</b>: the house is drawn as a hologram and bricks go down as you save your deposit. When you buy, <b>Level 2</b> starts: add your monthly mortgage payment in the Budget and the house follows it, filling with colour as your share grows. Overpayments are never added for you: log each one in House builder. Level 3 is shown locked as part of Pro.',act:[{l:'Show me',show:'house'}]},
+  {c:'House builder',q:'How does my mortgage work in the Budget?',k:'mortgage budget payment monthly overpayment house builder follow',a:'Add your monthly mortgage payment in <b>Budget</b>, under Mortgage. The House builder follows it to show how much of your home you own. Overpayments are never added for you: log each one by hand in House builder.',act:[{l:'Show me',show:'budget'}]},
   {c:'House builder',q:'How do I add savings to my house?',k:'deposit lay bricks add saved money towards',a:'In House builder, use <b>Lay the bricks</b> each time you put money towards your deposit.',act:[{l:'Show me',show:'house-save'}]},
   {c:'House builder',q:'How big a deposit do I need?',k:'deposit size percent 10 5 how much need',a:'In House builder you set your deposit as a percentage of the home\'s price. It starts at 20% and you can change it there. The roadmap on Overview plans with its own deposit figure, shown on its Deposit card. Many UK lenders accept 5%, but a bigger deposit usually means a better rate. A regulated mortgage adviser can tell you what lenders would offer you.'},
-  {c:'House builder',q:'Does a Lifetime ISA help?',k:'lisa isa bonus government 25',a:'If you add a cash account with the type <b>LISA</b>, your deposit forecast includes the 25% government bonus (up to about £83 a month). Check the LISA rules on gov.uk first.'},
+  {c:'House builder',q:'Does a Lifetime ISA help?',k:'lisa isa bonus government 25',a:'Add a cash account with the type <b>LISA</b>. The government adds 25% to what you pay in, up to the yearly limit. The House builder asks how much you have paid in and your balance to date, so check your provider\'s statement and the LISA rules on gov.uk.'},
   {c:'House builder',q:'The house or a 3D view is blank',k:'blank broken not showing 3d house view stuck slow',a:'Tap the reset button in the viewer, turn your phone round or reload the page. Older phones can struggle with 3D, and closing other tabs helps. If it keeps happening, tap Feedback so Pete can see it.',act:[{l:'Send feedback',fn:'viFbOpen'}]},
 
   {c:'Assets and tracking',q:'How do live prices work?',k:'live prices crypto gold silver metals shares stocks refresh',a:'Crypto prices come from CoinGecko, metals from metals.live and shares from Yahoo Finance via our server. Turn them on and refresh in Settings, Connections.',act:[{l:'Open Settings',fn:'showSettings'}]},
   {c:'Assets and tracking',q:'Can I connect my bank?',k:'bank open banking monzo starling barclays connect broker',a:'Not yet. For now, enter balances by hand in Assets and liabilities. Share holdings can be read from a screenshot of your investing app.'},
-  {c:'Assets and tracking',q:'What is net worth?',k:'net worth own owe assets liabilities difference',a:'Everything you own (cash, savings, shares, metals, crypto, valuables, deposit saved) minus everything you owe. It shows on Overview.',act:[{l:'Show me',show:'ov-kpis'}]},
-  {c:'Assets and tracking',q:'What is the Wealth Roadmap and XP?',k:'xp level badge points reward streak achievements roadmap token free month',a:'The Wealth Roadmap tab shows the same roadmap as the Overview, plus your level. Each of the 30 stages has up to three steps, and every step earns XP. Badges and saving habits are side quests that count in any order. Twenty levels run from Spare Change to Vault Legend. Reach Level 8 and use Vault-It on 30 different days to claim a free month.'},
+  {c:'Assets and tracking',q:'What is net worth?',k:'net worth own owe assets liabilities difference',a:'Everything you own (cash, savings, shares, metals, crypto, wealth inventory, deposit saved) minus everything you owe. It shows on Overview.',act:[{l:'Show me',show:'ov-kpis'}]},
+  {c:'Assets and tracking',q:'What is the Wealth Roadmap and XP?',k:'xp level badge points reward streak achievements roadmap token free month',a:'The Wealth Roadmap tab shows the same roadmap as the Overview, plus your level (the full roadmap, next steps, side quests and level ladder are part of Pioneer; your level and badges are in every plan). Each of the 30 stages has up to three steps, and every step earns XP. Badges and saving habits are side quests that count in any order. Twenty levels run from Spare Change to Vault Legend. Reach Level 8 and use Vault-It on 30 different days to claim a free month.'},
 
-  {c:'Plans and trial',q:'How long is the free trial?',k:'trial free 30 days how long',a:'You get the full app free for 30 days, no card needed. A countdown shows in the last week.'},
-  {c:'Plans and trial',q:'What happens when the trial ends?',k:'trial ends after read only vaulter',a:'Your vault becomes read-only: everything stays visible, your cloud copy and Download my data keep working, but adding and editing stop until you pick a plan.'},
-  {c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro founder pioneer lifetime licence trial cancel plan subscription upgrade',a:'Pioneer, monthly or yearly (the yearly plan is Pro, with family mode coming soon), and a one-off Lifetime licence. Alpha testers get 30 days free on Pioneer, monthly or yearly: the card is taken at sign-up and first charged on day 31. To cancel, email hello@vault-it.co. Beta testers pay a lower price; each plan shows its price after the beta too. Current prices are in Settings, <b>Your plan</b>.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Plans and trial',q:'What does PRO or "Part of Pioneer" mean?',k:'pro pioneer badge locked gate part of what unlocks upgrade',a:'Pioneer is the Pro plan. A <b>PRO</b> badge or a <b>Part of Pioneer</b> note marks what it adds: the Entrepreneur tab and the full Wealth Roadmap. Everything else, including Net worth in 3D and House builder Levels 1 and 2, is in Vaulter. Level 3 and your own 3D house design are shown locked as part of Pro.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Plans and trial',q:'How long is the free trial?',k:'trial free 30 days how long card charged first payment',a:'The monthly and yearly plans start with 30 days free. Your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing. The Lifetime licence is one payment, charged at checkout.'},
+  {c:'Plans and trial',q:'What happens if my plan ends?',k:'plan ends ended cancel cancelled failed payment renew locked wall trial',a:'Vault-It closes and shows the plans screen until you choose a plan again. Nothing you entered is deleted: it stays on your device and in your account, and Download my data works from the plans screen.'},
+  {c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro founder vaulter pioneer monthly yearly lifetime licence trial cancel plan subscription upgrade',a:'Vaulter is the base app, including net worth over time, Net worth in 3D and live prices, with 10 screenshot reads a month. Pioneer is Pro: it adds the Entrepreneur tab, the full Wealth Roadmap, 30 screenshot reads a month and early access. Level 3, your own 3D house design and the AI house model are coming later. Each plan comes monthly or yearly, and yearly costs less. There is also a one-off Lifetime licence, which is Pioneer for the life of the service, and Household for up to 8 people is coming soon. Every Vaulter and Pioneer plan starts with 30 days free: the card is taken at checkout and first charged on day 31. To change or cancel, open Settings, Your plan, and choose Manage plan, or email hello@vault-it.co. Beta testers pay a lower price; each plan shows its price after the beta too. The plans screen shows the prices before you choose, and Settings, <b>Your plan</b>, shows the plan you are on.',act:[{l:'Open Settings',fn:'showSettings'}]},
 
   {c:'Settings and feedback',q:'How do I send feedback or report a bug?',k:'bug feedback report problem issue idea suggestion broken',a:'Tap <b>Feedback</b> (bottom right, on every screen). Write a sentence and press Send. It adds the screen you are on and a picture of it with every figure hidden. Pete reads every one.',act:[{l:'Send feedback',fn:'viFbOpen'}]},
-  {c:'Settings and feedback',q:'Where are Settings?',k:'settings find open menu',a:'Open the side panel (the tab on the left edge of the screen) and tap <b>Settings</b> at the bottom.',act:[{l:'Open Settings',fn:'showSettings'}]},
-  {c:'Settings and feedback',q:'Can I make the text bigger or reduce motion?',k:'accessibility text size font large contrast motion animation',a:'Yes. Settings, Display and accessibility: text size, high contrast and reduced motion. The Night and Daylight button in the header switches the colours.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Settings and feedback',q:'Where are Settings?',k:'settings find open menu',a:'Open the side panel (the tab on the left edge of the screen) and tap <b>Settings</b>, the button under your profile card.',act:[{l:'Open Settings',fn:'showSettings'}]},
+  {c:'Settings and feedback',q:'Can I make the text bigger or reduce motion?',k:'accessibility text size font large contrast motion animation',a:'Yes. Settings, Display and accessibility: text size, high contrast and reduced motion. Night is the default. The Night and Daylight button in the header switches the colours, and Settings, Theme can follow your device.',act:[{l:'Open Settings',fn:'showSettings'}]},
   {c:'Settings and feedback',q:'Can I change the currency?',k:'currency usd eur dollar euro rupee gbp',a:'Settings, Currency: GBP, USD, EUR or INR. Vault-It is built around UK homebuying, so some guidance assumes UK rules.'},
   {c:'Settings and feedback',q:'What does Share usage do?',k:'share usage tracking analytics activity log',a:'During the beta the app notes which screens and features you use and any errors, never your figures or what you type, so Pete can see where people get stuck. Switch it off in Settings, Share usage.'}
 ];
@@ -93,7 +107,7 @@ function start(steps,opts){
   opts=opts||{};var list=(steps||STEPS).filter(function(s){return !s.when||s.when()});if(!list.length)return;
   closeHelp(true);
   try{if(typeof _sidebarOpen!=='undefined'&&_sidebarOpen&&typeof toggleSidebar==='function')toggleSidebar()}catch(e){}
-  VT.active=true;VT.steps=list;VT.i=0;VT.afterHelp=!!opts.afterHelp;VT.full=!steps;
+  VT.active=true;VT.steps=list;VT.i=0;VT.afterHelp=!!opts.afterHelp;VT.full=!steps;VT.onEnd=typeof opts.onEnd==='function'?opts.onEnd:null;
   var root=document.getElementById('vi-tour');root.classList.add('on');root.setAttribute('aria-hidden','false');
   document.addEventListener('keydown',key,true);window.addEventListener('resize',queue);window.addEventListener('scroll',queue,true);
   show(0);
@@ -103,9 +117,28 @@ function end(skipped){
   if(!VT.active)return;VT.active=false;VT.busy=false;
   var root=document.getElementById('vi-tour');root.classList.remove('on');root.setAttribute('aria-hidden','true');
   document.removeEventListener('keydown',key,true);window.removeEventListener('resize',queue);window.removeEventListener('scroll',queue,true);
-  if(VT.full){LS('vi_tour_done',skipped?'skipped':'done');if(VT.i>0)try{showTab('overview');window.scrollTo(0,0)}catch(e){}}
+  if(VT.full){LS('vi_tour_done',skipped?'skipped':'done');try{showTab('overview');window.scrollTo(0,0)}catch(e){}}
   if(VT.full&&!skipped){try{showToast('Tour done. Tap ? any time for help.')}catch(e){}}
   if(VT.afterHelp)setTimeout(function(){openHelp()},150);else{var b=document.getElementById('vi-help-btn');if(b&&visible(b))try{b.focus({preventScroll:true})}catch(e){}}
+  var oe=VT.onEnd;VT.onEnd=null;if(oe)try{oe(!!skipped)}catch(e){}
+}
+function mtgTourDue(){
+  try{
+    if(VT.active||LS('vi_tour_mtg')||!LS('vi_tour_done')||LS('vi_demo_mode')==='true')return false;
+    if(typeof state==='undefined'||!state||state.houseMode!=='purchased')return false;
+    if(typeof bdMortgageLines!=='function'||bdMortgageLines().length)return false;
+    if(!visible(document.querySelector('#tab-house .hb-basis')))return false;
+    var busy=document.querySelectorAll('.hbc-ov,#welcome-overlay,#login-overlay,#pro-offer-modal,#tester-welcome,#vi-help.open');
+    for(var i=0;i<busy.length;i++)if(visible(busy[i])&&!busy[i].classList.contains('hidden'))return false;
+    return true;
+  }catch(e){return false}
+}
+function mtgTour(force){
+  if(!force&&!mtgTourDue())return false;
+  LS('vi_tour_mtg','offered');
+  start(MTG_STEPS,{onEnd:function(skipped){LS('vi_tour_mtg',skipped?'skipped':'done');if(skipped)return;
+    setTimeout(function(){var f=document.getElementById('bd-mtg-amt');if(f&&visible(f))try{f.focus({preventScroll:true})}catch(e){}},60)}});
+  return true;
 }
 function key(e){
   if(!VT.active)return;
@@ -246,7 +279,7 @@ function personal(q){var t=' '+q.toLowerCase()+' ',me=/\b(my|i|i'm|im|me|am i|i'
 var STARTERS=['When could I get my keys?','Where should I start?','How much do I owe?','Avalanche or snowball?','Is my data safe?'];
 function log(){return document.getElementById('vh-log')}
 function scroll(){var l=log();if(l)l.scrollTop=l.scrollHeight}
-function greet(){var o=snap();var h='Hi'+(o.name?' '+esc(o.name):'')+'. I am the Vault-It guide. Ask how anything in the app works, or about your own numbers, like your keys date or your debts.';
+function greet(){var o=snap();var h='Hi'+(o.name?' '+esc(o.name):'')+'. I am V, your Vault-It guide. Ask how anything in the app works, or about your own numbers, like your keys date or your debts.';
   if(o.demo)h+=' You are looking at demo figures right now, so the answers will use those.';bot(h,{chips:STARTERS,norate:true})}
 function me(t){var d=document.createElement('div');d.className='vh-msg me';d.textContent=t;log().appendChild(d);scroll()}
 function bot(html,opt){opt=opt||{};var d=document.createElement('div');d.className='vh-msg bot';var h=html;
@@ -266,7 +299,7 @@ function local(q){
   var t=q.toLowerCase().trim();
   if(/^(hi|hello|hey|hiya|good (morning|afternoon|evening))\b[\s!.]*$/.test(t)){var o=snap();return{html:'Hello'+(o.name?' '+esc(o.name):'')+'. What can I help with?',chips:STARTERS,talk:true}}
   if(/^(thanks|thank you|cheers|ta|nice|great|ok|okay|cool)( (so much|a lot|mate))?[\s!.]*$/.test(t))return{html:'Any time. Ask me anything else whenever you like.',talk:true};
-  if(/who are you|what are you|are you (a )?(human|real|bot|ai)/.test(t))return{html:'I am the Vault-It guide, built into the app. I know how each tab works and can read your numbers on this device to answer questions about them. I am not a financial adviser.',talk:true};
+  if(/who are you|what are you|are you (a )?(human|real|bot|ai)/.test(t))return{html:'I am V, the Vault-It guide built into the app. I know how each tab works and can read your numbers on this device to answer questions about them. I am not a financial adviser.',talk:true};
   if(/\b(tour|walk ?through|show me around|tutorial)\b/.test(t))return{html:'Sure. The tour takes about a minute.',acts:[{l:'Start the tour',fn:'viTourStart'}],talk:true};
   var p=personal(q),hits=search(q,4),top=hits[0];
   if(p)return{html:p.html,acts:p.show?[{l:'Show me',show:p.show}]:null,chips:hits.slice(0,2).map(function(h){return h.e.q}),src:'Worked out from your numbers on this device',sure:true,mine:true};
@@ -312,10 +345,11 @@ function init(){
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!VT.active&&panel.classList.contains('open'))closeHelp()});
 }
 window.viTourStart=function(){start(null)};
+window.viMtgTourMaybe=function(){return mtgTour(false)};
 window.viTourReplay=replay;
 window.viAfterWelcome=afterWelcome;
 window.viHelpToggle=function(){var p=document.getElementById('vi-help');if(p&&p.classList.contains('open'))closeHelp();else openHelp()};
-window.viHelpOpen=openHelp;window.viHelpClose=function(){closeHelp()};window.viHelpView=setView;window.viTourMove=move;window.viTourEnd=end;
+window.viHelpOpen=openHelp;window.viHelpClose=function(){closeHelp()};window.viHelpFeedback=function(){closeHelp();setTimeout(function(){try{viFbOpen('help')}catch(e){}},60)};window.viHelpView=setView;window.viTourMove=move;window.viTourEnd=end;
 window.viHelpAsk=function(e){if(e)e.preventDefault();var i=document.getElementById('vh-q'),q=(i.value||'').trim();if(!q||VH.busy)return;i.value='';ask(q)};
 window.viHelpRenderFaq=renderFaq;
 window.viHelp={kb:KB,steps:STEPS,search:search,local:local,guide:guide,tour:VT};

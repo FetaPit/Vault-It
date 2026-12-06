@@ -67,16 +67,16 @@ const scanInputs = () => {
   }));
   ok(g.glow === 'none', 'no glow on the big numbers (' + g.glow + ')');
   ok(/^#e6f1f0$/i.test(g.roadmapBg || ''), 'roadmap stage is paper, not Night (' + g.roadmapBg + ')');
-  ok(!g.sankeyHalo || /^#dad8d0$/i.test(g.sankeyHalo), 'Sankey label halo is paper (' + g.sankeyHalo + ')');
+  ok(!g.sankeyHalo || /^#f8fbfa$/i.test(g.sankeyHalo), 'Sankey label halo is paper (' + g.sankeyHalo + ')');
   ok(g.night, 'Night colours are swapped in Daylight');
   const paper = await p.evaluate(() => { const cs = getComputedStyle(document.body); return { bg: cs.backgroundColor, img: cs.backgroundImage }; });
-  ok(paper.bg === 'rgb(211, 204, 180)' && /linear-gradient\(rgba\(0, 127, 123, 0\.07\)/.test(paper.img), 'Daylight page is off-white with a faint teal grid (' + paper.bg + ')');
+  ok(paper.bg === 'rgb(241, 245, 244)' && /linear-gradient\(rgba\(0, 127, 123, 0\.07\)/.test(paper.img), 'Daylight page is off-white with a faint teal grid (' + paper.bg + ')');
   // 3D viewports keep the Night look in both modes (owner, 30 Oct)
   await p.evaluate(() => showTab('assets')); await p.waitForTimeout(900);
   const vp = await p.evaluate(() => { const sc = document.getElementById('metals-scene'), cs = getComputedStyle(sc);
     return { bg: cs.getPropertyValue('--bg').trim(), teal: cs.getPropertyValue('--teal').trim(), em: getComputedStyle(sc.querySelector('.vp-gi-hd') || sc).color, page: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
       stage: (document.querySelector('#metalsSvg rect') || { getAttribute: () => '' }).getAttribute('fill') }; });
-  ok(vp.page.toUpperCase() === '#D3CCB4' && vp.bg.toUpperCase() === '#080808' && vp.teal.toUpperCase() === '#44C0B9', '3D viewports keep Night tokens in Daylight (page ' + vp.page + ', viewport ' + vp.bg + ' / ' + vp.teal + ')');
+  ok(vp.page.toUpperCase() === '#F1F5F4' && vp.bg.toUpperCase() === '#080808' && vp.teal.toUpperCase() === '#44C0B9', '3D viewports keep Night tokens in Daylight (page ' + vp.page + ', viewport ' + vp.bg + ' / ' + vp.teal + ')');
   ok(/^#060d16$/i.test(vp.stage), 'metals stage keeps its Night background (' + vp.stage + ')');
   await p.evaluate(() => viToggleTheme()); await p.waitForTimeout(600);
   const n = await p.evaluate(() => ({ t: viTheme(), swap: viDay('#030810') }));

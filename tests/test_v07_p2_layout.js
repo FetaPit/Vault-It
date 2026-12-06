@@ -33,8 +33,9 @@ const HOUSE = () => { if (localStorage.getItem('ht3x')) return; localStorage.set
       return { n: ks.length, oneRow: Math.max(...tops) - Math.min(...tops) <= 2, ox: cs.overflowX, snap: cs.scrollSnapType, kSnap: ks.every(k => getComputedStyle(k).scrollSnapAlign !== 'none'), h: Math.round(e.getBoundingClientRect().height), side: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
     ok(l.n === 3 && l.oneRow, w + ' px: the three level cards sit side by side in one row');
     if (w < 700) {
-      ok(/auto|scroll/.test(l.ox) && /x/.test(l.snap) && l.kSnap, w + ' px: the row swipes sideways and snaps (' + l.ox + ', ' + l.snap + ')');
-      ok(l.h <= 48, w + ' px: the row is one card high, leaving the stage room (' + l.h + ' px)');
+      // from 1 Dec 2026 (coordinator: "Delete th" was cut off at 390) the three cards share the row, every name whole: no swipe, no snap
+      ok(!/auto|scroll/.test(l.ox) && l.n === 3 && l.oneRow, w + ' px: the three cards share the row, nothing to swipe (' + l.ox + ')');
+      ok(l.h <= 120, w + ' px: the row stays compact, leaving the stage room (' + l.h + ' px)');
     }
     ok(!l.side, w + ' px: House tab has no sideways scroll');
     await ctx.close();

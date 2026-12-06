@@ -13,7 +13,7 @@
       </div>
     </div>
     <div style="flex:1;min-width:0">
-      <div style="font-family:'Syne',sans-serif;font-size:max(.65rem,var(--vi-fs-2));font-weight:800;color:var(--tx);margin-bottom:1px">Message the Dev</div>
+      <div style="font-family:'Chakra Petch',sans-serif;font-size:max(.65rem,var(--vi-fs-2));font-weight:800;color:var(--tx);margin-bottom:1px">Message the Dev</div>
       <div style="font-family:'DM Sans',sans-serif;font-size:max(.5rem,var(--vi-fs-1));color:var(--t2);margin-bottom:6px;line-height:1.3">Beta feedback shapes every release. Got an idea, bug, or just want to say hi?</div>
       <div class="dev-links" style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:4px">
         <a href="mailto:hello@vault-it.co" style="display:flex;align-items:center;justify-content:center;gap:4px;font-family:'Share Tech Mono',monospace;font-size:max(.48rem,var(--vi-fs-1));text-decoration:none;padding:5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--em);border:1px solid rgb(var(--teal-rgb) / .25);clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px))">
@@ -39,6 +39,9 @@
       </div>
     </div>
   </div>
+
+  <!-- The QR free trial's gentle countdown (owner, 28 Nov 2026): "Free trial: 12 days left", only during a trial (viQrTrialPaint) -->
+  <p id="ov-qr-trial" class="ov-qr-trial" hidden></p>
 
   <!-- KPI Strip -->
   <div class="ov-kpis">
@@ -89,9 +92,9 @@
         </div>
       </div>
       <div class="ov-legend">
-        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--em)"></div>Net Worth</div>
-        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--re)"></div>Total Debt</div>
-        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--gold)"></div>Income</div>
+        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--nwc-nw,var(--em))"></div>Net Worth</div>
+        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--nwc-debt,var(--re))"></div>Total Debt</div>
+        <div class="ov-legend-item"><div class="ov-legend-dot" style="background:var(--nwc-inc,#46FF5A)"></div>Income</div>
         <div class="ov-legend-item"><div class="ov-legend-dot" style="background:none;width:16px;height:2px;border-top:2px dashed rgb(var(--teal-rgb) / .5)"></div>Forecast</div>
       </div>
     </div>
@@ -104,24 +107,24 @@
 
     <!-- History, goals and snapshots: folded into the foot of this tile, collapsed until asked for (owner, 2 Nov) -->
     <div class="nw-more" id="nw-more" data-adv>
-      <div class="nw-more-btns" role="group" aria-label="History, goals and snapshots"><button type="button" data-p="history" aria-expanded="false" aria-controls="ov-nwh-card" onclick="nwMore('history')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-calendar"/></svg><span>History</span><svg class="vi-ic nw-more-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button><button type="button" data-p="goals" aria-expanded="false" aria-controls="ov-ms-card" onclick="nwMore('goals')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-target"/></svg><span>Goals</span><svg class="vi-ic nw-more-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button><button type="button" data-p="snaps" aria-expanded="false" aria-controls="ov-ms-card" onclick="nwMore('snaps')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-camera"/></svg><span>Snapshots</span><svg class="vi-ic nw-more-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button></div>
+      <div class="nw-more-btns" role="group" aria-label="History, goals and snapshots"><button type="button" data-p="history" aria-expanded="false" aria-controls="ov-nwh-card" onclick="nwMore('history')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-calendar"/></svg><span>History</span><svg class="vi-ic nw-more-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button><button type="button" data-p="goals" aria-expanded="false" aria-controls="ov-ms-card" onclick="nwMore('goals')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-milestone"/></svg><span>Goals</span><svg class="vi-ic nw-more-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button><button type="button" data-p="snaps" aria-expanded="false" aria-controls="ov-ms-card" onclick="nwMore('snaps')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-camera"/></svg><span>Snapshots</span><svg class="vi-ic nw-more-chev" aria-hidden="true"><use href="#vi-chevron"/></svg></button></div>
       <div class="nw-more-panel nw-more-hist" id="ov-nwh-card" hidden>
     <div style="flex:1;min-width:180px">
-      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:max(.7rem,var(--vi-fs-3));color:var(--tx);margin-bottom:4px">Net Worth History <span style="font-size:max(.44rem,var(--vi-fs-1));color:var(--go);background:rgba(247,179,85,.12);border:1px solid rgba(247,179,85,.2);padding:2px 7px;font-family:'Share Tech Mono',monospace;letter-spacing:.08em;vertical-align:middle">PRO</span></div>
+      <div style="font-family:'Chakra Petch',sans-serif;font-weight:800;font-size:max(.7rem,var(--vi-fs-3));color:var(--tx);margin-bottom:4px">Net Worth History <span style="font-size:max(.44rem,var(--vi-fs-1));color:var(--go);background:rgba(247,179,85,.12);border:1px solid rgba(247,179,85,.2);padding:2px 7px;font-family:'Share Tech Mono',monospace;letter-spacing:.08em;vertical-align:middle">PRO</span></div>
       <div style="font-size:max(.55rem,var(--vi-fs-1));color:var(--t2);line-height:1.5">Retroactively track your financial journey since 18: see every high, low and turning point.</div>
       <div id="nwh-mini-wrap" style="margin-top:10px;height:36px;position:relative"></div>
     </div>
-    <button onclick="openNwHistory()" style="flex-shrink:0;padding:9px 20px;background:linear-gradient(135deg,var(--go),var(--go2));border:none;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));color:#080808;font-family:'Syne',sans-serif;font-weight:800;font-size:max(.58rem,var(--vi-fs-2));cursor:pointer;letter-spacing:.06em">View Journey →</button>
+    <button onclick="openNwHistory()" style="flex-shrink:0;padding:9px 20px;background:linear-gradient(135deg,var(--go),var(--go2));border:none;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));color:#080808;font-family:'Chakra Petch',sans-serif;font-weight:800;font-size:max(.58rem,var(--vi-fs-2));cursor:pointer;letter-spacing:.06em">View Journey →</button>
       </div>
       <div class="nw-more-panel ov-ms-card" id="ov-ms-card" data-tab="goals" hidden>
     <div class="ms-grid">
       <div class="ms-col" data-p="goals" aria-label="Goals">
         <div id="ms-list">
-          <div class="ms-row"><div class="ms-dot" id="msdot-0"></div><span class="ms-ic">🛡</span><label>Emergency Fund <span id="mschk-0" class="ms-chk"></span></label><input type="number" id="ms-0" value="2000" min="0" onchange="saveState();drawChart()"></div>
-          <div class="ms-row"><div class="ms-dot" id="msdot-1"></div><span class="ms-ic">✂️</span><label>Clear All Debt <span id="mschk-1" class="ms-chk"></span></label><input type="number" id="ms-1" value="0" min="0" onchange="saveState();drawChart()"></div>
-          <div class="ms-row"><div class="ms-dot" id="msdot-2"></div><span class="ms-ic">🏠</span><label>House Deposit <span id="mschk-2" class="ms-chk"></span></label><input type="number" id="ms-2" value="20000" min="0" onchange="saveState();drawChart()"></div>
-          <div class="ms-row"><div class="ms-dot" id="msdot-3"></div><span class="ms-ic">🔥</span><label>FI Number (25×) <span id="mschk-3" class="ms-chk"></span></label><input type="number" id="ms-3" value="391872" min="0" onchange="saveState();drawChart()"></div>
-          <div class="ms-row"><div class="ms-dot" id="msdot-4"></div><span class="ms-ic">🎯</span><label>Custom Goal <span id="mschk-4" class="ms-chk"></span></label><input type="number" id="ms-4" value="100000" min="0" onchange="saveState();drawChart()"></div>
+          <div class="ms-row"><div class="ms-dot" id="msdot-0"></div><span class="ms-ic"><svg class="vi-ic" aria-hidden="true"><use href="#vi-shield"/></svg></span><label>Emergency Fund <span id="mschk-0" class="ms-chk"></span></label><input type="number" id="ms-0" value="2000" min="0" onchange="saveState();drawChart()"></div>
+          <div class="ms-row"><div class="ms-dot" id="msdot-1"></div><span class="ms-ic"><svg class="vi-ic" aria-hidden="true"><use href="#vi-paid-off"/></svg></span><label>Clear All Debt <span id="mschk-1" class="ms-chk"></span></label><input type="number" id="ms-1" value="0" min="0" onchange="saveState();drawChart()"></div>
+          <div class="ms-row"><div class="ms-dot" id="msdot-2"></div><span class="ms-ic"><svg class="vi-ic" aria-hidden="true"><use href="#vi-home"/></svg></span><label>House Deposit <span id="mschk-2" class="ms-chk"></span></label><input type="number" id="ms-2" value="20000" min="0" onchange="saveState();drawChart()"></div>
+          <div class="ms-row"><div class="ms-dot" id="msdot-3"></div><span class="ms-ic"><svg class="vi-ic" aria-hidden="true"><use href="#vi-flame"/></svg></span><label>FI Number (25×) <span id="mschk-3" class="ms-chk"></span></label><input type="number" id="ms-3" value="391872" min="0" onchange="saveState();drawChart()"></div>
+          <div class="ms-row"><div class="ms-dot" id="msdot-4"></div><span class="ms-ic"><svg class="vi-ic" aria-hidden="true"><use href="#vi-target"/></svg></span><label>Custom Goal <span id="mschk-4" class="ms-chk"></span></label><input type="number" id="ms-4" value="100000" min="0" onchange="saveState();drawChart()"></div>
           <div id="ms-custom-list"></div>
         </div>
         <details class="ms-add" id="ms-add-goal">
@@ -154,27 +157,22 @@
 
   <!-- Financial Freedom Roadmap, full width. One card: it moves into the Wealth Roadmap tab while that tab is open (owner, 3 Nov: "mirrored on the dashboard") -->
   <div style="margin-top:16px" id="ov-roadmap-slot">
+    <div id="ov-roadmap-gate" style="display:none">
+      <div class="pro-gate-overlay" style="padding:24px 20px">
+        <div class="pro-gate-title">Financial Freedom Roadmap</div>
+        <div class="pro-gate-sub" style="margin-bottom:16px">Part of Pioneer.</div>
+        <button class="pro-gate-btn" onclick="showSettings()">Your plan</button>
+      </div>
+    </div>
     <div class="ov-chart-card fire-roadmap-card" id="fire-roadmap-card">
       <div class="fire-rm-header">
-        <div>
+        <div class="fr-head">
           <div class="ov-chart-title">Financial Freedom Roadmap</div>
-          <div style="font-family:'Share Tech Mono',monospace;font-size:max(.45rem,var(--vi-fs-1));color:var(--t3);letter-spacing:.1em;margin-top:3px">YOUR JOURNEY FROM DEBT TO OUTRIGHT OWNERSHIP</div>
+          <div class="fr-sub" style="font-family:'Share Tech Mono',monospace;font-size:max(.45rem,var(--vi-fs-1));color:var(--t3);letter-spacing:.1em;margin-top:3px">YOUR JOURNEY FROM DEBT TO OUTRIGHT OWNERSHIP</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center">
-          <div id="fire-current-label" style="font-family:'Share Tech Mono',monospace;font-size:max(.48rem,var(--vi-fs-1));color:var(--em);padding:3px 10px;background:rgb(var(--teal-rgb) / .08);border:1px solid rgb(var(--teal-rgb) / .25);clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px))">STAGE 0</div>
-          <button onclick="fireJumpToCurrent()" id="fire-jump-btn" style="font-size:max(.48rem,var(--vi-fs-1));padding:3px 10px;background:rgb(var(--teal-rgb) / .07);border:1px solid rgb(var(--teal-rgb) / .22);clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));color:var(--em);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;white-space:nowrap">◎ CURRENT STAGE</button>
+          <div id="fire-current-label" style="font-family:'Share Tech Mono',monospace;font-size:max(.48rem,var(--vi-fs-1));color:var(--em);padding:3px 10px;background:rgb(var(--teal-rgb) / .08);border:1px solid rgb(var(--teal-rgb) / .25);clip-path:polygon(0 0,calc(100% - 4px) 0,100% 4px,100% 100%,4px 100%,0 calc(100% - 4px));white-space:nowrap">STAGE 0</div>
         </div>
-      </div>
-      <div class="fr-legend">
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-done"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8.5 16.5l5 5L24 11"/></g></g></svg>Achieved</span>
-        <span><svg width="13" height="17" viewBox="-8 -10 116 150" aria-hidden="true"><g class="wt t-solid st-next"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/><polygon class="wt-halo" points="-6,-7 74.6,-7 106,24.4 106,140.8 9.7,140.8 -6,125.2" style="stroke-width:10;vector-effect:none"/></g></svg>Next up</span>
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-wait"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8.5 16.5l5 5L24 11"/></g></g></svg>Met, waiting</span>
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-skip"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8 10l6 6-6 6M16 10l6 6-6 6"/></g></g></svg>Skipped</span>
-        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-lock"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><rect class="wt-cgf" x="10" y="15" width="12" height="9.5" rx="1.6"/><path class="wt-cg" d="M12.6 15v-2.6a3.4 3.4 0 0 1 6.8 0V15"/></g></g></svg>Locked: finish earlier stages first</span>
-        <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/></svg>Standard</span>
-        <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-strong)"/></svg>Big milestone</span>
-        <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-summit)"/></svg>Graduation</span>
-        <span id="fire-progress-txt" style="margin-left:auto;color:var(--em)">0 of 50 achieved</span>
       </div>
       <div class="fire-next-step" id="fire-next-step" aria-live="polite"></div>
       <!-- Horizontal scrolling timeline: the SVG is only the window of stages on screen -->
@@ -183,11 +181,27 @@
         <div id="fire-track" style="position:relative;height:300px"><svg id="fire-roadmap-svg" class="fire-timeline-svg"></svg></div>
       </div>
       </div>
+      <div class="fr-legend">
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-done"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8.5 16.5l5 5L24 11"/></g></g></svg>Achieved</span>
+        <span><svg width="13" height="17" viewBox="-8 -10 116 150" aria-hidden="true"><g class="wt t-solid st-next"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/><polygon class="wt-halo" points="-6,-7 74.6,-7 106,24.4 106,140.8 9.7,140.8 -6,125.2" style="stroke-width:10;vector-effect:none"/></g></svg>Next up</span>
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-wait"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8.5 16.5l5 5L24 11"/></g></g></svg>Met, waiting</span>
+        <span class="fr-grp">
+        <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-solid)"/></svg>Standard</span>
+        <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-strong)"/></svg>Big milestone</span>
+        <span><svg width="13" height="17" viewBox="-4 -4 108 140" aria-hidden="true"><polygon points="0,0 72,0 100,28 100,132 14,132 0,118" fill="url(#wtc-summit)"/></svg>Graduation</span>
+        </span>
+        <span class="fr-br" aria-hidden="true"></span>
+        <span class="fr-grp">
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-skip"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><path class="wt-cg" d="M8 10l6 6-6 6M16 10l6 6-6 6"/></g></g></svg>Skipped</span>
+        <span><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><g class="wt t-solid"><g class="wt-chip c-lock"><path class="wt-chipbg" d="M7 0H32V32H0V7Z"/><rect class="wt-cgf" x="10" y="15" width="12" height="9.5" rx="1.6"/><path class="wt-cg" d="M12.6 15v-2.6a3.4 3.4 0 0 1 6.8 0V15"/></g></g></svg><span class="fr-lk">Locked<span class="fr-more">: finish earlier stages first</span></span></span>
+        </span>
+      </div>
       <!-- Stage detail panel — shown on click -->
       <div class="fire-detail-panel" id="fire-detail-panel" style="display:none">
         <div class="fire-detail-inner" id="fire-detail-inner"></div>
         <button type="button" onclick="fireCloseDetail()" class="fire-detail-close" aria-label="Close"><svg class="vi-ic g" role="img" aria-label="Close"><use href="#vi-close"/></svg></button>
       </div>
+      <div class="fr-prog"><span id="fire-progress-txt" aria-label="0 of 50 achieved">0 / 50</span></div>
     </div>
 
   </div>
@@ -203,7 +217,6 @@
     <div class="ov-chart-card">
       <div class="ov-chart-hd">
         <span class="ov-chart-title">Cash Flow</span>
-        <div id="cf-summary" style="display:flex;gap:14px;flex-wrap:wrap"></div>
       </div>
       <div id="cf-nudge"></div>
       <div id="cf-sankey" class="cf-scroll" hidden></div>
@@ -213,7 +226,7 @@
       <div class="cf-legend" id="cf-legend"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px">
         <span style="font-size:max(.5rem,var(--vi-fs-1));color:var(--t3);line-height:1.5">Plan every pound in your <b style="color:var(--blue)">Budget</b>.</span>
-        <button class="btn-add-data" onclick="showTab('budget')">Open Budget →</button>
+        <div class="nw3d-seg cf-open-seg"><button type="button" class="cf-open-btn" onclick="showTab('budget')"><svg class="vi-ic" aria-hidden="true"><use href="#vi-budget"/></svg>Open budget</button></div>
       </div>
     </div>
   </div>

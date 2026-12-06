@@ -1,0 +1,19 @@
+/* ── HOUSE TYPE TILES: rectangular viewports with a recorded clip (welcome, "Which home are you saving for?") ── */
+/* owner, 30 Nov 2026: "instead of circle containers, add them in their own rectangular viewport and just show them rotating ever so
+   slightly, and put the ground plane in there ... just have a recording of it rotating". Each icon box is a 4:3 viewport: the slate until
+   the still loads, then the still (img/homes/<type>-<theme>.webp), then the clip on top once it plays (house-tiles.js). The tile has no
+   card (house-verbatim.css); the picked one is ringed in teal. The box colour matches the clip's own background, so nothing flashes. */
+#w-htypes{position:relative}
+#w-htypes .w-ht .ico{position:relative;display:block;width:100%;max-width:168px;height:auto;aspect-ratio:4/3;margin:0 auto 6px;border-radius:8px;overflow:hidden;
+  background:radial-gradient(120% 95% at 50% 88%,#0E3A40 0%,#06222A 42%,#030B10 100%);background-color:#06222A;box-shadow:none}
+html[data-theme="light"] #w-htypes .w-ht .ico{background:linear-gradient(180deg,#FFF6DD 0%,#F6EFDD 40%,#E2EEEA 72%,#D3E6E2 100%);background-color:#F6EFDD}
+#w-htypes .w-ht .ico::after{content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 1px rgb(var(--teal-rgb) / .3);pointer-events:none}
+@media(hover:hover){#w-htypes .w-ht:hover .ico{box-shadow:0 0 0 2px rgb(var(--teal-rgb) / .4)}}
+#w-htypes .w-ht.on .ico{box-shadow:0 0 0 2px var(--teal)}
+#w-htypes .w-ht .ico svg{position:absolute;left:50%;top:50%;z-index:0;width:auto;height:84%;transform:translate(-50%,-50%)}
+#w-htypes .w-ht.shot .ico svg{visibility:hidden}
+#w-htypes .w-ht .ico img,#w-htypes .w-ht .ico video{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none;user-select:none}
+#w-htypes .w-ht .ico video{z-index:2;opacity:0;transition:opacity .3s linear}
+#w-htypes .w-ht.play .ico video{opacity:1}
+body.reduced-motion #w-htypes .w-ht .ico video{display:none}
+@media(prefers-reduced-motion:reduce){#w-htypes .w-ht .ico video{display:none;transition:none}}

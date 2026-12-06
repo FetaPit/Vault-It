@@ -23,7 +23,7 @@ function _hbGltfLoader() {
   var G = window.THREE && (THREE.GLTFLoader || window.GLTFLoader);
   if (G) return Promise.resolve(G);
   return new Promise(function (res, rej) {
-    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+    var sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js'; viSriSet(sc, 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js');
     sc.onload = function () { var G2 = THREE.GLTFLoader || window.GLTFLoader; G2 ? res(G2) : rej(new Error('3D file reader unavailable')); };
     sc.onerror = function () { rej(new Error('Could not load the 3D file reader. Check your connection')); };
     document.head.appendChild(sc);
@@ -99,9 +99,9 @@ function hbSceneMode() {
   if (hbDesignOn()) { type = 'custom'; floor = 1; }   // the user's own uploaded / AI design replaces the standard house
   var blank = state.saved <= 0 && (!state.deposits || !state.deposits.length);
   if (blank) return { mode: 'site', type: type, floor: floor, p: 0 };
-  if (state.houseMode === 'purchased' && (+state.mortgageBalance || 0) <= 0) return { mode: 'complete', type: type, floor: floor, p: 1, eq: 1 };
+  if (state.houseMode === 'purchased' && hbL2Bal() <= 0) return { mode: 'complete', type: type, floor: floor, p: 1, eq: 1 };
   if (state.houseMode === 'purchased') {
-    return { mode: 'equity', type: type, floor: floor, p: 1, eq: hbL2Own(), paid: hbL2Progress() };   // Level 2: the house builds in full colour as the mortgage is paid
+    return { mode: 'equity', type: type, floor: floor, p: 1, eq: hbL2Own(), paid: hbL2Progress(), neg: Math.max(0, -hbL2Now().equity) };   // Level 2: the house builds in full colour as the mortgage is paid
   }
   // build % == deposit % funded, exactly (pct() = saved ÷ deposit target); free accounts see a 4% teaser
   return { mode: 'build', type: type, floor: floor, p: _isPro() ? pct() : 0.04 };
@@ -163,15 +163,12 @@ function hb3dPlaceOverlays() {
   }
   var cap = document.getElementById('hb3d-cap');
   if (cap) {
-    var m = v.model, p = sm.mode === 'build' ? v.p : (sm.mode === 'site' ? 0 : 1), st = bri ? HB3D.brandStats(m, p) : m.stats(p);
-    var name = (m.name || '').replace(/^./, function (c) { return c.toUpperCase(); });
-    var what = m.focus ? (sm.mode === 'build' ? 'your floor · ' + st.stage + ' · ' : 'your floor · ') : (sm.mode === 'build' ? st.stage + ' · ' : '');
-    var bInf0 = bri && v.brandInfo ? v.brandInfo() : null;
-    if (bInf0 && (sm.mode === 'equity' || sm.mode === 'complete')) st = { bricksLaid: bInf0.colour, bricksTotal: bInf0.colourTotal, tilesTotal: 0, tilesLaid: 0 };   // Level 2: the bricks in full colour are yours
-    var capStale = !!HB3DAPP.key && HB3DAPP.key.split('|')[0] !== (sm.type === 'custom' ? 'custom' : hb3dType(sm.type));   // the viewer still holds the previous house: never name it under the new selection
-    var capT = (sm.mode === 'site' || capStale) ? '' : (name + ' · ' + what + st.bricksLaid.toLocaleString('en-GB') + ' / ' + st.bricksTotal.toLocaleString('en-GB') + (sm.mode === 'equity' || sm.mode === 'complete' ? ' bricks and tiles yours' : ' bricks') + (st.tilesTotal && !bri ? ' · ' + st.tilesLaid.toLocaleString('en-GB') + ' tiles' : '')
-      + (bri && sm.mode === 'build' ? ' · ' + (window.VI_CURRENCY_SYMBOL || '£') + (HB3D.brandBrickValue(depositTarget(), st.bricksTotal) * (window.VI_CURRENCY_RATE || 1)).toFixed(2) + ' a brick' : ''));
-    var bInf = bri && v.brandInfo ? v.brandInfo() : null; if (capT && bInf && (bInf.reduced || bInf.lite)) capT += bInf.reduced ? ' · animations off: reduced motion is on in your device settings' : ' · lighter animation for this device';
+    // v0.96 (owner, 29 Nov 2026: "remove Victorian mid-terrace row 47 out of 154 ... we already have that elsewhere"): no house type, row or brick count
+    // over the scene any more. The type is the House type chip, the row is the gold ROW tag, the bricks are the BRICK # pill and the stats under the viewport.
+    // Only the honest device note stays (why the animation is off or lighter), as the caption's one line.
+    var m = v.model, p = sm.mode === 'build' ? v.p : (sm.mode === 'site' ? 0 : 1);
+    var bInf = bri && v.brandInfo ? v.brandInfo() : null, capT = '';
+    if (sm.mode !== 'site' && bInf && (bInf.reduced || bInf.lite)) capT = bInf.reduced ? 'Animations off: reduced motion is on in your device settings' : 'Lighter animation for this device';
     hbTxt(cap, capT);
     hbAttr(v.renderer.domElement, 'aria-label', '3D model: ' + (m.name || 'house') + (sm.mode === 'equity' ? ', mortgage ' + Math.round(sm.eq * 100) + '% paid' : sm.mode === 'build' ? ', ' + Math.round(p * 100) + '% built' : ''));
   }
@@ -191,7 +188,7 @@ function hb3dBrandOverlays(v, sm, bi, rl, EW, EH) {
   // the tag: ROW n / N and x.x% OF DEPOSIT, joined to the slice centre by a leader line
   var pc = v.project(bi.cx, bi.sliceA > 0 ? bi.y : bi.top, bi.cz);
   var l1 = bi.keys ? 'KEYS ARE YOURS' : (v.model.focus ? 'FLOOR ' + (sm.floor || '') + ' · ' : '') + 'ROW ' + bi.row + ' / ' + bi.rows, l2 = (bi.p * 100).toFixed(1) + '% OF DEPOSIT';
-  if (L2) { l1 = sm.mode === 'complete' ? 'MORTGAGE FREE' : 'MORTGAGE ' + (Math.floor((sm.paid || 0) * 1000) / 10) + '% PAID'; l2 = sm.mode === 'complete' ? '' : 'YOU OWN ' + (Math.floor((sm.eq || 0) * 1000) / 10) + '%'; }
+  if (L2) { l1 = sm.mode === 'complete' ? 'MORTGAGE FREE' : 'MORTGAGE ' + (Math.floor((sm.paid || 0) * 1000) / 10) + '% PAID'; l2 = sm.mode === 'complete' ? '' : sm.neg > 0 ? 'NEGATIVE EQUITY ' + hbMoney(sm.neg) : 'YOU OWN ' + (Math.floor((sm.eq || 0) * 1000) / 10) + '%'; }
   if (!rl.classList.contains('brand')) rl.classList.add('brand'); hbSty(rl, 'fontSize', fs + 'px');
   var html = l1 + (l2 ? '<span>' + l2 + '</span>' : ''); if (rl._h !== html) { rl.innerHTML = html; rl._h = html; }
   var rlShow = pc.behind ? 'none' : 'block'; hbSty(rl, 'display', rlShow);
@@ -299,7 +296,7 @@ function hb3dRedraw() {
       _orbitMode = true;
       var ob = document.getElementById('hud-orbit-toggle'), oi = document.getElementById('hud-orbit-icon');
       if (ob) ob.classList.add('orbit-active'); if (oi) oi.textContent = '⟳';
-      var key = document.querySelector('#houseSceneCard .vp-key'); if (key) key.textContent = 'DRAG · orbit   ·   RIGHT-DRAG / 2 FINGERS · pan   ·   SCROLL / PINCH · zoom';
+      var key = document.querySelector('#houseSceneCard .vp-key'); if (key) key.innerHTML = '<span>DRAG · orbit</span> <span>RIGHT-DRAG / 2 FINGERS · pan</span> <span>SCROLL / PINCH · zoom</span>';   // three groups that wrap whole, never in the middle of one (v0.96)
     }
     v.start();
     var brandOn = true;   // the brand build is the only house builder (Levels 1 and 2)

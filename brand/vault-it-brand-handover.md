@@ -49,7 +49,7 @@ These were read from the live repo, so use them instead of guessing.
 
 - **No new framework or build step** unless the repo already has one. The app looks like a single large HTML file with inline CSS and JS (the saved page was about 570 KB). Confirm in Step 0 and keep the same architecture.
 - **No new dependencies.** The engine uses plain WebGL and canvas 2D. Do not introduce three.js.
-- **Fonts stay:** Syne (display), DM Sans (body), Share Tech Mono (numbers, labels). Remove unused fonts (see 5.2).
+- **Fonts (owner, 13 to 16 Nov 2026):** Chakra Petch for headlines, titles, nav tabs and buttons (Light 300 on the Level pills). Syne only for the logo wordmark. DM Sans for body. Share Tech Mono for labels and small figures. Dashboard figures at 18px and up: Chakra Petch Figures (fixed-width digits; owner, 16 Nov: "use Chakra Petch for figures going forward"). Vault-form is dropped. All self-hosted from `brand/fonts/`, no outside font host. Remove unused fonts (see Phase 2).
 - **British English, sentence case**, no em dashes in any copy.
 - **Compliance line stays visible:** "Not regulated by the FCA. Not financial advice."
 - **Never break existing user data or saved state.** This is a visual and behavioural refresh.
@@ -82,7 +82,7 @@ Tasks:
 
 | Old | New |
 | --- | --- |
-| `--bg` | `--bg` (#080808, Daylight #D3CCB4) |
+| `--bg` | `--bg` (#080808, Daylight #F1F5F4) |
 | `--c1`, `--c2` | `--panel`, `--surf2` |
 | `--c3`, `--c4` | `--slate` and `--line2` |
 | `--em`, `--em2`, `--em3` | `--teal` (use `--faint` for the dim teal) |
@@ -112,14 +112,14 @@ Accepted when: the app renders correctly in both themes, no hard coded dark valu
 
 ### Phase 2: Fonts and clean-up
 
-**Status: done.** Kept here as a record. The only open item is the build string in the footer.
+**Status: done for the first pass.** Kept as a record. Fonts have since moved on: see the fonts line in section 3. The open items are the build string in the footer and the Syne to Chakra Petch swap in the app (stage 2).
 
 - Remove `Playfair Display` (loaded, never used).
 - Move the three `DM Mono` rules to `Share Tech Mono`, then remove the DM Mono load.
 - Replace text glyph icons with sprite icons: `✎` to `edit`, `✕` to `close`, `＋` to `plus`, `◈` to `network`, `✓` to `check`, `↩` to `undo`, `‹ ›` to `chevron` rotated.
 - Hide the build string ("v0.9.2 Alpha . build flow-dash-1") on public pages.
 
-**Vault-form scope (owner, 13 Nov 2026).** The new typeface is for dashboard figures only, once it is signed off: the Heading cut (D+) for money and number readouts at 18px and up (Overview KPI tiles, Assets, Liabilities and Debt totals, net worth), the Hero cut (D++) only for numbers about 64px and up. Headings, labels, body, nav, figures under 18px and the logo wordmark stay as they are. Tabular figures, U+2212 minus for debt, no glow or text-shadow on figures. Until sign-off the fonts remain Syne, DM Sans and Share Tech Mono.
+**Figures (owner, 16 Nov 2026).** Money and number readouts at 18px and up use Chakra Petch Figures 700: Overview KPI tiles, Assets, Liabilities and Debt totals, net worth. Fixed-width digits, U+2212 minus sign for debt, no glow or text-shadow. Figures under 18px stay Share Tech Mono. This replaces the 13 Nov Vault-form rule (the owner does not like Vault-form).
 
 ### Phase 3: Iconography
 
@@ -136,7 +136,7 @@ Accepted when: no inline hand-drawn icon remains where a pack icon exists, every
 
 This is the main navigation. The dot before each icon is removed: the icon now carries the tab colour.
 
-Anatomy of a tab: icon (18px) + label (Syne 600, 12px, +0.14em tracking, uppercase) + optional badge. Selected tab only: a 1px inset outline in the tab colour with a soft glow in Night, and a crisp outline in Daylight. Active tab: label becomes `--text`, icon breathes on the 2.8 second beat (`vi-tabglow` keyframes). In Daylight the icon glow animation is off, the outline stays.
+Anatomy of a tab: icon (18px) + label (Chakra Petch 600 to 700, 11.5 to 12.5px, +0.14em tracking in the book, uppercase) + optional badge. Selected tab only: a 1px inset outline in the tab colour with a soft glow in Night, and a crisp outline in Daylight. Active tab: label becomes `--text`, icon breathes on the 2.8 second beat (`vi-tabglow` keyframes). In Daylight the icon glow animation is off, the outline stays.
 
 | Tab | Icon id | Colour token | Dark | Daylight |
 | --- | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ See section 6. This is the heart of the work.
 
 Daylight is a designed mode, not an inversion. It exists for people who struggle with dark screens.
 
-- Ground is Paper `#D3CCB4` (never pure white). Text is Ink `#0B1F22`. Panels are Paper-tone (`#DAD8D0`) with a hairline border and the same clipped corner as Night.
+- Ground is Paper `#F1F5F4` (off white with a faint cool teal; never pure white). Text is Ink `#0B1F22`. Panels are a touch lighter than the ground (`#F8FBFA`) with a hairline border and the same clipped corner as Night.
 - No bloom. Glow tokens become soft shadows: `--glow`, `--tglow`, `--dglow`, `--popglow` are already set for this.
 - Scanlines are replaced by a faint blueprint grid (`--paper-img`, `--scan`).
 - Colours keep their hue and get darker values so text reaches 4.5:1 and icons 3:1.
@@ -506,7 +506,7 @@ Do not swap everything in one release. Order the work so the app is always shipp
 4. **Net worth scene and tracker toggle (done).** `vi-flag-nw` is on by default and the first view is the 3D blocks; `?nw=old` or `localStorage` `vi-flag-nw` overrides per device and Settings has the switch. Do not change the default without the owner. Originally the Graph view was the default. Feed it the app's own series with `setData`.
 5. **Landing page.** `landing.html` (vault-it.co) gets the same tokens, icons, wordmark and tagline in its own phase after the app.
 6. **Offline and caching.** Bump the cache or version string the PWA uses with every release so installed copies update, and include the new `brand/` assets in whatever precache list the app has.
-7. **Tests every phase:** `bash scripts/run-tests.sh all`. Also confirm `tests/test_beta_client.js` still passes: the brand work must add no new outside hosts (the fonts stay Syne, DM Sans, Share Tech Mono, and Playfair and DM Mono are removed).
+7. **Tests every phase:** `bash scripts/run-tests.sh all`. Also confirm `tests/test_beta_client.js` still passes: the brand work must add no new outside hosts (fonts are Chakra Petch, Syne for the wordmark, DM Sans and Share Tech Mono, with Chakra Petch Figures for dashboard figures, all self-hosted; Playfair and DM Mono are removed).
 8. **Release (owner only, when asked).** Run all tests, create `backup/release-pioneer-v2-YYYYMMDD-HHMM`, then fast-forward `release/pioneer-v2`. Cloudflare then deploys it. Rollback is to fast-forward back to the backup branch, or switch the flag off.
 9. **Device matrix before the default flips:** a phone with a real GPU, a low end phone, desktop Chrome and Safari, Night and Daylight on each, reduced motion on, and one run with WebGL disabled to confirm the flat fallback still shows a house.
 10. **Watch after release:** console errors, frame rate on the house builder, and any report of text that is hard to read in Daylight.

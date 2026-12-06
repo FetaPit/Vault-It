@@ -4,8 +4,10 @@
 //      latched; milestones already passed backfill silently; the XP tile and the Roadmap agree; done rows read "+n XP".
 //  E26 "select what type of account they have that money in ... treat it separately to the cash and savings ... the icon for the
 //      bank plus the interest rate ... amount invested so the user knows which is the 25% government bonus ... the new bank account"
-//      An optional account note on the deposit (state.depAcct). It never changes saved, bricks or Cash and savings; the 25% bonus
-//      is a separate estimate, not added to saved; the First Time Buyer ISA is listed as not open yet, with no rate, bonus or date.
+//      An optional account note on the deposit (state.depAcct). Its type, name, rate and paid in never change saved, bricks or
+//      Cash and savings; since v0.96 (owner, 29 Nov 2026) paid in shows as entered with no bonus estimate, and a different balance
+//      to date becomes the saved total as a dated adjustment with no XP (tests/test_v096_lisa_questions.js);
+//      the First Time Buyer ISA is listed as not open yet, with no rate, bonus or date.
 // Run: node tests/test_v091_house_xp_deposit.js
 require('./lib/vi');   // serves file:// app URLs over http (tests/lib/vi.js)
 const { chromium } = require('playwright'); const routeThree = require('./three_route');
@@ -114,7 +116,7 @@ const HDEF = () => { window.H = () => { const w = (achState.wr || {}).h || null,
   ok(r.saved === base.saved && r.per === base.per && r.bricks === base.bricks && r.n === base.n && r.savedTxt === base.savedTxt, 'saved, brick value and bricks laid are identical before and after (' + r.saved + ', ' + r.bricks + ')');
   ok(r.cash === base.cash && Math.abs(r.nw - base.nw) < 0.005, 'Cash and savings and net worth are untouched');
   ok(r.logo && /Moneybox/.test(r.chip) && /3\.5% AER/.test(r.chip), 'the tile shows the bank logo, name and rate (' + r.chip.replace(/\s+/g, ' ').slice(0, 120) + ')');
-  ok(/Estimated 25% bonus: £1,000/.test(r.chip) && /not added/i.test(r.chip), 'a Lifetime ISA shows the 25% bonus as a separate estimate, not added to saved');
+  ok(/Paid in since opening: £4,000\b/.test(r.chip) && !/bonus:|Estimated|£1,000\b/.test(r.chip), 'a Lifetime ISA shows the paid in figure as entered, no bonus estimate (v0.96, owner 29 Nov: "you don\'t need to calculate anything")');
   ok(/£4,000/.test(r.chip) && /£450,000/.test(r.chip) && /25% (withdrawal )?charge/i.test(r.chip), 'the Lifetime ISA rules shown: £4,000 a year, £450,000 price cap, 25% withdrawal charge');
 
   // a deposit made with the account set carries a note and the log line shows it
@@ -125,7 +127,7 @@ const HDEF = () => { window.H = () => { const w = (achState.wr || {}).h || null,
 
   // other types: no bonus line; hostile names are escaped
   await p.evaluate(() => { hbOpenDepAcct(); });
-  await p.selectOption('#hbd-type', 'cash_isa'); await p.fill('#hbd-name', '<img src=x onerror="window._pwn=1">'); await p.fill('#hbd-rate', ''); await p.fill('#hbd-paid', '');
+  await p.selectOption('#hbd-type', 'cash_isa'); await p.fill('#hbd-name', '<img src=x onerror="window._pwn=1">'); await p.fill('#hbd-rate', ''); await p.click('#hbd-paid-known button'); await p.fill('#hbd-paid', '');
   await p.click('#hbd-save'); await p.waitForTimeout(300);
   r = await p.evaluate(() => ({ chip: (document.getElementById('hb-dacct') || {}).innerText || '', pwn: !!window._pwn, img: !!document.querySelector('#hb-dacct img[src="x"]'), rate: state.depAcct.rate }));
   ok(!/bonus/i.test(r.chip) && r.rate === undefined, 'a Cash ISA shows no bonus, and a blank rate is stored as none (rate ' + r.rate + ')');
@@ -142,12 +144,12 @@ const HDEF = () => { window.H = () => { const w = (achState.wr || {}).h || null,
     const small = []; if (c) c.querySelectorAll('*').forEach(e => { if (!e.children.length && e.textContent.trim() && getComputedStyle(e).display !== 'none') { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 10.5) small.push(f + ':' + e.textContent.trim().slice(0, 16)); } });
     return { has: !!c, fits: R && R.right <= hud.right + 1 && R.left >= hud.left - 1, side: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, txt: c ? c.innerText : '', small }; });
   ok(r.has && r.fits && !r.side, '390 px: the account chip fits the tile, no sideways scroll');
-  ok(/Estimated 25% bonus: £625/.test(r.txt), '390 px: bonus estimate on £2,500 paid in is £625');
+  ok(/Paid in since opening: £2,500\b/.test(r.txt) && !/£625/.test(r.txt), '390 px: £2,500 paid in shows as entered, no bonus figure');
   ok(r.small.length === 0, 'no text under 10.5 px (' + r.small.join(', ') + ')');
   // Pedro (3 Nov): the tile label at 11.5 px, every tap 44 px, the rate kept on one line
   r = await p.evaluate(() => { const c = document.getElementById('hb-dacct'), R = e => e.getBoundingClientRect();
     const hd = parseFloat(getComputedStyle(c.querySelector('.hb-da-hd')).fontSize), ed = R(c.querySelector('.stk-btn')), rate = c.querySelector('.hb-da-rate');
-    hbOpenDepAcct(); const o = document.getElementById('hbd-ov'), taps = [...o.querySelectorAll('button,input,select,.hbd-x')].map(e => R(e)).filter(q => q.height < 44 || q.width < 44).length;
+    hbOpenDepAcct(); const o = document.getElementById('hbd-ov'), taps = [...o.querySelectorAll('button,input,select,.hbd-x')].filter(e => e.getClientRects().length).map(e => R(e)).filter(q => q.height < 44 || q.width < 44).length;   // rendered taps only: since v0.96 a known figure's field is hidden until Edit
     const small = [...o.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11.5).map(e => e.textContent.trim().slice(0, 12));
     hbCloseDepAcct(); return { hd, edit: ed.height >= 44 && ed.width >= 44, rate: rate ? rate.getClientRects().length : 0, taps, small }; });
   ok(r.hd >= 11.5 && r.edit && r.taps === 0 && r.rate === 1, '390 px: label 11.5 px, every tap at least 44 px, the rate on one line (' + JSON.stringify(r) + ')');

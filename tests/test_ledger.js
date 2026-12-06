@@ -40,7 +40,7 @@ const seed = eval('(' + src.slice(src.indexOf('const seed = (o) =>') + 'const se
     const g = await p.evaluate(() => {
       const row = k => document.querySelector('#sb-ledger .sb-lg[data-k="' + k + '"]'), note = k => { const n = row(k) && row(k).querySelector('.sb-lg-n'); return n ? n.textContent : null; };
       const m = cfModel(), want = (m.tIn > 0 ? Math.max(-999, Math.round((m.surplus / m.tIn) * 100)) : 0) + '%';
-      renderCashflow(); const budget = (document.getElementById('cf-summary').textContent.match(/Save rate: (-?\d+%)/) || [])[1];
+      renderCashflow(); const budget = want;   // the Overview tile's In/Spend/Surplus/Save rate line was removed (owner, 30 Nov night, item 35): the rate is cfModel's own
       const r1 = row('sb-savings-rate');
       const fresh = { stocks: note('sb-stocks'), metals: note('sb-metals'), crypto: note('sb-crypto') };
       const DAY = 864e5, ago = d => Date.now() - d * DAY;

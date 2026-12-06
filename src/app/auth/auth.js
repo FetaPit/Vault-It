@@ -152,6 +152,7 @@ async function signOut() {
   var _viaG = false; try { _viaG = localStorage.getItem(VI_AUTH_VIA) === 'google'; } catch (e) {}
   if (!confirm(_viaG ? 'Sign out? You can get back in with Google, or with your email.' : 'Sign out? You can get back in with just your email and PIN.')) return;
   localStorage.removeItem('vi_session');
+  try { localStorage.removeItem('vi_pay_pending'); } catch (e) {}   // a remembered return from Stripe is this person's, not the next one's
   try { if (_supaClient) await _withTimeout(_supaClient.auth.signOut({ scope: 'local' }).catch(function () {}), 2500, null); } catch (e) {}
   try { for (var k = _localSessionKey(), n = 0; k && n < 5; k = _localSessionKey(), n++) localStorage.removeItem(k); } catch (e) {}
   location.reload();
@@ -236,7 +237,7 @@ function viSigninScene() {
     var el = _ahScene.el, de = document.documentElement;
     if (!sf) { _ahSceneOff(); return; }   // signed in and onboarded: free the GPU
     el.hidden = !want;
-    if (want && _ahScene.HG) _ahScene.start(); else _ahScene.stop();
+    if (want && _ahScene.HG) _ahScene.start(); else _ahScene.stop();   // (the welcome's house tiles are recorded clips since 30 Nov 2026: no second 3D scene to make way for)
     _ahScene.day = de.getAttribute('data-theme') === 'light';
     de.setAttribute('data-ah', sf); de.classList.toggle('vi-scene-on', want && _ahScene.frames > 0);
     if (img) img.classList.toggle('under3d', want && _ahScene.frames > 0);
@@ -491,32 +492,40 @@ async function _sendOTP(email) {
   }
 }
 
-function _tryEmailJSOTP(email, code) {
-  var svcId  = localStorage.getItem('emailjs_service_id') || '';
-  var tplId  = localStorage.getItem('emailjs_template_id') || '';
-  var pubKey = localStorage.getItem('emailjs_public_key') || '';
-  if (!svcId || !tplId || !pubKey) return; // not configured — code shown on screen
-  if (typeof emailjs === 'undefined') {
-    var s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
-    s.onload = function() {
-      emailjs.init(pubKey);
-      emailjs.send(svcId, tplId, { to_email: email, otp_code: code, app_name: 'Vault-It' })
-        .then(function() { showToast('Code emailed to ' + email + ' ✓'); })
-        .catch(function() { /* screen code is the fallback */ });
-    };
-    document.head.appendChild(s);
-  } else {
-    emailjs.send(svcId, tplId, { to_email: email, otp_code: code, app_name: 'Vault-It' })
-      .catch(function() {});
-  }
-}
-
 // Everything that happens once a Supabase session exists (e-mail code OR e-mail + PIN)
 // Everything this device keeps for a person (data, settings, keys, photos, saved designs). Sign-in tokens (sb-…) can be kept.
+// Never another account's data kept aside on this device (vi_aside:…, below): deleting one account must not delete someone else's.
 function _wipeDeviceData(keepAuth) {
-  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function(k) { if (!(keepAuth && /^sb-/.test(k))) localStorage.removeItem(k); }); } catch (e) {}
+  try { var ks = []; for (var i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); ks.forEach(function(k) { if (!(keepAuth && /^sb-/.test(k)) && k.indexOf(VI_ASIDE) !== 0) localStorage.removeItem(k); }); } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
+}
+// ── Another account's data, kept aside on this device (owner, 28 Nov 2026: "ensure that all my personal emails use to test hold separate data and
+// treated as a new user going forward"; standing rule: never clear data on a user's device). When a different account signs in, everything this
+// device holds for the previous one (figures, profile, settings, keys, unsent changes) moves, key by key, under vi_aside:<address>:<key>, out of
+// view: nothing in the app reads, shows, exports or uploads those keys. When that account signs in here again its keys move back, unsent changes
+// included, and upload to its own account. Wealth Inventory photos and a saved 3D design stay in their own stores: they are found only through
+// the account's own items, which are aside with the rest. Key by key, so the move never needs twice the space; if storage is full part way,
+// everything moved so far goes back and the caller decides (_askAccountSwitch).
+var VI_ASIDE = 'vi_aside:';
+function _viAsidePrefix(email) { return VI_ASIDE + encodeURIComponent(String(email || '').toLowerCase()) + ':'; }
+function _viAsideFixed(k) { return /^sb-/.test(k) || k.indexOf(VI_ASIDE) === 0; }   // never moved: sign-in tokens, and accounts already aside
+function _viLsSet(k, v) { (typeof _lsOrig === 'function' ? _lsOrig : Storage.prototype.setItem).call(localStorage, k, v); }   // as stored: no time stamp, no upload mark
+function _viPutAside(owner) {
+  var pre = _viAsidePrefix(owner), ks = [], moved = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (!_viAsideFixed(k)) ks.push(k); } } catch (e) { return false; }
+  try {
+    ks.forEach(function (k) { var v = localStorage.getItem(k); if (v == null) return; _viLsSet(pre + k, v); if (localStorage.getItem(pre + k) !== v) throw new Error('not kept'); localStorage.removeItem(k); moved.push([k, v]); });
+    return true;
+  } catch (e) {
+    moved.forEach(function (m) { try { _viLsSet(m[0], m[1]); localStorage.removeItem(pre + m[0]); } catch (e2) {} });   // put back what had moved: nothing half aside
+    return false;
+  }
+}
+function _viTakeAside(email) {   // the account's own keys back into view; false if there were none
+  var pre = _viAsidePrefix(email), ks = [];
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf(pre) === 0) ks.push(k); } } catch (e) { return false; }
+  ks.forEach(function (n) { var k = n.slice(pre.length), v = localStorage.getItem(n); if (!k || _viAsideFixed(k) || v == null) return; try { _viLsSet(k, v); localStorage.removeItem(n); } catch (e) {} });   // a key that does not fit stays aside, never lost
+  return ks.length > 0;
 }
 function _wipeIdb(name) {
   return new Promise(function(res) { try { var rq = indexedDB.deleteDatabase(name); rq.onsuccess = rq.onerror = function() { res(true); }; rq.onblocked = function() { res(false); }; setTimeout(function() { res(false); }, 2500); } catch (e) { res(false); } });
@@ -543,12 +552,16 @@ function _guardAccountSwitch(email, key) {
 async function _askAccountSwitch(owner, now, email) {
   _syncReady = false;   // nothing is uploaded while the question is open or the device is being cleared
   var unsent = _lsJSON('vi_dirty', []).length;
-  var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' removes it from this device, so it cannot be seen by someone else, or uploaded to their account.'
-    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They would be lost.' : '\n\nIt stays safe in that account.') + '\n\nContinue?');
-  if (!ok) { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; }
-  try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}
-  try { await invClearAll(); } catch (e) {}
-  _wipeDeviceData(true);
+  var refuse = function () { try { _supaClient.auth.signOut({ scope: 'local' }); } catch (e) {} _supaUser = null; _authOTP = null; _showAuthStep('email'); return false; };
+  var ok = confirm('This device still holds data saved for ' + owner + '.\n\nSigning in as ' + now + ' puts it away on this device, out of sight, so it cannot be seen by someone else, or uploaded to their account. It comes back when ' + owner + ' signs in here again.'
+    + (unsent ? '\n\n⚠ It has changes that were never uploaded to ' + owner + '’s account. They are kept with it and upload when ' + owner + ' signs in.' : '\n\nIt also stays safe in that account.') + '\n\nContinue?');
+  if (!ok) return refuse();
+  try { _invDB && _invDB.close(); _invDB = null; } catch (e) {}   // photos are not cleared: they belong to the previous account's items, which go aside with its data
+  if (!_viPutAside(owner)) {   // storage full: never wipe changes that are only on this device
+    if (unsent) { try { alert('This device is too full to keep ' + owner + '’s data aside, and it has changes that were never uploaded. Nothing was removed. Sign in as ' + owner + ' to upload them first, or free some space in this browser.'); } catch (e) {} return refuse(); }
+    _wipeDeviceData(true);   // nothing unsent: the previous account's figures are safe in its own cloud copy
+  }
+  _viTakeAside(now);   // this account's own data, if it was put aside here before
   try { _createSession(email); } catch (e) {}
   location.reload();   // start clean from the new account's own data
   return false;
@@ -556,6 +569,7 @@ async function _askAccountSwitch(owner, now, email) {
 async function _afterVerified(user, email) {
   _supaUser = user; _viSignedInAt = Date.now();
   if (!(await _guardAccountSwitch(email, _signInKey(user)))) return;
+  try { viPlanReset(); viPlanCheck(); } catch (e) {}   // the card wall: ask the server about this account's plan
   var wiped = _dropDemoBeforeSync(email);   // v0.95 (owner, 8 Nov, tester on a new device): the sample is wiped from storage first; its keys cannot be written again until the page restarts
   var hydrated = await _hydrateFromSupabase(_supaUser.id);
   if (wiped) { _viRestartAfterWipe(email, hydrated); return; }   // every tab still holds the sample in memory: restart from storage (the account's own rows, or nothing)
@@ -578,6 +592,7 @@ async function _afterVerified(user, email) {
       try { if(typeof renderCashflow==='function') renderCashflow(); } catch(e) {}
       try { if(typeof renderDebtTab==='function') renderDebtTab(); } catch(e) {}
       try { if(typeof renderAlTab==='function') renderAlTab(); } catch(e) {}
+      try { if(typeof drawChart==='function') drawChart(); } catch(e) {}   // the chart, and with it the Net worth in 3D scene (nw3d/app.js wraps drawChart): its first paint was drawn before the restore (tester journey 'lee', 29 Nov 2026)
     }, 150);
     showToast('Vault restored ✓');
   } else {
@@ -698,7 +713,7 @@ function viAskCurrentPin(title, text) {
     var m = document.createElement('div'); m.id = 'askpin-modal';
     m.style.cssText = 'position:fixed;inset:0;z-index:20003;background:rgb(var(--panel-rgb) / .95);display:flex;align-items:center;justify-content:center;padding:12px';
     m.innerHTML = '<div style="background:var(--c1);border:1px solid var(--bd2);border-radius:10px;width:min(380px,94vw);padding:20px 18px;font-family:\'DM Sans\',sans-serif">'
-      + '<div style="font-family:\'Syne\',sans-serif;font-size:max(.8rem,var(--vi-fs-3));font-weight:800;color:var(--tx);margin-bottom:8px">' + title + '</div>'
+      + '<div style="font-family:\'Chakra Petch\',sans-serif;font-size:max(.8rem,var(--vi-fs-3));font-weight:800;color:var(--tx);margin-bottom:8px">' + title + '</div>'
       + '<div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);line-height:1.6;margin-bottom:10px">' + text + '</div>'
       + '<input id="askpin-inp" class="al-inp" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="Current 6-digit PIN" style="width:100%;margin-bottom:12px">'
       + '<div style="display:flex;gap:8px"><button class="btn-add-data" id="askpin-no" style="flex:1;background:transparent;border-color:var(--t3);color:var(--t3)">Cancel</button><button class="btn-add-data" id="askpin-ok" style="flex:1">Continue</button></div></div>';
@@ -1037,7 +1052,6 @@ function _completeAuth(email) {
         currency: s.currency || 'GBP',
         updated_at: new Date().toISOString()
       };
-      if (_viGateway !== true) prow.is_pioneer = localStorage.getItem('vi_pioneer') === 'true';   // older server only: the server ignores it once it keeps paid status
       _supaClient.from('profiles').upsert(prow, { onConflict: 'id' });
       _flushDirty();   // push anything not yet confirmed by the cloud
     } catch(e) {}

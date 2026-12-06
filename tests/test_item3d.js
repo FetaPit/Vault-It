@@ -56,10 +56,11 @@ const idbHas = (p, key) => p.evaluate(k => invTx('readonly', s => s.get(k)).then
     await p.waitForFunction(() => window._i3dView && _i3dView.ctl, null, { timeout: 15000 }).catch(() => {});
     const v = await p.evaluate(() => { const V = _i3dView, it = i3dItem('wi', 11); let mat = null; V.obj.traverse(o => { if (o.isMesh) mat = o.material; });
       const st = document.getElementById('i3d-stage'), cs = getComputedStyle(st);
-      return { ctl: !!(V.ctl && V.ctl.enableDamping), bg: V.sc.background.getHexString(), g: mat.color.g, r: mat.color.r, b: mat.color.b, tinted: !!mat.userData.i3dTint, em: mat.emissive.getHexString(), tm: V.r.toneMapping === THREE.NoToneMapping,
+      return { ctl: !!(V.ctl && V.ctl.enableDamping), bg: V.sc.background ? V.sc.background.getHexString() : null, stageImg: cs.backgroundImage, g: mat.color.g, r: mat.color.r, b: mat.color.b, tinted: !!mat.userData.i3dTint, em: mat.emissive.getHexString(), tm: V.r.toneMapping === THREE.NoToneMapping,
         thumb: (it.model.thumb || '').slice(0, 22), src: it.model.src, stageBg: cs.getPropertyValue('--bg').trim(), canvas: !!st.querySelector('canvas.i3d-canvas'), auto: V.ctl.autoRotate }; });
     ok(v.canvas && v.ctl, theme + ': viewer opens with orbit controls');
-    ok(v.bg === '02070c' && v.stageBg.toUpperCase() === '#080808', theme + ': viewer keeps the Night stage, near-black sky over a teal horizon since v0.9.1 R17 (' + v.bg + ', ' + v.stageBg + ')');
+    // v0.96 (owner, 29 Nov 2026: "the same style as the house builder viewport"): the House Builder's Night stage (--stage-bg) behind a transparent canvas
+    ok(v.bg === null && /radial-gradient/.test(v.stageImg) && v.stageBg.toUpperCase() === '#080808', theme + ': viewer keeps the Night stage, the House Builder\'s (--stage-bg behind a transparent canvas) since v0.96 (' + v.bg + ', ' + v.stageBg + ', ' + v.stageImg.slice(0, 30) + ')');
     ok(!v.tinted && v.r === 1 && v.g === 0 && v.b === 0 && v.em === '000000' && v.tm, theme + ': the model keeps its own colour, no green tint or glow, no film curve (owner, 31 Oct) (r ' + v.r + ' g ' + v.g + ' b ' + v.b + ', emissive ' + v.em + ')');
     ok(v.thumb === 'data:image/jpeg;base64' && v.src === 'file', theme + ': tile preview picture saved with the item');
     ok(await idbHas(p, 'm:wi:11'), theme + ': the .glb is kept on the device');
@@ -68,7 +69,7 @@ const idbHas = (p, key) => p.evaluate(k => invTx('readonly', s => s.get(k)).then
     await p.evaluate(() => i3dAuto()); ok(await p.evaluate(() => _i3dView.ctl.autoRotate === false && document.getElementById('i3d-auto').getAttribute('aria-pressed') === 'false'), theme + ': auto-rotate toggles off');
     await p.keyboard.press('Escape'); await p.waitForTimeout(100);
     ok(await p.evaluate(() => !document.getElementById('i3d-modal') && !window._i3dView), theme + ': Escape closes and frees the viewer');
-    ok(await p.evaluate(() => { const i = document.querySelector('#other-assets-list img.i3d-thumb'); return !!i && /^data:image\/jpeg/.test(i.src); }), theme + ': wealth tile shows the model preview');
+    ok(await p.evaluate(() => { const i = document.querySelector('#other-assets-list img.i3d-thumb'); return !!i && (/^data:image\/jpeg/.test(i.src) || (i.classList.contains('i3d-day') && /^data:image\/(webp|png)/.test(i.src))); }), theme + ': wealth tile shows the model preview (Daylight: redrawn in the golden hour light, v0.96 Daylight pass)');
     await p.evaluate(() => document.querySelector('#other-assets-list img.i3d-thumb').click()); await p.waitForFunction(() => window._i3dView, null, { timeout: 15000 }).catch(() => {});
     ok(await p.evaluate(() => !!window._i3dView), theme + ': tapping the preview opens the viewer'); await p.evaluate(() => i3dClose());
     // 2. library test path on the liability (?modeltest=1 sets the flag for this browser)

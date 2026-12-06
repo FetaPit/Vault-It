@@ -38,17 +38,45 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   ok(!/Sarah M|James T|Priya K|From our pioneers|already on the climb/i.test(text), 'no unsourced testimonials');
   ok(!/works offline|seven modules|live spot|most popular|invest once|lifetime/i.test(text), 'none of the false or risky badges from the old page');
   ok(/Not regulated by the FCA\. Not financial advice\./.test(text), 'FCA line is shown (owner, 30 Oct)');
+  // the card wall (owner, 12 Nov 2026, "Card required"): no "free, no card" promise; what happens instead; prices that match the app's Stripe links
+  const full = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ' '); });
+  const cfg = fs.readFileSync(path.join(ROOT, 'src/app/paywall/stripe-config.js'), 'utf8');
+  // five plans since 13 Nov 2026 (Vaulter and Pioneer, monthly and yearly); the page leads with Vaulter monthly and Pioneer yearly
+  const PL = (k) => { const m = cfg.match(new RegExp(k + ':\\s+\\{ tierId: \\S+ billing: \\S+\\s+price: ([\\d.]+),\\s+tester: ([\\d.]+)')); return m ? { price: m[1], tester: m[2] } : {}; };
+  const PM = PL('vaulter_month'), PA = PL('pioneer_year'), PVY = PL('vaulter_year'), PPM = PL('pioneer_month');
+  const allowed = [PM.price, PM.tester, PA.price, PA.tester, PVY.price, PVY.tester, PPM.price, PPM.tester];
+  const pence = (full.match(/£\d+\.99\b/g) || []).concat([...full.matchAll(/(£\d+(?:\.\d\d)?) a (?:month|year)/g)].map((m) => m[1])).map((x) => x.slice(1));   // plan prices: every £x.99 and every "£x a month / a year"
+  ok(!/no card|free beta|free private beta|free during the beta|free for the whole beta|never enter a card/i.test(full + ' ' + await page.content()), 'no "free, no card" promise is left on the sign-up page, its title or its share text (card wall, 12 Nov)');
+  ok(/30 days free/i.test(full) && /first charged on day 31/.test(full) && /Cancel before then and you pay nothing/.test(full) && /to cancel, email hello@vault-it\.co/i.test(full), 'it says what happens instead: 30 days free, card taken when a plan is chosen, first charged on day 31, how to cancel');
+  ok(PM.tester && PA.tester && pence.length >= 2 && pence.every((x) => allowed.includes(x)) && full.includes('£' + PM.tester + ' a month') && full.includes('£' + PA.tester + ' a year'), 'every plan price on the page is one the app charges through its Stripe links (' + [...new Set(pence)].join(', ') + ' against ' + allowed.join(', ') + ')');
   ok(/not end-to-end encrypted/i.test(text) && /not financial advice/i.test(text) && /PT Live Design/.test(text) && /hello@vault-it\.co/.test(text), 'trust block is honest; trader identity and contact are shown');
   const founder = (await page.textContent('#founder')).replace(/\s+/g, ' ');
-  ok(!/built every line|UK developer|myself/i.test(founder) && /see what I am working towards/i.test(founder) && /one more brick/i.test(founder) && /visual feedback/i.test(founder), 'founder block does not brag about building and says why it was made (owner, 1 Nov)');
+  ok(!/built every line|UK developer|myself|a designer|founder in Lincoln/i.test(founder) && /see what I am working towards/i.test(founder) && /one more brick/i.test(founder) && /visual feedback/i.test(founder), 'founder block does not brag about building and says why it was made (owner, 1 Nov)');
   ok(!/Buffett|Munger|Stevenson|Squibb|bypass=/.test(await page.content()), 'no links to the demo with the celebrity advisor cards');
-  // owner (30 Oct): the hero is the brand book's demo, so the form sits after it; the sticky header button jumps to it
-  ok(await page.evaluate(() => { const a = document.querySelector('header a.btn[href="#join"]'), f = document.getElementById('join'); return !!a && !!f && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Join the beta button on screen that jumps to the form');
+  // no waitlist (owner, 30 Nov 2026): every call to action starts the 30-day trial in the app, carrying the campaign tags
+  ok(!/join the beta|beta list|waitlist|waiting list/i.test(full), 'no "Join the beta" or waitlist wording is left (30 Nov 2026)');
+  const ctas = await page.evaluate(() => [...document.querySelectorAll('a.js-trial')].map((a) => ({ pos: a.dataset.cta, href: a.href, text: a.textContent.trim() })));
+  ok(['header', 'hero', 'after-house', 'after-how', 'after-pricing', 'sticky', 'final'].every((p) => ctas.some((c) => c.pos === p)), 'a sign-up point in the header, hero, after the 3D house, after how it works, after pricing, a sticky bar and the final section: ' + ctas.map((c) => c.pos).join(', '));
+  ok(ctas.every((c) => { const u = new URL(c.href); return u.origin === 'https://app.vault-it.co' && u.searchParams.get('utm_source') === 'meta' && u.searchParams.get('utm_medium') === 'paid' && u.searchParams.get('utm_campaign') === 'beta-oct' && u.searchParams.get('utm_content') === c.pos && !c.href.includes('fbclid'); }), 'every trial button goes to app.vault-it.co (sign-up, plans, card) with the visitor\'s campaign tags and its own position');
+  ok(ctas.every((c) => /Start (30 days )?free/.test(c.text)), 'the trial buttons all say Start 30 days free');
+  ok(full.includes('30 days free, then £3.99 a month. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.'), 'the agreed trial wording (docs/OFFER_AND_PRICING.md) is on the page');
+  ok(await page.evaluate(() => { const a = document.querySelector('header a.btn.js-trial'); return !!a && a.getBoundingClientRect().top >= 0 && a.getBoundingClientRect().bottom < 80; }), 'the header keeps a Start 30 days free button on screen');
+  ok(await page.evaluate(() => [...document.querySelectorAll('.go')].every((g) => !!g.querySelector('.trustline a[href="/privacy"]') && /No bank login/.test(g.textContent) && /Stripe/.test(g.textContent))), 'next to every card ask: no bank login, card handled by Stripe, and a link to what we hold (the privacy notice until the trust page is approved)');
+  ok(await page.evaluate(() => document.getElementById('data').getBoundingClientRect().top < document.getElementById('how').getBoundingClientRect().top), 'the security proof sits high on the page, before how it works');
+  ok(await page.evaluate(() => { const t = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => JSON.parse(s.textContent)['@type']); const f = JSON.parse(document.querySelector('script[data-ld="2"]').textContent); return t.join() === 'Organization,SoftwareApplication,FAQPage' && f.mainEntity.length === document.querySelectorAll('#faq details').length; }), 'JSON-LD: Organization, SoftwareApplication and an FAQPage that matches the questions on the page');
+  ok(/one stage at a time/.test(full), 'the one-line positioning is on the page');
+  ok(await page.evaluate(() => /Chakra Petch/.test(getComputedStyle(document.querySelector('h2')).fontFamily) && /Chakra Petch/.test(getComputedStyle(document.querySelector('.btn')).fontFamily) && /^"?Syne/.test(getComputedStyle(document.querySelector('header .wm')).fontFamily) && /Chakra Petch Figures/.test(getComputedStyle(document.querySelector('.plan-price')).fontFamily)), 'brand book type: Chakra Petch headlines and buttons, Syne only for the wordmark, Chakra Petch Figures for prices');
+  await page.evaluate(() => document.fonts.ready); ok(await page.evaluate(() => document.fonts.check('700 20px "Chakra Petch"')), 'Chakra Petch loads from this site (no outside font host for it)');
+  await page.evaluate(() => document.getElementById('plans').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => document.body.classList.contains('mbar-on') && document.getElementById('mbar').getBoundingClientRect().top < innerHeight), 'the sticky Start free bar shows on a phone once the hero button has scrolled away');
+  await page.evaluate(() => document.getElementById('join-end').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(400);
+  ok(await page.evaluate(() => !document.body.classList.contains('mbar-on')), 'the sticky bar steps aside at the final call to action');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await page.waitForTimeout(200);
   ok(await page.evaluate(() => document.getElementById('marketing').checked === false && document.getElementById('testing').checked === true), 'the marketing box starts unticked');
   ok(await page.evaluate(() => !!document.querySelector('label[for=email]')), 'the email field has a label');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling on a phone');
   // brand pass (30 Oct 2026): tagline, brick wordmark, tokens, the 3D house standing complete, Daylight toggle
-  ok((await page.textContent('h1')).replace(/\s+/g, ' ').trim() === 'Get out of the Red and into your home.' && await page.evaluate(() => { const e = document.querySelector('h1 em.pulse'); return !!e && getComputedStyle(e).animationName === 'homepulse'; }), 'the hero carries the brand tagline, capital Red, pulsing teal home');
+  ok((await page.textContent('h1')).replace(/\s+/g, ' ').trim() === 'Get out of the red and into your home.' && await page.evaluate(() => { const e = document.querySelector('h1 em.pulse'); return !!e && getComputedStyle(e).animationName === 'homepulse'; }), 'the hero carries the brand tagline, solid red, teal into your, gold pulsing home');
   ok(await page.evaluate(() => !!document.querySelector('header .wm .dot') && !/·|-/.test(document.querySelector('header .wm').textContent) && !!document.querySelector('header .mark')), 'wordmark draws the hyphen as the brick (no middle dot) next to the mark');
   ok(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--teal').trim().toUpperCase() === '#44C0B9' && getComputedStyle(document.body).backgroundColor === 'rgb(8, 8, 8)' && /Share Tech Mono/.test(getComputedStyle(document.getElementById('heroStatus')).fontFamily)), 'brand tokens: Night page, teal, mono statusline');
   await page.evaluate(() => document.getElementById('heroStage').scrollIntoView());   // the stage only renders while on screen
@@ -61,7 +89,7 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   const nw1 = await page.evaluate(() => viNW.totals());
   ok(nw0.net < 0 && nw0.debt === 7400 && nw1.debt < nw0.debt && /red|worth/i.test(await page.textContent('#nwMsg')), 'the net worth speed run starts in the red (debt £' + nw0.debt + ', net £' + nw0.net + ') and pays it down on screen (debt now £' + nw1.debt + ')');
   await page.click('#themeBtn'); await page.waitForTimeout(250);
-  ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'light' && localStorage.getItem('vi-theme') === 'light' && getComputedStyle(document.body).backgroundColor === 'rgb(243, 247, 246)' && document.querySelector('meta[name=theme-color]').content === '#F3F7F6'), 'Daylight toggle applies, persists and recolours the browser chrome');
+  ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'light' && localStorage.getItem('vi-theme') === 'light' && getComputedStyle(document.body).backgroundColor === 'rgb(211, 204, 180)' && document.querySelector('meta[name=theme-color]').content === '#D3CCB4'), 'Daylight toggle applies, persists and recolours the browser chrome');
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scrolling in Daylight either');
   await page.click('#themeBtn'); await page.waitForTimeout(100);
   ok(await page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; if (!i.complete) await new Promise((r) => { i.onload = i.onerror = r; }); } return [...document.images].every((i) => i.naturalWidth > 0); }), 'every image loads');
@@ -101,13 +129,32 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   // the root address serves the same page
   ({ ctx, page } = await page0(1366, 860));
   await page.goto(BASE + '/', { waitUntil: 'load' });
-  ok(/Join the beta list/.test(await page.textContent('#go')), 'vault-it.co/ serves the same page');
+  ok(/Email me the link/.test(await page.textContent('#go')) && /Start 30 days free/.test(await page.textContent('header')), 'vault-it.co/ serves the same page');
   await page.screenshot({ path: path.join(ROOT, 'shots', 'signup_desktop.png'), fullPage: false });
   await page.screenshot({ path: path.join(ROOT, 'shots', 'signup_desktop_full.png'), fullPage: true });
   await page.fill('#email', 'home@example.com');
   await Promise.all([page.waitForURL('**/sign-up/thanks'), page.click('#go')]);
   ok(page.posts[0].source === 'home', 'sign-ups from the home address are told apart from /sign-up');
   await ctx.close();
+
+  // ── after the beta closes (22 Feb 2027, the app's own clock) every call to action names the full price, as the plan cards do
+  ({ ctx, page } = await page0(390, 844));
+  await page.clock.install({ time: new Date('2027-02-23T12:00:00Z') });
+  await page.goto(BASE + '/', { waitUntil: 'load' });
+  { const t = await page.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script,style,#faq').forEach((e) => e.remove()); return c.textContent.replace(/\s+/g, ' '); });
+    ok(!/£3\.99/.test(t) && /30 days free, then £5\.99 a month\. Your card is taken now/.test(t) && /Then £5\.99 a month/.test(t) && !/at the beta price/.test(t), 'after 22 Feb 2027 the trial asks say £5.99 a month and no beta price is left outside the questions'); }
+  await ctx.close();
+
+  // ── the trust page (DRAFT copy, owner approval pending), llms.txt and the sitemap
+  ({ ctx, page } = await page0(390, 844));
+  // The trust page is a DRAFT held back from the site (owner, 1 Dec 2026): check the draft file itself, and that it is not published.
+  ok(!fs.existsSync(path.join(DIST, 'landing', 'trust.html')), 'the DRAFT trust page is not published until the owner approves it');
+  await page.goto('file://' + path.join(__dirname, '..', 'site', 'trust.html'), { waitUntil: 'load' });
+  { const t = (await page.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ');
+    ok(/What we never hold/.test(t) && /Not regulated by the FCA\. Not financial advice\./.test(t) && /We are not certified/.test(t) && !/\[|\]/.test(t) && !/\bcertified\b(?! )|compliant|\bsecure\b/i.test(t.replace('We are not certified.', '')), 'trust page draft (site/trust.html): the draft copy without any [bracketed] line or banned word, with the FCA line');
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the trust page does not scroll sideways'); }
+  await ctx.close();
+  ok(fs.existsSync(path.join(DIST, 'landing', 'llms.txt')) && /one stage at a time/.test(fs.readFileSync(path.join(DIST, 'landing', 'llms.txt'), 'utf8')) && /Sitemap: https:\/\/vault-it\.co\/sitemap\.xml/.test(fs.readFileSync(path.join(DIST, 'landing', 'robots.txt'), 'utf8')) && /vault-it\.co\/privacy/.test(fs.readFileSync(path.join(DIST, 'landing', 'sitemap.xml'), 'utf8')) && !/vault-it\.co\/trust/.test(fs.readFileSync(path.join(DIST, 'landing', 'sitemap.xml'), 'utf8')), 'llms.txt, robots.txt with the sitemap, and sitemap.xml are published on vault-it.co');
 
   // ── the "are you human" check must never leave a tester stuck (owner, 31 Oct): a widget that errors, fails to
   // load or stays silent for 8 s shows "could not load" and the form still sends, without a token.
@@ -168,6 +215,7 @@ const FN = 'https://legpubblzgknxdtvsant.supabase.co/functions/v1/waitlist-join'
   await page.goto(BASE + '/sign-up/confirm?t=' + 'A'.repeat(43)); await page.waitForTimeout(500);
   ok(page.posts[0] && page.posts[0].action === 'confirm' && page.posts[0].token === 'A'.repeat(43), 'the confirm page sends the token');
   ok(await page.isVisible('#done') && /app\.vault-it\.co/.test(await page.getAttribute('#done a.btn', 'href')) && await page.isVisible('#leave'), 'confirmed: the beta link and a leave link are shown');
+  { const done = (await page.textContent('#done')).replace(/\s+/g, ' '); ok(!/no card|It.s free/i.test(done) && /first 30 days are free/.test(done) && /first charged on day 31/.test(done), 'the confirm page no longer says "free, needs no card"; it says when the card is taken and first charged'); }
   ok(!page.url().includes('t='), 'the token is removed from the address bar after use');
   page.reply = { status: 410, body: { error: 'invalid_link' } };
   await page.goto(BASE + '/sign-up/confirm?t=' + 'B'.repeat(43)); await page.waitForTimeout(500);

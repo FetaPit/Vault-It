@@ -16,10 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          persist-credentials: false
+
+      # pinned to a commit (v1.7.3) and a fixed CLI version, so a moved tag or a new CLI release cannot change what runs here (Aikido, 29 Nov 2026)
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: 3.4.0
 
       - name: Deploy Edge Functions
         env:

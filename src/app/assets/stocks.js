@@ -273,7 +273,7 @@ function stkDonut(slices,total,top,sub,subCol,label){
     out+='<circle cx="75" cy="75" r="'+R+'" fill="none" stroke="'+s.c+'" stroke-width="16" stroke-dasharray="'+Math.max(0,len-1.5).toFixed(2)+' '+(C-Math.max(0,len-1.5)).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 75 75)"><title>'+stkEsc(s.t)+' '+(s.v/total*100).toFixed(1)+'%</title></circle>';
     off+=len;
   });
-  out+='<text x="75" y="'+(sub?71:79)+'" text-anchor="middle" font-family="Syne,sans-serif" font-weight="800" font-size="14" style="fill:var(--tx,#fff)">'+top+'</text>';
+  out+='<text x="75" y="'+(sub?71:79)+'" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="800" font-size="14" style="fill:var(--tx,#fff)">'+top+'</text>';
   if(sub)out+='<text x="75" y="92" text-anchor="middle" font-family="Share Tech Mono,monospace" font-size="12" fill="'+(subCol||'#8fb4b1')+'">'+sub+'</text>';
   return out+'</svg>';
 }
@@ -396,7 +396,7 @@ function dtmWrap(txt,font,maxW,maxLines){
 // can this item's label (logo, name, amount, share) sit inside a cw x ch tile? returns what to draw, or null
 function dtmFitCell(it,cw,ch,o){
   var fs=o.fs,padX=8,padY=6,iw=cw-padX*2,ih=ch-padY*2,
-      nf='700 '+fs+'px Syne,sans-serif',vf='700 '+(fs+.5)+'px "Share Tech Mono",monospace',
+      nf='700 '+fs+'px Chakra Petch,sans-serif',vf='700 '+(fs+.5)+'px "Share Tech Mono",monospace',
       lh=Math.ceil(fs*1.2),vh=Math.ceil((fs+.5)*1.3);
   if(iw<30||ih<vh||dtmMeasure(it.val,vf)>iw)return null;
   for(var k=0;k<2;k++){
@@ -675,7 +675,7 @@ function stkAddFundOpen(){
    +'<div><label>Platform (where you hold it)</label><input id="afs-plat" list="afs-plats" maxlength="40" style="'+inp+'" placeholder="e.g. Monzo" value="'+stkEsc((cp.platform&&cp.platform.name)||'')+'"><datalist id="afs-plats">'+STK_PLATFORMS.map(function(x){return'<option value="'+stkEsc(x.n)+'">';}).join('')+'</datalist></div></div>'
    +'<div style="opacity:.75;font-size:11px;line-height:1.5">A fund gets its own pie, labelled <b style="color:var(--gold)">FUND</b>, shown beside your other pies and counted in <b>All investments</b>. Not sure of the units? Enter the £ you hold and they’re worked out from the live price.</div></div>'
    +'<div class="stk-shot-ft"><button class="stk-btn" onclick="stkShotClose()">Cancel</button><button class="btn-add-data" onclick="stkAddFundConfirm()">Add</button></div></div>';
-  setTimeout(function(){var i=document.getElementById('afs-sym');if(i)i.focus();},100);
+  setTimeout(function(){var i=document.getElementById('afs-sym');if(i&&!o.contains(document.activeElement))i.focus();},100);   // never pull focus from a box already being typed in (v0.96 CI: the unit price went into the ticker box)
 }
 async function stkAddFundConfirm(){if(viBlockEdit())return;
   if(_stkAddBusy)return;_stkAddBusy=true;
@@ -1116,12 +1116,15 @@ function stkShotConfirm(){
   stkRefresh(true);
 }
 
-// Liabilities: their current asset value ADDS to NW; only running costs detract
+// Liabilities (owner, 29 Nov 2026): things you own that lose value, cost money to run and earn no income, for example a car.
+// Their current (depreciated) value ADDS to net worth; any finance on them is a debt in the Debt tracker, the only money owed.
+// Running costs are spending (already out of cash and in the Budget): shown as a monthly cost, never taken off net worth again.
+// Worked case: cash 5,000 + car 8,000 - car loan 3,000 = net worth 10,000 (own 13,000, owe 3,000).
 function alLiabAssetTotal(){return alState.liabilities.reduce(function(s,l){return s+depreciatedValue(l);},0);}
 function alLiabMonthly(){return (alState.liabilities||[]).reduce(function(s,l){return s+(+l.runningCost>0?+l.runningCost:0);},0);}
 function alLiabCostLine(){var mo=alLiabMonthly(),acc=alTotalLiab();return mo>0?gbpFmt(mo)+'/mo running · '+gbpFmt(acc)+' so far':'no running costs';}
 function alTotalLiab(){
-  // Returns accumulated running costs (monthly cost × months held)
+  // Returns accumulated running costs (monthly cost × months held): information only, not part of net worth
   return alState.liabilities.reduce(function(s,l){
     if(!l.runningCost||l.runningCost<=0)return s;
     var mths=Math.max(0,(Date.now()-new Date(l.addedDate||Date.now()).getTime())/(1000*60*60*24*30.44));
@@ -1132,6 +1135,6 @@ function alTotalAssets(){
   var liabAssets=alLiabAssetTotal();
   return alTotalMetals()+alTotalCrypto()+alTotalCash()+alTotalOther()+alTotalStocks()+(state?state.saved:0)+liabAssets+(typeof alTotalOwedToMe==='function'?alTotalOwedToMe():0);
 }
-function computeNetWorth(){return alTotalAssets()+totalAssets()-alTotalLiab()-debtTotal()-totalDebts();}
+function computeNetWorth(){return alTotalAssets()+totalAssets()-debtTotal()-totalDebts();}
 
 

@@ -7,10 +7,10 @@
 <meta name="description" content="Vault-It turns every pound you save into a brick. Track net worth, clear debt and save your deposit, one stage at a time. Get out of the red and into your home.">
 <meta name="theme-color" content="#080808">
 <script>
-// Theme: Night is the default; the first visit follows the device, then the choice is remembered (never by time of day)
+// Theme: Night is the default (no saved choice = Night); only an explicit "follow my device" asks the device; never by time of day
 (function(){try{var t=localStorage.getItem("vi-theme");
-if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)t="light";
+if(t==="auto")t=(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";   /* no saved choice = Night (owner, 30 Nov 2026); only an explicit "follow my device" asks the device */
 document.documentElement.setAttribute("data-theme",t==="light"?"light":"dark");
-// Daylight shows the Night header bar (owner, 4 Nov, R26); ?hdr=paper or localStorage vi-hdr=paper keeps the paper one so the two can be compared
-var h=(location.search.match(/[?&]hdr=(\w+)/)||[])[1]||localStorage.getItem("vi-hdr");if(h==="paper")document.documentElement.setAttribute("data-hdr","paper")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();
+// Daylight has its own light header and tab bar (owner, 30 Nov 2026: "the icons on the top, the menu tab, create a daylight version of those"); ?hdr=night or localStorage vi-hdr=night shows the old Night bar (R26, 4 Nov) so the two can be compared
+var h=(location.search.match(/[?&]hdr=(\w+)/)||[])[1]||localStorage.getItem("vi-hdr");if(h==="night")document.documentElement.setAttribute("data-hdr","night")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})();
 </script>

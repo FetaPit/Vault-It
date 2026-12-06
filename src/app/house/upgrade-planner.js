@@ -116,7 +116,7 @@ function hbuUpdate(){
     var w=hbUpWalk(Object.assign({},u,{saveMonthly:(+u.saveMonthly||0)+x[0]}),S2.scn);
     rows+='<tr><td>'+x[1]+(i?'/mo':'')+'</td><td>'+when(w)+'</td></tr>';
   });
-  h+='<div class="hb-tip" style="margin-top:12px"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b>What your Budget could do</b><br>Months until the move is affordable if you add:<table>'+rows+'</table></div>';
+  h+='<div class="hb-tip" style="margin-top:12px"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b class="hb-tip-ttl">What your Budget could do</b><br>Months until the move is affordable if you add:<table>'+rows+'</table></div>';
   h+='<div class="hbc-note">Stamp duty: '+HB_TAX_ASOF+'. Indicative rates by LTV are Rightmove averages (Oct 2025) and lenders vary. Affordability uses a simple income multiple; real lenders also assess outgoings and credit. This is a planning aid, not mortgage advice.</div>';
   out.innerHTML=h;
 }
@@ -146,7 +146,8 @@ function hbL3CardDormant(){   // the old unlock card, kept for when Level 3 retu
 // Chunk G hangs the XP line on the same rows (".ms-tg" holds the right-hand note; a done row can take "+n XP" there).
 function hbPaintMilestones(p){
   try{hbMsXp(p);}catch(e){}
-  var nx=MS_PCTS.findIndex(function(q){return p<q/100;}),dt=depositTarget();
+  var nx=MS_PCTS.findIndex(function(q){return p<q/100;}),dt=depositTarget(),wh=null;
+  try{if(typeof achState!=='undefined'&&achState.wr)wh=achState.wr.h||null;}catch(e){}
   MS_IDS.forEach(function(id,i){
     var el=document.getElementById('ms'+id); if(!el)return;
     var hit=p>=MS_PCTS[i]/100;
@@ -154,7 +155,8 @@ function hbPaintMilestones(p){
     var dot=el.querySelector('.ms-dot'),tg=el.querySelector('.ms-tg');
     if(dot){var want=hit?'check':(id==='100'?'trophy':'');
       if(dot.getAttribute('data-ic')!==want){dot.setAttribute('data-ic',want);dot.innerHTML=want?'<svg class="vi-ic" role="img" aria-label="'+(hit?'Done':'Keys are yours')+'"><use href="#vi-'+want+'"/></svg>':'';}}
-    if(tg)tg.textContent=hit?'+'+HB_MS_XP[i]+' XP':(i===nx)?gbpFmt(Math.max(0,MS_PCTS[i]/100*dt-(state.saved||0)))+' to go · +'+HB_MS_XP[i]+' XP':'';
+    var nox=wh&&wh[id]===0;   // v0.96: reached by a balance update, latched with no XP
+    if(tg)tg.textContent=hit?(nox?'Balance update':'+'+HB_MS_XP[i]+' XP'):(i===nx)?gbpFmt(Math.max(0,MS_PCTS[i]/100*dt-(state.saved||0)))+' to go'+(nox?'':' · +'+HB_MS_XP[i]+' XP'):'';
   });
   var xe=document.getElementById('stXP');if(xe&&typeof wrTotalXp==='function')xe.textContent=wrTotalXp().toLocaleString('en-GB');
 }
@@ -165,13 +167,22 @@ function hbPaintMilestones(p){
 function hbMsXp(p){
   if(typeof achState==='undefined'||typeof wrState!=='function'||!window._viAchReady||window._viDeleted)return 0;   // nothing writes back after the account is deleted
   var w=wrState(),first=!w.h,h=w.h||(w.h={}),gain=0,names=[],lbl=MS_LABELS[state.houseType]||MS_LABELS.terraced;
-  MS_PCTS.forEach(function(q,i){var id=MS_IDS[i];if(p>=q/100&&!h[id]){h[id]=HB_MS_XP[i];gain+=HB_MS_XP[i];names.push(hbNoEmoji(lbl[i]));}});
+  MS_PCTS.forEach(function(q,i){var id=MS_IDS[i];if(p>=q/100&&h[id]==null){h[id]=HB_MS_XP[i];gain+=HB_MS_XP[i];names.push(hbNoEmoji(lbl[i]));}});   // 0 = latched by a balance update (v0.96)
   if(!gain)return 0;
   saveAch();
   if(!first&&window._viActed){var q=hbXpToast._q||(hbXpToast._q={xp:0,n:0,name:''});q.xp+=gain;q.n+=names.length;q.name=names[names.length-1];hbXpToast(0);}
   try{if(document.getElementById('tab-achievements').classList.contains('active'))setTimeout(renderAchievements,0);}catch(e){}
   try{renderOvAch();}catch(e){}
   return gain;
+}
+// v0.96: a balance update (hbDepAdjust) passes milestones with money the person did not newly save here, so each one it passes is
+// latched at 0 XP: it is never paid, then or later (hbMsXp pays only milestones not yet in the store). Same guards as hbMsXp.
+function hbMsNoXp(p){
+  if(typeof achState==='undefined'||typeof wrState!=='function'||!window._viAchReady||window._viDeleted)return 0;
+  var w=wrState(),h=w.h||(w.h={}),n=0;
+  MS_PCTS.forEach(function(q,i){var id=MS_IDS[i];if(p>=q/100&&h[id]==null){h[id]=0;n++;}});
+  if(n)saveAch();
+  return n;
 }
 function hbXpToast(n){   // one toast for whatever was earned together; tries for about 6 s while another toast is showing
   clearTimeout(hbXpToast._t);
@@ -196,6 +207,8 @@ function toggleExpand(){
   sc.classList.toggle('expanded',_isExpanded);
   const btn=document.getElementById('btnExpand');
   if(btn)btn.textContent=_isExpanded?'✕':'⛶';
+  var _hf=document.getElementById('hud-full'),_hu=_hf&&_hf.querySelector('use');   // the four arrows point inwards while it is open (owner, 1 Dec 2026, batch B12)
+  if(_hu){_hu.setAttribute('href',_isExpanded?'#vi-collapse':'#vi-fullscreen');_hf.setAttribute('aria-label',_isExpanded?'Close full screen':'Full screen');_hf.title=_isExpanded?'Close full screen':'Full screen';}
   document.body.style.overflow=_isExpanded?'hidden':'';
   setTimeout(redraw,30);
 }

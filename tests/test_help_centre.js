@@ -57,7 +57,7 @@ const seed = (o) => {
     ok(first.skip === 'Skip, go to the app' && first.done === 'offered', T + 'it offers to skip straight into the app, and is marked as offered');
     await p.click('#vt-skip'); await p.waitForTimeout(300);
     ok(!(await tourOn(p)) && (await p.evaluate(() => localStorage.getItem('vi_tour_done'))) === 'skipped', T + 'skip goes straight to the app');
-    ok(await p.evaluate(() => document.getElementById('tab-budget').classList.contains('active')), T + 'skipping leaves them where the welcome put them (Budget)');
+    ok(await p.evaluate(() => document.getElementById('tab-overview').classList.contains('active')), T + 'skipping the tour lands on the dashboard (Overview), owner 19 Nov 2026');
     await p.evaluate(() => { localStorage.removeItem('vi_tester_note'); viAfterWelcome(); }); await p.waitForTimeout(400);
     await p.keyboard.press('Escape'); await p.waitForTimeout(800);
     ok(!(await tourOn(p)), T + 'the tour never runs on its own a second time');
@@ -136,6 +136,7 @@ const seed = (o) => {
     ok(!/—/.test(copy) && /Not regulated by the FCA\. Not financial advice\./.test(copy), T + 'no em dashes; the FCA line is shown');
     await ctx.close();
   }
+  { const src = require('fs').readFileSync(require('path').join(__dirname, '../src/app/help/help.js'), 'utf8'); ok(/I am V, your Vault-It guide/.test(src) && /I am V, the Vault-It guide built/.test(src) && !/I am the Vault-It guide/.test(src), 'the guide is named V (v0.96 r2 item 59)'); }
   ok(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); console.log(fails ? `FAILURES ${fails}` : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();

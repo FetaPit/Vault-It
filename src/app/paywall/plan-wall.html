@@ -1,0 +1,229 @@
+<!-- ══ PLAN WALL: nobody uses the app on an account without a plan (owner, 12 Nov 2026: "Card required", "Card wall for everyone",
+     "After the questions"; docs/briefs/CARD_WALL.md). It covers the whole app until the server says the account is on a plan
+     (src/app/paywall/plan-wall.js). The only ways on: a plan, Check again, Sign out, Download my data, Help. No close button. ══ -->
+<style id="vi-plan-wall-css">
+#plan-wall{display:none;position:fixed;inset:0;z-index:9400;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);background-image:var(--paper-img);background-size:var(--paper-size);color:var(--text);font-family:var(--font-body);outline:none}
+html.vi-walled #plan-wall{display:block}
+/* behind the wall nothing of the app can be seen, tapped, tabbed to or read out; sign-in, the questions, Help and toasts stay */
+html.vi-walled body>:not(#plan-wall):not(#login-overlay):not(#welcome-overlay):not(#toast):not(#vi-help):not(script):not(style){visibility:hidden!important}
+.wall-box{box-sizing:border-box;max-width:1040px;margin:0 auto;padding:26px 20px calc(30px + env(safe-area-inset-bottom,0px))}
+.wall-logo.wm{font-size:1.45rem}
+.wall-view{display:none}
+#plan-wall[data-state="checking"] .wall-view[data-view="checking"],#plan-wall[data-state="plans"] .wall-view[data-view="plans"],
+#plan-wall[data-state="offline"] .wall-view[data-view="offline"],#plan-wall[data-state="signin"] .wall-view[data-view="signin"],
+#plan-wall[data-state="paying"] .wall-view[data-view="paying"],#plan-wall[data-state="late"] .wall-view[data-view="late"]{display:block}
+.wall-mail{color:var(--teal);font-weight:600;text-underline-offset:3px;white-space:nowrap}
+.wall-eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin:22px 0 8px}
+.wall-title{font-family:var(--font-display);font-weight:700;font-size:clamp(1.5rem,4.4vw,2.15rem);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;color:var(--text)}
+.wall-lead{font-size:15px;line-height:1.55;color:var(--text);max-width:64ch;margin:0 0 10px}
+/* owner, 19 Nov 2026: the free-trial sentence is a larger sub title in Chakra Petch; the lines under it stay body text */
+.wall-lead-title{display:block;font-family:var(--font-display);font-weight:600;font-size:clamp(18px,2.6vw,24px);line-height:1.25;margin:0 0 6px}
+.wall-safe{font-size:14px;line-height:1.55;color:var(--muted);max-width:64ch;margin:0 0 20px}
+.wall-bill{display:inline-flex;gap:8px;margin:0 0 14px}
+/* owner, 19 Nov 2026: the Yearly tab gold with a gold border, the Monthly tab teal; the chosen one is filled, the other keeps its colour as an outline */
+.wall-bill-btn{min-height:44px;min-width:104px;padding:8px 18px;background:transparent;border:2px solid var(--teal);border-radius:10px;color:var(--teal);font-family:var(--font-display);font-weight:700;font-size:15px;cursor:pointer}
+.wall-bill-btn[data-bill="year"]{border-color:var(--gold);color:var(--gold)}
+.wall-bill-btn[data-bill="month"][aria-pressed="true"]{background:var(--teal);color:var(--on-teal)}
+.wall-bill-btn[data-bill="year"][aria-pressed="true"]{background:var(--gold);color:var(--on-teal)}
+/* "free for 30 days" in gold in the lead and in each trial card's terms (owner, 19 Nov 2026) */
+#plan-wall .vi-trial{color:var(--gold);font-weight:700}
+.wall-bill-btn:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.wall-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 12px}
+/* owner, 28 Nov 2026, the minimal card: one line under the price ("Free for 30 days. Cancel any time." / "One payment.") */
+.wall-plan-line{font-size:14px;line-height:1.45;color:var(--text);margin:0 0 14px}
+.wall-keep{font-size:14px;line-height:1.55;color:var(--text);max-width:64ch;margin:0 0 14px}
+.wall-qr-note{font-size:14px;line-height:1.5;color:var(--text);max-width:64ch;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--brass);background:rgb(var(--brass-rgb) / .1)}
+.wall-qr-note[hidden]{display:none}
+.wall-plan-soon{margin:0 0 18px;padding:14px 16px}
+.wall-plan-soon .wall-plan-terms{margin:4px 0 0;color:var(--muted)}
+.wall-plan{box-sizing:border-box;display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-tile);padding:18px 16px 16px;box-shadow:var(--elev)}
+.wall-plan[data-tier-card="founder"]{border-color:rgb(var(--brass-rgb) / .55)}
+.wall-plan-top{display:flex;align-items:flex-start;gap:16px;margin:0 0 16px}
+.wall-plan-top>div:not(.wall-plan-price){flex:1 1 auto;min-width:0}
+.wall-plan .vi-tier-ic{width:48px;height:48px;margin:0}
+.wall-plan-when{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.wall-plan-name{font-family:var(--font-display);font-weight:800;font-size:1.25rem;line-height:1.2;color:var(--text)}
+/* owner, 19 Nov 2026: the price top right of each tile, the first size (1.7rem) with more room around it */
+.wall-plan-price{flex:none;margin-left:auto;padding-left:8px;text-align:right;font-family:var(--font-display);font-weight:800;font-size:1.7rem;line-height:1.15;color:var(--teal)}
+.wall-plan[data-tier-card="founder"] .wall-plan-price{color:var(--gold)}
+.wall-plan-price .vi-unit{font-family:var(--font-body);font-weight:500;font-size:14px;color:var(--muted);margin-left:1px}
+/* the after-beta price, struck through and labelled "after beta" (owner, 28 Nov 2026); a figure under 18 px, so Share Tech Mono */
+.wall-plan-price .vi-tier-after{display:block;margin:6px 0 0;font-family:var(--font-mono)!important;font-weight:400;font-size:13px!important;line-height:1.35;color:var(--muted)!important;white-space:nowrap}
+.wall-plan-price .vi-tier-after s{text-decoration-thickness:1.5px}
+.vi-tier-after .vi-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wall-plan-terms{font-size:13.5px;line-height:1.5;color:var(--text);margin:0 0 12px}
+/* "How billing works": the full terms behind a small disclosure under the button (owner's picked layout, 28 Nov 2026) */
+.wall-terms{margin:6px 0 0;font-size:13.5px}
+.wall-terms>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;color:var(--teal);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
+.wall-terms>summary::-webkit-details-marker{display:none}
+.wall-terms>summary::after{content:'+';display:inline-block;margin-left:6px;font-family:var(--font-mono)}
+.wall-terms[open]>summary::after{content:'\2212'}
+.wall-terms>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wall-terms .wall-plan-terms{margin:2px 0 0;color:var(--muted)}
+/* owner, 19 Nov 2026: "Make the bullet points more distinct": body-colour text, a teal ringed round tick */
+.wall-plan-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;font-size:14px;line-height:1.35;color:var(--text)}
+.wall-plan-list li{display:flex;gap:10px;align-items:flex-start;color:var(--text)}
+.wall-plan-list li::before{content:'✓';flex:none;box-sizing:border-box;width:18px;height:18px;margin-top:0;border:1.5px solid var(--teal);border-radius:50%;background:rgb(var(--teal-rgb) / .14);color:var(--teal);font-size:11px;font-weight:800;line-height:15px;text-align:center}
+.wall-cta{box-sizing:border-box;margin-top:auto;width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:1px solid var(--teal);background:var(--teal);color:var(--on-teal);font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:.02em;cursor:pointer;transition:filter var(--t-fast) var(--ease)}
+.wall-cta:hover:not(:disabled){filter:brightness(1.08)}
+.wall-cta:disabled{opacity:.55;cursor:not-allowed}
+.wall-cta.wall-cta-gold{background:transparent;border-color:var(--gold);color:var(--gold)}
+.wall-cta.wall-cta-line{width:auto;margin-top:0;background:transparent;color:var(--teal)}
+.wall-cta:focus-visible,.wall-link:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wall-again{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:14px;color:var(--muted);margin:0 0 6px}
+.wall-status{min-height:1.5em;font-size:14px;line-height:1.5;color:var(--text);margin:0 0 14px}
+.wall-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;border-top:1px solid var(--line2);padding-top:14px;margin-top:10px}
+.wall-who{flex:1 1 200px;min-width:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.wall-link{min-height:44px;padding:6px 4px;background:none;border:none;color:var(--teal);font-family:var(--font-body);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.wall-fca{font-size:13px;color:var(--muted);margin:14px 0 0}
+.wall-spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--teal);margin:6px 0 14px;animation:wallSpin 900ms linear infinite}
+@keyframes wallSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.wall-spin{animation:none}.wall-cta{transition:none}}
+@media (max-width:820px){.wall-plans{grid-template-columns:1fr}.wall-box{padding-top:18px}.wall-who{flex-basis:100%}}
+/* "Checking your plan" (owner, 1 Dec 2026): the brand mark as the wheel, everything centred, days since the last visit and a streak of dots (Pedro's layout brief) */
+.wall-mark{display:none}
+#plan-wall[data-state="checking"] .wall-box{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center}
+#plan-wall[data-state="checking"] .wall-logo.wm{justify-content:center}
+#plan-wall[data-state="checking"] .wall-view[data-view="checking"]{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 auto;width:100%;padding:20px 0 8px;text-align:center}
+#plan-wall[data-state="checking"] .wall-view[data-view="checking"] .wall-lead{max-width:34ch;margin:0 auto}
+.wall-mark{display:block;width:160px;height:160px;margin:0 auto 20px}
+.wall-mark svg{display:block;width:100%;height:100%}
+.wall-mark .wall-mark-day{display:none}
+html[data-theme="light"] .wall-mark .wall-mark-night{display:none}
+html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
+.wall-mark .ticks{transition:none!important;animation:wallDial 4s linear infinite}
+@keyframes wallDial{to{transform:rotate(360deg)}}
+@keyframes wallPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.wall-streak-card{box-sizing:border-box;width:100%;max-width:360px;margin:24px auto 0;padding:16px 20px;background:var(--panel);border:1px solid var(--line2);border-radius:var(--r-tile)}
+.wall-streak-card[hidden]{display:none}
+.wall-run{font-family:var(--font-head);font-weight:700;font-size:22px;line-height:1.2;margin:0 0 14px;color:var(--text)}
+.wall-streak{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,1fr)}
+.wall-streak li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.wall-dot{position:relative;z-index:1;box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:var(--panel);border:2px solid var(--muted)}
+.wall-dot.on{background:var(--teal);border-color:var(--teal)}
+.wall-dot.today{outline:2px solid var(--gold);outline-offset:2px}
+.wall-seg{position:absolute;left:50%;top:6px;width:100%;height:0;border-top:2px dashed var(--muted)}
+.wall-seg.on{border-top:2px solid var(--teal)}
+.wall-streak b{font-family:var(--font-mono);font-weight:400;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wall-streak b.now{color:var(--teal)}
+.wall-last{font-family:var(--font-mono);font-size:12px;color:var(--muted);margin:14px 0 0}
+.wall-nudge{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.wall-nudge[hidden]{display:none}
+#plan-wall[data-state="checking"] .wall-eyebrow{display:none}
+#plan-wall[data-state="checking"] .wall-foot{text-align:center;justify-content:center;gap:0 6px;width:min(100%,420px);margin-top:28px}
+#plan-wall[data-state="checking"] .wall-who{flex:1 1 100%;text-align:center}
+#plan-wall[data-state="checking"] .wall-link{padding:6px 12px}
+#plan-wall[data-state="checking"] .wall-fca{text-align:center}
+@media (min-width:600px){.wall-mark{width:200px;height:200px;margin-bottom:28px}.wall-dot{width:16px;height:16px}.wall-seg{top:7px}.wall-streak-card{margin-top:32px}}
+@media (min-width:900px){.wall-mark{width:220px;height:220px}}
+@media (max-height:700px){.wall-mark{width:120px;height:120px;margin-bottom:14px}.wall-streak-card{margin-top:16px}}
+@media (prefers-reduced-motion:reduce){.wall-mark .ticks{animation:wallPulse 2.4s ease-in-out infinite}}
+</style>
+<div id="plan-wall" data-state="checking" role="dialog" aria-modal="true" aria-labelledby="wall-title" tabindex="-1">
+  <div class="wall-box">
+    <div class="wall-logo wm" role="img" aria-label="Vault-It">Vault<i class="dot"></i><b>It</b></div>
+
+    <div class="wall-view" data-view="checking">
+      <div class="wall-eyebrow">Your plan</div>
+      <div class="wall-mark" aria-hidden="true"><span class="wall-mark-night"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><circle cx="120" cy="120" r="112" fill="#080808" stroke="#44C0B9" stroke-width="7"/><circle cx="120" cy="120" r="100" fill="#04141A"/><g class="ticks" style="transform-origin:120px 120px;transform-box:view-box;"><line x1="120.00" y1="34.00" x2="120.00" y2="26.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="129.30" y1="31.49" x2="129.83" y2="26.51" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="138.50" y1="32.94" x2="139.54" y2="28.05" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="147.50" y1="35.36" x2="149.05" y2="30.60" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="156.20" y1="38.69" x2="158.23" y2="34.13" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="163.00" y1="45.52" x2="167.00" y2="38.59" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="172.31" y1="48.00" x2="175.25" y2="43.95" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="179.55" y1="53.86" x2="182.90" y2="50.14" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="186.14" y1="60.45" x2="189.86" y2="57.10" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="192.00" y1="67.69" x2="196.05" y2="64.75" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="194.48" y1="77.00" x2="201.41" y2="73.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="201.31" y1="83.80" x2="205.87" y2="81.77" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="204.64" y1="92.50" x2="209.40" y2="90.95" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="207.06" y1="101.50" x2="211.95" y2="100.46" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="208.51" y1="110.70" x2="213.49" y2="110.17" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="206.00" y1="120.00" x2="214.00" y2="120.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="208.51" y1="129.30" x2="213.49" y2="129.83" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="207.06" y1="138.50" x2="211.95" y2="139.54" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="204.64" y1="147.50" x2="209.40" y2="149.05" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="201.31" y1="156.20" x2="205.87" y2="158.23" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="194.48" y1="163.00" x2="201.41" y2="167.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="192.00" y1="172.31" x2="196.05" y2="175.25" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="186.14" y1="179.55" x2="189.86" y2="182.90" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="179.55" y1="186.14" x2="182.90" y2="189.86" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="172.31" y1="192.00" x2="175.25" y2="196.05" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="163.00" y1="194.48" x2="167.00" y2="201.41" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="156.20" y1="201.31" x2="158.23" y2="205.87" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="147.50" y1="204.64" x2="149.05" y2="209.40" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="138.50" y1="207.06" x2="139.54" y2="211.95" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="129.30" y1="208.51" x2="129.83" y2="213.49" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="120.00" y1="206.00" x2="120.00" y2="214.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="110.70" y1="208.51" x2="110.17" y2="213.49" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="101.50" y1="207.06" x2="100.46" y2="211.95" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="92.50" y1="204.64" x2="90.95" y2="209.40" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="83.80" y1="201.31" x2="81.77" y2="205.87" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="77.00" y1="194.48" x2="73.00" y2="201.41" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="67.69" y1="192.00" x2="64.75" y2="196.05" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="60.45" y1="186.14" x2="57.10" y2="189.86" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="53.86" y1="179.55" x2="50.14" y2="182.90" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="48.00" y1="172.31" x2="43.95" y2="175.25" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="45.52" y1="163.00" x2="38.59" y2="167.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="38.69" y1="156.20" x2="34.13" y2="158.23" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="35.36" y1="147.50" x2="30.60" y2="149.05" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="32.94" y1="138.50" x2="28.05" y2="139.54" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="31.49" y1="129.30" x2="26.51" y2="129.83" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="34.00" y1="120.00" x2="26.00" y2="120.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="31.49" y1="110.70" x2="26.51" y2="110.17" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="32.94" y1="101.50" x2="28.05" y2="100.46" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="35.36" y1="92.50" x2="30.60" y2="90.95" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="38.69" y1="83.80" x2="34.13" y2="81.77" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="45.52" y1="77.00" x2="38.59" y2="73.00" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="48.00" y1="67.69" x2="43.95" y2="64.75" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="53.86" y1="60.45" x2="50.14" y2="57.10" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="60.45" y1="53.86" x2="57.10" y2="50.14" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="67.69" y1="48.00" x2="64.75" y2="43.95" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="77.00" y1="45.52" x2="73.00" y2="38.59" stroke="#44C0B9" stroke-width="3" opacity="0.95"/><line x1="83.80" y1="38.69" x2="81.77" y2="34.13" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="92.50" y1="35.36" x2="90.95" y2="30.60" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="101.50" y1="32.94" x2="100.46" y2="28.05" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/><line x1="110.70" y1="31.49" x2="110.17" y2="26.51" stroke="#44C0B9" stroke-width="1.6" opacity="0.4"/></g><g transform="rotate(0 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#080808" stroke="#44C0B9" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#44C0B9" opacity=".45"/></g><g transform="rotate(90 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#080808" stroke="#44C0B9" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#44C0B9" opacity=".45"/></g><g transform="rotate(180 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#080808" stroke="#44C0B9" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#44C0B9" opacity=".45"/></g><g transform="rotate(270 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#080808" stroke="#44C0B9" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#44C0B9" opacity=".45"/></g><polygon points="68,80 86,80 120,133.6 154,80 172,80 120,162" fill="#0C2A30" stroke="#0C2A30" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="10"/><polygon points="68,80 86,80 120,133.6 120,162" fill="#44C0B9"/><polygon points="172,80 154,80 120,133.6 120,162" fill="#34A9A2"/><path d="M68 80L120 162L172 80" fill="none" stroke="#9BEAE3" stroke-width="1.2" stroke-linejoin="miter" opacity=".75"/><path d="M84.6 92L113.8 138M155.4 92L126.2 138" stroke="#00181A" stroke-width="1.2" opacity=".35"/><rect x="114" y="108" width="12" height="8" rx="2.5" fill="#E8C56A"/></svg></span><span class="wall-mark-day"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><circle cx="120" cy="120" r="112" fill="#FFFFFF" stroke="#006B67" stroke-width="7"/><circle cx="120" cy="120" r="100" fill="#EAF3F2"/><g class="ticks" style="transform-origin:120px 120px;transform-box:view-box;"><line x1="120.00" y1="34.00" x2="120.00" y2="26.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="129.30" y1="31.49" x2="129.83" y2="26.51" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="138.50" y1="32.94" x2="139.54" y2="28.05" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="147.50" y1="35.36" x2="149.05" y2="30.60" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="156.20" y1="38.69" x2="158.23" y2="34.13" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="163.00" y1="45.52" x2="167.00" y2="38.59" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="172.31" y1="48.00" x2="175.25" y2="43.95" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="179.55" y1="53.86" x2="182.90" y2="50.14" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="186.14" y1="60.45" x2="189.86" y2="57.10" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="192.00" y1="67.69" x2="196.05" y2="64.75" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="194.48" y1="77.00" x2="201.41" y2="73.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="201.31" y1="83.80" x2="205.87" y2="81.77" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="204.64" y1="92.50" x2="209.40" y2="90.95" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="207.06" y1="101.50" x2="211.95" y2="100.46" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="208.51" y1="110.70" x2="213.49" y2="110.17" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="206.00" y1="120.00" x2="214.00" y2="120.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="208.51" y1="129.30" x2="213.49" y2="129.83" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="207.06" y1="138.50" x2="211.95" y2="139.54" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="204.64" y1="147.50" x2="209.40" y2="149.05" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="201.31" y1="156.20" x2="205.87" y2="158.23" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="194.48" y1="163.00" x2="201.41" y2="167.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="192.00" y1="172.31" x2="196.05" y2="175.25" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="186.14" y1="179.55" x2="189.86" y2="182.90" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="179.55" y1="186.14" x2="182.90" y2="189.86" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="172.31" y1="192.00" x2="175.25" y2="196.05" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="163.00" y1="194.48" x2="167.00" y2="201.41" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="156.20" y1="201.31" x2="158.23" y2="205.87" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="147.50" y1="204.64" x2="149.05" y2="209.40" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="138.50" y1="207.06" x2="139.54" y2="211.95" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="129.30" y1="208.51" x2="129.83" y2="213.49" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="120.00" y1="206.00" x2="120.00" y2="214.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="110.70" y1="208.51" x2="110.17" y2="213.49" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="101.50" y1="207.06" x2="100.46" y2="211.95" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="92.50" y1="204.64" x2="90.95" y2="209.40" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="83.80" y1="201.31" x2="81.77" y2="205.87" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="77.00" y1="194.48" x2="73.00" y2="201.41" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="67.69" y1="192.00" x2="64.75" y2="196.05" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="60.45" y1="186.14" x2="57.10" y2="189.86" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="53.86" y1="179.55" x2="50.14" y2="182.90" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="48.00" y1="172.31" x2="43.95" y2="175.25" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="45.52" y1="163.00" x2="38.59" y2="167.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="38.69" y1="156.20" x2="34.13" y2="158.23" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="35.36" y1="147.50" x2="30.60" y2="149.05" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="32.94" y1="138.50" x2="28.05" y2="139.54" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="31.49" y1="129.30" x2="26.51" y2="129.83" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="34.00" y1="120.00" x2="26.00" y2="120.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="31.49" y1="110.70" x2="26.51" y2="110.17" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="32.94" y1="101.50" x2="28.05" y2="100.46" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="35.36" y1="92.50" x2="30.60" y2="90.95" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="38.69" y1="83.80" x2="34.13" y2="81.77" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="45.52" y1="77.00" x2="38.59" y2="73.00" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="48.00" y1="67.69" x2="43.95" y2="64.75" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="53.86" y1="60.45" x2="50.14" y2="57.10" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="60.45" y1="53.86" x2="57.10" y2="50.14" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="67.69" y1="48.00" x2="64.75" y2="43.95" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="77.00" y1="45.52" x2="73.00" y2="38.59" stroke="#006B67" stroke-width="3" opacity="0.95"/><line x1="83.80" y1="38.69" x2="81.77" y2="34.13" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="92.50" y1="35.36" x2="90.95" y2="30.60" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="101.50" y1="32.94" x2="100.46" y2="28.05" stroke="#006B67" stroke-width="1.6" opacity="0.4"/><line x1="110.70" y1="31.49" x2="110.17" y2="26.51" stroke="#006B67" stroke-width="1.6" opacity="0.4"/></g><g transform="rotate(0 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#FFFFFF" stroke="#006B67" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#006B67" opacity=".45"/></g><g transform="rotate(90 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#FFFFFF" stroke="#006B67" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#006B67" opacity=".45"/></g><g transform="rotate(180 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#FFFFFF" stroke="#006B67" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#006B67" opacity=".45"/></g><g transform="rotate(270 120 120)"><rect x="105" y="2" width="30" height="16" rx="5" fill="#FFFFFF" stroke="#006B67" stroke-width="4"/><circle cx="120" cy="10" r="2.6" fill="#006B67" opacity=".45"/></g><polygon points="68,80 86,80 120,133.6 154,80 172,80 120,162" fill="#CDE7E4" stroke="#CDE7E4" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="10"/><polygon points="68,80 86,80 120,133.6 120,162" fill="#006B67"/><polygon points="172,80 154,80 120,133.6 120,162" fill="#00504D"/><path d="M68 80L120 162L172 80" fill="none" stroke="#4FB3AD" stroke-width="1.2" stroke-linejoin="miter" opacity=".75"/><path d="M84.6 92L113.8 138M155.4 92L126.2 138" stroke="#FFFFFF" stroke-width="1.2" opacity=".35"/><rect x="114" y="108" width="12" height="8" rx="2.5" fill="#C79A1C"/></svg></span></div>
+      <h1 class="wall-title" id="wall-title">Checking your plan</h1>
+      <p class="wall-lead" role="status">One moment while Vault-It checks this account.</p>
+      <div class="wall-streak-card" id="wall-streak-card" hidden>
+        <p class="wall-run" id="wall-run"></p>
+        <ol class="wall-streak" id="wall-streak" role="img"></ol>
+        <p class="wall-last" id="wall-last"></p>
+        <p class="wall-nudge" id="wall-nudge" hidden></p>
+      </div>
+    </div>
+
+    <div class="wall-view" data-view="plans">
+      <div class="wall-eyebrow">Plans</div>
+      <h1 class="wall-title">Choose a plan to open your vault</h1>
+      <p class="wall-lead" id="wall-lead"></p>
+      <p class="wall-qr-note" id="wall-qr-note" role="status" hidden></p>
+      <p class="wall-safe">Your figures are safe. You can download them below at any time.</p>
+      <!-- Names, prices, terms and buttons are painted from VI_PLANS (src/app/paywall/stripe-config.js) by viWallPaint() and viPricePaint(): never typed here. -->
+      <div class="wall-bill" role="group" aria-label="Billing period">
+        <button type="button" class="wall-bill-btn" data-bill="year" aria-pressed="true" onclick="viWallBilling('year')">Yearly</button>
+        <button type="button" class="wall-bill-btn" data-bill="month" aria-pressed="false" onclick="viWallBilling('month')">Monthly</button>
+      </div>
+      <div class="wall-plans">
+        <!-- the minimal card (owner, 28 Nov 2026): name and icon, the price with the after-beta price struck, one line, 3 bullets (VI_PLAN_POINTS), one button,
+             "How billing works" holding the full terms. The Back Vault-It modal (offer-modals.html) carries the same cards, painted by the same _viWallCard. -->
+        <div class="wall-plan" data-tier-card="vaulter">
+          <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="founder" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-founder"/></svg>
+            <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="vaulter_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="vaulter_year"></p>
+          <ul class="wall-plan-list" data-plan-points="vaulter"></ul>
+          <button class="wall-cta" type="button" data-plan="vaulter_year" data-cta="Choose Vaulter" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Vaulter</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="vaulter_year"></p></details>
+        </div>
+        <div class="wall-plan" data-tier-card="pioneer">
+          <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="pioneer" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-pioneer"/></svg>
+            <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="pioneer_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="pioneer_year"></p>
+          <ul class="wall-plan-list" data-plan-points="pioneer"></ul>
+          <button class="wall-cta" type="button" data-plan="pioneer_year" data-cta="Choose Pioneer" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Pioneer</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="pioneer_year"></p></details>
+        </div>
+        <div class="wall-plan" data-tier-card="founder">
+          <div class="wall-plan-top"><svg class="vi-tier-ic" data-tier="lifetime" viewBox="0 0 100 100" aria-hidden="true"><use href="#tier-lifetime"/></svg>
+            <div><div class="wall-plan-when">100 places</div><div class="wall-plan-name" data-plan-name="founder" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
+          <p class="wall-plan-line" data-plan-line="founder"></p>
+          <ul class="wall-plan-list" data-plan-points="founder"></ul>
+          <button class="wall-cta wall-cta-gold" type="button" data-plan="founder" data-cta="Get a Lifetime licence" onclick="viWallChoose('founder')">Get a Lifetime licence</button>
+          <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
+        </div>
+      </div>
+      <p class="wall-keep" id="wall-keep"></p>
+      <div class="wall-plan wall-plan-soon" data-tier-card="household">
+        <div class="wall-plan-when">Coming soon</div>
+        <div class="wall-plan-name">Household</div>
+        <p class="wall-plan-terms">Up to 8 people in one licence, with Pioneer for everyone. Not on sale yet.</p>
+      </div>
+      <div class="wall-again"><span>Already paid? It can take a minute to reach us.</span><button class="wall-cta wall-cta-line" type="button" id="wall-check" onclick="viWallCheck(this)">Check again</button></div>
+    </div>
+
+    <!-- Back from Stripe (?upgraded=1 / ?founded=1): the address proves nothing, so this waits for the server's record; after a minute it says so plainly -->
+    <div class="wall-view" data-view="paying">
+      <div class="wall-eyebrow">Your payment</div>
+      <h1 class="wall-title">Checking your payment</h1>
+      <div class="wall-spin" aria-hidden="true"></div>
+      <p class="wall-lead" role="status">Thank you. Vault-It is waiting for Stripe to confirm your plan. This usually takes less than a minute, and your vault opens by itself when it arrives.</p>
+      <p class="wall-safe">Keep this page open. You do not need to pay again.</p>
+    </div>
+
+    <div class="wall-view" data-view="late">
+      <div class="wall-eyebrow">Your payment</div>
+      <h1 class="wall-title">Your payment has not reached us yet</h1>
+      <p class="wall-lead">It has been more than a minute and Stripe has not confirmed a plan for this account. If you finished the checkout, you do not need to pay again: it can take a little longer, and your vault opens by itself when the confirmation arrives.</p>
+      <p class="wall-lead">Still waiting after ten minutes? Email <a class="wall-mail" href="mailto:hello@vault-it.co">hello@vault-it.co</a> from the address you paid with and we will put it right.</p>
+      <div class="wall-again"><button class="wall-cta wall-cta-line" type="button" id="wall-late-check" onclick="viWallCheck(this)">Check again</button><button class="wall-link" type="button" id="wall-late-plans" onclick="viWallForgetPay()">Back to the plans</button></div>
+    </div>
+
+    <div class="wall-view" data-view="offline">
+      <div class="wall-eyebrow">Your plan</div>
+      <h1 class="wall-title">We could not check your plan</h1>
+      <p class="wall-lead">Vault-It could not reach its server, so it cannot tell whether this account is on a plan. Check your connection and try again.</p>
+      <p class="wall-safe">Your figures are safe on this device.</p>
+      <div class="wall-again"><button class="wall-cta wall-cta-line" type="button" id="wall-retry" onclick="viWallCheck(this)">Try again</button></div>
+    </div>
+
+    <div class="wall-view" data-view="signin">
+      <div class="wall-eyebrow">Your plan</div>
+      <h1 class="wall-title">Sign in again to open your vault</h1>
+      <p class="wall-lead">The sign-in on this device has run out, so Vault-It cannot check your plan. Sign in again with the same email.</p>
+      <p class="wall-safe">Your figures are safe on this device.</p>
+      <div class="wall-again"><button class="wall-cta wall-cta-line" type="button" id="wall-signin" onclick="viWallSignIn()">Sign in again</button></div>
+    </div>
+
+    <p class="wall-status" id="wall-status" role="status" aria-live="polite"></p>
+    <div class="wall-foot">
+      <span class="wall-who" id="wall-who"></span>
+      <button class="wall-link" type="button" id="wall-signout" onclick="signOut()">Sign out</button>
+      <button class="wall-link" type="button" id="wall-export" onclick="viWallExport(this)">Download my data</button>
+      <button class="wall-link" type="button" id="wall-help" onclick="viWallHelp()">Help</button>
+    </div>
+    <p class="wall-fca">Not regulated by the FCA. Not financial advice.</p>
+  </div>
+</div>

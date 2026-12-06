@@ -1,4 +1,21 @@
 <script>
+// Integrity hashes for every outside script (29 Nov 2026, security): the browser refuses a file whose bytes differ, so a
+// tampered copy on the CDN cannot run here. Hashes are of the published npm files, which jsDelivr serves byte for byte
+// (re-check with: node tests/test_security_quick_wins.mjs --verify). Turnstile is the one exception: Cloudflare serves it
+// unversioned and does not support SRI for it.
+var VI_SRI = {
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js': 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js': 'sha384-fljlqkjWlmSFjkESkQvm77heIZpoWmXEOzlCA7kOpGUH+95Zk0yGfQieWM2q136E',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js': 'sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/fflate.min.js': 'sha384-z5TPRpmZ+60mv8LqyHeCA0HTTbGjLyhJPjpEb4c4mgqrdWC1zM5Sn5pSRmknOjK8',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js': 'sha384-QF8EmP6pyNE+i7WmcltzC4ddzFVKDxfn5WD5gXyKTSE4SCw0R25TI+q0LUlnf7tq',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js': 'sha384-UWFC8mrevmKCZhKbJ/8/dqLrRAvHArRwJCKjwruJuXyhsebGMFsIK5zrn+R9r+fT',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js': 'sha384-2p/UEtsvNhL+wOAYuEC0nPIxmadBIxZnUrgBcwTle8Ur/abmFqGeiNvkFDHGocOM',
+  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/3MFLoader.js': 'sha384-Qf3iW6qbvjv2SYq9fcW25m3HbcU4WOSbvQGkrr4V7LWFhtgBewCtl3w7IMdY8o6o',
+  'https://cdn.jsdelivr.net/npm/ethers@6.13.5/dist/ethers.umd.min.js': 'sha384-NRAZj94DQk3dgtsOZzVYHbYVV1DFkF5QhL5RRxF0ILZLi6OQ7CsMlun748D42JbO',
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js': 'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'
+};
+function viSriSet(el, url) { var h = VI_SRI[url]; if (h) { el.integrity = h; el.crossOrigin = 'anonymous'; } return el; }
 // three.js r128 (about 1 MB of script) is fetched on first need, not with the page: the house tab, the 3D cash and metals stages
 // and a 3D item ask for it with viThree(cb); the first paint no longer waits for it. Once the page has loaded and sits idle it is
 // fetched in the background anyway (unless the browser asks to save data), so the house tab opens without a wait.
@@ -29,7 +46,7 @@ function viThree(cb, fail) {   // cb runs once THREE, GLTFLoader and OrbitContro
   VI_THREE.state = 1;
   (function next(i) {
     if (i >= VI_THREE.urls.length) return viThreeReady();
-    var sc = document.createElement('script'); sc.src = VI_THREE.urls[i]; sc.async = false; sc.setAttribute('data-vi', 'three');
+    var sc = document.createElement('script'); sc.src = VI_THREE.urls[i]; viSriSet(sc, VI_THREE.urls[i]); sc.async = false; sc.setAttribute('data-vi', 'three');
     sc.onload = function () { next(i + 1); };
     sc.onerror = function () { console.warn('[Vault-It] 3D engine download failed', VI_THREE.urls[i]); viThreeFailed(); };
     document.head.appendChild(sc);

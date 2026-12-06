@@ -7,6 +7,9 @@
 // Falls back to the older drawings if 3D is not available on the device.
 // ═══════════════════════════════════════════════════════════════
 var V3={};
+function v3Day(){try{return document.documentElement.getAttribute('data-theme')==='light';}catch(e){return false;}}
+/* a theme switch redraws the floor of each built stage for the new theme (the coins and bars stay where they are) */
+document.addEventListener('vi-theme',function(){['cash','metals'].forEach(function(k){var S=V3[k];if(S&&S.frame&&S.grid&&S._day!==v3Day()){try{S.frame(true);}catch(e){}}});});
 function v3Ok(){try{if(!window.THREE||!THREE.OrbitControls)return false;if(V3._r)return true;return viGlOk();}catch(e){return false;}}   // the app's one cached WebGL check (a second probe context cost a phone half a second at the tap)
 function v3Col(h){return new THREE.Color(h).convertSRGBToLinear();}
 var V3_COINS={   // real sizes (cm): diameter, thickness, edge sides; outer and inner metal colours
@@ -249,16 +252,25 @@ V3Scene.prototype.frame=function(keep){
   this.catcher.scale.set(s.x*1.25+2,s.z*1.25+2,1);this.catcher.position.x=c.x;this.catcher.position.z=c.z;   // the baked contact shadow, just wider than the content
   if(this.grid){this.sc.remove(this.grid);this.grid.geometry.dispose();this.grid.material.dispose();}
   this.R=R;var size=Math.ceil(R*7/10)*10,cell=Math.max(5,Math.ceil(size/160/5)*5),div=Math.round(size/cell);   /* owner, 31 Oct: a shorter draw distance, so the scene is lighter; the grid fades out in the fog, no hard edge */
-  var g=this.grid=new THREE.GridHelper(size,div,0x44C0B9,0x44C0B9);g.material.transparent=true;g.material.opacity=0.3;g.material.depthWrite=false;g.material.fog=true;g.material.toneMapped=false;g.position.set(c.x,0.01,c.z);this.sc.add(g);
+  /* v0.96 Daylight pass (owner, 30 Nov 2026: "the cache tab, that viewport needs to be daylight"): in Daylight the floor is the House Builder's
+     golden hour one (house_gl.js DAYLIGHT.env, as the item viewers): a cream pad, the soft deep teal grid, a deeper gold edge, and fog that melts
+     into the sky (shell/daylight.css) instead of into black. Coins, bars and their figures do not change. Night is unchanged.
+     v0.96 batch F (owner, 1 Dec 2026: "too white ... make the grid darker ... a darker teal, so the ground plane's more apparent ... make the
+     horizons quite clear ... just make the bounding rectangle a darker stroke of gold. Keep the plane the same color"): in Daylight the grid is
+     #0B5F5B at .42, the ground is an opaque disc that fogs into a cool teal haze (#C5D5CD), so it ends in a clear horizon against the warm sky,
+     and the bounding rectangle is #8A6414. The pad fill and the contact shadow inside it keep their colour. */
+  var DY=v3Day();this._day=DY;this.sc.fog.color.set(DY?0xC5D5CD:0x080808);
+  var g=this.grid=new THREE.GridHelper(size,div,DY?0x0B5F5B:0x44C0B9,DY?0x0B5F5B:0x44C0B9);g.material.transparent=true;g.material.opacity=DY?0.42:0.3;g.material.depthWrite=false;g.material.fog=true;g.material.toneMapped=false;g.position.set(c.x,0.01,c.z);this.sc.add(g);
   /* the same floor as Net worth in 3D: a teal glow under the items and a gold-edged plinth round them */
   if(this.deco){this.sc.remove(this.deco);this.deco.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&!(o.material.map.userData&&o.material.map.userData.keep))o.material.map.dispose();o.material.dispose();}});}
   var deco=this.deco=new THREE.Group(),pad=Math.max(2,R*0.08),px0=box.min.x-pad,px1=box.max.x+pad,pz0=box.min.z-pad,pz1=box.max.z+pad;
-  var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.getContext('2d'),rg=gx.createRadialGradient(64,64,0,64,64,64);rg.addColorStop(0,'rgba(68,192,185,.22)');rg.addColorStop(1,'rgba(68,192,185,0)');gx.fillStyle=rg;gx.fillRect(0,0,128,128);
-  var glow=new THREE.Mesh(new THREE.PlaneBufferGeometry(R*3.2,R*3.2),new THREE.MeshBasicMaterial({map:V3_KEEP._glow||(V3_KEEP._glow=(function(t){t.userData={keep:true};return t;})(new THREE.CanvasTexture(gc))),transparent:true,depthWrite:false,fog:false,toneMapped:false}));glow.rotation.x=-Math.PI/2;glow.position.set(c.x,0.004,c.z);deco.add(glow);
-  var fill=new THREE.Mesh(new THREE.PlaneBufferGeometry(px1-px0,pz1-pz0),new THREE.MeshBasicMaterial({color:0x0b2a2c,transparent:true,opacity:0.55,depthWrite:false,toneMapped:false}));fill.rotation.x=-Math.PI/2;fill.position.set((px0+px1)/2,0.008,(pz0+pz1)/2);deco.add(fill);
-  var edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px0,0.02,pz0),new THREE.Vector3(px1,0.02,pz0),new THREE.Vector3(px1,0.02,pz1),new THREE.Vector3(px0,0.02,pz1)]),new THREE.LineBasicMaterial({color:0xE8C56A,transparent:true,opacity:0.95,toneMapped:false}));deco.add(edge);
+  var gc=document.createElement('canvas');gc.width=gc.height=128;var gx=gc.getContext('2d'),rg=gx.createRadialGradient(64,64,0,64,64,64),gk=DY?'_glowDF':'_glow';rg.addColorStop(0,DY?'rgba(244,224,176,.6)':'rgba(68,192,185,.22)');rg.addColorStop(1,DY?'rgba(244,224,176,0)':'rgba(68,192,185,0)');   /* batch F: Daylight's glow darker, sand (owner: "if we make the daylight glow darker") */gx.fillStyle=rg;gx.fillRect(0,0,128,128);
+  var glow=new THREE.Mesh(new THREE.PlaneBufferGeometry(R*3.2,R*3.2),new THREE.MeshBasicMaterial({map:V3_KEEP[gk]||(V3_KEEP[gk]=(function(t){t.userData={keep:true};return t;})(new THREE.CanvasTexture(gc))),transparent:true,depthWrite:false,fog:false,toneMapped:false}));glow.rotation.x=-Math.PI/2;glow.position.set(c.x,0.004,c.z);deco.add(glow);
+  var fill=new THREE.Mesh(new THREE.PlaneBufferGeometry(px1-px0,pz1-pz0),new THREE.MeshBasicMaterial({color:DY?0xFFF6DD:0x0b2a2c,transparent:true,opacity:DY?0.7:0.55,depthWrite:false,toneMapped:false,fog:!DY}));   /* batch F: in Daylight the plane keeps its colour at any distance (no haze on it) */fill.rotation.x=-Math.PI/2;fill.position.set((px0+px1)/2,0.008,(pz0+pz1)/2);deco.add(fill);
+  var edge=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px0,0.02,pz0),new THREE.Vector3(px1,0.02,pz0),new THREE.Vector3(px1,0.02,pz1),new THREE.Vector3(px0,0.02,pz1)]),new THREE.LineBasicMaterial({color:DY?0x8A6414:0xE8C56A,transparent:true,opacity:0.95,toneMapped:false}));deco.add(edge);
+  if(DY){var hd=new THREE.Mesh(new THREE.CircleBufferGeometry(R*4.2,96),new THREE.MeshBasicMaterial({color:new THREE.Color(0xE8D4A0).convertSRGBToLinear(),fog:true,depthWrite:false,toneMapped:false}));hd.rotation.x=-Math.PI/2;hd.position.set(c.x,-0.01,c.z);hd.renderOrder=-1;hd.name='v3-horizon';deco.add(hd);}   // batch F: the Daylight ground, out to the horizon: sand #E8D4A0 as shown (the renderer encodes sRGB, so the colour goes in linear)
   this.sc.add(deco);
-  this.sc.fog.near=R*2.2;this.sc.fog.far=R*5;
+  this.sc.fog.near=R*2.2;this.sc.fog.far=DY?R*4.2:R*5;   // Daylight (batch F): the haze reaches its full colour at the disc's edge, the horizon, with the warm sky above it
   var sun=this.sun;sun.position.set(c.x+R*.9,R*1.4,c.z+R*1.1);sun.target.position.copy(c);var sc=sun.shadow.camera,e=R*3;sc.left=-e;sc.right=e;sc.top=e;sc.bottom=-e;sc.near=1;sc.far=R*40;sc.updateProjectionMatrix();   // wide enough that the floor near the camera is never left in false shadow
   var t0=new THREE.Vector3(c.x,s.y*0.3,c.z),p0=new THREE.Vector3(c.x+R*1.05,R*1.0+s.y,c.z+R*1.45),dir=p0.clone().sub(t0),cam=this.cam;
   // fit everything (labels too) inside the narrower of the two view angles, so a phone held upright sees the whole scene
@@ -329,7 +341,7 @@ function v3StackTex(spec,n){var S=512,H=S/2,c=document.createElement('canvas');c
   if(word){g.save();g.font='bold 19px "DM Sans", sans-serif';g.textAlign='center';g.textBaseline='middle';var rr=spec.inner?R*0.76:R*0.7,step=0.105,a0=Math.PI/2+(word.length-1)*step/2;
     for(var w=0;w<word.length;w++){var a=a0-w*step;g.save();g.translate(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);g.rotate(a-Math.PI/2);
       g.fillStyle='rgba(255,250,230,.45)';g.fillText(word[w],-0.8,-0.8);g.fillStyle='rgba(40,28,6,.6)';g.fillText(word[w],0.8,0.8);g.restore();}g.restore();}
-  g.font='bold '+(spec.inner?86:104)+'px Syne, sans-serif';g.textAlign='center';g.textBaseline='middle';var sy=cy+(spec.inner?2:-6);
+  g.font='bold '+(spec.inner?86:104)+'px Chakra Petch, sans-serif';g.textAlign='center';g.textBaseline='middle';var sy=cy+(spec.inner?2:-6);
   g.fillStyle='rgba(30,20,4,.55)';g.fillText(spec.sym,cx+2.5,sy+3);g.fillStyle='rgba(255,252,236,.6)';g.fillText(spec.sym,cx-2,sy-2);   // the symbol in relief: lit from the top left
   g.fillStyle=ic?v3Lift(ic,.15):hi;g.fillText(spec.sym,cx,sy);
   var t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;}

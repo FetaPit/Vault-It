@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "updated": "2026-11-29T14:12:03Z",
+  "entries": [
+    {
+      "id": "session-a",
+      "kind": "session",
+      "name": "Session A",
+      "floor": "ops",
+      "agent": "david",
+      "state": "working",
+      "task": "Agnostic harness setup: AGENTS.md, OpenCode, local models",
+      "branch": "claude/agnostic-harness",
+      "updated": "2026-11-29T21:00:00Z"
+    },
+    {
+      "id": "session-b",
+      "kind": "session",
+      "name": "Session B",
+      "floor": "eng",
+      "agent": "fin",
+      "state": "working",
+      "task": "Lettermint e-mail switch behind one adapter",
+      "branch": "claude/lettermint-email",
+      "updated": "2026-11-29T21:00:00Z"
+    },
+    {
+      "id": "session-c",
+      "kind": "session",
+      "name": "Session C",
+      "floor": "talent",
+      "agent": "ts",
+      "state": "working",
+      "task": "Scaleway and DigitalOcean research",
+      "branch": "claude/infra-options",
+      "updated": "2026-11-29T21:00:00Z"
+    },
+    {
+      "id": "session-d",
+      "kind": "session",
+      "name": "Session D",
+      "floor": "eng",
+      "agent": "arch",
+      "state": "working",
+      "task": "Agent HQ live status",
+      "branch": "claude/hq-live",
+      "updated": "2026-11-29T21:00:00Z"
+    },
+    {
+      "id": "session-e",
+      "kind": "session",
+      "name": "Session E",
+      "floor": "ops",
+      "agent": "qk",
+      "state": "done",
+      "task": "Skills and schedule proposals built; awaiting merge and owner yes to schedule",
+      "branch": "claude/automation-skills",
+      "updated": "2026-11-29T14:12:03Z"
+    }
+  ]
+}
