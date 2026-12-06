@@ -11115,6 +11115,16 @@ input:focus, textarea:focus, select:focus {
 .pw-usage-pill{font-family:'Share Tech Mono',monospace;font-size:max(.38rem,var(--vi-fs-1));padding:2px 7px;border-radius:10px;background:rgb(var(--teal-rgb) / .08);color:var(--em);border:1px solid rgb(var(--teal-rgb) / .2);vertical-align:middle}
 .pw-usage-pill.at-limit{background:rgba(231,76,60,.1);color:#e74c3c;border-color:rgba(231,76,60,.28)}
 @keyframes pw-pulse{0%,100%{filter:drop-shadow(0 0 4px rgb(var(--brass-rgb) / .5))}50%{filter:drop-shadow(0 0 12px rgb(var(--brass-rgb) / .9))}}
+
+/* Coming soon to Pioneer boxes (owner picks, 6 Dec 2026) and the plan card line */
+.vi-soon{border:1px dashed rgb(var(--brass-rgb) / .45);background:rgb(var(--brass-rgb) / .05);border-radius:12px;padding:14px 16px;margin:0 0 14px}
+.vi-soon-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:0 0 14px}
+.vi-soon-row .vi-soon{margin:0}
+.vi-soon-tag{font-family:'Share Tech Mono',monospace;font-size:max(.62rem,var(--vi-fs-2));letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.vi-soon-t{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(1rem,var(--vi-fs-3));color:var(--text);margin:4px 0 6px}
+.vi-soon-p{font-size:max(.8rem,var(--vi-fs-3));line-height:1.5;color:var(--t2);margin:0 0 8px}
+.vi-soon-n{font-family:'Share Tech Mono',monospace;font-size:max(.62rem,var(--vi-fs-2));color:var(--t3);margin:0}
+.wall-plan-soon-line{font-size:13px;line-height:1.45;color:var(--muted);margin:0 0 12px}
 /* ── LOGIN / AUTH ──────────────────────────────────────────────── */
 #login-overlay{position:fixed;inset:0;z-index:10001;background:radial-gradient(ellipse at 60% 30%,rgb(var(--teal-rgb) / .06) 0%,rgb(var(--panel-rgb) / 1) 70%),var(--panel);display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}   /* v0.9.2: scrolls when the card is taller than the screen (PIN pad, keyboard open, landscape): it used to be centred and clipped, so the way back to the email field was off screen */
 .auth-card{margin:auto;background:rgb(var(--panel-rgb) / .95);border:1px solid rgb(var(--brass-rgb) / .35);border-radius:16px;padding:32px 28px;max-width:360px;width:100%;position:relative;box-shadow:0 0 60px rgb(var(--brass-rgb) / .08),0 24px 60px rgba(0,0,0,.8)}
@@ -13172,6 +13182,7 @@ html.vi-roadmap-locked #fire-roadmap-card{display:none!important}
             <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="pioneer_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
           <p class="wall-plan-line" data-plan-line="pioneer_year"></p>
           <ul class="wall-plan-list" data-plan-points="pioneer"></ul>
+          <p class="wall-plan-soon-line">Coming soon to Pioneer: Mortgage ready check, Broker pack and Plan vs actual.</p>
           <button class="wall-cta" type="button" id="camp-cta-pioneer" data-plan="pioneer_year" data-cta="Become a Pioneer →" data-cta-trial="Start 30 days free →" onclick="viCampChoose(this.getAttribute('data-plan'))">Become a Pioneer →</button>
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="pioneer_year"></p></details>
         </div>
@@ -13419,6 +13430,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
             <div><div class="wall-plan-when" data-wall-when></div><div class="wall-plan-name" data-plan-name="pioneer_year" data-tier-name></div></div><div class="wall-plan-price" data-wall-price></div></div>
           <p class="wall-plan-line" data-plan-line="pioneer_year"></p>
           <ul class="wall-plan-list" data-plan-points="pioneer"></ul>
+          <p class="wall-plan-soon-line">Coming soon to Pioneer: Mortgage ready check, Broker pack and Plan vs actual.</p>
           <button class="wall-cta" type="button" data-plan="pioneer_year" data-cta="Choose Pioneer" data-cta-trial="Start 30 days free" onclick="viWallChoose(this.getAttribute('data-plan'))">Choose Pioneer</button>
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="pioneer_year"></p></details>
         </div>
@@ -13783,6 +13795,13 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
     </div>
     <div class="ov-chart-card" style="margin-bottom:14px"><div id="bd-zero"></div></div>
     <div id="bd-nudge"></div>
+    <aside class="vi-soon" data-soon="plan-vs-actual" aria-label="Plan vs actual, coming soon to Pioneer">
+      <div class="vi-soon-tag">Coming soon to Pioneer</div>
+      <div class="vi-soon-t">Plan vs actual</div>
+      <p class="vi-soon-p">Where your money actually went. Once a month, upload last month's bank statement. We sort your payments into your budget categories and show your plan and what really happened side by side, so you can check where the overspend was.</p>
+      <p class="vi-soon-n">Not regulated by the FCA. Not financial advice.</p>
+      <p class="vi-soon-n">Coming soon. Features and timing may change.</p>
+    </aside>
     <div id="bd-mtg-host"></div>
     <div class="cf-legend" id="bd-legend"></div>
     <!-- owner, 31 Oct: the income flow sits at the top, straight above the income | spending split, so the dashed divider runs on from it -->
@@ -13948,6 +13967,22 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
         </div>
         <div class="hb-plan-note" id="hb-plan-brick" style="margin-top:14px"></div>
       </div>
+    </div>
+    <!-- Coming soon to Pioneer (owner picks, 6 Dec 2026): only what v0.97 is building -->
+    <div class="vi-soon-row">
+<aside class="vi-soon" data-soon="mortgage-ready" aria-label="Mortgage ready check, coming soon to Pioneer">
+  <div class="vi-soon-tag">Coming soon to Pioneer</div>
+  <div class="vi-soon-t">Mortgage ready check</div>
+  <p class="vi-soon-p">Your deposit and loan to value in one place, with an example of what lenders commonly offer, so you have a clearer picture before you speak to a broker. Information only.</p>
+  <p class="vi-soon-n">Not regulated by the FCA. Not financial advice.</p>
+  <p class="vi-soon-n">Coming soon. Features and timing may change.</p>
+</aside>
+<aside class="vi-soon" data-soon="broker-pack" aria-label="Broker pack, coming soon to Pioneer">
+  <div class="vi-soon-tag">Coming soon to Pioneer</div>
+  <div class="vi-soon-t">Broker pack</div>
+  <p class="vi-soon-p">One tap, one PDF: your income, spending, debts and deposit, ready for you to share with a mortgage broker if you choose.</p>
+  <p class="vi-soon-n">Coming soon. Features and timing may change.</p>
+</aside>
     </div>
     <!-- History: contribution streak, savings log, reset -->
     <div class="card hb-hist" id="hb-hist" data-adv>
