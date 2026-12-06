@@ -3,12 +3,12 @@
 //  commonly offer, so you have a clearer picture before you speak to a broker. Information only. Not regulated by the FCA. Not financial
 //  advice." Build notes: "No personal borrowing figure from the user's income; an example only, labelled 'an illustration, not an offer'."
 //  Uses only the user's own figures (house price, deposit target %, deposit saved) and the app's own deposit target and its existing
-//  dated example rate table (HB_RATE_BANDS, Rightmove, Oct 2025). Changes no saved data. Pro: a Vaulter sees "Part of Pioneer."
+//  dated example rate table (HB_RATE_BANDS, Rightmove, Dec 2026; was Oct 2025 until the owner's yes of 6 Dec 2026). Changes no saved data. Pro: a Vaulter sees "Part of Pioneer."
 // Golden figures (worked by hand; LTV = (price - saved) / price, rounded up to one decimal and the deposit share down, so neither reads better than it is; "more needed" rounds up to the pound):
-//  A  £320,000, £16,000 saved, 20%: deposit 5.0%, LTV 95.0% (band up to 95%, 5.16%), £16,000 more reaches 90%; goal £64,000, LTV 80.0% (up to 85%, 4.44%)
+//  A  £320,000, £16,000 saved, 20%: deposit 5.0%, LTV 95.0% (band up to 95%, 5.91%), £16,000 more reaches 90%; goal £64,000, LTV 80.0% (up to 85%, 5.41%)
 //  B  £200,000, £0 saved, 20%: LTV 100.0%, no example rate, £10,000 more reaches 95%; goal £40,000, LTV 80.0%
-//  C  £250,000, £100,000 saved, 10%: LTV 60.0% (up to 60%, 4.08%), lowest band, no next step; goal £25,000, LTV 90.0% (4.67%)
-//  D  £187,500, £12,345 saved, 15%: LTV 93.416% shows 93.5% (up to 95%), £6,405 more reaches 90% (£18,750 - £12,345); goal £28,125, LTV 85.0% (4.44%)
+//  C  £250,000, £100,000 saved, 10%: LTV 60.0% (up to 60%, 5.01%), lowest band, no next step; goal £25,000, LTV 90.0% (5.59%)
+//  D  £187,500, £12,345 saved, 15%: LTV 93.416% shows 93.5% (up to 95%), £6,405 more reaches 90% (£18,750 - £12,345); goal £28,125, LTV 85.0% (5.41%)
 //  E  £100,000, £150,000 saved, 20%: loan £0, LTV 0.0%, covered
 //  F  no price: not ready (nothing to show but a prompt to set the price)
 // Run: node tests/test_v097_mortgage_ready.js
@@ -57,19 +57,19 @@ const card = (p) => p.evaluate(() => {
   if (R) {
     const { A, B, C, D, E, F, G } = R;
     ok(A.ok && A.depPctNow === 5 && A.ltvNow === 95 && A.loanNow === 304000, 'A: £16,000 of £320,000 is a 5.0% deposit, loan £304,000, LTV 95.0% (' + JSON.stringify([A.depPctNow, A.ltvNow, A.loanNow]) + ')');
-    ok(A.bandNow && A.bandNow.max === 95 && A.bandNow.rate === 5.16, 'A: example band up to 95%, 5.16%');
+    ok(A.bandNow && A.bandNow.max === 95 && A.bandNow.rate === 5.91, 'A: example band up to 95%, 5.91%');
     ok(A.next && A.next.max === 90 && A.next.more === 16000, 'A: £16,000 more reaches 90% (' + JSON.stringify(A.next) + ')');
-    ok(A.goal === 64000 && A.ltvGoal === 80 && A.bandGoal.max === 85 && A.bandGoal.rate === 4.44, 'A: goal £64,000 = depositTarget(), LTV at goal 80.0%, up to 85%, 4.44%');
+    ok(A.goal === 64000 && A.ltvGoal === 80 && A.bandGoal.max === 85 && A.bandGoal.rate === 5.41, 'A: goal £64,000 = depositTarget(), LTV at goal 80.0%, up to 85%, 5.41%');
     ok(B.ok && B.ltvNow === 100 && B.bandNow === null && B.next && B.next.max === 95 && B.next.more === 10000, 'B: nothing saved: LTV 100.0%, no example rate, £10,000 more reaches 95% (' + JSON.stringify(B.next) + ')');
     ok(B.goal === 40000 && B.ltvGoal === 80, 'B: goal £40,000, LTV 80.0%');
-    ok(C.ok && C.ltvNow === 60 && C.bandNow.max === 60 && C.bandNow.rate === 4.08 && C.next === null, 'C: saved more than the goal: LTV 60.0%, lowest band, no next step');
-    ok(C.goal === 25000 && C.ltvGoal === 90 && C.bandGoal.rate === 4.67, 'C: goal £25,000, LTV at goal 90.0%, 4.67%');
+    ok(C.ok && C.ltvNow === 60 && C.bandNow.max === 60 && C.bandNow.rate === 5.01 && C.next === null, 'C: saved more than the goal: LTV 60.0%, lowest band, no next step');
+    ok(C.goal === 25000 && C.ltvGoal === 90 && C.bandGoal.rate === 5.59, 'C: goal £25,000, LTV at goal 90.0%, 5.59%');
     ok(D.ok && D.ltvNow === 93.5 && D.bandNow.max === 95 && D.next.max === 90 && D.next.more === 6405, 'D: odd figures: LTV 93.416% shows as 93.5% (rounded up), £6,405 more reaches 90% (' + JSON.stringify([D.ltvNow, D.next]) + ')');
     ok(D.goal === 28125 && D.ltvGoal === 85 && D.bandGoal.max === 85, 'D: goal £28,125, LTV at goal 85.0% sits in the up to 85% band (edge counts as inside)');
     ok(E.ok && E.loanNow === 0 && E.ltvNow === 0 && E.covered === true, 'E: savings above the price: loan £0, LTV 0.0%, covered');
     ok(!F.ok && !G.ok, 'F: no price, no check');
     ok(E.bandNow === null, 'E: covered: no example rate for a £0 loan');
-    ok(R.A.source === 'Rightmove, October 2025', 'the example rates carry their source and date (' + R.A.source + ')');
+    ok(R.A.source === 'Rightmove, December 2026', 'the example rates carry their source and date (' + R.A.source + ')');
   }
   // ── edges (fintech review): goal = depositTarget() at an odd %, the 90% edge, "more" is the least that reaches the band ──
   const X = await p.evaluate(() => {
@@ -90,7 +90,7 @@ const card = (p) => p.evaluate(() => {
   ok(X.e90.ltvNow === 90 && X.e90.bandNow.max === 90 && X.e90.next.max === 85 && X.e90.next.more === 10000, '90.0% edge: inside the up to 90% band, £10,000 more reaches 85%');
   ok(X.pcts[0] === 40000 && X.pcts[1] === 40000 && X.pcts[2] === 120000, 'deposit % 0 or blank falls back to 20% like depositTarget(); "60" reads as 60%');
   ok(X.least.length === 5 && X.least.every(Boolean), '"more" is always enough, and £1 less is not (' + X.least + ')');
-  ok(await p.evaluate(() => JSON.stringify(HB_RATE_BANDS) === JSON.stringify([[60, 4.08], [75, 4.37], [85, 4.44], [90, 4.67], [95, 5.16]])), 'the existing example rate table is unchanged');
+  ok(await p.evaluate(() => JSON.stringify(HB_RATE_BANDS) === JSON.stringify([[60, 5.01], [75, 5.33], [85, 5.41], [90, 5.59], [95, 5.91]])), 'the example rate table holds the owner-approved Rightmove figures of 5 Dec 2026');
 
   // ── the card for a Pro account: the user's own figures, the illustration, the FCA line ──
   const before = await p.evaluate(() => ({ ht3: localStorage.getItem('ht3'), dt: depositTarget(), saved: state.saved }));
@@ -99,8 +99,8 @@ const card = (p) => p.evaluate(() => {
   ok(/£16,000/.test(c.txt) && /5\.0%/.test(c.txt) && /£320,000/.test(c.txt), 'shows the deposit saved, its share and the price');
   ok(/95\.0%/.test(c.txt) && /80\.0%/.test(c.txt) && /£64,000/.test(c.txt), 'shows loan to value today (95.0%) and at the deposit target (£64,000, 80.0%)');
   ok(/With £16,000 more saved, loan to value would be 90%/.test(c.txt), 'says how much more reaches the next band');
-  ok(/5\.16%/.test(c.txt) && /4\.44%/.test(c.txt) && /Rightmove, October 2025/.test(c.txt), 'the example rates with their source and date');
-  ok(/falls in the up to 95% band: 5\.16%/.test(c.txt) && /may be out of date/.test(c.txt) && /Price less deposit saved: £304,000/.test(c.txt), 'compliance wording: band, not a current rate; may be out of date; price less deposit (not a borrowing figure)');
+  ok(/5\.91%/.test(c.txt) && /5\.41%/.test(c.txt) && /Rightmove, December 2026/.test(c.txt), 'the example rates with their source and date');
+  ok(/falls in the up to 95% band: 5\.91%/.test(c.txt) && /may be out of date/.test(c.txt) && /Price less deposit saved: £304,000/.test(c.txt), 'compliance wording: band, not a current rate; may be out of date; price less deposit (not a borrowing figure)');
   ok(/An illustration, not an offer\./.test(c.txt), 'labelled "An illustration, not an offer."');
   ok(/Information only\. Not regulated by the FCA\. Not financial advice\./.test(c.txt), 'the FCA line is on the card');
   ok(!/afford|you can borrow|you could borrow|should|recommend|guarantee|income/i.test(c.txt), 'no borrowing figure, no income, no advice words (' + (c.txt.match(/afford|you can borrow|you could borrow|should|recommend|guarantee|income/i) || [''])[0] + ')');

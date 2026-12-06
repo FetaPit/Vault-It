@@ -11545,15 +11545,15 @@ html[data-theme="light"] .hb-undo .hb-undo-btn:hover{background:rgba(24,85,80,.0
 .hb-ready-intro,.hb-ready-p{font-family:'DM Sans',sans-serif;font-size:max(.8rem,var(--vi-fs-3));line-height:1.5;color:var(--t2);margin:0 0 10px;max-width:640px}
 .hb-ready-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px}
 .hb-ready-row{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid rgb(var(--teal-rgb) / .14);border-radius:6px;background:rgb(var(--teal-rgb) / .04)}
-.hb-ready-k{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-2));letter-spacing:.06em;color:var(--t3)}
+.hb-ready-k{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));letter-spacing:.06em;color:var(--t3)}
 .hb-ready-v{font-family:"Chakra Petch Figures","Chakra Petch",sans-serif;font-weight:700;font-size:20px;color:var(--teal);line-height:1.15}
-.hb-ready-n{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-2));color:var(--t2);overflow-wrap:anywhere}
+.hb-ready-n{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--t2);overflow-wrap:anywhere}
 .hb-ready-step{color:var(--teal);font-weight:600}
 .hb-ready-ex{margin:12px 0;padding:10px 12px;border-left:2px solid rgb(var(--brass-rgb) / .55);background:rgb(var(--brass-rgb) / .05);border-radius:0 6px 6px 0}
 .hb-ready-ex .hb-ready-p{margin-bottom:6px}
 .hb-ready-exh{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.78rem,var(--vi-fs-3));color:var(--t1,var(--t2));margin-bottom:6px}
 .hb-ready-ill{font-weight:600;color:var(--t1,var(--t2))}
-.hb-ready-fca{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-2));color:var(--t2);margin:8px 0 0}
+.hb-ready-fca{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--t2);margin:8px 0 0}
 .hb-ready-gatebox{position:static;inset:auto;z-index:auto;margin:6px auto 4px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;padding:18px 16px}
 @media (max-width:700px){.hb-ready-grid{grid-template-columns:1fr}}
 /* ── Budget tab ── */
@@ -18735,7 +18735,7 @@ function hbStampDuty(region,price,buyer){
   else if(buyer==='ftb'&&t.ftb&&price<=t.ftbMax)bands=t.ftb;
   return Math.round(hbBands(price,bands));
 }
-var HB_RATE_BANDS=[[60,4.08],[75,4.37],[85,4.44],[90,4.67],[95,5.16]];   // indicative average 2-yr fixed by LTV (Rightmove, Oct 2025)
+var HB_RATE_BANDS=[[60,5.01],[75,5.33],[85,5.41],[90,5.59],[95,5.91]];   // indicative average 2-yr fixed by LTV, home buyers (Rightmove, Dec 2026: page of 5 Dec 2026, rates by Podium; owner's yes 6 Dec 2026; was Oct 2025: 4.08/4.37/4.44/4.67/5.16)
 function hbRateBand(ltv){for(var i=0;i<HB_RATE_BANDS.length;i++)if(ltv<=HB_RATE_BANDS[i][0])return HB_RATE_BANDS[i];return HB_RATE_BANDS[HB_RATE_BANDS.length-1];}
 // st = {value, balance, cash}. u = upgrade plan (see hbUpDefaults).
 function hbUpgradeAt(u,st){
@@ -18958,7 +18958,7 @@ function hbcUpdate(){
 // Brief: docs/plans/2026-11-30-v097-pro-features.md. Uses only the user's own figures (house price, amount saved, deposit target %)
 // and the app's existing dated example rate table (HB_RATE_BANDS, mortgage.js). No income and no borrowing figure. Writes nothing.
 // ═══════════════════════════════════════════════════════════════
-var HB_RATE_SOURCE='Rightmove, October 2025';   // the source and date of HB_RATE_BANDS (mortgage.js); change both together
+var HB_RATE_SOURCE='Rightmove, December 2026';   // the source and date of HB_RATE_BANDS (mortgage.js); change both together
 // the example band a loan to value sits in ({max, rate}), or null above the table (over 95%). A value on a band's edge is inside it.
 function hbReadyBand(ltv){for(var i=0;i<HB_RATE_BANDS.length;i++)if(ltv<=HB_RATE_BANDS[i][0]+1e-9)return{max:HB_RATE_BANDS[i][0],rate:HB_RATE_BANDS[i][1]};return null;}
 // Pure. LTV = (price - saved) / price. Rounded once for display, the safe way round: LTV up and the deposit share down to one decimal,
@@ -19675,7 +19675,7 @@ function hbuUpdate(){
     rows+='<tr><td>'+x[1]+(i?'/mo':'')+'</td><td>'+when(w)+'</td></tr>';
   });
   h+='<div class="hb-tip" style="margin-top:12px"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b class="hb-tip-ttl">What your Budget could do</b><br>Months until the move is affordable if you add:<table>'+rows+'</table></div>';
-  h+='<div class="hbc-note">Stamp duty: '+HB_TAX_ASOF+'. Indicative rates by LTV are Rightmove averages (Oct 2025) and lenders vary. Affordability uses a simple income multiple; real lenders also assess outgoings and credit. This is a planning aid, not mortgage advice.</div>';
+  h+='<div class="hbc-note">Stamp duty: '+HB_TAX_ASOF+'. Indicative rates by LTV are Rightmove averages (Dec 2026) and lenders vary. Affordability uses a simple income multiple; real lenders also assess outgoings and credit. This is a planning aid, not mortgage advice.</div>';
   out.innerHTML=h;
 }
 function hbRenderL3(el){

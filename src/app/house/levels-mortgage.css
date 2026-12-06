@@ -242,14 +242,14 @@ html[data-theme="light"] .hb-undo .hb-undo-btn:hover{background:rgba(24,85,80,.0
 .hb-ready-intro,.hb-ready-p{font-family:'DM Sans',sans-serif;font-size:max(.8rem,var(--vi-fs-3));line-height:1.5;color:var(--t2);margin:0 0 10px;max-width:640px}
 .hb-ready-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px}
 .hb-ready-row{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;border:1px solid rgb(var(--teal-rgb) / .14);border-radius:6px;background:rgb(var(--teal-rgb) / .04)}
-.hb-ready-k{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-2));letter-spacing:.06em;color:var(--t3)}
+.hb-ready-k{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));letter-spacing:.06em;color:var(--t3)}
 .hb-ready-v{font-family:"Chakra Petch Figures","Chakra Petch",sans-serif;font-weight:700;font-size:20px;color:var(--teal);line-height:1.15}
-.hb-ready-n{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-2));color:var(--t2);overflow-wrap:anywhere}
+.hb-ready-n{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--t2);overflow-wrap:anywhere}
 .hb-ready-step{color:var(--teal);font-weight:600}
 .hb-ready-ex{margin:12px 0;padding:10px 12px;border-left:2px solid rgb(var(--brass-rgb) / .55);background:rgb(var(--brass-rgb) / .05);border-radius:0 6px 6px 0}
 .hb-ready-ex .hb-ready-p{margin-bottom:6px}
 .hb-ready-exh{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.78rem,var(--vi-fs-3));color:var(--t1,var(--t2));margin-bottom:6px}
 .hb-ready-ill{font-weight:600;color:var(--t1,var(--t2))}
-.hb-ready-fca{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-2));color:var(--t2);margin:8px 0 0}
+.hb-ready-fca{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--t2);margin:8px 0 0}
 .hb-ready-gatebox{position:static;inset:auto;z-index:auto;margin:6px auto 4px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;padding:18px 16px}
 @media (max-width:700px){.hb-ready-grid{grid-template-columns:1fr}}

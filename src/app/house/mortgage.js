@@ -212,7 +212,7 @@ function hbStampDuty(region,price,buyer){
   else if(buyer==='ftb'&&t.ftb&&price<=t.ftbMax)bands=t.ftb;
   return Math.round(hbBands(price,bands));
 }
-var HB_RATE_BANDS=[[60,4.08],[75,4.37],[85,4.44],[90,4.67],[95,5.16]];   // indicative average 2-yr fixed by LTV (Rightmove, Oct 2025)
+var HB_RATE_BANDS=[[60,5.01],[75,5.33],[85,5.41],[90,5.59],[95,5.91]];   // indicative average 2-yr fixed by LTV, home buyers (Rightmove, Dec 2026: page of 5 Dec 2026, rates by Podium; owner's yes 6 Dec 2026; was Oct 2025: 4.08/4.37/4.44/4.67/5.16)
 function hbRateBand(ltv){for(var i=0;i<HB_RATE_BANDS.length;i++)if(ltv<=HB_RATE_BANDS[i][0])return HB_RATE_BANDS[i];return HB_RATE_BANDS[HB_RATE_BANDS.length-1];}
 // st = {value, balance, cash}. u = upgrade plan (see hbUpDefaults).
 function hbUpgradeAt(u,st){

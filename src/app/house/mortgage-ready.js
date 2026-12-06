@@ -3,7 +3,7 @@
 // Brief: docs/plans/2026-11-30-v097-pro-features.md. Uses only the user's own figures (house price, amount saved, deposit target %)
 // and the app's existing dated example rate table (HB_RATE_BANDS, mortgage.js). No income and no borrowing figure. Writes nothing.
 // ═══════════════════════════════════════════════════════════════
-var HB_RATE_SOURCE='Rightmove, October 2025';   // the source and date of HB_RATE_BANDS (mortgage.js); change both together
+var HB_RATE_SOURCE='Rightmove, December 2026';   // the source and date of HB_RATE_BANDS (mortgage.js); change both together
 // the example band a loan to value sits in ({max, rate}), or null above the table (over 95%). A value on a band's edge is inside it.
 function hbReadyBand(ltv){for(var i=0;i<HB_RATE_BANDS.length;i++)if(ltv<=HB_RATE_BANDS[i][0]+1e-9)return{max:HB_RATE_BANDS[i][0],rate:HB_RATE_BANDS[i][1]};return null;}
 // Pure. LTV = (price - saved) / price. Rounded once for display, the safe way round: LTV up and the deposit share down to one decimal,
