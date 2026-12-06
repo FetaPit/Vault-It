@@ -6,7 +6,14 @@
 .hb-lv.done{border-color:rgb(var(--green-rgb) / .5);color:var(--green)}
 .hb-lv.lock{opacity:.45;cursor:not-allowed}
 /* phones (owner, 2 Nov): the three level cards sit side by side and swipe, one row high, so the house stage gets the room */
-@media (max-width:699px){.hb-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 14px;padding:2px 0 4px;overflow:visible}.hb-lv{flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px 6px;border-radius:16px;text-align:center;white-space:normal;line-height:1.25;text-wrap:balance;overflow-wrap:anywhere;min-height:44px}}   /* the three levels fit side by side on a phone, every name whole, none cut off (owner via coordinator, 1 Dec 2026: "Delete th" at 390) */
+.hb-lv-wrap{position:relative}
+.hb-lv-chev{display:none}
+/* phones, under 600 px (owner, 2 and 6 Dec 2026): one-line pills in a swipe row, the selected pill whole, the next cut off, chevrons only where there is more to scroll */
+@media (max-width:599px){.hb-levels{flex-wrap:nowrap;justify-content:flex-start;gap:12px;margin:10px 0 14px;padding:2px 0 4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.hb-levels::-webkit-scrollbar{display:none}.hb-lv{flex:0 0 auto;scroll-snap-align:center;white-space:nowrap;min-height:44px;padding:6px 14px;gap:6px}
+.hb-lv-chev{position:absolute;top:2px;bottom:6px;width:30px;display:none;place-items:center;color:var(--teal);font:700 22px/1 'Chakra Petch',sans-serif;pointer-events:none;z-index:2;background:linear-gradient(90deg,var(--bg,#05080c) 45%,transparent)}.hb-lv-chev.r{right:0;background:linear-gradient(270deg,var(--bg,#05080c) 45%,transparent)}.hb-lv-chev.l{left:0}.hb-lv-chev.show{display:grid}}
+html[data-theme="light"] .hb-lv-chev{color:#185550}
+@media (min-width:600px) and (max-width:679px){.hb-levels{flex-wrap:nowrap;gap:6px}.hb-lv{padding:8px 5px;gap:4px;white-space:nowrap;letter-spacing:0}}
+@media (min-width:680px) and (max-width:759px){.hb-levels{flex-wrap:nowrap;gap:12px}.hb-lv{padding:8px 10px;gap:6px;white-space:nowrap}}
 .hb-undo{margin-top:12px;text-align:right}.hb-undo-btn{background:transparent!important;border-color:var(--t2)!important;color:var(--t1)!important}
 /* Daylight (QC, 29 Nov 2026): [data-theme=light] .btn-add-data forces white text, which left this outline button white on white. Ink on paper, 4.5:1 or better. */
 html[data-theme="light"] .hb-undo .hb-undo-btn{color:#0B1F22!important;background:transparent!important;border-color:#185550!important}

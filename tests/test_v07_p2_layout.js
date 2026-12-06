@@ -32,9 +32,9 @@ const HOUSE = () => { if (localStorage.getItem('ht3x')) return; localStorage.set
     const l = await p.evaluate(() => { const e = document.getElementById('hb-levels'), cs = getComputedStyle(e), ks = [...e.children], tops = ks.map(k => Math.round(k.getBoundingClientRect().top));
       return { n: ks.length, oneRow: Math.max(...tops) - Math.min(...tops) <= 2, ox: cs.overflowX, snap: cs.scrollSnapType, kSnap: ks.every(k => getComputedStyle(k).scrollSnapAlign !== 'none'), h: Math.round(e.getBoundingClientRect().height), side: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
     ok(l.n === 3 && l.oneRow, w + ' px: the three level cards sit side by side in one row');
-    if (w < 700) {
-      // from 1 Dec 2026 (coordinator: "Delete th" was cut off at 390) the three cards share the row, every name whole: no swipe, no snap
-      ok(!/auto|scroll/.test(l.ox) && l.n === 3 && l.oneRow, w + ' px: the three cards share the row, nothing to swipe (' + l.ox + ')');
+    if (w < 600) {
+      // from v0.97 (owner, 2 and 6 Dec 2026) under 600 px the pills are a one-line swipe row (tests/test_v097_hb_phone_head.js)
+      ok(/auto|scroll/.test(l.ox) && l.n === 3 && l.oneRow, w + ' px: the pills are a one-line swipe row (' + l.ox + ')');
       ok(l.h <= 120, w + ' px: the row stays compact, leaving the stage room (' + l.h + ' px)');
     }
     ok(!l.side, w + ' px: House tab has no sideways scroll');

@@ -176,8 +176,8 @@
    space below so the viewport comes up on the first screen. The line is subtle by size and place, not by opacity (it reads at AA). */
 .hb-head{text-align:center;margin-bottom:20px}
 @media(min-width:820px){.hb-head{margin-bottom:28px}}
-.hb-title{font-family:'Chakra Petch',sans-serif;font-size:clamp(1.4rem,3.5vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em;margin:0}
-.hb-title-em{color:var(--teal)}
+.hb-title{font-family:'Chakra Petch',sans-serif;font-size:clamp(1.8rem,7.4vw,2.6rem);font-weight:800;color:var(--text);letter-spacing:-.02em;margin:0}
+.hb-title-em{color:var(--teal)}   /* kept for old saved copies; the title is "Home builder" alone since v0.97 */
 .hb-powered{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;font:400 10.5px/1.3 'DM Sans',sans-serif;letter-spacing:.04em;color:var(--muted)}   /* smaller (owner, 1 Dec 2026, batch B), at the 10.5 px floor */
 .hb-powered .hb-lay-name{font-weight:400;color:var(--teal)}   /* "Laymora" in teal */
 .hb-powered .hb-laymora-ic{width:18px!important;height:18px!important;flex:none;color:var(--teal)}
@@ -197,7 +197,7 @@ html[data-theme="light"] .hb-tip .hb-tip-ttl{color:#60480B}
 .hb-lv .hb-lv-ic{width:20px;height:20px;--vi-sw:1.5;flex:none;color:currentColor}
 .hb-lv.lock .hb-lv-ic{color:var(--muted)}
 /* item 5: the Laymora line in a gold corner-bracket frame, a light stroke on the four corners only */
-.hb-powered{width:fit-content;max-width:100%;margin:10px auto 0;padding:7px 16px;--bk:rgb(var(--gold-rgb) / .7);--bl:7px;--bt:1px;position:relative;
+.hb-powered{width:fit-content;max-width:100%;margin:10px auto 0;padding:3px 10px;--bk:rgb(var(--gold-rgb) / .7);--bl:7px;--bt:1px;position:relative;
   background:linear-gradient(var(--bk),var(--bk)) left top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left top/var(--bt) var(--bl) no-repeat,
   linear-gradient(var(--bk),var(--bk)) right top/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) right top/var(--bt) var(--bl) no-repeat,
   linear-gradient(var(--bk),var(--bk)) left bottom/var(--bl) var(--bt) no-repeat,linear-gradient(var(--bk),var(--bk)) left bottom/var(--bt) var(--bl) no-repeat,

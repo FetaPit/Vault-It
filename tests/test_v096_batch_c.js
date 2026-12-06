@@ -61,7 +61,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     // the three level pills fit on the row at every width: nothing cut off (coordinator, 1 Dec 2026: "Delete th" at 390)
     const lv = await p.evaluate(async () => { showTab('house'); await new Promise((r) => setTimeout(r, 1500)); const row = document.getElementById('hb-levels'); if (!row) return null; const rr = row.getBoundingClientRect();
       return { n: row.querySelectorAll('.hb-lv').length, rowSW: row.scrollWidth - row.clientWidth, pills: [...row.querySelectorAll('.hb-lv')].map((b) => { const r = b.getBoundingClientRect(); return { l: r.left, r: r.right, clip: b.scrollWidth > b.clientWidth + 1, txt: b.textContent.trim(), fs: parseFloat(getComputedStyle(b).fontSize) }; }), vw: innerWidth, sideways: document.documentElement.scrollWidth > innerWidth + 1 }; });
-    ok(lv && lv.n === 3 && lv.rowSW <= 1 && lv.pills.every((x) => x.l >= -0.5 && x.r <= lv.vw + 0.5 && !x.clip && x.fs >= 10.5) && !lv.sideways, t + ': the three Level pills fit on the row, none cut off (' + (lv ? lv.pills.map((x) => Math.round(x.l) + '-' + Math.round(x.r)).join(' ') : '') + ')');
+    ok(lv && lv.n === 3 && (lv.vw < 600 || lv.rowSW <= 1) && lv.pills.every((x) => !x.clip && x.fs >= 10.5) && !lv.sideways, t + ': the three Level pills fit on the row, none cut off (' + (lv ? lv.pills.map((x) => Math.round(x.l) + '-' + Math.round(x.r)).join(' ') : '') + ')');
     ok(errs.length === 0, t + ': no page errors ' + errs.slice(0, 2).join(' '));
     await ctx.close();
   }

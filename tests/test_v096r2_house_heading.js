@@ -31,8 +31,8 @@ const seed = ([theme, mode]) => {
         use: !!(pw && pw.querySelector('use[href="#vi-laymora"]')), sym: !!document.getElementById('vi-laymora'), lay: pw && pw.querySelector('svg').getBoundingClientRect().width,
         sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }; });
     ok(!r.eyebrow && !r.old, T + 'no "Vault-It · House Builder" eyebrow, no old title or sub line');
-    ok(r.title === (lv === 2 ? "Let's build your equity" : "Let's build your new home"), T + 'the title follows the level (' + r.title + ')');
-    ok(r.line === "Powered by Vault-It's Laymora engine" && r.fs >= 10.5 && r.fs <= 12, T + 'the Laymora line reads exactly, ' + r.fs + ' px');
+    ok(r.title === 'Home builder', T + 'the title is "Home builder" alone since v0.97 (' + r.title + ')');
+    ok(r.line === 'Powered by Laymora' && r.fs >= 10.5 && r.fs <= 12, T + 'the Laymora line reads exactly, ' + r.fs + ' px');
     const c = cr(parse(r.col), parse(r.bg)); ok(c >= 4.5, T + 'the Laymora line is AA (' + c.toFixed(2) + ':1, ' + r.col + ' on ' + r.bg + ')');
     ok(r.use && r.sym && r.lay >= 17 && r.lay <= 21, T + 'the four-brick L mark shows (batch B, 1 Dec 2026) (' + r.lay + ' px)');
     ok(!r.sideways, T + 'no sideways scroll');

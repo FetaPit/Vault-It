@@ -39,7 +39,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
         small: small.filter((x) => x < 10.5).length
       };
     });
-    ok(r.powFs === 10.5 && /^Powered by Vault-It's Laymora engine$/.test(r.txt) && r.small === 0, t + ': the Laymora line is 10.5 px, the smallest allowed (' + r.powFs + ')');
+    ok(r.powFs === 10.5 && /^Powered by Laymora$/.test(r.txt) && r.small === 0, t + ': the Laymora line is 10.5 px, the smallest allowed (' + r.powFs + ')');
     ok(r.nm === 'Laymora' && r.nmCol === r.teal, t + ': "Laymora" is teal');
     ok(r.order && r.icW >= 18, t + ': the L mark sits after the words (' + Math.round(r.icW) + ' px)');
     ok(r.nBricks === 4 && r.nPaths === 12 && r.gold.every((g) => /^rgb/.test(g) && g !== 'none'), t + ': the L is four bricks, the left-facing face of each with a gold stroke (' + r.nBricks + ' bricks, ' + r.nPaths + ' faces)');
