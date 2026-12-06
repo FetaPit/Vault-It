@@ -80,7 +80,7 @@ const base = (p) => p.evaluate(() => ({ saved: state.saved, n: (state.deposits |
   ok(!/bonus:/i.test(c) && !/Estimated/i.test(c) && !/£1,385/.test(c), 'the card shows no bonus estimate (' + c.slice(0, 160) + ')');
   ok(/Paid in since opening: £5,540\b/.test(c) && /Balance to date: £8,445\b/.test(c), 'the card shows both figures as entered: paid in £5,540, balance £8,445');
   ok(!/£2,905|£6,925/.test(c), 'no figure is derived from them (no £2,905 difference, no £6,925)');
-  ok(/Lifetime ISA rules \(gov\.uk\)/.test(c) && /£4,000/.test(c) && /£450,000/.test(c), 'the gov.uk rules paragraph stays');
+  ok(/Lifetime ISA rules \((gov\.uk|GOV\.UK, read \d+ \w+ \d{4})\)/.test(c) && /£4,000/.test(c) && /£450,000/.test(c), 'the gov.uk rules paragraph stays');
   ok(/Not regulated by the FCA\. Not financial advice\./.test(c), 'the FCA line stays on the card');
 
   // the form: both figures are known, so neither question is asked; each shows with an Edit button
