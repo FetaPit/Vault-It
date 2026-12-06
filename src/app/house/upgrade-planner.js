@@ -117,7 +117,7 @@ function hbuUpdate(){
     rows+='<tr><td>'+x[1]+(i?'/mo':'')+'</td><td>'+when(w)+'</td></tr>';
   });
   h+='<div class="hb-tip" style="margin-top:12px"><svg class="vi-ic hb-tip-ic" aria-hidden="true"><use href="#vi-info"/></svg> <b class="hb-tip-ttl">What your Budget could do</b><br>Months until the move is affordable if you add:<table>'+rows+'</table></div>';
-  h+='<div class="hbc-note">Stamp duty: '+HB_TAX_ASOF+'. Indicative rates by LTV are Rightmove averages (Oct 2025) and lenders vary. Affordability uses a simple income multiple; real lenders also assess outgoings and credit. This is a planning aid, not mortgage advice.</div>';
+  h+='<div class="hbc-note">Stamp duty: '+HB_TAX_ASOF+'. Indicative rates by LTV are Rightmove averages (Dec 2026) and lenders vary. Affordability uses a simple income multiple; real lenders also assess outgoings and credit. This is a planning aid, not mortgage advice.</div>';
   out.innerHTML=h;
 }
 function hbRenderL3(el){

@@ -347,6 +347,11 @@
    "offset": 1
   },
   {
+   "file": "house/mortgage-ready.js",
+   "anchor": "// MORTGAGE READY CHECK",
+   "offset": 1
+  },
+  {
    "file": "house/hb3d-app.js",
    "anchor": "// HOUSE BUILDER 3D ",
    "offset": 1
