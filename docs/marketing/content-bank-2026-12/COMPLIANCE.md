@@ -23,3 +23,7 @@ FIX items were applied once by the author (below). ASK items are in the plan as 
 
 Folder-level findings applied: full per-post URLs added to every Instagram draft and story; the under-18 rule stated on Instagram and LinkedIn; 17 Dec rows in time order.
 Still open: the trial is described without a price (D2); bio links must keep `utm_content`; Gate 1 (D3); beta end date disagreement between page and queue (no post states a date).
+
+## Re-check, 6 Dec (after the owner's trial-line pick, relayed by the exec assistant session)
+PASS with fixes, applied: trial short line added to LI-01, LI-05 and the LI-07 first comment; terms line T aligned to "Try it free for 30 days". No old wording left in live copy; no dashes.
+ASK D2 stays: no amount is stated in any post. Safest is to add the figure, but the page's beta price lapses 31 Dec, so posts dated 1 to 5 Jan (IG-10, IG-11, TT-09 to TT-11, LI-08) would need the later price. If no prices stay, record it as a risk the owner accepts.

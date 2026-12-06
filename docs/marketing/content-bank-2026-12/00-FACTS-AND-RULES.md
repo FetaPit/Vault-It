@@ -21,7 +21,7 @@ Brief (owner, 6 Dec 2026): "Yes, start both". Queue line: `docs/QUEUE.md`, "Plan
 
 Source: `docs/OFFER_AND_PRICING.md` (13 Nov and 4 Nov decisions) and `landing.html` as it stands on `brand-rollout`.
 
-- **Terms line (T):** "30 days free. Your card is taken when you choose a plan and first charged on day 31. Cancel before then and you pay nothing."
+- **Terms line (T):** "Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page."
 - **Short CTA (C):** "Join the beta list. Try it free for 30 days. Your card is needed when you choose a plan and first charged on day 31. Cancel before then and you pay nothing. Terms and prices are on the page."
 - **Founding Member (FM):** a one-payment licence with Pioneer features, a capped number of places, sold through Stripe. Never "lifetime" (owner, 13 Nov), never "invest", never "own it forever", no countdown, no "X left", no "was" price. Posts about FM are marked `HOLD-FM` and wait for the owner (section 6).
 - **No bank login** is true. **Download or delete your data yourself in Settings** is true. Say no more about privacy and security than that.

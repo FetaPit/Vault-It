@@ -20,6 +20,7 @@ It's still in beta, so it's not finished. I'm building it in public here and I'd
 
 If you're saving for a deposit, or know someone who is, the beta list is here:
 https://vault-it.co/li?utm_content=20261208-vault-it-ltd
+Try it free for 30 days. Card needed, first charged on day 31. Terms and prices on the page.
 
 Not regulated by the FCA. Not financial advice.
 ```
@@ -107,6 +108,7 @@ The trade-off is that it takes a few minutes to set up and it won't update itsel
 If you've used money apps before, which would you rather: connect your bank, or type it in?
 
 Beta list: https://vault-it.co/li?utm_content=20261222-no-bank-login
+Try it free for 30 days. Card needed, first charged on day 31. Terms and prices on the page.
 Not regulated by the FCA. Not financial advice.
 ```
 Compliance: privacy claims match the landing page (no bank login; download and delete in Settings). "I think that's worth it" is opinion, clearly Pete's.
@@ -141,7 +143,7 @@ Slug `20261231-first-on-the-map` · URL (first comment) `https://vault-it.co/li?
 When you sit down to sort your money, what do you look at first?
 ```
 Poll options (30 characters each at most): `My savings` · `What I owe` · `My house deposit` · `My net worth`
-First comment: "Thanks for voting. I'm building Vault-It around the answer. Beta list: https://vault-it.co/li?utm_content=20261231-first-on-the-map" + FCA line.
+First comment: "Thanks for voting. I'm building Vault-It around the answer. Beta list: https://vault-it.co/li?utm_content=20261231-first-on-the-map. Try it free for 30 days. Card needed, first charged on day 31. Terms and prices on the page." + FCA line.
 Compliance: general preference poll; no personal data collected by Vault-It.
 
 ---
