@@ -247,3 +247,4 @@ node tests/test_v097_figure_glow.js  # v0.97 (Pedro nit a): Overview, Debt and E
 node tests/test_v097_type_floor.js  # v0.97 (Pedro nit b): no visible text under the 10.5 px floor on the seven tabs and the footer, Night and Daylight, 390 and 1100
 node tests/test_v097_hit_areas.js  # v0.97 (Pedro nit c): the 18 px red X (Wealth inventory, Liabilities) and the 32 px pills (Forecast, Open budget, Key) have a 44 px hit area, same look
 node tests/test_v097_slash_contrast.js  # v0.97 (Pedro nit d): the teal slash in "11 / 50" (Overview, Wealth Roadmap) is AA on its tile; in Daylight it reads as an accent beside the digits (3:1)
+- `test_broker_pack.js`: the Broker pack (Pro, Overview card): a PDF made on the device from the saved income, spending, debts and deposit; Vaulter sees the gate; FCA line on every page; no outside request; a long list runs onto page 2. Set `BP_SAMPLE=<path>` to keep the sample PDF.

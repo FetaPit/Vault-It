@@ -404,6 +404,7 @@ function viBizGate() {
   if (bizGate) bizGate.style.display = locked ? '' : 'none';
   var tab = document.getElementById('tab-biz'); if (tab) tab.classList.toggle('vi-biz-locked', locked);
   try { if (typeof viRoadmapGate === 'function') viRoadmapGate(); } catch (e) {}   // the Wealth Roadmap's Pro parts follow the same check
+  try { if (typeof viBrokerPackGate === 'function') viBrokerPackGate(); } catch (e) {}   // the Broker pack card follows the same check
 }
 function updateProGate() {
   var tl = document.getElementById('pro-gate-tasklist');
