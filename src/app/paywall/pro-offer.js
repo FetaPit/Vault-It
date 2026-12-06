@@ -13,7 +13,8 @@ function initProOffer() {
 
 // Gentle paywall nudge for tabs — called when user taps gated tab
 function gateNudge(tabName, features) {
-  showToast('🔒 ' + tabName + ' · ' + features + ' · Tap to unlock Pro');
+  showToast(tabName + ' · ' + features + ' · Tap to unlock Pro');
+  var _t=document.getElementById('toast'); if(_t)_t.insertAdjacentHTML('afterbegin','<svg class="vi-ic g" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><use href="#vi-lock"/></svg>');
   // Pulse the pro badge in nav if present
   var badges = document.querySelectorAll('.pro-badge');
   badges.forEach(function(b) {

@@ -120,7 +120,7 @@ function showPaywall(feature){
     export:      'Download my data is in every plan.'
   };
   var msg=document.getElementById('paywall-feature-msg');
-  if(msg)msg.textContent=msgs[feature]||'🔒 This needs a paid plan.';
+  if(msg){msg.textContent=msgs[feature]||'This needs a paid plan.';if(!msgs[feature])msg.insertAdjacentHTML('afterbegin','<svg class="vi-ic g" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><use href="#vi-lock"/></svg>');}
   var modal=document.getElementById('paywall-modal');
   try{viPricePaint();}catch(e){}
   if(modal)modal.style.display='flex';

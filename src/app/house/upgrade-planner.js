@@ -139,7 +139,7 @@ function hbL3CardDormant(){   // the old unlock card, kept for when Level 3 retu
   if(state.level3||state.houseMode!=='purchased')return '';
   var val=+state.valuation||+state.target||0,bal=Math.max(0,+state.mortgageBalance||0),eqp=val>0?(val-bal)/val*100:0,th=hbUpGet().threshold;
   if(eqp>=th)return '<div class="hb-tip" style="border-color:rgb(var(--gold-rgb) / .6)">🚀 <b>Level 3 is ready</b>: you own '+eqp.toFixed(0)+'% (threshold '+th+'%). Time to plan your upgrade.<div style="margin-top:8px"><button class="btn-add-data" onclick="hbUnlockL3()">Unlock Level 3</button></div></div>';
-  return '<div class="hb-tip">🔒 Level 3 unlocks at <b>'+th+'%</b> equity (you have '+eqp.toFixed(0)+'%). <button class="stk-btn" onclick="hbUnlockL3()">Unlock early</button></div>';
+  return '<div class="hb-tip"><svg class="vi-ic g" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"><use href="#vi-lock"/></svg> Level 3 unlocks at <b>'+th+'%</b> equity (you have '+eqp.toFixed(0)+'%). <button class="stk-btn" onclick="hbUnlockL3()">Unlock early</button></div>';
 }
 
 // the milestone timeline (v0.9.1 E11): done, next and "£x to go". One place, so the render and every update agree.

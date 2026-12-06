@@ -12717,7 +12717,7 @@ html[data-theme="light"] .wr-count .fr-sl{color:#0A7C70}   /* v0.97: same Daylig
     <!-- Step 3: Set PIN (shown after first successful auth) -->
     <div id="auth-setpin-step" class="auth-step">
       <div style="text-align:center;margin-bottom:12px">
-        <div style="font-size:1.6rem;margin-bottom:6px">🔐</div>
+        <div style="margin-bottom:6px;color:var(--gold)"><svg class="vi-ic g" aria-hidden="true" style="width:28px;height:28px"><use href="#vi-lock"/></svg></div>
         <div style="font-family:'Share Tech Mono',monospace;font-size:max(.5rem,var(--vi-fs-1));color:var(--em);letter-spacing:.1em">SECURE YOUR VAULT</div>
       </div>
       <div class="auth-label" style="text-align:center" id="auth-setpin-label">Set a 6-digit PIN, then sign in anywhere with just your email + PIN</div>
@@ -12742,7 +12742,7 @@ html[data-theme="light"] .wr-count .fr-sl{color:#0A7C70}   /* v0.97: same Daylig
     <!-- Step 3b: Enter PIN (return visits after localStorage session expires) -->
     <div id="auth-pin-step" class="auth-step">
       <div style="text-align:center;margin-bottom:12px">
-        <div style="font-size:1.6rem;margin-bottom:6px">🔒</div>
+        <div style="margin-bottom:6px;color:var(--gold)"><svg class="vi-ic g" aria-hidden="true" style="width:28px;height:28px"><use href="#vi-lock"/></svg></div>
         <div style="font-family:'Share Tech Mono',monospace;font-size:max(.5rem,var(--vi-fs-1));color:var(--em);letter-spacing:.1em">VAULT LOCKED</div>
       </div>
       <div class="auth-label" style="text-align:center">Enter your PIN</div>
@@ -13971,7 +13971,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
 <!-- Your own design: upload a 3D model or generate one with AI (one collapsed card) -->
 <div style="max-width:1140px;margin:16px auto 0;padding:0 20px">
 <details class="ov-chart-card hb-own" id="hb-own-design" data-adv>
-<summary class="ov-chart-title hb-own-sum">Your own design <span class="hb-own-pro">PRO</span><span class="hb-own-hint">🔒 Coming later as part of Pro</span></summary>
+<summary class="ov-chart-title hb-own-sum">Your own design <span class="hb-own-pro">PRO</span><span class="hb-own-hint"><svg class="vi-ic g" aria-hidden="true" style="width:13px;height:13px;vertical-align:-2px"><use href="#vi-lock"/></svg> Coming later as part of Pro</span></summary>
 <p class="hb-own-locked" style="font-size:max(.62rem,var(--vi-fs-2));color:var(--t2);margin-top:10px">Upload a 3D model or describe one for AI to build, and it becomes your House Builder house. Coming later as part of Pro.</p>
 </details>
 </div>
@@ -19619,7 +19619,7 @@ function hbL3CardDormant(){   // the old unlock card, kept for when Level 3 retu
   if(state.level3||state.houseMode!=='purchased')return '';
   var val=+state.valuation||+state.target||0,bal=Math.max(0,+state.mortgageBalance||0),eqp=val>0?(val-bal)/val*100:0,th=hbUpGet().threshold;
   if(eqp>=th)return '<div class="hb-tip" style="border-color:rgb(var(--gold-rgb) / .6)">🚀 <b>Level 3 is ready</b>: you own '+eqp.toFixed(0)+'% (threshold '+th+'%). Time to plan your upgrade.<div style="margin-top:8px"><button class="btn-add-data" onclick="hbUnlockL3()">Unlock Level 3</button></div></div>';
-  return '<div class="hb-tip">🔒 Level 3 unlocks at <b>'+th+'%</b> equity (you have '+eqp.toFixed(0)+'%). <button class="stk-btn" onclick="hbUnlockL3()">Unlock early</button></div>';
+  return '<div class="hb-tip"><svg class="vi-ic g" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px"><use href="#vi-lock"/></svg> Level 3 unlocks at <b>'+th+'%</b> equity (you have '+eqp.toFixed(0)+'%). <button class="stk-btn" onclick="hbUnlockL3()">Unlock early</button></div>';
 }
 
 // the milestone timeline (v0.9.1 E11): done, next and "£x to go". One place, so the render and every update agree.
@@ -28688,7 +28688,7 @@ function showPaywall(feature){
     export:      'Download my data is in every plan.'
   };
   var msg=document.getElementById('paywall-feature-msg');
-  if(msg)msg.textContent=msgs[feature]||'🔒 This needs a paid plan.';
+  if(msg){msg.textContent=msgs[feature]||'This needs a paid plan.';if(!msgs[feature])msg.insertAdjacentHTML('afterbegin','<svg class="vi-ic g" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px"><use href="#vi-lock"/></svg>');}
   var modal=document.getElementById('paywall-modal');
   try{viPricePaint();}catch(e){}
   if(modal)modal.style.display='flex';
@@ -32031,7 +32031,8 @@ function initProOffer() {
 
 // Gentle paywall nudge for tabs — called when user taps gated tab
 function gateNudge(tabName, features) {
-  showToast('🔒 ' + tabName + ' · ' + features + ' · Tap to unlock Pro');
+  showToast(tabName + ' · ' + features + ' · Tap to unlock Pro');
+  var _t=document.getElementById('toast'); if(_t)_t.insertAdjacentHTML('afterbegin','<svg class="vi-ic g" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px"><use href="#vi-lock"/></svg>');
   // Pulse the pro badge in nav if present
   var badges = document.querySelectorAll('.pro-badge');
   badges.forEach(function(b) {
@@ -32052,7 +32053,7 @@ function _isPro() {
 
 function _proLockOverlay(title, subtitle) {
   return '<div style="position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgb(var(--panel-rgb) / .82);backdrop-filter:blur(6px);text-align:center;padding:24px">'
-    + '<div style="font-size:1.8rem;margin-bottom:10px">🔒</div>'
+    + '<div style="margin-bottom:10px;color:var(--gold)"><svg class="vi-ic g" aria-hidden="true" style="width:30px;height:30px"><use href="#vi-lock"/></svg></div>'
     + '<div style="font-family:\'Chakra Petch\',sans-serif;font-weight:800;font-size:.82rem;color:var(--tx);margin-bottom:6px">' + title + '</div>'
     + '<div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--t2);line-height:1.6;max-width:260px;margin-bottom:16px">' + subtitle + '</div>'
     + '<button onclick="showUpgrade(\'annual\')" style="padding:9px 22px;background:linear-gradient(135deg,var(--go),var(--go2));border:none;clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,6px 100%,0 calc(100% - 6px));color:#080808;font-family:\'Chakra Petch\',sans-serif;font-weight:800;font-size:max(.6rem,var(--vi-fs-2));cursor:pointer;letter-spacing:.06em">Upgrade to Pro →</button>'
