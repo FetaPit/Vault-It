@@ -107,7 +107,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(/16/.test(pr) && /27 Nov/i.test(pr), 'slide 7 counts are dated 27 Nov');
     // owner, 2 Dec 2026, one set of facts on the decks: "1 paying subscriber" in place of pre-revenue; "Pre-sale Dec, launch 22 Feb"; and "I'll be incorporating this week, hopefully before Saturday"
     ok(/2 CUSTOMERS ON PAID PLANS, IN THEIR FREE TRIAL/i.test(pr) && !/paying subscriber/i.test(pr) && !/pre-revenue/i.test(pr) && /first charges due late december/i.test(pr) && /paid plans: stripe, 3 dec 2026/i.test(pr), 'slide 7 says one paying subscriber, dated and sourced, and no longer says pre-revenue');
-    { const g = await p.evaluate(() => { const k = document.getElementById('proof').getBoundingClientRect().width / 1920, li = [...document.querySelectorAll('#proof .rm li')].pop().getBoundingClientRect(), ft = document.querySelector('#proof .foot').getBoundingClientRect(); const ap = [...document.querySelectorAll('#ask p.txt')].find((e) => /incorporated 3 December 2026/.test(e.textContent)), card = ap && ap.closest('.card'); return { gap: (ft.top - li.bottom) / k, inCard: !!card && ap.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom + 1 }; });
+    { const g = await p.evaluate(() => { const k = document.getElementById('proof').getBoundingClientRect().width / 1920, li = [...document.querySelectorAll('#proof .rm li')].pop().getBoundingClientRect(), ft = document.querySelector('#proof .foot').getBoundingClientRect(); const ap = [...document.querySelectorAll('#ask p.txt')].find((e) => /incorporated 3 December 2026/.test(e.textContent)), card = ap && ap.closest('.card'); return { gap: (ft.top - li.bottom) / k, inCard: !!card && ap.getBoundingClientRect().bottom <= card.getBoundingClientRect().bottom - 12 * k }; });
       ok(g.gap >= 16, 'slide 7: the last roadmap row ends at least 16 px above the footer: ' + Math.round(g.gap));
       ok(g.inCard, 'ask slide: the ask paragraph, with the incorporation line, stays inside its card'); }
     { const rm = await p.evaluate(() => [...document.querySelectorAll('#proof .rm li')].map((li) => li.querySelector('b').textContent.trim() + ' | ' + li.querySelector('span').textContent.trim()));
@@ -118,7 +118,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   { const sam = await p.evaluate(() => document.getElementById('sam').innerText);
     ok(/£2,300/.test(sam) && /£1,850/.test(sam) && /Minimum debt payments\s*£384/.test(sam) && /£66 a month/.test(sam) && 2300 - 1850 - 384 === 66, "Sam's sums close: 2,300 - 1,850 - 384 = 66");
     const ask = await p.evaluate(() => document.getElementById('ask').innerText);
-    ok(/hello@vault-it\.co/.test(ask) && /From Matt:\s*capital, and founder-to-founder advice/.test(ask), 'the ask slide gives a contact address and says what we want from Matt'); }
+    ok(/hello@vault-it\.co/.test(ask) && /From Matt:\s*£100,000 to £150,000 as lead investor, plus advice/.test(ask), 'the ask slide gives a contact address and says what we want from Matt (owner, 6 Dec 2026: £100k to £150k as lead investor)'); }
   ok(!/audit (complete|done|passed)/i.test(html), 'the HexaTown audit is not claimed as done');
   await p.context().close();
 
