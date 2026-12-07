@@ -248,4 +248,71 @@ window.__printStill=stillMode;
 addEventListener('resize',fit);fit();
 })();
 </script>
+<style id="present-css">
+.pbtn{font:16px 'Share Tech Mono',monospace;letter-spacing:1px;color:var(--gold);background:transparent;border:1px solid #C9A84C;border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer;margin-left:auto}
+header .pbtn+a{margin-left:12px}
+body.pm{overflow:hidden}
+body.pm header,body.pm main>*:not(.frame),body.pm footer{visibility:hidden}
+body.pm main{padding:0}
+body.pm .frame{display:none}
+body.pm .frame.pcur{display:block;position:fixed;left:50%;top:50%;width:min(100vw,177.78vh);height:auto;aspect-ratio:16/9;transform:translate(-50%,-50%);z-index:60;border:0;border-radius:0;margin:0;visibility:visible}
+@media (orientation:portrait){body.pm .frame.pcur{width:min(100vh,177.78vw);transform:translate(-50%,-50%) rotate(90deg)}}
+#pbar{position:fixed;inset:0;z-index:70;display:none;pointer-events:none;background:#000}
+body.pm #pbar{display:block;z-index:55}
+#pui{position:fixed;inset:0;z-index:70;display:none;pointer-events:none}
+body.pm #pui{display:block}
+#pui button{pointer-events:auto;font:16px 'Share Tech Mono',monospace;letter-spacing:1px;color:var(--gold);background:rgba(4,9,15,.82);border:1px solid #C9A84C;border-radius:999px;min-width:44px;min-height:44px;padding:8px 16px;cursor:pointer;position:absolute}
+#pclose{top:max(10px,env(safe-area-inset-top));right:10px}
+#pprev{left:10px;bottom:10px}#pnext{right:10px;bottom:10px}
+#pcount{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font:14px 'Share Tech Mono',monospace;color:#8FB7B4}
+@media print{.pbtn,#pui,#pbar{display:none!important}}
+</style>
+<script id="present-js">
+(function(){
+var hd=document.querySelector('header'),frames=[].slice.call(document.querySelectorAll('.frame:not(.pa)')),
+ still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,i=0,pm=false,fs=false,t=null,touched=false,vis3=false;
+if(!hd||!frames.length)return;
+/* slide 3 (the problem): after 6 seconds on screen it flips to the Australian figures; the flag top right is the way back */
+var s3=document.getElementById('scale'),au=s3&&s3.querySelector('.flag[data-r="au"]');
+function stop(){if(t){clearTimeout(t);t=null}}
+function check(){stop();if(still||touched||!au||s3.getAttribute('data-region')==='au')return;
+ var on=pm?frames[i].contains(s3):vis3;if(on)t=setTimeout(function(){t=null;if(s3.getAttribute('data-region')!=='au')au.click()},6000)}
+if(s3){[].forEach.call(s3.querySelectorAll('.flag'),function(b){b.addEventListener('click',function(e){if(e.isTrusted){touched=true;stop()}})});
+ if(window.IntersectionObserver)new IntersectionObserver(function(es){vis3=es[es.length-1].isIntersecting;if(!pm)check()},{threshold:.6}).observe(s3.parentNode);
+ addEventListener('beforeprint',function(){stop();s3.setAttribute('data-region','uk')})}
+/* Present: one slide at a time, full screen */
+var b=document.createElement('button');b.type='button';b.className='pbtn';b.id='present';b.textContent='PRESENT';b.setAttribute('aria-label','Present: one slide at a time, full screen');hd.insertBefore(b,hd.querySelector('a'));
+var ui=document.createElement('div');ui.id='pui';ui.setAttribute('role','dialog');ui.setAttribute('aria-label','Presenting');
+ui.innerHTML='<button type="button" id="pclose" aria-label="Close presenter">CLOSE ✕</button><button type="button" id="pprev" aria-label="Previous slide">‹ BACK</button><span id="pcount" aria-live="polite"></span><button type="button" id="pnext" aria-label="Next slide">NEXT ›</button>';
+var bar=document.createElement('div');bar.id='pbar';document.body.appendChild(bar);document.body.appendChild(ui);
+function show(k){i=Math.max(0,Math.min(frames.length-1,k));frames.forEach(function(f,n){f.classList.toggle('pcur',n===i)});
+ document.getElementById('pcount').textContent=(i+1)+' / '+frames.length;document.getElementById('pprev').disabled=i===0;document.getElementById('pnext').disabled=i===frames.length-1;
+ dispatchEvent(new Event('resize'));check()}
+function open(){if(pm)return;pm=true;document.body.classList.add('pm');
+ var cur=0,best=1e9;frames.forEach(function(f,n){var d=Math.abs(f.getBoundingClientRect().top);if(d<best){best=d;cur=n}});show(cur);
+ try{if(!still&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().then(function(){fs=true},function(){})}catch(e){}
+ document.getElementById('pclose').focus()}
+function close(){if(!pm)return;var f=frames[i];pm=false;stop();document.body.classList.remove('pm');frames.forEach(function(x){x.classList.remove('pcur')});
+ try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}fs=false;
+ dispatchEvent(new Event('resize'));f.scrollIntoView({block:'center'});b.focus();check()}
+b.addEventListener('click',open);
+document.getElementById('pclose').addEventListener('click',close);
+document.getElementById('pprev').addEventListener('click',function(){show(i-1)});
+document.getElementById('pnext').addEventListener('click',function(){show(i+1)});
+document.addEventListener('fullscreenchange',function(){if(fs&&!document.fullscreenElement)close()});
+document.addEventListener('keydown',function(e){if(!pm)return;var k=e.key;
+ if(k==='Escape'){close();e.preventDefault()}
+ else if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '){if(!(e.target.closest&&e.target.closest('.flag,#pclose,#pprev,#pnext')&&(k===' '))){show(i+1);e.preventDefault()}}
+ else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'){show(i-1);e.preventDefault()}
+ else if(k==='Home'){show(0);e.preventDefault()}else if(k==='End'){show(frames.length-1);e.preventDefault()}});
+/* tap the right of the slide for next, the left for back; swipe either way */
+var sx=0,sy=0,sw=false;
+document.addEventListener('pointerdown',function(e){if(pm){sx=e.clientX;sy=e.clientY;sw=true}});
+document.addEventListener('pointerup',function(e){if(!pm||!sw)return;sw=false;
+ if(e.target.closest&&e.target.closest('button,a,video[controls],.flags'))return;
+ var port=window.innerHeight>window.innerWidth,dx=port?e.clientY-sy:e.clientX-sx,dy=port?e.clientX-sx:e.clientY-sy;
+ if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){show(i+(dx<0?1:-1));return}
+ if(Math.abs(e.clientX-sx)<10&&Math.abs(e.clientY-sy)<10){var h=port?e.clientY/innerHeight:e.clientX/innerWidth;show(i+(h<.35?-1:1))}});
+})();
+</script>
 </body></html>
