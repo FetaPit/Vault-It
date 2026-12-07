@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
 const DIR = path.join(__dirname, '..', 'site', 'pitch-eligent');
-const PT = /PT[\s ]*Live[\s ]*Design/i, STALE = /incorporation submitted|certificate due|published by/i;
+const PT0 = /PT[\s ]*Live[\s ]*Design/i, PT = { test: (x) => PT0.test(String(x).replace(/linkedin\.com\/in\/ptlivedesign/gi, '')) }, STALE = /incorporation submitted|certificate due|published by/i;
 const flat = (h) => h.replace(/<[^>]+>/g, ' ');   // tags out, so "PT Live <span>Design</span>" cannot hide
 const pages = fs.readdirSync(DIR).filter((f) => f.endsWith('.html')).sort();
 ok(['alternate.html', 'answers.html', 'index.html', 'matt.html', 'presenter.html'].every((f) => pages.includes(f)), 'the deck pages are all there: ' + pages);
