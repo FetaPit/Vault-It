@@ -148,7 +148,11 @@ const AFTER = Object.values(VI_PLANS).map((p) => money(p.price));
   out = await M.run({ db: client, now: NOW, dry: false, send: async () => false });
   ok(out.sent === 0 && out.failed === 1 && state.released.length === 1 && state.claims.size === 0, '4 a failed send releases the claim, so tomorrow tries again');
   // through the handler, with the key and a failing then working Resend; the clock is the real one, so the candidate is made due by its dates
-  const todayStart = new Date(Date.now() - 23 * 86400000 - 3600000).toISOString(), todayEnd = new Date(Date.now() + 7 * 86400000 - 3600000).toISOString();
+  // Seeded from the London calendar date at midday (not "now minus 23 days minus an hour", which crossed London midnight in the first London hour
+  // of the day, 00:00 to 01:00, and made the trial "6 days left" instead of 7: found 7 Dec 2026 at 00:40 UTC). Midday UTC is the same London date in
+  // winter and summer time, so day 23 and 7 days left hold at any hour of the day.
+  const dayAt = (n) => { const [y, m, d] = L.londonDate(new Date()).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n, 12)).toISOString(); };
+  const todayStart = dayAt(-23), todayEnd = dayAt(7);
   state.rows = [cand({ user_id: '33333333-3333-3333-3333-333333333333', email: 'c@example.com', started_at: todayStart, ends_at: todayEnd })]; state.claims.clear(); state.released.length = 0; sent.length = 0;
   resendFail = true; r = await call(BASE, { method: 'POST', headers: { 'x-reminders-key': KEY } }); let j = await r.json();
   ok(r.status === 200 && j.sent === 0 && j.failed === 1 && state.claims.size === 0, '4 handler: Resend refusing leaves nothing recorded (' + JSON.stringify(j) + ')');
