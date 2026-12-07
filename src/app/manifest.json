@@ -587,6 +587,11 @@
    "offset": 1
   },
   {
+   "file": "overview/weekly-collectible.js",
+   "anchor": "// WEEKLY COLLECTIBLE: v0.98",
+   "offset": 1
+  },
+  {
    "file": "shell/legal.js",
    "anchor": "// ── TASK 5: PRIVAC",
    "offset": 0

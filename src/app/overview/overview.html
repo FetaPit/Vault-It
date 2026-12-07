@@ -155,6 +155,17 @@
     </div>
   </div>
 
+  <!-- Weekly Collectible (v0.98 Pro; owner, 30 Nov 2026): last week on a trading card, rarity from how close the week was to plan; no money value -->
+  <div class="ov-chart-card wc-card" id="wc-card" style="margin-top:16px" aria-labelledby="wc-title" role="region">
+    <div class="ov-chart-title" id="wc-title">Weekly Collectible</div>
+    <p class="wc-intro">Your week on a card. Every Monday you get a collectible card of last week: what you spent against your plan, your biggest category and what went towards your deposit. The closer you stay to plan, the rarer the card. Cards are for fun and have no money value.</p>
+    <div id="wc-gate" style="display:none">
+      <div class="pro-gate-sub" style="margin:8px 0 12px">Part of Pioneer.</div>
+      <button class="pro-gate-btn" type="button" onclick="showSettings()">Your plan</button>
+    </div>
+    <div id="wc-body"></div>
+  </div>
+
   <!-- Broker pack (owner, 30 Nov 2026, pick 4): one PDF of income, spending, debts and deposit, made on this device; Pro -->
   <div class="ov-chart-card bp-card" id="bp-card" style="margin-top:16px">
     <div class="ov-chart-title">Broker pack</div>
