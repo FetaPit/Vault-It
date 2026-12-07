@@ -29,6 +29,26 @@ function _viDeviceHasSavedData() {
   return false;
 }
 function _demoPut(k, v) { if (!_viKeyHasData(k)) localStorage.setItem(k, v); }   // the demo only ever fills empty keys
+// Library models for the sample items (owner, 7 Dec 2026: "populate the demo showing its max capabilities"). Each row is copied from
+// models/catalog.json: [pid, title, creator, licence, file, thumb, item, standin, standinFor]; the source link and credit text are left out of the page and shown from models/CREDITS.md. The .glb is fetched from
+// our own models/ folder only when an item is opened; the tile shows the catalogue's small picture. Same record shape as i3dMeta().
+var _DM_MODELS = {
+  "cars:honda-civic": ["DobtD8JyoW", "Sports Hatchback", "ReppenThe303", "CC-BY 3.0", "glb/cars-volkswagen-golf-d3a09b839f.glb", "thumb/cars-volkswagen-golf-d3a09b839f.webp", "Honda Civic", true, "Honda Civic"],
+  "instruments:fender-stratocaster": ["5Fp8gpomrb", "Guitar", "Quaternius", "CC0 1.0", "glb/instruments-fender-stratocaster-1ff041bee8.glb", "thumb/instruments-fender-stratocaster-1ff041bee8.webp", "Fender Stratocaster", true, "Fender Stratocaster"],
+  "collectibles:lego-millennium-falcon": ["xNbtFQwirO", "Spaceship", "Quaternius", "CC0 1.0", "glb/collectibles-lego-millennium-falcon-50f216da11.glb", "thumb/collectibles-lego-millennium-falcon-50f216da11.webp", "LEGO Millennium Falcon", true, "LEGO Millennium Falcon"],
+  "assets:mid-century-lounge-chair": ["ph:mid_century_lounge_chair", "Mid Century Lounge Chair", "Kuutti Siitonen", "CC0 1.0", "glb/mid-century-lounge-chair-f47e1f1515.glb", "thumb/mid-century-lounge-chair-f47e1f1515.webp", "Mid-century lounge chair", false, ""],
+  "technology:rega-planar": ["market:turntable", "Turntable", "Sara Vieira", "CC0 1.0", "glb/turntable-ab594dd8d5.glb", "thumb/turntable-ab594dd8d5.webp", "Rega Planar", true, "Rega Planar"],
+  "collectibles:brompton-bike": ["19VoUuA2pcN", "Bicycle", "Poly by Google", "CC-BY 3.0", "glb/collectibles-brompton-bike-6ed8d8df07.glb", "thumb/collectibles-brompton-bike-6ed8d8df07.webp", "Brompton bike", true, "Brompton bike"],
+  "technology:camera": ["ph:Camera_01", "Camera", "Rajil Jose Macatangay", "CC0 1.0", "glb/camera-831dc8eee3.glb", "thumb/camera-831dc8eee3.webp", "Camera", false, ""],
+  "liabilities:sofa-finance": ["ph:sofa_03", "Sofa", "Fran Calvente", "CC0 1.0", "glb/sofa-three-seater-fe25e73873.glb", "thumb/sofa-three-seater-fe25e73873.webp", "Sofa finance", false, ""],
+  "liabilities:phone-contract": ["4DRZmTs3jq", "Smartphone", "smallbigsquare", "CC0 1.0", "glb/smartphone-202ff3f55e.glb", "thumb/smartphone-202ff3f55e.webp", "Phone contract", false, ""],
+  "liabilities:personal-loan": ["aLp0P2nXJ2", "Cash Stack", "J-Toastie", "CC-BY 3.0", "glb/collectibles-bank-of-england-banknote-9946d5e1f0.glb", "thumb/collectibles-bank-of-england-banknote-9946d5e1f0.webp", "Personal loan", false, ""]
+};
+function _dmModel(uid) {
+  var r = _DM_MODELS[uid]; if (!r) return null;
+  return { src: 'lib', cid: uid, pid: r[0], t: r[1], by: r[2], lic: /CC-BY/i.test(r[3]) ? 'CC-BY' : 'CC0', licFull: r[3], file: r[4], item: r[6],
+    standin: r[7], standinFor: r[8], url: '', attr: '', fmt: 'glb', thumb: 'models/' + r[5], tv: 3, at: Date.now() };
+}
 function loadDemoData(force) {
   // refuses on any device that holds saved data, and never writes over a key that already has something in it
   // (force: the vault-it.co/demo-a link on a browser already on the sample; _demoPut still fills empty keys only)
@@ -48,10 +68,10 @@ function loadDemoData(force) {
   if (!localStorage.getItem('pos_ov1')) {
     // Assets & debts live in their own tabs, so the Overview quick-add lists stay empty here
     // (otherwise the demo would count them twice). Cash flow + history use the real key/shape.
-    var _dm = [], _nw = [19400, 21100, 22900, 24500, 26200, 28000, 30100, 32000], _dd = new Date();
+    var _dm = [], _nw = [33500, 36600, 39700, 43000, 46500, 50100, 53000, 55800], _dd = new Date();
     for (var _i = 7; _i >= 0; _i--) {
       var _m = new Date(_dd.getFullYear(), _dd.getMonth() - _i, 1);
-      _dm.push({ month: _m.getFullYear() + '-' + String(_m.getMonth() + 1).padStart(2, '0'), nw: _nw[7 - _i], debt: 23050 + _i * 430, liab: 4200, income: 4835 });
+      _dm.push({ month: _m.getFullYear() + '-' + String(_m.getMonth() + 1).padStart(2, '0'), nw: _nw[7 - _i], debt: 27050 + _i * 430, liab: 4400 + _i * 120, income: 4835 });
     }
     _demoPut('pos_ov1', JSON.stringify({
       assets: [], debts: [], snapshots: _dm,
@@ -73,29 +93,44 @@ function loadDemoData(force) {
         { id: 12, name: 'Entertainment', amount: 90, category: 'discretionary', cat: 'fun', type: 'vn' },
         { id: 13, name: 'Holidays', amount: 180, category: 'discretionary', cat: 'travel', type: 'vn' },
         { id: 14, name: 'Gifts & giving', amount: 80, category: 'discretionary', cat: 'gifts', type: 'vn' },
-        { id: 15, name: 'House deposit', amount: 550, category: 'investment', cat: 'deposit', type: 'sv' },
+        { id: 15, name: 'House deposit (Lifetime ISA)', amount: 333, category: 'investment', cat: 'deposit', type: 'sv' },
         { id: 16, name: 'ISA / investments', amount: 350, category: 'investment', cat: 'invest', type: 'iv' },
         { id: 17, name: 'Pension (extra)', amount: 150, category: 'investment', cat: 'pension', type: 'iv' },
         { id: 18, name: 'Emergency fund', amount: 200, category: 'investment', cat: 'emergency', type: 'sv' },
-        { id: 19, name: 'Savings', amount: 250, category: 'investment', cat: 'savings', type: 'sv' }
+        { id: 19, name: 'Savings', amount: 467, category: 'investment', cat: 'savings', type: 'sv' }
       ]
     }));
   }
   if (!localStorage.getItem('pos_al1')) {
     _demoPut('pos_al1', JSON.stringify({
-      metals: { gold: 1.5, silver: 10, platinum: 0, palladium: 0 },
+      metals: { gold: 2, silver: 40, platinum: 0.5, palladium: 0 },
       crypto: [{ id: 1, sym: 'ETH', amount: 1.4, price: 2200 }, { id: 2, sym: 'BTC', amount: 0.05, price: 42000 }],
       // the £18,500 house pot lives in House Builder (ht3) and counts there, so it is not repeated here
       cashAccounts: [
         { id: 1, name: 'Marcus Savings (emergency fund)', type: 'Savings', balance: 4800, rate: 4.5 },
-        { id: 2, name: 'Current Account', type: 'Current', balance: 2100, rate: 0 }
+        { id: 2, name: 'Current Account', type: 'Current', balance: 2100, rate: 0 },
+        { id: 3, name: 'NS&I Premium Bonds', type: 'Savings', balance: 2500, rate: 3.6 }
       ],
-      otherAssets: [{ id: 5, name: 'Car · Honda Civic', value: 9500 }],
-      liabilities: [{ id: 6, name: 'Car Finance', value: 4200, rate: 7.9, addedDate: '2024-06-01T00:00:00.000Z', runningCost: 180, depRate: 12 }],
-      stockPies: [{ id: 1, name: 'Stocks & Shares ISA' }], activePie: 1,
+      // Wealth inventory: a car, an instrument, a collectible, furniture, hi-fi, a bike and a camera, each with a library 3D model
+      otherAssets: [
+        { id: 5, name: 'Car · Honda Civic', value: 9500, model: _dmModel('cars:honda-civic') },
+        { id: 21, name: 'Fender Stratocaster', value: 850, model: _dmModel('instruments:fender-stratocaster') },
+        { id: 22, name: 'LEGO Millennium Falcon (sealed)', value: 780, model: _dmModel('collectibles:lego-millennium-falcon') },
+        { id: 23, name: 'Mid-century lounge chair', value: 420, model: _dmModel('assets:mid-century-lounge-chair') },
+        { id: 24, name: 'Rega Planar turntable', value: 480, model: _dmModel('technology:rega-planar') },
+        { id: 25, name: 'Brompton bike', value: 900, model: _dmModel('collectibles:brompton-bike') },
+        { id: 26, name: 'Mirrorless camera', value: 540, model: _dmModel('technology:camera') }
+      ],
+      liabilities: [{ id: 6, name: 'Car Finance', value: 4200, rate: 7.9, addedDate: '2024-06-01T00:00:00.000Z', runningCost: 180, depRate: 12 },
+        { id: 7, name: 'Sofa (bought on finance)', value: 1100, rate: 0, addedDate: '2026-02-01T00:00:00.000Z', runningCost: 0, depRate: 15, model: _dmModel('liabilities:sofa-finance') },
+        { id: 8, name: 'Smartphone and contract', value: 600, rate: 0, addedDate: '2025-12-01T00:00:00.000Z', runningCost: 45, depRate: 30, model: _dmModel('liabilities:phone-contract') }
+      ],
+      stockPies: [{ id: 1, name: 'Stocks & Shares ISA' }, { id: 2, name: 'Workplace pension (SIPP)' }], activePie: 1,
       stocks: [
         { id: 1, pie: 1, sym: 'VUSA.L', name: 'Vanguard S&P 500 UCITS ETF',  units: 120, avgCost: 62.4, price: 78.1,  change: 0 },
-        { id: 2, pie: 1, sym: 'VWRL.L', name: 'Vanguard FTSE All-World ETF', units: 60,  avgCost: 98,   price: 108.6, change: 0 }
+        { id: 2, pie: 1, sym: 'VWRL.L', name: 'Vanguard FTSE All-World ETF', units: 60,  avgCost: 98,   price: 108.6, change: 0 },
+        { id: 3, pie: 1, sym: 'VUKE.L', name: 'Vanguard FTSE 100 UCITS ETF', units: 150, avgCost: 29.9, price: 33.4, change: 0 },
+        { id: 4, pie: 2, sym: 'VWRP.L', name: 'Vanguard FTSE All-World UCITS ETF (Acc)', units: 50, avgCost: 98, price: 112.4, change: 0 }
       ]
     }));
   }
@@ -103,12 +138,13 @@ function loadDemoData(force) {
     // House Builder reads "ht3" (the old demo wrote an unused key, so the house stayed blank)
     _demoPut('ht3', JSON.stringify({
       saved: 18500, target: 320000, houseType: 'semi',
+      // a Lifetime ISA: £4,000 a tax year paid in plus the 25% bonus (£1,000) = £5,000 for each full year, then £2,800 + £700 so far this year
       deposits: [
-        { date: '01/04/2026', amount: 3000 }, { date: '01/05/2026', amount: 2500 },
-        { date: '01/06/2026', amount: 2800 }, { date: '01/07/2026', amount: 2600 },
-        { date: '01/08/2026', amount: 2400 }, { date: '01/09/2026', amount: 2700 },
-        { date: '01/10/2026', amount: 2500 }
+        { date: '01/05/2023', amount: 5000 }, { date: '01/05/2024', amount: 5000 },
+        { date: '01/05/2025', amount: 5000 }, { date: '01/06/2026', amount: 3500 }
       ],
+      depAcct: { type: 'lisa_cash', name: 'Moneybox Lifetime ISA', rate: 4, paidIn: 14800 },
+      lisa: { paidTY: 2800, ty: '2026-27', bonus: 3700, first: '2023-05' },
       prices: { terraced: 240000, semi: 320000, detached: 500000, mansion: 1500000, flat: 80000, apartment: 300000 },
       depositPct: 10, apartmentFloor: 5, houseMode: null, mortgageBalance: 0
     }));
@@ -126,7 +162,9 @@ function loadDemoData(force) {
     _demoPut('pos_debt1', JSON.stringify({
       debts: [
         { id: 1, name: 'Student Loan Plan 2', balance: 21800, original: 38000, rate: 7.1, minPay: 214, type: 'loan', color: '#c9a84c' },
-        { id: 2, name: 'Barclaycard', balance: 1250, original: 3200, rate: 24.9, minPay: 45, type: 'credit', color: '#44c0b9' }
+        { id: 2, name: 'Barclaycard', balance: 1250, original: 3200, rate: 24.9, minPay: 45, type: 'credit', color: '#44c0b9' },
+        { id: 3, name: 'Santander Personal Loan', balance: 3100, original: 6000, rate: 6.9, minPay: 118, type: 'personal', color: '#e0605c' },
+        { id: 4, name: 'Sofa finance (0% interest-free)', balance: 900, original: 1800, rate: 0, minPay: 75, type: 'bnpl', color: '#b794f4' }
       ]
     }));
   }

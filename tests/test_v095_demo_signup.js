@@ -1,5 +1,5 @@
 // v0.95 (owner, 8 Nov 2026: "Prepopulated dated present in the house deposit", "replicated with a tester and new user device and
-// email"): a fresh device loads the Alex Morgan sample first (House Builder £18,500, seven dated deposits). When the tester then
+// email"): a fresh device loads the Alex Morgan sample first (House Builder £18,500, four dated deposits). When the tester then
 // signs in with the emailed code, the sample must not become their data. Before the fix the wipe removed the sample from storage
 // but the page did not reload, so every tab still held Alex in memory and the next save (the onboarding's own) wrote it back as
 // the new user's, marked for sync. Now the page reloads straight after the wipe, and nothing can re-save sample keys before it.
@@ -55,7 +55,7 @@ async function onboard(p) {
   // ── 1 and 2: the emailed code path ──
   let p = await fresh(b);
   let d = await dump(p);
-  ok(d.demo === 'true' && d.ht3 && d.ht3.saved === 18500 && d.ht3.n === 7 && d.login === 'flex', '1 a fresh device shows the sample: £18,500, seven deposits, login overlay up (' + JSON.stringify({ demo: d.demo, ht3: d.ht3, login: d.login }) + ')');
+  ok(d.demo === 'true' && d.ht3 && d.ht3.saved === 18500 && d.ht3.n === 4 && d.login === 'flex', '1 a fresh device shows the sample: £18,500, four deposits, login overlay up (' + JSON.stringify({ demo: d.demo, ht3: d.ht3, login: d.login }) + ')');
   const n0 = p._navs;
   // hydration and the account-switch guard need the network; here the new account has nothing in the cloud
   await p.evaluate(async (e) => { _hydrateFromSupabase = async () => false; _guardAccountSwitch = async () => true; await _afterVerified({ id: 'u-new', email: e }, e); }, EMAIL);
