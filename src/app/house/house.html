@@ -125,6 +125,23 @@
         </div>
         <div id="hb-ready-body" aria-live="polite"></div>
       </div>
+      <!-- What if planner (v0.98 Pro; owner, 30 Nov 2026, pick 6): clear a debt faster or save harder, effect on the estimated deposit date -->
+      <div class="card hb-wif" id="hb-wif" style="display:none" aria-labelledby="hb-wif-title" role="region">
+        <div class="card-lbl" id="hb-wif-title">What if</div>
+        <p class="hb-ready-intro">Clear a debt faster or save harder and see how each choice moves your estimated deposit date.</p>
+        <div id="hb-wif-gate" style="display:none">
+          <div class="pro-gate-overlay hb-ready-gatebox">
+            <div class="pro-gate-title">What if</div>
+            <div class="pro-gate-sub">Part of Pioneer.</div>
+            <button class="pro-gate-btn" onclick="showSettings()">Your plan</button>
+          </div>
+        </div>
+        <div id="hb-wif-form" class="hb-wif-form">
+          <label class="hb-wif-lbl" for="hb-wif-extra">Extra a month to try</label>
+          <div class="hb-wif-in"><span aria-hidden="true">£</span><input type="number" id="hb-wif-extra" inputmode="decimal" min="0" step="10" value="50" oninput="hbRenderWif()"></div>
+        </div>
+        <div id="hb-wif-body" aria-live="polite"></div>
+      </div>
     </div>
     <!-- History: contribution streak, savings log, reset -->
     <div class="card hb-hist" id="hb-hist" data-adv>

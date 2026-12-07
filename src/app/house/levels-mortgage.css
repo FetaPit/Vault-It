@@ -261,3 +261,16 @@ html[data-theme="light"] .hb-undo .hb-undo-btn:hover{background:rgba(24,85,80,.0
 .hb-ready-gatebox{position:static;inset:auto;z-index:auto;margin:6px auto 4px;max-width:460px;text-align:center;display:flex;flex-direction:column;align-items:center;padding:18px 16px}
 @media (max-width:700px){.hb-ready-grid{grid-template-columns:1fr}}
 @media (min-width:680px) and (max-width:759px){.hb-levels{gap:12px}}
+/* What if planner (v0.98 Pro) */
+.hb-wif{margin-top:14px}
+.hb-wif-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.hb-wif-lbl{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));letter-spacing:.06em;color:var(--t2)}
+.hb-wif-in{display:flex;align-items:center;gap:4px;border:1px solid rgb(var(--teal-rgb) / .3);border-radius:6px;padding:0 10px;min-height:44px;background:rgb(var(--teal-rgb) / .04)}
+.hb-wif-in span{font-family:"Chakra Petch Figures","Chakra Petch",sans-serif;font-weight:700;color:var(--t2)}
+.hb-wif-in input{width:7em;border:0;background:transparent;color:var(--text);font-family:"Chakra Petch Figures","Chakra Petch",sans-serif;font-weight:700;font-size:18px;min-height:42px;outline:none}
+.hb-wif-in:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px rgb(var(--teal-rgb) / .25)}
+.hb-wif-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.hb-wif-row.sooner{border-color:rgb(var(--teal-rgb) / .5)}
+.hb-wif-d{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--teal)}
+.hb-wif-d.late{color:var(--t2)}
+@media (max-width:700px){.hb-wif-grid{grid-template-columns:1fr}}
