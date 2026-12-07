@@ -10,6 +10,8 @@ for (const host of ['app.vault-it.co', 'vault-it.co']) {
   ok(!res.headers.get('Content-Security-Policy-Report-Only'), host + ': no report-only header any more');
   for (const d of ['script-src', 'connect-src', 'img-src', 'font-src', 'style-src', 'frame-src']) ok(new RegExp('(^|; )' + d + ' ').test(enf), host + ': ' + d + ' is enforced');
   for (const d of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'self'"]) ok(enf.includes(d), host + ': still enforces ' + d);
+  // form-action does not fall back to default-src, so it must be named (Aikido High, 7 Dec 2026): forms may only post to the site itself
+  ok(/(^|; )form-action 'self'(;|$)/.test(enf), host + ": form-action 'self' is enforced");
 }
 const ro = (await worker.fetch(new Request('https://app.vault-it.co/'), env)).headers.get('Content-Security-Policy') || '';
 const policyHosts = new Set([...ro.matchAll(/(?:https?|wss):\/\/([A-Za-z0-9.*-]+\.[a-z]{2,})/g)].map(m => m[1]));

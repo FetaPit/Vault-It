@@ -81,6 +81,8 @@ const CSP = [
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
+  // forms may only post back to the site itself (both forms are handled in script; form-action has no default-src fallback)
+  "form-action 'self'",
 ].join('; ');
 SECURITY['Content-Security-Policy'] = CSP;
 
