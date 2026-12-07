@@ -15,7 +15,7 @@ index 81088811..a4c1808e 100644
  
 diff --git a/tests/test_trust_center.js b/tests/test_trust_center.js
 new file mode 100644
-index 00000000..01e93ff2
+index 00000000..964567d9
 --- /dev/null
 +++ b/tests/test_trust_center.js
 @@ -0,0 +1,40 @@
@@ -43,7 +43,7 @@ index 00000000..01e93ff2
 +  ok(!/\bsecure(ly)?\b|\bcompliant\b|\bcertified\b|\bcertification\b|\bpen[- ]?tested\b/i.test(stripped.replace(/We will not claim a standard[^.]*\./, '').replace(/Has it had a penetration test\?/, '')), f + ': never "secure", "compliant" or "certified" outside the one allowed sentence');
 +  ok(/Not regulated by the FCA\. Not financial advice\./.test(t), f + ': the FCA line is visible');
 +  ok(!/noindex/.test(h) === fs.existsSync(path.join(ROOT, 'trust-center', 'APPROVED')), f + ': noindex exactly until trust-center/APPROVED exists');
-+  const hosts = [...new Set([...h.matchAll(/(?:src|href)="https?:\/\/([^/"]+)/g)].map((m) => m[1]))].filter((x) => !/^(vault-it\.co|app\.vault-it\.co|trust\.vault-it\.co|ico\.org\.uk|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(x));
++  const hosts = [...new Set([...h.matchAll(/(?:src|href)="https?:\/\/([^/"]+)/g)].map((m) => m[1]))].filter((x) => !/^(vault-it\.co|app\.vault-it\.co|trust\.vaultit\.co|ico\.org\.uk|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(x));
 +  ok(!hosts.length, f + ': no outside hosts beyond those the privacy notice names (' + hosts.join(',') + ')');
 +  const ids = new Set([...h.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
 +  ok([...h.matchAll(/href="#([^"]+)"/g)].every((m) => ids.has(m[1]) || m[1] === 'main'), f + ': every in-page link has its target');
@@ -61,11 +61,11 @@ index 00000000..01e93ff2
 +console.log(fails ? `FAILURES ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 diff --git a/tests/test_worker_trust_route.mjs b/tests/test_worker_trust_route.mjs
 new file mode 100644
-index 00000000..df91099b
+index 00000000..39a22e7a
 --- /dev/null
 +++ b/tests/test_worker_trust_route.mjs
 @@ -0,0 +1,41 @@
-+// The Trust Center (owner, 6 Dec 2026): trust.vault-it.co serves dist/trust; vault-it.co/trust hands over to it with a 301;
++// The Trust Center (owner, 6 Dec 2026): trust.vaultit.co serves dist/trust; vault-it.co/trust hands over to it with a 301;
 +// previews serve it under /trust/; no other host or path can reach the folder. Node-only. Run: node tests/test_worker_trust_route.mjs
 +import worker, { route, hostKind, HOSTS } from '../worker/index.mjs';
 +let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
@@ -74,47 +74,47 @@ index 00000000..df91099b
 +const go = async (u, init) => worker.fetch(new Request(u, init), env);
 +const pre = 'abc12345-vault-it.ptlived.workers.dev';
 +
-+ok(HOSTS.trust === 'trust.vault-it.co' && hostKind('trust.vault-it.co') === 'trust' && hostKind('TRUST.vault-it.co.') === 'trust', 'trust.vault-it.co is its own kind of host (case and trailing dot ignored)');
-+ok(hostKind('evil.trust.vault-it.co') === null && hostKind('trust.vault-it.co.evil.com') === null, 'look-alike hosts are refused');
++ok(HOSTS.trust === 'trust.vaultit.co' && hostKind('trust.vaultit.co') === 'trust' && hostKind('TRUST.vaultit.co.') === 'trust', 'trust.vaultit.co is its own kind of host (case and trailing dot ignored)');
++ok(hostKind('evil.trust.vaultit.co') === null && hostKind('trust.vaultit.co.evil.com') === null, 'look-alike hosts are refused');
 +const f = (h, p) => route(h, p).file, s = (h, p) => route(h, p).site;
-+ok(f('trust.vault-it.co', '/') === '/trust/index.html' && route('trust.vault-it.co', '/').prod === true, 'trust.vault-it.co/ → the Trust Center');
-+ok(f('trust.vault-it.co', '/subprocessors') === '/trust/subprocessors.html', '/subprocessors → the supplier list');
-+ok(f('trust.vault-it.co', '/fonts/chakra-petch-700.woff2') === '/trust/fonts/chakra-petch-700.woff2', 'its font is served from its own folder');
-+ok(route('trust.vault-it.co', '/version.json').notFound, 'the app’s version file is not reachable from the trust host');
++ok(f('trust.vaultit.co', '/') === '/trust/index.html' && route('trust.vaultit.co', '/').prod === true, 'trust.vaultit.co/ → the Trust Center');
++ok(f('trust.vaultit.co', '/subprocessors') === '/trust/subprocessors.html', '/subprocessors → the supplier list');
++ok(f('trust.vaultit.co', '/fonts/chakra-petch-700.woff2') === '/trust/fonts/chakra-petch-700.woff2', 'its font is served from its own folder');
++ok(route('trust.vaultit.co', '/version.json').notFound, 'the app’s version file is not reachable from the trust host');
 +for (const evil of ['/../app/index.html', '/a/../../landing/index.html', '/%2e%2e/app/index.html', '//app/index.html', '/.%09./app/index.html'])
-+  ok(route('trust.vault-it.co', evil).notFound, 'trust host refuses ' + evil);
++  ok(route('trust.vaultit.co', evil).notFound, 'trust host refuses ' + evil);
 +ok(route('vault-it.co', '/trust').trustRedirect === '' && route('vault-it.co', '/trust/').trustRedirect === '/' && route('vault-it.co', '/trust/subprocessors').trustRedirect === '/subprocessors', 'vault-it.co/trust(/…) is handed to the trust host');
 +ok(f('vault-it.co', '/trustworthy') === '/landing/trustworthy.html' && !route('vault-it.co', '/trustworthy').trustRedirect, 'only /trust and /trust/… are handed over, not other paths that start with the word');
 +ok(f(pre, '/trust') === '/trust/index.html' && route(pre, '/trust').prod === false && f(pre, '/trust/subprocessors') === '/trust/subprocessors.html' && f(pre, '/trust/fonts/chakra-petch-700.woff2') === '/trust/fonts/chakra-petch-700.woff2', 'previews serve the Trust Center under /trust/ and mark it non-production');
 +ok(s(pre, '/') === 'app' && s('app.vault-it.co', '/trust') === 'app', 'the app host and the preview root still serve the app, not the Trust Center');
 +
-+let r = await go('https://trust.vault-it.co/');
-+ok(r.status === 200 && /trust/.test(await r.text()) && asked.at(-1) === '/trust/index.html', 'fetch: trust.vault-it.co/ → 200 from /trust/index.html');
++let r = await go('https://trust.vaultit.co/');
++ok(r.status === 200 && /trust/.test(await r.text()) && asked.at(-1) === '/trust/index.html', 'fetch: trust.vaultit.co/ → 200 from /trust/index.html');
 +ok(/frame-ancestors 'none'/.test(r.headers.get('content-security-policy') || '') && /max-age=31536000/.test(r.headers.get('strict-transport-security') || '') && r.headers.get('x-frame-options') === 'DENY' && !r.headers.get('x-robots-tag'), 'it carries the same security headers as the other sites, and production is not marked noindex by the Worker');
-+r = await go('http://trust.vault-it.co/subprocessors?x=1');
-+ok(r.status === 301 && r.headers.get('location') === 'https://trust.vault-it.co/subprocessors?x=1', 'plain http → https');
-+r = await go('https://trust.vault-it.co/', { method: 'POST', body: 'x' });
++r = await go('http://trust.vaultit.co/subprocessors?x=1');
++ok(r.status === 301 && r.headers.get('location') === 'https://trust.vaultit.co/subprocessors?x=1', 'plain http → https');
++r = await go('https://trust.vaultit.co/', { method: 'POST', body: 'x' });
 +ok(r.status === 405, 'POST is refused');
 +r = await go('https://vault-it.co/trust');
-+ok(r.status === 301 && r.headers.get('location') === 'https://trust.vault-it.co/', 'fetch: vault-it.co/trust → 301 https://trust.vault-it.co/');
++ok(r.status === 301 && r.headers.get('location') === 'https://trust.vaultit.co/', 'fetch: vault-it.co/trust → 301 https://trust.vaultit.co/');
 +r = await go('https://vault-it.co/trust/subprocessors');
-+ok(r.status === 301 && r.headers.get('location') === 'https://trust.vault-it.co/subprocessors', 'fetch: vault-it.co/trust/subprocessors → 301 to the same page on the trust host');
++ok(r.status === 301 && r.headers.get('location') === 'https://trust.vaultit.co/subprocessors', 'fetch: vault-it.co/trust/subprocessors → 301 to the same page on the trust host');
 +r = await go('https://www.vault-it.co/trust');
 +ok(r.status === 301 && r.headers.get('location') === 'https://vault-it.co/trust', 'www still goes to the bare domain first');
-+r = await go('https://trust.vault-it.co/.well-known/security.txt');
++r = await go('https://trust.vaultit.co/.well-known/security.txt');
 +ok(r.status === 200 && /^Contact: mailto:/m.test(await r.text()), 'security.txt is served on the trust host too');
-+asked.length = 0; r = await go('https://trust.vault-it.co/nope');
++asked.length = 0; r = await go('https://trust.vaultit.co/nope');
 +ok(r.status === 200 && asked.every((p) => p.startsWith('/trust/')), 'the Worker never asks the assets for a path outside /trust/ (' + asked.join(',') + ')');
 +console.log(fails ? `FAILURES ${fails}` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
 diff --git a/tools/build_site.js b/tools/build_site.js
-index 35914697..1eb18456 100644
+index 35914697..1fca19fe 100644
 --- a/tools/build_site.js
 +++ b/tools/build_site.js
 @@ -2,10 +2,13 @@
  //   dist/app      → https://app.vault-it.co   the app (index.html is self-contained) + the data-recovery page
  //   dist/landing  → https://vault-it.co       the sign-up page (served at / and /sign-up) + its confirm / thanks / unsubscribe pages
  //                                              + /privacy and /terms, built from the app's own notice text (tools/build_legal.js)
-+//   dist/trust    → https://trust.vault-it.co the Trust Center, built by trust-center/build.js (noindex until trust-center/APPROVED exists)
++//   dist/trust    → https://trust.vaultit.co the Trust Center, built by trust-center/build.js (noindex until trust-center/APPROVED exists)
  // Run: node tools/build_site.js            (Cloudflare Workers Builds: build command `npm run build:site`)
  const fs = require('fs'), path = require('path'), cp = require('child_process');
  const ROOT = path.join(__dirname, '..'), OUT = process.env.SITE_OUT ? path.resolve(process.env.SITE_OUT) : path.join(ROOT, 'dist');
@@ -134,7 +134,7 @@ index 35914697..1eb18456 100644
  const MODELS = ['catalog.json', 'CREDITS.md'];
 +const TRUST_LIVE = fs.existsSync(path.join(ROOT, 'trust-center', 'APPROVED'));
  const ROBOTS = { app: 'User-agent: *\nDisallow: /\n',
-+  trust: TRUST_LIVE ? 'User-agent: *\nAllow: /\n\nSitemap: https://trust.vault-it.co/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n',
++  trust: TRUST_LIVE ? 'User-agent: *\nAllow: /\n\nSitemap: https://trust.vaultit.co/sitemap.xml\n' : 'User-agent: *\nDisallow: /\n',
    // AI crawlers named so a later blanket rule cannot shut them out by accident (docs/SEO_GEO_STRATEGY.md, section 3)
    landing: 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://vault-it.co/sitemap.xml\n' };
  // the public pages worth indexing on vault-it.co (the pitch decks, the card and the sign-up follow-on pages are left out)
@@ -142,7 +142,7 @@ index 35914697..1eb18456 100644
    }
    fs.writeFileSync(path.join(dir, 'robots.txt'), ROBOTS[site]);
    if (site === 'landing') fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + SITEMAP.map((u) => '  <url><loc>https://vault-it.co' + u + '</loc></url>\n').join('') + '</urlset>\n');
-+  if (site === 'trust' && TRUST_LIVE) fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://trust.vault-it.co/</loc></url>\n  <url><loc>https://trust.vault-it.co/subprocessors</loc></url>\n</urlset>\n');
++  if (site === 'trust' && TRUST_LIVE) fs.writeFileSync(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://trust.vaultit.co/</loc></url>\n  <url><loc>https://trust.vaultit.co/subprocessors</loc></url>\n</urlset>\n');
    fs.writeFileSync(path.join(dir, '404.html'), '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not found · Vault-It</title><body style="margin:0;background:#04090f;color:#9bb0bd;font:16px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center"><div><div style="font-size:2rem;color:#44c0b9;margin-bottom:8px">404</div>That page does not exist. <a style="color:#44c0b9" href="/">Back to Vault-It</a></div>');
  }
  function gitOut(args) { try { return cp.execSync('git ' + args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch (e) { return ''; } }
@@ -153,7 +153,7 @@ index 35914697..1eb18456 100644
 -console.log('dist/app:     ' + list('app') + '\ndist/landing: ' + list('landing'));
 +console.log('dist/app:     ' + list('app') + '\ndist/landing: ' + list('landing') + '\ndist/trust:   ' + list('trust'));
 diff --git a/worker/index.mjs b/worker/index.mjs
-index e7d8d286..0c290ead 100644
+index e7d8d286..bd7db78b 100644
 --- a/worker/index.mjs
 +++ b/worker/index.mjs
 @@ -3,14 +3,15 @@
@@ -161,7 +161,7 @@ index e7d8d286..0c290ead 100644
  // headers and refuses anything but GET/HEAD. Nothing here reads cookies, bodies or user data.
  
 -export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co' };
-+export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', trust: 'trust.vault-it.co' };
++export const HOSTS = { app: 'app.vault-it.co', root: 'vault-it.co', www: 'www.vault-it.co', trust: 'trust.vaultit.co' };
  
 -// Which kind of host is this? 'www' | 'root' | 'app' | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
 +// Which kind of host is this? 'www' | 'root' | 'app' | 'trust' | 'preview' (Cloudflare's workers.dev links, localhost) | null (anything else).
@@ -178,7 +178,7 @@ index e7d8d286..0c290ead 100644
    // code as ?trial=<code> (trialTarget); the app remembers it and the server decides (migration 017). On a preview host, the app on the same host.
    if ((kind === 'root' || kind === 'preview') && /^\/(landing\/)?trial\/?$/.test(pathname)) return { trial: true, site: kind === 'root' ? 'app' : 'preview' };
  
-+  // vault-it.co/trust (owner, 6 Dec 2026): the Trust Center lives on trust.vault-it.co, so the old path hands over to it. Previews serve it under /trust/.
++  // vault-it.co/trust (owner, 6 Dec 2026): the Trust Center lives on trust.vaultit.co, so the old path hands over to it. Previews serve it under /trust/.
 +  if (kind === 'root' && /^\/trust(\/.*)?$/.test(pathname)) return { trustRedirect: pathname.replace(/^\/trust/, '') };
 +
    let site, rest = pathname;
@@ -206,7 +206,7 @@ index e7d8d286..0c290ead 100644
      if (r.demo) return withHeaders(Response.redirect((r.site === 'app' ? 'https://' + HOSTS.app : url.origin) + r.demo, 302), { prod: true });   // 302: never cached by the browser, so the target can change
      if (r.notFound) return withHeaders(new Response('Not found', { status: 404 }), { prod: true });
 diff --git a/wrangler.jsonc b/wrangler.jsonc
-index d1a0d7ce..f9023d3c 100644
+index d1a0d7ce..12b2adc5 100644
 --- a/wrangler.jsonc
 +++ b/wrangler.jsonc
 @@ -20,6 +20,7 @@
@@ -215,6 +215,6 @@ index d1a0d7ce..f9023d3c 100644
      { "pattern": "vault-it.co", "custom_domain": true },
 -    { "pattern": "www.vault-it.co", "custom_domain": true }
 +    { "pattern": "www.vault-it.co", "custom_domain": true },
-+    { "pattern": "trust.vault-it.co", "custom_domain": true }
++    { "pattern": "trust.vaultit.co", "custom_domain": true }
    ]
  }

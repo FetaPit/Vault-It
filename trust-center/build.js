@@ -12,7 +12,7 @@ const LIVE = process.argv.includes('--live') || fs.existsSync(path.join(__dirnam
 const OUT = path.join(__dirname, 'dist');
 const REVIEWED = '6 December 2026';
 const PRIVACY_DATE = '29 November 2026', TERMS_DATE = '13 November 2026';
-const BASE = 'https://trust.vault-it.co';
+const BASE = 'https://trust.vaultit.co';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -132,7 +132,7 @@ function frame({ file, title, desc, body }) {
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
   <div class="brand"><a class="wm" href="https://vault-it.co" aria-label="Vault-It home">Vault<i class="dot"></i><b>It</b></a><span class="tag">Trust Center</span></div>
-  <div class="tools"><button class="tgl" id="theme" type="button" aria-label="Switch to Daylight theme">Daylight</button><a class="btn hide-s" href="https://app.vault-it.co/?utm_source=trust.vault-it.co&amp;utm_medium=website&amp;utm_campaign=trial&amp;utm_content=trust">Start 30 days free</a></div>
+  <div class="tools"><button class="tgl" id="theme" type="button" aria-label="Switch to Daylight theme">Daylight</button><a class="btn hide-s" href="https://app.vault-it.co/?utm_source=trust.vaultit.co&amp;utm_medium=website&amp;utm_campaign=trial&amp;utm_content=trust">Start 30 days free</a></div>
 </div></header>
 <div class="printhead wrap"><span class="wm">Vault<i class="dot"></i><b>It</b></span> <strong>Trust Center</strong> · ${LIVE ? 'Final' : 'Draft'} · reviewed ${REVIEWED}
   <p>Vault-It Ltd, company number 17616791. Not regulated by the FCA. Not financial advice. ${BASE.replace('https://', '')}</p></div>
@@ -216,7 +216,7 @@ const INDEX = `
     <h3>In transit and in the browser</h3>
     <ul>
       <li>HTTPS only. Plain web addresses are redirected, and browsers are told to insist on HTTPS (HSTS).</li>
-      <li>A Content Security Policy is enforced on vault-it.co, app.vault-it.co and trust.vault-it.co: the browser refuses any script, connection, image, font or frame from a host we have not listed, and those pages cannot be shown inside another website. The older GitHub Pages address cannot send these headers.</li>
+      <li>A Content Security Policy is enforced on vault-it.co, app.vault-it.co and trust.vaultit.co: the browser refuses any script, connection, image, font or frame from a host we have not listed, and those pages cannot be shown inside another website. The older GitHub Pages address cannot send these headers.</li>
       <li>An automated test fails if the app talks to an outside host that the privacy notice does not name.</li>
       <li>The code that serves our pages keeps no log of request addresses or visitor IPs. Cloudflare, which hosts it, still sees your IP address, as the privacy notice says.</li>
     </ul>
