@@ -33,11 +33,13 @@ function _viEmptiedSent(keys) { var l = _viEmptiedList(), n = l.filter(function 
 _viEmptiedList().forEach(function (k) { _emptiedByUser[k] = true; });
 // Fingerprints of the built-in sample (demo) data. If it ever ends up outside demo mode (e.g. a stale device) it counts as "nothing here",
 // so it can neither upload over the account's real figures nor win when the account's data is pulled down.
+// 7 Dec 2026 rich sample: a Lifetime ISA log of four deposits (£5,000 x3 then £3,500, 1 May 2023 to 1 Jun 2026) and the Moneybox account
+function _viRichHouse(o) { return !!(o && o.depAcct && o.depAcct.name === 'Moneybox Lifetime ISA' && o.deposits && o.deposits.length >= 4 && o.deposits[0].date === '01/05/2023' && o.deposits[0].amount === 5000 && o.deposits[1].amount === 5000 && o.deposits[2].amount === 5000); }   // a welcome pot may sit on top of the four
 function _isDemoSample(key, o) {
   try {
     if (key === 'pos_debt1') return (o.debts || []).some(function(d) { return d && d.name === 'Student Loan Plan 2' && +d.original === 38000; });
     if (key === 'pos_house') return !!(o.deposits && o.deposits[0] && o.deposits[0].amt === 5000 && o.saved === 22500);
-    if (key === 'ht3') return !!(o.deposits && o.deposits.length >= 6 && ((o.deposits[0].amount === 5000 && o.deposits[1].amount === 4500 && o.deposits[2].amount === 3500) || (o.deposits[0].amount === 3000 && o.deposits[1].amount === 2500 && o.deposits[2].amount === 2800 && +o.saved === 18500)));
+    if (key === 'ht3') return !!(o.deposits && o.deposits.length >= 6 && ((o.deposits[0].amount === 5000 && o.deposits[1].amount === 4500 && o.deposits[2].amount === 3500) || (o.deposits[0].amount === 3000 && o.deposits[1].amount === 2500 && o.deposits[2].amount === 2800 && +o.saved === 18500))) || _viRichHouse(o);
     if (key === 'pos_al1') return (o.crypto || []).some(function(c) { return c && c.sym === 'ETH' && (+c.amount === 1.4 || +c.qty === 1.4); }) && (o.crypto || []).some(function(c) { return c && c.sym === 'BTC' && (+c.amount === 0.05 || +c.qty === 0.05); });
     if (key === 'pos_biz1') return (o.leads || []).some(function(l) { return l && l.name === 'Nova Retail'; });
   } catch (e) {}
@@ -68,17 +70,20 @@ var VI_SAMPLE_ROWS = {
   pos_ov1: [['income', 'name', 'amount', [['Salary (£57k)', 3635, 1], ['Freelance consulting', 1200, 2]]],
     ['expenses', 'name', 'amount', [['Rent', 1150, 3], ['Groceries', 340, 4], ['Transport', 160, 5], ['Utilities & bills', 170, 6], ['Phone & internet', 48, 7],
       ['Insurance', 55, 8], ['Subscriptions', 58, 9], ['Gym & health', 42, 10], ['Eating out', 120, 11], ['Entertainment', 90, 12], ['Holidays', 180, 13],
-      ['Gifts & giving', 80, 14], ['House deposit', 550, 15], ['ISA / investments', 350, 16], ['Pension (extra)', 150, 17], ['Emergency fund', 200, 18], ['Savings', 250, 19]]]],
-  pos_al1: [['cashAccounts', 'name', 'balance', [['Marcus Savings (emergency fund)', 4800, 1], ['Current Account', 2100, 2]]],
-    ['otherAssets', 'name', 'value', [['Car · Honda Civic', 9500, 5]]], ['liabilities', 'name', 'value', [['Car Finance', 4200, 6]]],
-    ['stocks', 'sym', 'units', [['VUSA.L', 120, 1], ['VWRL.L', 60, 2]]]],
-  pos_debt1: [['debts', 'name', 'original', [['Student Loan Plan 2', 38000, 1], ['Barclaycard', 3200, 2]]]],
+      ['Gifts & giving', 80, 14], ['House deposit', 550, 15], ['House deposit (Lifetime ISA)', 333, 15], ['ISA / investments', 350, 16], ['Pension (extra)', 150, 17], ['Emergency fund', 200, 18], ['Savings', 250, 19], ['Savings', 467, 19]]]],
+  pos_al1: [['cashAccounts', 'name', 'balance', [['Marcus Savings (emergency fund)', 4800, 1], ['Current Account', 2100, 2], ['NS&I Premium Bonds', 2500, 3]]],
+    ['otherAssets', 'name', 'value', [['Car · Honda Civic', 9500, 5], ['Fender Stratocaster', 850, 21], ['LEGO Millennium Falcon (sealed)', 780, 22], ['Mid-century lounge chair', 420, 23],
+      ['Rega Planar turntable', 480, 24], ['Brompton bike', 900, 25], ['Mirrorless camera', 540, 26]]],
+    ['liabilities', 'name', 'value', [['Car Finance', 4200, 6], ['Sofa (bought on finance)', 1100, 7], ['Smartphone and contract', 600, 8]]],
+    ['stocks', 'sym', 'units', [['VUSA.L', 120, 1], ['VWRL.L', 60, 2], ['VUKE.L', 150, 3], ['VWRP.L', 50, 4]]]],
+  pos_debt1: [['debts', 'name', 'original', [['Student Loan Plan 2', 38000, 1], ['Barclaycard', 3200, 2], ['Santander Personal Loan', 6000, 3], ['Sofa finance (0% interest-free)', 1800, 4]]]],
   pos_biz1: [['clients', 'name', 'monthly', [['Northgate Health', 700], ['Fernbrook Studio', 500]]],
     ['leads', 'name', 'value', [['Nova Retail', 900], ['Harbour & Co', 600], ['Lumen Fintech', 1200]]],
     ['streams', 'name', 'monthly', [['Consulting day rate', 1200]]],
     ['incomeStreams', 'name', 'monthlyIncome', [['Product consulting', 1200], ['Templates shop', 85]]]]
 };
 // the sample's seven House Builder deposits (date, amount): a welcome pot or the user's own deposits on top of them stay
+var VI_SAMPLE_DEPOSITS_RICH = [['01/05/2023', 5000], ['01/05/2024', 5000], ['01/05/2025', 5000], ['01/06/2026', 3500]];
 var VI_SAMPLE_DEPOSITS = [['01/04/2026', 3000], ['01/05/2026', 2500], ['01/06/2026', 2800], ['01/07/2026', 2600], ['01/08/2026', 2400], ['01/09/2026', 2700], ['01/10/2026', 2500]];
 function _viSame(a, b) { return Math.abs((+a || 0) - b) < 1e-9; }   // figures compared with a tolerance, never ===
 // the area without the sample's rows, or null when it does not hold the sample
@@ -103,14 +108,20 @@ function _viSampleStrip(key, o) {
     });
     if (VI_SAMPLE_DEPOSITS.length - left.length >= 5) {   // five or more of the seven: this is the sample's log
       c.deposits = keep; c.saved = Math.max(0, Math.round(((+c.saved || 0) - took) * 100) / 100); n += 2;
+    } else if (_viRichHouse(o)) {   // the rich sample: all four deposits, its Lifetime ISA account and its tracker figures
+      var rl = VI_SAMPLE_DEPOSITS_RICH.slice(), rt = 0;
+      c.deposits = c.deposits.filter(function (d) { var i = d ? rl.findIndex(function (x) { return d.date === x[0] && _viSame(d.amount, x[1]) && !d.acct; }) : -1; if (i < 0) return true; rt += rl[i][1]; rl.splice(i, 1); return false; });
+      c.saved = Math.max(0, Math.round(((+c.saved || 0) - rt) * 100) / 100); delete c.depAcct; delete c.lisa; n += 2;
     }
   }
   if ((key === 'ht3' || key === 'pos_house') && fp && n < 2) { c.saved = 0; c.deposits = []; n += 2; }   // an older sample: all of it is the sample's
   if (!(n >= 2 || fp)) return null;
-  if (key === 'pos_ov1' && Array.isArray(c.snapshots)) c.snapshots = c.snapshots.filter(function (sn) { return !(sn && _viSame(sn.liab, 4200) && _viSame(sn.income, 4835)); });   // the sample's made-up history
+  if (key === 'pos_ov1' && Array.isArray(c.snapshots)) c.snapshots = c.snapshots.filter(function (sn) { return !(sn && _viSame(sn.income, 4835) && (_viSame(sn.liab, 4200) || (sn.liab >= 4400 && sn.liab <= 5240 && (sn.liab - 4400) % 120 === 0))); });   // the sample's made-up history
   if (key === 'pos_al1') {
     (c.crypto || []).forEach(function (x) { if (x && ((x.sym === 'ETH' && (_viSame(x.amount, 1.4) || _viSame(x.qty, 1.4))) || (x.sym === 'BTC' && (_viSame(x.amount, 0.05) || _viSame(x.qty, 0.05))))) { x.amount = 0; if ('qty' in x) x.qty = 0; } });   // back to the empty default rows
     if (c.metals && _viSame(c.metals.gold, 1.5) && _viSame(c.metals.silver, 10)) { c.metals.gold = 0; c.metals.silver = 0; }
+    if (c.metals && _viSame(c.metals.gold, 2) && _viSame(c.metals.silver, 40) && _viSame(c.metals.platinum, 0.5)) { c.metals.gold = 0; c.metals.silver = 0; c.metals.platinum = 0; }   // the rich sample's metals
+    if (Array.isArray(c.stockPies)) c.stockPies = c.stockPies.filter(function (q) { return !(q && q.id === 2 && q.name === 'Workplace pension (SIPP)'); });
   }
   return c;
 }
