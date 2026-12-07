@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path'), http = require('http'), cp = r
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
 const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require('os').tmpdir(), 'vaultit-pitch-alt-'));
 const SRC = path.join(ROOT, 'site/pitch-eligent/alternate.html');
-const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision', 'market', 'model', 'start', 'traction', 'competition', 'advantage', 'timeline', 'ask', 'close'];
+const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision', 'market', 'model', 'start', 'traction', 'competition', 'advantage', 'timeline', 'buys', 'ask', 'close'];
 (async () => {
   cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
   const L = (f) => path.join(DIST, 'landing', f);
@@ -31,8 +31,8 @@ const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision
   const open = async (w, h, p_) => { const ctx = await b.newContext({ viewport: { width: w, height: h } }); const page = await ctx.newPage(); page.errs = []; page.on('pageerror', (e) => page.errs.push(e.message)); await page.goto(BASE + (p_ || '/pitch-Alternate'), { waitUntil: 'load' }); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400); return page; };
   let p = await open(1280, 800);
   const ids = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => s.id));
-  ok(JSON.stringify(ids) === JSON.stringify(IDS), 'sixteen slides in order: ' + ids.join(', '));
-  ok((await p.locator('.foot', { hasText: 'NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.' }).count()) === 16, 'the FCA line is on every slide');
+  ok(JSON.stringify(ids) === JSON.stringify(IDS), 'seventeen slides in order: ' + ids.join(', '));
+  ok((await p.locator('.foot', { hasText: 'NOT REGULATED BY THE FCA. NOT FINANCIAL ADVICE.' }).count()) === 17, 'the FCA line is on every slide');
   const small = await p.evaluate(() => { const o = []; document.querySelectorAll('section *').forEach((e) => { if (e.closest('.foot') || e.closest('svg')) return; if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 27.9) o.push(e.textContent.slice(0, 30)); }); return o; });
   ok(small.length === 0, 'nothing under 28 px on the slide canvas ' + small.slice(0, 3).join('|'));
   const over = await p.evaluate(() => { const o = []; document.querySelectorAll('.frame').forEach((f) => { const s = f.querySelector('section'), sr = s.getBoundingClientRect(), k = sr.width / 1920; s.querySelectorAll('*').forEach((e) => { if (e.closest('.foot') || e.tagName === 'VIDEO' || e.closest('.demo') || e.closest('.screen')) return; const r = e.getBoundingClientRect(); if (r.height && (r.bottom > sr.bottom - 80 * k || r.right > sr.right + 1)) o.push(s.id + ':' + e.tagName); }); }); return o.filter((x) => !/^cover:DIV$/.test(x)); });
@@ -46,9 +46,9 @@ const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision
   const text = await p.evaluate(() => document.body.innerText);
   for (const f of ['£150,000', '£100,000', '£16,874', 'Aug 2035', 'Aug 2034', '8.4m', '2.7m', '£5.99', '£118,270', '£429,814', '£149,822', 'To be confirmed', '22 Feb 2027', 'two customers on paid plans', 'nobody charged', 'MVP v0.96 live', 'ISO 27001 audit-ready target']) ok(text.toLowerCase().includes(f.toLowerCase()), 'carries ' + f);
   ok(/15\s*accounts/.test(text) && />15</.test(html) && />11</.test(html) && /8 confirmed/.test(text) && /COUNTED 7 DEC 2026/i.test(text) && /Forecast being re-run for this raise/.test(text) && /equity to be negotiated, when funded/.test(text) && !/36-month/.test(text), 'counts 15, 11, 11 (8 confirmed), dated 7 Dec; forecast and hire reworded');
-  ok(/Cobble Accountants/.test(text) && text.replace(/\s+/g, ' ').includes('Raising £150,000 in ordinary shares under SEIS, with a minimum of £100,000 to proceed. Closing March 2027, subject to SEIS advance assurance. Valuation and equity to be agreed. Not an offer of shares.') && !/250,000|lead investor|seed round|pre-sale|32 months|Bowser|Matt/i.test(text) && /advance assurance/.test(text) && /17616791/.test(text) && /No terms are agreed yet/.test(text), 'the approved ask wording is there');
+  ok(/Cobble Accountants/.test(text) && text.replace(/\s+/g, ' ').includes('Raising £250,000 in ordinary shares under SEIS in two parts: £150,000 lead investment at first close and £100,000 from a second investor, with a minimum of £100,000 to proceed. Closing March 2027, subject to SEIS advance assurance. Valuation and equity to be agreed with the lead investor. Not an offer of shares.') && !/seed round|pre-sale|32 months|Bowser|Matt/i.test(text) && /advance assurance/.test(text) && /17616791/.test(text) && /No terms are agreed yet/.test(text), 'the approved ask wording is there');
   { const rows = await p.evaluate(() => [...document.querySelectorAll('#ask .fund')].map((r) => r.innerText.replace(/\s+/g, ' ').trim())); const n = (r) => r.match(/£[\d,]+/g).map((x) => +x.replace(/[£,]/g, '')); const body = rows.filter((r) => !/^ILLUSTRATIVE/.test(r) && !/^Total/.test(r)); const sum = (i) => body.reduce((q, r) => q + n(r)[i], 0);
-    ok(body.length === 7 && sum(0) === 100000 && sum(1) === 150000 && /Runway reserve £10,000 £23,000/.test(rows.join(' | ')) && /FCA pathway and partner readiness £8,000 £15,000/.test(rows.join(' | ')) && !/salar|people|chief engineer/i.test(rows.join(' | ')), 'use of funds adds up in both columns: ' + rows.join(' | ')); }
+    ok(body.length === 7 && sum(0) === 100000 && sum(1) === 150000 && sum(2) === 250000 && /Runway reserve £10,000 £23,000/.test(rows.join(' | ')) && /FCA pathway and partner readiness £8,000 £15,000/.test(rows.join(' | ')) && !/salar|people|chief engineer/i.test(rows.join(' | ')), 'use of funds adds up in both columns: ' + rows.join(' | ')); }
   ok(/<a class="li" href="https:\/\/www\.linkedin\.com\/in\/ptlivedesign\/" rel="noopener" aria-label="Pete Thickett on LinkedIn">/.test(html) && /<span class="pr">www\.linkedin\.com\/in\/ptlivedesign<\/span>/.test(html), 'the founder has a LinkedIn icon link, with the full address printed in the PDF');
   ok(!/Oct 2027|ISO 27001 certification|at least 32/i.test(text), 'no stale ISO date or "at least 32"');
   ok(await p.evaluate(() => !!document.querySelector('a[download][href$="Vault-It-alternate-deck-Dec-2026.pdf"]')), 'the PDF download link is there');
@@ -57,6 +57,9 @@ const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision
   const ph = await p.evaluate(() => ({ w: document.querySelector('#cover').offsetWidth, s: document.documentElement.scrollWidth, iw: innerWidth }));
   ok(ph.w === 1920 && ph.s <= ph.iw, 'phone: same 1920 canvas scaled, no sideways scroll');
   ok(await p.locator('.rot').isVisible(), 'phone: the turn-your-phone hint shows');
+  { await p.click('#present'); await p.waitForTimeout(200); const r1 = await p.evaluate(() => ({ cur: document.querySelectorAll('.frame.cur').length, n: document.getElementById('pm-n').textContent, sx: document.documentElement.scrollWidth <= innerWidth }));
+    await p.keyboard.press('ArrowRight'); const n2 = await p.evaluate(() => document.getElementById('pm-n').textContent); await p.keyboard.press('Escape'); const gone = await p.evaluate(() => !document.body.classList.contains('pm'));
+    ok(r1.cur === 1 && /^1 \/ 17$/.test(r1.n) && n2 === '2 / 17' && r1.sx && gone, 'Present button: one slide at a time, next with the arrow key, Esc closes, no sideways scroll at 390 px: ' + JSON.stringify(r1) + ' ' + n2); }
   ok(misses.filter((m) => !/favicon/.test(m)).length === 0, 'no missing files ' + misses.join(','));
   await b.close(); srv.close();
   console.log(fails ? 'FAILURES ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);

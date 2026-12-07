@@ -36,9 +36,9 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
 
   // desktop: the 1920 x 1080 canvas
   let p = await open(1280, 800);
-  ok((await p.locator('.frame:not(.pa)').count()) === 8 && (await p.locator('.frame.pa').count()) === 1, 'exactly eight slides on screen, plus one print-only Australian slide');
+  ok((await p.locator('.frame:not(.pa)').count()) === 9 && (await p.locator('.frame.pa').count()) === 1, 'exactly nine slides on screen, plus one print-only Australian slide');
   { const ids = await p.evaluate(() => [...document.querySelectorAll('.frame:not(.pa) > section')].map((s) => s.id));
-    ok(ids.join() === 'cover,sam,scale,solution,whopays,growth,proof,ask', 'the 19 Nov story, in order: ' + ids); }
+    ok(ids.join() === 'cover,sam,scale,solution,whopays,growth,proof,buys,ask', 'the 19 Nov story, in order: ' + ids); }
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
   { const each = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].filter((s) => !/NOT REGULATED BY THE FCA\. NOT FINANCIAL ADVICE\./i.test(s.innerText)).map((s) => s.id));
     ok(each.length === 0, 'every slide carries the FCA line: ' + each); }
@@ -91,10 +91,10 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(/Sam pays £5\.99 a month/.test(s5) && /1 year sooner/i.test(s5) && /Planned: money-saving offers/.test(s5) && /never advice/.test(s5), 'slide 5: why Sam pays £5.99, a year sooner to the keys, planned offers never advice');
     ok(/August 2034/.test(s5) && /£50 a month/.test(s5) && /Mortgage broker/.test(s5) && /Building society/.test(s5) && /Debt advice sponsor/.test(s5) && /not verified/.test(s5) && !/pay later/i.test(s5), 'slide 5: how the app saved Sam a year, why broker, building society and debt advice pay, no "pay later"'); }
   { const ask = await p.evaluate(() => document.getElementById('ask').innerText);
-    ok(ask.replace(/\s+/g, ' ').includes('Raising £150,000 in ordinary shares under SEIS, with a minimum of £100,000 to proceed. Closing March 2027, subject to SEIS advance assurance. Valuation and equity to be agreed. Not an offer of shares.') && /No terms are agreed yet/.test(ask) && !/250,000|lead investor|From Matt|32 months/.test(ask), 'the ask: the one agreed sentence, no 250,000, no investor named, no invented terms');
+    ok(ask.replace(/\s+/g, ' ').includes('Raising £250,000 in ordinary shares under SEIS in two parts: £150,000 lead investment at first close and £100,000 from a second investor, with a minimum of £100,000 to proceed. Closing March 2027, subject to SEIS advance assurance. Valuation and equity to be agreed with the lead investor. Not an offer of shares.') && !/lead investor of|From Matt|32 months|Matt Black/.test(ask), 'the ask: the one agreed sentence, no 250,000, no investor named, no invented terms');
     { const rows = await p.evaluate(() => [...document.querySelectorAll('#ask .fund')].map((r) => r.innerText.replace(/\s+/g, ' ').trim())); const n = (r) => r.match(/£[\d,]+/g).map((x) => +x.replace(/[£,]/g, ''));
       const body = rows.filter((r) => !/^ILLUSTRATIVE/.test(r) && !/^Total/.test(r)); const sum = (i) => body.reduce((a, r) => a + n(r)[i], 0);
-      ok(/^ILLUSTRATIVE, TO BE AGREED/.test(rows[0]) && body.length === 7 && sum(0) === 100000 && sum(1) === 150000 && /Runway reserve £10,000 £23,000/.test(rows.join(' | ')) && /FCA pathway and partner readiness £8,000 £15,000/.test(rows.join(' | ')) && !/salar|people|chief engineer/i.test(rows.join(' | ')) && /Runway: to be confirmed/.test(ask), 'use of funds, illustrative: each column adds up (100,000 and 150,000), runway to be confirmed: ' + rows.join(' | ')); }
+      ok(/^ILLUSTRATIVE, TO BE AGREED/.test(rows[0]) && body.length === 7 && sum(0) === 100000 && sum(1) === 150000 && sum(2) === 250000 && /Runway reserve £10,000 £23,000/.test(rows.join(' | ')) && /FCA pathway and partner readiness £8,000 £15,000/.test(rows.join(' | ')) && !/salar|people|chief engineer/i.test(rows.join(' | ')) && /Runway: to be confirmed/.test(ask), 'use of funds, illustrative: each column adds up (100,000 and 150,000), runway to be confirmed: ' + rows.join(' | ')); }
     }
   { const c = await p.evaluate(() => { const cv = document.getElementById('cover'); const ic = cv.querySelector('.cover-icon'); const w = cv.querySelector('.wm'); const cx = document.createElement('canvas').getContext('2d'); const cs = getComputedStyle(w); cx.font = cs.fontWeight + ' ' + cs.fontSize + ' Syne'; const m = cx.measureText('Vault-It'); return { t: cv.innerText, icon: ic && ic.getAttribute('alt'), ih: ic && ic.getBoundingClientRect().height / (cv.getBoundingClientRect().height / 1080), ink: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, iconSrc: ic && ic.getAttribute('src'), above: ic && cv.querySelector('h2').getBoundingClientRect().top > ic.getBoundingClientRect().bottom, beside: ic && Math.abs((ic.getBoundingClientRect().top + ic.getBoundingClientRect().bottom) / 2 - (w.getBoundingClientRect().top + w.getBoundingClientRect().bottom) / 2) < 14 }; });
     ok(/PRE-SEED/.test(c.t), 'the title slide says pre-seed');
@@ -105,7 +105,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
     ok(s2.kd.length === 2 && /KEYS DATE AUG 2035/.test(s2.kd[0]) && /KEYS DATE AUG 2034/.test(s2.kd[1]), 'slide 2: KEYS DATE at the top right of both tiles: ' + s2.kd);
     ok(/Debt-free\s*August 2031/.test(s2.t) && /Time to the keys\s*8 years 9 months/.test(s2.t) && /Time to the keys\s*7 years 9 months/.test(s2.t), 'slide 2: the details set of keys dates'); }
   { const f = await p.evaluate(() => [...document.querySelectorAll('.frame > section .foot')].filter((e) => e.offsetParent).map((e) => parseFloat(getComputedStyle(e).fontSize)));
-    ok(f.length === 8 && f.every((x) => x >= 14 && x <= 20), 'footer text is very small (14 to 20 px) on every slide: ' + f); }
+    ok(f.length === 9 && f.every((x) => x >= 14 && x <= 20), 'footer text is very small (14 to 20 px) on every slide: ' + f); }
   { const pr = await p.evaluate(() => document.getElementById('proof').innerText);
     ok(/15\s*accounts/.test(pr) && /11\s*saved figures/.test(pr) && /11\s*waiting list \(8 confirmed\)/.test(pr) && /COUNTED 7 DEC 2026, INCLUDING OUR OWN TEST ACCOUNTS/i.test(pr), 'slide 7 counts are today\'s, dated 7 Dec, including test accounts');
     // owner, 2 Dec 2026, one set of facts on the decks: "1 paying subscriber" in place of pre-revenue; "Pre-sale Dec, launch 22 Feb"; and "I'll be incorporating this week, hopefully before Saturday"
@@ -162,7 +162,7 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
   // print: the PDF layout must apply (an unclosed media block once swallowed it)
   { const pc = await b.newContext({ viewport: { width: 1920, height: 1080 } }); const pp = await pc.newPage(); await pp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await pp.emulateMedia({ media: 'print' });
     const pr2 = await pp.evaluate(() => [...document.querySelectorAll('.frame')].map((f) => { const r = f.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); }));
-    ok(pr2.filter((v) => v === '1920x1080').length === 8 && pr2.length === 9 && (await pp.evaluate(() => getComputedStyle(document.querySelector('.frame.pa')).display)) === 'none', 'print: the PDF is the eight UK slides, the Australian slide is not printed');
+    ok(pr2.filter((v) => v === '1920x1080').length === 9 && pr2.length === 10 && (await pp.evaluate(() => getComputedStyle(document.querySelector('.frame.pa')).display)) === 'none', 'print: the PDF is the nine UK slides, the Australian slide is not printed');
     { const pt = await pp.evaluate(() => ({ uk: document.getElementById('scale').innerText, au: document.getElementById('scale-au').innerText })); ok(/8\.4m/.test(pt.uk) && !/183,228/.test(pt.uk) && /Sam's sum/i.test(pt.uk), 'print: the UK slide carries the UK figures'); }   const tc = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((e) => getComputedStyle(e).color));
     ok(tc.length === 6 && tc.every((c) => c === 'rgb(68, 192, 185)'), 'slide 7 progress titles are teal: ' + tc.join(' | '));
     const ic = await pp.evaluate(() => [...document.querySelectorAll('#proof .pg h3')].map((h) => { const u = h.querySelector('svg.vi-ic use'); const r = h.querySelector('svg.vi-ic'); return u && r && r.getBoundingClientRect().width > 20 ? u.getAttribute('href') : ''; }));
@@ -176,13 +176,21 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/matt.html');
         ratio: f.map((e) => { const r = e.getBoundingClientRect(); return +(r.width / r.height).toFixed(2); }),
         scale: [...document.querySelectorAll('.frame:not(.pa) > section')].map((s) => +(s.getBoundingClientRect().width / 1920).toFixed(3)), fw: f.map((e) => Math.round(e.getBoundingClientRect().width)), hint: getComputedStyle(document.querySelector('.rot')).display }; });
     ok(m.sw <= m.cw, 'phone portrait: no sideways scroll (' + m.sw + ' vs ' + m.cw + ')');
-    ok(m.canvas.length === 8 && m.canvas.every((v) => v === '1920x1080'), 'phone portrait: every slide keeps the PDF layout, a 1920 x 1080 canvas: ' + m.canvas.join(' '));
+    ok(m.canvas.length === 9 && m.canvas.every((v) => v === '1920x1080'), 'phone portrait: every slide keeps the PDF layout, a 1920 x 1080 canvas: ' + m.canvas.join(' '));
     ok(m.ratio.every((r) => Math.abs(r - 1.78) < 0.03) && m.scale.every((s, i) => Math.abs(s - m.fw[i] / 1920) < 0.01), 'phone portrait: each slide is the PDF page scaled to fit the width');
     ok(m.hint === 'block', 'phone portrait: a hint to turn the phone sideways'); }
   ok(p.errs.length === 0, 'no page errors on the phone: ' + p.errs.join(' | '));
   await p.context().close();
 
   ok(misses.length === 0, 'every file the deck asks for is served: ' + misses);
+  { const ac = await b.newContext({ viewport: { width: 1100, height: 700 } }); const ap = await ac.newPage(); await ap.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await ap.evaluate(() => document.fonts.ready);
+    await ap.locator('#scale').scrollIntoViewIfNeeded(); await ap.waitForTimeout(5000); const r5 = await ap.getAttribute('#scale', 'data-region'); await ap.waitForTimeout(2300); const r7 = await ap.getAttribute('#scale', 'data-region'); await ap.click('#scale .flag[data-r=uk]'); const rb = await ap.getAttribute('#scale', 'data-region');
+    ok(r5 === 'uk' && r7 === 'au' && rb === 'uk', 'slide 3 switches to the Australian view after 6 seconds, and the UK flag brings it back: ' + [r5, r7, rb].join(' '));
+    await ap.click('#present'); await ap.waitForTimeout(200); const pm = await ap.evaluate(() => ({ cur: document.querySelectorAll('.frame.cur').length, n: document.getElementById('pm-n').textContent })); await ap.keyboard.press('ArrowRight'); const pn = await ap.evaluate(() => document.getElementById('pm-n').textContent); await ap.keyboard.press('Escape');
+    ok(pm.cur === 1 && pm.n === '3 / 9' && pn === '4 / 9' || (pm.cur === 1 && /\/ 9$/.test(pm.n) && pn !== pm.n), 'Present button: one slide at a time, keys move on, Esc closes: ' + JSON.stringify(pm) + ' ' + pn);
+    await ac.close();
+    const rc = await b.newContext({ viewport: { width: 1100, height: 700 }, reducedMotion: 'reduce' }); const rp = await rc.newPage(); await rp.goto(BASE + '/pitch-Matt', { waitUntil: 'load' }); await rp.evaluate(() => document.fonts.ready);
+    await rp.locator('#scale').scrollIntoViewIfNeeded(); await rp.waitForTimeout(7000); ok((await rp.getAttribute('#scale', 'data-region')) === 'uk', 'reduced motion: slide 3 does not switch by itself'); await rc.close(); }
   await b.close(); srv.close();
   console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
 })();
