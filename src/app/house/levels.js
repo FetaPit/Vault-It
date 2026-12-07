@@ -164,12 +164,21 @@ function hbBadgeToasts(p){
 // net worth, as for a balance typed in Assets. The balance is not stored on the account: the saved total is the balance.
 var HB_DEP_TYPES=[['lisa_cash','Lifetime ISA (cash)'],['lisa_ss','Lifetime ISA (stocks and shares)'],['cash_isa','Cash ISA'],['ss_isa','Stocks and shares ISA'],
   ['savings','Savings account'],['linked','Linked to another account'],['ftb_isa','First Time Buyer ISA (not open yet)']];
-// Lifetime ISA rules, from gov.uk/lifetime-isa ("How it works", "Buying your first home", "Withdrawing your money"), checked 3 Nov 2026:
-//  - you can put in up to £4,000 each tax year; the government adds a 25% bonus on what you put in (up to £1,000 a year)
-//  - for a first home the property must cost £450,000 or less
-//  - taking money out for anything other than a first home, turning 60 or terminal illness costs a 25% withdrawal charge
 // The First Time Buyer ISA has not opened: no rate, bonus or date is shown until gov.uk publishes them (coverage says April 2029, unconfirmed).
-var HB_LISA={limit:4000,bonus:0.25,cap:450000,charge:0.25,src:'gov.uk/lifetime-isa',checked:'2026-11-03'};
+// Lifetime ISA rules: the one sourced constants block (fintech skill 3.1). Read at source on 6 Dec 2026 for the v0.98 Lifetime ISA tracker
+// (GOV.UK Content API): GOV.UK "Lifetime ISA" (gov.uk/lifetime-isa, updated 29 Oct 2026) and "Individual Savings Accounts"
+// (gov.uk/individual-savings-accounts). General information; any rule shown carries this source and date.
+//  - limit 4000:     up to £4,000 each tax year, until you are 50 (gov.uk/lifetime-isa, "Overview")
+//  - bonus 0.25:     the government adds a 25% bonus on what you put in (gov.uk/lifetime-isa, "Overview")
+//  - bonusMax 1000:  the bonus is up to £1,000 a year (gov.uk/lifetime-isa, "Overview"). The app never calculates the bonus:
+//                    the user types the bonus their provider shows (owner, 29 Nov 2026)
+//  - firstMonths 12: a first home bought at least 12 months after the first payment, with a mortgage, through a conveyancer or
+//                    solicitor (gov.uk/lifetime-isa, "Withdrawing money from your Lifetime ISA")
+//  - cap 450000, capCharge 0.20: a property over £450,000 means a 20% withdrawal charge (gov.uk/lifetime-isa, "Withdrawing money from your Lifetime ISA")
+//  - charge 0.25:    any other withdrawal before 60 costs a 25% withdrawal charge (gov.uk/lifetime-isa, "Withdrawing money from your Lifetime ISA")
+//  - the tax year runs 6 April to 5 April (gov.uk/individual-savings-accounts); open from 18 to 39 (gov.uk/lifetime-isa, "Who can open a Lifetime ISA", not used:
+//    no date of birth is asked)
+var HB_LISA={limit:4000,bonus:0.25,bonusMax:1000,cap:450000,capCharge:0.20,charge:0.25,firstMonths:12,src:'GOV.UK, Lifetime ISA (gov.uk/lifetime-isa)',checked:'2026-12-06'};
 var HB_FCA='Guidance, not advice. Not regulated by the FCA. Not financial advice.';
 function hbDepTypeName(t){var r=HB_DEP_TYPES.filter(function(x){return x[0]===t;})[0];return r?r[1]:'Account';}
 function hbDepIsLisa(t){return t==='lisa_cash'||t==='lisa_ss';}
@@ -191,7 +200,7 @@ function hbDepAcctHtml(){
   if(hbDepIsLisa(a.type)){
     var tgt=+state.target||0;
     if(!hbDepNum(a.paidIn))out+='<div class="hb-da-q">Tap Edit to add what you have paid in, in total, since opening.</div>';
-    out+='<div class="hb-da-rules">Lifetime ISA rules (gov.uk): you can pay in up to '+hbGbp0(HB_LISA.limit)+' a tax year and the bonus is 25% of it. For a first home the price must be '+hbGbp0(HB_LISA.cap)+' or less'+(tgt>HB_LISA.cap?' (your target is '+hbGbp0(tgt)+')':'')+'. Taking money out for anything else usually costs a 25% withdrawal charge.</div>';
+    out+='<div class="hb-da-rules">Lifetime ISA rules (GOV.UK, read 6 December 2026): you can pay in up to '+hbGbp0(HB_LISA.limit)+' a tax year and the bonus is 25% of it, up to '+hbGbp0(HB_LISA.bonusMax)+' a year. For a first home costing over '+hbGbp0(HB_LISA.cap)+' a '+Math.round(HB_LISA.capCharge*100)+'% withdrawal charge applies'+(tgt>HB_LISA.cap?' (your target is '+hbGbp0(tgt)+')':'')+'. Taking money out for anything else before 60 costs a 25% withdrawal charge, unless you are terminally ill. Rules can change.</div>';
   }
   return out+'<div class="hb-da-fca">'+HB_FCA+'</div></div>';
 }

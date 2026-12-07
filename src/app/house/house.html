@@ -87,6 +87,19 @@
     </div>
     <div class="panel">
       <div class="card" id="hb-hud"></div>
+      <!-- Lifetime ISA tracker (v0.98 Pro; owner, 30 Nov 2026, pick 2): beside the deposit goal, the user's own figures, rules dated with their GOV.UK source -->
+      <div class="card hb-lisa" id="hb-lisa" style="display:none" aria-labelledby="hb-lisa-title" role="region">
+        <div class="card-lbl" id="hb-lisa-title">Lifetime ISA tracker</div>
+        <p class="hb-ready-intro">Track your Lifetime ISA next to your deposit goal, including the government bonus you have earned and what you have paid in this tax year.</p>
+        <div id="hb-lisa-gate" style="display:none">
+          <div class="pro-gate-overlay hb-ready-gatebox">
+            <div class="pro-gate-title">Lifetime ISA tracker</div>
+            <div class="pro-gate-sub">Part of Pioneer.</div>
+            <button class="pro-gate-btn" onclick="showSettings()">Your plan</button>
+          </div>
+        </div>
+        <div id="hb-lisa-body" aria-live="polite"></div>
+      </div>
       <div class="card hb-plan" id="hb-plan">
         <div class="card-lbl">Your house plan</div>
         <div class="price-edit-row">

@@ -116,7 +116,7 @@ const HDEF = () => { window.H = () => { const w = (achState.wr || {}).h || null,
   ok(r.saved === base.saved && r.per === base.per && r.bricks === base.bricks && r.n === base.n && r.savedTxt === base.savedTxt, 'saved, brick value and bricks laid are identical before and after (' + r.saved + ', ' + r.bricks + ')');
   ok(r.cash === base.cash && Math.abs(r.nw - base.nw) < 0.005, 'Cash and savings and net worth are untouched');
   ok(r.logo && /Moneybox/.test(r.chip) && /3\.5% AER/.test(r.chip), 'the tile shows the bank logo, name and rate (' + r.chip.replace(/\s+/g, ' ').slice(0, 120) + ')');
-  ok(/Paid in since opening: £4,000\b/.test(r.chip) && !/bonus:|Estimated|£1,000\b/.test(r.chip), 'a Lifetime ISA shows the paid in figure as entered, no bonus estimate (v0.96, owner 29 Nov: "you don\'t need to calculate anything")');
+  ok(/Paid in since opening: £4,000\b/.test(r.chip) && !/bonus:|Estimated|£1,000\b(?! a year)/.test(r.chip), 'a Lifetime ISA shows the paid in figure as entered, no bonus estimate; the only £1,000 is the GOV.UK rule "up to £1,000 a year" (v0.98) (v0.96, owner 29 Nov: "you don\'t need to calculate anything")');
   ok(/£4,000/.test(r.chip) && /£450,000/.test(r.chip) && /25% (withdrawal )?charge/i.test(r.chip), 'the Lifetime ISA rules shown: £4,000 a year, £450,000 price cap, 25% withdrawal charge');
 
   // a deposit made with the account set carries a note and the log line shows it

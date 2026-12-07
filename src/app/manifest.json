@@ -347,6 +347,11 @@
    "offset": 1
   },
   {
+   "file": "house/lisa-tracker.js",
+   "anchor": "// LIFETIME ISA TRACKER: v0.98",
+   "offset": 1
+  },
+  {
    "file": "house/mortgage-ready.js",
    "anchor": "// MORTGAGE READY CHECK",
    "offset": 1
