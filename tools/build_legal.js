@@ -19,7 +19,7 @@ function noticeBodies(indexHtml) {
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function page(slug, n, other) {
-  const desc = slug === 'privacy' ? 'How Vault-It, run by PT Live Design, uses your personal data.' : 'The terms for using the Vault-It beta.';
+  const desc = slug === 'privacy' ? 'How Vault-It, run by Vault-It Ltd, uses your personal data.' : 'The terms for using the Vault-It beta.';
   return '<!DOCTYPE html>\n<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">'
     + '<meta name="theme-color" content="#080808"><meta name="description" content="' + esc(desc) + '">'
     + '<script>(function(){try{var t=localStorage.getItem("vi-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)t="light";if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}})();</script>'
@@ -33,7 +33,7 @@ function page(slug, n, other) {
     + '<body><header><div class="bar"><a class="lockup" href="/" aria-label="Vault-It home"><span class="wm">Vault<i class="dot"></i><b>It</b></span></a></div></header>\n'
     + '<main><h1>' + esc(n.title) + '</h1>\n<div class="legal">' + n.body + '</div>\n'
     + '<p class="legal-alt">The same ' + (slug === 'privacy' ? 'notice' : 'terms') + ' can be opened inside the app. See also the <a href="/' + other.slug + '">' + esc(other.title) + '</a>.</p></main>\n'
-    + '<footer><strong class="fca">Not regulated by the FCA. Not financial advice.</strong><br>Vault-It is a product of Vault-It Ltd, registered in England and Wales, company number 17616791. Registered office: 116 Cannon St, Lincoln, LN2 5EF. Currently operated by PT Live Design, A57, 11 St Mary’s Street, Lincoln LN5 7EQ, while the business transfers · '
+    + '<footer><strong class="fca">Not regulated by the FCA. Not financial advice.</strong><br>Vault-It is a product of Vault-It Ltd, registered in England and Wales, company number 17616791. Registered office: 116 Cannon St, Lincoln, LN2 5EF. · '
     + '<a href="mailto:hello@vault-it.co">hello@vault-it.co</a><br><a href="/">Home</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Beta terms</a><br>© 2026 PT Live Design. All rights reserved.</footer>\n'
     + '</body></html>\n';
 }
