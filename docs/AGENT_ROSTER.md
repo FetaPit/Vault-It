@@ -7,7 +7,7 @@ Method for adding or changing agents: `.claude/skills/agent-methodology/SKILL.md
 | Chief of Staff | `.claude/skills/chief-of-staff` | Skill, main session | Opus for planning rounds, Sonnet for daily briefs | all | Captures asks, queues, dispatches, reports in five lines |
 | David (COO) | `.claude/agents/david.md` | Subagent | Opus | read-only | Splits rounds, branches, merge order, CI, release gates |
 | Pedro (creative director) | `.claude/agents/pedro.md` | Subagent | Sonnet, high effort | read-only + shots | Brief from dictation, visual review, nits list |
-| Exec assistant | `.claude/agents/exec-assistant.md` | Subagent | Haiku | read, write drafts | Drafts, summaries, calendar, non-build tasks. Never sends |
+| Exec assistant | `.claude/agents/exec-assistant.md` | Subagent | Sonnet | read, write drafts | Drafts, summaries, calendar, non-build tasks. Never sends |
 | queue-keeper | `.claude/agents/queue-keeper.md` | Subagent | Haiku | read-only | Checks every ask against the queue |
 | scout | `.claude/agents/scout.md` | Subagent | Haiku | read-only | Finds code, returns paths and ranges |
 | grunt | `.claude/agents/grunt.md` | Subagent | Haiku | edit | Exact mechanical edits |
@@ -15,6 +15,13 @@ Method for adding or changing agents: `.claude/skills/agent-methodology/SKILL.md
 | One B | `.claude/agents/one-b.md` | Subagent | Sonnet | run tests | Cross-device and sign-in tests |
 | fintech-dev (fintech software engineer) | `.claude/agents/fintech-dev.md` + skill `.claude/skills/fintech-engineering` | Subagent + standards skill | Opus, high | edit + run tests | Money logic, payments, auth, saved data and Supabase changes: failing test first, stages for rollout-qc. Any session can load the skill alone. Tested 3 Nov in review mode on `debtPayoffMonths` (known answer): found both planted-in-the-wild faults (payment below interest returns the 600-month cap; no rollover of freed minimums) plus string-concatenated extra and unchecked negatives, each with a reproducing input, and spotted the function is unused |
 | rollout-qc | `.claude/agents/rollout-qc.md` | Subagent | Sonnet, high | read-only | Gate: PASS writes the commit marker |
+| Michael (security) | `.claude/agents/michael.md` | Subagent | Opus, high | read-only | Security lead: reviews before every release, triages Aikido, owns the open findings list (proposed onto this branch from `main`) |
+| Cash Money (finance, CFO seat) | `.claude/agents/cash-money.md` | Subagent | Opus, high | per file | Money for Pete's businesses; personal ledger kept apart from company finance (proposed from branch ccr-86267810-h3hele) |
+| compliance-checker | `.claude/agents/compliance-checker.md` | Subagent | Sonnet | read-only | Marketing claims gate: FCA line, ASA/CAP (from release/pioneer-v2) |
+| pr-partnerships | `.claude/agents/pr-partnerships.md` | Subagent | Sonnet | drafts | PR and partnership drafts, tracking (from release/pioneer-v2) |
+| investor-relations | `.claude/agents/investor-relations.md` | Subagent | Sonnet | drafts | Decks and data room against the truth rules (new, proposed) |
+| legal-dpo | `.claude/agents/legal-dpo.md` | Subagent | Sonnet | drafts | Privacy, consumer and subscription compliance prep, not a solicitor (new, proposed) |
+| customer-support | `.claude/agents/customer-support.md` | Subagent | Sonnet | drafts | Support triage and reply drafts (new, proposed) |
 | Builders | per chunk | Cloud session | Sonnet (Opus for 3D, money, hard bugs) | all | One chunk, one branch |
 
 ## Flow of a round
