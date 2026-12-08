@@ -445,7 +445,21 @@ footer .wm{font-size:26px;margin-bottom:10px}
 <main id="top">
 <section class="wrap" id="whatchanged" aria-label="What changed">
   <div class="shipnote">
-    <div class="lbl">Updated 30 November 2026</div>
+    <div class="lbl">Updated 8 December 2026</div>
+    <div class="lbl" style="margin-top:6px">What changed (8 Dec 2026)</div>
+    <p style="color:var(--muted);max-width:70ch">Visual choices since 30 Nov, as shipped in v0.96 and v0.97.</p>
+    <ul class="rules ok">
+      <li><b>Type:</b> no change of face. Chakra Petch stays the headline, title, nav and button face (600 to 700), Chakra Petch Figures the dashboard figures at 18px and up, Syne the wordmark only. New: small labels sit on a 10.5px floor, and tap targets that look small (the red X, the 32px pills, the Overview History, Goals and Snapshots pills) get a 44px hit area with the same look. Dashboard figures carry no glow or text-shadow.</li>
+      <li><b>Night is the default:</b> a new account opens in Night. Saved Daylight is kept, and "Follow my device" is an explicit choice in Settings (owner, 30 Nov).</li>
+      <li><b>Daylight 3D viewports:</b> the 3D stages now follow Daylight. Darker teal grid, warmer sky, a clear horizon, a teal readout box and a darker gold plane stroke. Night is unchanged. See the table under Daylight.</li>
+      <li><b>Daylight pass:</b> every viewport, the tab bar and the category colours were brought into Daylight (30 Nov). Budget colours in Daylight are toned down and more distinct, same hues, Night untouched (1 Dec).</li>
+      <li><b>Icons and locks:</b> the pack lock now replaces the last emoji locks (sign-in PIN steps, Pro overlay, paywall fallback, Pro toast, Level 3 tip, own-design hint). Level pills carry icons, Budget category rows and the cash flow 3D labels carry their category icon. The seven main tab icons are unchanged.</li>
+      <li><b>House Builder:</b> the head reads "Home builder" on a phone with a short Laymora line, and the Level pills sit on one swipe row under 600px. House type sits top right. The still picture takes the darker Daylight grid.</li>
+      <li><b>Tiles and corners:</b> corner strokes on every tile, Wealth inventory and Liabilities tiles in one shape, a round expand button, the red X top right.</li>
+      <li><b>Plan check screen:</b> a large wheel mark, centred layout, a last-here line and 7-day streak dots.</li>
+      <li><b>Pro features (v0.97 and v0.98):</b> Broker pack, Mortgage ready check, Lifetime ISA tracker, What if planner and the Weekly Collectible trading card. They use the existing brand components.</li>
+    </ul>
+    <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
     <h2>What changed (30 Nov 2026)</h2>
     <p style="margin:0;color:var(--muted);font-size:15px">This book now matches what is shipped in the app, the sign-up page and the pitch deck.</p>
     <ul>
@@ -880,6 +894,19 @@ footer .wm{font-size:26px;margin-bottom:10px}
       </div>
     </div>
 
+    <h3 style="margin-top:40px">3D viewports in Daylight</h3>
+    <p style="color:var(--muted);max-width:62ch">Owner, 1 Dec 2026: "too white", darker grid, warmer sky, clear horizons, a teal total box, a darker gold stroke on the bounding plane. Night is unchanged.</p>
+    <div class="card tablewrap"><table>
+      <thead><tr><th>Part</th><th>Daylight value</th></tr></thead>
+      <tbody>
+        <tr><td>Grid</td><td>#0B5F5B, stronger (about .36 to .5 depending on the stage)</td></tr>
+        <tr><td>Sky</td><td>Warmer: top #F7E4B8, orange sun at .3, still light enough for 4.5:1 labels</td></tr>
+        <tr><td>Horizon</td><td>Sand ground #E8D4A0 into teal haze #C5D5CD under a warm gold band #F3D69C</td></tr>
+        <tr><td>Readout box</td><td>Teal #185550 with #F8FBFA ink for cash and metals totals and Net worth tags (Night keeps gold)</td></tr>
+        <tr><td>Bounding plane</td><td>Stroke #8A6414. Pad fill and contact shadow unchanged</td></tr>
+        <tr><td>Where</td><td>Cash and metals, item viewer (Wealth inventory, Liabilities), Net worth in 3D, House Builder and its still picture</td></tr>
+      </tbody></table></div>
+
     <h3 style="margin-top:40px">Contrast, measured</h3>
     <p style="color:var(--muted);max-width:62ch">Ratios are computed live. Text needs 4.5 or more. Icons and large figures need 3 or more.</p>
     <div class="card tablewrap"><table><thead><tr><th>Pair</th><th>Night</th><th>Daylight</th></tr></thead><tbody id="contrastRows"></tbody></table></div>
@@ -894,7 +921,7 @@ footer .wm{font-size:26px;margin-bottom:10px}
         <tr><td>Glow</td><td>Bloom and neon edges</td><td>Soft shadows and hairlines, no bloom</td></tr>
         <tr><td>Texture</td><td>Scanlines</td><td>Blueprint grid</td></tr>
         <tr><td>Panels</td><td>Dark glass, teal hairline</td><td>Paper-tone panel #DAD8D0, hairline, clipped corner as in Night</td></tr>
-        <tr><td>3D house</td><td>Teal hologram on black</td><td>Unchanged: the 3D stage stays Night inside the Daylight page</td></tr>
+        <tr><td>3D viewports</td><td>Teal hologram on black</td><td>Own Daylight look (1 Dec 2026): darker teal grid #0B5F5B, warm sky, clear horizon, teal readout box. See the table below</td></tr>
         <tr><td>Gold</td><td>#E8C56A everywhere</td><td>Ink #60480B for text, #E8C56A kept for fills and the tag</td></tr>
         <tr><td>Icons</td><td>Thin teal lines</td><td>Same drawings in darker ink</td></tr>
         <tr><td>Pulse</td><td>Light breathes</td><td>Ring and shadow breathe, same 2.8s beat</td></tr>
@@ -902,7 +929,7 @@ footer .wm{font-size:26px;margin-bottom:10px}
 
     <div class="grid2" style="margin-top:20px">
       <div class="card"><div class="lbl" style="margin-bottom:12px">Switching</div>
-        <ul class="rules ok"><li>Follows the device setting on first visit.</li><li>One switch in the header, remembered after.</li><li>Never switches by time of day.</li><li>Charts and exports follow the mode. 3D scenes stay Night.</li></ul></div>
+        <ul class="rules ok"><li>A new account opens in Night (owner, 30 Nov). "Follow my device" is a choice in Settings.</li><li>One switch in the header, remembered after.</li><li>Never switches by time of day.</li><li>Charts, exports and 3D scenes follow the mode.</li></ul></div>
       <div class="card"><div class="lbl" style="margin-bottom:12px">Reading comfort</div>
         <ul class="rules ok"><li>Body text 16px or larger, weight 400 or more.</li><li>Colour never carries meaning alone: shapes and labels back it up.</li><li>Reduced motion removes orbit, sweep, ring and pulse.</li><li>Focus rings stay visible in both modes.</li></ul></div>
     </div>
@@ -961,6 +988,7 @@ footer .wm{font-size:26px;margin-bottom:10px}
           <li>Root size is the person's Text Size setting, 13px by default, times a scale that grows with the screen: 1.12 from 1100px, 1.28 from 1400px, 1.45 from 1700px, 1.7 from 2100px.</li>
           <li>Figures use lining numerals everywhere. The app sets <code>font-variant-numeric: lining-nums</code> (kept from the Syne days, harmless in the other faces).</li>
           <li>Small money and milestones (under 18px) stay in Share Tech Mono. Dashboard money at 18px and up is Chakra Petch Figures.</li>
+          <li>Labels never go under 10.5px. Small tap targets keep their look but get a 44px hit area. No glow or text-shadow on figures.</li>
         </ul>
       </div>
     </div>
