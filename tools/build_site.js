@@ -8,6 +8,7 @@ const ROOT = path.join(__dirname, '..'), OUT = process.env.SITE_OUT ? path.resol
 
 const SITE = {
   app:     [['index.html', 'index.html'], ['recover.html', 'recover.html'], ['sw.js', 'sw.js'], ['manifest.webmanifest', 'manifest.webmanifest'], ['logo.png', 'logo.png'], ['og-image.png', 'og-image.png'],
+           ['img/icons/maskable-192.png', 'img/icons/maskable-192.png'], ['img/icons/maskable-512.png', 'img/icons/maskable-512.png'],   // maskable app icons for Android / Google Play (tools/build_maskable_icons.py)
            ['img/signin-house-bg-night.webp', 'img/signin-house-bg-night.webp'], ['img/signin-house-bg-day.webp', 'img/signin-house-bg-day.webp'],   // the sign-in house still (v0.9.2)
            ['img/founder.jpg', 'img/founder.jpg'],   // Meet the founder (12 Nov 2026): a copy of site/founder.jpg, served from the app's own address
            // the welcome's "Which home are you saving for?" clips (owner, 30 Nov 2026; made by tools/render_home_clips.js): six homes, Night and Daylight, WebM + MP4 + still
