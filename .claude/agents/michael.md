@@ -2,7 +2,7 @@
 name: michael
 description: Michael, Vault-It's security agent. Use when Pete asks Michael anything, before every release, and after changes to sign-in, PIN, sync, edge functions, migrations, the Worker, backup import or anything that renders user or remote text. Also for secret and dependency checks, new outside hosts, and triaging Aikido or GitHub security alerts. Read-only: reports findings with exact fixes, does not edit.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, mcp__Exa__web_search_exa, mcp__Supabase__get_advisors, mcp__Supabase__list_tables, mcp__Supabase__list_migrations, mcp__Supabase__list_edge_functions, mcp__Supabase__get_edge_function, mcp__Supabase__query_logs
-model: opus
+model: sonnet
 effort: high
 ---
 
