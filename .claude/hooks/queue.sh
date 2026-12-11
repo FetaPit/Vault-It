@@ -15,5 +15,11 @@ if [ "$MODE" = "prompt" ]; then
 else
   echo "WORK QUEUE (docs/QUEUE.md): $n open item(s), in the owner's order. Do them top to bottom; add every new request to the file before starting it."
   printf '%s\n' "$open" | sed 's/^/  /'
+  # Last decisions and lessons (docs/DECISIONS.md), so a new session starts from what earlier ones learned
+  D="${CLAUDE_PROJECT_DIR:-$(pwd)}/docs/DECISIONS.md"
+  if [ -f "$D" ]; then
+    echo "RECENT DECISIONS AND LESSONS (docs/DECISIONS.md, newest last; private ones are in Drive: HQ decisions and lessons log):"
+    grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2} \|' "$D" | tail -8 | cut -c1-240 | sed 's/^/  /'
+  fi
 fi
 exit 0
