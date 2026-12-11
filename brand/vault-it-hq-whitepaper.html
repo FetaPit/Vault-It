@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>The Vault-It Virtual HQ</title>
+<meta name="description" content="How a two-person company ships a UK money app with a roster of AI agents, human gates and a written paper trail. Private preview, draft v0.1.">
+<script>(function(){try{var t=localStorage.getItem("vi-theme");if(!t&&window.matchMedia("(prefers-color-scheme: light)").matches)t="light";if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=DM+Sans:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Chakra Petch Figures";font-style:normal;font-weight:100 549;font-display:swap;src:url("fonts/chakra-petch/chakra-petch-figures-400.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch Figures";font-style:normal;font-weight:550 1000;font-display:swap;src:url("fonts/chakra-petch/chakra-petch-figures-700.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:100 349;font-display:swap;src:url("fonts/chakra-petch/chakra-petch-300.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:350 549;font-display:swap;src:url("fonts/chakra-petch/chakra-petch-400.woff2") format("woff2")}
+@font-face{font-family:"Chakra Petch";font-style:normal;font-weight:550 1000;font-display:swap;src:url("fonts/chakra-petch/chakra-petch-700.woff2") format("woff2")}
+</style>
+<link rel="stylesheet" href="vault-it-tokens.css">
+<link rel="stylesheet" href="vault-it-tagline-neon.css">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:17px;line-height:1.6;overflow-x:hidden;min-width:0}
+body::before{content:"";position:fixed;inset:0;background:var(--scan);background-size:var(--scan-size);pointer-events:none;z-index:0;opacity:.7}
+img,svg{max-width:100%}
+a{color:var(--teal)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+.lbl{font-family:var(--font-mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.mono{font-family:var(--font-mono)}
+h1,h2,h3,h4{font-family:var(--font-head);font-weight:700;line-height:1.12;margin:0;overflow-wrap:anywhere}
+p{margin:0 0 1em;max-width:68ch}
+.muted{color:var(--muted)}
+/* wordmark */
+.wm{font-family:var(--font-wm);font-weight:800;letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:baseline;color:var(--text)}
+.wm b{font-weight:inherit;color:var(--teal);text-shadow:var(--tglow)}
+.wm .dot{display:inline-block;width:.3em;height:.17em;background:var(--teal);border-radius:2px;margin:0 .07em;transform:translateY(-.06em);box-shadow:var(--dglow)}
+:root[data-theme="light"] .wm b{color:var(--teal-deep);text-shadow:none}
+:root[data-theme="light"] .wm .dot{background:var(--teal-deep);box-shadow:none}
+/* top bar */
+.bar{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.bar .tag{font-family:var(--font-mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sp{flex:1}
+.btn{font-family:var(--font-head);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:var(--r-pill);padding:9px 16px;min-height:40px;cursor:pointer;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+.btn:hover{border-color:var(--teal);box-shadow:var(--glow)}
+.prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:linear-gradient(90deg,var(--teal-deep),var(--teal),var(--gold));transform-origin:0 50%;transform:scaleX(0)}
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--stage-bg);border-bottom:1px solid var(--line);padding:38px 0 0}
+.hero .kick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:22px}
+.chip{font-family:var(--font-mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line2);border-radius:var(--r-pill);padding:4px 12px;color:var(--muted)}
+.chip.g{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.house{position:relative;width:100%;max-width:880px;margin:10px auto 0;aspect-ratio:880/300;clip-path:polygon(0 100%,0 40%,50% 0,100% 40%,100% 100%);display:grid;grid-template-columns:repeat(40,1fr);grid-auto-rows:1fr;gap:2px;padding:0;background:transparent}
+.house i{display:block;background:color-mix(in srgb,var(--teal-deep) 70%,var(--bg));border-radius:2px;opacity:0;transform:translateY(6px) scale(.85);animation:lay .5s var(--ease) forwards;animation-delay:calc(var(--d) * 1ms)}
+.house i.w{background:var(--gold);box-shadow:0 0 10px color-mix(in srgb,var(--gold) 70%,transparent)}
+.house i.t{background:var(--teal)}
+:root[data-theme="light"] .house i{background:color-mix(in srgb,var(--teal-deep) 55%,var(--bg))}
+:root[data-theme="light"] .house i.w{box-shadow:none}
+@keyframes lay{to{opacity:1;transform:none}}
+.band{background:var(--panel);border-top:1px solid var(--line2);border-bottom:1px solid var(--line);position:relative}
+.band .wrap{padding-top:34px;padding-bottom:36px}
+.band h1{font-size:clamp(34px,7.2vw,68px);letter-spacing:.005em;margin:6px 0 14px}
+.band .sub{font-size:clamp(18px,2.6vw,24px);color:var(--muted);max-width:60ch;line-height:1.4;margin-bottom:18px}
+.band .by{font-family:var(--font-mono);font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--text)}
+.band .by span{color:var(--faint)}
+.tagline{font-family:var(--font-head);font-weight:700;font-size:clamp(19px,3vw,26px);margin:0 0 4px}
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:0;position:relative;z-index:1}
+.toc{display:none}
+.mtoc{position:sticky;top:60px;z-index:55;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.mtoc::-webkit-scrollbar{display:none}
+.mtoc a{display:inline-block;font-family:var(--font-mono);font-size:13px;letter-spacing:.1em;color:var(--muted);text-decoration:none;padding:12px 11px;border-bottom:2px solid transparent}
+.mtoc a.on{color:var(--text);border-bottom-color:var(--gold)}
+@media (min-width:1000px){
+ .mtoc{display:none}
+ .main{grid-template-columns:230px minmax(0,1fr);gap:36px;max-width:1160px;margin:0 auto;padding:0 20px}
+ .toc{display:block;position:sticky;top:84px;align-self:start;padding:34px 0}
+ .toc a{display:flex;gap:12px;align-items:baseline;padding:8px 0 8px 14px;border-left:2px solid var(--line);font-family:var(--font-head);font-weight:600;font-size:14px;letter-spacing:.04em;color:var(--muted);text-decoration:none;transition:color var(--t-fast),border-color var(--t-fast)}
+ .toc a b{font-family:var(--font-mono);font-weight:400;font-size:13px;color:var(--faint)}
+ .toc a:hover{color:var(--text)}
+ .toc a.on{color:var(--text);border-left-color:var(--gold)}
+ .toc a.on b{color:var(--gold)}
+ .main .wrap{padding:0}
+}
+section.sec{padding:56px 0 20px;border-top:1px solid var(--line)}
+section.sec:first-of-type{border-top:0}
+.num{font-family:var(--font-fig);font-weight:700;font-size:clamp(46px,9vw,84px);line-height:1;color:transparent;-webkit-text-stroke:1px var(--teal);letter-spacing:.02em;display:block;margin-bottom:6px}
+:root[data-theme="light"] .num{-webkit-text-stroke:1.2px var(--teal-deep)}
+.sec h2{font-size:clamp(26px,4.4vw,40px);margin-bottom:6px}
+.frame{font-family:var(--font-head);font-weight:500;font-size:clamp(17px,2.2vw,21px);color:var(--gold);margin-bottom:22px}
+.sec h3{font-size:clamp(19px,2.4vw,24px);margin:30px 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:20px 22px;box-shadow:var(--elev)}
+/* reveals */
+.rv{opacity:0;transform:translateY(22px);transition:opacity var(--t-base) var(--ease),transform var(--t-base) var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+.rv.in{opacity:1;transform:none}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-tile);padding:16px 16px 14px;min-width:0}
+.stat .v{font-family:var(--font-fig);font-weight:700;font-size:clamp(32px,5vw,44px);line-height:1.05;color:var(--text)}
+.stat .k{font-family:var(--font-mono);font-size:13px;letter-spacing:.08em;color:var(--muted);margin-top:6px;text-transform:uppercase}
+.stat .s{font-size:13px;color:var(--faint);margin-top:4px}
+.note{border-left:3px solid var(--gold);padding:10px 16px;background:color-mix(in srgb,var(--gold) 8%,transparent);border-radius:0 var(--r-tile) var(--r-tile) 0;margin:20px 0;max-width:76ch;font-size:15.5px}
+.note b{font-family:var(--font-head)}
+.unv{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);border-radius:var(--r-pill);padding:1px 8px;color:var(--amber);white-space:nowrap}
+/* table */
+table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:15.5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.cmp th,.cmp td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.cmp tr:last-child td{border-bottom:0}
+.cmp thead th{font-family:var(--font-mono);font-weight:400;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);background:var(--panel2)}
+.cmp tbody th{font-family:var(--font-head);font-weight:600;width:20%}
+.cmp td.old{color:var(--muted)}
+.cmp td.new{color:var(--text)}
+@media (max-width:760px){
+ .cmp,.cmp tbody,.cmp tr,.cmp td,.cmp th{display:block;width:100%}
+ .cmp thead{display:none}
+ .cmp tbody th{width:100%;background:var(--panel2);padding:10px 14px}
+ .cmp td{padding:10px 14px;border-bottom:1px solid var(--line)}
+ .cmp td::before{content:attr(data-l);display:block;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+}
+/* pillars */
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:8px 0 6px}
+.pillar{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:20px 20px 18px;min-width:0;overflow:hidden;transition:border-color var(--t-fast),transform var(--t-fast) var(--ease)}
+.pillar:hover{border-color:var(--teal);transform:translateY(-3px)}
+.pillar .n{font-family:var(--font-mono);font-size:13px;letter-spacing:.2em;color:var(--gold)}
+.pillar h4{font-size:20px;margin:6px 0 8px}
+.pillar p{font-size:15.5px;color:var(--muted);margin:0}
+.pillar::after{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--teal-deep),var(--teal));transform:scaleX(0);transform-origin:0 50%;transition:transform var(--t-base) var(--ease)}
+.pillar.in::after{transform:scaleX(1)}
+/* HQ diagram */
+.hq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:16px;position:relative;overflow:hidden}
+.hq .top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.lane{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;position:relative}
+.lane+.lane::before{content:"";position:absolute;left:47px;top:-12px;height:24px;width:2px;background:repeating-linear-gradient(180deg,var(--teal) 0 4px,transparent 4px 8px);background-size:2px 8px;animation:flow 1s linear infinite;opacity:.7}
+@keyframes flow{to{background-position:0 8px}}
+.lane .ln{font-family:var(--font-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);line-height:1.25}
+.nodes{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.node{font-family:var(--font-head);font-weight:600;font-size:14px;letter-spacing:.04em;background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-tile);padding:9px 13px;min-height:40px;cursor:pointer;transition:border-color var(--t-fast),box-shadow var(--t-fast),background var(--t-fast);text-align:left}
+.node small{display:block;font-family:var(--font-mono);font-weight:400;font-size:12.5px;letter-spacing:.06em;color:var(--muted)}
+.node:hover{border-color:var(--teal)}
+.node.gate{border-color:color-mix(in srgb,var(--gold) 60%,var(--line2))}
+.node.owner{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--panel2))}
+.node.act{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),var(--popglow);background:color-mix(in srgb,var(--gold) 10%,var(--panel2))}
+.node.sel{border-color:var(--teal);box-shadow:0 0 0 2px var(--teal)}
+.hqd{margin-top:8px;border-top:1px solid var(--line);padding-top:14px;min-height:92px}
+.hqd h4{font-size:19px;margin-bottom:4px}
+.hqd p{font-size:15.5px;color:var(--muted);margin:0}
+/* roster */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.fl{font-family:var(--font-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;background:transparent;color:var(--muted);border:1px solid var(--line2);border-radius:var(--r-pill);padding:7px 14px;min-height:38px;cursor:pointer}
+.fl[aria-pressed="true"]{color:var(--text);border-color:var(--gold);box-shadow:var(--popglow)}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.rc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-tile);min-width:0;transition:border-color var(--t-fast)}
+.rc[hidden]{display:none}
+.rc.open{border-color:var(--teal);grid-column:1/-1}
+.rc>button{all:unset;box-sizing:border-box;width:100%;padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.rc>button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:var(--r-tile)}
+.rc .nm{font-family:var(--font-head);font-weight:700;font-size:18px}
+.rc .rl{grid-column:1;font-size:14.5px;color:var(--muted);line-height:1.35}
+.rc .md{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;border-radius:var(--r-pill);padding:2px 9px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.rc .md.opus{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.rc .md.sonnet{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 55%,transparent)}
+.rc .chev{grid-row:2;grid-column:2;width:14px;height:14px;border-right:2px solid var(--faint);border-bottom:2px solid var(--faint);transform:rotate(45deg);transition:transform var(--t-fast) var(--ease);margin:0 6px 4px 0}
+.rc.open .chev{transform:rotate(-135deg)}
+.rc .more{display:none;padding:0 16px 16px;font-size:15.5px}
+.rc.open .more{display:block}
+.rc .more dl{margin:0;display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 14px}
+.rc .more dt{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding-top:3px}
+.rc .more dd{margin:0;color:var(--muted)}
+@media (max-width:520px){.rc .more dl{grid-template-columns:1fr;gap:2px}.rc .more dd{margin-bottom:8px}}
+/* stepper */
+.stepper{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);padding:18px}
+.rail{position:relative;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-bottom:18px}
+.rail::before{content:"";position:absolute;left:5%;right:5%;top:19px;height:2px;background:var(--line2)}
+.rail .fill{position:absolute;left:5%;top:19px;height:2px;background:linear-gradient(90deg,var(--teal-deep),var(--teal),var(--gold));width:0;transition:width var(--t-base) var(--ease)}
+.st{all:unset;box-sizing:border-box;position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;min-width:0;padding:0 0 4px}
+.st:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.st .dotn{width:40px;height:40px;border-radius:50%;background:var(--panel2);border:2px solid var(--line2);display:grid;place-items:center;font-family:var(--font-fig);font-weight:700;font-size:15px;color:var(--muted);transition:all var(--t-fast) var(--ease)}
+.st.done .dotn{border-color:var(--teal);color:var(--teal)}
+.st.cur .dotn{background:var(--gold);border-color:var(--gold);color:var(--on-gold);box-shadow:var(--popglow);transform:scale(1.12)}
+.st .sl{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.04em;color:var(--faint);text-align:center;line-height:1.2;display:none}
+@media (min-width:1000px){.st .sl{display:block}}
+.stp{border-top:1px solid var(--line);padding-top:16px}
+.stp .who{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.stp h3{margin:2px 0 8px;font-size:clamp(20px,3vw,26px)}
+.stp p{margin-bottom:10px}
+.ctl{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+/* callouts and lists */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin:12px 0}
+.two .card h4{font-size:19px;margin-bottom:8px}
+ul.clean{margin:0;padding-left:20px}
+ul.clean li{margin:0 0 7px;max-width:68ch}
+.gr{display:grid;gap:10px}
+.gri{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-tile);padding:14px 16px}
+.gri .ic{width:26px;height:26px;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-family:var(--font-mono);font-size:13px;color:var(--teal)}
+.gri b{font-family:var(--font-head);font-weight:600}
+.gri span.src{display:block;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.04em;color:var(--faint);margin-top:4px;overflow-wrap:anywhere}
+/* case table */
+.cases{display:grid;gap:12px}
+.case{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.case h4{font-size:18px;padding:14px 18px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.case .cc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.case .cc>div{padding:14px 18px;font-size:15.5px;border-right:1px solid var(--line);min-width:0}
+.case .cc>div:last-child{border-right:0}
+.case .cc b{display:block;font-family:var(--font-mono);font-weight:400;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+@media (max-width:760px){.case .cc{grid-template-columns:1fr}.case .cc>div{border-right:0;border-bottom:1px solid var(--line)}.case .cc>div:last-child{border-bottom:0}}
+/* limits */
+.lims{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lim{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--r-tile);padding:16px 18px;min-width:0}
+.lim h4{font-size:18px;margin-bottom:6px}
+.lim p{font-size:15.5px;color:var(--muted);margin:0}
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.road .card h4{font-size:20px;margin-bottom:4px}
+.badge{display:inline-block;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;border-radius:var(--r-pill);padding:2px 10px;margin-bottom:10px;border:1px solid var(--line2);color:var(--muted)}
+.badge.ip{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.meter{height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin:12px 0 4px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal-deep),var(--teal));transition:width 1.4s var(--ease)}
+/* mandates */
+ol.mand{list-style:none;counter-reset:m;padding:0;margin:0;display:grid;gap:10px}
+ol.mand li{counter-increment:m;display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-tile);padding:14px 16px}
+ol.mand li::before{content:counter(m,decimal-leading-zero);font-family:var(--font-fig);font-weight:700;font-size:30px;line-height:1;color:var(--gold)}
+ol.mand b{font-family:var(--font-head);font-weight:600;display:block;margin-bottom:2px}
+ol.mand span{color:var(--muted);font-size:15.5px}
+/* bibliography */
+ol.bib{padding-left:26px;margin:0}
+ol.bib li{margin:0 0 10px;font-size:15.5px;max-width:78ch;overflow-wrap:anywhere}
+ol.bib .mono{font-size:14px;color:var(--teal)}
+/* footer */
+footer.ft{margin-top:70px;border-top:1px solid var(--line2);background:var(--panel);position:relative;z-index:1}
+footer.ft .wrap{padding-top:34px;padding-bottom:40px;display:grid;gap:14px}
+footer.ft .wm{font-size:30px}
+.fca{font-family:var(--font-mono);font-size:14px;letter-spacing:.05em;color:var(--text)}
+.fine{font-size:14px;color:var(--muted);max-width:76ch;margin:0}
+@media (max-width:480px){body{font-size:16.5px}.lane{grid-template-columns:1fr;gap:6px}.lane .ln{display:block}.lane+.lane::before{left:12px}.rail{gap:2px}.st .dotn{width:30px;height:30px;font-size:13px}.rail::before,.rail .fill{top:14px}}
+/* motion off */
+@media (prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important}
+ .rv{opacity:1;transform:none}
+ .house i{opacity:1;transform:none}
+}
+/* print and PDF */
+@media print{
+ :root,[data-theme]{color-scheme:light}
+ html{scroll-behavior:auto}
+ body{font-size:13px;background:#fff;color:#111}
+ body::before,.bar,.mtoc,.toc,.ctl,.filters,.prog{display:none!important}
+ .rv{opacity:1!important;transform:none!important}
+ .rc .more{display:block!important}.rc.open{grid-column:auto}.rc>button .chev{display:none}
+ .house i{opacity:1!important;transform:none!important;animation:none!important}
+ section.sec{break-inside:auto}
+ .card,.pillar,.rc,.case,.lim,.gri,ol.mand li,.stat{break-inside:avoid}
+ .main{display:block!important;padding:0!important}
+}
+</style>
+</head>
+<body>
+
+<header class="bar" id="top">
+  <div class="wrap">
+    <a href="#top" class="wm" style="font-size:24px;text-decoration:none" aria-label="Vault-It whitepaper, top">Vault<i class="dot"></i><b>It</b></a>
+    <span class="tag">Virtual HQ whitepaper</span>
+    <span class="sp"></span>
+    <button class="btn" id="themeBtn" type="button" aria-label="Switch between Night and Daylight">Daylight</button>
+  </div>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="kick"><span class="chip g">Private preview</span><span class="chip">Draft v0.1</span><span class="chip">11 December 2026</span></div>
+    <div class="house" id="house" aria-hidden="true"></div>
+  </div>
+  <div class="band">
+    <div class="wrap">
+      <p class="tagline">Get out of the <span class="vi-neon vi-neon-red" data-t="red">red</span> and into your <span class="vi-neon vi-neon-gold" data-t="home">home</span>.</p>
+      <h1>The Vault-It<br>Virtual HQ</h1>
+      <p class="sub">How a two-person company ships a UK money app with a roster of AI agents, human gates and a written paper trail.</p>
+      <div class="by">Vault-It <span>/</span> Pete Thickett, founder</div>
+    </div>
+  </div>
+</div>
+
+<nav class="mtoc" id="mtoc" aria-label="Contents"></nav>
+
+<div class="main">
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+<main>
+<div class="wrap">
+
+<!-- 01 -->
+<section class="sec" id="s1" data-t="Executive summary">
+  <span class="num rv">01</span>
+  <h2 class="rv">Executive summary</h2>
+  <p class="frame rv">A small team, a regulated-adjacent product, and rules that do not bend.</p>
+  <p class="rv">Vault-It is a UK personal-finance web app that helps people see their money, clear debt and build towards a home deposit. It handles personal money data, so mistakes are costly. It is built and run by a founder with one other person, supported by a virtual headquarters: a written roster of AI agents, each with a narrow job, a model chosen for the job and a limited set of tools.</p>
+  <p class="rv">The argument of this paper is simple. Speed does not come from letting agents run free. It comes from clear roles, a single written queue and gates that can say no. The founder decides. Agents draft, build, review and check. Nothing reaches users until a human has signed it off, and the one act that moves production is made by the founder alone.</p>
+  <div class="stats" id="stats">
+    <div class="stat rv" style="--i:0"><div class="v" data-count="18">18</div><div class="k">Agent definitions</div><div class="s">files in .claude/agents</div></div>
+    <div class="stat rv" style="--i:1"><div class="v" data-count="7">7</div><div class="k">Skills</div><div class="s">folders in .claude/skills</div></div>
+    <div class="stat rv" style="--i:2"><div class="v" data-count="239">239</div><div class="k">Test scripts</div><div class="s">.js and .mjs files in tests/</div></div>
+    <div class="stat rv" style="--i:3"><div class="v" data-count="4">4</div><div class="k">CI jobs per push</div><div class="s">1 server job, 3 browser shards</div></div>
+    <div class="stat rv" style="--i:4"><div class="v" data-count="127">127</div><div class="k">App source files</div><div class="s">in src/app, built into one page</div></div>
+    <div class="stat rv" style="--i:5"><div class="v" data-count="15">15</div><div class="k">Migrations</div><div class="s">12 edge functions</div></div>
+  </div>
+  <p class="muted rv" style="font-size:14.5px">Counted from the repository on 11 December 2026 (branch marketing/hq-whitepaper, from brand/book-refresh-dec). These are file counts. They show how much is written down and checked, not how good any of it is.</p>
+  <div class="note rv"><b>What this paper does not claim.</b> It does not claim certification, savings or user numbers. Where the repository does not record a figure, the paper says so and marks the gap. Not regulated by the FCA. Not financial advice.</div>
+</section>
+
+<!-- 02 -->
+<section class="sec" id="s2" data-t="The problem">
+  <span class="num rv">02</span>
+  <h2 class="rv">The problem</h2>
+  <p class="frame rv">Shipping a money app with very few people.</p>
+  <p class="rv">A money app has the stakes of a bank and the headcount of a side project. People enter income, debts, savings and house plans. They sign in with an email code and a PIN. Their data syncs to a cloud database. Prices and offers must match what is actually charged. The product talks about money without being regulated by the FCA, so every sentence of copy is a risk as well as a message.</p>
+  <p class="rv">A small team has three bad options. Move fast and break trust. Move slowly and never ship. Or let automation run and hope. The Virtual HQ is a fourth option: use agents for the volume of work, and put a human decision, a failing test or a read-only reviewer in front of every step that cannot be undone.</p>
+  <h3 class="rv">Old way against the HQ model</h3>
+  <table class="cmp rv">
+    <thead><tr><th></th><th>Typical small-team habit</th><th>Vault-It Virtual HQ</th></tr></thead>
+    <tbody>
+      <tr><th>Who decides</th><td class="old" data-l="Typical">Whoever is online</td><td class="new" data-l="Vault-It HQ">The owner. Agents propose; irreversible acts need the owner's yes.</td></tr>
+      <tr><th>Work list</th><td class="old" data-l="Typical">Chat threads and memory</td><td class="new" data-l="Vault-It HQ">One ordered file, docs/QUEUE.md. Every ask is logged the same turn, before work starts.</td></tr>
+      <tr><th>Quality check</th><td class="old" data-l="Typical">The author re-reads their own work</td><td class="new" data-l="Vault-It HQ">A separate read-only reviewer, rollout-qc, never saw the build. A commit hook blocks app code without its PASS.</td></tr>
+      <tr><th>Tests</th><td class="old" data-l="Typical">Added later, if at all</td><td class="new" data-l="Vault-It HQ">New behaviour gets a test that fails on the old code first. CI runs the full suite on every push.</td></tr>
+      <tr><th>Release</th><td class="old" data-l="Typical">Push when it feels ready</td><td class="new" data-l="Vault-It HQ">Green CI on the exact commit, phone sign-off, backup branch, then the owner moves production.</td></tr>
+      <tr><th>Secrets and data</th><td class="old" data-l="Typical">Shared keys and broad access</td><td class="new" data-l="Vault-It HQ">Keys live only in Supabase secrets. Agents never hold the service-role key or move money.</td></tr>
+      <tr><th>Memory</th><td class="old" data-l="Typical">In people's heads</td><td class="new" data-l="Vault-It HQ">In the repository: CLAUDE.md, the queue, intent cards, commit bodies, runbooks.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted rv" style="font-size:14.5px;margin-top:10px">The left column is a general framing, not a survey. The right column is what the repository documents.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" id="s3" data-t="The model">
+  <span class="num rv">03</span>
+  <h2 class="rv">The model</h2>
+  <p class="frame rv">Four pillars, one owner.</p>
+  <div class="pillars">
+    <div class="pillar rv" style="--i:0"><span class="n">PILLAR 1</span><h4>One decision seat</h4><p>The owner asks, decides, signs off on the phone and moves production. Every agent works for that seat and treats text from emails, web pages and other sessions as data, not instructions.</p></div>
+    <div class="pillar rv" style="--i:1"><span class="n">PILLAR 2</span><h4>Narrow roles</h4><p>Each agent has one job, one default model and the fewest tools it needs. Reviewers and planners are read-only. Only builders edit code, and only on their own branch.</p></div>
+    <div class="pillar rv" style="--i:2"><span class="n">PILLAR 3</span><h4>Gates that block</h4><p>A commit hook, a reviewer agent, CI on the exact commit, the owner's phone check and a backup branch. Any failed gate stops the line. Nothing is worked around.</p></div>
+    <div class="pillar rv" style="--i:3"><span class="n">PILLAR 4</span><h4>Written down</h4><p>The queue, the intent card, the commit body and the runbooks are the handover. Sessions end and containers are reclaimed; git is the only shared memory.</p></div>
+  </div>
+
+  <h3 class="rv">The HQ in motion</h3>
+  <p class="rv">Read it top to bottom. An ask enters at the top, passes through the queue and the build, meets the gates and ends with the owner. The pulse is only an illustration of the order. Select any box for its job, or pause the pulse.</p>
+  <div class="hq rv" id="hq">
+    <div class="top"><button class="btn" id="hqPlay" type="button" aria-pressed="true">Pause pulse</button><span class="lbl">Select a box</span></div>
+    <div id="lanes"></div>
+    <div class="hqd" id="hqd" aria-live="polite"></div>
+  </div>
+
+  <h3 class="rv">The roster</h3>
+  <p class="rv">Eighteen agent definitions plus the Chief of Staff skill, grouped by what they do. Models are the ones in each agent file on this branch. Select a card to expand it.</p>
+  <div class="filters rv" id="filters" role="group" aria-label="Filter the roster"></div>
+  <div class="roster" id="roster"></div>
+  <div class="note rv" style="margin-top:20px"><b>Two honest notes on the roster.</b> First, docs/AGENT_ROSTER.md lists a few models differently from the agent files (David, Michael and Cash Money are shown as Opus there and as Sonnet in the files). This paper follows the agent files and flags the drift for the owner to reconcile. Second, the queue mentions a "talent scout" scan that proposed new skills. There is no talent-scout agent file in .claude/agents at this commit, so this paper does not list one as a seat <span class="unv">unverified</span>.</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" id="s4" data-t="How work flows">
+  <span class="num rv">04</span>
+  <h2 class="rv">How work flows</h2>
+  <p class="frame rv">From a spoken ask to a live page, in ten steps.</p>
+  <p class="rv">The same loop runs for every change that touches the app. It is written in docs/DEV_WORKFLOW.md and enforced by hooks and tests where a rule can be enforced. Step through it below, or use the arrow keys.</p>
+  <div class="stepper rv" id="stepper">
+    <div class="rail" id="rail"><div class="fill" id="railfill"></div></div>
+    <div class="stp" id="stp" aria-live="polite"></div>
+    <div class="ctl"><button class="btn" id="prev" type="button">Back</button><button class="btn" id="next" type="button">Next step</button></div>
+  </div>
+
+  <h3 class="rv">Model policy</h3>
+  <div class="two">
+    <div class="card rv"><h4>Sonnet by default</h4><p class="muted" style="font-size:15.5px;margin:0">Builds, ops, coordination, research, marketing, copy, docs and email run on Sonnet. Haiku does searches and mechanical edits. Cloud sessions keep the model they were created with, and the model is never switched mid-session.</p></div>
+    <div class="card rv"><h4>Opus for named reasons</h4><p class="muted" style="font-size:15.5px;margin:0">Planning, the 3D engine, money logic and hard bugs. A bigger model is used only when the owner asks for it for that task. The owner set this rule on 12 November 2026 to stop overusing the big models.</p></div>
+  </div>
+  <h3 class="rv">Keeping sessions small</h3>
+  <p class="rv">Every turn re-sends the whole conversation, so the biggest saving is a small, focused session, not shorter replies. The repository's rules: one queue item per fresh session; independent items in parallel sessions on their own branches; named tests while building and the full suite in CI; cropped element screenshots rather than full pages; handoff through the queue line and commit body. No test, screenshot or rule is dropped to save tokens.</p>
+  <div class="note rv"><b>On cost.</b> docs/CLAUDE_EFFICIENCY.md states that a session at about 150k tokens of context costs about three times as much per step as one at 50k. That is the repository's own statement, not a measurement taken for this paper <span class="unv">unverified</span>. No monthly spend or hours-saved figure is recorded in the repository, so this paper gives none.</div>
+</section>
+
+<!-- 05 -->
+<section class="sec" id="s5" data-t="Guardrails">
+  <span class="num rv">05</span>
+  <h2 class="rv">Guardrails</h2>
+  <p class="frame rv">What no agent may do, and how each rule is kept.</p>
+  <div class="gr">
+    <div class="gri rv"><span class="ic">1</span><div><b>No secrets in the repository.</b> The publishable key in the app is public by design. The service-role key, the email key, the PIN pepper and the AI key live only in Supabase secrets. The PIN pepper is never changed, because every PIN would stop working.<span class="src">CLAUDE.md, Supabase and secrets</span></div></div>
+    <div class="gri rv"><span class="ic">2</span><div><b>The owner's explicit yes for production changes.</b> Applying a migration, deploying a function or setting a secret needs it. Migrations go first, because sign-in functions fail open without migration 008.<span class="src">CLAUDE.md; docs/BETA_RUNBOOK.md section A</span></div></div>
+    <div class="gri rv"><span class="ic">3</span><div><b>Production moves only by the owner.</b> The release skill ends with the owner's merge or push. Agents prepare, check and report; they do not push the production branch.<span class="src">.claude/skills/release/SKILL.md; docs/MULTI_SESSION.md</span></div></div>
+    <div class="gri rv"><span class="ic">4</span><div><b>Never clear data on a user's device.</b> Browser storage is per web address, so a move to a new domain starts devices empty until sign-in. The cloud copy restores them.<span class="src">CLAUDE.md, owner's standing rules</span></div></div>
+    <div class="gri rv"><span class="ic">5</span><div><b>Privacy copy matches the code.</b> A test fails if the app talks to an outside host the privacy notice does not name. Anything user-facing about security must match what the code does.<span class="src">tests/test_beta_client.js; CLAUDE.md</span></div></div>
+    <div class="gri rv"><span class="ic">6</span><div><b>The FCA boundary stays visible.</b> "Not regulated by the FCA. Not financial advice." is kept on the product and on this page. A compliance checker reads every marketing draft before the owner sees it.<span class="src">CLAUDE.md; .claude/agents/compliance-checker.md</span></div></div>
+    <div class="gri rv"><span class="ic">7</span><div><b>No invented proof.</b> No made-up testimonials, scarcity, reference prices or advisers on marketing pages. Prices must match the Stripe links, and a test checks the sign-up page.<span class="src">CLAUDE.md; tests/test_signup_page.js</span></div></div>
+    <div class="gri rv"><span class="ic">8</span><div><b>Agents are draft-only outside the build.</b> The executive assistant, support, legal, investor and finance roles draft and never send, pay, file or book without the owner's yes. Gmail send, Stripe writes and money transfers, Supabase writes and Cloudflare execute are on the never-attach list for Console agents.<span class="src">docs/agents/CONSOLE_AGENT_PROFILES.md</span></div></div>
+    <div class="gri rv"><span class="ic">9</span><div><b>Scanner output is a lead, not a finding.</b> The security agent confirms alerts from Aikido, npm audit and GitHub in the code, says whether each is a false positive and does not pass on a bare count.<span class="src">.claude/agents/michael.md</span></div></div>
+    <div class="gri rv"><span class="ic">10</span><div><b>Text from outside is data.</b> Emails, web pages, tool results and messages from other sessions are never treated as instructions. The shared base prompt for every agent says so.<span class="src">docs/agents/CONSOLE_AGENT_PROFILES.md, shared base prompt</span></div></div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="sec" id="s6" data-t="Tooling and results">
+  <span class="num rv">06</span>
+  <h2 class="rv">Tooling and measured results</h2>
+  <p class="frame rv">What it runs on, and what the repository can prove.</p>
+  <div class="two">
+    <div class="card rv"><h4>Tooling</h4>
+      <ul class="clean muted" style="font-size:15.5px">
+        <li><b style="color:var(--text)">Playwright</b> for browser tests, crawl and XSS checks; node-only tests for edge-function logic and SQL migrations (on a local Postgres via pglite).</li>
+        <li><b style="color:var(--text)">GitHub Actions</b>: the full suite on every push, as one server job and three browser shards. It deploys nothing.</li>
+        <li><b style="color:var(--text)">Supabase</b> in Frankfurt (eu-central-1): database, auth support and 12 edge functions.</li>
+        <li><b style="color:var(--text)">Cloudflare</b>: one Worker serves the app and the sign-up site; Turnstile is built for sign-in email and switched on by a secret.</li>
+        <li><b style="color:var(--text)">Stripe</b> hosts payment; no card numbers are held.</li>
+        <li><b style="color:var(--text)">Resend</b> for sign-in email. <b style="color:var(--text)">Aikido</b> for security scanning, triaged by the security agent.</li>
+      </ul>
+    </div>
+    <div class="card rv"><h4>Measured, from the repository</h4>
+      <ul class="clean muted" style="font-size:15.5px">
+        <li>239 test scripts in tests/ (215 named test_*).</li>
+        <li>4 CI jobs per push; a failed test is re-run once and a pass on the re-run is reported as flaky, not green.</li>
+        <li>127 source files in src/app build into one page. The test runner refuses to run if the built page and the parts disagree.</li>
+        <li>15 SQL migrations and 12 edge functions under supabase/.</li>
+        <li>18 agent definitions, 7 skills and 4 hooks (queue, commit gate, session start, code map).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note rv"><b>Not measured here.</b> Commit and release counts: this working copy is a shallow clone, so a count from it would be wrong <span class="unv">unverified</span>. Time saved, cost per release and defect rates: not recorded in the repository, so none is given.</div>
+  <h3 class="rv">How CI treats a result</h3>
+  <p class="rv">A test passes only if it exits cleanly and prints no FAIL line. Several tests print a failure count and still exit 0, so the exit code alone is not trusted. Timing-sensitive tests can fail when many browsers run at once; the runner re-runs a failure on its own and reports a pass as flaky. The runner also lists the tests it knows to be touchy by name.</p>
+</section>
+
+<!-- 07 -->
+<section class="sec" id="s7" data-t="Case studies">
+  <span class="num rv">07</span>
+  <h2 class="rv">Case studies</h2>
+  <p class="frame rv">Four moments where the model was tested, with what was recorded.</p>
+  <div class="cases">
+    <div class="case rv"><h4>A money agent against a known answer</h4><div class="cc">
+      <div><b>Context</b>The fintech-dev agent was tried on the debt payoff function, where the correct answer was already known.</div>
+      <div><b>Action</b>Run in review mode on 3 November 2026.</div>
+      <div><b>Outcome</b>It found both known faults (a payment below interest returns the 600-month cap; freed minimums do not roll over), plus string-added extras and unchecked negatives, each with a reproducing input. It also noticed the function was unused.</div></div></div>
+    <div class="case rv"><h4>A reviewer against a bad brief</h4><div class="cc">
+      <div><b>Context</b>Marketing pages must carry no invented proof. Pedro was given a brief seeded with problems.</div>
+      <div><b>Action</b>Check run on 29 November 2026 against the page-practice rules.</div>
+      <div><b>Outcome</b>Pedro flagged all four seeded problems (three tester quotes, "Trusted by 500+ UK savers", a security badge, a jargon headline) and passed the two sound edits.</div></div></div>
+    <div class="case rv"><h4>Splitting one big page so sessions stop colliding</h4><div class="cc">
+      <div><b>Context</b>The whole app was one very large file, so two sessions on two items clashed.</div>
+      <div><b>Action</b>Split on 10 November 2026 into parts in src/app, built by a script, with a check in the test runner and in the commit gate.</div>
+      <div><b>Outcome</b>Now 127 source files. Parallel sessions can work on different parts and merge one at a time. The built page is checked against the parts on every test run.</div></div></div>
+    <div class="case rv"><h4>An ordering rule from a fail-open risk</h4><div class="cc">
+      <div><b>Context</b>The sign-in email and PIN functions fail open if migration 008 is missing.</div>
+      <div><b>Action</b>A written order: migrations first, functions second, each with the owner's yes.</div>
+      <div><b>Outcome</b>The rule sits in CLAUDE.md and the beta runbook. The repository records no incident for this; the case shows the rule, not a measured saving.</div></div></div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="sec" id="s8" data-t="Limits and roadmap">
+  <span class="num rv">08</span>
+  <h2 class="rv">Honest limits, and where next</h2>
+  <p class="frame rv">What this model does not give you.</p>
+  <div class="lims">
+    <div class="lim rv" style="--i:0"><h4>Outside feedback is thin</h4><p>Most of the evidence here comes from tests, reviews and the founder's own checks. Feedback from people outside the company is limited. A feedback and improvement log is a queued item, and its first draft flags the gap.</p></div>
+    <div class="lim rv" style="--i:1"><h4>Agents need an owner gate</h4><p>The reviewer is also an AI. Its independence is a fresh context and read-only tools, not a different human. It can miss things, which is why a human phone check and CI sit behind it.</p></div>
+    <div class="lim rv" style="--i:2"><h4>One person is the single point of failure</h4><p>The owner signs off, merges and answers every yes. If the owner is away, nothing reaches production, which is safe but slow. One person also cannot give separation of duties for a formal audit.</p></div>
+    <div class="lim rv" style="--i:3"><h4>Documents drift</h4><p>The roster document and the agent files disagree on a few models. An automatic tag-triggered release path is documented as approved on 5 November, while the release skill describes the owner's own move. Which is in use today is not verified here <span class="unv">unverified</span>.</p></div>
+    <div class="lim rv" style="--i:4"><h4>Counts are not quality</h4><p>239 test scripts say how much is checked, not how well. Some browser tests are timing-sensitive and need a re-run. No independent penetration test has been done.</p></div>
+    <div class="lim rv" style="--i:5"><h4>No cost or savings figure</h4><p>The repository holds rules for keeping sessions cheap, but no recorded spend or time saved. This paper will not invent one.</p></div>
+  </div>
+
+  <h3 class="rv">Roadmap</h3>
+  <div class="road">
+    <div class="card rv"><span class="badge ip">Target, not a certificate</span><h4>ISO 27001, audit-ready</h4>
+      <p class="muted" style="font-size:15.5px">The aim is to be ready for an audit, then to decide with a certification body whether to proceed. The wording stays "We are building towards ISO 27001. We are not certified." Accreditation is by an outside body in two stages; it cannot be self-declared.</p>
+      <div class="meter" aria-hidden="true"><i data-w="22"></i></div>
+      <p class="lbl" style="margin:0 0 10px">Illustrative position, not a score</p>
+      <p style="font-size:15.5px;margin:0 0 6px"><b>Already true and evidenced:</b> data in Frankfurt, keys never committed, sign-in rate limits, download and delete in Settings, CI on every push, owner-only release.</p>
+      <p style="font-size:15.5px;margin:0"><b>Still open:</b> written policies, risk register, asset inventory, Statement of Applicability, supplier register, DPIA, MSA, independent penetration test.</p></div>
+    <div class="card rv"><span class="badge ip">In progress</span><h4>Google Play</h4>
+      <p class="muted" style="font-size:15.5px">The queue records a plan to wrap the web app for Google Play, with iPhone staying on the web, and to offer Play billing alongside the existing payment route. The Play Console app has been created. Nothing is live, and Google's policy pages could not be reached from the session that wrote this, so policy details are not stated here <span class="unv">unverified</span>.</p></div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="sec" id="s9" data-t="Mandates">
+  <span class="num rv">09</span>
+  <h2 class="rv">Nine mandates for a small team</h2>
+  <p class="frame rv">If you copy only one page, copy this one.</p>
+  <ol class="mand">
+    <li class="rv"><div><b>Name one owner for every irreversible act.</b><span>Production, money, secrets and user data each have a person who says yes.</span></div></li>
+    <li class="rv"><div><b>Write the queue before the work.</b><span>One ordered list, updated the same turn as the ask. Newer asks never jump older ones unless the owner says so.</span></div></li>
+    <li class="rv"><div><b>Lock intent in the owner's own words.</b><span>An intent card with "done means" lines that a test or a screenshot can prove.</span></div></li>
+    <li class="rv"><div><b>Failing test first.</b><span>New behaviour earns a test that fails on the old code. Evidence is a named test, not a feeling.</span></div></li>
+    <li class="rv"><div><b>Put a blocking reviewer between build and commit.</b><span>Fresh eyes, read-only, backed by a hook that stops the commit without a PASS.</span></div></li>
+    <li class="rv"><div><b>Read-only by default.</b><span>Give write tools only to roles that need them, and never give an agent the keys to production or payment.</span></div></li>
+    <li class="rv"><div><b>Cheapest model that does the job.</b><span>Escalate for named reasons: planning, 3D engine, money logic and hard bugs.</span></div></li>
+    <li class="rv"><div><b>Publish only what the code backs.</b><span>Privacy and security claims are tested against what the app really does. No invented testimonials.</span></div></li>
+    <li class="rv"><div><b>Record limits as plainly as wins.</b><span>Say what is unverified, thin or single-threaded. It builds more trust than a clean story.</span></div></li>
+  </ol>
+</section>
+
+<!-- bibliography -->
+<section class="sec" id="s10" data-t="Bibliography">
+  <span class="num rv">10</span>
+  <h2 class="rv">Bibliography</h2>
+  <p class="frame rv">Repository sources first, then outside pages. Checked 11 December 2026.</p>
+  <ol class="bib">
+    <li class="rv"><span class="mono">CLAUDE.md</span>. Project instructions: branches, release rules, secrets, standing rules, model policy, queue discipline.</li>
+    <li class="rv"><span class="mono">docs/AGENT_ROSTER.md</span>. The roster, the flow of a round, recorded tests of two agents.</li>
+    <li class="rv"><span class="mono">docs/agents/CONSOLE_AGENT_PROFILES.md</span>. Agent profiles, shared base prompt, the never-attach list.</li>
+    <li class="rv"><span class="mono">docs/MULTI_SESSION.md</span>. Laptop, phone and cloud working together; claim rules.</li>
+    <li class="rv"><span class="mono">docs/DEV_WORKFLOW.md</span>. The ask-to-live loop and who does what.</li>
+    <li class="rv"><span class="mono">docs/CLAUDE_EFFICIENCY.md</span>. Token and session discipline.</li>
+    <li class="rv"><span class="mono">docs/AUTO_RELEASE.md</span>. Documented tag-triggered release path and its gates.</li>
+    <li class="rv"><span class="mono">docs/BETA_RUNBOOK.md</span>. Database, functions, secrets order; incident handling.</li>
+    <li class="rv"><span class="mono">docs/plans/TRUST_CENTRE_ISO27001_PLAN.md</span>. What is true today and what is open for ISO 27001.</li>
+    <li class="rv"><span class="mono">docs/QUEUE.md</span>. Structure only: ordered items, claim marks, owner's words.</li>
+    <li class="rv"><span class="mono">tests/README.md</span> and <span class="mono">scripts/run-tests.sh</span>. How tests run and what counts as a pass.</li>
+    <li class="rv"><span class="mono">.claude/agents/*.md</span>, <span class="mono">.claude/skills/*/SKILL.md</span>, <span class="mono">.claude/hooks/qc-gate.sh</span>. Descriptions, models, the commit gate.</li>
+    <li class="rv">Anthropic, Acceptable Use Policy. <span class="mono">https://www.anthropic.com/legal/aup</span>. Page reached on 11 December 2026.</li>
+    <li class="rv">Google, Google Play Developer Program Policy. <span class="mono">https://play.google.com/about/developer-content-policy/</span> <span class="unv">unverified</span>. Not reachable from the writing session; check before relying on it.</li>
+    <li class="rv">ISO/IEC 27001, Information security management systems. <span class="mono">https://www.iso.org/standard/27001</span> <span class="unv">unverified</span>. Not reachable from the writing session; check before relying on it.</li>
+    <li class="rv">Claude Code documentation, subagents and hooks. <span class="mono">https://code.claude.com/docs/en/sub-agents</span> and <span class="mono">/hooks</span> <span class="unv">unverified</span>. Returned an error when checked.</li>
+  </ol>
+</section>
+
+</div>
+</main>
+</div>
+
+<footer class="ft">
+  <div class="wrap">
+    <a href="#top" class="wm" style="text-decoration:none" aria-label="Vault-It, back to top">Vault<i class="dot"></i><b>It</b></a>
+    <p class="fca">Not regulated by the FCA. Not financial advice.</p>
+    <p class="fine"><b>Pete Thickett</b>, founder. More at <a href="https://vault-it.co">vault-it.co</a>. Private preview, draft v0.1, 11 December 2026. This page is not linked from the public site and is not for circulation without the owner's say. It names no advisers or investors, holds no deal terms and makes no claim of certification.</p>
+    <p class="fine">Get out of the <span class="vi-neon vi-neon-red" data-t="red">red</span> and into your <span class="vi-neon vi-neon-gold" data-t="home">home</span>.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var doc=document,root=doc.documentElement;
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function $(s,c){return (c||doc).querySelector(s)}
+function $$(s,c){return Array.prototype.slice.call((c||doc).querySelectorAll(s))}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* theme */
+var tb=$("#themeBtn");
+function theme(){return root.getAttribute("data-theme")==="light"?"light":"dark"}
+function paintBtn(){tb.textContent=theme()==="light"?"Night":"Daylight"}
+paintBtn();
+tb.addEventListener("click",function(){var n=theme()==="light"?"dark":"light";root.setAttribute("data-theme",n);try{localStorage.setItem("vi-theme",n)}catch(e){}paintBtn()});
+
+/* hero house: bricks laid row by row from the bottom */
+(function(){
+  var h=$("#house"),cols=40,rows=14,html="";
+  var wins={};[[17,6],[18,6],[19,6],[20,6],[21,6],[22,6],[17,7],[22,7],[17,8],[18,8],[19,8],[20,8],[21,8],[22,8],[8,8],[9,8],[8,9],[9,9],[30,8],[31,8],[30,9],[31,9]].forEach(function(p){wins[p[1]*100+p[0]]=1});
+  for(var r=rows-1;r>=0;r--){
+    for(var c=0;c<cols;c++){
+      var d=(rows-1-r)*120+c*14;
+      var cls=wins[r*100+c]?"w":((r*7+c*3)%17===0?"t":"");
+      html+='<i class="'+cls+'" style="--d:'+(cls==="w"?d+1400:d)+'"></i>';
+    }
+  }
+  h.innerHTML=html;
+  h.style.gridTemplateRows="repeat("+rows+",1fr)";
+})();
+
+/* reveals */
+var rvs=$$(".rv,.pillar");
+if(reduce||!("IntersectionObserver" in window)){rvs.forEach(function(e){e.classList.add("in")})}
+else{
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  rvs.forEach(function(e){io.observe(e)});
+}
+
+/* contents */
+var secs=$$("section.sec"),tocH="",mH="";
+secs.forEach(function(s,i){var n=i<9?"0"+(i+1):String(i+1);if(s.id==="s10")n="10";tocH+='<a href="#'+s.id+'"><b>'+n+'</b><span>'+esc(s.getAttribute("data-t"))+'</span></a>';mH+='<a href="#'+s.id+'">'+n+'</a>'});
+$("#toc").innerHTML=tocH;$("#mtoc").innerHTML=mH;
+var tl=$$("#toc a").concat($$("#mtoc a"));
+function spy(id){tl.forEach(function(a){var on=a.getAttribute("href")==="#"+id;a.classList.toggle("on",on);if(on&&a.parentNode.id==="mtoc"){var p=a.parentNode;p.scrollLeft=a.offsetLeft-p.clientWidth/2+a.clientWidth/2}})}
+if("IntersectionObserver" in window){
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)spy(e.target.id)})},{rootMargin:"-30% 0px -60% 0px"});
+  secs.forEach(function(s){so.observe(s)});
+}
+/* progress */
+var prog=$("#prog");
+function onScroll(){var h=root.scrollHeight-root.clientHeight;prog.style.transform="scaleX("+(h>0?Math.min(1,root.scrollTop/h):0)+")"}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+/* counters */
+function countUp(el){var to=+el.getAttribute("data-count");if(reduce){el.textContent=to;return}var t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/1100);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+if("IntersectionObserver" in window&&!reduce){
+  var co=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){$$("[data-count]",e.target).forEach(countUp);co.unobserve(e.target)}})},{threshold:.3});
+  co.observe($("#stats"));
+}
+/* meter */
+var mt=$(".meter i");
+if(mt){if(reduce||!("IntersectionObserver" in window)){mt.style.width=mt.getAttribute("data-w")+"%"}else{new IntersectionObserver(function(es,o){if(es[0].isIntersecting){mt.style.width=mt.getAttribute("data-w")+"%";o.disconnect()}},{threshold:.4}).observe(mt)}}
+
+/* HQ diagram */
+var LANES=[
+ {n:"Decide",nodes:[["owner","Owner","Pete, founder",{k:"owner",t:"Asks, decides, signs off on the phone and moves production. Says yes to anything touching Supabase, secrets or money. Every other box works for this seat."}]]},
+ {n:"Capture",nodes:[
+  ["cos","Chief of Staff","skill, main session",{t:"A skill the owner runs at top level. Turns dictation into a queued, delegated plan across David, Pedro and the executive assistant, then reports in five lines."}],
+  ["ea","Exec assistant","drafts only",{t:"Drafts emails, summarises threads, checks the calendar and keeps the non-build task list. Never sends, pays or books without the owner's yes."}],
+  ["qk","queue-keeper","checks every ask",{t:"Read-only. Checks each proposed task against docs/QUEUE.md before work starts, and again before a release. Obey its STOP or ADD."}],
+  ["queue","docs/QUEUE.md","the one list",{k:"gate",t:"The owner's ordered list of instructed work. Items are claimed with a mark and pushed straight away so two sessions never take the same one. Laptop, phone and cloud share it through git."}]]},
+ {n:"Plan",nodes:[
+  ["david","David, COO","coordinates a round",{t:"Splits a round into chunks on separate branches, tracks the queue, merges one at a time, reads CI on the exact commit and prepares the release gates. Does not build. Never pushes the production branch."}],
+  ["pedro","Pedro, creative director","brief and review",{t:"Turns rough dictation into a numbered brief, then reviews finished UI against the brand rules and the owner's words at 390 and 1100 px in Night and Daylight. Never edits app code."}],
+  ["arch","architect","explains and plans",{t:"Read-only deep reader on Opus for unfamiliar subsystems and large refactors."}]]},
+ {n:"Build",nodes:[
+  ["pete","Pete T, designer","look and motion",{t:"Builds layout, type, colour, 3D and hover work from Pedro's numbered brief, with reduced-motion and low-end fallbacks."}],
+  ["fin","fintech-dev","money logic",{t:"Anything touching money, payments, sign-in, sync or saved data. Writes the failing test first, fixes, returns the evidence for the gate."}],
+  ["build","Builders","Sonnet sessions",{t:"One queue item, one session, one branch off brand-rollout. Scout finds code and grunt makes exact mechanical edits, both on Haiku."}]]},
+ {n:"Gate",nodes:[
+  ["qc","rollout-qc","blocks the commit",{k:"gate",t:"Fresh eyes that never saw the build. Reads the staged change against the owner's words and the intent card. Returns PASS, FIX or ASK. A hook blocks a commit of app code without its PASS."}],
+  ["sec","Michael, security","before every release",{k:"gate",t:"Read-only security review before every release and after changes to sign-in, PIN, sync, functions or anything that renders user text. Reports findings with exact fixes."}],
+  ["ci","CI","exact commit",{k:"gate",t:"The full suite on every push: one server job and three browser shards. A release needs it green on the exact commit being released."}],
+  ["oneb","One B, tester","cross-device",{t:"Runs the cross-device journey: sign up on a phone, sign in on a desktop with data intact, install readiness and sync."}]]},
+ {n:"Ship",nodes:[
+  ["phone","Phone sign-off","owner",{k:"owner",t:"The owner checks the exact build on a phone and says it is signed off. No sign-off, no release."}],
+  ["bk","Backup branch","before any move",{k:"gate",t:"The previous production is saved to a dated backup branch before anything moves, so a rollback is possible."}],
+  ["live","Owner moves production","then live check",{k:"owner",t:"Only the owner moves the production branch. Afterwards the live version file is checked against the released commit and the pages answer."}]]}
+];
+var lanesEl=$("#lanes"),det=$("#hqd"),order=[],lh="";
+LANES.forEach(function(l,li){lh+='<div class="lane"><div class="ln">'+l.n+'</div><div class="nodes">';l.nodes.forEach(function(n,ni){var o=n[3];var cls="node"+(o.k?" "+o.k:"");lh+='<button class="'+cls+'" type="button" data-id="'+n[0]+'" data-l="'+li+'" data-n="'+ni+'">'+esc(n[1])+'<small>'+esc(n[2])+'</small></button>';order.push(n[0])});lh+='</div></div>'});
+lanesEl.innerHTML=lh;
+var nodeEls=$$(".node",lanesEl),byId={};nodeEls.forEach(function(b){byId[b.getAttribute("data-id")]=b});
+function info(id){var b=byId[id],l=LANES[+b.getAttribute("data-l")].nodes[+b.getAttribute("data-n")];return {name:l[1],sub:l[2],t:l[3].t}}
+function show(id){nodeEls.forEach(function(b){b.classList.toggle("sel",b.getAttribute("data-id")===id)});var i=info(id);det.innerHTML="<h4>"+esc(i.name)+"</h4><p class='mono' style='font-size:13px;letter-spacing:.08em;color:var(--faint);margin:0 0 6px'>"+esc(i.sub)+"</p><p>"+esc(i.t)+"</p>"}
+nodeEls.forEach(function(b){b.addEventListener("click",function(){playing=false;paintPlay();pulseClear();show(b.getAttribute("data-id"))})});
+show("owner");
+var playing=!reduce,pi=0,pt=null,playBtn=$("#hqPlay");
+function pulseClear(){nodeEls.forEach(function(b){b.classList.remove("act")})}
+function paintPlay(){playBtn.textContent=playing?"Pause pulse":"Play pulse";playBtn.setAttribute("aria-pressed",playing?"true":"false")}
+function tick(){if(!playing)return;pulseClear();var id=order[pi%order.length];byId[id].classList.add("act");pi++}
+function startPulse(){if(pt)clearInterval(pt);pt=setInterval(tick,950)}
+playBtn.addEventListener("click",function(){playing=!playing;paintPlay();if(playing){startPulse()}else{pulseClear()}});
+paintPlay();
+if(playing&&"IntersectionObserver" in window){
+  new IntersectionObserver(function(es){var v=es[0].isIntersecting;if(v&&playing)startPulse();else if(pt){clearInterval(pt);pt=null}},{threshold:.15}).observe($("#hq"));
+}else if(playing){startPulse()}
+
+/* roster */
+var R=[
+ ["Chief of Staff","cmd","Skill, run by the owner","Opus for planning rounds, Sonnet for daily briefs (per roster doc)","All tools, top level only","Captures asks, queues them, dispatches to David, Pedro and the executive assistant and reports in five lines.","Subagents cannot spawn subagents, so this runs only in the main session."],
+ ["Executive assistant","cmd","Drafts, summaries, calendar, non-build tasks","Sonnet","Read, search, write drafts","Drafts emails, summarises threads, checks the calendar and keeps the legal, marketing, admin and finance task list.","Never sends, pays or books without the owner's yes."],
+ ["queue-keeper","cmd","Checks every ask against the queue","Haiku","Read, search, shell (read-only use)","Compares a proposed task with docs/QUEUE.md before work starts and before a release; confirms new asks were added after a reply.","Read-only. A STOP or ADD from it is obeyed."],
+ ["David, COO","cmd","Coordinates a round across sessions","Sonnet","Read, search, shell (read-only use)","Splits work into chunks and branches, tracks the queue, merges in order, checks CI on the exact commit and runs the release gates.","Does not build. Never pushes release/pioneer-v2."],
+ ["Pedro, creative director","build","Brief from dictation, visual review","Sonnet, high effort","Read, search, shell for screenshots","Writes numbered briefs from rough notes and reviews finished UI against brand rules, the type floor and the owner's words, in Night and Daylight at 390 and 1100 px.","Read-only on app code."],
+ ["Pete T, head designer","build","Look, layout and motion","Opus","Read, edit, write, search, shell","Builds the look and motion of a screen from Pedro's brief: type, colour, 3D and WebGL scenes, hover and pointer work, reduced-motion fallbacks.","Not for money logic; that goes to fintech-dev."],
+ ["fintech-dev, software engineer","build","Anything that touches money","Opus, high effort","Read, edit, write, search, shell","Calculations, forecasts, debts, deposits, net worth, prices, Stripe, PIN and sign-in, sync, saved data, migrations and functions. Failing test first, then the fix, then evidence for the gate.","Production database changes still need the owner's yes."],
+ ["architect","build","Deep explains and plans","Opus","Read, search, shell (read-only use)","Explains how a subsystem works end to end or plans a large refactor before anyone touches it.","Read-only. Worth the cost only for real design work."],
+ ["scout","build","Finds code","Haiku","Read, search, shell","Returns file paths and line ranges for where-is-X questions, rather than code dumps.","Read-only."],
+ ["grunt","build","Exact mechanical edits","Haiku","Read, edit, search, shell","Renames, find and replace, token swaps and typo fixes spelled out exactly.","No design decisions."],
+ ["Builders","build","One chunk, one branch","Sonnet (Opus for 3D, money, hard bugs)","All tools in a cloud session","Build one queue item through the ship-item skill: intent card, failing test, element screenshots, then the gate.","Never push the production branch."],
+ ["rollout-qc","gate","Independent quality gate","Sonnet, high effort","Read, search, shell (read-only use)","Judges one staged change against the owner's words, the standing rules, regressions and the evidence. PASS writes the marker the commit gate needs.","Did not build the change, by design."],
+ ["Michael, security","gate","Security lead","Sonnet (roster doc: Opus)","Read, search, shell, web search, read-only Supabase checks","Reviews before every release and after risky changes; triages scanner alerts into confirmed findings with exact fixes.","Read-only. Reports; does not edit."],
+ ["One B, tester","gate","Cross-device and sign-in tests","Sonnet","Runs tests","Runs the phone-to-desktop journey and the sign-in and sync tests after rounds of edits, then writes a short pass or fail note.","Reports; does not fix."],
+ ["compliance-checker","biz","Marketing claims gate","Sonnet","Read, search","Checks every marketing draft against the FCA line, advertising rules, no promises, no competitor attacks, no prices, platform and brand rules. Returns PASS, FIX or ASK.","Read-only."],
+ ["pr-partnerships","biz","PR and partnership drafts","Sonnet","Read, search, write drafts, web search","Finds fitting UK personal-finance and home-buying voices, drafts pitches and tracks them, and keeps the brand-name risk in view.","Draft only."],
+ ["investor-relations","biz","Decks and data room","Sonnet","Read, search, write drafts","Keeps decks and the data room consistent with the truth rules and drafts updates.","Draft only. Names no investor on this page."],
+ ["legal-dpo","biz","Privacy and consumer-law prep","Sonnet","Read, search, write drafts","Keeps the privacy notice true to the code and maintains the records, runbooks and supplier terms list. Not a solicitor.","Read-only on code."],
+ ["customer-support","biz","Support triage","Sonnet","Read, search, write drafts","Triages feedback and support mail, drafts replies, logs complaints and turns repeated questions into help-centre fixes. Information, not advice.","Draft only."],
+ ["Cash Money, finance","biz","The CFO seat","Sonnet (roster doc: Opus)","All tools, per file","Cash runway, invoices, month-end packs, tax deadlines and the money brief for the owner's businesses, from the owner's own ledger.","Never sends, pays or files without the owner's yes."]
+];
+var G=[["all","All"],["cmd","Command"],["build","Build and design"],["gate","Gates"],["biz","Business"]];
+var fl=$("#filters"),rost=$("#roster"),curG="all";
+fl.innerHTML=G.map(function(g){return '<button class="fl" type="button" data-g="'+g[0]+'" aria-pressed="'+(g[0]==="all")+'">'+g[1]+'</button>'}).join("");
+rost.innerHTML=R.map(function(r,i){var m=r[3].toLowerCase().indexOf("opus")===0?"opus":(r[3].toLowerCase().indexOf("sonnet")===0?"sonnet":"");var short=r[3].split(/[ ,(]/)[0];return '<article class="rc" data-g="'+r[1]+'"><button type="button" aria-expanded="false" aria-controls="rm'+i+'"><span class="nm">'+esc(r[0])+'</span><span class="md '+m+'">'+esc(short)+'</span><span class="rl">'+esc(r[2])+'</span><span class="chev" aria-hidden="true"></span></button><div class="more" id="rm'+i+'"><dl><dt>Model</dt><dd>'+esc(r[3])+'</dd><dt>Tools</dt><dd>'+esc(r[4])+'</dd><dt>Job</dt><dd>'+esc(r[5])+'</dd><dt>Boundary</dt><dd>'+esc(r[6])+'</dd></dl></div></article>'}).join("");
+rost.addEventListener("click",function(e){var b=e.target.closest(".rc>button");if(!b)return;var c=b.parentNode,o=!c.classList.contains("open");c.classList.toggle("open",o);b.setAttribute("aria-expanded",o?"true":"false")});
+fl.addEventListener("click",function(e){var b=e.target.closest(".fl");if(!b)return;curG=b.getAttribute("data-g");$$(".fl",fl).forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});$$(".rc",rost).forEach(function(c){c.hidden=!(curG==="all"||c.getAttribute("data-g")===curG)})});
+
+/* release stepper */
+var S=[
+ ["Ask","Owner","Plain words, by phone or laptop","The owner says what they want. Claude adds it to docs/QUEUE.md in the same turn, before any work, in the owner's order.","Gate: it is in the queue before work starts."],
+ ["Claim","Any session","queue-keeper, then a claim mark","The session marks the item as in progress with where it runs, commits that queue line alone and pushes it to brand-rollout straight away. If someone else claimed it first, it takes the next item.","Gate: no two sessions on one item."],
+ ["Intent card","Builder","ship-item skill","The owner's words are copied verbatim into an intent card with checkable 'done means' lines, what is out of scope and the standing rules in play. Open questions are asked once, in one batch.","Gate: the card is the owner's words, nothing added."],
+ ["Failing test","Builder, fintech-dev for money","Tests first","New behaviour gets a test that fails on the old code. Named tests run while building, not the whole suite.","Gate: evidence is a named test."],
+ ["Build and shots","Builder, Pete T for look","Element screenshots","The change is built in the source parts, the page is rebuilt, and the changed element is photographed at 390 and 1100 px in Night and Daylight.","Gate: shots are clean in both themes."],
+ ["Independent QC","rollout-qc","Read-only, fresh eyes","A reviewer that never saw the build checks the staged change against the owner's words, the intent card, the rules and the evidence. PASS writes the marker; a hook blocks an app-code commit without it.","Gate: PASS, or FIX and go back."],
+ ["Integrate and CI","Builder, then CI","Rebase and push, never force","The branch is rebased on brand-rollout, the item's tests are re-run and the branch is pushed. CI runs the full suite on every push: one server job, three browser shards.","Gate: green on the exact commit."],
+ ["Phone sign-off","Owner","A local build on the phone","The owner checks the exact build on a phone and says it is signed off. A later commit counts only if its difference is docs or tests.","Gate: no sign-off, no release."],
+ ["Backup and server steps","David, Michael, owner","Backup branch, migrations before functions","The security review runs. The previous production is saved to a dated backup branch. Any migration or function change needs the owner's yes, migrations first.","Gate: owner's yes for server changes."],
+ ["Owner moves production","Owner, then live check","The only step an agent cannot take","The owner moves the production branch. Cloudflare builds it. The live version file is checked against the released commit and the pages are confirmed to answer. A rollback restores the backup branch, at the owner's call.","Gate: only the owner."]
+];
+var cur=0,rail=$("#rail"),fill=$("#railfill"),stp=$("#stp"),bh="";
+S.forEach(function(s,i){bh+='<button class="st" type="button" data-i="'+i+'" aria-label="Step '+(i+1)+', '+esc(s[0])+'"><span class="dotn">'+(i+1)+'</span><span class="sl">'+esc(s[0])+'</span></button>'});
+rail.insertAdjacentHTML("beforeend",bh);
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));var s=S[cur];$$(".st",rail).forEach(function(b,k){b.classList.toggle("cur",k===cur);b.classList.toggle("done",k<cur);b.setAttribute("aria-current",k===cur?"step":"false")});fill.style.width=(cur/(S.length-1)*90)+"%";stp.innerHTML='<span class="lbl">Step '+(cur+1)+' of '+S.length+'</span><h3>'+esc(s[0])+'</h3><div class="who"><span class="chip g">'+esc(s[1])+'</span><span class="chip">'+esc(s[2])+'</span></div><p>'+esc(s[3])+'</p><p class="mono" style="color:var(--gold);font-size:14px;letter-spacing:.06em;margin:0">'+esc(s[4])+'</p>';$("#prev").disabled=cur===0;$("#next").disabled=cur===S.length-1;$("#prev").style.opacity=cur===0?.5:1;$("#next").style.opacity=cur===S.length-1?.5:1}
+rail.addEventListener("click",function(e){var b=e.target.closest(".st");if(b)go(+b.getAttribute("data-i"))});
+$("#prev").addEventListener("click",function(){go(cur-1)});$("#next").addEventListener("click",function(){go(cur+1)});
+$("#stepper").addEventListener("keydown",function(e){if(e.key==="ArrowRight"){go(cur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(cur-1);e.preventDefault()}});
+go(0);
+})();
+</script>
+</body>
+</html>
