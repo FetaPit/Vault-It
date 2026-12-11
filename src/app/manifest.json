@@ -187,6 +187,11 @@
    "offset": 1
   },
   {
+   "file": "paywall/billing-surface.html",
+   "anchor": "// ── BILLING SURFACE (owner",
+   "offset": 1
+  },
+  {
    "file": "welcome/welcome.html",
    "anchor": "<div id=\"welcome-ove",
    "offset": 0

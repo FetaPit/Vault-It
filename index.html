@@ -13010,6 +13010,47 @@ html[data-theme="light"] .wr-count .fr-sl{color:#0A7C70}   /* v0.97: same Daylig
   } catch(e) {}
 })();
 </script>
+<script>
+// ── BILLING SURFACE (owner, 11 Dec 2026; Google Play policy) ──
+// Where is this copy of the app being used: inside the Android app (a Trusted Web Activity, which sells through Google Play Billing) or on the web?
+// 'play' when the page was opened with ?src=twa (the TWA start URL) or from android-app://co.vaultit.app (the TWA referrer); otherwise 'web'.
+// In 'play' nothing may lead to another way to pay: no Stripe link, no Manage plan page, no Founding Member offer, no word about the website.
+// Remembered for this tab in sessionStorage only: a TWA shares Chrome's storage for the origin, so a localStorage flag would leak into ordinary
+// browser tabs. Nothing is ever cleared. A later option 3 may add 'choice'.
+var _viBillingSurface = '';
+function viBillingSurface() {
+  if (_viBillingSurface) return _viBillingSurface;
+  var play = false;
+  try { play = sessionStorage.getItem('vi_billing_surface') === 'play'; } catch (e) {}
+  if (!play) { try { play = new URLSearchParams(location.search).get('src') === 'twa'; } catch (e) {} }
+  if (!play) { try { play = (document.referrer || '').indexOf('android-app://co.vaultit.app') === 0; } catch (e) {} }
+  if (play) { try { sessionStorage.setItem('vi_billing_surface', 'play'); } catch (e) {} }
+  _viBillingSurface = play ? 'play' : 'web';
+  return _viBillingSurface;
+}
+if (viBillingSurface() === 'play') {
+  document.documentElement.classList.add('vi-play');
+  // no link to Stripe or to the website is left in the page: a Stripe link loses its address, an own-site link keeps only its path (the Android app stays on its own pages)
+  var viPlayScrub = function (root) {
+    try { [].forEach.call((root && root.querySelectorAll ? root : document).querySelectorAll('a[href]'), function (a) {
+      var h = a.getAttribute('href') || '';
+      if (/stripe\.com/i.test(h)) a.removeAttribute('href');
+      else if (/^https?:\/\/(app\.|www\.)?vault-it\.co/i.test(h)) a.setAttribute('href', h.replace(/^https?:\/\/[^\/]+/i, '') || '/');
+    }); } catch (e) {}
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    viPlayScrub(document);
+    try { new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) viPlayScrub(n); }); }); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  });
+}
+</script>
+<style id="vi-play-style">
+/* Android mode: what leads to another way to pay is not drawn (the web is untouched: .vi-play-note is only for Android) */
+html:not(.vi-play) .vi-play-note { display: none !important; }
+html.vi-play [data-play-hide], html.vi-play [data-manage-plan], html.vi-play [data-tier-card="founder"], html.vi-play #set-plan-founder,
+html.vi-play #nw-founding-card, html.vi-play .set-tier-terms, html.vi-play #set-plan-extras, html.vi-play #tw-sub, html.vi-play .wall-terms { display: none !important; }
+.vi-play-note { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--bd2); color: var(--t2); font-size: max(13.5px, var(--vi-fs-2)); line-height: 1.5; text-align: center; }
+</style>
 <div id="welcome-overlay" style="display:flex">
   <div class="welcome-box">
 
@@ -13057,7 +13098,7 @@ html[data-theme="light"] .wr-count .fr-sl{color:#0A7C70}   /* v0.97: same Daylig
           <div class="vi-founder-who"><div class="vi-founder-name">Pete Thickett</div><div class="vi-founder-thanks">Thank you for joining Vault-It this early.</div></div>
         </div>
         <!-- owner, 12 Nov 2026: "Remove whole app no card as we are asking for card details now." "add 30 days free in header font in teal with free in gold" -->
-        <h2 class="welcome-h2 wz-offer" tabindex="-1">30 days <span class="wz-free">free</span></h2>
+        <h2 class="welcome-h2 wz-offer" data-play-hide tabindex="-1">30 days <span class="wz-free">free</span></h2>
         <div class="welcome-sub" id="wz-offer-sub">Two quick screens, then your plan. Monthly and yearly: your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing.</div>
         <div class="wz-signed" id="wz-signed" hidden>Signed in as <b id="wz-signed-email"></b></div>
       <div class="welcome-field">
@@ -13238,7 +13279,8 @@ html[data-theme="light"] .wr-count .fr-sl{color:#0A7C70}   /* v0.97: same Daylig
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
-      <p class="vi-camp-foot">Secure checkout via Stripe · To cancel a subscription, email hello@vault-it.co · Questions? <a href="mailto:hello@vault-it.co" style="color:var(--em)">hello@vault-it.co</a></p>
+      <p class="vi-play-note">Plans are coming to the Android app soon.</p>
+      <p class="vi-camp-foot" data-play-hide>Secure checkout via Stripe · To cancel a subscription, email hello@vault-it.co · Questions? <a href="mailto:hello@vault-it.co" style="color:var(--em)">hello@vault-it.co</a></p>
       <p class="vi-camp-fca">Not regulated by the FCA. Not financial advice.</p>
     </div>
   </div>
@@ -13486,13 +13528,14 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
+      <p class="vi-play-note">Plans are coming to the Android app soon.</p>
       <p class="wall-keep" id="wall-keep"></p>
       <div class="wall-plan wall-plan-soon" data-tier-card="household">
         <div class="wall-plan-when">Coming soon</div>
         <div class="wall-plan-name">Household</div>
         <p class="wall-plan-terms">Up to 8 people in one licence, with Pioneer for everyone. Not on sale yet.</p>
       </div>
-      <div class="wall-again"><span>Already paid? It can take a minute to reach us.</span><button class="wall-cta wall-cta-line" type="button" id="wall-check" onclick="viWallCheck(this)">Check again</button></div>
+      <div class="wall-again"><span><span data-play-hide>Already paid? </span>It can take a minute to reach us.</span><button class="wall-cta wall-cta-line" type="button" id="wall-check" onclick="viWallCheck(this)">Check again</button></div>
     </div>
 
     <!-- Back from Stripe (?upgraded=1 / ?founded=1): the address proves nothing, so this waits for the server's record; after a minute it says so plainly -->
@@ -14844,10 +14887,10 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
           <a class="set-btn primary" id="set-manage-plan" data-manage-plan href="https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00" target="_blank" rel="noopener" aria-label="Manage plan (opens in a new tab)" style="display:none">Manage plan</a>
           <!-- the plan cards on every screen size: the Back Vault-It button is hidden on a phone (nav.css), so Settings opens the same cards (tester report, 20 Nov 2026) -->
           <button class="set-btn" type="button" data-plan-buy data-open-plans onclick="closeSettings();viShowCampaign()">See the plans</button>
-          <button class="set-btn" type="button" data-plan-buy onclick="closeSettings();showPaywall('assets')">Already paid?</button>
+          <button class="set-btn" type="button" data-play-hide data-plan-buy onclick="closeSettings();showPaywall('assets')">Already paid?</button>
         </div>
         <div class="settings-hint" data-manage-plan style="margin-top:6px;display:none">Manage plan opens a secure Stripe page in a new tab. Enter your email, then the code Stripe sends you, to cancel at the end of the period, update your card or see your invoices.</div>
-        <div class="settings-hint" style="margin-top:6px">Questions about your plan? Email <a class="set-nb" data-manage-sub href="mailto:hello@vault-it.co?subject=Manage%20or%20cancel%20my%20Vault-It%20plan" style="color:var(--em)">hello@vault-it.co</a> and we will change or cancel it for you.</div>
+        <div class="settings-hint" data-play-hide style="margin-top:6px">Questions about your plan? Email <a class="set-nb" data-manage-sub href="mailto:hello@vault-it.co?subject=Manage%20or%20cancel%20my%20Vault-It%20plan" style="color:var(--em)">hello@vault-it.co</a> and we will change or cancel it for you.</div>
       </div>
     </div>
 
@@ -14953,8 +14996,8 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
       <div class="set-owner-test"><button class="set-btn" type="button" onclick="testApiKey('claude')">Test</button><span id="test-claude-result" class="settings-hint"></span></div>
       <label class="ov-kpi-lbl" for="set-meshy-key">Meshy AI key</label>
       <input type="password" id="set-meshy-key" class="al-inp" placeholder="msy_..." style="width:100%;margin:4px 0 10px">
-      <label class="ov-kpi-lbl" for="set-founding-link">Founding Licence Stripe link</label>
-      <input type="text" id="set-founding-link" class="al-inp" placeholder="https://buy.stripe.com/..." style="width:100%;margin:4px 0 10px">
+      <label class="ov-kpi-lbl" data-play-hide for="set-founding-link">Founding Licence Stripe link</label>
+      <input type="text" data-play-hide id="set-founding-link" class="al-inp" placeholder="https://buy.stripe.com/..." style="width:100%;margin:4px 0 10px">
       <label class="ov-kpi-lbl" for="set-nft-contract">Pioneer NFT contract address (Shibarium)</label>
       <input type="text" id="set-nft-contract" class="al-inp" placeholder="0x..." style="width:100%;margin:4px 0 10px">
       <div class="settings-hint" style="margin-bottom:10px">Keys are stored in this browser only and sent only to the service they belong to.</div>
@@ -15002,7 +15045,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
         <span class="pw-tier-cta" data-cta=""></span>
       </a>
     </div>
-    <div style="border-top:1px solid rgb(var(--ink-rgb) / .06);padding-top:14px">
+    <div data-play-hide style="border-top:1px solid rgb(var(--ink-rgb) / .06);padding-top:14px">
       <!-- asks the server about the signed-in account; no e-mail is typed, because a typed e-mail proves nothing (card wall, 12 Nov 2026) -->
       <div style="font-size:max(.45rem,var(--vi-fs-1));color:var(--t3);margin-bottom:8px">Already paid? Check this account:</div>
       <div style="display:flex;gap:6px">
@@ -15012,7 +15055,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
     </div>
     <div style="font-size:max(.36rem,var(--vi-fs-1));color:var(--t3);margin-top:12px;text-align:center;line-height:1.6">
       Your price stays the same while you stay subscribed<br>
-      Subscriptions via Stripe
+      <span data-play-hide>Subscriptions via Stripe</span>
     </div>
   </div>
 </div>
@@ -29427,7 +29470,8 @@ function viWallPaint() {
   try { viPricePaint(); } catch (e) {}   // names, prices, terms and buttons, all from VI_PLANS
   try {
     var lead = document.getElementById('wall-lead'), M = VI_PLANS.vaulter_month;
-    if (lead) { var trial = (viPlanTrial('vaulter_month') && viPlanTrial('vaulter_year') && viPlanTrial('pioneer_month') && viPlanTrial('pioneer_year'));
+    if (lead && viBillingSurface() === 'play') lead.textContent = VI_PLAY_SOON;   // Android: no word about where or how to pay
+    else if (lead) { var trial = (viPlanTrial('vaulter_month') && viPlanTrial('vaulter_year') && viPlanTrial('pioneer_month') && viPlanTrial('pioneer_year'));
       if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time before day ' + (M.trialDays + 1) + ' and you pay nothing.';
       // some plans carry the 30-day trial and some charge at checkout (a device with vi_beta=false in the beta, 30 Nov 2026): the lead claims neither, each card says when you pay
       else if (['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].some(function (k) { return viPlanTrial(k); })) lead.textContent = 'Every plan opens the whole app. Each plan below says when you pay.';
@@ -29444,6 +29488,7 @@ function viWallPaint() {
 }
 function viWallChoose(plan) {
   showUpgrade(plan);
+  if (viBillingSurface() === 'play') return;
   _viWallSay('The checkout has opened in a new tab. When you have paid, come back here: your vault opens once the payment reaches us.');
 }
 async function viWallCheck(btn) {
@@ -29498,7 +29543,7 @@ var VI_QR_WELCOME_SUB = 'Two quick screens, then your plan. 30 days free, no car
 function viQrWelcomePaint() {
   var el = document.getElementById('wz-offer-sub'); if (!el) return;
   if (el.getAttribute('data-std') === null) el.setAttribute('data-std', el.textContent);   // the normal line, kept from the page itself
-  el.textContent = (viQrAccount() || viQrTrialCode()) ? VI_QR_WELCOME_SUB : el.getAttribute('data-std');
+  el.textContent = viBillingSurface() === 'play' ? 'Two quick screens, then your plan.' : (viQrAccount() || viQrTrialCode()) ? VI_QR_WELCOME_SUB : el.getAttribute('data-std');
 }
 // the sign-in card's banner and the small countdown on Overview (constants and a number only)
 function viQrTrialPaint() {
@@ -29511,6 +29556,7 @@ function viQrTrialPaint() {
 // ── Back from Stripe ──
 function _viPayPending() {   // the remembered return: { plan, t }, for half an hour
   try {
+    if (viBillingSurface() === 'play') return null;   // the Android app has no web checkout to come back from
     var raw = localStorage.getItem('vi_pay_pending'); if (!raw) return null;
     var p = JSON.parse(raw), age = p && typeof p.t === 'number' ? Date.now() - p.t : NaN, cur = _viPlanUid();
     if (age >= -60000 && age < VI_PAY_KEEP_MS && !(p.u && cur && p.u !== cur)) {            // in time, and not another account's
@@ -29677,7 +29723,7 @@ async function verifyPioneerPurchase(){
     say('--t2','Checking your account…');
     var row=await _syncPioneerFromProfile(_supaUser.id);
     if(row&&(row.is_pioneer||row.is_founder)){ say('--gr','Confirmed: '+(row.is_founder?'your '+VI_PLANS.founder.name:'your '+VI_PLANS[row.plan==='monthly'?'monthly':'annual'].name+' plan')+' is active.'); setTimeout(function(){ closePaywall(); },1400); }
-    else if(row) say('--re','No payment found for this account yet. It can take a minute after checkout. If you paid with a different email, write to hello@vault-it.co and we will link it.');
+    else if(row) say('--re',viBillingSurface()==='play'?'No plan found for this account yet. It can take a minute. If you subscribed with a different email, write to hello@vault-it.co and we will link it.':'No payment found for this account yet. It can take a minute after checkout. If you paid with a different email, write to hello@vault-it.co and we will link it.');
     else say('--re','Could not reach Vault-It to check. Try again in a moment.');
     return;
   }
@@ -29691,6 +29737,7 @@ async function verifyPioneerPurchase(){
 function isFounder() { return localStorage.getItem('vi_founder') === 'true'; }
 
 function purchaseFoundingLicence() {
+  if (viBillingSurface() === 'play') return;   // Founding Member is web only (owner, 11 Dec 2026): never offered in the Android app
   var link = VI_FOUNDING_LINK || localStorage.getItem('vi_founding_link') || '';
   if (!link) {
     showToast('Paste your Stripe £7.77 link in ⚙ Settings → Vault Network');
@@ -30097,7 +30144,7 @@ function _refreshPioneerSettingsUI(){
   var tid=viTierId(),bil=viBilling(),pname=tid==='founder'?VI_PLANS.founder.name:tid==='vaulter'?VI_PLANS.vaulter_month.name:tid==='pioneer'?VI_PLANS.pioneer_year.name:null;
   if(line)line.textContent=free?viFreeLine():key&&pname?'You are on '+pname+(bil==='month'?' (monthly)':bil==='year'?' (yearly)':'')+'. Thank you for backing Vault-It.':'Your plan is active. Thank you for backing Vault-It.';
   if(inactive){inactive.style.display=on?'none':'block';
-    inactive.textContent='This account is not on a plan. The plans: '+VI_PLANS.monthly.name+' at '+viPlanLabel('monthly')+'; '+VI_PLANS.annual.name+' at '+viPlanLabel('annual')+'; or a '+VI_PLANS.founder.name+' at '+viPlanLabel('founder')+'.';}
+    inactive.textContent=viBillingSurface()==='play'?'This account is not on a plan.':'This account is not on a plan. The plans: '+VI_PLANS.monthly.name+' at '+viPlanLabel('monthly')+'; '+VI_PLANS.annual.name+' at '+viPlanLabel('annual')+'; or a '+VI_PLANS.founder.name+' at '+viPlanLabel('founder')+'.';}
   // one plan per account: on a plan the buy buttons and their terms are not shown; changing or cancelling goes through Manage plan (Stripe's portal), or by email
   try{viManagePlanPaint();}catch(e){}
   [].forEach.call(document.querySelectorAll('#settings-modal .set-tiers, #settings-modal .set-tier-terms, #settings-modal [data-plan-buy]'),function(el){el.style.display=on?'none':'';});
@@ -33182,6 +33229,7 @@ var VI_PLAN_POINTS = {
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
   founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
+var VI_PLAY_SOON = 'Plans are coming to the Android app soon.';
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
 // invoice history, no plan switching). This is its hosted login page: the person enters their email and Stripe sends a code. A plain link, no fetch, nothing
@@ -33190,7 +33238,7 @@ var VI_PORTAL_URL = 'https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00'
 // "Manage plan" shows for a signed-in account on a plan: paid, or in the free days Stripe gives before the first charge (the server records both as on a plan, so viPaid() covers both).
 // Never on the sample, signed out, or with no plan: the card wall is where a person without a plan chooses one.
 // Free access and a plan set by hand have nothing in Stripe to manage, so no Manage plan for them.
-function viCanManagePlan() { try { return !!(viPaid() && !viHandSet() && viWallApplies()); } catch (e) { return false; } }
+function viCanManagePlan() { try { if (viBillingSurface() === 'play') return false; return !!(viPaid() && !viHandSet() && viWallApplies()); } catch (e) { return false; } }
 function viManagePlanPaint() {
   var can = viCanManagePlan();
   [].forEach.call(document.querySelectorAll('[data-manage-plan]'), function (el) { el.style.display = can ? '' : 'none'; });
@@ -33222,6 +33270,7 @@ function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays || v
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 function viPlanLink(plan) {
   var P = VI_PLANS[plan]; if (!P) return '';
+  if (viBillingSurface() === 'play') return '';   // Android app (Google Play policy, 11 Dec 2026): no link to another way to pay; the card says plans are coming until Play Billing is built
   // a QR-trial account: a no-trial link at the beta price; with no beta price (never expected) there is no no-trial link, so nothing opens ("Coming soon"), never a second trial
   if (viQrAccount() && P.trialDays) return viPlanTester(plan) && P.noTrialLink ? (VI_STRIPE_LINKS[P.noTrialLink] || '') : '';
   return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || '';
@@ -33299,6 +33348,7 @@ function viPricePaint() {
   });
 }
 function showUpgrade(plan) {
+  if (viBillingSurface() === 'play') { showToast(VI_PLAY_SOON); return; }   // the Android app: no checkout, no link, no website (a later step adds the Play purchase)
   var link = VI_PLANS[plan] ? viPlanLink(plan) : '';   // never a dead link: a plan with no Stripe link yet only says so
   if (!link) { showToast((VI_PLANS[plan] ? VI_PLANS[plan].name : 'That plan') + ' is coming soon.'); return; }
   // Every checkout belongs to an account, and an account has one plan (card wall, 12 Nov 2026). With no account (the sample) a
@@ -36586,6 +36636,9 @@ var KB=[
   {c:'Settings and feedback',q:'Can I change the currency?',k:'currency usd eur dollar euro rupee gbp',a:'Settings, Currency: GBP, USD, EUR or INR. Vault-It is built around UK homebuying, so some guidance assumes UK rules.'},
   {c:'Settings and feedback',q:'What does Share usage do?',k:'share usage tracking analytics activity log',a:'During the beta the app notes which screens and features you use and any errors, never your figures or what you type, so Pete can see where people get stuck. Switch it off in Settings, Share usage.'}
 ];
+// The Android app (Google Play policy, 11 Dec 2026): no answer may name checkout, Stripe, the website or the Lifetime licence; the plans answer says plans are coming.
+if(typeof viBillingSurface==='function'&&viBillingSurface()==='play'){KB=KB.filter(function(e){return !/stripe|checkout|website|(^|[^@\w])vault-it\.co|manage plan|lifetime licen|founding|buy\./i.test(e.q+' '+e.a)});
+  KB.push({c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro vaulter pioneer monthly yearly trial cancel plan subscription upgrade',a:'Plans are coming to the Android app soon.'})}
 
 // ── helpers
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};

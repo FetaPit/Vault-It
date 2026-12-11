@@ -62,6 +62,7 @@ var VI_PLAN_POINTS = {
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
   founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
+var VI_PLAY_SOON = 'Plans are coming to the Android app soon.';
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
 // invoice history, no plan switching). This is its hosted login page: the person enters their email and Stripe sends a code. A plain link, no fetch, nothing
@@ -70,7 +71,7 @@ var VI_PORTAL_URL = 'https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00'
 // "Manage plan" shows for a signed-in account on a plan: paid, or in the free days Stripe gives before the first charge (the server records both as on a plan, so viPaid() covers both).
 // Never on the sample, signed out, or with no plan: the card wall is where a person without a plan chooses one.
 // Free access and a plan set by hand have nothing in Stripe to manage, so no Manage plan for them.
-function viCanManagePlan() { try { return !!(viPaid() && !viHandSet() && viWallApplies()); } catch (e) { return false; } }
+function viCanManagePlan() { try { if (viBillingSurface() === 'play') return false; return !!(viPaid() && !viHandSet() && viWallApplies()); } catch (e) { return false; } }
 function viManagePlanPaint() {
   var can = viCanManagePlan();
   [].forEach.call(document.querySelectorAll('[data-manage-plan]'), function (el) { el.style.display = can ? '' : 'none'; });
@@ -102,6 +103,7 @@ function viPlanTrial(plan) { var P = VI_PLANS[plan]; if (!P || !P.trialDays || v
 function viPlanPrice(plan) { var P = VI_PLANS[plan]; return viMoney(viPlanTester(plan) ? P.tester : P.price); }
 function viPlanLink(plan) {
   var P = VI_PLANS[plan]; if (!P) return '';
+  if (viBillingSurface() === 'play') return '';   // Android app (Google Play policy, 11 Dec 2026): no link to another way to pay; the card says plans are coming until Play Billing is built
   // a QR-trial account: a no-trial link at the beta price; with no beta price (never expected) there is no no-trial link, so nothing opens ("Coming soon"), never a second trial
   if (viQrAccount() && P.trialDays) return viPlanTester(plan) && P.noTrialLink ? (VI_STRIPE_LINKS[P.noTrialLink] || '') : '';
   return VI_STRIPE_LINKS[viPlanTester(plan) ? (viPlanTrial(plan) ? P.trialLink : P.testerLink) : P.link] || '';
@@ -179,6 +181,7 @@ function viPricePaint() {
   });
 }
 function showUpgrade(plan) {
+  if (viBillingSurface() === 'play') { showToast(VI_PLAY_SOON); return; }   // the Android app: no checkout, no link, no website (a later step adds the Play purchase)
   var link = VI_PLANS[plan] ? viPlanLink(plan) : '';   // never a dead link: a plan with no Stripe link yet only says so
   if (!link) { showToast((VI_PLANS[plan] ? VI_PLANS[plan].name : 'That plan') + ' is coming soon.'); return; }
   // Every checkout belongs to an account, and an account has one plan (card wall, 12 Nov 2026). With no account (the sample) a
