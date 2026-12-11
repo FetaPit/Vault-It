@@ -12,7 +12,7 @@ Bubblewrap README (github.com/GoogleChromeLabs/bubblewrap, `packages/cli/README.
 | `appVersionName` | UNVERIFIED: the README table calls it `appVersion`. `bubblewrap update` / `build` will tell you if it is wrong (it rewrites the file). |
 | `themeColorDark`, `navigationColor`, `navigationColorDark`, `enableNotifications`, `generatorApp` | UNVERIFIED: not in the README table I read; recalled from the CLI's own generated files. Delete any line `bubblewrap` rejects. |
 
-`iconUrl` and `maskableIconUrl` both point at `maskable-512.png`, because the manifest's other icons are inline data URIs and Bubblewrap needs a web address. `startUrl` is `/?src=twa`, the marker for Android mode. The app does not read it yet;.
+`iconUrl` and `maskableIconUrl` both point at `maskable-512.png`, because the manifest's other icons are inline data URIs and Bubblewrap needs a web address. `startUrl` is `/?src=twa`, the marker for Android mode. The app does not read it yet.
 
 ## Keys: never in the repo
 `.gitignore` blocks `android/*.keystore`, `*.jks`, `*.p12`, `*.aab`, `*.apk`. The upload key lives only on the laptop and in your backup. Losing it means asking Google for an upload key reset (slow, but possible). Passwords go in your password manager, never in chat or a file in the repo.
