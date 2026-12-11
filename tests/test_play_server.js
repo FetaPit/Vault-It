@@ -19,7 +19,9 @@
 //     R2 a test notification is answered 200 with no Google read         R3 another package -> 200, ignored
 //     R4 a subscription notification: Google is read for the token, play_apply gets 'rtdn:<messageId>', the event time from eventTimeMillis and the
 //        account Google holds; a pending acknowledgement is made
-//     R5 an account id that is not ours (not a uuid) is passed as null (the token finds the account)
+//     R5 a tag that is not one of our hashes (a plain user id, junk, a hash of no account) is passed as null (the token finds the account)
+//   The purchase account tag (owner, 11 Dec 2026) is the lowercase hex SHA-256 of the lower-case Supabase user id; play-verify compares the
+//   caller's hash (a plain-id tag is refused, V7) and play-rtdn asks the server which account a hash belongs to (play_account_for_tag, 022).
 //     R6 REVOKED (12) -> refunded       R7 voided subscription (productType 1) -> refunded; a voided one-time product (2) -> ignored
 //     R8 no_user, duplicate, stale and token_other_account are final (200: Pub/Sub must not retry)
 //     R9 Google down or a database error -> 500 (Pub/Sub retries); Google no longer holds the token (410) or calls it malformed (400) -> 200, ignored
@@ -37,6 +39,8 @@ for (const n of ['play-verify', 'play-rtdn', 'play-reconcile']) if (!fs.existsSy
 if (fails) { console.log('FAILURES ' + fails); process.exit(1); }
 
 const UID = '11111111-1111-4111-8111-111111111111', OTHER = '22222222-2222-4222-8222-222222222222';
+// the purchase account tag (owner, 11 Dec 2026): lowercase hex SHA-256 of the lower-case Supabase user id, never the plain id
+const TAG = (u) => require('crypto').createHash('sha256').update(String(u).toLowerCase()).digest('hex');
 const { privateKey, publicKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const SA = JSON.stringify({ type: 'service_account', client_email: 'play-api@example.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }), token_uri: 'https://oauth2.googleapis.com/token' });
 const BASE = { SUPABASE_URL: 'http://x', SUPABASE_SERVICE_ROLE_KEY: 'svc', PLAY_SERVICE_ACCOUNT_JSON: SA, PLAY_RTDN_SECRET: 'rtdn-test-secret', PLAY_RECONCILE_SECRET: 'rec-test-secret' };
@@ -44,7 +48,7 @@ const BASE = { SUPABASE_URL: 'http://x', SUPABASE_SERVICE_ROLE_KEY: 'svc', PLAY_
 // stand-in Google
 const G = { subs: {}, acks: [], gets: [], tokenPosts: 0, jwtClaims: null, down: false };
 const sub = (o = {}, li = {}) => ({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING', startTime: '2027-01-01T10:00:00Z',
-  externalAccountIdentifiers: { obfuscatedExternalAccountId: UID },
+  externalAccountIdentifiers: { obfuscatedExternalAccountId: TAG(UID) },
   lineItems: [Object.assign({ productId: 'vaulter', expiryTime: '2030-02-01T10:00:00.000Z', autoRenewingPlan: { autoRenewEnabled: true }, offerDetails: { basePlanId: 'month' } }, li)], ...o });
 const b64u = (s) => Buffer.from(s, 'base64url').toString('utf8');
 globalThis.fetch = async (url, init = {}) => {
@@ -76,6 +80,7 @@ globalThis.__createClient = () => ({
   rpc: async (fn, a) => {
     D.calls.push([fn, a]);
     if (fn === 'play_apply') return D.applyError ? { data: null, error: { message: D.applyError } } : { data: typeof D.applyResult === 'function' ? D.applyResult(a) : D.applyResult, error: null };
+    if (fn === 'play_account_for_tag') return { data: a.p_tag === TAG(UID) ? UID : (a.p_tag === TAG(OTHER) ? OTHER : null), error: null };
     if (fn === 'vi_access_for') return { data: [{ has_access: true, tier: 'vaulter', billing: 'month', source: 'play', state: 'active', until: '2030-02-01T10:00:00Z', pro_kept: false }], error: null };
     return { data: null, error: { message: 'unknown rpc ' + fn } };
   },
@@ -131,7 +136,10 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-c' } }); ok(r.s === 200 && G.acks.length === 1, 'V6 cancelled with paid time left: acknowledged (else Google refunds it after 3 days)');
   reset(); G.subs['tok-c'] = sub({ subscriptionState: 'SUBSCRIPTION_STATE_CANCELED' }, { expiryTime: '2020-01-01T00:00:00Z' });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-c' } }); ok(r.s === 200 && G.acks.length === 0, 'V6 cancelled and over: not acknowledged');
-  reset(); G.subs['tok-b'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: OTHER } });
+  ok(TAG(UID).length === 64 && /^[0-9a-f]{64}$/.test(TAG(UID)), 'V7 the tag is 64 lowercase hex characters (Google allows 64)');
+  reset(); G.subs['tok-u2'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: UID } });
+  r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-u2' } }); ok(r.s === 403 && applies().length === 0 && G.acks.length === 0, 'V7 a plain user id as the tag is refused (owner, 11 Dec: the tag is a hash)');
+  reset(); G.subs['tok-b'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: TAG(OTHER) } });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-b' } }); ok(r.s === 403 && applies().length === 0 && G.acks.length === 0, 'V7 a purchase made for another account -> 403, nothing written or acknowledged');
   reset(); G.subs['tok-a'] = sub(); D.applyResult = 'token_other_account';
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 409 && G.acks.length === 0, 'V8 token bound to another account -> 409, not acknowledged');
@@ -168,8 +176,11 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   ok(r.s === 200 && p.p_message_id === 'rtdn:m-42' && p.p_event_time === new Date(1799143200000).toISOString() && p.p_user === UID && p.p_token === 'tok-a' && p.p_state === 'active',
     'R4 a subscription notification is read and applied (' + JSON.stringify(p) + ')');
   ok(G.acks.length === 1, 'R4 a pending acknowledgement is made');
-  reset(); G.subs['tok-x'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: 'not-a-uuid' } });
-  await R('POST', RU, { body: push(dn(sn(2, 'tok-x'))) }); ok(applies()[0] && applies()[0].p_user === null, 'R5 an account id that is not a uuid is passed as null');
+  ok(D.calls.some((c) => c[0] === 'play_account_for_tag' && c[1].p_tag === TAG(UID)), 'R4 the account is found from the hashed tag by the server');
+  for (const [tag, why] of [[UID, 'a plain user id'], ['not-a-tag', 'not a hash'], [TAG('33333333-3333-4333-8333-333333333333'), 'a hash of no account']]) {
+    reset(); G.subs['tok-x'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: tag } });
+    await R('POST', RU, { body: push(dn(sn(2, 'tok-x'))) }); ok(applies()[0] && applies()[0].p_user === null, 'R5 ' + why + ' as the tag is passed as no account (the token finds it)');
+  }
   reset(); G.subs['tok-a'] = sub({ subscriptionState: 'SUBSCRIPTION_STATE_EXPIRED' });
   await R('POST', RU, { body: push(dn(sn(12, 'tok-a'))) }); ok(applies()[0] && applies()[0].p_state === 'refunded' && G.acks.length === 0, 'R6 REVOKED -> refunded, not acknowledged');
   reset(); await R('POST', RU, { body: push(dn({ voidedPurchaseNotification: { purchaseToken: 'tok-a', orderId: 'GPA.1', productType: 1, refundType: 1 } })) });

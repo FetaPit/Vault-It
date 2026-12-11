@@ -11,6 +11,7 @@
 --                           synced_at (the event time of the last change, for out-of-order events).
 --   public.play_events      one row per Play notification (Pub/Sub messageId): each is applied once. Kept without the person after erasure.
 --   public.trial_ledger     one row per account that has had a free trial, from any source ('qr' | 'stripe' | 'play'). Blocks a second trial.
+--   play_account_for_tag    service role only: the account for a hashed purchase tag (owner, 11 Dec 2026; see 1b).
 --   play_apply(...)         service role only: applies one Play notification (dedupe on messageId, skip stale, upsert by purchase token, refuse a
 --                           token already bound to another account, ledger on a trial phase, flag a double subscription). Answers
 --                           'applied' | 'conflict' | 'duplicate' | 'stale' | 'refunded_final' | 'token_other_account' | 'no_user' | 'invalid'.
@@ -135,6 +136,19 @@ end;
 $$;
 revoke all on function public.play_apply(text, timestamptz, uuid, text, text, text, text, text, text, timestamptz, timestamptz) from public, anon, authenticated;
 grant execute on function public.play_apply(text, timestamptz, uuid, text, text, text, text, text, text, timestamptz, timestamptz) to service_role;
+
+-- 1b) The account a Play purchase belongs to, from its account tag. The app tags each purchase (setObfuscatedAccountId) with a one-way hash of
+--     the user id, never the plain id (owner, 11 Dec 2026): lowercase hex SHA-256 of the lower-case user id, 64 characters. Anything that is not
+--     exactly that form, or matches no account, answers null. Service role only.
+create or replace function public.play_account_for_tag(p_tag text)
+returns uuid language sql stable security definer set search_path = public as $$
+  select u.id from auth.users u
+   where p_tag ~ '^[0-9a-f]{64}$'
+     and encode(sha256(convert_to(lower(u.id::text), 'UTF8')), 'hex') = p_tag
+   limit 1;
+$$;
+revoke all on function public.play_account_for_tag(text) from public, anon, authenticated;
+grant execute on function public.play_account_for_tag(text) to service_role;
 
 -- 2) Access, for one account. Each source is a candidate; the best tier wins, then the earlier source in the order below.
 create or replace function public.vi_access_for(p_uid uuid)

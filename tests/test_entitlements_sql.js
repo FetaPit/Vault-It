@@ -15,7 +15,8 @@
 //      (founder > pioneer > vaulter), pro_kept only from Stripe
 //   8  the trial ledger: a Play trial phase is recorded; a ledger row (Play or backfilled QR) blocks a QR claim ('already'); a granted QR claim
 //      writes the ledger; on_plan counts a live Play plan in vi_start_qr_trial and trial_reminder_candidates
-//   9  browser roles cannot read entitlements, play_events or trial_ledger, cannot call play_apply or vi_access_for; vi_access() answers for
+//   9  browser roles cannot read entitlements, play_events or trial_ledger, cannot call play_apply, vi_access_for or play_account_for_tag (which
+//      finds the account for a hashed purchase tag, lowercase hex SHA-256 of the lower-case user id, owner 11 Dec 2026); vi_access() answers for
 //      the caller only; anon cannot call it
 //  10  erase_user_data (from 012, its latest definition) still erases everything it did, unlinks play_events and removes entitlements and ledger
 // Stand-in addresses only (example.com), stand-in purchase tokens.
@@ -170,6 +171,12 @@ ok(!other.error && other.rows[0].has_access === false, '9 vi_access() for anothe
 const an = await as('anon', 'select * from public.vi_access()'); ok(!!an.error && /permission denied/i.test(an.error), '9 anon cannot call vi_access()');
 for (const t of ['entitlements', 'play_events', 'trial_ledger']) ok((await q(`select relrowsecurity r from pg_class where oid = 'public.${t}'::regclass`))[0].r === true, `9 row level security on ${t}`);
 ok((await q(`select count(*)::int n from pg_policies where tablename in ('entitlements','play_events','trial_ledger')`))[0].n === 0, '9 no policies on the new tables');
+const tag = (u) => require('crypto').createHash('sha256').update(u.toLowerCase()).digest('hex');
+let t1 = await svc('select public.play_account_for_tag($1) u', [tag(PL)]);
+ok(!t1.error && t1.rows[0].u === PL, '9 play_account_for_tag finds the account from the hashed tag (' + (t1.error || '') + ')');
+t1 = await svc('select public.play_account_for_tag($1) u', [tag(PL).toUpperCase()]); ok(!t1.error && t1.rows[0].u === null, '9 only the lowercase hex form is accepted');
+for (const bad of [PL, 'junk', tag('77777777-0000-4000-8000-000000000000'), null]) { const r = await svc('select public.play_account_for_tag($1) u', [bad]); ok(!r.error && r.rows[0].u === null, '9 no account for ' + String(bad).slice(0, 12)); }
+for (const role of ['anon', 'authenticated']) { const r = await as(role, 'select public.play_account_for_tag($1)', [tag(PL)], role === 'authenticated' ? PL : null); ok(!!r.error && /permission denied/i.test(r.error), `9 ${role} cannot call play_account_for_tag`); }
 // 10
 await pa({ user: ERASE, token: 'tok-erase', state: 'trial' });
 await db.exec(`insert into public.vault_data(user_id, data_key, data_value) select '${ERASE}', 'x', '{}'::jsonb where exists (select 1 from information_schema.columns where table_name = 'vault_data' and column_name = 'data_key')`).catch(() => {});

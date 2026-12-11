@@ -16,7 +16,13 @@ export const PACKAGE = 'co.vaultit.app'          // owner, 11 Dec 2026 (permanen
 const API = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/'
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher'
 const LIVE = new Set(['trial', 'active', 'grace'])
-export const isUuid = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
+// The purchase account tag (owner, 11 Dec 2026): the app tags each purchase (setObfuscatedAccountId) with the lowercase hex SHA-256 of the
+// lower-case Supabase user id, never the plain id (Google: no personal data, at most 64 characters, a one-way hash recommended).
+export async function accountTag(userId: string): Promise<string> {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(userId.toLowerCase()))
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('')
+}
+const isTag = (v: unknown): v is string => typeof v === 'string' && /^[0-9a-f]{64}$/.test(v)
 
 const b64url = (b: Uint8Array | string) => {
   const bytes = typeof b === 'string' ? new TextEncoder().encode(b) : b
@@ -81,7 +87,9 @@ export type Outcome =
 // Read one purchase from Google, map it, apply it, acknowledge it if new.
 //   caller: the signed-in account (play-verify): a purchase Google holds for another account is refused, and the caller is the account written.
 //   byToken (play-reconcile): no account is passed; play_apply finds the row by the purchase token (a re-read never binds a new account).
-//   Otherwise (play-rtdn) the account Google holds is passed when it is one of ours (a uuid), else null and play_apply finds it by the token.
+//   Otherwise (play-rtdn) the account is looked up from the purchase's hashed tag (play_account_for_tag, migration 022); a tag that is not one
+//   of our hashes, or matches no account, is passed as null and play_apply finds the account by the token.
+//   For play-verify the tag must be the caller's own hash: a plain user id or another account's hash is refused.
 export async function readAndApply(db: any, sa: SA, o: { messageId: string; eventTime: string; token: string; caller?: string | null;
   notificationType?: number; voided?: boolean; allowTest: boolean; byToken?: boolean }): Promise<Outcome> {
   let g
@@ -92,9 +100,13 @@ export async function readAndApply(db: any, sa: SA, o: { messageId: string; even
   if (m.testPurchase && !o.allowTest) return { kind: 'test_purchase' }
   let user: string | null
   if (o.caller) {
-    if (m.accountId && m.accountId !== o.caller) return { kind: 'other_account' }
+    if (m.accountId && m.accountId !== await accountTag(o.caller)) return { kind: 'other_account' }
     user = o.caller
-  } else user = !o.byToken && isUuid(m.accountId) ? m.accountId : null
+  } else if (!o.byToken && isTag(m.accountId)) {
+    const { data, error } = await db.rpc('play_account_for_tag', { p_tag: m.accountId })
+    if (error) return { kind: 'db_error', detail: String(error.message || error).slice(0, 120) }
+    user = typeof data === 'string' && data ? data : null
+  } else user = null
   const { data, error } = await db.rpc('play_apply', {
     p_message_id: o.messageId, p_event_time: o.eventTime, p_user: user, p_token: o.token, p_product: m.productId, p_base_plan: m.basePlanId,
     p_tier: m.tier, p_billing: m.billing, p_state: m.state, p_period_end: m.periodEnd, p_grace_until: m.graceUntil })

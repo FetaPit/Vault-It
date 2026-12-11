@@ -99,6 +99,6 @@ export function mapPlaySubscription(sub: any, opts: { notificationType?: number;
     testPurchase: !!sub.testPurchase,                                                                                  // CONFIRMED: TestPurchase, an empty object present only for a test purchase (null otherwise)
     acknowledged: sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',                                   // CONFIRMED (else ACKNOWLEDGEMENT_STATE_PENDING)
     accountId: sub.externalAccountIdentifiers && typeof sub.externalAccountIdentifiers.obfuscatedExternalAccountId === 'string'
-      ? sub.externalAccountIdentifiers.obfuscatedExternalAccountId : null,                                             // CONFIRMED path; set by the app with setObfuscatedAccountId (max 64 characters, no personal data): the Supabase user id
+      ? sub.externalAccountIdentifiers.obfuscatedExternalAccountId : null,                                             // CONFIRMED path; set by the app with setObfuscatedAccountId: SHA-256 hex of the user id (play-core accountTag)
   };
 }
