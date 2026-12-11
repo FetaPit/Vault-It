@@ -1,5 +1,7 @@
 # Vault-It brand roll-out: handover for Claude Code
 
+> **Updated 11 Dec 2026.** Daylight ground is Paper #F1F5F4 (the book had the old sand ground); 3D stages have their own Daylight look since v0.96; the Level pills are 11.5px; the company is Vault-It Ltd (company number 17616791) in the decks, not yet in the app. What changed and what could not be checked: `brand/BOOK_CHANGELOG.md`.
+
 You are applying the new Vault-It brand guidelines to the app (app.vault-it.co) and the marketing site (vault-it.co). The guidelines live in an interactive brand book and a set of exported files. This document tells you what to build, in what order, and how to know it is done.
 
 Read this whole file before touching code. Then run Step 0.
@@ -82,7 +84,7 @@ Tasks:
 
 | Old | New |
 | --- | --- |
-| `--bg` | `--bg` (#080808, Daylight #D3CCB4) |
+| `--bg` | `--bg` (#080808, Daylight #F1F5F4) |
 | `--c1`, `--c2` | `--panel`, `--surf2` |
 | `--c3`, `--c4` | `--slate` and `--line2` |
 | `--em`, `--em2`, `--em3` | `--teal` (use `--faint` for the dim teal) |
@@ -185,15 +187,15 @@ See section 6. This is the heart of the work.
 
 Daylight is a designed mode, not an inversion. It exists for people who struggle with dark screens.
 
-- Ground is Paper `#D3CCB4` (never pure white). Text is Ink `#0B1F22`. Panels are Paper-tone (`#DAD8D0`) with a hairline border and the same clipped corner as Night.
+- Ground is Paper `#F1F5F4` (off white with a faint cool teal; never pure white). Text is Ink `#0B1F22`. Panels are a touch lighter than the ground (`#F8FBFA`) with a hairline border and the same clipped corner as Night.
 - No bloom. Glow tokens become soft shadows: `--glow`, `--tglow`, `--dglow`, `--popglow` are already set for this.
 - Scanlines are replaced by a faint blueprint grid (`--paper-img`, `--scan`).
 - Colours keep their hue and get darker values so text reaches 4.5:1 and icons 3:1.
 - Gold buttons keep the bright fill `--goldf` (#E8C56A) with dark text. Gold text uses the darker ink.
-- 3D scenes stay Night in Daylight (owner, 30 Oct 2026): `tokens.css` keeps the Night values on `.scene`, `.inv-stage`, `.nw3d-stage` and the 3D badges. The page around them is Daylight. See 6.9.
+- 3D scenes have their own Daylight look since v0.96 (owner, 29 Nov and 1 Dec 2026; this replaced the 30 Oct rule that 3D stays Night): warm sky, darker teal grid (#0B5F5B), a clear horizon, a teal readout box. Night is unchanged. See 6.9.
 - Primary buttons use `--btn1` and `--btn2` with white text.
 
-Accepted when: every screen is usable in Daylight with no invisible text, no neon on paper, and the 3D stage stays on its Night look.
+Accepted when: every screen is usable in Daylight with no invisible text, no neon on paper, and the 3D stages carry the Daylight look from 6.9.
 
 ### Phase 8: Logo and wordmark
 
@@ -354,7 +356,7 @@ These sell the "hologram in a room" feel. Keep all of them. All distances are in
 4. **Ring ping.** See 6.5. The main moving grid element.
 5. **Sweep band.** A bright horizontal band rises through the house at **20 world units per second**, repeating every 194 units (about 9.7 s). Bricks within 6 units of the band blend toward a sheen colour by `(1 - distance / 6) * 0.5`. It reads as a scan line passing through the model. Off for reduced motion and for static exports.
 6. **Scanlines (Night).** `.stage3d::after` draws 1px teal lines every 4px at 5% over the stage. The page body has the same at 2.5%.
-7. **Blueprint grid (Daylight, page only).** On the page body the paper carries a 32px square grid at 5%. The 3D stage keeps scanlines in both modes, because 3D stays Night (owner, 30 Oct).
+7. **Blueprint grid (Daylight, page only).** On the page body the paper carries a 32px square grid at 5%. The 3D stage draws its own Daylight grid (6.9); scanlines are Night only.
 8. **Auto orbit.** The model drifts around slowly (`yaw += dt * 0.12` radians per second) and stops the moment someone touches it, resuming after 2.5 s idle. The net worth scene sways instead of spinning: `yaw = -0.55 + sin(t / 4200) * 0.35`. The tracker sways `-0.3 + sin(t / 4600) * 0.18` in 3D view.
 
 ### 6.7 Camera and interaction
@@ -383,7 +385,7 @@ Milestone thresholds: 1, 5, 10, 25, 50, 75, 100 (percent). Toasts only fire afte
 
 ### 6.9 Daylight and the 3D scenes
 
-**Current rule (owner, 30 Oct 2026): 3D stays Night in Daylight.** The Daylight palette below is kept as a record of the earlier blueprint design and is not used by the app (`src/hb3d/brand.js`). Only restore it if the owner says so.
+**Current rule (v0.96, owner 29 Nov and 1 Dec 2026): 3D has its own Daylight look.** The 30 Oct rule (3D stays Night in Daylight) ended in v0.96. In the app: a warm cream sky with a low gold sun (`shell/daylight.css`), the grid #0B5F5B at .36 to .5, a ground that fogs into a cool teal haze (#C5D5CD) under a warm gold band (#F3D69C) so the horizon is a clear line, the bounding plane stroked #8A6414, and the cash and metals total and the net worth tag in a deep teal box (#185550, ink #F8FBFA). Night keeps the gold box. See `src/hb3d/house_gl.js`, `src/app/assets/cash-metals-3d.js` and `item-3d.js`. The engine's own light palette below is the older blueprint design, kept as a record.
 
 The engine has two palettes (`THG.dark`, `THG.light`; `nwPal`). The retired Daylight look:
 
