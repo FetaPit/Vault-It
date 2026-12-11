@@ -14,16 +14,22 @@
 export type PlayState = 'trial' | 'active' | 'grace' | 'on_hold' | 'cancelled' | 'refunded';
 export type PlayMapped =
   | { ok: true; state: PlayState; periodEnd: string | null; graceUntil: string | null; tier: 'vaulter' | 'pioneer'; billing: 'month' | 'year';
-      productId: string; basePlanId: string; trial: boolean; autoRenew: boolean | null; linkedPurchaseToken: string | null;
+      productId: string; basePlanId: string; trial: boolean; trialProduct: boolean; autoRenew: boolean | null; linkedPurchaseToken: string | null;
       testPurchase: boolean; acknowledged: boolean; accountId: string | null }
   | { ok: false; reason: 'bad_input' | 'pending' | 'unknown_state' | 'unknown_product' };
 
 // Our own product and base plan ids (not Google's): they must be created in Play Console exactly like this (package co.vaultit.app).
 // Prices are the web prices (owner, 11 Dec). No Founding Member on Play (owner, 11 Dec): there is deliberately no founder product.
+// Trial products (owner, 11 Dec 2026, replacing "no Google trial at launch"): vaulter_trial and pioneer_trial carry the free-trial offer and are
+// offered only to accounts that have never had a trial (play_apply refuses the rest, migration 022). The web purchase flow picks a product, not
+// an offer, so the trial lives on its own products; vaulter and pioneer have no trial. Same base plans and web prices.
 export const PLAY_PLANS: Record<string, Record<string, 'month' | 'year'>> = {
   vaulter: { month: 'month', year: 'year' },
   pioneer: { month: 'month', year: 'year' },
+  vaulter_trial: { month: 'month', year: 'year' },
+  pioneer_trial: { month: 'month', year: 'year' },
 };
+const PLAY_TIER: Record<string, 'vaulter' | 'pioneer'> = { vaulter: 'vaulter', pioneer: 'pioneer', vaulter_trial: 'vaulter', pioneer_trial: 'pioneer' };
 
 // Real-time developer notification types (subscriptionNotification.notificationType). CONFIRMED 11 Dec 2026. 8 PRICE_CHANGE_CONFIRMED is deprecated.
 export const RTDN = {
@@ -94,7 +100,7 @@ export function mapPlaySubscription(sub: any, opts: { notificationType?: number;
   const autoRenew = li.autoRenewingPlan && typeof li.autoRenewingPlan.autoRenewEnabled === 'boolean' ? li.autoRenewingPlan.autoRenewEnabled : null;   // CONFIRMED
 
   return {
-    ok: true, state, periodEnd: liEnd, graceUntil, tier: productId as 'vaulter' | 'pioneer', billing, productId, basePlanId, trial, autoRenew,
+    ok: true, state, periodEnd: liEnd, graceUntil, tier: PLAY_TIER[productId], billing, productId, basePlanId, trial, trialProduct: /_trial$/.test(productId), autoRenew,
     linkedPurchaseToken: typeof sub.linkedPurchaseToken === 'string' ? sub.linkedPurchaseToken : null,                 // CONFIRMED (top level; an out-of-app repurchase has none)
     testPurchase: !!sub.testPurchase,                                                                                  // CONFIRMED: TestPurchase, an empty object present only for a test purchase (null otherwise)
     acknowledged: sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',                                   // CONFIRMED (else ACKNOWLEDGEMENT_STATE_PENDING)

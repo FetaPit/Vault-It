@@ -6,7 +6,7 @@
 //   oneTimeProductNotification, voidedPurchaseNotification, pendingRefundReviewNotification, testNotification.
 //   A subscription notification is never trusted on its own: the purchase is read again from Google (subscriptionsv2, the source of truth),
 //   mapped and applied once per messageId by play_apply (migration 022). REVOKED (12) and a voided subscription (productType 1) are refunds.
-//   Answers: 200 for everything final (applied, conflict, duplicate, stale, no_user, token_other_account, ignored, unreadable), so Pub/Sub does
+//   Answers: 200 for everything final (applied, conflict, duplicate, stale, no_user, token_other_account, trial_ineligible, refunded_final, ignored, unreadable), so Pub/Sub does
 //   not retry; 500 when Google or the database could not be reached, so it does. 401 wrong secret, 405 not POST.
 // Deploy with --no-verify-jwt (Pub/Sub sends no Supabase token). Secrets: PLAY_RTDN_SECRET, PLAY_SERVICE_ACCOUNT_JSON, SUPABASE_URL,
 // SUPABASE_SERVICE_ROLE_KEY. Not deployed (owner's yes needed). Tested locally: tests/test_play_server.js.
@@ -70,7 +70,7 @@ async function handle(req: Request): Promise<Response> {
     case 'test_purchase': return ignored('test_purchase')
     case 'other_account': return ignored('other_account')
   }
-  if (o.result === 'no_user' || o.result === 'token_other_account') console.error('play-rtdn:', o.result)   // final: the owner reconciles by hand
+  if (o.result === 'no_user' || o.result === 'token_other_account' || o.result === 'trial_ineligible') console.error('play-rtdn:', o.result)   // final: the owner reconciles by hand
   return json({ result: o.result })
 }
 

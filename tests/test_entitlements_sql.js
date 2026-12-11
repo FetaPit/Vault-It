@@ -15,6 +15,9 @@
 //      (founder > pioneer > vaulter), pro_kept only from Stripe
 //   8  the trial ledger: a Play trial phase is recorded; a ledger row (Play or backfilled QR) blocks a QR claim ('already'); a granted QR claim
 //      writes the ledger; on_plan counts a live Play plan in vi_start_qr_trial and trial_reminder_candidates
+//   8b trial products (owner, 11 Dec 2026): a Play free trial only for an account with no trial_ledger row; a second trial, or a trial after a
+//      QR trial, is refused ('trial_ineligible') and writes nothing; the same purchase again is not refused; plain products are unaffected;
+//      vi_trial_eligible() answers true or false for the caller only
 //   9  browser roles cannot read entitlements, play_events or trial_ledger, cannot call play_apply, vi_access_for or play_account_for_tag (which
 //      finds the account for a hashed purchase tag, lowercase hex SHA-256 of the lower-case user id, owner 11 Dec 2026); vi_access() answers for
 //      the caller only; anon cannot call it
@@ -154,6 +157,22 @@ await db.exec(`update public.qr_trials set started_at = now() - interval '25 day
 await pa({ user: QR, token: 'tok-qr', state: 'active' });
 const cand = (await svc(`select user_id, on_plan from public.trial_reminder_candidates(now())`)).rows;
 ok(cand.find((c) => c.user_id === QR)?.on_plan === true, '8 trial_reminder_candidates counts a live Play plan as on_plan');
+// 8b trial products (owner, 11 Dec 2026): a Play free trial only for an account that has never had a trial
+const TR1 = '0a0a0a0a-0000-4000-8000-00000000000a', TR2 = '0b0b0b0b-0000-4000-8000-00000000000b';
+await db.exec(`insert into auth.users(id, email) values ('${TR1}','tr1@example.com'), ('${TR2}','tr2@example.com')`);
+const elig = async (u) => { const r = await as('authenticated', 'select public.vi_trial_eligible() e', [], u); return r.error ? 'ERR ' + r.error : r.rows[0].e; };
+ok(await elig(TR1) === true && await elig(LED) === false && await elig(FRESH) === false, '8b vi_trial_eligible: true only with no ledger row (a QR trial or a Play trial counts)');
+const an2 = await as('anon', 'select public.vi_trial_eligible()'); ok(!!an2.error && /permission denied/i.test(an2.error), '8b anon cannot call vi_trial_eligible');
+ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_trial', state: 'trial' }) === 'applied' && (await q(`select source from public.trial_ledger where user_id = $1`, [TR1]))[0]?.source === 'play', '8b an eligible first trial is applied and the ledger set');
+ok(await elig(TR1) === false, '8b and the account is no longer eligible');
+ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_trial', state: 'trial' }) === 'applied', '8b the same purchase again (re-verify) is not refused');
+ok(await pa({ user: null, token: 'tok-tr1', product: 'vaulter_trial', state: 'active' }) === 'applied' && (await acc(TR1)).has_access === true, '8b the same purchase after the trial (renewal) is applied');
+ok(await pa({ user: TR1, token: 'tok-tr1b', product: 'pioneer_trial', tier: 'pioneer', state: 'trial' }) === 'trial_ineligible', '8b a second trial purchase on the same account is refused');
+ok(await pa({ user: LED, token: 'tok-led', product: 'vaulter_trial', state: 'trial' }) === 'trial_ineligible', '8b an account with a QR trial in the ledger is refused a Play trial');
+ok((await q(`select count(*)::int n from public.entitlements where provider_ref in ('tok-tr1b', 'tok-led')`))[0].n === 0 && (await acc(LED)).has_access === false, '8b a refused trial writes nothing and gives no access');
+ok((await q(`select result from public.play_events where result = 'trial_ineligible'`)).length === 2, '8b the refusals are recorded once each');
+ok(await pa({ user: LED, token: 'tok-led-plain', state: 'active' }) === 'applied' && (await acc(LED)).has_access === true, '8b the same account can still buy a plain product');
+ok(await pa({ user: TR2, token: 'tok-tr2', product: 'pioneer_trial', tier: 'pioneer', billing: 'year', state: 'active' }) === 'applied', '8b a trial product bought by an eligible account is applied');
 // 9
 for (const role of ['anon', 'authenticated']) {
   for (const t of ['entitlements', 'play_events', 'trial_ledger']) {

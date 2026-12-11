@@ -14,6 +14,7 @@
 //   7  a free-trial phase: state trial
 //   8  PENDING is ignored (not paid yet); PENDING_PURCHASE_CANCELED is cancelled with no period
 //   9  refused: unknown state, unknown product, a founder product, a base plan we do not sell, junk input, no line items
+//  11  trial products (owner, 11 Dec 2026): vaulter_trial and pioneer_trial map to the same tiers and base plans, flagged trialProduct
 //  10  several line items: the one with the latest expiry is read; linkedPurchaseToken, testPurchase, acknowledgement and the account id
 //      (obfuscatedExternalAccountId, which the app sets to the Supabase user id) are passed through
 // Run: node tests/test_play_state.js
@@ -84,6 +85,13 @@ ok(P(null).reason === 'bad_input' && P('x').reason === 'bad_input' && P({}).reas
 ok(P(sub({ lineItems: [] })).reason === 'bad_input', '9 no line items refused');
 ok(P(sub({}, { expiryTime: 'not a date' })).reason === 'bad_input', '9 an unreadable expiry is refused');
 ok(!Object.keys(PLAY_PLANS).includes('founder'), '9 the plan table has no founder product');
+// 11 trial products (owner, 11 Dec 2026): vaulter_trial and pioneer_trial carry the free-trial offer; same tiers and base plans as the plain ones
+r = P(sub({}, { productId: 'vaulter_trial', offerPhase: { freeTrial: {} }, offerDetails: { basePlanId: 'year' } }));
+ok(r.ok && r.tier === 'vaulter' && r.billing === 'year' && r.productId === 'vaulter_trial' && r.trialProduct === true && r.state === 'trial', '11 vaulter_trial maps to Vaulter, yearly, in trial (' + JSON.stringify(r) + ')');
+r = P(sub({}, { productId: 'pioneer_trial', offerPhase: { basePrice: {} }, offerDetails: { basePlanId: 'month' } }));
+ok(r.ok && r.tier === 'pioneer' && r.billing === 'month' && r.trialProduct === true && r.state === 'active', '11 pioneer_trial after the trial: Pioneer, monthly, active');
+ok(P(sub()).trialProduct === false, '11 a plain product is not a trial product');
+ok(P(sub({}, { productId: 'founder_trial', offerDetails: { basePlanId: 'once' } })).reason === 'unknown_product' && P(sub({}, { productId: 'vaulter_trial', offerDetails: { basePlanId: 'week' } })).reason === 'unknown_product', '11 no founder trial, no unknown base plan on a trial product');
 // 10
 r = P(sub({ linkedPurchaseToken: 'old-token', testPurchase: {}, acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
   lineItems: [{ productId: 'vaulter', expiryTime: '2027-02-01T10:00:00.000Z', offerDetails: { basePlanId: 'month' } },

@@ -11,6 +11,7 @@
 //        still gives access is acknowledged)
 //     V7 a purchase made for another account -> 403, nothing written, nothing acknowledged
 //     V8 the token belongs to another account (token_other_account) -> 409, not acknowledged (Google refunds an unacknowledged purchase after 3 days)
+//     V8 a trial purchase on an account that has had a trial (trial_ineligible) -> 403 trial_used, not acknowledged
 //     V9 pending -> 202, nothing written           V10 unknown product -> 422          V11 a licence-test purchase refused unless PLAY_ALLOW_TEST=1
 //     V12 Google says no such purchase (404, 410) or a malformed token (400) -> 400; Google down -> 502; database error -> 500 and not acknowledged
 //     V13 the Google access token is reused while it is valid
@@ -23,7 +24,7 @@
 //   The purchase account tag (owner, 11 Dec 2026) is the lowercase hex SHA-256 of the lower-case Supabase user id; play-verify compares the
 //   caller's hash (a plain-id tag is refused, V7) and play-rtdn asks the server which account a hash belongs to (play_account_for_tag, 022).
 //     R6 REVOKED (12) -> refunded       R7 voided subscription (productType 1) -> refunded; a voided one-time product (2) -> ignored
-//     R8 no_user, duplicate, stale and token_other_account are final (200: Pub/Sub must not retry)
+//     R8 no_user, duplicate, stale, token_other_account, trial_ineligible and refunded_final are final (200: Pub/Sub must not retry)
 //     R9 Google down or a database error -> 500 (Pub/Sub retries); Google no longer holds the token (410) or calls it malformed (400) -> 200, ignored
 //     R10 a message that cannot be read (bad base64, bad JSON, no messageId) -> 200, ignored    R11 a one-time product notification -> ignored
 //   play-reconcile  the daily re-read (code only: no schedule is set up). Catches a missed notification, for example an expiry:
@@ -143,6 +144,12 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-b' } }); ok(r.s === 403 && applies().length === 0 && G.acks.length === 0, 'V7 a purchase made for another account -> 403, nothing written or acknowledged');
   reset(); G.subs['tok-a'] = sub(); D.applyResult = 'token_other_account';
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 409 && G.acks.length === 0, 'V8 token bound to another account -> 409, not acknowledged');
+  reset(); D.applyResult = 'trial_ineligible'; G.subs['tok-tr'] = sub({}, { productId: 'vaulter_trial', offerPhase: { freeTrial: {} } });
+  r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-tr' } });
+  ok(r.s === 403 && r.b.error === 'trial_used' && G.acks.length === 0, 'V8 a trial purchase on an account that has had a trial -> 403 trial_used, not acknowledged (Google refunds it)');
+  ok(applies()[0] && applies()[0].p_product === 'vaulter_trial' && applies()[0].p_tier === 'vaulter' && applies()[0].p_state === 'trial', 'V8 the trial product is sent as vaulter_trial, tier vaulter, state trial');
+  reset(); G.subs['tok-tr'] = sub({}, { productId: 'vaulter_trial', offerPhase: { freeTrial: {} } });
+  r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-tr' } }); ok(r.s === 200 && G.acks.length === 1, 'V8 an eligible trial purchase is applied and acknowledged');
   reset(); D.applyResult = 'conflict'; r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 200 && r.b.result === 'conflict' && G.acks.length === 1, 'V8 a double subscription is applied, acknowledged and reported');
   reset(); G.subs['tok-p'] = sub({ subscriptionState: 'SUBSCRIPTION_STATE_PENDING' });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-p' } }); ok(r.s === 202 && applies().length === 0, 'V9 pending -> 202, nothing written');
@@ -188,7 +195,7 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   reset(); r = await R('POST', RU, { body: push(dn({ voidedPurchaseNotification: { purchaseToken: 'tok-a', orderId: 'GPA.2', productType: 2, refundType: 1 } })) });
   ok(r.s === 200 && applies().length === 0, 'R7 a voided one-time product -> ignored');
   G.subs['tok-a'] = sub();
-  for (const res of ['no_user', 'duplicate', 'stale', 'token_other_account']) { reset(); D.applyResult = res; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 200 && G.acks.length === 0, `R8 ${res} is final: 200, no retry, no acknowledgement`); }
+  for (const res of ['no_user', 'duplicate', 'stale', 'token_other_account', 'trial_ineligible', 'refunded_final']) { reset(); D.applyResult = res; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 200 && G.acks.length === 0, `R8 ${res} is final: 200, no retry, no acknowledgement`); }
   reset(); G.down = true; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 500, 'R9 Google down -> 500 (retry)');
   reset(); D.applyError = 'db'; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 500, 'R9 database error -> 500 (retry)');
   reset(); r = await R('POST', RU, { body: push(dn(sn(2, 'bad-token'))) }); ok(r.s === 200 && applies().length === 0, 'R9 a malformed token (Google 400) -> 200, ignored: Pub/Sub must not retry it forever');
