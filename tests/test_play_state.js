@@ -3,8 +3,8 @@
 // queue line "Google Play: both ways to subscribe"). supabase/functions/_shared/play-state.ts, no network, no database.
 // Owner decisions this checks: Play prices same as web; no Founding Member on Play (a founder product is refused); no Google free trial at
 // launch (a trial phase is still read, so the one-trial-per-account ledger stays right if one is ever switched on).
-// Fixtures: in the shape of Google's documented SubscriptionPurchaseV2. Fields confirmed against developer.android.com on 11 Dec 2026 (by the
-// planning session) are marked CONFIRMED in play-state.ts; the rest (developers.google.com was not reachable) stay UNVERIFIED there.
+// Fixtures: in the shape of Google's documented SubscriptionPurchaseV2 (the subscriptionsv2.get sample response and the resource reference,
+// read 11 Dec 2026). Every Google field the mapper reads is marked CONFIRMED in play-state.ts.
 //   1  ACTIVE monthly Vaulter: state active, period_end = lineItems[].expiryTime, tier vaulter, billing month, no grace
 //   2  ACTIVE yearly Pioneer with autoRenewEnabled false (cancel at period end, not yet CANCELED): still active
 //   3  IN_GRACE_PERIOD: state grace, grace_until = expiryTime

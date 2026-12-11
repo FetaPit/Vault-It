@@ -6,8 +6,10 @@
 //   Acknowledgement: CONFIRMED that Google refunds and revokes a new subscription not acknowledged within three days. It is acknowledged only
 //   after play_apply has written it to the right account (applied or conflict) and only in a state that gives access (trial, active,
 //   grace, or cancelled with paid time left).
-//   UNVERIFIED (developers.google.com not reachable from the build session): the acknowledge path purchases.subscriptions.{subscriptionId}.
-//   tokens.{token}:acknowledge with the product id as subscriptionId, and the subscriptionsv2 path below. Check before going live.
+//   CONFIRMED against the Google Play Developer API reference (developers.google.com, read 11 Dec 2026): GET .../applications/{packageName}/
+//   purchases/subscriptionsv2/tokens/{token}; POST .../applications/{packageName}/purchases/subscriptions/{subscriptionId}/tokens/{token}:acknowledge
+//   (subscriptionId is the product id; optional since 21 May 2025, still accepted; the body is optional, empty here); both need the
+//   androidpublisher scope. There is no subscriptionsv2 acknowledge method.
 import { mapPlaySubscription, type PlayMapped } from './play-state.ts'
 
 export const PACKAGE = 'co.vaultit.app'          // owner, 11 Dec 2026 (permanent)
@@ -52,12 +54,14 @@ async function accessToken(sa: SA): Promise<string> {
   return j.access_token
 }
 
-// purchases.subscriptionsv2.get. 'gone' = Google no longer holds the token (404 or 410: a token is kept until 60 days after expiry, CONFIRMED).
+// purchases.subscriptionsv2.get. 'gone' = final, never retried: 404 notFound, 410 purchaseTokenNoLongerValid or subscriptionNoLongerAvailable
+// (over 60 days since expiry), 400 invalidValue (a malformed token) and the other 400s (CONFIRMED error table). 5xx and anything else is retried.
 async function getSubscription(sa: SA, token: string): Promise<{ ok: true; body: any } | { ok: false; gone: boolean; status: number }> {
   const at = await accessToken(sa)
   const res = await fetch(API + PACKAGE + '/purchases/subscriptionsv2/tokens/' + encodeURIComponent(token), { headers: { Authorization: 'Bearer ' + at } })
   if (res.ok) return { ok: true, body: await res.json() }
-  return { ok: false, gone: res.status === 404 || res.status === 410, status: res.status }
+  if (res.status === 400) console.error('play: Google refused the token read (400)')
+  return { ok: false, gone: res.status === 400 || res.status === 404 || res.status === 410, status: res.status }
 }
 async function acknowledge(sa: SA, productId: string, token: string): Promise<boolean> {
   try {

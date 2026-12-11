@@ -3,9 +3,9 @@
 // state ('trial' | 'active' | 'grace' | 'on_hold' | 'cancelled' | 'refunded'), period_end, grace_until, tier, billing.
 // No network, no database, no clock: tested in tests/test_play_state.js. Used by the Play notification function (step 3, not built yet).
 //
-// CONFIRMED = checked against developer.android.com (Real-time developer notifications reference and the subscription lifecycle guide) by the
-// planning session on 11 Dec 2026. UNVERIFIED = developers.google.com (the API reference) could not be reached; as remembered. Check every
-// UNVERIFIED line against https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2 before going live.
+// CONFIRMED = checked on 11 Dec 2026 against developer.android.com (Real-time developer notifications reference, subscription lifecycle guide)
+// and the Google Play Developer API reference (developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2, page dated
+// 26 Nov 2026). Every Google field this file reads is now confirmed.
 // purchases.subscriptionsv2.get is Google's source of truth (purchases.subscriptions.get is deprecated); a token stays readable until 60 days
 // after expiry (CONFIRMED).
 //
@@ -34,8 +34,8 @@ export const RTDN = {
   SUBSCRIPTION_PLAN_TRANSITION_UPDATED: 21, SUBSCRIPTION_PRICE_STEP_UP_CONSENT_UPDATED: 22,
 } as const;
 
-// subscriptionState -> our state. ACTIVE, IN_GRACE_PERIOD, ON_HOLD, PAUSED, CANCELED, EXPIRED CONFIRMED; UNSPECIFIED, PENDING and
-// PENDING_PURCHASE_CANCELED UNVERIFIED. Anything else is refused (unknown_state). PENDING (payment not through yet) writes nothing.
+// subscriptionState -> our state. All nine values CONFIRMED (UNSPECIFIED, PENDING, ACTIVE, PAUSED, IN_GRACE_PERIOD, ON_HOLD, CANCELED,
+// EXPIRED, PENDING_PURCHASE_CANCELED). UNSPECIFIED and anything new are refused (unknown_state). PENDING (payment not through yet) writes nothing.
 const STATES: Record<string, PlayState | 'pending'> = {
   SUBSCRIPTION_STATE_ACTIVE: 'active',
   SUBSCRIPTION_STATE_IN_GRACE_PERIOD: 'grace',               // payment failed, Google retrying, the user keeps access
@@ -75,7 +75,7 @@ export function mapPlaySubscription(sub: any, opts: { notificationType?: number;
   if (raw === 'pending') return { ok: false, reason: 'pending' };
 
   const productId = typeof li.productId === 'string' ? li.productId : '';       // CONFIRMED: lineItems[].productId
-  const basePlanId = li.offerDetails && typeof li.offerDetails.basePlanId === 'string' ? li.offerDetails.basePlanId : '';   // UNVERIFIED: offerDetails.basePlanId
+  const basePlanId = li.offerDetails && typeof li.offerDetails.basePlanId === 'string' ? li.offerDetails.basePlanId : '';   // CONFIRMED: offerDetails.basePlanId (present for all base plans and offers)
   const plan = Object.prototype.hasOwnProperty.call(PLAY_PLANS, productId) ? PLAY_PLANS[productId] : null;
   const billing = plan && Object.prototype.hasOwnProperty.call(plan, basePlanId) ? plan[basePlanId] : null;
   if (!billing) return { ok: false, reason: 'unknown_product' };
@@ -96,9 +96,9 @@ export function mapPlaySubscription(sub: any, opts: { notificationType?: number;
   return {
     ok: true, state, periodEnd: liEnd, graceUntil, tier: productId as 'vaulter' | 'pioneer', billing, productId, basePlanId, trial, autoRenew,
     linkedPurchaseToken: typeof sub.linkedPurchaseToken === 'string' ? sub.linkedPurchaseToken : null,                 // CONFIRMED (top level; an out-of-app repurchase has none)
-    testPurchase: !!sub.testPurchase,                                                                                  // UNVERIFIED: present only for licence testers
+    testPurchase: !!sub.testPurchase,                                                                                  // CONFIRMED: TestPurchase, an empty object present only for a test purchase (null otherwise)
     acknowledged: sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',                                   // CONFIRMED (else ACKNOWLEDGEMENT_STATE_PENDING)
     accountId: sub.externalAccountIdentifiers && typeof sub.externalAccountIdentifiers.obfuscatedExternalAccountId === 'string'
-      ? sub.externalAccountIdentifiers.obfuscatedExternalAccountId : null,                                             // UNVERIFIED; the app sets it to the user id
+      ? sub.externalAccountIdentifiers.obfuscatedExternalAccountId : null,                                             // CONFIRMED path; set by the app with setObfuscatedAccountId (max 64 characters, no personal data): the Supabase user id
   };
 }

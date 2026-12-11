@@ -12,7 +12,7 @@
 //     V7 a purchase made for another account -> 403, nothing written, nothing acknowledged
 //     V8 the token belongs to another account (token_other_account) -> 409, not acknowledged (Google refunds an unacknowledged purchase after 3 days)
 //     V9 pending -> 202, nothing written           V10 unknown product -> 422          V11 a licence-test purchase refused unless PLAY_ALLOW_TEST=1
-//     V12 Google says no such purchase -> 400; Google down -> 502; database error -> 500 and not acknowledged
+//     V12 Google says no such purchase (404, 410) or a malformed token (400) -> 400; Google down -> 502; database error -> 500 and not acknowledged
 //     V13 the Google access token is reused while it is valid
 //   play-rtdn       Google's Real-time developer notifications through a Pub/Sub push:
 //     R1 no secret set -> 503; wrong or missing ?token -> 401; only POST
@@ -22,7 +22,7 @@
 //     R5 an account id that is not ours (not a uuid) is passed as null (the token finds the account)
 //     R6 REVOKED (12) -> refunded       R7 voided subscription (productType 1) -> refunded; a voided one-time product (2) -> ignored
 //     R8 no_user, duplicate, stale and token_other_account are final (200: Pub/Sub must not retry)
-//     R9 Google down or a database error -> 500 (Pub/Sub retries); Google no longer holds the token (410) -> 200, ignored
+//     R9 Google down or a database error -> 500 (Pub/Sub retries); Google no longer holds the token (410) or calls it malformed (400) -> 200, ignored
 //     R10 a message that cannot be read (bad base64, bad JSON, no messageId) -> 200, ignored    R11 a one-time product notification -> ignored
 //   play-reconcile  the daily re-read (code only: no schedule is set up). Catches a missed notification, for example an expiry:
 //     C1 no secret set -> 503; wrong secret -> 401
@@ -64,6 +64,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (!m) throw new Error('unexpected fetch ' + method + ' ' + url);
   if ((init.headers || {}).Authorization !== 'Bearer at-1' && (init.headers || {}).authorization !== 'Bearer at-1') return res(401, { error: 'auth' });
   if (G.down) return res(500, { error: 'down' });
+  if (m[3] && /^bad-/.test(decodeURIComponent(m[3]))) return res(400, { error: { code: 400, errors: [{ reason: 'invalidValue' }] } });
   if (m[3]) { G.gets.push({ pkg: m[1], token: decodeURIComponent(m[3]) }); const s = G.subs[decodeURIComponent(m[3])]; return s ? res(200, s) : res(410, { error: { code: 410 } }); }
   G.acks.push({ pkg: m[1], product: m[4], token: decodeURIComponent(m[5]), method }); return res(200, {});
 };
@@ -143,6 +144,7 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-t' } }); ok(r.s === 422 && r.b.error === 'test_purchase' && applies().length === 0, 'V11 a licence-test purchase is refused');
   r = await load('play-verify', { PLAY_ALLOW_TEST: '1' })('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-t' } }); ok(r.s === 200, 'V11 allowed with PLAY_ALLOW_TEST=1');
   reset(); r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-none' } }); ok(r.s === 400 && r.b.error === 'unknown_purchase', 'V12 Google holds no such purchase -> 400');
+  reset(); r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'bad-token' } }); ok(r.s === 400 && r.b.error === 'unknown_purchase' && applies().length === 0, 'V12 Google says the token is malformed (400 invalidValue) -> 400, not 502');
   reset(); G.down = true; r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 502 && applies().length === 0, 'V12 Google down -> 502');
   reset(); D.applyError = 'db down'; r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 500 && G.acks.length === 0, 'V12 database error -> 500, not acknowledged');
   const before = G.tokenPosts; reset(); await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } });
@@ -178,6 +180,7 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   for (const res of ['no_user', 'duplicate', 'stale', 'token_other_account']) { reset(); D.applyResult = res; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 200 && G.acks.length === 0, `R8 ${res} is final: 200, no retry, no acknowledgement`); }
   reset(); G.down = true; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 500, 'R9 Google down -> 500 (retry)');
   reset(); D.applyError = 'db'; r = await R('POST', RU, { body: push(dn(sn(2, 'tok-a'))) }); ok(r.s === 500, 'R9 database error -> 500 (retry)');
+  reset(); r = await R('POST', RU, { body: push(dn(sn(2, 'bad-token'))) }); ok(r.s === 200 && applies().length === 0, 'R9 a malformed token (Google 400) -> 200, ignored: Pub/Sub must not retry it forever');
   reset(); r = await R('POST', RU, { body: push(dn(sn(13, 'tok-gone'))) }); ok(r.s === 200 && applies().length === 0, 'R9 Google no longer holds the token -> 200, ignored');
   reset();
   r = await R('POST', RU, { body: { message: { data: '%%%not base64', messageId: '1' } } }); ok(r.s === 200 && applies().length === 0, 'R10 bad base64 -> ignored');
