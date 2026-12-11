@@ -75,11 +75,19 @@ const seed = (o) => {
     ok(bad(rows).length === 0, T + '2 no Stripe link, website or checkout wording on the wall, the plans modal or Settings ' + show(bad(rows)));
     ok(await p.evaluate(() => !document.querySelector('#plan-wall [data-tier-card="founder"]') || getComputedStyle(document.querySelector('#plan-wall [data-tier-card="founder"]')).display === 'none'), T + '2 no Lifetime or Founding offer on the wall');
     ok(await p.evaluate(() => !document.querySelector('#vi-campaign-modal [data-tier-card="founder"]') || getComputedStyle(document.querySelector('#vi-campaign-modal [data-tier-card="founder"]')).display === 'none'), T + '2 nor in the plans modal');
-    ok(/Plans are coming to the Android app soon\./.test(await p.evaluate(() => document.getElementById('plan-wall').innerText)), T + '2 the wall says "Plans are coming to the Android app soon."');
+    ok((await p.evaluate(() => document.getElementById('plan-wall').innerText)).split('Plans are coming to the Android app soon.').length === 2, T + '2 the wall says "Plans are coming to the Android app soon." once');
     await p.evaluate(() => { [].forEach.call(document.querySelectorAll('[data-plan]'), (b) => { try { b.click(); } catch (e) {} }); try { showUpgrade('monthly'); showUpgrade('founder'); viWallChoose('vaulter_year'); viCampChoose('pioneer_year'); } catch (e) {} });
     ok((await p.evaluate(() => window.__opened)).length === 0, T + '2 no plan button opens a window');
     // no Google free trial at launch: the welcome questions do not promise 30 days free in the Android app
     ok(await p.evaluate(() => { const h = document.querySelector('#welcome-overlay .wz-offer'); return !h || getComputedStyle(h).display === 'none'; }), T + '2 the welcome headline does not promise 30 days free');
+    // the privacy notice and the beta terms (owner, 11 Dec 2026): Android names Stripe for web payments and Google Play for the app, with no billing.stripe.com and no website address
+    const legal = await p.evaluate(() => { const out = {}; [['privacy', showPrivacy], ['terms', showTerms]].forEach(([k, f]) => { f(); const m = document.getElementById('legal-modal'); out[k] = { text: m.textContent, hrefs: [].map.call(m.querySelectorAll('a[href]'), (a) => a.getAttribute('href')) }; m.remove(); }); return out; });
+    for (const k of ['privacy', 'terms']) {
+      const L = legal[k];
+      ok(!/billing\.stripe\.com|buy\.stripe\.com/i.test(L.text) && L.hrefs.every((h) => !/stripe\.com|^https?:\/\/(app\.|www\.)?vault-it\.co/i.test(h)), T + '2 the ' + k + ' has no Stripe address or website link');
+      ok(!/(^|[^@\w.-])(app\.|www\.)?vault-it\.co/i.test(L.text), T + '2 the ' + k + ' gives no website address');
+      ok(/Stripe/.test(L.text) && /Google Play/.test(L.text), T + '2 the ' + k + ' names Stripe for web payments and Google Play for the Android app');
+    }
     // the old plans modal, Pete's note and Help (the answers to a plans question too)
     await p.evaluate(() => { try { showPaywall('assets'); } catch (e) {} try { document.getElementById('tester-welcome').classList.remove('hidden'); } catch (e) {} try { openHelp('faq'); } catch (e) {} });
     await p.waitForTimeout(500);
@@ -105,6 +113,10 @@ const seed = (o) => {
     await p.ctx.close();
   }
   // ── 4  the web is unchanged ──
+  p = await open({ w: 1100 });
+  const wl = await p.evaluate(() => { showPrivacy(); const a = document.getElementById('legal-modal').textContent; document.getElementById('legal-modal').remove(); showTerms(); const b = document.getElementById('legal-modal').textContent; return a + ' ' + b; });
+  ok(/billing\.stripe\.com/.test(wl) && /vault-it\.co/.test(wl) && !/Google Play/.test(wl), '4 web: the privacy notice and terms are exactly as before (Stripe portal address, no Google Play)');
+  await p.ctx.close();
   p = await open({ paid: true, w: 1100 });
   await p.evaluate(() => showSettings()); await p.waitForTimeout(500);
   ok(await p.evaluate(() => { const m = document.getElementById('set-manage-plan'); return !!m && getComputedStyle(m).display !== 'none' && /billing\.stripe\.com/.test(m.getAttribute('href')); }), '4 web: Manage plan still goes to Stripe');

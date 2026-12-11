@@ -1,5 +1,14 @@
 // ── TASK 5: PRIVACY + TERMS ─────────────────────────────────────
+// The Android app (Google Play policy, owner, 11 Dec 2026): the legal text keeps saying web payments are taken by Stripe, adds Google Play for purchases in the
+// app, and has no Stripe address or website address in it. The web text is untouched (viBillingSurface() is 'web').
+function _viPlayLegal(h) {
+  return String(h)
+    .replace(/handles payment when you choose a plan; we never see your card\. The Manage plan link[\s\S]*?from your account\./, 'handles payment for plans bought on the web, and <strong>Google Play</strong> handles payment for plans bought in the Android app; we never see your card.')
+    .replace('payment is taken by Stripe.', 'payment is taken by Stripe for plans bought on the web and by Google Play for plans bought in the Android app.')
+    .replace('if you join on vault-it.co,', 'if you join the beta list,');
+}
 function showLegalModal(title, body) {
+  if (typeof viBillingSurface === 'function' && viBillingSurface() === 'play') body = _viPlayLegal(body);
   var existing = document.getElementById('legal-modal');
   if (existing) existing.remove();
   var modal = document.createElement('div');

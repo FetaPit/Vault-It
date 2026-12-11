@@ -136,6 +136,8 @@ function viPlanTerms(plan) {
 // one the app really charges after the beta, VI_PLANS.price). Screen readers hear "£5.99 after the beta" (the struck pair is hidden from them).
 // Built from constants only (money and units), so it is safe as markup.
 // Hand-worked: Pioneer yearly in the beta -> "£49.99", unit "/yr", then £59.99 struck (an s element) with "after beta"; after the beta "£59.99" and "/yr" alone.
+// NOTE (Google Play, 11 Dec 2026): in the Android app these prices are ours, the same as the web. When the Play buy button is built (a later step) the Android cards
+// will show Google's own prices from the Digital Goods API (getDetails on the Play product ids), and this function is where that price goes in.
 function viPriceHtml(plan) {
   var P = VI_PLANS[plan]; if (!P) return '';
   var h = viPlanPrice(plan) + '<span class="vi-unit">' + P.short + '</span>';

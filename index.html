@@ -13528,7 +13528,6 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
           <details class="wall-terms" data-plan-terms-box><summary>How billing works</summary><p class="wall-plan-terms" data-plan-terms="founder"></p></details>
         </div>
       </div>
-      <p class="vi-play-note">Plans are coming to the Android app soon.</p>
       <p class="wall-keep" id="wall-keep"></p>
       <div class="wall-plan wall-plan-soon" data-tier-card="household">
         <div class="wall-plan-when">Coming soon</div>
@@ -33303,6 +33302,8 @@ function viPlanTerms(plan) {
 // one the app really charges after the beta, VI_PLANS.price). Screen readers hear "£5.99 after the beta" (the struck pair is hidden from them).
 // Built from constants only (money and units), so it is safe as markup.
 // Hand-worked: Pioneer yearly in the beta -> "£49.99", unit "/yr", then £59.99 struck (an s element) with "after beta"; after the beta "£59.99" and "/yr" alone.
+// NOTE (Google Play, 11 Dec 2026): in the Android app these prices are ours, the same as the web. When the Play buy button is built (a later step) the Android cards
+// will show Google's own prices from the Digital Goods API (getDetails on the Play product ids), and this function is where that price goes in.
 function viPriceHtml(plan) {
   var P = VI_PLANS[plan]; if (!P) return '';
   var h = viPlanPrice(plan) + '<span class="vi-unit">' + P.short + '</span>';
@@ -34114,7 +34115,16 @@ if (typeof updateUI === 'function') (function () { var _u = updateUI; updateUI =
 if (typeof viBizGate === 'function') (function () { var _g = viBizGate; viBizGate = function () { var r = _g.apply(this, arguments); try { wcRender(); } catch (e) {} return r; }; })();
 if (typeof showTab === 'function') (function () { var _s = showTab; showTab = function (id) { var r = _s.apply(this, arguments); if (id === 'overview') try { wcRender(); } catch (e) {} return r; }; })();
 // ── TASK 5: PRIVACY + TERMS ─────────────────────────────────────
+// The Android app (Google Play policy, owner, 11 Dec 2026): the legal text keeps saying web payments are taken by Stripe, adds Google Play for purchases in the
+// app, and has no Stripe address or website address in it. The web text is untouched (viBillingSurface() is 'web').
+function _viPlayLegal(h) {
+  return String(h)
+    .replace(/handles payment when you choose a plan; we never see your card\. The Manage plan link[\s\S]*?from your account\./, 'handles payment for plans bought on the web, and <strong>Google Play</strong> handles payment for plans bought in the Android app; we never see your card.')
+    .replace('payment is taken by Stripe.', 'payment is taken by Stripe for plans bought on the web and by Google Play for plans bought in the Android app.')
+    .replace('if you join on vault-it.co,', 'if you join the beta list,');
+}
 function showLegalModal(title, body) {
+  if (typeof viBillingSurface === 'function' && viBillingSurface() === 'play') body = _viPlayLegal(body);
   var existing = document.getElementById('legal-modal');
   if (existing) existing.remove();
   var modal = document.createElement('div');
