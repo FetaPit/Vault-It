@@ -93,6 +93,13 @@ const seed = (o) => {
     ok(s6.length > 200 && /Vaulter or Pioneer, each monthly or yearly, bought through Google Play/.test(s6) && /subscriptions page in Google Play, under Google Play.s terms/.test(s6), T + '2 terms s.6 names Vaulter and Pioneer through Google Play and Google Play billing');
     ok(!/Lifetime|30 days|free trial|QR|Stripe|checkout|first movers|emailing|website/i.test(legal.terms.text), T + '2 the terms have no Lifetime licence, free days, Stripe, checkout or cancel-by-email line');
     ok(/hello@vault-it\.co/.test(s6) && /Your legal rights as a consumer/.test(s6), T + '2 terms s.6 keeps the support address as plain text and the consumer-rights line');
+    // the Play trial sentence (owner, 11 Dec 2026): off by default, so s.6 is as approved; on, one sentence with no length and no website
+    const TRIAL = 'First-time members may be offered a free trial through Google Play; it becomes a paid plan unless you cancel before it ends.';
+    ok(s6.indexOf('Pioneer, each monthly or yearly, bought through Google Play. Pioneer includes') > -1 && s6.indexOf('free trial') === -1 && await p.evaluate(() => window.VI_PLAY_TRIAL_OFFER === false), T + '2 flag off (the default): s.6 is as approved, no free trial');
+    const on = await p.evaluate(() => { window.VI_PLAY_TRIAL_OFFER = true; showTerms(); const m = document.getElementById('legal-modal'), t = m.textContent; const h = [].map.call(m.querySelectorAll('a[href]'), (a) => a.getAttribute('href')); m.remove(); window.VI_PLAY_TRIAL_OFFER = false; return { t, h }; });
+    const s6on = on.t.slice(on.t.indexOf('6. Paid plans'), on.t.indexOf('7. Availability'));
+    ok(s6on.indexOf('bought through Google Play. ' + TRIAL + ' Pioneer includes') > -1, T + '2 flag on: the trial sentence follows "bought through Google Play."');
+    ok(!/\d+[- ]?(day|week|month)s?\b.*free|free.*\d+[- ]?(day|week|month)/i.test(s6on) && !/website|stripe|checkout/i.test(on.t) && on.h.every((h) => !/stripe|vault-it\.co/i.test(h)), T + '2 flag on: no trial length, no website, no Stripe');
     // the old plans modal, Pete's note and Help (the answers to a plans question too)
     await p.evaluate(() => { try { showPaywall('assets'); } catch (e) {} try { document.getElementById('tester-welcome').classList.remove('hidden'); } catch (e) {} try { openHelp('faq'); } catch (e) {} });
     await p.waitForTimeout(500);

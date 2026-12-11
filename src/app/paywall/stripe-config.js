@@ -62,6 +62,9 @@ var VI_PLAN_POINTS = {
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
   founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
+// Owner, 11 Dec 2026: a Google Play free trial for first-timers will use the Play products vaulter_trial and pioneer_trial, shown only when the server says the account is
+// trial-eligible (a later step). Until the buy button and that eligibility exist this stays false, so the Android terms (shell/legal.js) say nothing about a trial.
+var VI_PLAY_TRIAL_OFFER = false;
 var VI_PLAY_SOON = 'Plans are coming to the Android app soon.';
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,

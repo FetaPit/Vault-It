@@ -33228,6 +33228,9 @@ var VI_PLAN_POINTS = {
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
   founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
+// Owner, 11 Dec 2026: a Google Play free trial for first-timers will use the Play products vaulter_trial and pioneer_trial, shown only when the server says the account is
+// trial-eligible (a later step). Until the buy button and that eligibility exist this stays false, so the Android terms (shell/legal.js) say nothing about a trial.
+var VI_PLAY_TRIAL_OFFER = false;
 var VI_PLAY_SOON = 'Plans are coming to the Android app soon.';
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
@@ -34121,7 +34124,7 @@ function _viPlayLegal(h) {
   return String(h)
     .replace(/handles payment when you choose a plan; we never see your card\. The Manage plan link[\s\S]*?from your account\./, 'handles payment for plans bought on the web, and <strong>Google Play</strong> handles payment for plans bought in the Android app; we never see your card.')
     // DRAFT FOR OWNER APPROVAL (11 Dec 2026): section 6 of the terms for the Android app: Google Play only, no Lifetime licence, no free days, no cancel-by-email
-    .replace(/<p>Using Vault-It needs a plan:[\s\S]*?<\/p>/, '<p>Using Vault-It in the Android app needs a plan: Vaulter or Pioneer, each monthly or yearly, bought through Google Play. Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. Billing, cancelling and refunds for a plan bought in the Android app go through your subscriptions page in Google Play, under Google Play’s terms. A subscription renews until you cancel. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected. For help with the app, email hello@vault-it.co.</p>')
+    .replace(/<p>Using Vault-It needs a plan:[\s\S]*?<\/p>/, '<p>Using Vault-It in the Android app needs a plan: Vaulter or Pioneer, each monthly or yearly, bought through Google Play.' + (typeof VI_PLAY_TRIAL_OFFER !== 'undefined' && VI_PLAY_TRIAL_OFFER ? ' First-time members may be offered a free trial through Google Play; it becomes a paid plan unless you cancel before it ends.' : '') + ' Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. Billing, cancelling and refunds for a plan bought in the Android app go through your subscriptions page in Google Play, under Google Play’s terms. A subscription renews until you cancel. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected. For help with the app, email hello@vault-it.co.</p>')
     .replace('if you join on vault-it.co,', 'if you join the beta list,');
 }
 function showLegalModal(title, body) {
