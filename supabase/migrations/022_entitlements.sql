@@ -11,9 +11,15 @@
 --                           synced_at (the event time of the last change, for out-of-order events).
 --   public.play_events      one row per Play notification (Pub/Sub messageId): each is applied once. Kept without the person after erasure.
 --   public.trial_ledger     one row per account that has had a free trial, from any source ('qr' | 'stripe' | 'play'). Blocks a second trial.
+--   play_account_for_tag    service role only: the account for a hashed purchase tag (owner, 11 Dec 2026; see 1b).
 --   play_apply(...)         service role only: applies one Play notification (dedupe on messageId, skip stale, upsert by purchase token, refuse a
 --                           token already bound to another account, ledger on a trial phase, flag a double subscription). Answers
---                           'applied' | 'conflict' | 'duplicate' | 'stale' | 'token_other_account' | 'no_user' | 'invalid'.
+--                           'applied' | 'conflict' | 'duplicate' | 'stale' | 'refunded_final' | 'trial_ineligible' | 'token_other_account' | 'no_user' | 'invalid'.
+--                           A trial product (vaulter_trial, pioneer_trial; owner, 11 Dec 2026) in a free-trial phase is refused
+--                           ('trial_ineligible', nothing written) when the account already has a trial_ledger row; a paying purchase of a
+--                           trial product (no free time) is kept; the same purchase token seen again is not refused.
+--   vi_trial_eligible()     the caller only: true when the account has never had a trial, so the app offers the trial products.
+--                           A refund is final for that purchase token: a later event cannot open it again.
 --   vi_access()             the signed-in caller's own access (auth.uid() only); vi_access_for(uid) the same for the service role. One row:
 --                           has_access · tier · billing · source ('list' | 'qr' | 'stripe' | 'play') · state · until · pro_kept. Read in this order:
 --                           the free-access list, an in-date QR trial, Stripe from profiles exactly as the app reads it today (is_pioneer or
@@ -80,7 +86,7 @@ create or replace function public.play_apply(
   p_message_id text, p_event_time timestamptz, p_user uuid, p_token text, p_product text, p_base_plan text,
   p_tier text, p_billing text, p_state text, p_period_end timestamptz, p_grace_until timestamptz)
 returns text language plpgsql security definer set search_path = public as $$
-declare v_owner uuid; v_uid uuid; v_synced timestamptz; v_live boolean; v_conflict boolean := false; res text := 'applied';
+declare v_owner uuid; v_uid uuid; v_synced timestamptz; v_prev text; v_live boolean; v_conflict boolean := false; res text := 'applied';
 begin
   if p_message_id is null or btrim(p_message_id) = '' or p_token is null or btrim(p_token) = '' or p_event_time is null
      or p_state is null or p_state not in ('trial', 'active', 'grace', 'on_hold', 'cancelled', 'refunded')
@@ -91,7 +97,7 @@ begin
   insert into public.play_events(message_id, kind) values (p_message_id, p_state) on conflict (message_id) do nothing;
   if not found then return 'duplicate'; end if;
 
-  select e.user_id, e.synced_at into v_owner, v_synced from public.entitlements e
+  select e.user_id, e.synced_at, e.state into v_owner, v_synced, v_prev from public.entitlements e
    where e.provider = 'play' and e.provider_ref = p_token for update;
   if v_owner is not null and p_user is not null and p_user <> v_owner then
     update public.play_events set user_id = v_owner, result = 'token_other_account' where message_id = p_message_id;
@@ -102,9 +108,17 @@ begin
     update public.play_events set result = 'no_user' where message_id = p_message_id;
     return 'no_user';
   end if;
+  if v_owner is null and p_product ~ '_trial$' and p_state = 'trial' and exists (select 1 from public.trial_ledger l where l.user_id = v_uid) then
+    update public.play_events set user_id = v_uid, result = 'trial_ineligible' where message_id = p_message_id;
+    return 'trial_ineligible';                                          -- one trial per account: a trial product only for an account with none
+  end if;
   if v_synced is not null and p_event_time < v_synced then
     update public.play_events set user_id = v_uid, result = 'stale' where message_id = p_message_id;
     return 'stale';                                                     -- notifications can arrive out of order
+  end if;
+  if v_prev = 'refunded' and p_state <> 'refunded' then
+    update public.play_events set user_id = v_uid, result = 'refunded_final' where message_id = p_message_id;
+    return 'refunded_final';                                            -- a refunded purchase never opens again (a revoked token reads EXPIRED)
   end if;
 
   v_live := p_state in ('trial', 'active', 'grace') or (p_state = 'cancelled' and p_period_end > now());
@@ -130,6 +144,28 @@ end;
 $$;
 revoke all on function public.play_apply(text, timestamptz, uuid, text, text, text, text, text, text, timestamptz, timestamptz) from public, anon, authenticated;
 grant execute on function public.play_apply(text, timestamptz, uuid, text, text, text, text, text, text, timestamptz, timestamptz) to service_role;
+
+-- 1b) The account a Play purchase belongs to, from its account tag. The app tags each purchase (setObfuscatedAccountId) with a one-way hash of
+--     the user id, never the plain id (owner, 11 Dec 2026): lowercase hex SHA-256 of the lower-case user id, 64 characters. Anything that is not
+--     exactly that form, or matches no account, answers null. Service role only.
+create or replace function public.play_account_for_tag(p_tag text)
+returns uuid language sql stable security definer set search_path = public as $$
+  select u.id from auth.users u
+   where p_tag ~ '^[0-9a-f]{64}$'
+     and encode(sha256(convert_to(lower(u.id::text), 'UTF8')), 'hex') = p_tag
+   limit 1;
+$$;
+revoke all on function public.play_account_for_tag(text) from public, anon, authenticated;
+grant execute on function public.play_account_for_tag(text) to service_role;
+
+-- 1c) Whether the signed-in caller may take a Play free trial (owner, 11 Dec 2026): true only when the account has no trial_ledger row (no QR,
+--     Stripe or Play trial before). Answers for auth.uid() only, true or false and nothing else.
+create or replace function public.vi_trial_eligible()
+returns boolean language sql stable security definer set search_path = public as $$
+  select auth.uid() is not null and not exists (select 1 from public.trial_ledger l where l.user_id = auth.uid());
+$$;
+revoke all on function public.vi_trial_eligible() from public, anon, authenticated;
+grant execute on function public.vi_trial_eligible() to authenticated;
 
 -- 2) Access, for one account. Each source is a candidate; the best tier wins, then the earlier source in the order below.
 create or replace function public.vi_access_for(p_uid uuid)

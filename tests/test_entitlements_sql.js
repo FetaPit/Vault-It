@@ -9,13 +9,17 @@
 //      the free-access list and an in-date QR trial answer as vi_free_access does
 //   3  each Play state: trial / active / grace / cancelled-with-time-left open; on_hold, refunded and cancelled-and-over do not
 //   4  idempotent: the same messageId twice is applied once ('duplicate')
-//   5  stale: an event older than the row's synced_at changes nothing ('stale')
+//   5  stale: an event older than the row's synced_at changes nothing ('stale'); a refund is final ('refunded_final')
 //   6  one purchase token, two accounts: the second is refused ('token_other_account') and the first keeps it
 //   7  double subscription: a Play purchase on an account with a live Stripe plan is applied and flagged conflict; best tier wins
 //      (founder > pioneer > vaulter), pro_kept only from Stripe
 //   8  the trial ledger: a Play trial phase is recorded; a ledger row (Play or backfilled QR) blocks a QR claim ('already'); a granted QR claim
 //      writes the ledger; on_plan counts a live Play plan in vi_start_qr_trial and trial_reminder_candidates
-//   9  browser roles cannot read entitlements, play_events or trial_ledger, cannot call play_apply or vi_access_for; vi_access() answers for
+//   8b trial products (owner, 11 Dec 2026): a Play free trial only for an account with no trial_ledger row; a second trial, or a trial after a
+//      QR trial, is refused only when the purchase is in a free-trial phase (a paying resubscriber is kept) ('trial_ineligible') and writes nothing; the same purchase again is not refused; plain products are unaffected;
+//      vi_trial_eligible() answers true or false for the caller only
+//   9  browser roles cannot read entitlements, play_events or trial_ledger, cannot call play_apply, vi_access_for or play_account_for_tag (which
+//      finds the account for a hashed purchase tag, lowercase hex SHA-256 of the lower-case user id, owner 11 Dec 2026); vi_access() answers for
 //      the caller only; anon cannot call it
 //  10  erase_user_data (from 012, its latest definition) still erases everything it did, unlinks play_events and removes entitlements and ledger
 // Stand-in addresses only (example.com), stand-in purchase tokens.
@@ -108,13 +112,13 @@ const pa = async (o) => { const r = await svc(`select public.play_apply($1, $2, 
 // 3
 const cases = [['trial', FUT, true], ['active', FUT, true], ['grace', FUT, true], ['cancelled', FUT, true], ['on_hold', FUT, false], ['refunded', FUT, false], ['cancelled', PAST, false]];
 for (const [st, end, want] of cases) {
-  const r = await pa({ state: st, end, grace: st === 'grace' ? FUT : null });
+  const r = await pa({ state: st, end, grace: st === 'grace' ? FUT : null, token: st === 'refunded' ? 'tok-pl-ref' : undefined });   // a refund is final, so it has its own purchase
   a = await acc(PL);
   ok(r === 'applied' && a.has_access === want && (!want || (a.source === 'play' && a.tier === 'vaulter' && a.billing === 'month' && a.state === st)), `3 Play ${st}${end === PAST ? ' (over)' : ''}: ${r}, access ${a.has_access}`);
 }
 ok(await pa({ state: 'paused', end: FUT }) !== 'applied', '3 a state we do not store is refused');
 ok(await pa({ state: 'active', product: 'founder', tier: 'founder', billing: 'once' }) !== 'applied', '3 no founder on Play');
-ok((await q('select count(*)::int n from public.entitlements'))[0].n === 1, '3 one row per purchase token');
+ok((await q('select count(*)::int n from public.entitlements'))[0].n === 2, '3 one row per purchase token');
 // 4
 await pa({ state: 'active' });
 const msg = 'dup-1', at = new Date(Date.now() + 1e6).toISOString();
@@ -125,6 +129,9 @@ ok((await acc(PL)).has_access === true, '4 the duplicate changed nothing');
 // 5
 ok(await pa({ msg: 'stale-1', state: 'refunded', at: '2026-01-01T00:00:00Z' }) === 'stale', '5 an older event is stale');
 ok((await acc(PL)).has_access === true && (await q(`select result from public.play_events where message_id = 'stale-1'`))[0].result === 'stale', '5 nothing changed; the event is recorded as stale');
+ok(await pa({ user: PL2, token: 'tok-ref', state: 'refunded' }) === 'applied' && await pa({ user: PL2, token: 'tok-ref', state: 'cancelled', end: FUT }) === 'refunded_final', '5 a refund is final: a later read cannot open the purchase again');
+ok((await acc(PL2)).has_access === false && (await q(`select state from public.entitlements where provider_ref = 'tok-ref'`))[0].state === 'refunded', '5 the refunded row stays refunded and gives no access');
+await db.exec(`delete from public.entitlements where provider_ref = 'tok-ref'`);
 // 6
 ok(await pa({ user: PL2, state: 'active' }) === 'token_other_account', '6 the same token for a second account is refused');
 ok((await acc(PL2)).has_access === false && (await q(`select user_id from public.entitlements where provider_ref = 'tok-pl'`))[0].user_id === PL, '6 the first account keeps the token');
@@ -150,6 +157,25 @@ await db.exec(`update public.qr_trials set started_at = now() - interval '25 day
 await pa({ user: QR, token: 'tok-qr', state: 'active' });
 const cand = (await svc(`select user_id, on_plan from public.trial_reminder_candidates(now())`)).rows;
 ok(cand.find((c) => c.user_id === QR)?.on_plan === true, '8 trial_reminder_candidates counts a live Play plan as on_plan');
+// 8b trial products (owner, 11 Dec 2026): a Play free trial only for an account that has never had a trial
+const TR1 = '0a0a0a0a-0000-4000-8000-00000000000a', TR2 = '0b0b0b0b-0000-4000-8000-00000000000b';
+await db.exec(`insert into auth.users(id, email) values ('${TR1}','tr1@example.com'), ('${TR2}','tr2@example.com')`);
+const elig = async (u) => { const r = await as('authenticated', 'select public.vi_trial_eligible() e', [], u); return r.error ? 'ERR ' + r.error : r.rows[0].e; };
+ok(await elig(TR1) === true && await elig(LED) === false && await elig(FRESH) === false, '8b vi_trial_eligible: true only with no ledger row (a QR trial or a Play trial counts)');
+const an2 = await as('anon', 'select public.vi_trial_eligible()'); ok(!!an2.error && /permission denied/i.test(an2.error), '8b anon cannot call vi_trial_eligible');
+ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_trial', state: 'trial' }) === 'applied' && (await q(`select source from public.trial_ledger where user_id = $1`, [TR1]))[0]?.source === 'play', '8b an eligible first trial is applied and the ledger set');
+ok(await elig(TR1) === false, '8b and the account is no longer eligible');
+ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_trial', state: 'trial' }) === 'applied', '8b the same purchase again (re-verify) is not refused');
+ok(await pa({ user: null, token: 'tok-tr1', product: 'vaulter_trial', state: 'active' }) === 'applied' && (await acc(TR1)).has_access === true, '8b the same purchase after the trial (renewal) is applied');
+ok(await pa({ user: TR1, token: 'tok-tr1b', product: 'pioneer_trial', tier: 'pioneer', state: 'trial' }) === 'trial_ineligible', '8b a second trial purchase on the same account is refused');
+ok(await pa({ user: LED, token: 'tok-led', product: 'vaulter_trial', state: 'trial' }) === 'trial_ineligible', '8b an account with a QR trial in the ledger is refused a Play trial');
+ok((await q(`select count(*)::int n from public.entitlements where provider_ref in ('tok-tr1b', 'tok-led')`))[0].n === 0 && (await acc(LED)).has_access === false, '8b a refused trial writes nothing and gives no access');
+ok((await q(`select result from public.play_events where result = 'trial_ineligible'`)).length === 2, '8b the refusals are recorded once each');
+ok(await pa({ user: TR1, token: 'tok-tr1c', product: 'pioneer_trial', tier: 'pioneer', state: 'active' }) === 'applied' && (await q(`select count(*)::int n from public.entitlements where provider_ref = 'tok-tr1c'`))[0].n === 1,
+  '8b owner 11 Dec: an already-trialled account buying a trial product with no free-trial phase (a paying resubscriber) is accepted');
+ok(await pa({ user: LED, token: 'tok-led-paid', product: 'vaulter_trial', state: 'active' }) === 'applied', '8b the same for an account whose trial was a QR trial');
+ok(await pa({ user: LED, token: 'tok-led-plain', state: 'active' }) === 'applied' && (await acc(LED)).has_access === true, '8b the same account can still buy a plain product');
+ok(await pa({ user: TR2, token: 'tok-tr2', product: 'pioneer_trial', tier: 'pioneer', billing: 'year', state: 'active' }) === 'applied', '8b a trial product bought by an eligible account is applied');
 // 9
 for (const role of ['anon', 'authenticated']) {
   for (const t of ['entitlements', 'play_events', 'trial_ledger']) {
@@ -167,6 +193,12 @@ ok(!other.error && other.rows[0].has_access === false, '9 vi_access() for anothe
 const an = await as('anon', 'select * from public.vi_access()'); ok(!!an.error && /permission denied/i.test(an.error), '9 anon cannot call vi_access()');
 for (const t of ['entitlements', 'play_events', 'trial_ledger']) ok((await q(`select relrowsecurity r from pg_class where oid = 'public.${t}'::regclass`))[0].r === true, `9 row level security on ${t}`);
 ok((await q(`select count(*)::int n from pg_policies where tablename in ('entitlements','play_events','trial_ledger')`))[0].n === 0, '9 no policies on the new tables');
+const tag = (u) => require('crypto').createHash('sha256').update(u.toLowerCase()).digest('hex');
+let t1 = await svc('select public.play_account_for_tag($1) u', [tag(PL)]);
+ok(!t1.error && t1.rows[0].u === PL, '9 play_account_for_tag finds the account from the hashed tag (' + (t1.error || '') + ')');
+t1 = await svc('select public.play_account_for_tag($1) u', [tag(PL).toUpperCase()]); ok(!t1.error && t1.rows[0].u === null, '9 only the lowercase hex form is accepted');
+for (const bad of [PL, 'junk', tag('77777777-0000-4000-8000-000000000000'), null]) { const r = await svc('select public.play_account_for_tag($1) u', [bad]); ok(!r.error && r.rows[0].u === null, '9 no account for ' + String(bad).slice(0, 12)); }
+for (const role of ['anon', 'authenticated']) { const r = await as(role, 'select public.play_account_for_tag($1)', [tag(PL)], role === 'authenticated' ? PL : null); ok(!!r.error && /permission denied/i.test(r.error), `9 ${role} cannot call play_account_for_tag`); }
 // 10
 await pa({ user: ERASE, token: 'tok-erase', state: 'trial' });
 await db.exec(`insert into public.vault_data(user_id, data_key, data_value) select '${ERASE}', 'x', '{}'::jsonb where exists (select 1 from information_schema.columns where table_name = 'vault_data' and column_name = 'data_key')`).catch(() => {});

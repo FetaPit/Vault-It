@@ -285,3 +285,33 @@ Until then the app answers from the FAQ list only, and unanswered questions stil
 but without the instant e-mail.
 
 Tests: `tests/test_help_server.js` (both functions, with stubs), `tests/test_help_centre.js` (the app).
+
+## Google Play Billing: play-verify, play-rtdn, play-reconcile (built 11 Dec 2026, not deployed)
+
+Owner, 11 Dec 2026: "building both, actually. I want both because then it will lower the friction for people who want to subscribe initially."
+Stripe on the web stays exactly as it is; Play Billing is added in the Android app (package `co.vaultit.app`), one account either way.
+Migration `022_entitlements.sql` holds the Play rows (`entitlements`, `play_events`, `trial_ledger`, `play_apply`, `vi_access`).
+Shared code: `_shared/play-state.ts` (maps Google's subscriptionsv2 answer) and `_shared/play-core.ts` (Google sign-in, read, acknowledge, apply).
+Every Google field, URL path and error code these files use was confirmed against Google's API reference and developer.android.com on 11 Dec 2026 (marked CONFIRMED). Purchase account tag (owner, 11 Dec 2026): the app tags each purchase (setObfuscatedAccountId) with the lowercase hex SHA-256 of the lower-case Supabase user id (64 characters, Google's limit; no personal data, as Google asks), never the plain id. `play-verify` refuses a purchase whose tag is not the caller's hash; `play-rtdn` asks the database which account a tag belongs to (`play_account_for_tag`, service role only, migration 022).
+
+- `play-verify`: the app posts `{ purchaseToken }` with the user's sign-in straight after a purchase. Read from Google, written to the caller, acknowledged.
+- `play-rtdn`: Real-time developer notifications through a Pub/Sub push to `.../functions/v1/play-rtdn?token=<PLAY_RTDN_SECRET>`. Final outcomes answer 200; Google or database trouble answers 500 so Pub/Sub retries.
+- `play-reconcile`: the daily re-read of live and recently ended Play rows (never a refunded one), header `x-reconcile-secret`. Code only: no schedule yet.
+
+Products in Play Console (our naming, must match `PLAY_PLANS`): `vaulter` and `pioneer`, base plans `month` and `year`, web prices; no founder product.
+
+Free trial (owner, 11 Dec 2026, replacing "no Google trial at launch"): only for accounts that have never had a trial (no `trial_ledger` row: no QR, Stripe or Play trial before).
+The web page buys by product id only (Digital Goods API and Bubblewrap: no documented way to pick a base plan or offer), so the trial sits on separate products:
+- `vaulter_trial` and `pioneer_trial`, each with base plans `month` and `year` at the same web prices as `vaulter` and `pioneer`.
+- A free-trial offer of 30 days (P30D; owner, 11 Dec 2026: the same as the web) on each base plan of these two products only. The length lives in Play Console only: the code reads the free-trial phase and the end date from Google and hard-codes no length. `vaulter` and `pioneer` keep no offer.
+- Eligibility, Google's own "new customers" rule aside: the app asks `vi_trial_eligible()` (signed-in caller only, true or false) and shows the trial products only on true. The server is the check that counts: `play_apply` refuses a trial product purchase that is in a free-trial phase on an account that already has a ledger row (`trial_ineligible`, nothing written; owner, 11 Dec 2026: a paying resubscriber with no free time is kept and acknowledged as normal), `play-verify` answers 403 `trial_used` and does not acknowledge it, so Google refunds it within three days. A trial phase sets the ledger (source `play`).
+
+**Go-live order (each step needs Pete's yes):**
+1. Apply `supabase/migrations/022_entitlements.sql` (check `list_migrations` first: 001 to 021 applied).
+2. Deploy: `supabase functions deploy play-verify`, `supabase functions deploy play-rtdn --no-verify-jwt`, `supabase functions deploy play-reconcile --no-verify-jwt`.
+3. Secrets: `PLAY_SERVICE_ACCOUNT_JSON` (the service account key from Play Console API access), `PLAY_RTDN_SECRET`, `PLAY_RECONCILE_SECRET`. `PLAY_ALLOW_TEST=1` only while testing with licence testers.
+4. Play Console: products and base plans as above (four products: `vaulter`, `pioneer`, `vaulter_trial`, `pioneer_trial`; the 30-day (P30D) free-trial offers on the trial products only); Monetisation setup, Real-time developer notifications topic; a Pub/Sub push subscription to the `play-rtdn` URL.
+5. The daily `play-reconcile` schedule (pg_cron and pg_net, like `docs/TRIAL_REMINDERS_DEPLOY.sql`).
+6. Release the app change that calls `play-verify` and reads `vi_access` (later steps).
+
+Tests: `tests/test_play_state.js` (mapper), `tests/test_play_server.js` (the three functions), `tests/test_entitlements_sql.js` (database, real Postgres).
