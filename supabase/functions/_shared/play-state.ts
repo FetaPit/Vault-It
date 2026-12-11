@@ -21,7 +21,8 @@ export type PlayMapped =
 // Our own product and base plan ids (not Google's): they must be created in Play Console exactly like this (package co.vaultit.app).
 // Prices are the web prices (owner, 11 Dec). No Founding Member on Play (owner, 11 Dec): there is deliberately no founder product.
 // Trial products (owner, 11 Dec 2026, replacing "no Google trial at launch"): vaulter_trial and pioneer_trial carry the free-trial offer and are
-// offered only to accounts that have never had a trial (play_apply refuses the rest, migration 022). The web purchase flow picks a product, not
+// offered only to accounts that have never had a trial (play_apply refuses a free-trial phase for the rest, migration 022; the 30-day length
+// lives in Play Console only). The web purchase flow picks a product, not
 // an offer, so the trial lives on its own products; vaulter and pioneer have no trial. Same base plans and web prices.
 export const PLAY_PLANS: Record<string, Record<string, 'month' | 'year'>> = {
   vaulter: { month: 'month', year: 'year' },

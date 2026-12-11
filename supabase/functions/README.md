@@ -303,14 +303,14 @@ Products in Play Console (our naming, must match `PLAY_PLANS`): `vaulter` and `p
 Free trial (owner, 11 Dec 2026, replacing "no Google trial at launch"): only for accounts that have never had a trial (no `trial_ledger` row: no QR, Stripe or Play trial before).
 The web page buys by product id only (Digital Goods API and Bubblewrap: no documented way to pick a base plan or offer), so the trial sits on separate products:
 - `vaulter_trial` and `pioneer_trial`, each with base plans `month` and `year` at the same web prices as `vaulter` and `pioneer`.
-- A free-trial offer on each base plan of these two products only. The trial length is the owner's call (set it in Play Console; nothing in the code assumes a length). `vaulter` and `pioneer` keep no offer.
-- Eligibility, Google's own "new customers" rule aside: the app asks `vi_trial_eligible()` (signed-in caller only, true or false) and shows the trial products only on true. The server is the check that counts: `play_apply` refuses a trial product on an account that already has a ledger row (`trial_ineligible`, nothing written), `play-verify` answers 403 `trial_used` and does not acknowledge it, so Google refunds it within three days. A trial phase sets the ledger (source `play`).
+- A free-trial offer of 30 days (P30D; owner, 11 Dec 2026: the same as the web) on each base plan of these two products only. The length lives in Play Console only: the code reads the free-trial phase and the end date from Google and hard-codes no length. `vaulter` and `pioneer` keep no offer.
+- Eligibility, Google's own "new customers" rule aside: the app asks `vi_trial_eligible()` (signed-in caller only, true or false) and shows the trial products only on true. The server is the check that counts: `play_apply` refuses a trial product purchase that is in a free-trial phase on an account that already has a ledger row (`trial_ineligible`, nothing written; owner, 11 Dec 2026: a paying resubscriber with no free time is kept and acknowledged as normal), `play-verify` answers 403 `trial_used` and does not acknowledge it, so Google refunds it within three days. A trial phase sets the ledger (source `play`).
 
 **Go-live order (each step needs Pete's yes):**
 1. Apply `supabase/migrations/022_entitlements.sql` (check `list_migrations` first: 001 to 021 applied).
 2. Deploy: `supabase functions deploy play-verify`, `supabase functions deploy play-rtdn --no-verify-jwt`, `supabase functions deploy play-reconcile --no-verify-jwt`.
 3. Secrets: `PLAY_SERVICE_ACCOUNT_JSON` (the service account key from Play Console API access), `PLAY_RTDN_SECRET`, `PLAY_RECONCILE_SECRET`. `PLAY_ALLOW_TEST=1` only while testing with licence testers.
-4. Play Console: products and base plans as above (four products: `vaulter`, `pioneer`, `vaulter_trial`, `pioneer_trial`; the free-trial offers on the trial products, length as the owner decides); Monetisation setup, Real-time developer notifications topic; a Pub/Sub push subscription to the `play-rtdn` URL.
+4. Play Console: products and base plans as above (four products: `vaulter`, `pioneer`, `vaulter_trial`, `pioneer_trial`; the 30-day (P30D) free-trial offers on the trial products only); Monetisation setup, Real-time developer notifications topic; a Pub/Sub push subscription to the `play-rtdn` URL.
 5. The daily `play-reconcile` schedule (pg_cron and pg_net, like `docs/TRIAL_REMINDERS_DEPLOY.sql`).
 6. Release the app change that calls `play-verify` and reads `vi_access` (later steps).
 

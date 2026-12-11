@@ -16,7 +16,7 @@
 //   8  the trial ledger: a Play trial phase is recorded; a ledger row (Play or backfilled QR) blocks a QR claim ('already'); a granted QR claim
 //      writes the ledger; on_plan counts a live Play plan in vi_start_qr_trial and trial_reminder_candidates
 //   8b trial products (owner, 11 Dec 2026): a Play free trial only for an account with no trial_ledger row; a second trial, or a trial after a
-//      QR trial, is refused ('trial_ineligible') and writes nothing; the same purchase again is not refused; plain products are unaffected;
+//      QR trial, is refused only when the purchase is in a free-trial phase (a paying resubscriber is kept) ('trial_ineligible') and writes nothing; the same purchase again is not refused; plain products are unaffected;
 //      vi_trial_eligible() answers true or false for the caller only
 //   9  browser roles cannot read entitlements, play_events or trial_ledger, cannot call play_apply, vi_access_for or play_account_for_tag (which
 //      finds the account for a hashed purchase tag, lowercase hex SHA-256 of the lower-case user id, owner 11 Dec 2026); vi_access() answers for
@@ -171,6 +171,9 @@ ok(await pa({ user: TR1, token: 'tok-tr1b', product: 'pioneer_trial', tier: 'pio
 ok(await pa({ user: LED, token: 'tok-led', product: 'vaulter_trial', state: 'trial' }) === 'trial_ineligible', '8b an account with a QR trial in the ledger is refused a Play trial');
 ok((await q(`select count(*)::int n from public.entitlements where provider_ref in ('tok-tr1b', 'tok-led')`))[0].n === 0 && (await acc(LED)).has_access === false, '8b a refused trial writes nothing and gives no access');
 ok((await q(`select result from public.play_events where result = 'trial_ineligible'`)).length === 2, '8b the refusals are recorded once each');
+ok(await pa({ user: TR1, token: 'tok-tr1c', product: 'pioneer_trial', tier: 'pioneer', state: 'active' }) === 'applied' && (await q(`select count(*)::int n from public.entitlements where provider_ref = 'tok-tr1c'`))[0].n === 1,
+  '8b owner 11 Dec: an already-trialled account buying a trial product with no free-trial phase (a paying resubscriber) is accepted');
+ok(await pa({ user: LED, token: 'tok-led-paid', product: 'vaulter_trial', state: 'active' }) === 'applied', '8b the same for an account whose trial was a QR trial');
 ok(await pa({ user: LED, token: 'tok-led-plain', state: 'active' }) === 'applied' && (await acc(LED)).has_access === true, '8b the same account can still buy a plain product');
 ok(await pa({ user: TR2, token: 'tok-tr2', product: 'pioneer_trial', tier: 'pioneer', billing: 'year', state: 'active' }) === 'applied', '8b a trial product bought by an eligible account is applied');
 // 9

@@ -15,8 +15,9 @@
 --   play_apply(...)         service role only: applies one Play notification (dedupe on messageId, skip stale, upsert by purchase token, refuse a
 --                           token already bound to another account, ledger on a trial phase, flag a double subscription). Answers
 --                           'applied' | 'conflict' | 'duplicate' | 'stale' | 'refunded_final' | 'trial_ineligible' | 'token_other_account' | 'no_user' | 'invalid'.
---                           A trial product (vaulter_trial, pioneer_trial; owner, 11 Dec 2026) is refused ('trial_ineligible', nothing written)
---                           when the account already has a trial_ledger row; the same purchase token seen again is not refused.
+--                           A trial product (vaulter_trial, pioneer_trial; owner, 11 Dec 2026) in a free-trial phase is refused
+--                           ('trial_ineligible', nothing written) when the account already has a trial_ledger row; a paying purchase of a
+--                           trial product (no free time) is kept; the same purchase token seen again is not refused.
 --   vi_trial_eligible()     the caller only: true when the account has never had a trial, so the app offers the trial products.
 --                           A refund is final for that purchase token: a later event cannot open it again.
 --   vi_access()             the signed-in caller's own access (auth.uid() only); vi_access_for(uid) the same for the service role. One row:
@@ -107,7 +108,7 @@ begin
     update public.play_events set result = 'no_user' where message_id = p_message_id;
     return 'no_user';
   end if;
-  if v_owner is null and p_product ~ '_trial$' and exists (select 1 from public.trial_ledger l where l.user_id = v_uid) then
+  if v_owner is null and p_product ~ '_trial$' and p_state = 'trial' and exists (select 1 from public.trial_ledger l where l.user_id = v_uid) then
     update public.play_events set user_id = v_uid, result = 'trial_ineligible' where message_id = p_message_id;
     return 'trial_ineligible';                                          -- one trial per account: a trial product only for an account with none
   end if;
