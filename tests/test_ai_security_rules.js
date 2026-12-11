@@ -1,4 +1,4 @@
-// AI security rules (docs/AI_SECURITY.md section 4): offline, node only.
+// AI security rules (docs/AI_SECURITY.md D2): offline, node only.
 // Fails when package.json or package-lock.json gains a dependency that is not in docs/dependency-allowlist.txt,
 // when package.json uses a version range instead of an exact pin, or when the lockfile has a package with no integrity hash.
 // To add a dependency: check the name, maintainer, age, licence and lockfile diff by hand, then add the name to the allow-file.
