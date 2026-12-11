@@ -9,7 +9,7 @@
 //      the free-access list and an in-date QR trial answer as vi_free_access does
 //   3  each Play state: trial / active / grace / cancelled-with-time-left open; on_hold, refunded and cancelled-and-over do not
 //   4  idempotent: the same messageId twice is applied once ('duplicate')
-//   5  stale: an event older than the row's synced_at changes nothing ('stale')
+//   5  stale: an event older than the row's synced_at changes nothing ('stale'); a refund is final ('refunded_final')
 //   6  one purchase token, two accounts: the second is refused ('token_other_account') and the first keeps it
 //   7  double subscription: a Play purchase on an account with a live Stripe plan is applied and flagged conflict; best tier wins
 //      (founder > pioneer > vaulter), pro_kept only from Stripe
@@ -108,13 +108,13 @@ const pa = async (o) => { const r = await svc(`select public.play_apply($1, $2, 
 // 3
 const cases = [['trial', FUT, true], ['active', FUT, true], ['grace', FUT, true], ['cancelled', FUT, true], ['on_hold', FUT, false], ['refunded', FUT, false], ['cancelled', PAST, false]];
 for (const [st, end, want] of cases) {
-  const r = await pa({ state: st, end, grace: st === 'grace' ? FUT : null });
+  const r = await pa({ state: st, end, grace: st === 'grace' ? FUT : null, token: st === 'refunded' ? 'tok-pl-ref' : undefined });   // a refund is final, so it has its own purchase
   a = await acc(PL);
   ok(r === 'applied' && a.has_access === want && (!want || (a.source === 'play' && a.tier === 'vaulter' && a.billing === 'month' && a.state === st)), `3 Play ${st}${end === PAST ? ' (over)' : ''}: ${r}, access ${a.has_access}`);
 }
 ok(await pa({ state: 'paused', end: FUT }) !== 'applied', '3 a state we do not store is refused');
 ok(await pa({ state: 'active', product: 'founder', tier: 'founder', billing: 'once' }) !== 'applied', '3 no founder on Play');
-ok((await q('select count(*)::int n from public.entitlements'))[0].n === 1, '3 one row per purchase token');
+ok((await q('select count(*)::int n from public.entitlements'))[0].n === 2, '3 one row per purchase token');
 // 4
 await pa({ state: 'active' });
 const msg = 'dup-1', at = new Date(Date.now() + 1e6).toISOString();
@@ -125,6 +125,9 @@ ok((await acc(PL)).has_access === true, '4 the duplicate changed nothing');
 // 5
 ok(await pa({ msg: 'stale-1', state: 'refunded', at: '2026-01-01T00:00:00Z' }) === 'stale', '5 an older event is stale');
 ok((await acc(PL)).has_access === true && (await q(`select result from public.play_events where message_id = 'stale-1'`))[0].result === 'stale', '5 nothing changed; the event is recorded as stale');
+ok(await pa({ user: PL2, token: 'tok-ref', state: 'refunded' }) === 'applied' && await pa({ user: PL2, token: 'tok-ref', state: 'cancelled', end: FUT }) === 'refunded_final', '5 a refund is final: a later read cannot open the purchase again');
+ok((await acc(PL2)).has_access === false && (await q(`select state from public.entitlements where provider_ref = 'tok-ref'`))[0].state === 'refunded', '5 the refunded row stays refunded and gives no access');
+await db.exec(`delete from public.entitlements where provider_ref = 'tok-ref'`);
 // 6
 ok(await pa({ user: PL2, state: 'active' }) === 'token_other_account', '6 the same token for a second account is refused');
 ok((await acc(PL2)).has_access === false && (await q(`select user_id from public.entitlements where provider_ref = 'tok-pl'`))[0].user_id === PL, '6 the first account keeps the token');

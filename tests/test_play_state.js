@@ -3,14 +3,14 @@
 // queue line "Google Play: both ways to subscribe"). supabase/functions/_shared/play-state.ts, no network, no database.
 // Owner decisions this checks: Play prices same as web; no Founding Member on Play (a founder product is refused); no Google free trial at
 // launch (a trial phase is still read, so the one-trial-per-account ledger stays right if one is ever switched on).
-// Fixtures: written in the shape of Google's documented SubscriptionPurchaseV2 examples. Google's docs host could not be reached from the build
-// session, so the field names are as remembered and marked UNVERIFIED in play-state.ts; re-check against the docs before step 3 goes live.
+// Fixtures: in the shape of Google's documented SubscriptionPurchaseV2. Fields confirmed against developer.android.com on 11 Dec 2026 (by the
+// planning session) are marked CONFIRMED in play-state.ts; the rest (developers.google.com was not reachable) stay UNVERIFIED there.
 //   1  ACTIVE monthly Vaulter: state active, period_end = lineItems[].expiryTime, tier vaulter, billing month, no grace
 //   2  ACTIVE yearly Pioneer with autoRenewEnabled false (cancel at period end, not yet CANCELED): still active
 //   3  IN_GRACE_PERIOD: state grace, grace_until = expiryTime
 //   4  ON_HOLD and PAUSED: on_hold (no access)
 //   5  CANCELED (user cancelled, time left): cancelled with period_end in the future; EXPIRED: cancelled with period_end in the past
-//   6  REVOKED notification (refund): refunded, whatever the state says
+//   6  REVOKED notification (refund) or a voided purchase: refunded, whatever the state says
 //   7  a free-trial phase: state trial
 //   8  PENDING is ignored (not paid yet); PENDING_PURCHASE_CANCELED is cancelled with no period
 //   9  refused: unknown state, unknown product, a founder product, a base plan we do not sell, junk input, no line items
@@ -60,10 +60,15 @@ ok(r.ok && r.state === 'cancelled' && r.periodEnd === '2027-02-01T10:00:00.000Z'
 // 6
 ok(P(sub(), { notificationType: RTDN.SUBSCRIPTION_REVOKED }).state === 'refunded', '6 a revoked notification is refunded even while the answer says ACTIVE');
 ok(P(sub({ subscriptionState: 'SUBSCRIPTION_STATE_EXPIRED' }), { notificationType: 12 }).state === 'refunded', '6 revoked = notification type 12');
+ok(P(sub(), { voided: true }).state === 'refunded', '6 a voided subscription purchase is refunded');
+ok(RTDN.SUBSCRIPTION_ITEMS_CHANGED === 17 && RTDN.SUBSCRIPTION_CANCELLATION_SCHEDULED === 18 && RTDN.SUBSCRIPTION_PRICE_CHANGE_UPDATED === 19
+  && RTDN.SUBSCRIPTION_PLAN_TRANSITION_UPDATED === 21 && RTDN.SUBSCRIPTION_PRICE_STEP_UP_CONSENT_UPDATED === 22 && RTDN.SUBSCRIPTION_REVOKED === 12, '6 the RTDN types confirmed 11 Dec are listed');
 // 7
 r = P(sub({}, { offerPhase: { freeTrial: {} }, offerDetails: { basePlanId: 'month', offerId: 'free-trial' } }));
 ok(r.ok && r.state === 'trial' && r.trial === true, '7 a free-trial phase is trial');
 ok(P(sub({}, { offerDetails: { basePlanId: 'month', offerId: 'free-trial' } })).state === 'active', '7 an offer id alone never makes a trial (only offerPhase.freeTrial)');
+ok(P(sub({}, { offerPhase: { basePrice: {} } })).state === 'active' && P(sub({}, { offerPhase: { basePrice: {} } })).trial === false, '7 a renewal (offerPhase.basePrice {}) is active, not trial');
+ok(P(sub({}, { offerPhase: { freeTrial: {} } })).trial === true, '7 freeTrial is an empty object: the key being present is the trial (confirmed 11 Dec)');
 // 8
 r = P(sub({ subscriptionState: 'SUBSCRIPTION_STATE_PENDING' }));
 ok(!r.ok && r.reason === 'pending', '8 pending: nothing to write');

@@ -13,7 +13,8 @@
 --   public.trial_ledger     one row per account that has had a free trial, from any source ('qr' | 'stripe' | 'play'). Blocks a second trial.
 --   play_apply(...)         service role only: applies one Play notification (dedupe on messageId, skip stale, upsert by purchase token, refuse a
 --                           token already bound to another account, ledger on a trial phase, flag a double subscription). Answers
---                           'applied' | 'conflict' | 'duplicate' | 'stale' | 'token_other_account' | 'no_user' | 'invalid'.
+--                           'applied' | 'conflict' | 'duplicate' | 'stale' | 'refunded_final' | 'token_other_account' | 'no_user' | 'invalid'.
+--                           A refund is final for that purchase token: a later event cannot open it again.
 --   vi_access()             the signed-in caller's own access (auth.uid() only); vi_access_for(uid) the same for the service role. One row:
 --                           has_access · tier · billing · source ('list' | 'qr' | 'stripe' | 'play') · state · until · pro_kept. Read in this order:
 --                           the free-access list, an in-date QR trial, Stripe from profiles exactly as the app reads it today (is_pioneer or
@@ -80,7 +81,7 @@ create or replace function public.play_apply(
   p_message_id text, p_event_time timestamptz, p_user uuid, p_token text, p_product text, p_base_plan text,
   p_tier text, p_billing text, p_state text, p_period_end timestamptz, p_grace_until timestamptz)
 returns text language plpgsql security definer set search_path = public as $$
-declare v_owner uuid; v_uid uuid; v_synced timestamptz; v_live boolean; v_conflict boolean := false; res text := 'applied';
+declare v_owner uuid; v_uid uuid; v_synced timestamptz; v_prev text; v_live boolean; v_conflict boolean := false; res text := 'applied';
 begin
   if p_message_id is null or btrim(p_message_id) = '' or p_token is null or btrim(p_token) = '' or p_event_time is null
      or p_state is null or p_state not in ('trial', 'active', 'grace', 'on_hold', 'cancelled', 'refunded')
@@ -91,7 +92,7 @@ begin
   insert into public.play_events(message_id, kind) values (p_message_id, p_state) on conflict (message_id) do nothing;
   if not found then return 'duplicate'; end if;
 
-  select e.user_id, e.synced_at into v_owner, v_synced from public.entitlements e
+  select e.user_id, e.synced_at, e.state into v_owner, v_synced, v_prev from public.entitlements e
    where e.provider = 'play' and e.provider_ref = p_token for update;
   if v_owner is not null and p_user is not null and p_user <> v_owner then
     update public.play_events set user_id = v_owner, result = 'token_other_account' where message_id = p_message_id;
@@ -105,6 +106,10 @@ begin
   if v_synced is not null and p_event_time < v_synced then
     update public.play_events set user_id = v_uid, result = 'stale' where message_id = p_message_id;
     return 'stale';                                                     -- notifications can arrive out of order
+  end if;
+  if v_prev = 'refunded' and p_state <> 'refunded' then
+    update public.play_events set user_id = v_uid, result = 'refunded_final' where message_id = p_message_id;
+    return 'refunded_final';                                            -- a refunded purchase never opens again (a revoked token reads EXPIRED)
   end if;
 
   v_live := p_state in ('trial', 'active', 'grace') or (p_state = 'cancelled' and p_period_end > now());
