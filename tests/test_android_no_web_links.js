@@ -86,8 +86,13 @@ const seed = (o) => {
       const L = legal[k];
       ok(!/billing\.stripe\.com|buy\.stripe\.com/i.test(L.text) && L.hrefs.every((h) => !/stripe\.com|^https?:\/\/(app\.|www\.)?vault-it\.co/i.test(h)), T + '2 the ' + k + ' has no Stripe address or website link');
       ok(!/(^|[^@\w.-])(app\.|www\.)?vault-it\.co/i.test(L.text), T + '2 the ' + k + ' gives no website address');
-      ok(/Stripe/.test(L.text) && /Google Play/.test(L.text), T + '2 the ' + k + ' names Stripe for web payments and Google Play for the Android app');
+      ok(/Google Play/.test(L.text) && (k === 'terms' || /Stripe/.test(L.text)), T + '2 the ' + k + ' names Google Play' + (k === 'privacy' ? ' beside Stripe for web payments' : ''));
     }
+    // terms section 6 in Android mode (owner, 11 Dec 2026): Vaulter and Pioneer through Google Play, billing and refunds through Google Play, none of the web offers
+    const s6 = legal.terms.text.slice(legal.terms.text.indexOf('6. Paid plans'), legal.terms.text.indexOf('7. Availability'));
+    ok(s6.length > 200 && /Vaulter or Pioneer, each monthly or yearly, bought through Google Play/.test(s6) && /subscriptions page in Google Play, under Google Play.s terms/.test(s6), T + '2 terms s.6 names Vaulter and Pioneer through Google Play and Google Play billing');
+    ok(!/Lifetime|30 days|free trial|QR|Stripe|checkout|first movers|emailing|website/i.test(legal.terms.text), T + '2 the terms have no Lifetime licence, free days, Stripe, checkout or cancel-by-email line');
+    ok(/hello@vault-it\.co/.test(s6) && /Your legal rights as a consumer/.test(s6), T + '2 terms s.6 keeps the support address as plain text and the consumer-rights line');
     // the old plans modal, Pete's note and Help (the answers to a plans question too)
     await p.evaluate(() => { try { showPaywall('assets'); } catch (e) {} try { document.getElementById('tester-welcome').classList.remove('hidden'); } catch (e) {} try { openHelp('faq'); } catch (e) {} });
     await p.waitForTimeout(500);
@@ -116,6 +121,7 @@ const seed = (o) => {
   p = await open({ w: 1100 });
   const wl = await p.evaluate(() => { showPrivacy(); const a = document.getElementById('legal-modal').textContent; document.getElementById('legal-modal').remove(); showTerms(); const b = document.getElementById('legal-modal').textContent; return a + ' ' + b; });
   ok(/billing\.stripe\.com/.test(wl) && /vault-it\.co/.test(wl) && !/Google Play/.test(wl), '4 web: the privacy notice and terms are exactly as before (Stripe portal address, no Google Play)');
+  ok(/or a Lifetime licence \(one payment\)\./.test(wl) && /payment is taken by Stripe\. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31/.test(wl) && /You can cancel at any time by emailing hello@vault-it\.co\./.test(wl), '4 web: terms section 6 is word for word as before');
   await p.ctx.close();
   p = await open({ paid: true, w: 1100 });
   await p.evaluate(() => showSettings()); await p.waitForTimeout(500);
