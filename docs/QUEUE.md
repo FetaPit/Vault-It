@@ -9,6 +9,8 @@ The single list of instructed work. Every session reads it at start and before e
 
 ## Open
 
+- [~] (cloud, Ops) HQ decisions log and session-end step (owner, 11 Dec 2026: "build the decisions log and session-end step"; and "how could we build our second brain"). Built on branch `hq/decisions-log` (2dbf1fee): `docs/DECISIONS.md` seeded, `session-end` skill, session-start hook prints the last eight decisions, CLAUDE.md pointer. Private log and index in Drive. Not merged: owner reviews first. Next: second-brain options (searchable memory) once the owner picks.
+
 - [x] (cloud, Build, security, branch `sec/ai-security-rules`, commits 07e3f4c and e5ff4ac, not merged) AI security rules for the agents (owner, 11 Dec 2026: shared the Datadog AI Security Best Practices Guide, "put the useful guidance into our agents' knowledge base"): `docs/AI_SECURITY.md`, pointers in fintech-dev, rollout-qc, david, exec-assistant, michael and the ship-item, fintech-engineering and agent-methodology skills, `docs/dependency-allowlist.txt` and `tests/test_ai_security_rules.js`. Widened 11 Dec (owner said yes): public-safe rules D1 to D3, rules in more agents, runbook section E, injection rows in the help and vision server tests. Not merged: owner decides.
 - [ ] (cloud, Build, security) Add an integrity hash to the external script in the app and pin the function imports to exact versions (owner, 11 Dec 2026: "Queue both as items", from the AI security review). Needs the ship-item flow and the owner's yes before any function deploy.
 - [ ] (cloud, Build, security) Add a check that model output is escaped on display in the app, with a test (owner, 11 Dec 2026, from the AI security review). Own item; ship-item flow.
