@@ -57,3 +57,11 @@ Project: Supabase `legpubblzgknxdtvsant` (eu-central-1, Frankfurt). Live app: `r
 - **Key leak:** rotate `RESEND_API_KEY` and the service role key; **not** `PIN_PEPPER` unless you accept every PIN being reset.
 - **Personal-data incident:** you have 72 hours to report a notifiable breach to the ICO — note what, when, who is affected.
 - **A user asks for their data or deletion:** they can do both in Settings; otherwise export/delete by their `user_id` (`erase_user_data(uuid, email)` then delete the auth user) and reply within one month.
+
+## E. AI spend limits and key rotation (rules; `docs/AI_SECURITY.md`)
+- **Spend:** the AI provider account has a monthly spend limit and an alert below it, set by the owner in the provider's console. The edge functions keep their own per-user and per-plan caps; neither replaces the other. Check both before widening the beta.
+- **Scope:** the AI key is used only by the server functions, belongs to one provider workspace, and is never in the app, the repo, a prompt or a log.
+- **Rotation:** the owner rotates the AI key on a schedule (at least every six months) and straight away after any suspected leak, a departed helper, or an unexplained rise in usage. Order: create the new key, set it as a Supabase secret, check the AI features answer, then delete the old key. Never rotate `PIN_PEPPER`.
+- **Unusual use:** a jump in calls or spend, or calls at odd hours, is treated as a leak until shown otherwise: lower the caps, rotate the key, then look at the provider's usage log and the function logs (status only, no user text).
+- **Old keys:** remove keys and connector grants that are no longer used; prefer short-lived credentials.
+- Any change to a secret, a deploy or a limit needs the owner's explicit yes.

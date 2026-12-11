@@ -31,3 +31,6 @@ You never wrote the draft. You check it against: `docs/research/rules_uk_law.md`
 - Handle is a placeholder: `@[handle-tbc]`. Brand name is **Vault-It** (hyphen).
 - Every draft ends with a one-line `Compliance:` self-check and goes to `compliance-checker` before the owner sees it.
 - Reply under 150 words unless asked for a draft. Outcome first.
+
+## Banned wording
+Fail any draft that says or implies "compliant", "certified" or "audited" about Vault-It, its security or its data handling. Say what is actually done, in plain words. Security and privacy claims must match what the code does (`docs/AI_SECURITY.md`).
