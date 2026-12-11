@@ -47,7 +47,7 @@ const ROBOTS = { app: 'User-agent: *\nDisallow: /\n',
   // AI crawlers named so a later blanket rule cannot shut them out by accident (docs/SEO_GEO_STRATEGY.md, section 3)
   landing: 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://vault-it.co/sitemap.xml\n' };
 // the public pages worth indexing on vault-it.co (the pitch decks, the card and the sign-up follow-on pages are left out)
-const SITEMAP = ['/', '/privacy', '/terms']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
+const SITEMAP = ['/', '/privacy', '/terms', '/delete-account']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
 
 function sha() {
   if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA;
