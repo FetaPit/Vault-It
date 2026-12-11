@@ -1,0 +1,31 @@
+{
+  "packageId": "co.vaultit.app",
+  "host": "app.vault-it.co",
+  "name": "Vault-It",
+  "launcherName": "Vault-It",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#080808",
+  "themeColorDark": "#080808",
+  "navigationColor": "#080808",
+  "navigationColorDark": "#080808",
+  "backgroundColor": "#080808",
+  "enableNotifications": false,
+  "startUrl": "/?src=twa",
+  "iconUrl": "https://app.vault-it.co/img/icons/maskable-512.png",
+  "maskableIconUrl": "https://app.vault-it.co/img/icons/maskable-512.png",
+  "webManifestUrl": "https://app.vault-it.co/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "playBilling": {
+      "enabled": true
+    }
+  },
+  "appVersionName": "1",
+  "appVersionCode": 1,
+  "signingKey": {
+    "path": "./vault-it-upload.keystore",
+    "alias": "vault-it-upload"
+  },
+  "generatorApp": "bubblewrap-cli"
+}

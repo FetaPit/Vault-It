@@ -16,3 +16,13 @@ shots/
 
 # agent worktrees (temporary working copies)
 .claude/worktrees/
+
+# Android wrapper: never commit signing keys or passwords (android/README.md)
+android/*.keystore
+android/*.jks
+android/*.p12
+android/build/
+android/*.aab
+android/*.apk
+android/app/
+android/.gradle/

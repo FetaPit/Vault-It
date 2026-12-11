@@ -95,6 +95,19 @@ const SECURITY_TXT = [
   '',
 ].join('\n');
 
+// /.well-known/assetlinks.json (Digital Asset Links) on the APP host only: it ties https://app.vault-it.co to the Android app
+// (Google Play, Trusted Web Activity) so the app opens without a browser address bar. Served from here for the same reason as
+// security.txt. Package co.vaultit.app is permanent. The fingerprint list stays EMPTY until the first upload to Play: then copy
+// "App signing key certificate" > SHA-256 from Play Console > the app > Test and release > App integrity (and, only for sideloaded
+// test builds, the upload key's SHA-256) into ANDROID_CERT_SHA256 as AA:BB:...:FF strings, and release (android/README.md).
+// Not exported, for the same workerd reason as above. tests/test_worker_assetlinks.mjs checks the shape.
+const ANDROID_PACKAGE = 'co.vaultit.app';
+const ANDROID_CERT_SHA256 = [];
+const ASSETLINKS = JSON.stringify([{
+  relation: ['delegate_permission/common.handle_all_urls'],
+  target: { namespace: 'android_app', package_name: ANDROID_PACKAGE, sha256_cert_fingerprints: ANDROID_CERT_SHA256 },
+}], null, 2) + '\n';
+
 function withHeaders(res, { file, prod } = {}) {
   const h = new Headers(res.headers);
   for (const [k, v] of Object.entries(SECURITY)) h.set(k, v);
@@ -118,6 +131,10 @@ export default {
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
     if (kind && url.pathname === '/.well-known/security.txt') return withHeaders(new Response(request.method === 'HEAD' ? null : SECURITY_TXT, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } }), { prod: kind !== 'preview' });
+    if (url.pathname === '/.well-known/assetlinks.json') {
+      if (kind === 'app') return withHeaders(new Response(request.method === 'HEAD' ? null : ASSETLINKS, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' } }), { prod: true });
+      if (kind === 'root') return withHeaders(new Response('Not found', { status: 404 }), { prod: true });   // not on the landing host
+    }
     const r = route(url.hostname, url.pathname);
     if (r.redirect) return withHeaders(Response.redirect(r.redirect + url.pathname + url.search, 301), { prod: true });
     if (r.trial) return withHeaders(Response.redirect((r.site === 'app' ? 'https://' + HOSTS.app : url.origin) + trialTarget(url.search), 302), { prod: true });   // 302, as the demo link
