@@ -1,6 +1,6 @@
 # Vault-It — working notes for Claude Code
 
-UK personal-finance single-file PWA. Owner: Pete (FetaPit). App: **https://app.vault-it.co**, landing page: https://vault-it.co (Cloudflare — see `docs/CUTOVER.md` for the state of the move; the older address https://fetapit.github.io/Vault-It/ is GitHub Pages).
+UK personal-finance single-file PWA. Owner: Pete (FetaPit). Company: Vault-It Ltd, 17616791 (footers name it; privacy notice and terms stay PT Live Design until the move, `docs/COMPANY.md`). App: **https://app.vault-it.co**, landing page: https://vault-it.co (Cloudflare — see `docs/CUTOVER.md` for the state of the move; the older address https://fetapit.github.io/Vault-It/ is GitHub Pages).
 
 ## Where things are
 - `index.html` — the whole app (CSS, JS, markup), served as one page but **built** from about 120 parts in `src/app/` (one folder per tab plus `shell/`): edit `src/app/*`, run `node tools/build_app.js`, commit both; never edit `index.html` directly (`docs/APP_SOURCE.md`). The 3D House Builder engine part is generated from `src/hb3d/*` by `node tools/build_hb3d.js` (re-run after editing `src/hb3d`).

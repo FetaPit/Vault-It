@@ -37,6 +37,7 @@ Project: Supabase `legpubblzgknxdtvsant` (eu-central-1, Frankfurt). Live app: `r
 **Legal**
 - Privacy notice and beta terms are in the app (`showPrivacy` / `showTerms`). Have them reviewed before opening beyond friendly testers.
 - Check whether **ICO registration** (data-protection fee) applies to PT Live Design.
+- **Vault-It Ltd** (company 17616791, incorporated 3 Dec 2026) is named in the footers. The privacy notice and terms stay PT Live Design until the business has moved; the list and proposed wording are in `docs/COMPANY.md`.
 - Replace "PT Live Design" with the legal entity name if different, and add a postal address (UK GDPR Art. 13 expects the controller's identity and contact details).
 - The notice and terms state things only you can decide — please confirm each is what you intend: no marketing e-mail without opt-in; accounts removed (after an e-mail) when the beta ends; cancelling a Pioneer plan any time via Stripe or e-mail; liability limited to £100 or what a paying user paid in 12 months. Have a solicitor read them.
 

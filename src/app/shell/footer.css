@@ -26,6 +26,7 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 1px 4px;
 }
 .footer-copy button { font-size: inherit !important; }
+.footer-co { text-transform: none; letter-spacing: .02em; flex-basis: 100%; }
 @media (max-width: 560px) { .footer-cr { display: none; } :root { --footer-h: 44px; } }
 /* v0.8 (owner, 2 Nov; Pedro's spec E): 600 px and up, the fixed footer folds to one 24 px line with the FCA statement and a More button
    1.2 s after scrolling stops and on load; scrolling, the page end or More show it in full. Transform only, so the page never jumps; instant with reduced motion.
