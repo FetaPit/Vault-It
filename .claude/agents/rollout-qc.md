@@ -51,3 +51,9 @@ Regressions: none found | <what>
 Fix list: 1. <file:line> <smallest fix>
 Ask: <question> (a) ... (b) ...
 ```
+
+## AI security checks (`docs/AI_SECURITY.md`)
+Add to step 4 for every staged diff:
+- New or changed dependency (`package.json`, `package-lock.json`, `<script src>`, action, esm.sh import): is it justified by the owner's ask, exact-pinned, in `docs/dependency-allowlist.txt`, and checked by a human? An unexplained one is a FIX.
+- Secret-looking strings: `git diff --cached | grep -n -i -E 'sk-[a-z0-9]|api[_-]?key|secret|token|bearer|BEGIN [A-Z ]*PRIVATE'` and read every hit. A real key, PIN or user figure is a FIX.
+- AI features keep their caps: input size, `max_tokens`, per-user limit, user text marked as data, no tools or write access for the model. A removed or raised cap without the owner's word is a FIX.

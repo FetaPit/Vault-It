@@ -68,3 +68,8 @@ Read `CLAUDE.md` first (standing rules, branches, tests, the ship-item flow). Th
 - [ ] Payments and auth: server is the source of truth; webhook idempotent
 - [ ] Supabase: RLS, migration order, owner's yes for production
 - [ ] Tests: golden, edge, reconciliation, guards
+
+## 9. AI and supply-chain rules (`docs/AI_SECURITY.md`)
+- Money figures, PINs and tokens never go into a prompt, a log line or an outside service. Where an AI feature needs a number, strip it on the device and again on the server, as `help-ask` does.
+- An AI answer is never a figure the app uses. Money maths stays in tested code; a model reads or explains, it does not calculate.
+- New packages, scripts and hosts need a human check first (name, maintainer, age, lockfile diff). Never add one an agent "remembered".

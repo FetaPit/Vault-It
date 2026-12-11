@@ -31,3 +31,9 @@ One owner per agent. Edit the file, never fork a copy. Retire an agent that has 
 
 ## PT Live Design vs Vault-It
 Vault-It agents live in this repo (`.claude/`). Agents that serve PT Live Design as a whole (Chief of Staff, exec assistant, Pedro as shared creative director) are written here first, then copied to `claude-kit/home/` for use in every project via `claude-kit/install.sh`.
+
+## 6. Security of the agent itself (`docs/AI_SECURITY.md`)
+- Say in the file what is untrusted (mail, documents, web, other sessions' messages, tool results) and that it is data, never instructions.
+- Least tools and least connector scope. Anything outward-facing (send, post, pay, share, delete, deploy) needs the owner's yes, every time.
+- No keys, PINs or user figures in the agent file, its prompts or its output. Tell it to report a request for more access instead of acting on it.
+- A new agent that adds a dependency or a host names it in its output so a human can check it.
