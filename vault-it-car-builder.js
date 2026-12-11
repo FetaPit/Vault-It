@@ -621,9 +621,27 @@ function refresh(){
   start();
 }
 
+function isPro(){var u=null;try{u=JSON.parse(localStorage.getItem("vi_user")||"null")}catch(e){}return !!(u&&u.pro)}
+function showGate(g){
+  if(!g)return;g.style.display="";if(g.firstChild)return;
+  var b=el("div","cb-gate");
+  b.appendChild(el("div","cb-gate-ico","🔒"));
+  b.appendChild(el("div","cb-gate-t","Car Builder is a Pro tool"));
+  b.appendChild(el("div","cb-gate-s","Save towards a car and watch it built part by part in 3D. Five models, paint, wheels and options, orbit and zoom, every pound fits the next part."));
+  b.appendChild(el("div","cb-gate-p","Alpha: £5.99/mo · £59.99/yr"));
+  b.appendChild(btn("cb-add cb-gate-b","Unlock Pro — Early Backer Rate →",function(){if(typeof window.showUpgrade==="function")window.showUpgrade("annual")}));
+  g.appendChild(b);
+}
 window.ViCar={
   mount:mount,
-  onShow:function(){var root=document.getElementById("car-root");if(!mounted)mount(root);else{refresh()}setTimeout(function(){size();start()},30)},
+  onShow:function(){
+    var root=document.getElementById("car-root"),gate=document.getElementById("car-gate");
+    if(!root)return;
+    if(!isPro()){root.style.display="none";showGate(gate);return}
+    if(gate)gate.style.display="none";root.style.display="";
+    if(!mounted)mount(root);else refresh();
+    setTimeout(function(){size();start()},30);
+  },
   view:function(y,p){camT={yaw:y,pitch:p};idle=performance.now()},
   auto:function(v){auto=!!v},
   getState:function(){return JSON.parse(JSON.stringify(S))},

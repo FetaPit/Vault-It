@@ -146,6 +146,10 @@ if ('serviceWorker' in navigator) {
 .cb-la{color:var(--gr)}.cb-empty{font-size:.58rem;color:var(--t3);text-align:center;padding:10px 0}
 .cb-row2{display:flex;gap:8px;margin-top:10px}
 .cb-ghost{flex:1;padding:7px;background:none;border:1px solid var(--bd2);border-radius:4px;color:var(--t2);font-size:.58rem;cursor:pointer}
+.cb-gate{max-width:520px;margin:40px auto;padding:32px 26px;text-align:center;background:var(--c2);border:1px solid var(--bd2);border-radius:6px}
+.cb-gate-ico{font-size:2.2rem;margin-bottom:10px}.cb-gate-t{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:800;color:var(--tx);margin-bottom:8px}
+.cb-gate-s{font-size:.7rem;color:var(--t2);line-height:1.6;margin-bottom:14px}.cb-gate-p{font-family:'Share Tech Mono',monospace;font-size:.75rem;color:var(--em)}
+.cb-gate-b{max-width:320px}
 .cb-ghost:hover{border-color:var(--em);color:var(--tx)}.cb-danger:hover{border-color:var(--re);color:var(--re)}
 </style>
 <script src="vault-it-3d-engine.js"></script>
@@ -2497,7 +2501,7 @@ input:focus, textarea:focus, select:focus {
   <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
   <button class="tab-btn" onclick="showTab('journey')">Journey</button>
   <button class="tab-btn" onclick="showTab('house')">House Builder</button>
-  <button class="tab-btn" onclick="showTab('car')">Car Builder</button>
+  <button class="tab-btn" onclick="showTab('car');setTimeout(function(){var g=document.getElementById('car-gate');if(g&&g.style.display!=='none'){gateNudge('Car Builder','3D car savings build');}},100)">Car Builder<span class='pro-badge'>PRO</span></button>
   <button class="tab-btn" onclick="showTab('assets')">Assets &amp; Liabilities</button>
   <button class="tab-btn" onclick="showTab('debt')">Debt Tracker</button>
   <button class="tab-btn" onclick="showTab('biz');setTimeout(function(){var g=document.getElementById('pro-gate-biz');if(g&&g.style.display!=='none'){gateNudge('Entrepreneur','Income streams + CRM');}},100)">Entrepreneur<span class='pro-badge'>PRO</span></button>
@@ -2988,7 +2992,7 @@ input:focus, textarea:focus, select:focus {
 
 <!-- CAR BUILDER TAB — rendered by vault-it-car-builder.js -->
 <div id="tab-car" class="tab-panel">
-<div id="car-tab-inner"><div id="car-root" class="cb-wrap"></div></div>
+<div id="car-tab-inner"><div id="car-gate" class="cb-wrap" style="display:none"></div><div id="car-root" class="cb-wrap"></div></div>
 </div><!-- /tab-car -->
 
 <!-- ═══════════════════════════ ASSETS & LIABILITIES ═══════════════════════════ -->
