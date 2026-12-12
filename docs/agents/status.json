@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-12T12:00:00Z",
+  "updated": "2026-12-12T13:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -104,10 +104,10 @@
       "kind": "session",
       "name": "HQ memory design",
       "floor": "ops",
-      "state": "done",
-      "task": "Memory stage 1 merged into brand-rollout; next is the owner's own golden questions",
-      "branch": "brand-rollout",
-      "updated": "2026-12-12T12:00:00Z"
+      "state": "working",
+      "task": "Building the second brain view next to Vault-It HQ",
+      "branch": "hq/memory-view",
+      "updated": "2026-12-12T13:00:00Z"
     }
   ]
 }
