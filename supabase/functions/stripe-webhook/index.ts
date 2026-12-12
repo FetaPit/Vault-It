@@ -12,7 +12,7 @@
 //   Order of work: apply migration 015, deploy this function, release the app, then switch the new Payment Links on.
 // Deploy with --no-verify-jwt (Stripe sends no Supabase token; the signature is the check). Secrets: STRIPE_WEBHOOK_SECRET
 // (several, comma-separated, while rotating), plus the usual SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 
 const SECRETS       = (Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 const SUPABASE_URL  = Deno.env.get('SUPABASE_URL') ?? ''

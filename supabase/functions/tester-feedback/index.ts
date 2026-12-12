@@ -21,7 +21,7 @@
 //          FEEDBACK_PER_DAY (20), FEEDBACK_EVENT_BATCHES_PER_HOUR (60).
 // Deploy with --no-verify-jwt (the function checks the user's token itself, like portfolio-vision).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
