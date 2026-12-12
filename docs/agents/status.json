@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-03T04:00:00Z",
+  "updated": "2026-12-12T00:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -98,6 +98,16 @@
       "task": "Deck update done: Vault-It Ltd is incorporated",
       "branch": "brand-rollout",
       "updated": "2026-12-03T04:00:00Z"
+    },
+    {
+      "id": "session-hq-memory",
+      "kind": "session",
+      "name": "HQ memory design",
+      "floor": "ops",
+      "state": "waiting",
+      "task": "Memory design done (docs/plans/HQ_MEMORY_DESIGN.md). Question: go for stage 1 (Node tool over the files, no new infrastructure)?",
+      "branch": "hq/memory-design",
+      "updated": "2026-12-12T00:00:00Z"
     }
   ]
 }
