@@ -265,9 +265,11 @@ free-access list, not opted out, not sent already), `email.ts` (the two emails, 
 The in-app help (? in the header): guided tour, FAQs and a help chat. Answers come first from the FAQ list and the tester's own
 numbers on the device; nothing leaves the device for those.
 
-**help-ask** (`POST`, the signed-in user's `Authorization: Bearer` token): `{question (up to 400), history? (last 6 turns, text only),
-guide (the FAQ list as text, up to 24 KB)}` → `{ok, answer, show, unsure}`. Claude (`HELP_MODEL`, default `claude-haiku-5-5`, low effort,
-1,024 tokens) answers only from the guide and replies `[[unsure]]` when the guide does not cover it. Amounts and long numbers are
+**help-ask** (`POST`, the signed-in user's `Authorization: Bearer` token): `{question (up to 400), history? (last 6 turns, text only)}` → `{ok, answer, show, unsure}`.
+The guide is held by the function (`help-ask/guide.ts`, generated from the app's FAQ list by `node tools/build_help_guide.js`; re-run it and
+redeploy `help-ask` whenever the FAQ list changes). A `guide` field from an older app is ignored, so a signed-in user cannot rewrite the
+prompt; the question and history are quoted only as data inside `<tester_question>` / `<earlier_turns>`. Claude (`HELP_MODEL`, default
+`claude-haiku-5-5`, low effort, 1,024 tokens) answers only from the guide and replies `[[unsure]]` when the guide does not cover it. Amounts and long numbers are
 stripped from the question and history (the app strips them first). `show` is a tour step id for the app's "Show me" button.
 Errors: 400 / 401 / 413, 429 after `HELP_PER_DAY` (40) questions a day per tester (`rate_hit`, migration 008), 502 when the AI fails
 (the app falls back to its built-in answer), 503 without `ANTHROPIC_API_KEY`.
@@ -285,3 +287,10 @@ Until then the app answers from the FAQ list only, and unanswered questions stil
 but without the instant e-mail.
 
 Tests: `tests/test_help_server.js` (both functions, with stubs), `tests/test_help_centre.js` (the app).
+
+## Pinned imports
+
+Every function imports `createClient` from `https://esm.sh/@supabase/supabase-js@2.119.2` (an exact version, the same in all of them).
+A floating `@2` was fetched at run time, so an upstream release would have reached production unseen. `tests/test_function_imports_pinned.js`
+fails on any unpinned URL, `npm:` or `jsr:` import. To move to a newer version, change it in every function in one commit, pick a release
+at least two weeks old, and run the server tests.

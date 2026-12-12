@@ -29,7 +29,7 @@ const seed = (o) => {
       const m = ctx._mode, h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
       if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 200, headers: h, body: 'ok' });
       if (m === 'down') return r.fulfill({ status: 404, headers: h, contentType: 'application/json', body: '{"error":"not found"}' });
-      r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(m === 'unsure' ? { ok: true, answer: '', show: null, unsure: true } : { ok: true, answer: 'Open **Settings** to change it.', show: 'settings', unsure: false }) }); });
+      r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify(m === 'xss' ? { ok: true, answer: 'Try **<img src=x onerror="window.__xss=1">** or <script>window.__xss=2</script> and **<b onmouseover="window.__xss=3">x</b>**', show: null, unsure: false } : m === 'unsure' ? { ok: true, answer: '', show: null, unsure: true } : { ok: true, answer: 'Open **Settings** to change it.', show: 'settings', unsure: false }) }); });
     await ctx.route(/\/functions\/v1\/tester-feedback/, (r) => { const j = JSON.parse(r.request().postData() || '{}'); if (j.kind === 'feedback') sent.fb.push(j);
       r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, contentType: 'application/json', body: '{"ok":true,"id":5}' }); });
     await ctx.route(/^https?:\/\/(?!.*\/functions\/v1\/(help-ask|tester-feedback))/, (r) => r.abort());
@@ -118,7 +118,9 @@ const seed = (o) => {
     a = await ask('how do I change my theme for £250 a month');
     const q1 = sent.ask[0] || {};
     ok(/Open Settings to change it/.test(a) && /help guide/.test(a), T + 'signed in: a fuller answer from help-ask');
-    ok(q1.question && !/250/.test(q1.question) && /\[amount\]/.test(q1.question) && q1.guide && q1.guide.length > 2000 && !/£|owe|month|3000|2400/i.test(JSON.stringify(q1.history || [])) && JSON.stringify(q1.history || []).includes('answered from their own numbers on the device'), T + 'no figures are sent: amounts stripped, answers from their numbers replaced by a placeholder');
+    ok(q1.question && !/250/.test(q1.question) && /\[amount\]/.test(q1.question) && q1.guide === undefined && !/£|owe|month|3000|2400/i.test(JSON.stringify(q1.history || [])) && JSON.stringify(q1.history || []).includes('answered from their own numbers on the device'), T + 'no figures and no guide text are sent (the server holds the guide): amounts stripped, answers from their numbers replaced by a placeholder');
+    ctx._mode = 'xss'; a = await ask('what about html in answers');
+    ok(await p.evaluate(() => { const m = [...document.querySelectorAll('#vh-log .vh-msg.bot')].pop(); return !window.__xss && !m.querySelector('img,script,[onerror],[onmouseover]') && /<img src=x/.test(m.innerText) && m.querySelectorAll('b').length === 2; }), T + 'XSS: model text is escaped before the **bold** markup is applied, so an answer with tags or handlers shows as plain text');
     ctx._mode = 'unsure'; a = await ask('does it send me reminders');
     await p.waitForTimeout(400);
     const f1 = sent.fb.find((x) => x.moment === 'help_unanswered');

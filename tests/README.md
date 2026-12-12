@@ -91,8 +91,10 @@ node tests/test_icons.js              # Icons: embedded coin logos work offline,
 node tests/test_bank_logos.js         # Bank and platform logos: cash accounts get their bank's logo from the name (initials offline, brand bank icon when unknown); more platforms for pies
 node tests/test_feedback_capture.js    # Feedback picture with the real html2canvas on every tab, button always tappable, 3D sleeps behind the sheet, words send without a picture (needs html2canvas via H2C_FILE or node_modules)
 node tests/test_feedback_client.js     # Tester feedback in the app: button, sheet, picture with figures hidden, context without figures, activity log and its Settings switch, moment prompts, privacy notice
+node tests/test_help_guide_current.js # help-ask/guide.ts matches the FAQ list; the app never sends guide text
+node tests/test_function_imports_pinned.js # every edge function import is pinned to an exact version
 node tests/test_help_centre.js       # Help centre: ? in the header, tour once after the welcome and Pete's note with a skip, Settings replay, FAQs, chat from FAQs and own numbers, help-ask and unanswered questions filed
-node tests/test_help_server.js       # help-ask (Haiku, guide only, amounts stripped, limits, unsure) and tester-feedback e-mailing each unanswered help question
+node tests/test_help_server.js       # help-ask (Haiku, server-held guide that client text cannot change, injection stays data, amounts stripped, limits, unsure) and tester-feedback e-mailing each unanswered help question
 node tests/test_crypto_live.js         # Round 3: crypto prices fetched by themselves (CoinGecko mocked), tokens held, price source and age, bigger icons, last price kept on failure
 node tests/test_i3d_live.js           # Round 3: desktop, hover a model tile to orbit it by click and drag (one live view), click opens the viewer; touch keeps the picture
 node tests/test_ledger.js             # Round 3: the side bar ledger lists every money figure with its icon, each equal to its tab; also the Savings rate line and the stale-price note

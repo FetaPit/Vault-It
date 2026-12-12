@@ -322,7 +322,7 @@ function push(q,a){VH.history.push({role:'user',content:noAmounts(q)});VH.histor
 function guide(){return KB.map(function(e){return 'Q: '+e.q+'\nA: '+e.a.replace(/<[^>]+>/g,'')}).join('\n\n')}
 function server(q,l){
   VH.busy=true;var wait=bot('<span class="vh-typing" aria-label="Thinking"><i></i><i></i><i></i></span>',{norate:true});
-  _fnInvoke('help-ask',{question:noAmounts(q).slice(0,400),history:VH.history.slice(-6),guide:guide()},20000,false,true).then(function(r){
+  _fnInvoke('help-ask',{question:noAmounts(q).slice(0,400),history:VH.history.slice(-6)},20000,false,true).then(function(r){
     wait.remove();VH.busy=false;var d=r&&!r.error&&r.data;
     if(d&&d.ok&&!d.unsure&&d.answer){var h=esc(d.answer).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n+/g,'<br>');
       bot(h,{acts:d.show&&stepById(d.show)?[{l:'Show me',show:d.show}]:l.acts,chips:l.chips,src:'Answered from the help guide',q:q});push(q,d.answer);return}
