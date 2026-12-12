@@ -23,5 +23,5 @@ for (const f of pages) {
 }
 // the app footer sits inside the fold-away body, next to the existing copyright line
 const ft = rd('src/app/shell/footer.html') || '';
-ok(/class="footer-cr">© 2026 PT Live Design\. All rights reserved\.<\/span>/.test(ft), 'app footer keeps the copyright line (v0.9.2 test)');
+ok(/class="footer-cr">© 2026 Vault-It Ltd\. All rights reserved\.<\/span>/.test(ft), 'app footer carries the Vault-It Ltd copyright line (12 Dec 2026)');
 console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);

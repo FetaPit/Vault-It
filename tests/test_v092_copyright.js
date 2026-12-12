@@ -6,13 +6,14 @@ const VI = require('./lib/vi');
 const fs = require('fs'), path = require('path');
 const ROOT = VI.ROOT || path.resolve(__dirname, '..');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
-const LINE = '© 2026 PT Live Design. All rights reserved.';
+const LINE = '© 2026 PT Live Design. All rights reserved.'; // still the line in the email footers (edge functions, not deployed here) and LICENSE
+const WEB = '© 2026 Vault-It Ltd. All rights reserved.'; // 12 Dec 2026 (owner, via the exec assistant: "Change to Vault-It Ltd"): the web footers
 const rd = f => { try { return fs.readFileSync(path.join(ROOT, f), 'utf8'); } catch (e) { return null; } };
 const count = (s, t) => s.split(t).length - 1;
 // the app footer's own wording, so the two stay the same
-const app = rd('index.html'); ok(app && app.includes('<span class="footer-cr">' + LINE + '</span>'), 'the app footer carries the exact line (the source of the wording)');
-for (const f of ['landing.html', 'site/sign-up/confirm.html', 'site/sign-up/thanks.html', 'site/sign-up/unsubscribe.html']) {
-  const s = rd(f); ok(s !== null && count(s, LINE) === 1, f + ' carries the line once');
+const app = rd('index.html'); ok(app && app.includes('<span class="footer-cr">' + WEB + '</span>') && !app.includes(LINE), 'the app footer carries the Vault-It Ltd line (the source of the wording), not the PT Live Design one');
+for (const f of ['landing.html', 'site/sign-up/confirm.html', 'site/sign-up/thanks.html', 'site/sign-up/unsubscribe.html', 'site/trust.html']) {
+  const s = rd(f); ok(s !== null && count(s, WEB) === 1 && count(s, LINE) === 0, f + ' carries the Vault-It Ltd line once and no PT Live Design copyright');
   ok(s !== null && /Not regulated by the FCA\. Not financial advice\./i.test(s), f + ' still shows the FCA line');
 }
 // 6 Dec 2026 (owner, via the exec assistant): the decks and pitch pages say Vault-It Ltd only, no PT Live Design, so the pitch page and its presenter
@@ -21,7 +22,7 @@ for (const f of ['site/pitch-eligent/index.html', 'site/pitch-eligent/presenter.
   const s = rd(f); ok(s !== null && count(s, LINE) === 0 && /Vault-It Ltd, company 17616791/.test(s), f + ' carries the Vault-It Ltd company footer, not the PT Live Design line');
   ok(s !== null && /Not regulated by the FCA\. Not financial advice\./i.test(s), f + ' still shows the FCA line');
 }
-ok(!/© 2026 Vault-It/.test(rd('landing.html') || ''), 'landing.html: the old "© 2026 Vault-It" is replaced by the exact line');
+const bl = rd('tools/build_legal.js') || ''; ok(count(bl, WEB) === 1 && count(bl, LINE) === 0, 'tools/build_legal.js (privacy, terms, delete-account footers) carries the Vault-It Ltd line');
 // emails: HTML footer in the shared brandShell, and every plain-text version that exists
 for (const [f, html, txt] of [['send-auth-email', 1, 0], ['waitlist-join', 1, 2], ['waitlist-welcome', 1, 1]]) {
   const s = rd('supabase/functions/' + f + '/index.ts') || '';

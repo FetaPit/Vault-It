@@ -36,7 +36,7 @@ function page(slug, n, other) {
     + (del ? '<p class="legal-alt">See also the <a href="/' + other.slug + '">' + esc(other.title) + '</a>.</p></main>\n'
       : '<p class="legal-alt">The same ' + (slug === 'privacy' ? 'notice' : 'terms') + ' can be opened inside the app. See also the <a href="/' + other.slug + '">' + esc(other.title) + '</a>.</p></main>\n')
     + '<footer><strong class="fca">Not regulated by the FCA. Not financial advice.</strong><br>Vault-It is a product of Vault-It Ltd, registered in England and Wales, company number 17616791. Registered office: 116 Cannon St, Lincoln, LN2 5EF. · '
-    + '<a href="mailto:hello@vault-it.co">hello@vault-it.co</a><br><a href="/">Home</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Beta terms</a> · <a href="/delete-account">Delete your account</a><br>© 2026 PT Live Design. All rights reserved.</footer>\n'
+    + '<a href="mailto:hello@vault-it.co">hello@vault-it.co</a><br><a href="/">Home</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Beta terms</a> · <a href="/delete-account">Delete your account</a><br>© 2026 Vault-It Ltd. All rights reserved.</footer>\n'
     + '</body></html>\n';
 }
 
