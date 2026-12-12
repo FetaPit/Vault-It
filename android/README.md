@@ -14,6 +14,13 @@ Bubblewrap README (github.com/GoogleChromeLabs/bubblewrap, `packages/cli/README.
 
 `iconUrl` and `maskableIconUrl` both point at `maskable-512.png`, because the manifest's other icons are inline data URIs and Bubblewrap needs a web address. `startUrl` is `/?src=twa`, the marker for Android mode. The app does not read it yet.
 
+## Play Billing: the purchase must carry the account tag (owner, 12 Dec 2026)
+The web app (`src/app/paywall/play-buy.js`, branch `feat/play-buy`) buys with the Payment Request API and passes `obfuscatedAccountId` (the lowercase hex SHA-256 of the lower-case Supabase user id) in the method data. `play-verify` **refuses a purchase with no tag** (403 `no_account_tag`, nothing written, not acknowledged, so Google refunds it after three days). So the wrapper must be built with an android-browser-helper billing library (`com.google.androidbrowserhelper:billing`, which Bubblewrap pulls in for `features.playBilling`) that forwards `obfuscatedAccountId` to `BillingFlowParams.setObfuscatedAccountId`.
+- Confirmed in the library's source on its main branch (`playbilling/.../provider/MethodData.java` and `PlayBillingWrapper.java`, read 12 Dec 2026; added by GitHub PR 622, with `obfuscatedProfileId` in PR 656, merged 10 Dec 2026).
+- **UNVERIFIED: which published release carries it.** The main branch still says version 1.2.0, and Google's Maven was not reachable from the cloud session. Before building the .aab, check the release notes for a billing release after 10 Dec 2026 that names `obfuscatedAccountId`, and make sure Bubblewrap's generated `app/build.gradle` uses it (raise the version there by hand if needed). Keep this line UNVERIFIED until a release is confirmed.
+- Check on the phone with a licence tester: a test purchase should open the vault. A 403 `no_account_tag` in the play-verify logs means the library dropped the tag.
+- The library shows and buys only the first base plan of a product, so each plan is its own product (eight products, one base plan and one offer each; `supabase/functions/README.md`).
+
 ## Keys: never in the repo
 `.gitignore` blocks `android/*.keystore`, `*.jks`, `*.p12`, `*.aab`, `*.apk`. The upload key lives only on the laptop and in your backup. Losing it means asking Google for an upload key reset (slow, but possible). Passwords go in your password manager, never in chat or a file in the repo.
 
