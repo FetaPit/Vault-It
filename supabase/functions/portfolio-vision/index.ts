@@ -13,7 +13,7 @@
 //          VISION_MONTHLY_FREE / VISION_MONTHLY_VAULTER / VISION_MONTHLY_PIONEER / VISION_MONTHLY_FOUNDER (optional, defaults 3 / 10 / 30 / 30).
 // Deploy with --no-verify-jwt (the function checks the user's token itself).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''

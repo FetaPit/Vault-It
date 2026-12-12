@@ -15,7 +15,7 @@
 // Secrets: ANTHROPIC_API_KEY (required), optional HELP_MODEL (default claude-haiku-5-5), HELP_PER_DAY (40), ANTHROPIC_WORKSPACE_ID.
 // Uses rate_hit from migration 008. Deploy with --no-verify-jwt (the function checks the user's token itself).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''

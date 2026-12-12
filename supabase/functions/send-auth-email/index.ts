@@ -1,4 +1,4 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL          = Deno.env.get('SUPABASE_URL') ?? ''

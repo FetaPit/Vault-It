@@ -15,7 +15,7 @@
 // "Vault-It <hello@vault-it.co>"; hello@ needs the vault-it.co domain verified in Resend), APP_URL (default https://app.vault-it.co/).
 // Deploy with --no-verify-jwt (pg_cron sends the key, not a user token).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 import { selectDue, type Candidate, type Due } from './logic.ts'
 import { renderReminder, SENDER } from './email.ts'
 import { sendMail, mailConfigured } from '../_shared/mail.ts'

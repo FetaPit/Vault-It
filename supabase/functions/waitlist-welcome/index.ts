@@ -6,7 +6,7 @@
 // If the e-mail cannot be sent the address is still saved and the page still shows the app link.
 // Deploy with --no-verify-jwt (the landing page calls it with the public key).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL         = Deno.env.get('SUPABASE_URL') ?? ''
