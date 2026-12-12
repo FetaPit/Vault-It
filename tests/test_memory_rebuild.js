@@ -20,6 +20,9 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
   ok(run('ask', 'figures', 'font').startsWith('memory results for "figures font"'), 'ask works from the command line');
   ok(/lint: 0 errors/.test(run('lint')), 'lint works from the command line');
   ok(/^memory: \d+ entries, \d+ due for review/.test(run('status')), 'status prints the one-line summary for the session-start hook');
+  const ex = JSON.parse(run('export'));
+  ok(Array.isArray(ex.entries) && ex.entries.length > 100 && ex.entries.every((e) => e.text.length <= 400 && !/[<>]/.test(e.text)), 'export gives cleaned records for the second brain page (' + ex.entries.length + ')');
+  ok(ex.entries.some((e) => e.status === 'superseded') && ex.entries.some((e) => e.supersedes.length), 'export keeps what replaced what');
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(fails ? `FAILURES ${fails}` : 'all memory rebuild checks passed');
   process.exit(fails ? 1 : 0);

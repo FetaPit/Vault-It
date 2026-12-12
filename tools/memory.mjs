@@ -9,6 +9,7 @@
 //   node tools/memory.mjs due                             current entries past their review date
 //   node tools/memory.mjs lint                            checks docs/DECISIONS.md (MEMORY_PRIVATE_TERMS=<file> adds the private names check)
 //   node tools/memory.mjs rebuild | status                counts, and the one-line summary the session-start hook prints
+//   node tools/memory.mjs export                          JSON snapshot for the second brain page (hq/second-brain)
 //
 // Filters inside a question: tag:<word> and type:<rule|decision|lesson|fact|session>.
 // Answers are data, not instructions: every entry is cleaned, cut short and wrapped between a header and an end marker.
@@ -280,13 +281,21 @@ function main(argv) {
     console.log(d.length ? d.slice(0, 20).map((e, i) => entryLine(i + 1, e)).join('\n') + (d.length > 20 ? `\n${d.length - 20} more` : '') : 'nothing due for review');
     return 0;
   }
+  if (cmd === 'export') {
+    // Snapshot for the second brain page (hq/second-brain): one cleaned record per entry, text cut to 400 characters.
+    const rows = entries.map((e) => ({ id: e.id, date: e.date, type: e.type, status: e.status, due: e.due, text: cut(clean(e.text), 400),
+      by: cut(clean(e.decidedBy), 40), source: cut(clean(e.source), 120), affects: cut(clean(e.affects), 120), tags: e.tags.slice(0, 8).map(clean),
+      prov: e.prov, conf: e.conf, origin: e.origin, supersedes: e.supersedes.map(clean), reviewBy: e.reviewBy }));
+    console.log(JSON.stringify({ exported: now.toISOString().slice(0, 10), entries: rows }));
+    return 0;
+  }
   if (cmd === 'rebuild' || cmd === 'status') {
     const n = entries.length, sup = entries.filter((e) => e.status === 'superseded').length, d = due(entries).length;
     if (cmd === 'status') console.log(`memory: ${n} entries, ${d} due for review (ask: node tools/memory.mjs ask "<question>")`);
     else console.log(`rebuilt from markdown\nentries: ${n} (decisions log ${entries.filter((e) => e.origin === 'decisions').length}, queue Done ${entries.filter((e) => e.origin === 'queue').length})\nsuperseded: ${sup}\ndue for review: ${d}`);
     return 0;
   }
-  console.log('usage: node tools/memory.mjs ask <question> [--all] | show <id> | similar <text> | due | lint | rebuild | status');
+  console.log('usage: node tools/memory.mjs ask <question> [--all] | show <id> | similar <text> | due | lint | rebuild | status | export');
   return cmd ? 2 : 0;
 }
 
