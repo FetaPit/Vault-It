@@ -62,10 +62,10 @@ var VI_PLAN_POINTS = {
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
   founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
-// Owner, 11 Dec 2026: a Google Play free trial for first-timers will use the Play products vaulter_trial and pioneer_trial, shown only when the server says the account is
-// trial-eligible (a later step). Until the buy button and that eligibility exist this stays false, so the Android terms (shell/legal.js) say nothing about a trial.
+// Owner, 11 Dec 2026: a Google Play free trial for first-timers uses the Play products vaulter_trial and pioneer_trial, shown only when the server says the account is
+// trial-eligible (vi_trial_eligible). False until paywall/play-buy.js sets it from Google's getDetails (true only when a trial product has a free-trial period), so the
+// Android terms (shell/legal.js) carry the trial sentence only then. Always false on the web.
 var VI_PLAY_TRIAL_OFFER = false;
-var VI_PLAY_SOON = 'Plans are coming to the Android app soon.';
 var VI_CANCEL_EMAIL = 'hello@vault-it.co';   // the fallback: a subscriber can still email to change or cancel
 // Stripe customer portal (owner said yes, 25 Nov 2026; configuration bpc_1Ufpyk9mgKf6Hnty0SXE4Xka: cancel at period end with reasons, update card,
 // invoice history, no plan switching). This is its hosted login page: the person enters their email and Stripe sends a code. A plain link, no fetch, nothing
@@ -143,6 +143,7 @@ function viPlanTerms(plan) {
 // will show Google's own prices from the Digital Goods API (getDetails on the Play product ids), and this function is where that price goes in.
 function viPriceHtml(plan) {
   var P = VI_PLANS[plan]; if (!P) return '';
+  if (viBillingSurface() === 'play') return viPlayPriceHtml(plan);   // the Android app: Google's price from getDetails (paywall/play-buy.js) or none, never ours
   var h = viPlanPrice(plan) + '<span class="vi-unit">' + P.short + '</span>';
   if (viPlanTester(plan)) { var later = viMoney(P.price);
     h += '<span class="vi-tier-after"><s aria-hidden="true">' + later + '</s><span aria-hidden="true"> after beta</span><span class="vi-sr">' + later + ' after the beta</span></span>'; }
@@ -151,6 +152,7 @@ function viPriceHtml(plan) {
 // the one line under the price on a plan card (owner's picked layout, 28 Nov 2026): a trial says "Free for 30 days. Cancel any time.", the Lifetime
 // licence "One payment."; a plan charged at checkout says so; a plan with no link yet has no line (its button says "Coming soon").
 function viPlanLine(plan) {
+  if (viBillingSurface() === 'play') return VI_PLANS[plan] ? viPlayLine(plan) : '';   // the Android app (paywall/play-buy.js)
   var P = VI_PLANS[plan]; if (!P || !viPlanLink(plan)) return '';
   if (P.billing === 'once') return 'One payment.';
   return viPlanTrial(plan) ? 'Free for ' + P.trialDays + ' days. Cancel any time.' : 'Charged at checkout. Cancel any time.';
@@ -179,14 +181,22 @@ function viPricePaint() {
   });
   [].forEach.call(document.querySelectorAll('[data-plan]'), function (el) {
     var plan = el.getAttribute('data-plan'); if (!VI_PLANS[plan]) return;
-    var soon = !viPlanLink(plan), cta = el.hasAttribute('data-cta') ? el : el.querySelector('[data-cta]');
+    var cta = el.hasAttribute('data-cta') ? el : el.querySelector('[data-cta]');
+    if (viBillingSurface() === 'play') {   // the Android app: live only when Google sells this card (paywall/play-buy.js); the trial length is Google's
+      var off = !viPlayItem(plan), tt = off ? '' : viPlayTrialText(plan);
+      if ('disabled' in el && el.tagName === 'BUTTON') el.disabled = off;
+      el.setAttribute('aria-disabled', off ? 'true' : 'false'); el.classList.toggle('vi-plan-off', off);
+      if (cta) cta.textContent = off ? 'Not available' : tt ? 'Start ' + tt + ' free' : cta.getAttribute('data-cta');
+      return;
+    }
+    var soon = !viPlanLink(plan);
     if ('disabled' in el && el.tagName === 'BUTTON') el.disabled = soon;
     el.setAttribute('aria-disabled', soon ? 'true' : 'false'); el.classList.toggle('vi-plan-off', soon);
     if (cta) cta.textContent = soon ? 'Coming soon' : (viPlanTrial(plan) && el.hasAttribute('data-cta-trial') ? el.getAttribute('data-cta-trial') : cta.getAttribute('data-cta'));
   });
 }
 function showUpgrade(plan) {
-  if (viBillingSurface() === 'play') { showToast(VI_PLAY_SOON); return; }   // the Android app: no checkout, no link, no website (a later step adds the Play purchase)
+  if (viBillingSurface() === 'play') { if (plan !== 'founder') viPlayBuy(plan); return; }   // the Android app: Google Play Billing only (paywall/play-buy.js); no Lifetime licence, no link
   var link = VI_PLANS[plan] ? viPlanLink(plan) : '';   // never a dead link: a plan with no Stripe link yet only says so
   if (!link) { showToast((VI_PLANS[plan] ? VI_PLANS[plan].name : 'That plan') + ' is coming soon.'); return; }
   // Every checkout belongs to an account, and an account has one plan (card wall, 12 Nov 2026). With no account (the sample) a

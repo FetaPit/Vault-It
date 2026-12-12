@@ -582,6 +582,11 @@
    "offset": 0
   },
   {
+   "file": "paywall/play-buy.js",
+   "anchor": "// ── GOOGLE PLAY BUY (the Android app",
+   "offset": 0
+  },
+  {
    "file": "profile/export-profile.js",
    "anchor": "// DATA EXPORT / IMP",
    "offset": 1

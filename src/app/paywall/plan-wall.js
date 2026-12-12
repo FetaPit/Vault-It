@@ -178,14 +178,15 @@ function viWallPaint() {
   try { viPricePaint(); } catch (e) {}   // names, prices, terms and buttons, all from VI_PLANS
   try {
     var lead = document.getElementById('wall-lead'), M = VI_PLANS.vaulter_month;
-    if (lead && viBillingSurface() === 'play') lead.textContent = VI_PLAY_SOON;   // Android: no word about where or how to pay
+    if (lead && viBillingSurface() === 'play') { viPlayEnsure(); lead.textContent = viPlayLead(); }   // Android: Google Play's state only, no word about the web
     else if (lead) { var trial = (viPlanTrial('vaulter_month') && viPlanTrial('vaulter_year') && viPlanTrial('pioneer_month') && viPlanTrial('pioneer_year'));
       if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time before day ' + (M.trialDays + 1) + ' and you pay nothing.';
       // some plans carry the 30-day trial and some charge at checkout (a device with vi_beta=false in the beta, 30 Nov 2026): the lead claims neither, each card says when you pay
       else if (['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].some(function (k) { return viPlanTrial(k); })) lead.textContent = 'Every plan opens the whole app. Each plan below says when you pay.';
       else lead.textContent = 'Every plan opens the whole app. You pay at checkout.'; }
     var keep = document.getElementById('wall-keep');
-    var keepTxt = VI_BETA_OPEN ? 'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.'
+    var keepTxt = viBillingSurface() === 'play' ? '' : VI_BETA_OPEN ?   // Android: Google's prices, so no word about our beta prices
+      'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.'
       : viBetaHonour() ? 'Your free trial started in the beta, so you get the beta prices, kept while you stay subscribed.' : '';
     if (keep) { keep.textContent = keepTxt; keep.style.display = keepTxt ? '' : 'none'; }
     var qn = document.getElementById('wall-qr-note'), qt = viQrWallNote();
@@ -202,6 +203,14 @@ function viWallChoose(plan) {
 async function viWallCheck(btn) {
   var label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
   _viWallSay('');
+  if (viBillingSurface() === 'play') {   // Android: a purchase play-verify has not answered yet is sent again; prices Google did not give are asked again
+    var handled = false; try { handled = await viPlayRecheck(); } catch (e) {}
+    if (!handled) { try { await viPlanCheck(); } catch (e) {} try { if (_viPlay.state === 'failed') await viPlayReload(); } catch (e) {} }
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+    if (!handled && _viPlanState === 'off') _viWallSay('There is no plan on this account yet. If you have just bought one, give it a minute and check again.');
+    else if (!handled && _viPlanState === 'unreachable') _viWallSay('Still no answer from the server. Check your connection and try again.');
+    return;
+  }
   try { await viPlanCheck(); } catch (e) {}
   if (btn) { btn.disabled = false; btn.textContent = label; }
   if (_viPlanState === 'off') _viWallSay('There is no plan on this account yet. If you have just paid, give it a minute and check again. Questions: ' + VI_CANCEL_EMAIL);

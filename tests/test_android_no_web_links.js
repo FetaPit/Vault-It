@@ -4,7 +4,7 @@
 // android-app://co.vaultit.app, remembered for this tab in sessionStorage only (a TWA shares Chrome's storage, so localStorage would leak into browser tabs).
 //   1  the detector: ?src=twa and the android-app referrer say 'play'; a normal load says 'web'; the flag is in sessionStorage, never localStorage; a new tab is 'web'
 //   2  an account with no plan (the card wall), Android mode: no Stripe link or website wording anywhere on the wall, the Back Vault-It modal, Settings or Help;
-//      no Founding Member offer; no plan button opens a checkout (window.open stays unused); the placeholder reads "Plans are coming to the Android app soon."
+//      no Founding Member offer; no plan button opens a checkout (window.open stays unused); with no Google Play billing in the browser the wall says "Plans cannot be shown right now. Please try again later." (test_play_buy covers the buy button)
 //   3  a web subscriber, Android mode: Settings says the plan is active, no Manage plan link, no Stripe or email-to-cancel line; a plan button opens nothing
 //   4  web mode: still the Stripe links, Manage plan and the Lifetime licence (the old tests prove the rest)
 // "vault-it.co" in an e-mail address (hello@vault-it.co) is an address, not a link to the website, so it is allowed.
@@ -75,7 +75,7 @@ const seed = (o) => {
     ok(bad(rows).length === 0, T + '2 no Stripe link, website or checkout wording on the wall, the plans modal or Settings ' + show(bad(rows)));
     ok(await p.evaluate(() => !document.querySelector('#plan-wall [data-tier-card="founder"]') || getComputedStyle(document.querySelector('#plan-wall [data-tier-card="founder"]')).display === 'none'), T + '2 no Lifetime or Founding offer on the wall');
     ok(await p.evaluate(() => !document.querySelector('#vi-campaign-modal [data-tier-card="founder"]') || getComputedStyle(document.querySelector('#vi-campaign-modal [data-tier-card="founder"]')).display === 'none'), T + '2 nor in the plans modal');
-    ok((await p.evaluate(() => document.getElementById('plan-wall').innerText)).split('Plans are coming to the Android app soon.').length === 2, T + '2 the wall says "Plans are coming to the Android app soon." once');
+    ok((await p.evaluate(() => document.getElementById('plan-wall').innerText)).split('Plans cannot be shown right now. Please try again later.').length === 2, T + '2 the wall says "Plans cannot be shown right now" (no Play billing here) once');
     await p.evaluate(() => { [].forEach.call(document.querySelectorAll('[data-plan]'), (b) => { try { b.click(); } catch (e) {} }); try { showUpgrade('monthly'); showUpgrade('founder'); viWallChoose('vaulter_year'); viCampChoose('pioneer_year'); } catch (e) {} });
     ok((await p.evaluate(() => window.__opened)).length === 0, T + '2 no plan button opens a window');
     // no Google free trial at launch: the welcome questions do not promise 30 days free in the Android app

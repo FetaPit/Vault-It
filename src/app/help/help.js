@@ -91,7 +91,7 @@ var KB=[
 ];
 // The Android app (Google Play policy, 11 Dec 2026): no answer may name checkout, Stripe, the website or the Lifetime licence; the plans answer says plans are coming.
 if(typeof viBillingSurface==='function'&&viBillingSurface()==='play'){KB=KB.filter(function(e){return !/stripe|checkout|website|(^|[^@\w])vault-it\.co|manage plan|lifetime licen|founding|buy\./i.test(e.q+' '+e.a)});
-  KB.push({c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro vaulter pioneer monthly yearly trial cancel plan subscription upgrade',a:'Plans are coming to the Android app soon.'})}
+  KB.push({c:'Plans and trial',q:'What plans are there and what do they cost?',k:'price cost pro vaulter pioneer monthly yearly trial cancel plan subscription upgrade',a:'Vaulter and Pioneer, monthly or yearly, bought through Google Play. Each plan shows its price, and Google Play shows it again before you confirm. You manage or cancel it in Google Play.'})}
 
 // ── helpers
 var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
