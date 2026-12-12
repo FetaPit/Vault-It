@@ -503,7 +503,7 @@ footer.ft .wm{font-size:30px}
 
 <!-- bibliography -->
 <section class="sec" id="s10" data-t="Bibliography">
-  <span class="num rv">10</span>
+  <span class="num rv">A</span>
   <h2 class="rv">Bibliography</h2>
   <p class="frame rv">Repository sources first, then outside pages. Checked 11 December 2026.</p>
   <ol class="bib">
@@ -580,7 +580,7 @@ else{
 
 /* contents */
 var secs=$$("section.sec"),tocH="",mH="";
-secs.forEach(function(s,i){var n=i<9?"0"+(i+1):String(i+1);if(s.id==="s10")n="10";tocH+='<a href="#'+s.id+'"><b>'+n+'</b><span>'+esc(s.getAttribute("data-t"))+'</span></a>';mH+='<a href="#'+s.id+'">'+n+'</a>'});
+secs.forEach(function(s,i){var n=i<9?"0"+(i+1):String(i+1);if(s.id==="s10")n="A";tocH+='<a href="#'+s.id+'"><b>'+n+'</b><span>'+esc(s.getAttribute("data-t"))+'</span></a>';mH+='<a href="#'+s.id+'">'+n+'</a>'});
 $("#toc").innerHTML=tocH;$("#mtoc").innerHTML=mH;
 var tl=$$("#toc a").concat($$("#mtoc a"));
 function spy(id){tl.forEach(function(a){var on=a.getAttribute("href")==="#"+id;a.classList.toggle("on",on);if(on&&a.parentNode.id==="mtoc"){var p=a.parentNode;p.scrollLeft=a.offsetLeft-p.clientWidth/2+a.clientWidth/2}})}
