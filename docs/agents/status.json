@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-12T00:00:00Z",
+  "updated": "2026-12-12T09:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -104,10 +104,10 @@
       "kind": "session",
       "name": "HQ memory design",
       "floor": "ops",
-      "state": "waiting",
-      "task": "Memory design done (docs/plans/HQ_MEMORY_DESIGN.md). Question: go for stage 1 (Node tool over the files, no new infrastructure)?",
+      "state": "working",
+      "task": "Building memory stage 1: Node tool over the files, tests, supersede line",
       "branch": "hq/memory-design",
-      "updated": "2026-12-12T00:00:00Z"
+      "updated": "2026-12-12T09:00:00Z"
     }
   ]
 }
