@@ -3,7 +3,7 @@
 //   The purchase is read from Google, never trusted from the app; a purchase Google holds for another account is refused; play_apply
 //   (migration 022) writes it to the caller and refuses a token already bound to another account; a new purchase is then acknowledged.
 //   Answers 200 { result, access } (access = vi_access_for the caller) · 202 pending (payment not through yet) · 400 bad body or unknown purchase ·
-//   401 not signed in · 403 bought for another account, or a trial product on an account that has had a trial (trial_used) · 409 the purchase belongs to another account · 422 a product we do not sell, or a
+//   401 not signed in · 403 bought for another account, untagged (no_account_tag), or a trial product on an account that has had a trial (trial_used) · 409 the purchase belongs to another account · 422 a product we do not sell, or a
 //   licence-test purchase (allowed only with PLAY_ALLOW_TEST=1) · 502 Google unreachable · 503 not configured · 500 database error.
 // Secrets: PLAY_SERVICE_ACCOUNT_JSON, plus the usual SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY. Apply migration 022 before deploying.
 // Not deployed (owner's yes needed). Built and tested locally only: tests/test_play_server.js.
@@ -49,6 +49,7 @@ async function handle(req: Request): Promise<Response> {
     case 'unmapped':      return o.reason === 'pending' ? json({ pending: true }, 202) : json({ error: o.reason }, 422)
     case 'test_purchase': return json({ error: 'test_purchase' }, 422)
     case 'other_account': return json({ error: 'other_account' }, 403)
+    case 'no_account_tag': return json({ error: 'no_account_tag' }, 403)   // owner, 12 Dec 2026: an untagged purchase is never bound
     case 'db_error':      console.error('play-verify db:', o.detail); return json({ error: 'server' }, 500)
   }
   if (o.result === 'token_other_account') return json({ error: 'other_account' }, 409)

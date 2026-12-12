@@ -69,6 +69,7 @@ async function handle(req: Request): Promise<Response> {
     case 'unmapped':      if (o.reason !== 'pending') console.error('play-rtdn refused:', o.reason); return ignored(o.reason)
     case 'test_purchase': return ignored('test_purchase')
     case 'other_account': return ignored('other_account')
+    case 'no_account_tag': return ignored('no_account_tag')
   }
   if (o.result === 'no_user' || o.result === 'token_other_account' || o.result === 'trial_ineligible') console.error('play-rtdn:', o.result)   // final: the owner reconciles by hand
   return json({ result: o.result })
