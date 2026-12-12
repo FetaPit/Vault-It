@@ -2,7 +2,8 @@
 // the Digital Goods API (getDigitalGoodsService('https://play.google.com/billing')) gives the prices, the Payment Request API (the same method string)
 // buys, and play-verify on the server checks the purchase. The wall opens only on the server's answer (vi_access), never on the client.
 //   A  prices come from getDetails, not our price list; a card whose Google billing period does not match it (monthly card, yearly base plan) shows no price and is disabled
-//   B  the trial products (vaulter_trial, pioneer_trial) are asked for and shown only when vi_trial_eligible() is true; the trial length comes from
+//   B  the trial products (vaulter_month_trial, vaulter_year_trial, pioneer_month_trial, pioneer_year_trial; owner, 12 Dec 2026: eight products,
+//      one base plan and one offer each) are asked for and shown only when vi_trial_eligible() is true; the trial length comes from
 //      Google (freeTrialPeriod); VI_PLAY_TRIAL_OFFER is true only when a trial product has a free-trial period
 //   C  the purchase carries the account tag: obfuscatedAccountId = lowercase hex SHA-256 of the lower-case user id
 //   D  play-verify 200: the token is sent with the user's sign-in, vi_access is read again, and the wall opens on that answer only
@@ -21,12 +22,14 @@ const UID = '3F2A9C1E-0B7D-4E5A-9C11-AB12CD34EF56';
 const TAG = crypto.createHash('sha256').update(UID.toLowerCase()).digest('hex');
 const BAD = /buy\.stripe\.com|billing\.stripe\.com|website|stripe|checkout|founding member/i;
 
-const ITEMS = {
-  vaulter:       { itemId: 'vaulter',       title: 'Vaulter', price: { currency: 'GBP', value: '44.99' }, subscriptionPeriod: 'P1Y', freeTrialPeriod: '' },
-  pioneer:       { itemId: 'pioneer',       title: 'Pioneer', price: { currency: 'GBP', value: '54.99' }, subscriptionPeriod: 'P1Y', freeTrialPeriod: '' },
-  vaulter_trial: { itemId: 'vaulter_trial', title: 'Vaulter', price: { currency: 'GBP', value: '44.99' }, subscriptionPeriod: 'P1Y', freeTrialPeriod: 'P30D' },
-  pioneer_trial: { itemId: 'pioneer_trial', title: 'Pioneer', price: { currency: 'GBP', value: '54.99' }, subscriptionPeriod: 'P1Y', freeTrialPeriod: 'P30D' },
-};
+// eight products, one base plan each (owner, 12 Dec 2026); test prices that are not ours, so a web price can never pass for Google's
+const PRICE = { vaulter_month: '4.49', vaulter_year: '44.99', pioneer_month: '6.49', pioneer_year: '54.99' };
+const ITEMS = {};
+for (const k of Object.keys(PRICE)) for (const tr of ['', '_trial'])
+  ITEMS[k + tr] = { itemId: k + tr, title: k, price: { currency: 'GBP', value: PRICE[k] }, subscriptionPeriod: /_month/.test(k) ? 'P1M' : 'P1Y', freeTrialPeriod: tr ? 'P30D' : '' };
+const PLAIN = ['pioneer_month', 'pioneer_year', 'vaulter_month', 'vaulter_year'], TRIALS = PLAIN.map((k) => k + '_trial');
+const withTrial = (period) => { const o = Object.assign({}, ITEMS); TRIALS.forEach((k) => { o[k] = Object.assign({}, ITEMS[k], { freeTrialPeriod: period }); }); return o; };
+const lastIds = 'JSON.stringify(window.__dg.ids[window.__dg.ids.length - 1].slice().sort())';
 
 const seed = (o) => {
   localStorage.setItem('vi-theme', o.theme || 'dark'); localStorage.setItem('vi_declined_demo', 'true'); localStorage.setItem('vi_tour_done', '1'); localStorage.setItem('vi_tester_note', '1');
@@ -102,29 +105,36 @@ const seed = (o) => {
   let p = await open({});
   let w = await wall(p);
   ok(await p.evaluate(() => window.__dg.methods.every((m) => m === 'https://play.google.com/billing') && window.__dg.methods.length > 0), 'A the Digital Goods service is https://play.google.com/billing');
-  ok(await p.evaluate(() => JSON.stringify(window.__dg.ids[window.__dg.ids.length - 1].slice().sort()) === JSON.stringify(['pioneer', 'vaulter'])), 'A not eligible: getDetails asks for vaulter and pioneer only');
+  ok(await p.evaluate(lastIds) === JSON.stringify(PLAIN), 'A not eligible: getDetails asks for the four plain products only');
   ok(/44\.99/.test(card(w, 'vaulter').price) && /54\.99/.test(card(w, 'pioneer').price), 'A yearly cards show Google\'s prices (£44.99, £54.99): ' + card(w, 'vaulter').price + ' / ' + card(w, 'pioneer').price);
   ok(!/39\.99|49\.99|59\.99/.test(card(w, 'vaulter').price + card(w, 'pioneer').price), 'A no web price on the Android cards');
   ok(!card(w, 'vaulter').disabled && !card(w, 'pioneer').disabled, 'A the yearly buttons are live');
   ok(!card(w, 'founder').shown, 'A no Founding Member card on Android');
   await p.evaluate(() => viWallBilling('month')); w = await wall(p);
-  ok(card(w, 'vaulter').price === '' && card(w, 'vaulter').disabled && card(w, 'pioneer').disabled, 'A monthly cards: Google gave a yearly base plan, so no price and no button (never a yearly charge on a monthly card)');
+  ok(/4\.49/.test(card(w, 'vaulter').price) && /6\.49/.test(card(w, 'pioneer').price) && !card(w, 'vaulter').disabled && !card(w, 'pioneer').disabled, 'A monthly cards show the monthly products\' prices (£4.49, £6.49) and are live: ' + card(w, 'vaulter').price + ' / ' + card(w, 'pioneer').price);
+  await choose(p, 'vaulter');
+  ok(await p.evaluate(() => window.__pr.made.length === 1 && window.__pr.made[0].methods[0].data.sku === 'vaulter_month'), 'A the monthly Vaulter card buys vaulter_month');
+  await p.ctx.close();
+  // the period check stays (owner, 12 Dec 2026): a product whose Google period is not the card's is never sold on that card
+  p = await open({ items: Object.assign({}, ITEMS, { vaulter_month: Object.assign({}, ITEMS.vaulter_month, { subscriptionPeriod: 'P1Y' }) }) });
+  await p.evaluate(() => viWallBilling('month')); w = await wall(p);
+  ok(card(w, 'vaulter').price === '' && card(w, 'vaulter').disabled && !card(w, 'pioneer').disabled, 'A a monthly card whose product Google bills yearly: no price, no button (never a yearly charge on a monthly card)');
   ok(!BAD.test(w.text), 'A no web wording on the wall');
   ok(!/beta price|first movers|after beta/i.test(w.text), 'A no word about our beta prices next to Google\'s prices');
   await p.ctx.close();
 
   // ── B  trial only when eligible, its length from Google ──
   p = await open({ elig: true }); w = await wall(p);
-  ok(await p.evaluate(() => JSON.stringify(window.__dg.ids[window.__dg.ids.length - 1].slice().sort()) === JSON.stringify(['pioneer_trial', 'vaulter_trial'])), 'B eligible: getDetails asks for the trial products');
+  ok(await p.evaluate(lastIds) === JSON.stringify(TRIALS), 'B eligible: getDetails asks for the four trial products only');
   ok(/Free for 30 days/.test(card(w, 'vaulter').line) && /30 days free/i.test(card(w, 'vaulter').cta), 'B eligible: the card says free for 30 days (from P30D): ' + card(w, 'vaulter').line + ' | ' + card(w, 'vaulter').cta);
   ok(await p.evaluate(() => VI_PLAY_TRIAL_OFFER === true), 'B eligible with a free-trial period: VI_PLAY_TRIAL_OFFER is true');
   await choose(p, 'vaulter');
-  ok(await p.evaluate(() => window.__pr.made.length === 1 && window.__pr.made[0].methods[0].data.sku === 'vaulter_trial'), 'B eligible: the purchase is the trial product');
+  ok(await p.evaluate(() => window.__pr.made.length === 1 && window.__pr.made[0].methods[0].data.sku === 'vaulter_year_trial'), 'B eligible: the yearly Vaulter card buys vaulter_year_trial');
   await p.ctx.close();
-  p = await open({ elig: true, items: Object.assign({}, ITEMS, { vaulter_trial: Object.assign({}, ITEMS.vaulter_trial, { freeTrialPeriod: 'P14D' }), pioneer_trial: Object.assign({}, ITEMS.pioneer_trial, { freeTrialPeriod: 'P14D' }) }) }); w = await wall(p);
+  p = await open({ elig: true, items: withTrial('P14D') }); w = await wall(p);
   ok(/Free for 14 days/.test(card(w, 'vaulter').line), 'B the trial length is read from Google, not hard-coded (P14D -> 14 days)');
   await p.ctx.close();
-  p = await open({ elig: true, items: Object.assign({}, ITEMS, { vaulter_trial: Object.assign({}, ITEMS.vaulter_trial, { freeTrialPeriod: '' }), pioneer_trial: Object.assign({}, ITEMS.pioneer_trial, { freeTrialPeriod: '' }) }) }); w = await wall(p);
+  p = await open({ elig: true, items: withTrial('') }); w = await wall(p);
   ok(await p.evaluate(() => VI_PLAY_TRIAL_OFFER === false) && !/free for/i.test(w.text), 'B eligible but no free-trial period from Google: no trial wording, VI_PLAY_TRIAL_OFFER false');
   await p.ctx.close();
   for (const c of [{ elig: false }, { eligErr: true }]) {
@@ -140,7 +150,7 @@ const seed = (o) => {
   await choose(p, 'vaulter');
   const pr = await p.evaluate(() => window.__pr);
   ok(pr.made.length === 1 && pr.made[0].methods[0].supportedMethods === 'https://play.google.com/billing', 'C the Payment Request method is https://play.google.com/billing');
-  ok(pr.made[0] && pr.made[0].methods[0].data.sku === 'vaulter', 'C the sku is the Play product id (vaulter)');
+  ok(pr.made[0] && pr.made[0].methods[0].data.sku === 'vaulter_year', 'C the sku is the Play product id (vaulter_year)');
   ok(pr.made[0] && pr.made[0].methods[0].data.obfuscatedAccountId === TAG, 'C obfuscatedAccountId is the SHA-256 tag of the lower-case user id');
   ok(p.calls.length === 1 && p.calls[0].auth === 'Bearer user-jwt' && JSON.parse(p.calls[0].body).purchaseToken === 'tok-123', 'D the token goes to play-verify with the user\'s sign-in');
   ok(await p.evaluate(() => window.__rpcs.indexOf('vi_access') >= 0), 'D vi_access is read after the purchase');
@@ -160,6 +170,7 @@ const seed = (o) => {
     [403, { error: 'trial_used' }, /already had a free trial/i, 'fail'],
     [403, { error: 'other_account' }, /different Vault-It account/i, 'fail'],
     [409, { error: 'other_account' }, /already linked to another Vault-It account/i, 'fail'],
+    [403, { error: 'no_account_tag' }, /cannot be used/i, 'fail'],
     [422, { error: 'test_purchase' }, /cannot be used/i, 'fail'],
   ];
   for (const [st, body, re, done] of cases) {
@@ -173,7 +184,7 @@ const seed = (o) => {
     ok(await p.evaluate(() => _viPlanState !== 'on' && localStorage.getItem('vi_pioneer') !== 'true' && !localStorage.getItem('vi_tier')), tag + ': nothing granted');
     ok((await p.evaluate(() => window.__pr.completed))[0] === done, tag + ': sheet completed with ' + done);
     ok(await p.evaluate(() => window.__rpcs.indexOf('vi_access') < 0), tag + ': vi_access is not read as a key');
-    if (body.error === 'trial_used') ok(await p.evaluate(() => VI_PLAY_TRIAL_OFFER === false && JSON.stringify(window.__dg.ids[window.__dg.ids.length - 1].slice().sort()) === JSON.stringify(['pioneer', 'vaulter'])), tag + ': the cards go back to the plain products');
+    if (body.error === 'trial_used') ok(await p.evaluate(() => VI_PLAY_TRIAL_OFFER === false && JSON.stringify(window.__dg.ids[window.__dg.ids.length - 1].slice().sort()) === JSON.stringify(['pioneer_month', 'pioneer_year', 'vaulter_month', 'vaulter_year'])), tag + ': the cards go back to the plain products');
     await p.ctx.close();
   }
 

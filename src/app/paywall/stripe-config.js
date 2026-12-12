@@ -62,7 +62,7 @@ var VI_PLAN_POINTS = {
   pioneer: ['Everything in Vaulter', 'The Entrepreneur tab and the full Wealth Roadmap', 'AI screenshot reader, 30 a month'],
   founder: ['Pioneer for the life of the service', 'AI screenshot reader, 30 a month', 'Lifetime badge and name in credits']
 };
-// Owner, 11 Dec 2026: a Google Play free trial for first-timers uses the Play products vaulter_trial and pioneer_trial, shown only when the server says the account is
+// Owner, 11 and 12 Dec 2026: a Google Play free trial for first-timers uses the four _trial Play products (VI_PLAY_ITEMS in paywall/play-buy.js), shown only when the server says the account is
 // trial-eligible (vi_trial_eligible). False until paywall/play-buy.js sets it from Google's getDetails (true only when a trial product has a free-trial period), so the
 // Android terms (shell/legal.js) carry the trial sentence only then. Always false on the web.
 var VI_PLAY_TRIAL_OFFER = false;

@@ -2,21 +2,24 @@
 // In Android mode (viBillingSurface() === 'play') the plan cards sell through Google Play Billing, never Stripe. Web mode never runs any of this.
 //   Prices: Google's own, from the Digital Goods API (getDetails on the Play product ids), never our price list. If getDetails fails or returns
 //     nothing there is no price, the buttons are disabled and the wall says a neutral line (VI_PLAY_UNAVAILABLE). Never a web price or link.
-//   Products (README "Google Play Billing"): vaulter and pioneer, and for an account that has never had a trial vaulter_trial and pioneer_trial.
+//   Products (owner, 12 Dec 2026; supabase/functions/README.md "Google Play Billing"): eight, each with one base plan and one offer:
+//     vaulter_month, vaulter_year, pioneer_month, pioneer_year, and for an account that has never had a trial the _trial twins
+//     (vaulter_month_trial, vaulter_year_trial, pioneer_month_trial, pioneer_year_trial), which carry the free-trial offer only.
 //     The trial products are asked for only when the server's vi_trial_eligible() says true (an unanswered call counts as not eligible; the
 //     server refuses an ineligible trial anyway). The trial length is Google's freeTrialPeriod, never typed here. VI_PLAY_TRIAL_OFFER (the
 //     approved terms sentence, shell/legal.js) is set true only when a trial product Google returned has a free-trial period.
 //   Base plans: CONFIRMED from android-browser-helper's source (playbilling, main, read 12 Dec 2026: ItemDetails.create and
 //     PlayBillingWrapper.launchPaymentFlow) that a Trusted Web Activity sees and buys only the FIRST base plan Google lists for a product
-//     (offerDetails.get(0)); the web page cannot choose month or year. So a card is sold only when Google's billing period for its item matches
-//     the card (P1M monthly, P1Y yearly); otherwise that card has no price and no button. VI_PLAY_ITEMS is the one place the ids live.
+//     (offerDetails.get(0)); the web page cannot choose month or year, so each period is its own product. A card is still sold only when
+//     Google's billing period for its item matches the card (P1M monthly, P1Y yearly; owner, 12 Dec 2026: keep the check); otherwise that card
+//     has no price and no button. VI_PLAY_ITEMS is the one place the ids live.
 //   Purchase: the Payment Request API with method 'https://play.google.com/billing' (CONFIRMED, developer.chrome.com "Receive payments via
 //     Google Play Billing", updated 15 Oct 2026) and data { sku, obfuscatedAccountId }. obfuscatedAccountId = the lowercase hex SHA-256 of the
 //     lower-case Supabase user id, the same as accountTag in supabase/functions/_shared/play-core.ts. CONFIRMED in android-browser-helper's
 //     source (MethodData.obfuscatedAccountId, forwarded to BillingFlowParams.setObfuscatedAccountId; PR 622, with obfuscatedProfileId PR 656
 //     merged 10 Dec 2026). UNVERIFIED: which published release of com.google.androidbrowserhelper:billing carries it (main still says 1.2.0);
-//     the Android wrapper must be built with a version that does, or Google drops the tag (play-verify still accepts an untagged purchase
-//     for the signed-in caller, and refuses another account's tag).
+//     the Android wrapper must be built with a version that does (android/README.md): play-verify refuses an untagged purchase (403
+//     no_account_tag, nothing written, not acknowledged; owner, 12 Dec 2026), and another account's tag.
 //   After the purchase the token goes to play-verify with the user's sign-in. Access is never granted here: on 200 the wall asks the server
 //     again (viPlanCheck, which in Android mode also reads vi_access) and opens on that answer only. 202, 403, 409 and 422 each say a plain line
 //     and grant nothing. No answer (401, 5xx, offline): the token is kept for this tab (sessionStorage, never localStorage: a TWA shares Chrome's
@@ -24,8 +27,8 @@
 // Tested in tests/test_play_buy.js.
 var VI_PLAY_METHOD = 'https://play.google.com/billing';
 var VI_PLAY_ITEMS = {   // our plan key -> the Play product id, and its free-trial twin
-  vaulter_month: { id: 'vaulter', trial: 'vaulter_trial' }, vaulter_year: { id: 'vaulter', trial: 'vaulter_trial' },
-  pioneer_month: { id: 'pioneer', trial: 'pioneer_trial' }, pioneer_year: { id: 'pioneer', trial: 'pioneer_trial' }
+  vaulter_month: { id: 'vaulter_month', trial: 'vaulter_month_trial' }, vaulter_year: { id: 'vaulter_year', trial: 'vaulter_year_trial' },
+  pioneer_month: { id: 'pioneer_month', trial: 'pioneer_month_trial' }, pioneer_year: { id: 'pioneer_year', trial: 'pioneer_year_trial' }
 };
 var VI_PLAY_UNAVAILABLE = 'Plans cannot be shown right now. Please try again later.';
 var _viPlay = { state: 'idle', eligible: false, items: {}, busy: false, seq: 0 };
@@ -54,13 +57,13 @@ function viPlayPriceHtml(plan) {
   var txt; try { txt = new Intl.NumberFormat('en-GB', { style: 'currency', currency: it.d.price.currency }).format(Number(it.d.price.value)); } catch (e) { return ''; }
   return _viPlayEsc(txt) + '<span class="vi-unit">' + _viPlayEsc(VI_PLANS[plan].short) + '</span>';
 }
-// the one line under the price: Google's trial length when there is one (DRAFT FOR OWNER APPROVAL)
+// the one line under the price: Google's trial length when there is one (approved by the owner, 12 Dec 2026)
 function viPlayLine(plan) {
   if (!viPlayItem(plan)) return '';
   var t = viPlayTrialText(plan);
   return t ? 'Free for ' + t + '. Cancel any time in Google Play.' : 'Billed by Google Play. Cancel any time.';
 }
-// the wall's lead line in Android mode (DRAFT FOR OWNER APPROVAL)
+// the wall's lead line in Android mode (approved by the owner, 12 Dec 2026)
 function viPlayLead() {
   if (_viPlay.state === 'idle' || _viPlay.state === 'loading') return 'Loading plans from Google Play.';
   if (_viPlay.state !== 'ready' || !['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].some(function (k) { return !!viPlayItem(k); })) return VI_PLAY_UNAVAILABLE;
@@ -86,7 +89,7 @@ async function viPlayReload(eligibleOverride) {
   } catch (e) { ok = false; }
   if (seq !== _viPlay.seq) return;   // a newer reload won
   _viPlay.eligible = elig; _viPlay.items = items; _viPlay.state = ok ? 'ready' : 'failed';
-  VI_PLAY_TRIAL_OFFER = !!(ok && elig && ['vaulter_trial', 'pioneer_trial'].some(function (id) { return items[id] && _viPlayPeriod(items[id].freeTrialPeriod); }));
+  VI_PLAY_TRIAL_OFFER = !!(ok && elig && Object.keys(VI_PLAY_ITEMS).some(function (k) { var id = VI_PLAY_ITEMS[k].trial; return items[id] && _viPlayPeriod(items[id].freeTrialPeriod); }));
   _viPlayRepaint();
 }
 function viPlayEnsure() { if (_viPlayOn() && _viPlay.state === 'idle') viPlayReload(); }
@@ -107,7 +110,7 @@ async function viPlayAccessRead() {
 }
 
 function _viPlaySay(msg, ms) { try { _viWallSay(msg); } catch (e) {} try { showToast(msg, ms || 7000); } catch (e) {} }
-// the plain line for each play-verify answer (DRAFT FOR OWNER APPROVAL)
+// the plain line for each play-verify answer (approved by the owner, 12 Dec 2026)
 var VI_PLAY_MSG = {
   pending: 'Your payment is pending with Google Play. Your vault opens once it goes through.',
   trial_used: 'This account has already had a free trial, so this one cannot be used and Google Play will cancel it within three days. You can choose a plan without a trial.',
@@ -133,6 +136,7 @@ async function _viPlayVerify(token) {
   if (st === 200) return 'ok';
   if (st === 202) return 'pending';
   if (st === 403 && err === 'trial_used') return 'trial_used';
+  if (st === 403 && err === 'no_account_tag') return 'unusable';   // never acknowledged, so Google refunds it
   if (st === 403) return 'other_account';
   if (st === 409) return 'linked';
   if (st === 422 || st === 400) return 'unusable';
