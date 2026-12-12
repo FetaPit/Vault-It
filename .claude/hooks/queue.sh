@@ -21,5 +21,8 @@ else
     echo "RECENT DECISIONS AND LESSONS (docs/DECISIONS.md, newest last; private ones are in Drive: HQ decisions and lessons log):"
     grep -E '^[0-9]{4}-[0-9]{2}-[0-9]{2} \|' "$D" | tail -8 | cut -c1-240 | sed 's/^/  /'
   fi
+  # Searchable memory (tools/memory.mjs, docs/plans/HQ_MEMORY_DESIGN.md): one line with the count and entries due for review
+  M="${CLAUDE_PROJECT_DIR:-$(pwd)}/tools/memory.mjs"
+  [ -f "$M" ] && command -v node >/dev/null 2>&1 && (cd "${CLAUDE_PROJECT_DIR:-$(pwd)}" && timeout 4 node "$M" status 2>/dev/null | head -1 | sed 's/^/  /') || true
 fi
 exit 0

@@ -1,6 +1,6 @@
 # HQ searchable memory: design (v0.96)
 
-Status: design only, nothing built (owner, 11 Dec 2026: "Start the searchable memory design").
+Status: stage 1 built (owner, 12 Dec 2026: "Go ahead with stage 1 and the supersede line"); stages 2 to 5 are design only (owner, 11 Dec 2026: "Start the searchable memory design").
 Branch: `hq/memory-design`, off `hq/decisions-log`. Public-safe: no secrets, no adviser or investor names, no user data. Private details went to the coordinating session, not this file.
 
 Anything marked **UNVERIFIED** could not be confirmed from this repo or this session and must be checked before the stage that relies on it.
@@ -250,7 +250,8 @@ Each stage has a go/no-go. The owner's yes is needed where marked. Effort is in 
 
 - Build: the seventh field (1.2); `tools/memory.mjs` with `ask`, `show`, `similar`, `due`, `lint`, `rebuild`; import of QUEUE Done lines and brief summaries as a generated file `docs/memory/index.md` (public-safe, regenerated, not hand-edited); `session-end` updated; session-start hook prints "memory: N entries, M due for review, ask with node tools/memory.mjs ask ..."; a supersede line for the 13 Nov Vault-form rule (needs the owner's yes, as it is a rule change line).
 - Tests first (each fails before the build): `test_memory_tool.js` (supersession hides the old entry; answer 1,200 characters or fewer and 5 entries or fewer; derived ids stable; `review_by` warning shown); `test_memory_lint.js` (rule without owner refused; untrusted-derived rule refused; public line with a key-shaped string, an e-mail address or a private-pattern word refused); `test_memory_inert.js` (planted text fixtures stay inside the wrapper, escaped and cut); `test_memory_rebuild.js` (index from markdown only gives the same answers as before).
-- Owner's yes: the line format, the Vault-form supersede line, and (as docs and tests only) nothing else. No Supabase, secrets, spend or app code. Not an app-code item, so not through `ship-item`.
+- Owner's yes: the line format, the Vault-form supersede line, and (as docs and tests only) nothing else.
+- **Built, 12 Dec 2026:** `tools/memory.mjs` (`ask`, `show`, `similar`, `due`, `lint`, `rebuild`, `status`); seventh field documented at the top of `docs/DECISIONS.md`; supersede line `M-20261116-001` replaces the 13 Nov Vault-form rule; `session-end` step 2 uses `similar` and `lint`; the session-start queue hook prints the memory line; tests `test_memory_tool`, `test_memory_lint`, `test_memory_inert`, `test_memory_rebuild` and `test_memory_golden` (22 questions, 22 in the top 3 at build time, pass mark 80 per cent). Changes from the plan: QUEUE Done lines are read live from `docs/QUEUE.md` rather than copied into a generated `docs/memory/index.md` (nothing to go stale); brief summaries are not imported yet (each needs a session to write it and the owner to check the batch). The golden questions were written by the builder after reading the log, so they are a regression floor, not proof: the owner's own questions should replace or join them in the first month. No Supabase, secrets, spend or app code. Not an app-code item, so not through `ship-item`.
 - Effort: 1 session. Go if: all four tests pass in CI; a golden set of 20 owner questions finds the right entry in the top 3 for at least 16.
 
 ### Stage 2: private project with keyword search (needs infrastructure)
