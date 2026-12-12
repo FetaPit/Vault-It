@@ -81,7 +81,7 @@ async function acknowledge(sa: SA, productId: string, token: string): Promise<bo
 
 export type Outcome =
   | { kind: 'gone' } | { kind: 'google_error'; detail: string } | { kind: 'unmapped'; reason: string } | { kind: 'test_purchase' }
-  | { kind: 'other_account' } | { kind: 'db_error'; detail: string }
+  | { kind: 'other_account' } | { kind: 'no_account_tag' } | { kind: 'db_error'; detail: string }
   | { kind: 'done'; result: string; mapped: Extract<PlayMapped, { ok: true }>; acked: boolean }
 
 // Read one purchase from Google, map it, apply it, acknowledge it if new.
@@ -89,7 +89,7 @@ export type Outcome =
 //   byToken (play-reconcile): no account is passed; play_apply finds the row by the purchase token (a re-read never binds a new account).
 //   Otherwise (play-rtdn) the account is looked up from the purchase's hashed tag (play_account_for_tag, migration 022); a tag that is not one
 //   of our hashes, or matches no account, is passed as null and play_apply finds the account by the token.
-//   For play-verify the tag must be the caller's own hash: a plain user id or another account's hash is refused.
+//   For play-verify the tag must be the caller's own hash: no tag, a plain user id or another account's hash is refused.
 export async function readAndApply(db: any, sa: SA, o: { messageId: string; eventTime: string; token: string; caller?: string | null;
   notificationType?: number; voided?: boolean; allowTest: boolean; byToken?: boolean }): Promise<Outcome> {
   let g
@@ -100,7 +100,9 @@ export async function readAndApply(db: any, sa: SA, o: { messageId: string; even
   if (m.testPurchase && !o.allowTest) return { kind: 'test_purchase' }
   let user: string | null
   if (o.caller) {
-    if (m.accountId && m.accountId !== await accountTag(o.caller)) return { kind: 'other_account' }
+    // owner, 12 Dec 2026: the app always tags the purchase, so a purchase with no tag is refused (nothing written, not acknowledged)
+    if (!m.accountId) return { kind: 'no_account_tag' }
+    if (m.accountId !== await accountTag(o.caller)) return { kind: 'other_account' }
     user = o.caller
   } else if (!o.byToken && isTag(m.accountId)) {
     const { data, error } = await db.rpc('play_account_for_tag', { p_tag: m.accountId })

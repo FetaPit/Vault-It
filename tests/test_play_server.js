@@ -9,7 +9,8 @@
 //        purchase is acknowledged (it was pending); the caller's vi_access_for comes back
 //     V6 already acknowledged -> no acknowledgement; on_hold -> no acknowledgement; cancelled with paid time left -> acknowledged (only a state that
 //        still gives access is acknowledged)
-//     V7 a purchase made for another account -> 403, nothing written, nothing acknowledged
+//     V7 a purchase made for another account -> 403, nothing written, nothing acknowledged; a purchase with no account tag -> 403 no_account_tag
+//        (owner, 12 Dec 2026)
 //     V8 the token belongs to another account (token_other_account) -> 409, not acknowledged (Google refunds an unacknowledged purchase after 3 days)
 //     V8 a trial purchase on an account that has had a trial (trial_ineligible) -> 403 trial_used, not acknowledged
 //     V9 pending -> 202, nothing written           V10 unknown product -> 422          V11 a licence-test purchase refused unless PLAY_ALLOW_TEST=1
@@ -50,7 +51,7 @@ const BASE = { SUPABASE_URL: 'http://x', SUPABASE_SERVICE_ROLE_KEY: 'svc', PLAY_
 const G = { subs: {}, acks: [], gets: [], tokenPosts: 0, jwtClaims: null, down: false };
 const sub = (o = {}, li = {}) => ({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING', startTime: '2027-01-01T10:00:00Z',
   externalAccountIdentifiers: { obfuscatedExternalAccountId: TAG(UID) },
-  lineItems: [Object.assign({ productId: 'vaulter', expiryTime: '2030-02-01T10:00:00.000Z', autoRenewingPlan: { autoRenewEnabled: true }, offerDetails: { basePlanId: 'month' } }, li)], ...o });
+  lineItems: [Object.assign({ productId: 'vaulter_month', expiryTime: '2030-02-01T10:00:00.000Z', autoRenewingPlan: { autoRenewEnabled: true }, offerDetails: { basePlanId: 'monthly' } }, li)], ...o });
 const b64u = (s) => Buffer.from(s, 'base64url').toString('utf8');
 globalThis.fetch = async (url, init = {}) => {
   url = String(url); const method = (init.method || 'GET').toUpperCase();
@@ -124,10 +125,10 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   ok(G.jwtClaims && G.jwtClaims.iss === 'play-api@example.iam.gserviceaccount.com' && G.jwtClaims.scope === 'https://www.googleapis.com/auth/androidpublisher'
     && G.jwtClaims.aud === 'https://oauth2.googleapis.com/token' && G.jwtClaims.exp - G.jwtClaims.iat === 3600, 'V5 the service account token is RS256 with iss, scope, aud and one hour');
   ok(G.gets.length === 1 && G.gets[0].pkg === 'co.vaultit.app' && G.gets[0].token === 'tok-a', 'V5 Google is read for co.vaultit.app and the token');
-  ok(a.p_user === UID && a.p_token === 'tok-a' && a.p_product === 'vaulter' && a.p_base_plan === 'month' && a.p_tier === 'vaulter' && a.p_billing === 'month'
+  ok(a.p_user === UID && a.p_token === 'tok-a' && a.p_product === 'vaulter_month' && a.p_base_plan === 'monthly' && a.p_tier === 'vaulter' && a.p_billing === 'month'
     && a.p_state === 'active' && a.p_period_end === '2030-02-01T10:00:00.000Z' && a.p_grace_until === null && /^verify:/.test(a.p_message_id) && !isNaN(Date.parse(a.p_event_time)),
     'V5 play_apply gets the caller and the mapped facts (' + JSON.stringify(a) + ')');
-  ok(G.acks.length === 1 && G.acks[0].product === 'vaulter' && G.acks[0].token === 'tok-a' && G.acks[0].method === 'POST' && G.acks[0].pkg === 'co.vaultit.app', 'V5 the purchase is acknowledged');
+  ok(G.acks.length === 1 && G.acks[0].product === 'vaulter_month' && G.acks[0].token === 'tok-a' && G.acks[0].method === 'POST' && G.acks[0].pkg === 'co.vaultit.app', 'V5 the purchase is acknowledged');
   ok(D.calls.some((c) => c[0] === 'vi_access_for' && c[1].p_uid === UID), 'V5 the access answer is the caller\'s own');
   reset(); G.subs['tok-a'] = sub({ acknowledgementState: 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED' });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 200 && G.acks.length === 0, 'V6 already acknowledged: not again');
@@ -138,22 +139,27 @@ const applies = () => D.calls.filter((c) => c[0] === 'play_apply').map((c) => c[
   reset(); G.subs['tok-c'] = sub({ subscriptionState: 'SUBSCRIPTION_STATE_CANCELED' }, { expiryTime: '2020-01-01T00:00:00Z' });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-c' } }); ok(r.s === 200 && G.acks.length === 0, 'V6 cancelled and over: not acknowledged');
   ok(TAG(UID).length === 64 && /^[0-9a-f]{64}$/.test(TAG(UID)), 'V7 the tag is 64 lowercase hex characters (Google allows 64)');
+  for (const [why, ext] of [['no account identifiers', undefined], ['no account tag', { externalAccountId: 'x' }], ['an empty account tag', { obfuscatedExternalAccountId: '' }]]) {
+    reset(); G.subs['tok-n'] = sub({ externalAccountIdentifiers: ext });
+    r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-n' } });
+    ok(r.s === 403 && r.b.error === 'no_account_tag' && applies().length === 0 && G.acks.length === 0, `V7 owner 12 Dec: a purchase with ${why} is refused 403 no_account_tag, nothing written, not acknowledged`);
+  }
   reset(); G.subs['tok-u2'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: UID } });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-u2' } }); ok(r.s === 403 && applies().length === 0 && G.acks.length === 0, 'V7 a plain user id as the tag is refused (owner, 11 Dec: the tag is a hash)');
   reset(); G.subs['tok-b'] = sub({ externalAccountIdentifiers: { obfuscatedExternalAccountId: TAG(OTHER) } });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-b' } }); ok(r.s === 403 && applies().length === 0 && G.acks.length === 0, 'V7 a purchase made for another account -> 403, nothing written or acknowledged');
   reset(); G.subs['tok-a'] = sub(); D.applyResult = 'token_other_account';
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 409 && G.acks.length === 0, 'V8 token bound to another account -> 409, not acknowledged');
-  reset(); D.applyResult = 'trial_ineligible'; G.subs['tok-tr'] = sub({}, { productId: 'vaulter_trial', offerPhase: { freeTrial: {} } });
+  reset(); D.applyResult = 'trial_ineligible'; G.subs['tok-tr'] = sub({}, { productId: 'vaulter_month_trial', offerPhase: { freeTrial: {} } });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-tr' } });
   ok(r.s === 403 && r.b.error === 'trial_used' && G.acks.length === 0, 'V8 a trial purchase on an account that has had a trial -> 403 trial_used, not acknowledged (Google refunds it)');
-  ok(applies()[0] && applies()[0].p_product === 'vaulter_trial' && applies()[0].p_tier === 'vaulter' && applies()[0].p_state === 'trial', 'V8 the trial product is sent as vaulter_trial, tier vaulter, state trial');
-  reset(); G.subs['tok-tr'] = sub({}, { productId: 'vaulter_trial', offerPhase: { freeTrial: {} } });
+  ok(applies()[0] && applies()[0].p_product === 'vaulter_month_trial' && applies()[0].p_tier === 'vaulter' && applies()[0].p_state === 'trial', 'V8 the trial product is sent as vaulter_month_trial, tier vaulter, state trial');
+  reset(); G.subs['tok-tr'] = sub({}, { productId: 'vaulter_month_trial', offerPhase: { freeTrial: {} } });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-tr' } }); ok(r.s === 200 && G.acks.length === 1, 'V8 an eligible trial purchase is applied and acknowledged');
   reset(); D.applyResult = 'conflict'; r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-a' } }); ok(r.s === 200 && r.b.result === 'conflict' && G.acks.length === 1, 'V8 a double subscription is applied, acknowledged and reported');
   reset(); G.subs['tok-p'] = sub({ subscriptionState: 'SUBSCRIPTION_STATE_PENDING' });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-p' } }); ok(r.s === 202 && applies().length === 0, 'V9 pending -> 202, nothing written');
-  reset(); G.subs['tok-u'] = sub({}, { productId: 'founder', offerDetails: { basePlanId: 'once' } });
+  reset(); G.subs['tok-u'] = sub({}, { productId: 'founder_once', offerDetails: { basePlanId: 'once' } });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-u' } }); ok(r.s === 422 && applies().length === 0 && G.acks.length === 0, 'V10 unknown product -> 422');
   reset(); G.subs['tok-t'] = sub({ testPurchase: {} });
   r = await V('POST', VU, { headers: AUTH, body: { purchaseToken: 'tok-t' } }); ok(r.s === 422 && r.b.error === 'test_purchase' && applies().length === 0, 'V11 a licence-test purchase is refused');

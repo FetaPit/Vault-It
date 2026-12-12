@@ -107,7 +107,7 @@ a = await acc(QR); ok(a.has_access && a.source === 'qr' && a.state === 'trial' &
 // play_apply(message_id, event_time, user, token, product, base_plan, tier, billing, state, period_end, grace_until)
 let n = 0;
 const pa = async (o) => { const r = await svc(`select public.play_apply($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) r`,
-  [o.msg || 'm' + (++n), o.at || new Date(Date.now() + n * 1000).toISOString(), o.user === undefined ? PL : o.user, o.token || 'tok-pl', o.product || 'vaulter', o.base || 'month', o.tier || 'vaulter', o.billing || 'month', o.state, o.end === undefined ? FUT : o.end, o.grace || null]);
+  [o.msg || 'm' + (++n), o.at || new Date(Date.now() + n * 1000).toISOString(), o.user === undefined ? PL : o.user, o.token || 'tok-pl', o.product || 'vaulter_month', o.base || 'month', o.tier || 'vaulter', o.billing || 'month', o.state, o.end === undefined ? FUT : o.end, o.grace || null]);
   return r.error ? 'ERR ' + r.error : r.rows[0].r; };
 // 3
 const cases = [['trial', FUT, true], ['active', FUT, true], ['grace', FUT, true], ['cancelled', FUT, true], ['on_hold', FUT, false], ['refunded', FUT, false], ['cancelled', PAST, false]];
@@ -163,19 +163,19 @@ await db.exec(`insert into auth.users(id, email) values ('${TR1}','tr1@example.c
 const elig = async (u) => { const r = await as('authenticated', 'select public.vi_trial_eligible() e', [], u); return r.error ? 'ERR ' + r.error : r.rows[0].e; };
 ok(await elig(TR1) === true && await elig(LED) === false && await elig(FRESH) === false, '8b vi_trial_eligible: true only with no ledger row (a QR trial or a Play trial counts)');
 const an2 = await as('anon', 'select public.vi_trial_eligible()'); ok(!!an2.error && /permission denied/i.test(an2.error), '8b anon cannot call vi_trial_eligible');
-ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_trial', state: 'trial' }) === 'applied' && (await q(`select source from public.trial_ledger where user_id = $1`, [TR1]))[0]?.source === 'play', '8b an eligible first trial is applied and the ledger set');
+ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_month_trial', state: 'trial' }) === 'applied' && (await q(`select source from public.trial_ledger where user_id = $1`, [TR1]))[0]?.source === 'play', '8b an eligible first trial is applied and the ledger set');
 ok(await elig(TR1) === false, '8b and the account is no longer eligible');
-ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_trial', state: 'trial' }) === 'applied', '8b the same purchase again (re-verify) is not refused');
-ok(await pa({ user: null, token: 'tok-tr1', product: 'vaulter_trial', state: 'active' }) === 'applied' && (await acc(TR1)).has_access === true, '8b the same purchase after the trial (renewal) is applied');
-ok(await pa({ user: TR1, token: 'tok-tr1b', product: 'pioneer_trial', tier: 'pioneer', state: 'trial' }) === 'trial_ineligible', '8b a second trial purchase on the same account is refused');
-ok(await pa({ user: LED, token: 'tok-led', product: 'vaulter_trial', state: 'trial' }) === 'trial_ineligible', '8b an account with a QR trial in the ledger is refused a Play trial');
+ok(await pa({ user: TR1, token: 'tok-tr1', product: 'vaulter_month_trial', state: 'trial' }) === 'applied', '8b the same purchase again (re-verify) is not refused');
+ok(await pa({ user: null, token: 'tok-tr1', product: 'vaulter_month_trial', state: 'active' }) === 'applied' && (await acc(TR1)).has_access === true, '8b the same purchase after the trial (renewal) is applied');
+ok(await pa({ user: TR1, token: 'tok-tr1b', product: 'pioneer_month_trial', tier: 'pioneer', state: 'trial' }) === 'trial_ineligible', '8b a second trial purchase on the same account is refused');
+ok(await pa({ user: LED, token: 'tok-led', product: 'vaulter_month_trial', state: 'trial' }) === 'trial_ineligible', '8b an account with a QR trial in the ledger is refused a Play trial');
 ok((await q(`select count(*)::int n from public.entitlements where provider_ref in ('tok-tr1b', 'tok-led')`))[0].n === 0 && (await acc(LED)).has_access === false, '8b a refused trial writes nothing and gives no access');
 ok((await q(`select result from public.play_events where result = 'trial_ineligible'`)).length === 2, '8b the refusals are recorded once each');
-ok(await pa({ user: TR1, token: 'tok-tr1c', product: 'pioneer_trial', tier: 'pioneer', state: 'active' }) === 'applied' && (await q(`select count(*)::int n from public.entitlements where provider_ref = 'tok-tr1c'`))[0].n === 1,
+ok(await pa({ user: TR1, token: 'tok-tr1c', product: 'pioneer_month_trial', tier: 'pioneer', state: 'active' }) === 'applied' && (await q(`select count(*)::int n from public.entitlements where provider_ref = 'tok-tr1c'`))[0].n === 1,
   '8b owner 11 Dec: an already-trialled account buying a trial product with no free-trial phase (a paying resubscriber) is accepted');
-ok(await pa({ user: LED, token: 'tok-led-paid', product: 'vaulter_trial', state: 'active' }) === 'applied', '8b the same for an account whose trial was a QR trial');
+ok(await pa({ user: LED, token: 'tok-led-paid', product: 'vaulter_month_trial', state: 'active' }) === 'applied', '8b the same for an account whose trial was a QR trial');
 ok(await pa({ user: LED, token: 'tok-led-plain', state: 'active' }) === 'applied' && (await acc(LED)).has_access === true, '8b the same account can still buy a plain product');
-ok(await pa({ user: TR2, token: 'tok-tr2', product: 'pioneer_trial', tier: 'pioneer', billing: 'year', state: 'active' }) === 'applied', '8b a trial product bought by an eligible account is applied');
+ok(await pa({ user: TR2, token: 'tok-tr2', product: 'pioneer_month_trial', tier: 'pioneer', billing: 'year', state: 'active' }) === 'applied', '8b a trial product bought by an eligible account is applied');
 // 9
 for (const role of ['anon', 'authenticated']) {
   for (const t of ['entitlements', 'play_events', 'trial_ledger']) {

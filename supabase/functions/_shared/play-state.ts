@@ -18,19 +18,23 @@ export type PlayMapped =
       testPurchase: boolean; acknowledged: boolean; accountId: string | null }
   | { ok: false; reason: 'bad_input' | 'pending' | 'unknown_state' | 'unknown_product' };
 
-// Our own product and base plan ids (not Google's): they must be created in Play Console exactly like this (package co.vaultit.app).
-// Prices are the web prices (owner, 11 Dec). No Founding Member on Play (owner, 11 Dec): there is deliberately no founder product.
-// Trial products (owner, 11 Dec 2026, replacing "no Google trial at launch"): vaulter_trial and pioneer_trial carry the free-trial offer and are
-// offered only to accounts that have never had a trial (play_apply refuses a free-trial phase for the rest, migration 022; the 30-day length
-// lives in Play Console only). The web purchase flow picks a product, not
-// an offer, so the trial lives on its own products; vaulter and pioneer have no trial. Same base plans and web prices.
-export const PLAY_PLANS: Record<string, Record<string, 'month' | 'year'>> = {
-  vaulter: { month: 'month', year: 'year' },
-  pioneer: { month: 'month', year: 'year' },
-  vaulter_trial: { month: 'month', year: 'year' },
-  pioneer_trial: { month: 'month', year: 'year' },
+// Our own product ids (not Google's): they must be created in Play Console exactly like this (package co.vaultit.app).
+// Owner, 12 Dec 2026: eight products with one base plan each; the product id alone decides the tier and the billing period (the Digital Goods
+// API buys by product id only), so the base plan id is recorded but decides nothing. Prices are the web prices (owner, 11 Dec). No Founding
+// Member on Play (owner, 11 Dec): there is deliberately no founder product.
+// Trial products (owner, 11 Dec 2026): the four _trial ids carry the 30-day free-trial offer (P30D, set in Play Console, never hard-coded) and
+// are offered only to accounts that have never had a trial; play_apply (migration 022) refuses a free-trial phase for the rest. The four plain
+// ids have no offer.
+export const PLAY_PLANS: Record<string, { tier: 'vaulter' | 'pioneer'; billing: 'month' | 'year' }> = {
+  vaulter_month:       { tier: 'vaulter', billing: 'month' },
+  vaulter_year:        { tier: 'vaulter', billing: 'year' },
+  pioneer_month:       { tier: 'pioneer', billing: 'month' },
+  pioneer_year:        { tier: 'pioneer', billing: 'year' },
+  vaulter_month_trial: { tier: 'vaulter', billing: 'month' },
+  vaulter_year_trial:  { tier: 'vaulter', billing: 'year' },
+  pioneer_month_trial: { tier: 'pioneer', billing: 'month' },
+  pioneer_year_trial:  { tier: 'pioneer', billing: 'year' },
 };
-const PLAY_TIER: Record<string, 'vaulter' | 'pioneer'> = { vaulter: 'vaulter', pioneer: 'pioneer', vaulter_trial: 'vaulter', pioneer_trial: 'pioneer' };
 
 // Real-time developer notification types (subscriptionNotification.notificationType). CONFIRMED 11 Dec 2026. 8 PRICE_CHANGE_CONFIRMED is deprecated.
 export const RTDN = {
@@ -84,8 +88,8 @@ export function mapPlaySubscription(sub: any, opts: { notificationType?: number;
   const productId = typeof li.productId === 'string' ? li.productId : '';       // CONFIRMED: lineItems[].productId
   const basePlanId = li.offerDetails && typeof li.offerDetails.basePlanId === 'string' ? li.offerDetails.basePlanId : '';   // CONFIRMED: offerDetails.basePlanId (present for all base plans and offers)
   const plan = Object.prototype.hasOwnProperty.call(PLAY_PLANS, productId) ? PLAY_PLANS[productId] : null;
-  const billing = plan && Object.prototype.hasOwnProperty.call(plan, basePlanId) ? plan[basePlanId] : null;
-  if (!billing) return { ok: false, reason: 'unknown_product' };
+  if (!plan) return { ok: false, reason: 'unknown_product' };
+  const billing = plan.billing;
 
   // A free-trial phase. CONFIRMED: lineItems[].offerPhase.freeTrial is an EMPTY object {} (a renewal shows offerPhase.basePrice {}), so the key
   // being present is the test. An offer id or tag alone is never read as a trial.
@@ -101,7 +105,7 @@ export function mapPlaySubscription(sub: any, opts: { notificationType?: number;
   const autoRenew = li.autoRenewingPlan && typeof li.autoRenewingPlan.autoRenewEnabled === 'boolean' ? li.autoRenewingPlan.autoRenewEnabled : null;   // CONFIRMED
 
   return {
-    ok: true, state, periodEnd: liEnd, graceUntil, tier: PLAY_TIER[productId], billing, productId, basePlanId, trial, trialProduct: /_trial$/.test(productId), autoRenew,
+    ok: true, state, periodEnd: liEnd, graceUntil, tier: plan.tier, billing, productId, basePlanId, trial, trialProduct: /_trial$/.test(productId), autoRenew,
     linkedPurchaseToken: typeof sub.linkedPurchaseToken === 'string' ? sub.linkedPurchaseToken : null,                 // CONFIRMED (top level; an out-of-app repurchase has none)
     testPurchase: !!sub.testPurchase,                                                                                  // CONFIRMED: TestPurchase, an empty object present only for a test purchase (null otherwise)
     acknowledged: sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',                                   // CONFIRMED (else ACKNOWLEDGEMENT_STATE_PENDING)
