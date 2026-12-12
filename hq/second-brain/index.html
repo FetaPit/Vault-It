@@ -1,0 +1,218 @@
+<title>Vault-It second brain</title>
+<meta name="claude:search" content="A searchable map of the Vault-It HQ memory: every decision, rule, lesson and finished queue item laid out on a timeline in topic lanes, with lines showing which rule replaced which. Type a question to light up the matching entries and read them ranked beside the map. Works like a metro map of what the company has decided, next to the agent HQ tower.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DM+Sans:wght@400;500;700&family=Share+Tech+Mono&display=swap">
+<style>
+/* VOICE work: a company's memory, read daily by the founder and agents
+   IDEA a metro map of decisions: topic lanes run left to right through time, rules are the gold stations
+   PICTURE the lane map, every entry a dot, replacement arcs from old rule to new, search lights the matches
+   COLOUR HQ night ground, teal decisions, gold rules, red lessons, grey session records; Daylight the HQ stone palette
+   TYPE Chakra Petch headings, DM Sans text, Share Tech Mono small labels (the brand rules the memory itself holds)
+   LAYOUT laptop: search across the top, map left 60%, answers panel right; phone: search, map, answers stacked */
+:root{--bg:#D3CCB4;--panel:#DAD8D0;--line:#AFC2BE;--text:#0B1F22;--muted:#3A5052;--teal:#185550;--gold:#7A5B0E;--red:#951919;--stage:#C9D3CE;--chip:#CDD3CE;--lane:rgba(11,31,34,.045);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080808;--panel:#080D14;--line:#15302F;--text:#E8E8E8;--muted:#9AA0A6;--teal:#44C0B9;--gold:#E8C56A;--red:#E05C5C;--stage:#06151A;--chip:#0A1A1C;--lane:rgba(68,192,185,.05);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#080808;--panel:#080D14;--line:#15302F;--text:#E8E8E8;--muted:#9AA0A6;--teal:#44C0B9;--gold:#E8C56A;--red:#E05C5C;--stage:#06151A;--chip:#0A1A1C;--lane:rgba(68,192,185,.05);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 "DM Sans","Helvetica Neue",Arial,sans-serif;padding-block:14px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip;margin:0}
+h1,h2{font-family:"Chakra Petch","DM Sans",sans-serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.05;letter-spacing:-.01em}
+h1 b{color:var(--teal)}
+h2{font-size:19px}
+a{color:var(--teal)}
+.mono{font-family:"Share Tech Mono",ui-monospace,Menlo,monospace}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.sub{color:var(--muted);font-size:14px;max-width:62ch;margin-top:4px}
+.hq{font:13px "Share Tech Mono",monospace;border:1px solid var(--line);border-radius:999px;padding:6px 14px;text-decoration:none;white-space:nowrap}
+form{display:flex;gap:8px;margin-bottom:10px}
+#q{flex:1;font:16px "DM Sans",sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#q:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+form button{font:600 15px "Chakra Petch",sans-serif;background:var(--teal);color:var(--bg);border:0;border-radius:12px;padding:0 18px;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:13px "Share Tech Mono",monospace;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:4px 11px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--text)}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.live{font:12px "Share Tech Mono",monospace;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.live button{font:12px "Share Tech Mono",monospace;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:2px 10px;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.on{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:14px;height:min(72vh,660px);min-height:420px;overflow:hidden}
+@media(max-width:860px){.stage{height:min(70vh,560px)}}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:"Share Tech Mono",monospace;fill:var(--muted);font-size:12px}
+svg .lab{fill:var(--text);font-size:12px}
+.pt{cursor:pointer}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;max-height:min(72vh,660px);overflow:auto}
+@media(max-width:860px){aside{max-height:none}}
+.kick{font:12px "Share Tech Mono",monospace;color:var(--teal);letter-spacing:.04em}
+.res{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.res button{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
+.res button[aria-current="true"]{border-color:var(--gold)}
+.meta{font:12px "Share Tech Mono",monospace;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:3px}
+.ty{font:12px "Share Tech Mono",monospace;border:1px solid currentColor;border-radius:999px;padding:0 7px}
+.ty.RULE{color:var(--gold)}.ty.DECISION{color:var(--teal)}.ty.LESSON{color:var(--red)}.ty.SESSION{color:var(--muted)}
+.old{opacity:.6;text-decoration:line-through}
+.card{background:var(--chip);border:1px solid var(--gold);border-radius:12px;padding:12px 14px;margin-top:10px}
+.card p{margin:6px 0 0}
+.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px 12px;margin:10px 0 0;font-size:13px}
+.card dt{font:12px "Share Tech Mono",monospace;color:var(--muted)}
+.card dd{margin:0;overflow-wrap:anywhere}
+.card button{font:12px "Share Tech Mono",monospace;border:1px solid var(--line);background:transparent;color:var(--teal);border-radius:999px;padding:2px 10px;cursor:pointer;margin:8px 6px 0 0}
+.empty{color:var(--muted);font-size:14px;margin-top:10px}
+footer{color:var(--muted);font-size:13px;margin-top:14px;max-width:86ch}
+.note{font-size:13px;color:var(--muted);margin:8px 0 0}
+</style>
+
+<header>
+  <div>
+    <h1>Vault<b>-It</b> second brain</h1>
+    <div class="sub">What we decided, the rules, what we learned and every finished queue item, on one map. Search it like you would ask a colleague.</div>
+  </div>
+  <a class="hq" href="https://claude.ai/artifact/Azf5VY22x6vcELno3N1k7f">Agent HQ &rarr;</a>
+</header>
+
+<form id="f" role="search">
+  <input id="q" type="search" autocomplete="off" placeholder="What did we decide about… (try: figures font, Android billing, release)" aria-label="Search the second brain">
+  <button type="submit">Search</button>
+</form>
+
+<div class="bar">
+  <div class="chips" id="chips"></div>
+  <div class="live" id="live" aria-live="polite">Loading</div>
+</div>
+
+<section class="main">
+  <div class="stage" id="stage" aria-label="Map of entries: topic lanes from top to bottom, time from left to right. Select a dot to read it."><svg id="map"></svg></div>
+  <aside id="panel" aria-live="polite"></aside>
+</section>
+
+<footer>Read from <span class="mono">docs/DECISIONS.md</span> and the Done lines of <span class="mono">docs/QUEUE.md</span> on <span class="mono">brand-rollout</span>, the same files and ranking as <span class="mono">node tools/memory.mjs ask</span>. Live through your GitHub connector when this page is open in Claude, otherwise the snapshot published with the page. A rule counts as a rule only when its type is RULE and the owner decided it; everything else here is information, not instruction. Replaced entries are hidden unless you switch them on.</footer>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s||'').replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g,'').replace(/[\u0000-\u001f\u007f\u2028\u2029]/g,' ').replace(/[<>]/g,'').replace(/\s+/g,' ').trim();
+const cut=(s,n)=>s.length>n?s.slice(0,n-1).trimEnd()+'…':s;
+
+// ---------- parsing (same rules as tools/memory.mjs) ----------
+async function sha6(s){try{const b=await crypto.subtle.digest('SHA-1',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,6)}catch(e){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return (h>>>0).toString(16).padStart(6,'0').slice(0,6)}}
+const RM={RULE:6,DECISION:12,FACT:3,SUMMARY:12};
+const addM=(d,m)=>{const [y,mo,da]=d.split('-').map(Number);return new Date(Date.UTC(y,mo-1+m,da)).toISOString().slice(0,10)};
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+const iso=(d,m,y)=>`${y}-${String(MON[m.slice(0,3).toLowerCase()]).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+async function parseDecisions(t){const out=[];for(const line of t.split(/\r?\n/)){if(!/^\d{4}-\d{2}-\d{2}\s*\|/.test(line))continue;const f=line.split('|').map(x=>x.trim());const [date,type,body,by='',src='',aff='']=f;const kv={};for(const p of f.slice(6).join('|').split(';')){const i=p.indexOf('=');if(i>0)kv[p.slice(0,i).trim()]=p.slice(i+1).trim()}
+ out.push({id:kv.id||'D-'+date.replace(/-/g,'')+'-'+await sha6(date+'|'+body.trim()),date,type:(type||'').toUpperCase(),status:kv.status||'current',text:cut(clean(body),400),by:cut(clean(by),40),source:cut(clean(src),120),affects:cut(clean(aff),120),tags:aff.split(',').map(x=>clean(x).toLowerCase()).filter(Boolean),prov:kv.prov||(/owner/i.test(by)?'owner-said':'agent-proposed'),conf:kv.conf||'medium',origin:'decisions',supersedes:(kv.supersedes||'').split(',').map(x=>clean(x)).filter(Boolean),reviewBy:kv.review_by||''})}return out}
+async function parseQueue(t){const out=[];let on=false,hd='';for(const line of t.split(/\r?\n/)){const h=line.match(/^## (.*)/);if(h){on=/^Done/i.test(h[1]);const d=h[1].match(/(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* (\d{4})/i);hd=d?iso(d[1],d[2],d[3]):'';continue}
+ if(!on||!line.startsWith('- [x] '))continue;const body=line.slice(6).trim();const d=body.match(/(\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* (\d{4})/i);const date=hd||(d?iso(d[1],d[2],d[3]):'');if(!date)continue;const pre=body.match(/^\(([^)]*)\)/);const tags=pre?pre[1].split(',').map(x=>clean(x).toLowerCase()).filter(x=>x&&!/^(cloud|laptop|phone)$/.test(x)):[];
+ out.push({id:'Q-'+date.replace(/-/g,'')+'-'+await sha6(date+'|'+body),date,type:'SESSION',status:'current',text:cut(clean(body),400),by:/\(owner\b|owner,/.test(body)?'owner':'session',source:'docs/QUEUE.md',affects:tags.join(', '),tags,prov:'imported',conf:'medium',origin:'queue',supersedes:[],reviewBy:''})}return out}
+function resolve(E){const today=new Date().toLocaleDateString('en-CA');const by=new Map(E.map(e=>[e.id,e]));
+ for(const e of E){if(!e.reviewBy&&e.origin==='decisions'&&RM[e.type])e.reviewBy=addM(e.date,RM[e.type]);e.replacedBy=[]}
+ for(const e of E)for(const s of e.supersedes){const t=by.get(s);if(t&&t.status!=='retired'){t.status='superseded';t.replacedBy.push(e.id)}}
+ for(const e of E)e.due=e.status==='current'&&!!e.reviewBy&&e.reviewBy<today;return E}
+
+// ---------- search (BM25 with the tool's synonyms and weights) ----------
+const STOP=new Set('a an and are as at be by did do does for from has have how i in is it its of on or our should so that the their them this to us was we were what when where which who why will with you your about any can'.split(' '));
+const SYN={font:['type','typeface','fonts'],typeface:['font'],figure:['numbers','digits','figures'],number:['figures','digits'],price:['plan','plans','pricing','stripe'],pricing:['price','plans'],plan:['plans','pricing'],billing:['stripe','subscribe','payments','play'],release:['releases','deploy','live'],deploy:['release','live'],model:['models','opus','sonnet','haiku'],house:['builder'],android:['play','google'],privacy:['private','controller'],logo:['wordmark'],wordmark:['logo'],trial:['30-day'],tester:['testers','feedback'],deck:['decks','pitch']};
+const stem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>3&&w.endsWith('s')&&!w.endsWith('ss')?w.slice(0,-1):w;
+const toks=s=>(s.toLowerCase().normalize('NFKD').match(/[a-z0-9]+/g)||[]).filter(w=>!STOP.has(w)).map(stem);
+const TW={RULE:1.35,DECISION:1.25,REVERSED:1.1,LESSON:1,FACT:1,SUMMARY:.9,SESSION:.6},PW={'owner-said':1.1,'agent-proposed':1,imported:.95,'untrusted-derived':.5},CW={high:1.05,medium:1,low:.7};
+function search(E,q){const ex=new Map();for(const t of toks(q)){ex.set(t,1);for(const s of SYN[t]||[])for(const st of toks(s))if(!ex.has(st))ex.set(st,.5)}
+ if(!ex.size)return[];const docs=E.map(e=>({e,t:e._t||(e._t=toks(`${e.text} ${e.affects} ${e.tags.join(' ')} ${e.type}`))}));const N=docs.length,avg=docs.reduce((s,d)=>s+d.t.length,0)/N||1;const df=new Map();
+ for(const d of docs)for(const t of new Set(d.t))if(ex.has(t))df.set(t,(df.get(t)||0)+1);const out=[];
+ for(const d of docs){const tf=new Map();for(const t of d.t)if(ex.has(t))tf.set(t,(tf.get(t)||0)+1);let s=0;for(const[t,f]of tf){const idf=Math.log(1+(N-df.get(t)+.5)/(df.get(t)+.5));s+=ex.get(t)*idf*(f*2.2)/(f+1.2*(.25+.75*d.t.length/avg))}
+  if(s>0)out.push({e:d.e,s:s*(TW[d.e.type]||1)*(PW[d.e.prov]||1)*(CW[d.e.conf]||1)})}
+ return out.sort((a,b)=>b.s-a.s||(b.e.date>a.e.date?1:-1))}
+
+// ---------- lanes ----------
+const LANES=[
+ ['brand','Brand and type',/brand|font|type\b|typeface|logo|wordmark|tagline|deck|colour|chakra|syne|vault-form/i],
+ ['money','Plans and billing',/plan|stripe|price|trial|billing|android|play|subscri|founder|lifetime|pay/i],
+ ['house','House builder and 3D',/house|3d|engine|webgl|hb3d|brick|model pack|glb/i],
+ ['trust','Privacy, legal, security',/privacy|legal|security|iso|controller|gdpr|fca|consent|xss|secret/i],
+ ['ship','Builds and releases',/release|build|test|\bci\b|merge|deploy|v0\.\d|qc|cloudflare|worker/i],
+ ['hq','HQ, agents and memory',/agent|hq|session|queue|model policy|opus|sonnet|haiku|memory|decision|venture/i],
+ ['other','Everything else',/./]];
+const laneOf=e=>{const named=LANES.slice(0,-1),t=(e.affects+' '+e.tags.join(' ')).trim(),s=t+' '+e.text.slice(0,240);return ((t&&named.find(l=>l[2].test(t)))||named.find(l=>l[2].test(s))||LANES[LANES.length-1])[0]};
+const COL={RULE:'--gold',DECISION:'--teal',LESSON:'--red',REVERSED:'--teal',FACT:'--teal',SUMMARY:'--muted',SESSION:'--muted'};
+const TYPES=[['RULE','Rules'],['DECISION','Decisions'],['LESSON','Lessons'],['SESSION','Finished work']];
+
+// ---------- state ----------
+let ALL=[],SHOW={RULE:1,DECISION:1,LESSON:1,SESSION:1,old:0},Q='',HITS=null,SEL=null,SRC='snapshot',SRCAT='';
+const visible=e=>(SHOW[e.type]??1)&&(SHOW.old||e.status==='current');
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return ((h>>>0)%1000)/1000};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function chips(){document.getElementById('chips').innerHTML=TYPES.map(([k,l])=>{const n=ALL.filter(e=>e.type===k&&e.status==='current').length;return`<button class="chip" data-k="${k}" aria-pressed="${!!SHOW[k]}"><i style="background:var(${COL[k]})"></i>${l} ${n}</button>`}).join('')+`<button class="chip" data-k="old" aria-pressed="${!!SHOW.old}">Replaced ${ALL.filter(e=>e.status!=='current').length}</button>`}
+document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;SHOW[b.dataset.k]=SHOW[b.dataset.k]?0:1;chips();draw();panel()};
+
+// ---------- map ----------
+const svg=document.getElementById('map'),stage=document.getElementById('stage');
+function draw(){const W=stage.clientWidth,H=stage.clientHeight;if(!W||!ALL.length)return;
+ const narrow=W<520,L=narrow?92:150,R=16,T=14,B=30,lh=(H-T-B)/LANES.length;
+ const ds=ALL.map(e=>Date.parse(e.date)).filter(x=>!isNaN(x));const t0=Math.min(...ds)-3*864e5,t1=Math.max(Date.now(),Math.max(...ds))+3*864e5;
+ const X=d=>L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R),Y=(e)=>{const i=LANES.findIndex(l=>l[0]===e._lane);return T+i*lh+lh*(.18+.64*hash(e.id))};
+ const hit=HITS?new Set(HITS.map(h=>h.e.id)):null;let s='';
+ LANES.forEach((l,i)=>{s+=`<rect x="0" y="${T+i*lh}" width="${W}" height="${lh}" fill="${i%2?'transparent':'var(--lane)'}"/><text class="lab" x="10" y="${T+i*lh+16}">${esc(narrow?l[1].split(/[ ,]/)[0]:l[1])}</text>`});
+ // month ticks
+ const d0=new Date(t0);for(let m=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+1,1));m.getTime()<t1;m.setUTCMonth(m.getUTCMonth()+1)){const x=L+(m.getTime()-t0)/(t1-t0)*(W-L-R);s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${x+4}" y="${H-10}">${m.toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</text>`}
+ const tx=L+(Date.now()-t0)/(t1-t0)*(W-L-R);s+=`<line x1="${tx}" x2="${tx}" y1="${T}" y2="${H-B}" stroke="var(--teal)" stroke-opacity=".5"/><text x="${tx-4}" y="${T+12}" text-anchor="end" style="fill:var(--teal)">today</text>`;
+ const V=ALL.filter(visible),by=new Map(ALL.map(e=>[e.id,e]));
+ // replacement arcs
+ for(const e of V)for(const id of e.supersedes){const o=by.get(id);if(!o)continue;const x1=X(o.date),y1=Y(o),x2=X(e.date),y2=Y(e),mx=(x1+x2)/2,my=Math.min(y1,y2)-Math.max(18,Math.abs(x2-x1)*.25);
+  s+=`<path d="M${x1},${y1} Q${mx},${my} ${x2},${y2}" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="${SHOW.old?'0':'4 3'}" opacity="${hit&&!hit.has(e.id)?.15:.85}"/>`}
+ const order=['SESSION','LESSON','DECISION','FACT','REVERSED','RULE'];
+ for(const e of V.slice().sort((a,b)=>order.indexOf(a.type)-order.indexOf(b.type))){const x=X(e.date),y=Y(e),c=`var(${COL[e.type]||'--muted'})`,dim=hit&&!hit.has(e.id),old=e.status!=='current';
+  const r=e.type==='SESSION'?3:e.type==='RULE'?7:5.5,op=dim?.12:e.type==='SESSION'?.75:1;
+  const shape=e.type==='RULE'?`<path d="M${x},${y-r} L${x+r},${y} L${x},${y+r} L${x-r},${y}Z" fill="${old?'none':c}" stroke="${c}" stroke-width="1.6"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${old?'none':c}" stroke="${c}" stroke-width="${old?1.4:0}"/>`;
+  s+=`<g class="pt" data-id="${esc(e.id)}" opacity="${op}" tabindex="-1">${SEL===e.id?`<circle cx="${x}" cy="${y}" r="${r+6}" fill="none" stroke="var(--text)" stroke-width="1.5"/>`:''}<circle cx="${x}" cy="${y}" r="${Math.max(r+4,9)}" fill="transparent"/>${shape}<title>${esc(e.type+' '+e.date+': '+cut(e.text,120))}</title></g>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s}
+svg.addEventListener('click',e=>{const g=e.target.closest('.pt');if(g){SEL=g.dataset.id;draw();panel();if(innerWidth<860)document.getElementById('panel').scrollIntoView({behavior:'smooth',block:'start'})}});
+const ro=new ResizeObserver(draw);ro.observe(stage);
+
+// ---------- panel ----------
+const tyLabel={RULE:'rule',DECISION:'decision',LESSON:'lesson',SESSION:'finished work',FACT:'fact',SUMMARY:'summary',REVERSED:'reversed'};
+const item=e=>`<li><button data-id="${esc(e.id)}" aria-current="${SEL===e.id}"><div class="meta"><span class="ty ${esc(e.type)}">${esc(tyLabel[e.type]||e.type)}</span><span>${esc(e.date)}</span>${e.status!=='current'?'<span>replaced</span>':''}${e.due?'<span style="color:var(--gold)">review due</span>':''}</div><span class="${e.status!=='current'?'old':''}">${esc(cut(e.text,180))}</span></button></li>`;
+function card(e){const by=new Map(ALL.map(x=>[x.id,x]));const link=id=>by.has(id)?`<button data-id="${esc(id)}">${esc(id)}</button>`:esc(id);
+ return`<div class="card"><div class="meta"><span class="ty ${esc(e.type)}">${esc(tyLabel[e.type]||e.type)}</span><span>${esc(e.date)}</span><span>${esc(e.status)}</span></div><p class="${e.status!=='current'?'old':''}">${esc(e.text)}</p>
+ ${e.status!=='current'&&e.replacedBy.length?`<p class="note">Replaced by ${e.replacedBy.map(link).join(' ')}</p>`:''}
+ <dl><dt>Decided by</dt><dd>${esc(e.by)}</dd><dt>Source</dt><dd>${esc(e.source)}</dd>${e.affects?`<dt>Affects</dt><dd>${esc(e.affects)}</dd>`:''}<dt>How it got in</dt><dd>${esc(e.prov)}, ${esc(e.conf)} confidence</dd>${e.reviewBy?`<dt>Review by</dt><dd>${esc(e.reviewBy)}${e.due?' (due)':''}</dd>`:''}${e.supersedes.length?`<dt>Replaces</dt><dd>${e.supersedes.map(link).join(' ')}</dd>`:''}<dt>Id</dt><dd class="mono">${esc(e.id)}</dd></dl>
+ ${e.type==='RULE'&&!/owner/i.test(e.by)?'<p class="note">Not a rule: no owner named.</p>':''}<button data-close="1">Close</button></div>`}
+function panel(){const p=document.getElementById('panel');const sel=ALL.find(e=>e.id===SEL);let h='';
+ if(sel)h+=card(sel);
+ if(HITS){const v=HITS.filter(x=>visible(x.e));const hid=HITS.length-v.length;
+  h+=`<h2 style="margin-top:${sel?14:0}px">${v.length?`${v.length} match${v.length===1?'':'es'} for “${esc(cut(Q,50))}”`:`Nothing found for “${esc(cut(Q,50))}”`}</h2>${hid?`<p class="note">${hid} more hidden by the filters above.</p>`:''}${v.length?'':'<p class="empty">Try other words, or switch on finished work and replaced entries.</p>'}<ul class="res">${v.slice(0,25).map(x=>item(x.e)).join('')}</ul>`}
+ else{const now=ALL.filter(e=>e.status==='current'&&(e.type==='RULE'||e.type==='DECISION'||e.type==='LESSON')).sort((a,b)=>b.date.localeCompare(a.date));
+  h+=`<div class="kick" style="margin-top:${sel?14:0}px">What we believe now</div><h2>${now.filter(e=>e.type==='RULE').length} rules, ${now.filter(e=>e.type==='DECISION').length} decisions, ${now.filter(e=>e.type==='LESSON').length} lessons</h2><ul class="res">${now.map(item).join('')}</ul>`}
+ p.innerHTML=h}
+document.getElementById('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.close){SEL=null}else if(b.dataset.id){SEL=b.dataset.id;const t=ALL.find(x=>x.id===SEL);if(t&&!visible(t)){if(t.status!=='current')SHOW.old=1;SHOW[t.type]=1;chips()}}draw();panel()});
+function run(){Q=document.getElementById('q').value.trim();HITS=Q?search(ALL,Q):null;SEL=null;draw();panel()}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();run()});
+let tm;document.getElementById('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(run,220)});
+
+// ---------- data: snapshot first, then live through the GitHub connector ----------
+function setAll(E,src,at){ALL=E;ALL.forEach(e=>{e._lane=laneOf(e);e.replacedBy=e.replacedBy||[]});SRC=src;SRCAT=at;chips();if(Q)HITS=search(ALL,Q);draw();panel();liveLine()}
+const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<2?'just now':m<90?m+' min ago':m<2880?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+let mcp=null,unw=[],files={dec:null,que:null},liveAt=0,liveErr='';
+function liveLine(){const L=document.getElementById('live');const n=ALL.length;
+ L.innerHTML=SRC==='live'?`<span class="dot on"></span>Live from brand-rollout, ${n} entries, read ${esc(ago(liveAt))}`:`<span class="dot"></span>Snapshot of ${esc(SRCAT)}, ${n} entries${liveErr?'. '+esc(liveErr):''}`;
+ if(mcp){const b=document.createElement('button');b.textContent='Refresh';b.onclick=refresh;L.appendChild(b)}}
+function txt(r){for(const b of(r&&r.content)||[]){if(b&&b.resource&&typeof b.resource.text==='string')return b.resource.text;if(b&&typeof b.text==='string'&&/^\d{4}-|^#|\n/.test(b.text))return b.text}const p=r&&r.payload;return typeof p==='string'?p:null}
+async function onFile(k,r){const t=txt(r);if(!t)return;files[k]=t;if(r.cache&&r.cache.storedAt)liveAt=Math.max(liveAt,r.cache.storedAt);else liveAt=Date.now();
+ if(!files.dec)return;const dec=await parseDecisions(files.dec);if(dec.length<5){liveErr='Live file could not be read';liveLine();return}
+ let que=files.que?await parseQueue(files.que):null;const snapQ=ALL.filter(e=>e.origin==='queue');if(!que||que.length<snapQ.length*.8)que=snapQ.map(e=>({...e,status:'current'}));
+ liveErr='';setAll(resolve(dec.concat(que)),'live','')}
+function onErr(e){const c=e&&e.code;liveErr=c==='needs_reauth'||c==='server_not_connected'?'Connect GitHub in Claude for live data':'Live data unavailable'+(c?' ('+c+')':'');liveLine()}
+const REF='refs/heads/brand-rollout',ARGS=p=>({owner:'FetaPit',repo:'Vault-It',path:p,ref:REF});
+function watch(){if(!mcp)return;unw.forEach(u=>{try{u()}catch(e){}});unw=[];
+ for(const[k,p]of[['dec','docs/DECISIONS.md'],['que','docs/QUEUE.md']]){try{unw.push(mcp.watchTool('GitHub','get_file_contents',ARGS(p),ev=>ev.type==='data'?onFile(k,ev.result):onErr(ev.error),{refetchInterval:300000,cache:{staleTime:120000}}))}catch(e){onErr(e)}}}
+function refresh(){if(!mcp)return;Promise.all(['docs/DECISIONS.md','docs/QUEUE.md'].map(p=>Promise.resolve(mcp.invalidate('GitHub','get_file_contents',ARGS(p))).catch(()=>{}))).then(watch)}
+
+fetch('data.json').then(r=>r.json()).then(d=>{const E=(d.entries||[]).map(e=>({...e,text:clean(e.text),by:clean(e.by),source:clean(e.source),affects:clean(e.affects),tags:(e.tags||[]).map(clean),supersedes:(e.supersedes||[]).map(clean)}));
+ const ex=d.exported?new Date(d.exported+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'publish';
+ if(SRC!=='live')setAll(resolve(E),'snapshot',ex)}).catch(()=>{document.getElementById('live').textContent='Snapshot could not be loaded';});
+try{Promise.resolve(window.claude&&window.claude.use?window.claude.use('mcp'):null).catch(()=>null).then(m=>{mcp=m;if(m)watch();liveLine()})}catch(e){}
+const h0=location.hash.slice(1);if(/^q-[\w-]+$/.test(h0)){document.getElementById('q').value=h0.slice(2).replace(/-/g,' ');Q=document.getElementById('q').value}
+}
+</script>
