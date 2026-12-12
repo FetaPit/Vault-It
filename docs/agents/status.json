@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-12T09:00:00Z",
+  "updated": "2026-12-12T10:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -104,10 +104,10 @@
       "kind": "session",
       "name": "HQ memory design",
       "floor": "ops",
-      "state": "working",
-      "task": "Building memory stage 1: Node tool over the files, tests, supersede line",
+      "state": "done",
+      "task": "Memory stage 1 built on hq/memory-design (51897ac), tests pass; waiting for merge go",
       "branch": "hq/memory-design",
-      "updated": "2026-12-12T09:00:00Z"
+      "updated": "2026-12-12T10:00:00Z"
     }
   ]
 }
