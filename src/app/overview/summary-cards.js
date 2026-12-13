@@ -85,3 +85,38 @@ function renderSummaryCards(){
   renderFIREroadmap();
 }
 
+
+
+// ── PROMISE VIEW (v0.99, behind viFlag('pv'), default off) ──────────────────────────────
+// Overview as the promise: the house with the keys date, one next step and one net worth figure; the rest sits behind More.
+// Read only: the date comes from jrnyKeysDate() as it is (its calculation is not touched here) and is always labelled an estimate.
+function ovPromiseOn(){try{return typeof viFlag==='function'&&viFlag('pv');}catch(e){return false;}}
+function ovPromiseRender(){
+  var on=ovPromiseOn();
+  document.body.classList.toggle('vi-pv',on);
+  if(!on){document.body.classList.remove('vi-pv-more');return;}
+  var g=function(id){return document.getElementById(id);};
+  try{
+    jrnyLoadState();
+    var st=jrnyCalcStage(),kd=jrnyKeysDate(),d=g('ov-pv-date'),sub=g('ov-pv-sub'),est=g('ov-pv-est');
+    if(st>=6){d.textContent='You own it. Outright.';est.hidden=true;sub.textContent='';}
+    else if(kd&&jrnyIncome()>0){d.textContent='Keys in hand: '+jrnyFmtDate(kd);est.hidden=false;
+      var m=(kd.getFullYear()-new Date().getFullYear())*12+(kd.getMonth()-new Date().getMonth());sub.textContent=jrnyFmtMonths(m)+' from today';}
+    else{d.textContent='Add your income and spending to see your date';est.hidden=true;sub.textContent='';}
+    var tgt=jrnyDepositTarget(),pc=tgt>0?Math.max(0,Math.min(1,jrnyHouseSaved()/tgt)):0,f=g('ov-pv-fill');
+    if(f){var h=80*pc;f.setAttribute('y',88-h);f.setAttribute('height',h);}   // fills from the floor as the saved deposit grows (display only)
+  }catch(e){}
+  var ns=g('fire-next-step'),nx=g('ov-pv-next');if(ns&&nx)nx.innerHTML=ns.innerHTML;
+  var nw=g('kpi-nw'),pn=g('ov-pv-nw');if(nw&&pn){pn.textContent=nw.textContent;pn.style.color=nw.style.color;}
+  // KPI labels: plain words, nothing repeated (Assets, Debt, Liabilities; "all holdings" dropped)
+  [['.ov-kpi-as','Assets'],['.ov-kpi-db','Debt'],['.ov-kpi-li','Liabilities']].forEach(function(x){var l=document.querySelector(x[0]+' .ov-kpi-lbl');
+    if(!l)return;var n=l.lastChild;if(n&&n.nodeType===3)n.nodeValue=x[1];else l.appendChild(document.createTextNode(x[1]));});
+  var as=document.querySelector('.ov-kpi-as .ov-kpi-sub');if(as){as.textContent='';as.hidden=true;}
+}
+function ovPromiseSet(open){
+  document.body.classList.toggle('vi-pv-more',!!open);
+  var b=document.getElementById('ov-pv-more');if(b){b.setAttribute('aria-expanded',String(!!open));b.textContent=open?'Less':'More';}
+  if(open)setTimeout(function(){try{drawChart();renderFIREroadmap();}catch(e){}},30);   // the graph and roadmap draw once they are on screen
+}
+function ovPromiseMore(){ovPromiseSet(!document.body.classList.contains('vi-pv-more'));}
+function ovPromiseWorking(){ovPromiseSet(true);var k=document.querySelector('.ov-kpis');if(k)try{k.scrollIntoView({block:'start',behavior:'auto'});}catch(e){}}
