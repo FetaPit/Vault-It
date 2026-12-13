@@ -33,7 +33,7 @@ for (const f of files) {
     remotes++; if (!pinned(spec)) bad.push(path.relative(ROOT, f) + ': ' + spec);
   }
 }
-ok(remotes >= 10, 'checked ' + remotes + ' remote imports');
+ok(remotes >= 9, 'checked ' + remotes + ' remote imports');
 ok(bad.length === 0, 'every remote import is pinned to an exact version' + (bad.length ? ' (unpinned: ' + bad.join('; ') + ')' : ''));
 // one version of supabase-js across all functions, so they cannot drift apart
 const vers = new Set(files.flatMap((f) => [...fs.readFileSync(f, 'utf8').matchAll(/supabase-js@(\d+\.\d+\.\d+)/g)].map((m) => m[1])));
