@@ -114,10 +114,10 @@
       "kind": "session",
       "name": "Keys Date milestones",
       "floor": "eng",
-      "state": "working",
-      "task": "Keys Date as three milestones: deposit ready, mortgage ready, keys",
+      "state": "waiting",
+      "task": "Keys Date milestones built (a03b4ba2, QC PASS). Merge v099/keys-date-milestones into brand-rollout after a phone look?",
       "branch": "v099/keys-date-milestones",
-      "updated": "2026-12-13T12:00:00Z"
+      "updated": "2026-12-13T09:30:00Z"
     }
   ]
 }
