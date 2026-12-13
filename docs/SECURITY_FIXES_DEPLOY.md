@@ -1,10 +1,10 @@
 # Security fixes from the AI security review: what to deploy (needs the owner's yes)
 
-Branch `sec/help-ask-pin` (off `release/pioneer-v2`). Nothing here is deployed, applied or merged. Nothing needs a migration or a new secret.
+Branch `sec/ai-security-rules` (brand-rollout merged in, with the two fixes from `sec/help-ask-pin` cherry-picked; the old branch is superseded). On this line there is no `trial-reminders` function, so nine functions are pinned. If `release/pioneer-v2` has it, its pin comes with the release merge. Nothing here is deployed, applied or merged. Nothing needs a migration or a new secret.
 
 ## What changed
 1. **help-ask holds the guide itself.** The browser used to send the help guide (up to 24 KB) and it went into the system prompt, so a signed-in user could rewrite the prompt. Now the guide comes only from `supabase/functions/help-ask/guide.ts` (generated from the FAQ list by `node tools/build_help_guide.js`). The question and history are quoted as data inside `<tester_question>` and `<earlier_turns>` in one user turn; angle brackets are removed so they cannot close a tag; the browser can no longer send an "assistant" turn. Kept: sign-in check, 40 a day, 400 characters, amounts stripped, `[[unsure]]`, the `[[show:id]]` whitelist. The app stops sending `guide`; an older app that still sends it is ignored, not rejected. The app already escapes the answer before applying bold, now covered by a test.
-2. **Pinned imports.** Every function imported `https://esm.sh/@supabase/supabase-js@2` (floating). All ten now use `@2.119.2`. I could not see what production resolves `@2` to (esm.sh is blocked from this session), so I chose 2.119.2, the newest 2.x release at least two weeks old (published 19 Nov 2026; 2.120.0 is from 30 Nov). A test fails on any unpinned import.
+2. **Pinned imports.** Every function imported `https://esm.sh/@supabase/supabase-js@2` (floating). All nine here use `@2.119.2`. I could not see what production resolves `@2` to (esm.sh is blocked from this session), so I chose 2.119.2, the newest 2.x release at least two weeks old (published 19 Nov 2026; 2.120.0 is from 30 Nov). A test fails on any unpinned import.
 
 ## Order (each step needs the owner's yes)
 Function first, then the app, so the new app never meets the old function (the old one would answer 400 and the app would fall back to its FAQ list, not break).
@@ -12,13 +12,12 @@ Function first, then the app, so the new app never meets the old function (the o
 Where: Git Bash, folder `~/Projects/Vault-It`, one command per line. Supabase project ref `legpubblzgknxdtvsant`.
 
 ```
-git fetch origin sec/help-ask-pin
-git checkout sec/help-ask-pin
+git fetch origin sec/ai-security-rules
+git checkout sec/ai-security-rules
 supabase link --project-ref legpubblzgknxdtvsant
 supabase functions deploy help-ask --no-verify-jwt
 supabase functions deploy tester-feedback --no-verify-jwt
 supabase functions deploy feedback-digest --no-verify-jwt
-supabase functions deploy trial-reminders --no-verify-jwt
 supabase functions deploy stripe-webhook --no-verify-jwt
 ```
 
