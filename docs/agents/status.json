@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-12T14:00:00Z",
+  "updated": "2026-12-13T09:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -118,6 +118,17 @@
       "task": "Keys Date milestones built (a03b4ba2, QC PASS). Merge v099/keys-date-milestones into brand-rollout after a phone look?",
       "branch": "v099/keys-date-milestones",
       "updated": "2026-12-13T09:30:00Z"
+    },
+    {
+      "id": "session-sec-merge",
+      "kind": "session",
+      "name": "Security merge prep",
+      "floor": "eng",
+      "agent": "fin",
+      "state": "working",
+      "task": "Fix failing check on sec/ai-security-rules, prepare it and sec/help-ask-pin for merge",
+      "branch": "sec/ai-security-rules",
+      "updated": "2026-12-13T09:00:00Z"
     }
   ]
 }
