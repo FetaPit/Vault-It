@@ -108,6 +108,16 @@
       "task": "Second brain page live and linked from Agent HQ. Merge hq/memory-view into brand-rollout?",
       "branch": "hq/memory-view",
       "updated": "2026-12-12T14:00:00Z"
+    },
+    {
+      "id": "session-keys-date",
+      "kind": "session",
+      "name": "Keys Date milestones",
+      "floor": "eng",
+      "state": "working",
+      "task": "Keys Date as three milestones: deposit ready, mortgage ready, keys",
+      "branch": "v099/keys-date-milestones",
+      "updated": "2026-12-13T12:00:00Z"
     }
   ]
 }
