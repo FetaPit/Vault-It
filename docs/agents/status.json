@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-13T09:00:00Z",
+  "updated": "2026-12-13T11:25:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -125,10 +125,10 @@
       "name": "Security merge prep",
       "floor": "eng",
       "agent": "fin",
-      "state": "working",
-      "task": "Fix failing check on sec/ai-security-rules, prepare it and sec/help-ask-pin for merge",
+      "state": "done",
+      "task": "sec/ai-security-rules ready to merge, CI green; deploy needs the owner",
       "branch": "sec/ai-security-rules",
-      "updated": "2026-12-13T09:00:00Z"
+      "updated": "2026-12-13T11:25:00Z"
     }
   ]
 }
