@@ -3,7 +3,7 @@
 // ═══════════════════════════════════════════════════════════════
 var HB3DAPP = { viewer: null, key: '', models: {}, order: [], want: null, lastP: null, lastMode: null, idle: {} };
 // Feature flags: ?<name>=new turns one on for this visit (?<name>=old turns it off), localStorage 'vi-flag-<name>' = '1' keeps it on.
-var VI_FLAG_DEFAULT = { nw: true };   // nw: 3D net worth on. The house builder has no flag: the brand build is the only one (owner, 31 Oct / 1 Nov 2026)
+var VI_FLAG_DEFAULT = { nw: true, pv: false };   // pv: the Promise view on Overview (v0.99): off until the owner says   // nw: 3D net worth on. The house builder has no flag: the brand build is the only one (owner, 31 Oct / 1 Nov 2026)
 function viFlag(name) {
   // ?x=new (or Settings) puts this device on the new view; ?x=old puts it on the classic one. Without either, the default above applies.
   try { var q = new URLSearchParams(location.search).get(name);

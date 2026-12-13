@@ -21,7 +21,7 @@ function wrapTabs(){
     var w=function(){var nt=fn==='showTab'?arguments[0]:(arguments[0]+'/'+arguments[1]),t=Date.now(),ms=t-TAB_T0;var r=o.apply(this,arguments);if(nt&&nt!==TAB){if(TAB==='overview'&&ms>60000)try{viFbMoment('nw3d')}catch(e){}TAB=String(nt).slice(0,40);TAB_T0=t;rec('tab',null,ms)}return r};
     w._fb=true;window[fn]=w;try{if(fn==='showTab')showTab=w;else showSubtab=w}catch(e){}});
   /* features: named actions, no values */
-  ['addExpense','addIncome','saveDebt','addOtherAsset','addLiability','addCrypto','addCashAccount','exportData','viToggleTheme','i3dPick','wiLinkSave','hbOpenMortgageEntry'].forEach(function(fn){var o=window[fn];if(typeof o!=='function'||o._fb)return;
+  ['addExpense','addIncome','saveDebt','addOtherAsset','addLiability','addCrypto','addCashAccount','exportData','viToggleTheme','i3dPick','wiLinkSave','hbOpenMortgageEntry','ovPromiseMore','ovPromiseWorking'].forEach(function(fn){var o=window[fn];if(typeof o!=='function'||o._fb)return;
     var w=function(){var r=o.apply(this,arguments);try{rec('feature',fn);
       if(fn==='addExpense'&&typeof ovState!=='undefined'&&(ovState.expenses||[]).length>=3)viFbMoment('budget');
       if(fn==='saveDebt'&&typeof debtState!=='undefined'&&(debtState.debts||[]).length>=1)viFbMoment('debt');
@@ -35,7 +35,7 @@ window.addEventListener('error',function(e){var m=String(e&&e.message||'error').
 window.addEventListener('unhandledrejection',function(e){var m=String(e&&e.reason&&(e.reason.message||e.reason)||'rejection').replace(/\d+/g,'#').slice(0,200);ERRS.push({t:now(),msg:m,src:'promise'});if(ERRS.length>20)ERRS.shift();rec('error',m)});
 function context(){
   var q=function(id){var e=document.getElementById(id);return e?e.className:''};
-  var flags={};try{flags.nw=typeof viFlag==='function'?!!viFlag('nw'):null}catch(e){}
+  var flags={};try{flags.nw=typeof viFlag==='function'?!!viFlag('nw'):null;flags.pv=typeof viFlag==='function'?!!viFlag('pv'):null}catch(e){}
   return {build:document.lastModified,host:location.host,tab:TAB,viewport:innerWidth+'x'+innerHeight,dpr:window.devicePixelRatio||1,touch:'ontouchstart' in window,
     theme:document.documentElement.dataset.theme||'dark',flags:flags,standalone:!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches),online:navigator.onLine,
     sync:(function(){try{return JSON.parse(localStorage.getItem('vi_dirty')||'[]').length?'waiting':'ok'}catch(e){return '?'}})(),

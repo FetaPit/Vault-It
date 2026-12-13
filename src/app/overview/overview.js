@@ -168,6 +168,8 @@ function updateKPIs() {
   el('kpi-debt').style.color    = (cfTotalIn()+bizMonthly-cfTotalOut())>=0?'var(--blue)':'var(--re)';
   el('kpi-debt-sub').textContent = 'monthly surplus';
 
+  try{ovPromiseRender();}catch(e){}
+
   // Update milestone dots + checkmarks
   for (var i = 0; i < 5; i++) {
     var target = ovState.milestones[i] || 0;

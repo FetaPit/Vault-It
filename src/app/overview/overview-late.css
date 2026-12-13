@@ -255,3 +255,27 @@ body.vi-pop-open{overflow:hidden}
 .wc-sub{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.78rem,var(--vi-fs-3));color:var(--t1,var(--t2));margin:0 0 6px}
 @media (prefers-reduced-motion:no-preference){.wc[data-rarity=legendary]{animation:vc-foil 9s linear infinite alternate}}
 body.reduced-motion .wc[data-rarity=legendary]{animation:none}
+/* ── Promise view (v0.99, viFlag('pv'), default off): body.vi-pv puts the promise on top and the rest behind More ── */
+#ov-promise{display:none}
+body.vi-pv #ov-promise{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px;margin:0 0 16px;background:var(--c1);border:1px solid rgb(var(--brass-rgb) / .35);border-radius:10px}
+body.vi-pv:not(.vi-pv-more) #ov-page>:not(#ov-promise):not(#vi-devcard):not(#ov-qr-trial){display:none!important}
+.ov-pv-house{width:132px;max-width:38%;height:auto;flex:0 0 auto}
+.ov-pv-hs{fill:none;stroke:var(--brass);stroke-width:2.5;stroke-linejoin:round}
+.ov-pv-hf{fill:rgb(var(--teal-rgb) / .55)}
+.ov-pv-hd{fill:var(--c1);stroke:var(--brass);stroke-width:2}
+.ov-pv-body{flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ov-pv-date{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:clamp(1.15rem,4.6vw,1.6rem);color:var(--tx);line-height:1.2}
+.ov-pv-est{align-self:flex-start;font-family:'Share Tech Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--brass);border:1px solid rgb(var(--brass-rgb) / .45);padding:1px 8px;border-radius:99px}
+.ov-pv-est[hidden]{display:none}
+.ov-pv-sub{font-family:'DM Sans',sans-serif;font-size:max(.8rem,10.5px);color:var(--t2)}
+.ov-pv-next{font-family:'DM Sans',sans-serif;font-size:max(.85rem,10.5px);color:var(--t2);line-height:1.5}
+.ov-pv-next b{font-family:'Chakra Petch',sans-serif;color:var(--tx);margin-right:4px}
+.ov-pv-next span{font-family:'Share Tech Mono',monospace;color:var(--brass);white-space:nowrap}
+.ov-pv-nwrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ov-pv-nwl{font-family:'Share Tech Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.ov-pv-nw{font-family:"Chakra Petch Figures","Chakra Petch",sans-serif;font-weight:700;font-size:1.75rem;color:var(--teal)}
+.ov-pv-link,.ov-pv-more{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.8rem,10.5px);cursor:pointer;min-height:44px;padding:0 14px;background:none;color:var(--teal);border:1px solid rgb(var(--teal-rgb) / .45);border-radius:6px}
+.ov-pv-link{border:0;padding:0 4px;text-decoration:underline}
+.ov-pv-more{align-self:flex-start}
+.ov-pv-link:focus-visible,.ov-pv-more:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (max-width:520px){body.vi-pv #ov-promise{flex-wrap:nowrap;gap:12px;padding:14px}.ov-pv-house{width:84px;max-width:30%}.ov-pv-body{flex:1 1 0}}
