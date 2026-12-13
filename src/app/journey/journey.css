@@ -107,4 +107,26 @@
 /* LISA banner */
 .jrny-lisa-banner{background:rgb(var(--green-rgb) / .07);border:1px solid rgb(var(--green-rgb) / .2);border-radius:6px;padding:8px 12px;margin-top:8px;font-family:'DM Sans',sans-serif;font-size:max(.58rem,var(--vi-fs-2));color:var(--gr);line-height:1.5}
 .jrny-lisa-banner b{color:var(--go)}
+
+/* Road to your keys card (House builder, v0.99) */
+.hbk-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hbk-step{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:10px 12px;border:1px solid rgb(var(--ink-rgb) / .08);border-left:3px solid var(--teal);border-radius:6px;background:rgb(var(--ink-rgb) / .02)}
+.hbk-step.hbk-keys{border-left-color:var(--gold)}
+.hbk-step.hbk-none{border-left-color:rgb(var(--ink-rgb) / .2)}
+.hbk-name{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.8rem,var(--vi-fs-3));color:var(--text)}
+.hbk-date{font-family:var(--font-fig);font-weight:700;font-size:18px;color:var(--teal);text-align:right;white-space:nowrap}
+.hbk-keys .hbk-date{color:var(--gold)}
+.hbk-none .hbk-date{font-family:'DM Sans',sans-serif;font-weight:500;font-size:max(.72rem,var(--vi-fs-2));color:var(--t2)}
+.hbk-sub{grid-column:1 / -1;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t2);overflow-wrap:anywhere}
+.hbk-borrow{font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t2);margin-top:12px}
+.hbk-in{margin-top:12px}
+.hbk-in summary{cursor:pointer;font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.7rem,var(--vi-fs-2));color:var(--teal);min-height:32px;display:flex;align-items:center}
+#hb-keys .hbk-in .price-edit-row{max-width:640px}
+#hb-keys .hbk-in .price-edit-row label{min-width:11.5em}
+.hbk-sel{flex:1;width:100%;min-width:0;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:7px 10px}
+.hbk-sel option{color:#111;background:#fff}
+.price-iw .sym.hbk-unit{border-right:none;border-left:1px solid rgb(var(--ink-rgb) / .08);font-size:max(.6rem,var(--vi-fs-2))}
+.hbk-note{font-family:'DM Sans',sans-serif;font-size:max(.62rem,var(--vi-fs-2));color:var(--t2);margin:10px 0 0}
+.hbk-fca{margin-top:4px}
+@media(max-width:420px){#hb-keys .hbk-in .price-edit-row{flex-wrap:wrap}#hb-keys .hbk-in .price-edit-row label{min-width:100%}}
 </style>

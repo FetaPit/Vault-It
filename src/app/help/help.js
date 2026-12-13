@@ -238,7 +238,7 @@ var call=function(fn){try{return typeof window[fn]==='function'?window[fn]():und
 function snap(){var o={};
   o.nw=call('computeNetWorth');o.debt=call('jrnyTotalDebt');o.debtCount=(typeof debtState!=='undefined'&&debtState.debts)?debtState.debts.filter(function(d){return +d.balance>0}).length:0;
   o.income=call('jrnyIncome');o.expenses=call('jrnyExpenses');o.surplus=call('jrnySurplus');o.saved=call('jrnyHouseSaved');o.target=call('jrnyHouseTarget');o.depTarget=call('jrnyDepositTarget');o.hbTarget=call('depositTarget');try{o.hbPct=+state.depositPct||null}catch(e){o.hbPct=null}
-  o.depMonths=call('jrnyDepositMonths');o.debtMonths=call('jrnyDebtFreeMonths');o.efMonths=call('jrnyEFMonths');o.keys=call('jrnyKeysDate');o.maxMort=call('jrnyMaxMortgage');o.rag=call('jrnyMortgageReadiness');o.cash=call('jrnyTotalCash');
+  o.depMonths=call('jrnyDepositMonths');o.debtMonths=call('jrnyDebtFreeMonths');o.efMonths=call('jrnyEFMonths');o.keys=call('jrnyKeysDate');o.ms=call('jrnyMilestones');o.maxMort=call('jrnyMaxMortgage');o.basis=call('jrnyBorrowBasis');o.rag=call('jrnyMortgageReadiness');o.cash=call('jrnyTotalCash');
   var lv=document.getElementById('ach-level-name');o.level=lv?lv.textContent.trim():'';
   o.demo=!!(document.getElementById('demo-chip')&&visible(document.getElementById('demo-chip')));
   try{var u=JSON.parse(LS('vi_user')||'null');o.name=u&&u.name&&!u.demo?String(u.name).split(/\s+/)[0]:''}catch(e){}
@@ -250,8 +250,11 @@ var INTENTS=[
     return 'Your net worth is <b>'+money(o.nw)+'</b>. '+(o.nw<0?'You are in the red for now. Every debt payment moves this up.':o.nw>0?'You are out of the red. Nice work.':'Add what you own and owe to see the full picture.')}},
   {re:/when .*(keys|own|buy|get a (house|home))|keys date|(how long|when) .*(until|till|before) .*(house|home|keys)/,show:'house',fn:function(o){
     if(!o.surplus)return 'I cannot work out a keys date yet because there is no monthly surplus. Add your income and spending in the Budget and I can.';
-    if(!o.keys)return null;
-    return 'At your current pace you could get your keys around <b>'+mdate(o.keys)+'</b>. That allows '+(o.debtMonths?months(o.debtMonths)+' to clear your debts, ':'')+(o.depMonths?months(o.depMonths)+' to save your deposit ':'your deposit is saved ')+'and about three months to buy. It is an estimate from what you have entered.'}},
+    var ms=o.ms,est=' Estimate from what you entered. Not a mortgage offer; lenders decide.';if(!ms||ms.owned)return null;
+    var dep=ms.deposit.date?(ms.deposit.months===0?'now':mdate(ms.deposit.date)):'';
+    var why={'credit-unknown':'set your credit health','credit':'your credit health needs to be good or excellent','income':'add your income','debt':'your debts need to clear at this pace','deposit':'you need a monthly surplus','affordability':'the rough borrowing figure is too low for this price'};
+    if(!o.keys)return (dep?'Your deposit, stamp duty and fees could be ready <b>'+(ms.deposit.months===0?'now':'around '+dep)+'</b>. ':'')+'I cannot estimate a keys date yet: '+(why[ms.mortgage.reason]||'add more of your numbers')+'. You can do that in the Road to your keys card in House builder.'+est;
+    return 'Your estimated keys date is around <b>'+mdate(o.keys)+'</b>. That is when you could be mortgage ready ('+(ms.mortgage.months===0?'now':mdate(ms.mortgage.date))+') or deposit ready ('+dep+'), whichever is later, plus a '+ms.keys.window+' month buying window. The buying window is an assumption you can change in House builder.'+est}},
   {re:/debt[- ]?free|clear (my )?debts?|pay(ing)? off (my )?debts?/,show:'debt',fn:function(o){
     if(!o.debt)return 'You have no debts listed, so you are debt free in Vault-It. If that is not right, add them in Debt tracker.';
     if(o.debtMonths===null)return 'With '+money(o.debt)+' owed and nothing spare after minimum payments, I cannot work out a debt-free date yet. Check your income, spending and minimum payments.';
@@ -266,7 +269,7 @@ var INTENTS=[
     return 'Each month you bring in <b>'+money(o.income)+'</b> and spend <b>'+money(o.expenses)+'</b>, leaving <b>'+money(o.surplus)+'</b>. '+(o.surplus>0?'That surplus is what powers your debt and deposit dates.':'Finding even a small surplus is the first step.')}},
   {re:/mortgage|how much can i borrow|can i (get|afford)/,show:'house',fn:function(o){if(!o.income)return 'Add your income in the Budget first and I can give a rough idea of what you might borrow.';
     var g=0,t=0;if(o.rag)for(var k in o.rag){t++;if(o.rag[k]==='green')g++}
-    return 'A rough guide is 4.5 times your yearly income, about <b>'+money(o.maxMort)+'</b>. You meet '+g+' of '+t+' mortgage-ready checks (deposit, debt to income, affordability, credit, no consumer debt). A regulated mortgage adviser can tell you what lenders would really offer.'}},
+    return (o.basis==='gross'?'A rough guide is 4.5 times your gross yearly pay, about <b>'+money(o.maxMort)+'</b>. ':'Using 4.5 times your take-home pay over a year gives about <b>'+money(o.maxMort)+'</b>. Lenders use gross pay, so add yours in House builder for a closer figure. ')+'You meet '+g+' of '+t+' mortgage-ready checks (deposit, debt to income, affordability, credit, no consumer debt). Not a mortgage offer; lenders decide. A regulated mortgage adviser can tell you what lenders would really offer.'}},
   {re:/emergency fund|rainy day|buffer/,show:'assets',fn:function(o){if(!o.expenses)return null;
     return 'You have <b>'+money(o.cash)+'</b> in cash. '+(o.efMonths===0?'Your £1,000 starter emergency fund is in place.':o.efMonths?'You could reach a £1,000 starter emergency fund in about '+months(o.efMonths)+', from what is left after minimum debt payments. Your keys date counts this.':'Add a monthly surplus to see when you will reach a £1,000 starter emergency fund.')}},
   {re:/my (level|xp)|what level|how much xp/,show:null,fn:function(o){return o.level?'You are at level <b>'+esc(o.level)+'</b>. Keep logging to level up.':null}}

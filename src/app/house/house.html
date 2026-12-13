@@ -126,6 +126,23 @@
         </div>
         <div class="hb-plan-note" id="hb-plan-brick" style="margin-top:14px"></div>
       </div>
+      <!-- Road to your keys: deposit ready, mortgage ready, keys (v0.99, investor feedback: a deposit-ready date is not a homeownership date) -->
+      <div class="card hbk" id="hb-keys">
+        <div class="card-lbl">Road to your keys</div>
+        <ol class="hbk-steps" id="hbk-steps" aria-live="polite"></ol>
+        <div class="hbk-borrow" id="hbk-borrow"></div>
+        <details class="hbk-in" id="hbk-in">
+          <summary>Your details for these dates</summary>
+          <div class="price-edit-row"><label for="hbk-gross">Gross yearly pay</label><div class="price-iw"><span class="sym">£</span><input type="number" id="hbk-gross" min="0" step="1000" placeholder="before tax, e.g. 38000" onchange="jrnySetKeysInput('grossAnnualIncome',this.value)"></div></div>
+          <div class="price-edit-row"><label for="hbk-region">Where you are buying</label><div class="price-iw"><select id="hbk-region" class="hbk-sel" onchange="jrnySetKeysInput('region',this.value)"><option value="eng">England</option><option value="ni">Northern Ireland</option><option value="sco">Scotland</option><option value="wal">Wales</option></select></div></div>
+          <div class="price-edit-row"><label for="hbk-ftb">First-time buyer</label><div class="price-iw"><select id="hbk-ftb" class="hbk-sel" onchange="jrnySetKeysInput('firstTimeBuyer',this.value)"><option value="yes">Yes</option><option value="no">No</option></select></div></div>
+          <div class="price-edit-row"><label for="hbk-credit">Credit health</label><div class="price-iw"><select id="hbk-credit" class="hbk-sel" onchange="jrnySetKeysInput('creditHealth',this.value)"><option value="unknown">Not sure yet</option><option value="poor">Poor</option><option value="fair">Fair</option><option value="good">Good</option><option value="excellent">Excellent</option></select></div></div>
+          <div class="price-edit-row"><label for="hbk-window">Buying window</label><div class="price-iw"><input type="number" id="hbk-window" min="0" max="36" step="1" onchange="jrnySetKeysInput('buyingWindowMonths',this.value)"><span class="sym hbk-unit">months</span></div></div>
+          <div class="hbk-note">The buying window is an assumption: time to find a home, get an offer and complete. Change it to suit you.</div>
+        </details>
+        <p class="hbk-note">Estimate from what you entered. Not a mortgage offer; lenders decide.</p>
+        <p class="hbk-note hbk-fca">Not regulated by the FCA. Not financial advice.</p>
+      </div>
       <div class="card hb-ready" id="hb-ready" style="display:none" aria-labelledby="hb-ready-title" role="region">
         <div class="card-lbl" id="hb-ready-title">Mortgage ready check</div>
         <p class="hb-ready-intro">Your deposit and loan to value in one place, with an example of what lenders commonly offer, so you have a clearer picture before you speak to a broker.</p>

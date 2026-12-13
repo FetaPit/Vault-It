@@ -92,6 +92,8 @@ node tests/test_bank_logos.js         # Bank and platform logos: cash accounts g
 node tests/test_feedback_capture.js    # Feedback picture with the real html2canvas on every tab, button always tappable, 3D sleeps behind the sheet, words send without a picture (needs html2canvas via H2C_FILE or node_modules)
 node tests/test_feedback_client.js     # Tester feedback in the app: button, sheet, picture with figures hidden, context without figures, activity log and its Settings switch, moment prompts, privacy notice
 node tests/test_help_centre.js       # Help centre: ? in the header, tour once after the welcome and Pete's note with a skip, Settings replay, FAQs, chat from FAQs and own numbers, help-ask and unanswered questions filed
+node tests/test_keys_milestones.js   # v0.99 Keys Date as three milestones: golden deposit ready (deposit + hbStampDuty + fees), mortgage ready (five checks; credit unknown = no date), keys (+ buying window); additive profile fields, old saves load (node only)
+node tests/test_keys_card.js         # v0.99 Road to your keys card on House builder: three steps, estimate and FCA lines, inputs save additively, buying window moves keys, no sideways scroll at 390/1100
 node tests/test_help_server.js       # help-ask (Haiku, guide only, amounts stripped, limits, unsure) and tester-feedback e-mailing each unanswered help question
 node tests/test_crypto_live.js         # Round 3: crypto prices fetched by themselves (CoinGecko mocked), tokens held, price source and age, bigger icons, last price kept on failure
 node tests/test_i3d_live.js           # Round 3: desktop, hover a model tile to orbit it by click and drag (one live view), click opens the viewer; touch keeps the picture
