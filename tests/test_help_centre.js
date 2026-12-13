@@ -98,7 +98,7 @@ const seed = (o) => {
     const ask = async (q) => { await p.fill('#vh-q', q); await p.press('#vh-q', 'Enter'); await p.waitForTimeout(450); return p.evaluate(() => [...document.querySelectorAll('#vh-log .vh-msg.bot')].pop().innerText.replace(/\s+/g, ' ')); };
     let a = await ask('how much do I owe?');
     ok(/£3(,000|\.0k)/.test(a) && /1 debt/.test(a) && sent.ask.length === 0, T + 'own numbers answered on the device: ' + a.slice(0, 80));
-    a = await ask('when could I get my keys?'); ok(/keys around/.test(a) && sent.ask.length === 0, T + 'keys date from their numbers');
+    a = await ask('when could I get my keys?'); ok(/ready (now|around)/.test(a) && /cannot estimate a keys date yet: set your credit health/.test(a) && !/keys date is around/.test(a) && /Not a mortgage offer; lenders decide/.test(a) && sent.ask.length === 0, T + 'keys: deposit ready dated, no keys date while credit is unknown (v0.99 milestones): ' + a.slice(0, 90));
     // the deposit answer and FAQ match the House builder tab (depositTarget(), state.depositPct), not the roadmap's own figure
     const hb = await p.evaluate(() => ({ tgt: gbpFmt(depositTarget()), pct: state.depositPct }));
     a = await ask('how much of my deposit have I saved?');

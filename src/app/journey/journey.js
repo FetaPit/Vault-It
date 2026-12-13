@@ -2,6 +2,7 @@
 // JOURNEY MAP — STATE, CALCULATORS, RENDERERS
 // ═══════════════════════════════════════════════════════════════
 
+// <<JRNY_CALC (pure calculators; tests/test_keys_milestones.js runs this block in Node)
 var JRNY_KEY = 'pos_journey';
 
 var journeyState = {
@@ -11,7 +12,11 @@ var journeyState = {
     interestRateEst: 4.5,
     depositTargetPct: 10,
     creditHealth: 'unknown',
-    efMonths: 3
+    efMonths: 3,
+    grossAnnualIncome: 0,     // added v0.99 (additive): gross yearly pay before tax, 0 = not entered
+    region: 'eng',            // eng | ni | sco | wal, for stamp duty (hbStampDuty)
+    firstTimeBuyer: true,
+    buyingWindowMonths: 3     // assumption: months from mortgage ready to keys
   },
   onboarded: false,
   stageOverride: null,
@@ -27,8 +32,9 @@ function jrnyLoadState() {
     var s = localStorage.getItem(JRNY_KEY);
     if (s) {
       var p = JSON.parse(s);
+      var defaults = Object.assign({}, journeyState.profile);   // keep defaults for fields older saves do not have
       journeyState = Object.assign(journeyState, p);
-      if (p.profile) journeyState.profile = Object.assign(journeyState.profile, p.profile);
+      if (p.profile) journeyState.profile = Object.assign(defaults, p.profile);
     }
   } catch(e) {}
 }
@@ -83,8 +89,13 @@ function jrnyCalcDTI() {
   return annual > 0 ? totalDebt / annual : 0;
 }
 
+// Rough borrowing: lenders multiply GROSS yearly pay (about 4.5x). Without gross pay we fall back to take-home x 12,
+// which understates it, and say so (jrnyBorrowBasis).
+function jrnyGrossIncome() { return Math.max(0, +journeyState.profile.grossAnnualIncome || 0); }
+function jrnyBorrowBasis() { return jrnyGrossIncome() > 0 ? 'gross' : 'takehome'; }
 function jrnyMaxMortgage() {
-  return jrnyIncome() * 12 * 4.5;
+  var g = jrnyGrossIncome();
+  return g > 0 ? g * 4.5 : jrnyIncome() * 12 * 4.5;
 }
 
 function jrnyCalcStage() {
@@ -154,17 +165,72 @@ function jrnyDepositMonths() {
   return Math.ceil(gap / eff);
 }
 
-function jrnyKeysDate() {
-  if (jrnyCalcStage() >= 5) return null;
-  var cursor = new Date();
-  var dm = jrnyDebtFreeMonths() || 0;
+// ── KEYS DATE AS THREE MILESTONES (v0.99; investor feedback: a deposit-ready date is not a homeownership date) ──
+var JRNY_BUY_FEES = 2100;   // conveyancing about £1,500 + survey about £600 (the same figures as the Buy stage)
+var JRNY_REGIONS = { eng: 'England', ni: 'Northern Ireland', sco: 'Scotland', wal: 'Wales' };
+function jrnyRegion() { var r = journeyState.profile.region; return JRNY_REGIONS[r] ? r : 'eng'; }
+function jrnyIsFTB() { return journeyState.profile.firstTimeBuyer !== false; }
+function jrnyBuyWindow() { var w = Math.round(+journeyState.profile.buyingWindowMonths); return w >= 0 && w <= 36 ? w : 3; }
+// One stamp duty source: the house builder's engine (hbStampDuty, house/mortgage.js).
+function jrnyStampDuty(price) {
+  if (price === undefined) price = jrnyHouseTarget();
+  return typeof hbStampDuty === 'function' ? hbStampDuty(jrnyRegion(), price, jrnyIsFTB() ? 'ftb' : 'standard') : 0;
+}
+// The deposit the House builder shows (its own %), so the card and the bricks agree; Journey's own % only as a fallback.
+function jrnyMsDeposit() { return typeof depositTarget === 'function' ? depositTarget() : jrnyDepositTarget(); }
+function jrnyCashTarget() { return jrnyMsDeposit() + jrnyStampDuty() + JRNY_BUY_FEES; }
+function jrnyAddMonths(now, m) { return new Date(now.getFullYear(), now.getMonth() + m, 1); }
+
+// Deposit ready: cash for deposit + stamp duty + fees. Mortgage ready: the first month all five readiness checks would pass
+// (deposit, debt to income, affordability, credit, no consumer debt). Keys: the later of the two plus the buying window,
+// an assumption the person can edit. Saving towards the house starts once debts are cleared and the emergency fund is met,
+// as before. Credit unknown, poor or fair gives no mortgage-ready date (we cannot project a credit score).
+function jrnyMilestones(now) {
+  now = now || new Date();
+  var out = { owned: false, deposit: { months: null, date: null }, mortgage: { months: null, date: null, reason: null }, keys: { months: null, date: null, window: jrnyBuyWindow() }, basis: jrnyBorrowBasis() };
+  if (jrnyCalcStage() >= 5) { out.owned = true; return out; }
+  var price = jrnyHouseTarget(), dep = jrnyMsDeposit(), stamp = jrnyStampDuty(price);
+  var saved0 = jrnyHouseSaved(), target = dep + stamp + JRNY_BUY_FEES;
+  out.deposit.deposit = dep; out.deposit.stamp = stamp; out.deposit.fees = JRNY_BUY_FEES; out.deposit.target = target; out.deposit.saved = saved0;
+  var dm = jrnyDebtFreeMonths();
   var em = jrnyEFMonths() || 0;
-  var dp = jrnyDepositMonths() || 0;
-  cursor.setMonth(cursor.getMonth() + dm);
-  cursor.setMonth(cursor.getMonth() + Math.max(0, em - dm));
-  cursor.setMonth(cursor.getMonth() + dp);
-  cursor.setMonth(cursor.getMonth() + 3);
-  return cursor;
+  var surplus = jrnySurplus();
+  var hasLISA = (alState.cashAccounts||[]).some(function(c){ return (c.type||'').toUpperCase() === 'LISA'; });
+  var eff = surplus > 0 ? surplus + (hasLISA ? 83 : 0) : 0;
+  var start = dm === null ? null : Math.max(dm, em);
+  // months until saved reaches an amount (0 if already there, null if it never will)
+  function reach(amount) {
+    if (saved0 >= amount) return 0;
+    if (start === null || eff <= 0) return null;
+    return start + Math.ceil((amount - saved0) / eff);
+  }
+  var dr = reach(target);
+  if (dr !== null) { out.deposit.months = dr; out.deposit.date = jrnyAddMonths(now, dr); }
+
+  var credit = journeyState.profile.creditHealth;
+  var maxM = jrnyMaxMortgage();
+  var reason = null, mr = null;
+  if (!(credit === 'good' || credit === 'excellent')) reason = (!credit || credit === 'unknown') ? 'credit-unknown' : 'credit';
+  else if (jrnyIncome() <= 0 && jrnyGrossIncome() <= 0) reason = 'income';
+  else if (dm === null) reason = 'debt';
+  else {
+    var mDep = reach(dep), mAff = reach(price - maxM);
+    if (mDep === null) reason = 'deposit';
+    else if (mAff === null) reason = 'affordability';
+    else mr = Math.max(dm, mDep, mAff);   // debt-free also clears the debt-to-income check
+  }
+  out.mortgage.reason = reason;
+  if (mr !== null) { out.mortgage.months = mr; out.mortgage.date = jrnyAddMonths(now, mr); }
+  if (mr !== null && dr !== null) {
+    out.keys.months = Math.max(mr, dr) + out.keys.window;
+    out.keys.date = jrnyAddMonths(now, out.keys.months);
+  }
+  return out;
+}
+
+// The estimated keys date (null when it cannot be estimated). Kept for help.js and the Overview.
+function jrnyKeysDate(now) {
+  return jrnyMilestones(now).keys.date;
 }
 
 function jrnyMortgageReadiness() {
@@ -197,6 +263,7 @@ function jrnyFmtDate(d) {
   var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   return months[d.getMonth()] + ' ' + d.getFullYear();
 }
+// JRNY_CALC>>
 
 // ── RENDER ENGINE ─────────────────────────────────────────────
 
@@ -234,7 +301,7 @@ function renderJourney() {
       hdrKeys.textContent = 'You own it. Outright.';
       hdrKeys.style.color = 'var(--gold)';
     } else if (keysDate) {
-      hdrKeys.textContent = 'Keys in hand: ' + jrnyFmtDate(keysDate);
+      hdrKeys.textContent = 'Keys (estimate): ' + jrnyFmtDate(keysDate);
       var months = (keysDate.getFullYear() - new Date().getFullYear()) * 12 + (keysDate.getMonth() - new Date().getMonth());
       if (hdrSub) hdrSub.textContent = jrnyFmtMonths(months) + ' from today';
     } else {
@@ -266,6 +333,61 @@ function renderJourney() {
   calcEls.forEach(function(el) { el.style.filter = ''; el.style.userSelect = ''; el.style.pointerEvents = ''; });
   var g = document.getElementById('jrny-pro-gate');
   if (g) g.remove();
+  jrnyRenderKeysCard();
+}
+
+// ── ROAD TO YOUR KEYS card (House builder) ────────────────────
+function jrnyRenderKeysCard(now) {
+  var el = document.getElementById('hb-keys');
+  if (!el) return;
+  try { jrnyLoadState(); } catch(e) {}
+  var bought = typeof state !== 'undefined' && state && state.houseMode === 'purchased';
+  var M = jrnyMilestones(now);
+  el.hidden = bought || M.owned;
+  if (el.hidden) return;
+  var P = journeyState.profile, D = M.deposit;
+  var gbp = typeof gbpFull === 'function' ? gbpFull : gbpFmt;   // whole pounds, as the house plan shows them
+  var when = function(m, d) { return m === 0 ? 'Now' : jrnyFmtDate(d); };
+  var noDeposit = jrnySurplus() <= 0 ? 'Add income and spending' : 'Debts do not clear at this pace';
+  var why = { 'credit-unknown': 'Set your credit health', credit: 'Credit needs to be good', income: 'Add your income', debt: 'Debts do not clear at this pace', deposit: 'Add a monthly surplus', affordability: 'Borrowing too low for this price' };
+  var step = function(cls, name, date, sub) {
+    return '<li class="hbk-step ' + cls + (date ? '' : ' hbk-none') + '"><span class="hbk-name">' + name + '</span><span class="hbk-date">' + (date || '') + '</span><span class="hbk-sub">' + sub + '</span></li>';
+  };
+  var s1 = step('', 'Deposit ready', D.date ? when(D.months, D.date) : '',
+    (D.date ? '' : noDeposit + '. ') + gbp(D.target) + ': deposit ' + gbp(D.deposit) + ' + stamp duty ' + gbp(D.stamp) + ' + fees ' + gbp(D.fees));
+  var s2 = step('', 'Mortgage ready', M.mortgage.date ? when(M.mortgage.months, M.mortgage.date) : '',
+    (M.mortgage.date ? '' : why[M.mortgage.reason] + '. ') + 'When all five checks pass: deposit, debt to income, affordability, credit, no consumer debt.');
+  var s3 = step('hbk-keys', 'Keys (estimate)', M.keys.date ? jrnyFmtDate(M.keys.date) : '',
+    (M.keys.date ? '' : 'Needs ' + (M.mortgage.date ? 'deposit ready' : 'mortgage ready') + ' first. ') + 'Plus a ' + M.keys.window + ' month buying window (an assumption).');
+  var steps = document.getElementById('hbk-steps');
+  if (steps) steps.innerHTML = s1 + s2 + s3;
+  var b = document.getElementById('hbk-borrow');
+  if (b) b.textContent = 'Rough borrowing: ' + gbp(jrnyMaxMortgage()) + (M.basis === 'gross' ? ' (4.5 x gross yearly pay)' : ' (4.5 x take-home x 12; lenders use gross pay, so add it for a closer figure)');
+  var set = function(id, v) { var i = document.getElementById(id); if (i && document.activeElement !== i) i.value = v; };
+  set('hbk-gross', +P.grossAnnualIncome > 0 ? P.grossAnnualIncome : '');
+  set('hbk-region', jrnyRegion());
+  set('hbk-ftb', jrnyIsFTB() ? 'yes' : 'no');
+  set('hbk-credit', P.creditHealth || 'unknown');
+  set('hbk-window', jrnyBuyWindow());
+  var det = document.getElementById('hbk-in');
+  if (det && !det.dataset.init) { det.dataset.init = '1'; if (!M.mortgage.date) det.open = true; }
+}
+
+function jrnySetKeysInput(key, v) {
+  if (typeof viBlockEdit === 'function' && viBlockEdit()) { jrnyRenderKeysCard(); return; }
+  try { jrnyLoadState(); } catch(e) {}
+  var P = journeyState.profile;
+  if (key === 'grossAnnualIncome') { v = parseFloat(v); P.grossAnnualIncome = v > 0 && v < 1e8 ? Math.round(v) : 0; }
+  else if (key === 'region') { if (JRNY_REGIONS[v]) P.region = v; }
+  else if (key === 'firstTimeBuyer') { P.firstTimeBuyer = v !== 'no'; }
+  else if (key === 'creditHealth') { if (['unknown','poor','fair','good','excellent'].indexOf(v) >= 0) P.creditHealth = v; }
+  else if (key === 'buyingWindowMonths') {
+    v = Math.round(parseFloat(v));
+    if (!(v >= 0 && v <= 36)) { if (typeof showToast === 'function') showToast('Choose a buying window from 0 to 36 months'); jrnyRenderKeysCard(); return; }
+    P.buyingWindowMonths = v;
+  }
+  jrnySaveState();
+  jrnyRenderKeysCard();
 }
 
 function renderJrnySVG(currentStage, selectedNode) {
@@ -598,13 +720,13 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     var gap2 = Math.max(0, depositTarget2 - houseSaved2);
     var dp2 = jrnyDepositMonths();
     var hasLISA2 = (alState.cashAccounts||[]).some(function(c){ return (c.type||'').toUpperCase() === 'LISA'; });
-    var stampDuty = jrnyHouseTarget() > 250000 ? Math.round((jrnyHouseTarget() - 250000) * 0.05) : 0; // FTB relief
+    var stampDuty = jrnyStampDuty();   // one source: hbStampDuty (house/mortgage.js)
     cells = [
       { lbl: 'Deposit Gap', val: gbpFmt(gap2), sub: gbpFmt(houseSaved2) + ' saved of ' + gbpFmt(depositTarget2) + ' target (' + (journeyState.profile.depositTargetPct||10) + '% of ' + gbpFmt(jrnyHouseTarget()) + ')', col: '#c9a84c' },
-      { lbl: 'Keys In Hand', val: dp2 !== null ? jrnyFmtMonths(dp2) + ' to deposit' : 'Add data', sub: 'Then 3 months for mortgage application', col: '#44c0b9' },
+      { lbl: 'Deposit Ready', val: dp2 !== null ? jrnyFmtMonths(dp2) + ' to deposit' : 'Add data', sub: 'Then mortgage ready, then a buying window (an assumption) before keys. Estimate only.', col: '#44c0b9' },
       { lbl: 'LISA Bonus', val: hasLISA2 ? '£1,000/yr FREE' : 'Not using LISA', sub: hasLISA2 ? 'Government bonus added automatically. You\'re making the most of it.' : 'Add a LISA account in Assets tab. Worth £1,000/yr in free government money. Most people don\'t use it.', col: hasLISA2 ? '#3ecf8e' : '#c9a84c' },
       { lbl: 'Monthly Savings Needed', val: dp2 && dp2 > 0 ? gbpFmt(Math.ceil(gap2 / dp2)) + '/mo' : 'On track', sub: 'At your current surplus to clear the gap', col: '#44c0b9' },
-      { lbl: 'Stamp Duty (est.)', val: stampDuty > 0 ? gbpFmt(stampDuty) : 'None (FTB relief)', sub: 'First time buyer relief on properties up to £500k. Budget for this on top of your deposit.', col: stampDuty > 0 ? '#e0894a' : '#3ecf8e' },
+      { lbl: 'Stamp Duty (est.)', val: stampDuty > 0 ? gbpFmt(stampDuty) : (jrnyIsFTB() ? 'None (first-time buyer relief)' : 'None'), sub: JRNY_REGIONS[jrnyRegion()] + (jrnyIsFTB() ? ', first-time buyer' : '') + '. Budget for this on top of your deposit.', col: stampDuty > 0 ? '#e0894a' : '#3ecf8e' },
       { lbl: 'Help to Buy / Schemes', val: 'Check eligibility', sub: 'First Homes scheme (30-50% discount), Shared Ownership, Mortgage Guarantee. gov.uk/affordable-home-ownership-schemes', col: '#9b7ec8' }
     ];
     // LISA banner
@@ -620,7 +742,7 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     function ragBadge(r) { return '<span class="jrny-rag ' + r + '">' + (r==='green'?'&#10003;':r==='amber'?'~':'&#10005;') + ' ' + r.charAt(0).toUpperCase()+r.slice(1) + '</span>'; }
     cells = [
       { lbl: 'Mortgage Readiness', val: Object.values(mr).filter(function(v){return v==='green';}).length + '/5 green', sub: 'All five criteria must be green before applying', col: '#44c0b9', ragObj: mr },
-      { lbl: 'Max Mortgage', val: gbpFmt(maxM), sub: '4.5x annual income (' + gbpFmt(jrnyIncome()) + '/mo). Lender may vary. Add income data for accurate figure.', col: '#3ecf8e' },
+      { lbl: 'Max Mortgage', val: gbpFmt(maxM), sub: jrnyBorrowBasis() === 'gross' ? '4.5 x gross yearly pay (' + gbpFmt(jrnyGrossIncome()) + '). Not a mortgage offer; lenders decide.' : '4.5 x take-home x 12 (' + gbpFmt(jrnyIncome()) + '/mo). Lenders use gross pay, so add it for a closer figure.', col: '#3ecf8e' },
       { lbl: 'Debt-to-Income', val: dti3 < 0.43 ? 'Pass \u00b7 ' + Math.round(dti3*100) + '%' : 'High \u00b7 ' + Math.round(dti3*100) + '%', sub: 'Lenders want DTI below 43%. Pay off remaining debt first.', col: dti3 < 0.43 ? '#3ecf8e' : '#e05c5c' },
       { lbl: 'Deposit Progress', val: dp3pct + '%', sub: 'Target: ' + gbpFmt(depositTarget3) + ' (' + (journeyState.profile.depositTargetPct||10) + '% of ' + gbpFmt(jrnyHouseTarget()) + ')', col: dp3pct >= 100 ? '#3ecf8e' : '#c9a84c' },
       { lbl: 'Credit Health', val: journeyState.profile.creditHealth === 'unknown' ? 'Unknown' : journeyState.profile.creditHealth.charAt(0).toUpperCase()+journeyState.profile.creditHealth.slice(1), sub: 'Check Experian, Equifax or TransUnion free. Must be Good or Excellent.', col: mr.credit === 'green' ? '#3ecf8e' : mr.credit === 'amber' ? '#c9a84c' : '#e05c5c' },
@@ -628,14 +750,14 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     ];
   } else if (selectedIdx === 4) {
     var totalCost4 = jrnyHouseTarget();
-    var stampDuty4 = totalCost4 > 250000 ? Math.round((totalCost4 - 250000) * 0.05) : 0;
+    var stampDuty4 = jrnyStampDuty(totalCost4);
     var solicitor4 = 1500;
-    var survey4 = 600;
+    var survey4 = 600;   // solicitor4 + survey4 = JRNY_BUY_FEES
     var total4 = jrnyDepositTarget() + stampDuty4 + solicitor4 + survey4;
     cells = [
       { lbl: 'Property Price', val: gbpFmt(jrnyHouseTarget()), sub: 'Set this in the House Builder tab. Update as your target changes.', col: '#44c0b9' },
       { lbl: 'Deposit', val: gbpFmt(jrnyDepositTarget()), sub: (journeyState.profile.depositTargetPct||10) + '% of purchase price', col: '#3ecf8e' },
-      { lbl: 'Stamp Duty (est.)', val: gbpFmt(stampDuty4), sub: 'First time buyer relief. Zero on first £250k. 5% on £250k-£925k portion.', col: stampDuty4 > 0 ? '#e0894a' : '#3ecf8e' },
+      { lbl: 'Stamp Duty (est.)', val: gbpFmt(stampDuty4), sub: JRNY_REGIONS[jrnyRegion()] + (jrnyIsFTB() ? ', first-time buyer relief where it applies.' : ', standard rates.') + ' Check gov.uk before you buy.', col: stampDuty4 > 0 ? '#e0894a' : '#3ecf8e' },
       { lbl: 'Solicitor + Survey', val: gbpFmt(solicitor4 + survey4), sub: 'Conveyancing ~£1,500 + survey ~£600. Get 3 quotes. Cheap is not always good.', col: '#c9a84c' },
       { lbl: 'Total Cash Needed', val: gbpFmt(total4), sub: 'Deposit + stamp duty + legal fees. Have this ready before exchange.', col: '#e0894a' },
       { lbl: 'Application Checklist', val: 'Pre-check now', sub: 'Payslips x3, bank statements x3 months, P60, ID (passport/driving licence), credit report. Get these ready before you find a property.', col: '#9b7ec8' }

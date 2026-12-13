@@ -144,6 +144,7 @@ function updateUI(){
   else list.innerHTML=(state.payments||[]).slice().reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date} · mortgage</span><span class="la">-${gbpFmt(Number(d.amount))}</span></div>`).join('')+[...state.deposits].reverse().slice(0,20).map(d=>`<div class="log-entry"><span>${d.date}${d.acct?hbDepLogChip(d.acct):''}</span><span class="la">+${gbpFmt(Number(d.amount))}</span></div>`).join('');
   renderHabitTracker();
   updateFloorSelector();
+  try{if(typeof jrnyRenderKeysCard==='function')jrnyRenderKeysCard();}catch(e){}   // Road to your keys card (journey.js)
   redraw();
 }
 
