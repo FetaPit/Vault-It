@@ -14,7 +14,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     await p.addStyleTag({ content: '#welcome-overlay,#login-overlay{display:none!important}' });
     await p.evaluate(() => showTab('overview')); await p.waitForTimeout(600);
     const T = (flag ? 'on ' : 'off ') + w + ': ';
-    if (flag) await p.evaluate(() => { ovState.income = [{ name: 'Pay', amount: 3000 }]; ovState.expenses = [{ name: 'Rent', amount: 1500 }]; ovPromiseRender(); });   // seeded: income and spending entered
+    if (flag) await p.evaluate(() => { ovState.income = [{ name: 'Pay', amount: 3000 }]; ovState.expenses = [{ name: 'Rent', amount: 1500 }]; journeyState.profile.creditHealth = 'good'; jrnySaveState(); ovPromiseRender(); });   // seeded: income and spending entered
     const r = await p.evaluate(() => { const vis = (s) => { const e = document.querySelector(s); return !!(e && e.offsetParent && getComputedStyle(e).visibility !== 'hidden'); };
       const t = (s) => (document.querySelector(s) || {}).textContent || '';
       return { flag: viFlag('pv'), pv: vis('#ov-promise'), kpis: vis('.ov-kpis'), chart: vis('.ov-chart-card'), road: vis('#fire-roadmap-card'),
@@ -38,6 +38,16 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
         const o = { d: document.getElementById('ov-pv-date').textContent, est: document.getElementById('ov-pv-est').hidden, sub: document.getElementById('ov-pv-sub').textContent };
         window.jrnyIncome = keep; ovPromiseRender(); return o; });
       ok(/^Add your income and spending/.test(e.d) && e.est && e.sub === '' && !/Keys in hand/.test(e.d), T + 'no income: asks for it, no date, no Estimate pill');
+      // credit health unknown: jrnyMilestones gives no keys date, so the view asks for it rather than guess
+      const c = await p.evaluate(() => { journeyState.profile.creditHealth = 'unknown'; jrnySaveState(); ovPromiseRender();
+        const o = { d: document.getElementById('ov-pv-date').textContent, est: document.getElementById('ov-pv-est').hidden };
+        journeyState.profile.creditHealth = 'good'; jrnySaveState(); ovPromiseRender(); return o; });
+      ok(/^Add your credit health/.test(c.d) && c.est, T + 'credit unknown: asks for it, no date');
+      // owning: an active mortgage with a balance is not "outright"; a cleared one is
+      const o = await p.evaluate(() => { const g = () => document.getElementById('ov-pv-date').textContent; const J = journeyState, keep = [J.mortgageActive, J.mortgageBalance];
+        J.mortgageActive = true; J.mortgageBalance = 150000; jrnySaveState(); ovPromiseRender(); const a = g();
+        J.mortgageBalance = 0; jrnySaveState(); ovPromiseRender(); const b = g(); J.mortgageActive = keep[0]; J.mortgageBalance = keep[1]; jrnySaveState(); ovPromiseRender(); return { a, b }; });
+      ok(!/Outright/.test(o.a) && /^You own it\. Outright\.$/.test(o.b), T + 'mortgage running is not outright (' + o.a + ' | ' + o.b + ')');
       await p.click('#ov-pv-more'); await p.waitForTimeout(300);
       const v = await p.evaluate(() => { const e = document.querySelector('.ov-kpis'); return !!e.offsetParent && document.getElementById('ov-pv-more').getAttribute('aria-expanded'); });
       ok(v === 'true', T + 'More reveals the rest');
