@@ -32,6 +32,33 @@ ok(rc.gapY3 === 525000 && rc.gapY1 === 50000, 'partner gap Y1 50,000 and Y3 525,
 near(rc.v3PerLicenceY3, 31250, 0.5, 'v3 partner revenue per licence');
 ok(m.INPUTS.v3.b2bY2 === null && m.INPUTS.v3.costs === null, 'v3 Year 2 and costs are not invented');
 
+// 2b. Business Plan v3 as shown in the live deck is the reference scenario
+const bp = m.INPUTS.bp3;
+ok(bp.base.join() === '6160,55068,118270', 'BP v3 base revenue 6,160 / 55,068 / 118,270');
+ok(bp.best.join() === '20793,141137,429814', 'BP v3 best revenue 20,793 / 141,137 / 429,814');
+ok(bp.subs.join() === '101,318,580' && bp.partnerUsers[1] === 833 && bp.partnerUsers[2] === 4500, 'BP v3 subscribers and partner-funded users');
+ok(bp.costY3 === 149822 && bp.base[2] - bp.costY3 === -31552, 'BP v3 Y3 costs 149,822, net -31,552 (does not break even)');
+const sp = m.bp3Split();
+near(sp.partner, 88702.5, 0.01, 'Y3 partner line is 75% of 118,270');
+near(sp.partner + sp.consumer, 118270, 0.001, 'Y3 consumer plus partner equals the base revenue');
+const b100 = m.bp3Scenario({}), b0 = m.bp3Scenario({ share: 0 }), b0low = m.bp3Scenario({ share: 0, conv: 0.02 });
+near(b100.revenue, 118270, 0.5, 'BP v3 scenario at 100% partner and 4% reproduces the deck Y3 revenue');
+near(b100.net, -31552, 0.5, 'BP v3 scenario reproduces the deck Y3 net');
+near(b0.revenue, sp.consumer, 0.001, 'consumer-only is the derived consumer line');
+near(b0low.revenue, sp.consumer / 2, 0.001, '2% halves the consumer line');
+let monotone = true;
+for (const c of [0.04, 0.02]) for (const sh of [0, 0.25, 0.5, 1]) for (const d of [0, 6, 12]) {
+  const r = m.bp3Scenario({ conv: c, share: sh, delay: d });
+  if (r.net >= 0) monotone = false;                       // no partner or delay case breaks even in Y3
+  if (r.revenue > m.bp3Scenario({ conv: c, share: sh }).revenue + 1e-9) monotone = false;
+}
+ok(monotone, 'no BP v3 Year 3 case breaks even, and a delay never raises revenue');
+near(m.bp3BreakEvenPartnerMultiple(0.04), (149822 - sp.consumer) / sp.partner, 1e-9, 'partner multiple needed to break even in Y3');
+ok(m.bp3BreakEvenPartnerMultiple(0.04) > 1.3 && m.bp3BreakEvenPartnerMultiple(0.04) < 1.4, 'about 1.36 times the base partner line');
+ok(m.INPUTS.bp3CostsY1Y2 === null && m.INPUTS.bp3SplitY2 === null && m.INPUTS.bp3BestCosts === null, 'BP v3 Y1/Y2 costs, Y2 split and best costs are not invented');
+const rendered = m.render();
+ok(/Reference scenario: Business Plan v3/.test(rendered) && rendered.indexOf('Reference scenario') < rendered.indexOf('Appendix'), 'BP v3 leads, older plans are in the appendix');
+
 // 3. unit economics
 const u = m.unitEconomics();
 near(u.rows[0].net, 5.66, 1e-9, 'net of Stripe 5.66');

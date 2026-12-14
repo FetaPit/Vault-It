@@ -50,6 +50,10 @@ const INPUTS = {
   // Plan v3 (deck v3 slide 16), only what the repo holds
   v3: { b2bY1: 52500, totalY1: 66900, b2bY3: 625000, totalY3: 721000, licencesY3: 20,
         b2bY2: null, totalY2: null, costs: null },
+  // Business Plan v3, 19 Nov 2026, as shown in the live investor deck (the reference scenario)
+  bp3: { base: [6160, 55068, 118270], best: [20793, 141137, 429814],
+         subs: [101, 318, 580], partnerUsers: [null, 833, 4500],
+         costY3: 149822, partnerShareY3: 0.75, conv: 0.04, signupsEndY1: 600 },
   // Unit economics (pounds a month unless stated)
   price: 5.99, netStripe: 5.66, netStripeVat: 4.66,
   ctsTypical: 0.021, ctsHeavy: 0.24,
@@ -59,9 +63,24 @@ const INPUTS = {
   openingCash: null, currentMonthlyBurn: null, staffPlan: null, churn: null,
   partnerPipeline: null, vatStatus: null, activePerPartner: null,
   signupsPerMonth: null, b2bTimingInYear: null, raiseHires: null,
+  bp3CostsY1Y2: null, bp3SplitY2: null, bp3BestCosts: null,
 };
 
+const BPSRC = 'the two live investor deck pages under site/ on release/pioneer-v2 (the investor and alternate decks), checked 14 Dec 2026';
 const ASSUMPTIONS = [
+  ['B1', 'Reference scenario', 'Business Plan v3, 19 Nov 2026, base case, as shown in the live investor deck', 'PLAN', BPSRC],
+  ['B2', 'Base case revenue', INPUTS.bp3.base.map(gbp).join(' / '), 'PLAN', BPSRC],
+  ['B3', 'Base case subscribers at year end', INPUTS.bp3.subs.join(' / '), 'PLAN', BPSRC],
+  ['B4', 'Partner-funded users', 'Y1 none shown / ' + n(INPUTS.bp3.partnerUsers[1]) + ' / ' + n(INPUTS.bp3.partnerUsers[2]), 'PLAN', BPSRC],
+  ['B5', 'Base case costs', 'Y3 ' + gbp(INPUTS.bp3.costY3) + ' only. The deck says the base case does not break even', 'PLAN', BPSRC],
+  ['B6', 'Share of Y3 revenue from partners', '75% (deck footnote, rounded)', 'PLAN', BPSRC],
+  ['B7', 'Best case revenue', INPUTS.bp3.best.map(gbp).join(' / ') + ' (assumes the first pilots convert); costs and split not shown', 'PLAN', BPSRC],
+  ['B8', 'Drivers the deck names', INPUTS.bp3.signupsEndY1 + ' sign-ups a month by the end of Year 1; 4% pay ' + gbp2(INPUTS.price) + ' a month; partner usage £1 to £3 per active user a month; set-up £10,000 to £25,000', 'PLAN', BPSRC],
+  ['B9', 'Y3 split into consumer and partner', 'Partner about ' + gbp(bp3Split().partner) + ' (' + gbp(bp3Split().partnerLow) + ' to ' + gbp(bp3Split().partnerHigh) + ' because 75% is rounded); consumer about ' + gbp(bp3Split().consumer), 'DERIVED', '75% x ' + gbp(INPUTS.bp3.base[2])],
+  ['C7', 'Consumer line scales with the sign-up to payer rate; the partner line does not', '2% halves subscribers and consumer revenue against the plan 4%', 'CONVENTION', 'modelling choice'],
+  ['C8', 'Partner delay, worst case', 'Y3 partner revenue after a 6-month delay is at least half, after 12 months at least none, because Y2 partner revenue is unknown; any Y2 partner revenue adds to it', 'CONVENTION', 'modelling choice (P11)'],
+  ['P11', 'BP v3 base costs for Y1 and Y2, and the Y2 consumer and partner split', PH, 'PLACEHOLDER', 'the business plan workbook is not in the repo; only Y3 costs are in the deck'],
+  ['P12', 'BP v3 best case costs and split', PH, 'PLACEHOLDER', 'not shown in the deck'],
   ['A1', 'Model start', 'Month 1 = ' + INPUTS.startLabel + '; 36 months', 'PLAN', V2],
   ['A2', 'Sign-ups at year end', INPUTS.signupsYE.map(n).join(' / '), 'PLAN', V2],
   ['A3', 'Payers at year end', INPUTS.payersYE.map(n).join(' / '), 'PLAN', V2],
@@ -91,7 +110,7 @@ const ASSUMPTIONS = [
   ['P4', 'Payer churn', PH, 'PLACEHOLDER', 'plan payer counts are used as stated; no churn is modelled'],
   ['P5', 'Partner pipeline, active users per partner', PH, 'PLACEHOLDER', 'nothing is agreed in writing, so no partner claim is made'],
   ['P6', 'VAT status', PH, 'PLACEHOLDER', 'base runs assume not VAT-registered; section 8 shows the registered case'],
-  ['P7', 'Plan v3 Year 2, v3 costs, v3 net', PH, 'PLACEHOLDER', V4 + ' holds only Y1 and Y3'],
+  ['P7', 'Older notes: deck v3 slide 16 Year 2, costs and net', PH, 'PLACEHOLDER', V4 + ' holds only Y1 and Y3'],
   ['P8', 'New sign-ups a month', PH, 'PLACEHOLDER', 'only year-end sign-ups are in the plan'],
   ['P9', 'Whether the partnerships lead (' + gbp(45000) + ' in Y3) stays in a consumer-only case', PH, 'PLACEHOLDER', 'both are shown in section 6'],
   ['P10', 'What sits in "other (derived)" costs', PH, 'PLACEHOLDER', 'balancing figure between plan lines and plan total'],
@@ -229,6 +248,28 @@ function scenario(o) {
   };
 }
 
+
+/* ---------- Business Plan v3 (reference scenario) ---------- */
+function bp3Split() {
+  const t = INPUTS.bp3.base[2], sh = INPUTS.bp3.partnerShareY3;
+  return { partner: t * sh, consumer: t * (1 - sh), partnerLow: t * 0.745, partnerHigh: t * 0.755 };
+}
+function bp3Scenario(o) {              // Year 3 only: Y1/Y2 costs and the Y2 split are not in the repo
+  const conv = o.conv == null ? INPUTS.bp3.conv : o.conv;
+  const share = o.share == null ? 1 : o.share;
+  const delay = o.delay || 0;
+  const sp = bp3Split();
+  const factor = delay >= 12 ? 0 : delay >= 6 ? 0.5 : 1;     // worst case, see C8
+  const consumer = sp.consumer * conv / INPUTS.bp3.conv;
+  const partner = sp.partner * share * factor;
+  const revenue = consumer + partner;
+  return { consumer, partner, revenue, net: revenue - INPUTS.bp3.costY3 };
+}
+function bp3BreakEvenPartnerMultiple(conv) {   // multiple of the base partner line needed for Y3 revenue to equal Y3 costs
+  const sp = bp3Split();
+  return (INPUTS.bp3.costY3 - sp.consumer * conv / INPUTS.bp3.conv) / sp.partner;
+}
+
 /* ---------- derived pieces ---------- */
 function unitEconomics() {
   const u = INPUTS;
@@ -294,7 +335,7 @@ function gridTable(conv) {
   return lines.join('\n');
 }
 
-function render() {
+function renderLegacy() {
   const out = [];
   const u = unitEconomics();
   const rc = reconciliation();
@@ -304,12 +345,7 @@ function render() {
   const co4n = scenario({ share: 0, conv: INPUTS.convBase, noPartnershipsLead: true });
   const co2n = scenario({ share: 0, conv: INPUTS.convDownside, noPartnershipsLead: true });
 
-  out.push('### 1. Every assumption in one place', '',
-    'Status: PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan figures; CONVENTION = a modelling choice, not a fact; PLACEHOLDER = not in the repo, needs Pete.', '',
-    '| ID | Assumption | Value | Status | Source |', '|---|---|---|---|---|');
-  for (const a of ASSUMPTIONS) out.push('| ' + a.join(' | ') + ' |');
-
-  out.push('', '### 2. The two plans side by side', '',
+  out.push('', '### A1. Older plans side by side: lean plan v2 and the deck v3 slide 16 figures in the older notes', '',
     '| | Plan v2 (lean, BP v2) | Plan v3 (deck v3 slide 16) |', '|---|---:|---:|',
     '| Y1 consumer | ' + gbp(INPUTS.consumerRev[0]) + ' | ' + gbp(rc.v3ConsumerY1) + ' (derived: total less B2B) |',
     '| Y1 partner (B2B) | ' + gbp(INPUTS.b2bRev[0]) + ' | ' + gbp(INPUTS.v3.b2bY1) + ' |',
@@ -331,7 +367,7 @@ function render() {
     '- The repo does not say what makes up the v3 Y1 partner figure, so it is not split here. ' + PH + '.',
     '- v3 has no costs, so no net, break-even or runway can be stated for it. The scenario grid below uses the v2 partner line as its 100% case and is built to take v3 once Pete supplies its Year 2 and costs.');
 
-  out.push('', '### 3. Unit economics (per payer, a month)', '',
+  out.push('', '### A2. Unit economics (per payer, a month)', '',
     '| | Not VAT-registered | VAT-registered |', '|---|---:|---:|',
     '| Price | ' + gbp2(INPUTS.price) + ' | ' + gbp2(INPUTS.price) + ' (VAT-inclusive) |',
     '| Net of Stripe | ' + gbp2(u.rows[0].net) + ' | ' + gbp2(u.rows[1].net) + ' |',
@@ -342,20 +378,20 @@ function render() {
     '| Same, if every payer is a heavy user (at ' + gbp2(INPUTS.fixedHigh) + ') | ' + u.breakEvenPayers[0].highHeavy + ' | ' + u.breakEvenPayers[1].highHeavy + ' |',
     '', 'These cover infrastructure only. They are not company break-even; costs by line are in section 5.');
 
-  out.push('', '### 4. Payers needed to cover the plan cost base, consumer only (derived)', '',
+  out.push('', '### A3. Payers needed to cover the plan v2 cost base, consumer only (derived)', '',
     '| Year | Plan monthly costs | Payers needed at ' + gbp(INPUTS.arpuYear) + ' a year | Payers needed, all on ' + gbp2(INPUTS.price) + ' a month (net of Stripe and typical cost to serve) | Plan payers at year end |',
     '|---|---:|---:|---:|---:|');
   for (const r of payersNeeded()) out.push('| Y' + r.year + ' | ' + gbp(r.monthly) + ' | ' + n(r.atPlanArpu) + ' | ' + n(r.atMonthlyNet) + ' | ' + n(r.plan) + ' |');
 
   const od = otherDerived();
-  out.push('', '### 5. Costs by line (plan v2, annual)', '',
+  out.push('', '### A4. Costs by line (plan v2, annual)', '',
     '| Line | Y1 | Y2 | Y3 |', '|---|---:|---:|---:|');
   for (const [name, v] of Object.entries(INPUTS.costLines)) out.push('| ' + name + ' | ' + v.map(gbp).join(' | ') + ' |');
   out.push('| Other (derived: plan total less the lines above; infrastructure, payment fees and anything not itemised) | ' + od.map(gbp).join(' | ') + ' |',
     '| **Plan total** | ' + INPUTS.costTotal.map(gbp).join(' | ') + ' |', '',
     'Fixed infrastructure alone is ' + gbp(INPUTS.fixedLow * 12) + ' to ' + gbp(INPUTS.fixedHigh * 12) + ' a year, so it sits inside "other". The "partnerships lead" of ' + gbp(45000) + ' is taken as the Y3 cost as listed; the plan note says "from mid-year", so whether that is a part-year or a full-year figure is ' + PH + '.');
 
-  out.push('', '### 6. Base plan and consumer-only case (36 months)', '',
+  out.push('', '### A5. Plan v2 and its consumer-only case (36 months)', '',
     '| Case | Y1 revenue | Y2 revenue | Y3 revenue | Y1 net | Y2 net | Y3 net | Break-even month | Opening cash needed, no raise | Raise headroom at the low point | Runway in months, no raise / with raise |',
     '|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|');
   const row = (label, r) => '| ' + label + ' | ' + r.revY.map(gbp).join(' | ') + ' | ' + r.netY.map(gbp).join(' | ') + ' | ' + beText(r.breakEven) + ' | ' + gbp(r.peakDeficit) + ' | ' + gbp(r.raiseHeadroom) + ' | ' + runwayText(r) + ' |';
@@ -367,24 +403,101 @@ function render() {
     'Plan v2 check: revenue ' + plan.revY.map(gbp).join(' / ') + ', costs ' + plan.costY.map(gbp).join(' / ') + ', net ' + plan.netY.map(gbp).join(' / ') + ' (the plan says ' + gbp(-600) + ' / ' + gbp(0) + ' / ' + gbp(6000) + ').',
     'Consumer only and 4% is the plan consumer line alone. The partnerships lead is a cost that only exists for the partner route, so the "without" rows show the case if Pete drops it (' + PH + ').');
 
-  out.push('', '### 7. Scenario grid: partner revenue and delay (plan v2 partner line as 100%)', '',
+  out.push('', '### A6. Plan v2 scenario grid: partner revenue and delay (plan v2 partner line as 100%)', '',
     '"Opening cash needed" is the smallest cash balance on day one that stops the balance going below zero in the 36 months, with no raise. "Raise headroom at the low point" is ' + gbp(INPUTS.raise) + ' (landing in month ' + INPUTS.raiseMonth + ') less the deepest cumulative loss from then to month 36, with no extra hiring (C5): positive means the raise covers the lean plan with that much left, negative means a shortfall. The first three months before close need a small bridge (about ' + gbp(plan.peakDeficitRaise) + ' on the plan) that the raise does not cover. Break-even month is the first month from which monthly net stays at or above zero to month 36. Runway needs cash on hand (P1).', '',
     '**Sign-up to payer 4% (the plan)**', '', gridTable(INPUTS.convBase), '',
     '**Sign-up to payer 2% (downside)**', '', gridTable(INPUTS.convDownside));
 
   const vReg = scenario({ vat: true });
   const vCons = scenario({ vat: true, share: 0 });
-  out.push('', '### 8. VAT sensitivity', '',
+  out.push('', '### A7. Plan v2 VAT sensitivity', '',
     'VAT status is ' + PH + '. Rows above assume not registered. Here consumer revenue is cut to the VAT-registered net (' + gbp2(INPUTS.netStripeVat) + ' against ' + gbp2(INPUTS.netStripe) + ' on the monthly plan, a factor of ' + (INPUTS.netStripeVat / INPUTS.netStripe).toFixed(3) + ') from the month trailing 12-month revenue first reaches ' + gbp(INPUTS.vatThreshold) + '. Partner revenue is left alone because its VAT treatment is not in the repo.', '',
     '| Case | Registered from | Y3 revenue | Y3 net | Break-even month |', '|---|---|---:|---:|---|',
     '| Plan v2, 4%, partner 100% | ' + (vReg.vatMonth ? monthLabel(vReg.vatMonth) : 'not reached') + ' | ' + gbp(vReg.revY[2]) + ' | ' + gbp(vReg.netY[2]) + ' | ' + beText(vReg.breakEven) + ' |',
     '| Consumer only, 4% | ' + (vCons.vatMonth ? monthLabel(vCons.vatMonth) : 'not reached') + ' | ' + gbp(vCons.revY[2]) + ' | ' + gbp(vCons.netY[2]) + ' | ' + beText(vCons.breakEven) + ' |');
 
-  out.push('', '### 9. Burn and runway', '',
+  out.push('', '### A8. Plan v2 burn and runway', '',
     '- Cash on hand today: ' + PH + '. Current monthly burn: ' + PH + '.',
     '- Runway in months needs opening cash, so it is not stated. Once Pete gives a cash figure, set `openingCash` in the script and runway fills in for every row.',
     '- Modelled month 1 net burn on the plan costs: ' + gbp(-plan.month1Net) + ' (plan cost base, before the first sales ramp).',
     '- Raise capacity, derived: ' + gbp(INPUTS.raise) + ' over 18 months is ' + gbp(INPUTS.raise / 18) + ' a month; covering that from consumers alone at ' + gbp(INPUTS.arpuYear) + ' a year needs about ' + n(Math.ceil((INPUTS.raise / 18) * 12 / INPUTS.arpuYear - 1e-9)) + ' payers (plan Y3 year end: ' + n(INPUTS.payersYE[2]) + ').');
+  return out.join('\n');
+}
+
+
+function assumptionTable(rows) {
+  const out = ['| ID | Assumption | Value | Status | Source |', '|---|---|---|---|---|'];
+  for (const a of rows) out.push('| ' + a.join(' | ') + ' |');
+  return out.join('\n');
+}
+
+function bp3Grid(conv) {
+  const lines = ['| Partner revenue | Delay | Y3 consumer | Y3 partner | Y3 revenue | Y3 net against ' + gbp(INPUTS.bp3.costY3) + ' costs |', '|---|---|---:|---:|---:|---:|'];
+  for (const sh of SHARES) for (const d of DELAYS) {
+    if (sh === 0 && d > 0) continue;
+    const r = bp3Scenario({ conv, share: sh, delay: d });
+    const atLeast = d > 0 ? 'at least ' : '';
+    lines.push('| ' + pct(sh) + ' | ' + (d ? d + ' months' : 'none') + ' | ' + gbp(r.consumer) + ' | ' + (sh === 0 ? gbp(0) : atLeast + gbp(r.partner)) + ' | ' + (d > 0 && sh > 0 ? atLeast : '') + gbp(r.revenue) + ' | ' + (d > 0 && sh > 0 ? 'at best ' : '') + gbp(r.net) + ' |');
+  }
+  return lines.join('\n');
+}
+
+function render() {
+  const out = [];
+  const b = INPUTS.bp3, sp = bp3Split();
+  const base = bp3Scenario({}), co4 = bp3Scenario({ share: 0 }), co2 = bp3Scenario({ share: 0, conv: 0.02 });
+  out.push('### 1. Reference scenario: Business Plan v3 (19 Nov 2026), base case, as shown in the live deck', '',
+    'These figures are the ones investors saw. They were checked against the live deck source in the repo: ' + BPSRC + '. The business plan workbook itself is not in the repo, so only what the deck shows is used.', '',
+    '| | Y1 | Y2 | Y3 |', '|---|---:|---:|---:|',
+    '| Base case revenue | ' + b.base.map(gbp).join(' | ') + ' |',
+    '| Subscribers at year end | ' + b.subs.join(' | ') + ' |',
+    '| Partner-funded users | none shown | ' + n(b.partnerUsers[1]) + ' | ' + n(b.partnerUsers[2]) + ' |',
+    '| Costs | ' + PH + ' | ' + PH + ' | ' + gbp(b.costY3) + ' |',
+    '| Net | ' + PH + ' | ' + PH + ' | ' + gbp(b.base[2] - b.costY3) + ' |',
+    '| Best case revenue (first pilots convert) | ' + b.best.map(gbp).join(' | ') + ' |',
+    '| Y3 from partners (deck footnote) | | | 75% (about ' + gbp(sp.partner) + ') |',
+    '| Y3 from consumers (derived) | | | about ' + gbp(sp.consumer) + ' |', '',
+    'What this says, using only those figures:',
+    '- The base case does not break even. Year 3 revenue of ' + gbp(b.base[2]) + ' is ' + gbp(b.costY3 - b.base[2]) + ' short of ' + gbp(b.costY3) + ' costs.',
+    '- Three quarters of Year 3 revenue is partner money, and no partner has been agreed in writing. That line is an assumption, not a result.',
+    '- The consumer line alone is about ' + gbp(sp.consumer) + ' in Year 3 from ' + b.subs[2] + ' subscribers, and Year 1 is all consumer (' + gbp(b.base[0]) + ' from ' + b.subs[0] + ' subscribers).',
+    '- The deck models ' + b.signupsEndY1 + ' sign-ups a month by the end of Year 1 with 4% paying ' + gbp2(INPUTS.price) + ' a month.',
+    '- Year 2 cannot be split into consumer and partner, and Year 1 and Year 2 costs are not in the repo, so there is no break-even month, burn or runway for this plan until Pete supplies them.');
+
+  out.push('', '### 2. Consumer-only case and partner sensitivities, against the reference scenario (Year 3)', '',
+    'Consumer-only means the partner line is set to nothing. Year 1 is unaffected because no partner revenue is shown there.', '',
+    '- **Consumer only, 4% (the plan):** Year 3 revenue about ' + gbp(co4.revenue) + ', net ' + gbp(co4.net) + ' against ' + gbp(b.costY3) + ' costs.',
+    '- **Consumer only, 2%:** Year 3 revenue about ' + gbp(co2.revenue) + ', net ' + gbp(co2.net) + '. Year 1 falls from ' + gbp(b.base[0]) + ' to ' + gbp(b.base[0] / 2) + '.',
+    '- **To break even in Year 3 on these costs** the partner line would have to be ' + bp3BreakEvenPartnerMultiple(0.04).toFixed(2) + ' times the base case at 4% (' + bp3BreakEvenPartnerMultiple(0.02).toFixed(2) + ' times at 2%), or costs would have to fall by ' + gbp(b.costY3 - b.base[2]) + ' at 4%.',
+    '- The Y3 partner line is derived from a rounded 75% (range ' + gbp(sp.partnerLow) + ' to ' + gbp(sp.partnerHigh) + '), so every Year 3 figure below can move by about £600.',
+    '- Delays use the worst case (C8): Year 2 partner revenue is unknown, so a delayed row shows the least Year 3 partner revenue and the best net it could be.', '',
+    '**Sign-up to payer 4% (the plan)**', '', bp3Grid(0.04), '',
+    '**Sign-up to payer 2% (downside)**', '', bp3Grid(0.02), '',
+    'Best case (the first pilots convert): ' + b.best.map(gbp).join(' / ') + ' for Years 1 to 3. Its costs and consumer and partner split are not shown (P12), so no net is stated.', '',
+    'With and without the ' + gbp(INPUTS.raise) + ' raise: cash, burn and runway need Year 1 and Year 2 costs (P11), cash on hand (P1) and a staff plan (P3). None is in the repo, so they are not stated for this plan. The only plan with a full cost base is the older lean plan v2, whose cash view is in the appendix.');
+
+  out.push('', '### 3. Every assumption in one place', '',
+    'Status: PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan figures; CONVENTION = a modelling choice, not a fact; PLACEHOLDER = not in the repo, needs Pete.', '',
+    '**Reference scenario (Business Plan v3, live deck) and the choices made on it**', '',
+    assumptionTable(ASSUMPTIONS.filter(a => /^B|^C7|^C8|^P11|^P12/.test(a[0]))), '',
+    '**Unit economics and missing inputs**', '',
+    assumptionTable(ASSUMPTIONS.filter(a => /^A1[4-7]$|^P[1-6]$|^P8$/.test(a[0]))), '',
+    '### 4. Reconciling to the older notes', '',
+    'The repo notes disagree with the live deck. `PITCH_DECK_V4_NOTES.md` quotes "deck v3 slide 16" as £66,900 in Year 1 and £721,000 in Year 3, and `PITCH_DECK_V2_NOTES.md` quotes a lean plan at £196,000 in Year 3. Investors saw neither: the live deck shows Business Plan v3 at ' + b.base.map(gbp).join(' / ') + '.', '',
+    '| | Lean plan v2 (older notes) | "Deck v3 slide 16" (older notes) | Business Plan v3, live deck |', '|---|---:|---:|---:|',
+    '| Y1 revenue | ' + gbp(16900) + ' | ' + gbp(66900) + ' | ' + gbp(b.base[0]) + ' |',
+    '| Y3 revenue | ' + gbp(196000) + ' | ' + gbp(721000) + ' | ' + gbp(b.base[2]) + ' |',
+    '| Y3 partner share | 51% | 87% | 75% |',
+    '| Y3 consumer line | ' + gbp(96000) + ' | ' + gbp(96000) + ' | about ' + gbp(sp.consumer) + ' |',
+    '| Y3 users | 2,500 payers | 2,500 payers, 20 licences | ' + b.subs[2] + ' subscribers, ' + n(b.partnerUsers[2]) + ' partner-funded |',
+    '| Y3 costs | ' + gbp(190000) + ' | ' + PH + ' | ' + gbp(b.costY3) + ' |',
+    '| Y3 net | ' + gbp(6000) + ' | ' + PH + ' | ' + gbp(b.base[2] - b.costY3) + ' |', '',
+    '- The live consumer line is much lower than in the older notes: ' + b.subs[2] + ' subscribers in Year 3 against 2,500 payers, so about ' + gbp(sp.consumer) + ' against ' + gbp(96000) + '.',
+    '- The live deck is the more cautious plan: it does not break even, and its partner line is a smaller share of revenue than the 87% in the older notes.',
+    '- Direction relayed from the exec-assistant session on 14 Dec (Pete, in chat): lead the new deck with a consumer-only base case, show partners as upside and sensitivity, and show the gaps honestly. The older figures should not appear on a slide.', '',
+    '## Appendix: the older plans (superseded as the reference, kept because plan v2 is the only plan with a full cost base)', '',
+    assumptionTable(ASSUMPTIONS.filter(a => /^A(?!1[4-7]$)|^C[1-6]$|^P(7|9|10)$/.test(a[0]))), '',
+    renderLegacy());
   return out.join('\n');
 }
 
@@ -406,4 +519,4 @@ if (require.main === module) {
   } else console.log(render());
 }
 
-module.exports = { INPUTS, ASSUMPTIONS, PH, scenario, unitEconomics, payersNeeded, reconciliation, otherDerived, render, writeDoc, monthLabel, DOC, BLOCK_START, BLOCK_END };
+module.exports = { bp3Split, bp3Scenario, bp3BreakEvenPartnerMultiple, INPUTS, ASSUMPTIONS, PH, scenario, unitEconomics, payersNeeded, reconciliation, otherDerived, render, writeDoc, monthLabel, DOC, BLOCK_START, BLOCK_END };
