@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-13T11:25:00Z",
+  "updated": "2026-12-14T12:30:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -104,10 +104,10 @@
       "kind": "session",
       "name": "HQ memory design",
       "floor": "ops",
-      "state": "waiting",
-      "task": "Second brain page live and linked from Agent HQ. Merge hq/memory-view into brand-rollout?",
-      "branch": "hq/memory-view",
-      "updated": "2026-12-12T14:00:00Z"
+      "state": "done",
+      "task": "Second brain page merged into brand-rollout (5585af0)",
+      "branch": "brand-rollout",
+      "updated": "2026-12-14T12:30:00Z"
     },
     {
       "id": "session-keys-date",
