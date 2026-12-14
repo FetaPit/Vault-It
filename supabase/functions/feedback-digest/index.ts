@@ -12,7 +12,7 @@
 //          optional FEEDBACK_MODEL (default claude-haiku-5-5), FEEDBACK_VISION, FROM_EMAIL, FEEDBACK_VIEW_URL, ANTHROPIC_WORKSPACE_ID.
 // Deploy with --no-verify-jwt (pg_cron sends the digest key, not a user token).
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''

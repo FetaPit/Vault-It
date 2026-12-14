@@ -4,7 +4,7 @@
 //   POST {action:'confirm', token}        → confirms the address and applies the choices made at sign-up (the consent record)
 //   POST {action:'unsubscribe', id, sig}  → leaves the list; the link is signed, so nobody can unsubscribe someone else
 // Every answer to 'join' is the same whether or not the address was already on the list, so the form cannot be used to test addresses.
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.2'
 import { sendMail, mailConfigured, defaultFrom } from '../_shared/mail.ts'
 
 const SUPABASE_URL          = Deno.env.get('SUPABASE_URL') ?? ''
