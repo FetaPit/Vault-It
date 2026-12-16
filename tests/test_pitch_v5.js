@@ -48,7 +48,7 @@ const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in
   ok(/An estimate from what you enter, not a mortgage offer; lenders decide\./.test(texts.dates.replace(/\s+/g, ' ')) && /EXAMPLE/.test(texts.dates), 'slide 3: labelled EXAMPLE with the lenders-decide caveat');
   ok(/ceiling, not forecast/i.test(texts.market), 'slide 6: ceiling, not forecast');
   ok(/aimed at SEIS|Aimed at SEIS/.test(texts.ask) && /not filed/.test(texts.ask) && /Valuation to be agreed/.test(texts.ask) && /£250,000/.test(texts.ask) && /March 2027/i.test(texts.ask), 'slide 10: £250,000, March 2027, SEIS hedged, valuation to be agreed');
-  ok(/To confirm with Pete: why I built this/.test(texts.team), 'slide 9: the founder line is a clearly marked placeholder');
+  ok(/I built Vault-It because no money app worked for how my brain works/.test(texts.team) && !/To confirm with Pete/.test(texts.team) && !/low £30,000s/.test(all), 'slide 9: the founder why is in, slide 17 has no stale item');
   ok(/2,206/.test(texts.profit) && /2,679/.test(texts.profit) && /3\.8 times/.test(texts.profit) && /What would have to be true/.test(texts.profit), 'slide 8: what would have to be true (2,206, 2,679, 3.8 times)');
   ok(/Unagreed upside/.test(texts['a-gr']) && /No partnership, marketing support or programme place is agreed/.test(texts['a-gr'].replace(/\s+/g, ' ')) && /churn is not modelled/i.test(texts['a-gr']) && /71 to 137 months/.test(texts['a-acq']) && /unverified/.test(texts['a-acq']), 'growth table caveats, unagreed upside line and the paid-marketing estimate');
   ok(!/innovation[- ]lab programme[^.]*(called|named)/i.test(all), 'no programme named');
