@@ -17,7 +17,7 @@ How it works: `node tools/deck5_model.js` builds every table below from the figu
 ## How to read the numbers
 
 - Everything is "model output, not trading data". Each generated section says so under its heading.
-- Section 2 is the one-page scenario table. Section 3 tests the runway claim. Section 4 is unit economics, section 5 the path to profit, section 6 the reconciliation of every figure in circulation. The appendix holds the older plans and their cash view.
+- Section 2 is the one-page scenario table. Section 3 tests the runway claim. Section 4 is unit economics, section 5 the path to profit, section 6 the growth and exposure scenario, section 7 the reconciliation of every figure in circulation. The appendix holds the older plans and their cash view.
 - The business plan workbook is not in the repo. Only what the live deck shows is used: revenue, subscribers, partner-funded users, Year 3 costs and the 75% footnote. Everything else is a PLACEHOLDER [NEEDS PETE].
 - Year 1 and Year 2 costs are unknown, so month-by-month results (break-even month, cash used, runway) are shown on two cost paths that bracket the unknown: "stress" (Year 3 costs from month 1) and "lean" (the older lean plan cost shape scaled to Year 3). Neither is a plan figure.
 - Year 2 revenue cannot be split into consumer and partner from the deck. The model bounds it using the revenue per year-end subscriber seen in Year 1 and Year 3, and shows a range wherever the answer moves.
@@ -220,7 +220,41 @@ Yardstick: the deck Year 3 cost base of £149,822, covered by consumer subscript
 
 Read it against 449 average subscribers in the plan Year 3. The route to profit on consumers alone is a smaller cost base and more subscribers together: for example a £75,000 cost base needs 1,109 payers at £5.99, about 2.5 times the plan. Which cost lines Pete would cut or defer to get there, and whether the partnerships lead (P9) stays, are his to say.
 
-### 6. Reconciliation: every figure in circulation, with one recommended value
+### 6. Growth and exposure scenario (consumer only; for slide 8 and the appendix)
+
+*Model output, not trading data.*
+
+All growth inputs here are ASSUMPTIONS, not plan figures and not results. Churn is [NEEDS PETE] (P4), so nobody leaves in this table: every subscriber count is a ceiling. No partner revenue is included unless a column says so.
+
+**Break-even arithmetic (fixed-cost approximation).** Hold the deck Year 3 costs of £149,822 fixed. Subscribers needed to cover them, paying monthly: about 2,206 at £5.66 a month net of Stripe, and about 2,679 once VAT-registered (£4.66). The plan has 580 subscribers at the end of Year 3, so 3.8 times as many (4.6 times if VAT-registered). This is an approximation: it treats Year 3 costs as fixed whatever the subscriber count, ignores cost to serve (section 5 includes it and needs about 2,215), churn and the plan partner line, and counts subscribers on average through the year.
+
+**Growth table.** Sign-ups ramp from nothing to the monthly figure by month 12, then hold to month 36. Subscribers at month 36 are sign-ups times the sign-up to payer rate. Year 3 net is consumer revenue (£5.64 a subscriber a month, monthly plan) less the deck Year 3 costs plus an extra marketing line. The extra marketing line is a parameter, shown at £0, £10,000, £25,000 a year, and is not linked to the exposure level, so the cost of extra growth is visible and not hidden.
+
+| Exposure (ASSUMPTION) | Sign-ups a month | Sign-up to payer | Subscribers at month 36 | Y3 consumer revenue | Y3 net, extra marketing £0 | £10,000 | £25,000 | Y3 net with the plan partner line (not agreed), extra £0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Low (the plan) | 600 | 2% | 366 | £20,300 | -£129,522 | -£139,522 | -£154,522 | -£40,819 |
+| Low (the plan) | 600 | 4% | 732 | £40,601 | -£109,221 | -£119,221 | -£134,221 | -£20,519 |
+| Low (the plan) | 600 | 6% | 1,098 | £60,901 | -£88,921 | -£98,921 | -£113,921 | -£218 |
+| Mid (double) | 1,200 | 2% | 732 | £40,601 | -£109,221 | -£119,221 | -£134,221 | -£20,519 |
+| Mid (double) | 1,200 | 4% | 1,464 | £81,202 | -£68,620 | -£78,620 | -£93,620 | £20,082 |
+| Mid (double) | 1,200 | 6% | 2,196 | £121,802 | -£28,020 | -£38,020 | -£53,020 | £60,683 |
+| High (triple) | 1,800 | 2% | 1,098 | £60,901 | -£88,921 | -£98,921 | -£113,921 | -£218 |
+| High (triple) | 1,800 | 4% | 2,196 | £121,802 | -£28,020 | -£38,020 | -£53,020 | £60,683 |
+| High (triple) | 1,800 | 6% | 3,294 | £182,704 | £32,882 | £22,882 | £7,882 | £121,584 |
+
+For comparison the plan has 580 subscribers at the end of Year 3 and 449 on average in Year 3. The table reaches more at the same sign-up pace and rate (732 at 600 a month and 4%) because it has no churn; why the plan is lower is not in the repo ([NEEDS PETE]).
+Consumer-only Year 3 break-even with no extra marketing is reached at: High (triple) exposure (1,800 a month) at 6%. Everything else stays loss-making in Year 3.
+
+**Paid-marketing payback check [U].** [U] = unverified. The repo benchmark puts one confirmed email from UK Meta ads at £16 to £31 (a strategist's estimate based on vendor data, not UK finance data). At the plan 4% that is £400 to £775 per paying subscriber, against about £68 net a year (£5.64 a month). Payback is roughly 71 to 137 months with no churn. [U] Finding, not a conclusion: at these estimates paid ads do not pay back, so a growth case only works through near-zero-cost exposure (organic, community, partner and programme routes). Actual acquisition cost is [NEEDS PETE] (P13).
+
+**UNAGREED UPSIDE: exposure through an innovation-lab programme or a club community.** A sensitivity on sign-ups only: the mid and high exposure levels at the plan 4%, extra marketing £0. No agreement, partnership, marketing support or programme place exists. The only fact is that a mutual NDA with an innovation-lab programme was signed on 14 Dec 2026 and conversations are opening. Nothing here may be shown as agreed.
+
+| Sensitivity (UNAGREED UPSIDE) | Sign-ups a month | Subscribers at month 36 | Extra against the plan level | Y3 net, extra marketing £0 |
+|---|---:|---:|---:|---:|
+| Mid (double) exposure | 1,200 | 1,464 | +732 | -£68,620 |
+| High (triple) exposure | 1,800 | 2,196 | +1,464 | -£28,020 |
+
+### 7. Reconciliation: every figure in circulation, with one recommended value
 
 *Model output, not trading data.*
 
@@ -262,11 +296,11 @@ The older notes in the repo (`docs/briefs/PITCH_DECK_V2_NOTES.md`, `PITCH_DECK_V
 | Y3 costs | £190,000 | [NEEDS PETE] | £149,822 |
 | Y3 net | £6,000 | [NEEDS PETE] | -£31,552 |
 
-### 7. Every assumption in one place
+### 8. Every assumption in one place
 
 *Model output, not trading data.*
 
-Status: PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan figures; CONVENTION = a modelling choice, not a fact; ESTIMATE = a repo estimate; PLACEHOLDER = not in the repo, needs Pete.
+Status: ASSUMPTION = a growth input chosen for a scenario, not a plan figure; PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan figures; CONVENTION = a modelling choice, not a fact; ESTIMATE = a repo estimate; PLACEHOLDER = not in the repo, needs Pete.
 
 **Reference scenario (Business Plan v3, live deck) and the choices made on it**
 
@@ -291,6 +325,10 @@ Status: PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan
 | C14 | Acquisition cost per payer (illustration only) | Cost of one confirmed email (£16 to £31, UK Meta ads, estimate) divided by the 4% sign-up to payer rate. No paid channel has been run | ESTIMATE | OFFER_AND_PRICING.md; research/benchmarks.md 8.1 |
 | P11 | BP v3 base costs for Y1 and Y2, and the Y2 consumer and partner split | PLACEHOLDER [NEEDS PETE] | PLACEHOLDER | the business plan workbook is not in the repo; only Y3 costs are in the deck |
 | P12 | BP v3 best case costs and split | PLACEHOLDER [NEEDS PETE] | PLACEHOLDER | not shown in the deck |
+| G1 | Exposure levels for the growth table | Sign-ups a month by month 12, held to month 36: low 600 (the plan), mid 1,200 (double), high 1,800 (triple) | ASSUMPTION | scenario inputs, not plan figures |
+| G2 | Growth ramp and conversion | Sign-ups ramp evenly from nothing to the monthly figure by month 12; 2%, 4% or 6% of sign-ups pay; nobody leaves (churn is a placeholder, P4), so subscribers are a ceiling | ASSUMPTION | scenario inputs |
+| G3 | Extra marketing line | £0, £10,000 or £25,000 a year added to Year 3 costs, not linked to the exposure level | ASSUMPTION | parameter, default 0 |
+| G4 | [U] Cost of a confirmed email from UK Meta ads | £16 to £31, a vendor-based estimate, not UK finance data | ESTIMATE [U] | OFFER_AND_PRICING.md; research/benchmarks.md 8.1 |
 
 **Unit economics and missing inputs**
 

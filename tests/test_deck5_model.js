@@ -218,5 +218,31 @@ ok(/current monthly burn is \[NEEDS PETE\]/.test(gen), 'the current monthly burn
 ok(/Costs Y1 \/ Y2 \/ Y3/.test(gen) && /\[NEEDS PETE\] \/ \[NEEDS PETE\] \/ £149,822/.test(gen), 'scenario table shows Year 1 and Year 2 costs as placeholders');
 ok(/Year 3 net/.test(gen) && /Break-even month/.test(gen) && /Monthly net in month 36/.test(gen), 'scenario table has net and break-even columns');
 
+
+// 8. Growth and exposure scenario (consumer only, assumptions, no agreement implied)
+const bef = m.breakEvenFixed();
+ok(bef.atStripe === 2206 && bef.atStripeVat === 2679 && bef.plan === 580, 'fixed-cost break-even: about 2,206 subscribers (2,679 if VAT-registered) against the plan 580');
+near(bef.multiple, 149822 / (5.66 * 12) / 580, 1e-9, 'break-even multiple of the plan subscribers');
+near(m.growthSubs(600, 0.04, 12), 600 * 6.5 * 0.04, 1e-9, 'sign-ups ramp: 6.5 months of the monthly figure by month 12');
+near(m.growthSubs(600, 0.04, 36), 600 * 30.5 * 0.04, 1e-9, 'sign-ups ramp then hold: 30.5 months of the monthly figure by month 36');
+ok(JSON.stringify(m.INPUTS.exposure.map(e => e[1])) === '[600,1200,1800]', 'exposure levels are 600, double and triple');
+ok(JSON.stringify(m.INPUTS.growthConv) === '[0.02,0.04,0.06]' && JSON.stringify(m.INPUTS.extraMarketing) === '[0,10000,25000]', 'conversion 2/4/6% and extra marketing 0/10,000/25,000');
+const g0 = m.growthScenario({ signups: 600, conv: 0.04 }), g1 = m.growthScenario({ signups: 600, conv: 0.04, extra: 10000 });
+near(g0.net - g1.net, 10000, 1e-6, 'extra marketing lowers Year 3 net pound for pound');
+near(g0.costs, 149822, 1e-9, 'extra marketing defaults to 0, costs are the deck Year 3 costs');
+let gm = true;
+for (const sg of [600, 1200, 1800]) for (const cv of [0.02, 0.04, 0.06]) {
+  const a = m.growthScenario({ signups: sg, conv: cv });
+  if (m.growthScenario({ signups: sg * 2, conv: cv }).net <= a.net || m.growthScenario({ signups: sg, conv: cv + 0.02 }).net <= a.net) gm = false;
+}
+ok(gm, 'more sign-ups or higher conversion always improves Year 3 net');
+ok(m.growthScenario({ signups: 600, conv: 0.04 }).net < 0, 'at the plan sign-up pace consumer only still loses money in Year 3');
+ok(/UNAGREED UPSIDE/.test(gen) && /No agreement, partnership, marketing support or programme place exists/.test(gen), 'upside row says nothing is agreed');
+ok(/mutual NDA with an innovation-lab programme was signed on 14 Dec 2026/.test(gen) && !/football|club innovation/i.test(gen + doc), 'only the NDA is stated, no organisation named');
+ok(/\[U\] Finding, not a conclusion/.test(gen) && /\[U\] = unverified/.test(gen), 'payback check is tagged [U] and framed as a finding');
+ok(/Payback is roughly 71 to 137 months/.test(gen) && /£400 to £775/.test(gen), 'payback 71 to 137 months at 400 to 775 pounds per subscriber');
+ok(/fixed-cost approximation/i.test(gen), 'break-even is stated as a fixed-cost approximation');
+ok(/### 6\. Growth and exposure scenario/.test(gen) && /### 7\. Reconciliation/.test(gen) && /### 8\. Every assumption/.test(gen), 'sections renumbered');
+
 if (failed) { console.log('FAILURES ' + failed); process.exit(1); }
 console.log('ALL OK');

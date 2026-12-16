@@ -11,7 +11,7 @@ const BANNED = [/SEIS[- ]eligible/i, /SEIS qualified/i, /SEIS approved/i, /SEIS 
   /letters? of intent/i, /first building society pilot/i, /seed round/i, /£1m to £1\.5m/i, /only Vault-It/i, /32 months/i, /paying customers?/i, /compliant/i, /certified/i, /pen[- ]?test/i,
   /\bFCA[- ](approved|authorised|regulated)\b/i, /\bregulated by the FCA\b(?<!Not regulated by the FCA)/i, /Cobble/i, /Matt Black/i, /HexaTown/i, /Aikido/i, /Barclays/i, /Eagle Labs/i, /Lincoln City/i, /Enterprise Circle/i];
 const CORE = ['cover', 'problem', 'dates', 'product', 'compete', 'market', 'business', 'profit', 'team', 'ask'];
-const APPX = ['a-reg', 'a-acq', 'a-fc', 'a-ui', 'a-road', 'a-open'];
+const APPX = ['a-reg', 'a-acq', 'a-fc', 'a-gr', 'a-ui', 'a-road', 'a-open'];
 // numbers that are given in the master brief or derived on the slide, each with its source (everything else must be found in the model document or the November deck)
 const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in seven wording', '7': 'in 1 in 7', '5.99': 'plan price, matt.html', '30': 'free trial, matt.html', '50': '£50 a month more, matt.html', '15': 'accounts 7 Dec (model doc A table)', '11': 'saved figures / waiting list / feedback rounds (brief)', '8': 'confirmed on the waiting list (model doc)', '10': 'interviews / 10 to 20 outside users (brief)', '20': '10 to 20 outside users (brief)', '0.02': 'cost to serve £0.021 (model doc)', '0.24': 'heavy payer (model doc)', '27': 'runway low end (model doc section 3)', '36': 'runway high end and horizon (model doc section 3)', '3': 'stage 3 / 36', '2': '2 customers on paid plans (brief)', '2026': 'year', '2035': 'Sam keys date', '2034': 'Sam keys date', '250,000': 'the ask', '2027': 'closing March 2027', '63': 'use of funds', '10%': 'use of funds', '9': 'use of funds', '5': 'use of funds', '13': 'use of funds', '158,000': 'use of funds', '25,000': 'use of funds', '22,000': 'use of funds', '12,000': 'use of funds', '33,000': 'use of funds', '4': 'plan 4%', '6': 'delayed 6 months', '12': 'delayed 12 months', '100': 'partners 100%', '25': 'partners 25%', '0': 'partners 0%', '19': 'Nov 2026', '7.': '', '149,822': 'Year 3 costs, model doc', '8.4': 'MaPS, matt.html', '8.1': 'earlier deck, PITCH_DECK_V4_NOTES', '163,916': 'StepChange, matt.html', '450': 'a day, matt.html', '2025': 'StepChange', '2023': 'MaPS fieldwork', '17616791': 'company number', '2300': '', '2,300': 'Sam, matt.html', '1,850': 'Sam, matt.html', '384': 'Sam, matt.html', '34': 'Sam age, matt.html', '3 Dec': '' };
 
@@ -26,7 +26,7 @@ const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in
   const open = async (w, h) => { const ctx = await b.newContext({ viewport: { width: w, height: h } }), pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', (e) => pg.errs.push(e.message)); await pg.goto(BASE, { waitUntil: 'domcontentloaded' }); await pg.waitForTimeout(500); return pg; };
   const p = await open(1280, 900);
   const ids = await p.evaluate(() => [...document.querySelectorAll('.frame > section')].map((s) => s.id));
-  ok(ids.join() === CORE.concat(APPX).join(), 'ten core slides then the six appendix slides: ' + ids.join());
+  ok(ids.join() === CORE.concat(APPX).join(), 'ten core slides then the seven appendix slides: ' + ids.join());
   const texts = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('.frame > section')].map((s) => [s.id, s.innerText])));
   const html = fs.readFileSync(path.join(ROOT, 'site/pitch-eligent/matt-v5.html'), 'utf8');
   // the FCA line on every slide
@@ -47,6 +47,10 @@ const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in
   ok(/ceiling, not forecast/i.test(texts.market), 'slide 6: ceiling, not forecast');
   ok(/aimed at SEIS|Aimed at SEIS/.test(texts.ask) && /not filed/.test(texts.ask) && /Valuation to be agreed/.test(texts.ask) && /£250,000/.test(texts.ask) && /March 2027/i.test(texts.ask), 'slide 10: £250,000, March 2027, SEIS hedged, valuation to be agreed');
   ok(/To confirm with Pete: why I built this/.test(texts.team), 'slide 9: the founder line is a clearly marked placeholder');
+  ok(/2,206/.test(texts.profit) && /2,679/.test(texts.profit) && /3\.8 times/.test(texts.profit) && /What would have to be true/.test(texts.profit), 'slide 8: what would have to be true (2,206, 2,679, 3.8 times)');
+  ok(/Unagreed upside/.test(texts['a-gr']) && /No partnership, marketing support or programme place is agreed/.test(texts['a-gr'].replace(/\s+/g, ' ')) && /churn is not modelled/i.test(texts['a-gr']) && /71 to 137 months/.test(texts['a-acq']) && /unverified/.test(texts['a-acq']), 'growth table caveats, unagreed upside line and the paid-marketing estimate');
+  ok(!/innovation[- ]lab programme[^.]*(called|named)/i.test(all), 'no programme named');
+  ok(!/nothing signed/i.test(all), 'no flat "nothing signed" claim while the appendix names the NDA');
   // no em dashes (or en dashes) anywhere
   ok(!/[—–]/.test(all), 'no em or en dashes');
   // use of funds adds to £250,000
