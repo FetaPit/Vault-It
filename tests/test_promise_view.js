@@ -27,7 +27,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
       ok(r.lbls.includes('Total Assets') && /all holdings/.test(r.subs), T + 'labels unchanged with the flag off');
     } else {
       ok(r.flag && r.pv && r.house, T + 'promise block and house show');
-      ok(/^Keys in hand: [A-Z][a-z]{2} \d{4}$/.test(r.date.trim()) && /Estimate/.test(r.est || r.date), T + 'date line with Estimate: ' + r.date.trim() + ' ' + r.est.trim());
+      ok(/^Deposit ready: [A-Z][a-z]{2} \d{4}$/.test(r.date.trim()) && /Estimate/.test(r.est || r.date), T + 'date line with Estimate: ' + r.date.trim() + ' ' + r.est.trim());
       ok(r.next.trim().length > 5, T + 'one next step: ' + r.next.trim().slice(0, 50));
       ok(r.nw.trim() === r.kpiNw.trim() && r.nw.trim(), T + 'net worth figure matches the KPI tile');
       ok(!r.kpis && !r.chart && !r.road, T + 'KPI strip, graph and roadmap hidden until More');
@@ -37,12 +37,11 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
       const e = await p.evaluate(() => { const keep = window.jrnyIncome; window.jrnyIncome = () => 0; ovPromiseRender();
         const o = { d: document.getElementById('ov-pv-date').textContent, est: document.getElementById('ov-pv-est').hidden, sub: document.getElementById('ov-pv-sub').textContent };
         window.jrnyIncome = keep; ovPromiseRender(); return o; });
-      ok(/^Add your income and spending/.test(e.d) && e.est && e.sub === '' && !/Keys in hand/.test(e.d), T + 'no income: asks for it, no date, no Estimate pill');
-      // credit health unknown: jrnyMilestones gives no keys date, so the view asks for it rather than guess
+      ok(/^Add your income and spending/.test(e.d) && e.est && e.sub === '' && !/Deposit ready/.test(e.d), T + 'no income: asks for it, no date, no Estimate pill');
+      // credit health unknown: the deposit date does not depend on it, so it still shows
       const c = await p.evaluate(() => { journeyState.profile.creditHealth = 'unknown'; jrnySaveState(); ovPromiseRender();
-        const o = { d: document.getElementById('ov-pv-date').textContent, est: document.getElementById('ov-pv-est').hidden };
-        journeyState.profile.creditHealth = 'good'; jrnySaveState(); ovPromiseRender(); return o; });
-      ok(/^Add your credit health/.test(c.d) && c.est, T + 'credit unknown: asks for it, no date');
+        const o = { d: document.getElementById('ov-pv-date').textContent }; journeyState.profile.creditHealth = 'good'; jrnySaveState(); ovPromiseRender(); return o; });
+      ok(/^Deposit ready: [A-Z][a-z]{2} \d{4}$/.test(c.d), T + 'credit unknown: deposit date still shown');
       // owning: an active mortgage with a balance is not "outright"; a cleared one is
       const o = await p.evaluate(() => { const g = () => document.getElementById('ov-pv-date').textContent; const J = journeyState, keep = [J.mortgageActive, J.mortgageBalance];
         J.mortgageActive = true; J.mortgageBalance = 150000; jrnySaveState(); ovPromiseRender(); const a = g();

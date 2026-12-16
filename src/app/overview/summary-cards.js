@@ -90,7 +90,7 @@ function renderSummaryCards(){
 
 // ── PROMISE VIEW (v0.99, behind viFlag('pv'), default off) ──────────────────────────────
 // Overview as the promise: the house with the keys date, one next step and one net worth figure; the rest sits behind More.
-// Read only: the date comes from jrnyMilestones() as it is (its calculation is not touched here) and is always labelled an estimate.
+// Read only: the deposit date comes from jrnyMilestones().deposit as it is (its calculation is not touched here) and is always labelled an estimate.
 function ovPromiseOn(){try{return typeof viFlag==='function'&&viFlag('pv');}catch(e){return false;}}
 function ovPromiseRender(){
   var on=ovPromiseOn();
@@ -99,13 +99,13 @@ function ovPromiseRender(){
   var g=function(id){return document.getElementById(id);};
   try{
     jrnyLoadState();
-    var ms=jrnyMilestones(),kd=ms.keys.date,d=g('ov-pv-date'),sub=g('ov-pv-sub'),est=g('ov-pv-est');   // the date as the Keys card has it (jrnyMilestones); only read here
+    var ms=jrnyMilestones(),dd=ms.deposit.date,d=g('ov-pv-date'),sub=g('ov-pv-sub'),est=g('ov-pv-est');   // the deposit date as the Keys card has it (jrnyMilestones); only read here
     if(jrnyCalcStage()>=6){d.textContent='You own it. Outright.';est.hidden=true;sub.textContent='';}
     else if(ms.owned){d.textContent='You have your keys';est.hidden=true;sub.textContent='';}   // stage 5: a mortgage is still running, so never say outright
-    else if(kd){d.textContent='Keys in hand: '+jrnyFmtDate(kd);est.hidden=false;sub.textContent=jrnyFmtMonths(ms.keys.months)+' from today';}
+    else if(dd&&ms.deposit.months===0){d.textContent='Deposit ready';est.hidden=true;sub.textContent='';}
+    else if(dd){d.textContent='Deposit ready: '+jrnyFmtDate(dd);est.hidden=false;sub.textContent=jrnyFmtMonths(ms.deposit.months)+' from today';}
     else{
-      var r=ms.mortgage.reason;
-      d.textContent=jrnyIncome()<=0?'Add your income and spending to see your date':(r==='credit-unknown'||r==='credit')?'Add your credit health to see your date':'Your date needs a little more from you';
+      d.textContent=jrnyIncome()<=0?'Add your income and spending to see your date':'Your date needs a little more from you';
       est.hidden=true;sub.textContent='';}
     var tgt=jrnyDepositTarget(),pc=tgt>0?Math.max(0,Math.min(1,jrnyHouseSaved()/tgt)):0,f=g('ov-pv-fill');
     if(f){var h=80*pc;f.setAttribute('y',88-h);f.setAttribute('height',h);}   // fills from the floor as the saved deposit grows (display only)
