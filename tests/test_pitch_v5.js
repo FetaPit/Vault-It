@@ -56,6 +56,7 @@ const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in
   ok(!/nothing signed/i.test(all), 'no flat "nothing signed" claim while the appendix names the NDA');
   ok(/OCT 2035/.test(texts.dates) && /MAY 2035/.test(texts.dates) && /JAN 2036/.test(texts.dates) && /Oct 2034/.test(texts.dates) && /Jan 2035/.test(texts.dates) && /£40,000 gross salary/.test(texts.dates) && !/To confirm with Pete/.test(texts.dates), 'slide 3: engine dates for Sam, the £40,000 assumption stated, no pills');
   ok(!/Aug(ust)? 203[45]/i.test(all), 'no August 2035 or 2034 keys date anywhere');
+  { const lg = path.join(ROOT, 'site/pitch-eligent/pitch/lcfc-innovation-lab-logo.svg'), sv = fs.existsSync(lg) ? fs.readFileSync(lg, 'utf8') : ''; ok(/lcfc-innovation-lab-logo\.svg/.test(html) && /<svg/.test(sv) && !/<script|onload|href=|xlink|<image/i.test(sv) && !/https?:\/\/(?!www\.w3\.org)/.test(sv.replace(/xmlns="[^"]*"/g, '')) && !/LOGO TO ADD/.test(all), 'the lab logo is a local plain SVG, no script or outside link, and the placeholder box is gone'); }
   // no em dashes (or en dashes) anywhere
   ok(!/[—–]/.test(all), 'no em or en dashes');
   // use of funds adds to £250,000
