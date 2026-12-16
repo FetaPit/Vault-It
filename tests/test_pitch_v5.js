@@ -39,7 +39,9 @@ const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in
   ok(/2 customers on paid plans, in their free trial/.test(bus) && /Nobody has been charged/.test(bus) && /Revenue to date is £0/.test(bus), 'slide 7: 2 customers on paid plans, in their free trial, nobody charged, no revenue');
   ok(/first charges due late December/i.test(bus) && /Outside-user evidence is still thin/.test(bus) && /10 to 20 outside users/.test(bus), 'slide 7: first charges late December and the thin-evidence line');
   ok(/Sam would pay £5\.99 a month after a free 30-day trial/.test(texts.business.replace(/\s+/g, ' ')) && !/\[U\]|off by default|promise view|stage 0/i.test(Object.entries(texts).filter(([k]) => !k.startsWith('a-')).map((e) => e[1]).join(' ')), 'main slides carry no internal notes ([U], off by default, promise view, stage 0) and Sam would pay');
-  ok(/No partner has been (approached|contacted)/.test(texts.business.replace(/\s+/g, ' ')) && /No partner approached/.test(texts['a-road']), 'no partner approached is stated on the business slide');
+  ok(/No revenue partner agreed/.test(texts.business) && /No revenue partner agreed/.test(texts['a-road']) && /No revenue partner is approached or agreed\. The only thing signed is a mutual NDA with an innovation-lab programme \(14 December 2026\)\./.test(texts['a-reg'].replace(/\s+/g, ' ')), 'one wording on partners: full on the regulatory slide, short elsewhere');
+  ok(!/No partner has been approached|no partner approached/i.test(all), 'no flat "no partner approached" next to the NDA');
+  ok(!/If one were/.test(all) && !/15 to 20% equity/.test(all) && !/DOWNLOAD THE PDF/.test(all), 'no unsourced equity, no download button, no "if one were"');
   ok(/No case breaks even inside 36 months; the plan depends on partners we have not approached\./.test(texts.profit.replace(/\s+/g, ' ')), 'slide 8: the headline matches the brief');
   ok(/about 27 to 36 months for the base plan on assumed costs; consumer only is shorter, about 20 to 21 months.*to be confirmed with real monthly spend/.test(texts.profit.replace(/\s+/g, ' ')), 'slide 8: runway is a range and an assumption');
   ok(/Today our edge is focus, speed and no bank login\. Lasting defensibility depends on signed partners and user data, and we have neither yet\./.test(texts.compete.replace(/\s+/g, ' ')), 'slide 5: the honest defensibility line');
@@ -72,7 +74,7 @@ const ALLOW = { '16,874': 'Sam, matt.html', '66': 'Sam, matt.html', '1': 'one in
     ok(used.every((f) => /^(Syne|DM Sans|Share Tech Mono|Arial)$/.test(f)), 'rendered text uses only the three fonts: ' + used.join(', ')); }
   // the sample household link and the PDF
   ok(/vault-it\.co\/demo-a/.test(texts.product) && /no sign-in/.test(texts.product), 'slide 4: links to vault-it.co/demo-a, no sign-in');
-  ok(/pitch\/Vault-It-investor-deck-Dec-2026-v5\.pdf/.test(html) && fs.existsSync(path.join(ROOT, 'site/pitch-eligent/pitch/Vault-It-investor-deck-Dec-2026-v5.pdf')) && fs.statSync(path.join(ROOT, 'site/pitch-eligent/pitch/Vault-It-investor-deck-Dec-2026-v5.pdf')).size > 20000, 'the PDF exists and the page links to it');
+  ok(fs.existsSync(path.join(ROOT, 'site/pitch-eligent/pitch/Vault-It-investor-deck-Dec-2026-v5.pdf')) && fs.statSync(path.join(ROOT, 'site/pitch-eligent/pitch/Vault-It-investor-deck-Dec-2026-v5.pdf')).size > 20000, 'the PDF exists as a file');
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join('; '));
   // phone: no sideways scroll, slides scale to the width
   const ph = await open(390, 844);
