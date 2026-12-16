@@ -73,7 +73,9 @@ const INPUTS = {
     { label: 'Vaulter yearly, after beta', price: 49.99, per: 'year' },
     { label: 'Pioneer yearly, after beta', price: 79.99, per: 'year' },
   ],
-  cacEmail: { low: 16, high: 31 },        // cost of one confirmed email from UK Meta ads, estimate (OFFER_AND_PRICING.md, research/benchmarks.md 8.1)
+  cacEmail: { low: 16, high: 31 },
+  exposure: [['Low (the plan)', 600], ['Mid (double)', 1200], ['High (triple)', 1800]],   // sign-ups a month reached by month 12 and held, ASSUMPTIONS
+  growthConv: [0.02, 0.04, 0.06], extraMarketing: [0, 10000, 25000],        // cost of one confirmed email from UK Meta ads, estimate (OFFER_AND_PRICING.md, research/benchmarks.md 8.1)
   // Missing inputs
   openingCash: null, currentMonthlyBurn: null, staffPlan: null, churn: null,
   partnerPipeline: null, vatStatus: null, activePerPartner: null,
@@ -126,6 +128,10 @@ const ASSUMPTIONS = [
   ['C4', 'Founding Member sales spread evenly across Year 1', '5 a month', 'CONVENTION', 'modelling choice (timing is ' + PH + ')'],
   ['C5', 'Costs do not move with partner revenue or the raise', 'No hires are added for the raise (no staff plan in the repo)', 'CONVENTION', 'see P3'],
   ['C6', 'Partner delay shifts the whole partner line later', 'Months pushed past month 36 fall outside the 3 years', 'CONVENTION', 'modelling choice'],
+  ['G1', 'Exposure levels for the growth table', 'Sign-ups a month by month 12, held to month 36: low 600 (the plan), mid 1,200 (double), high 1,800 (triple)', 'ASSUMPTION', 'scenario inputs, not plan figures'],
+  ['G2', 'Growth ramp and conversion', 'Sign-ups ramp evenly from nothing to the monthly figure by month 12; 2%, 4% or 6% of sign-ups pay; nobody leaves (churn is a placeholder, P4), so subscribers are a ceiling', 'ASSUMPTION', 'scenario inputs'],
+  ['G3', 'Extra marketing line', gbp(0) + ', ' + gbp(10000) + ' or ' + gbp(25000) + ' a year added to Year 3 costs, not linked to the exposure level', 'ASSUMPTION', 'parameter, default 0'],
+  ['G4', '[U] Cost of a confirmed email from UK Meta ads', gbp(INPUTS.cacEmail.low) + ' to ' + gbp(INPUTS.cacEmail.high) + ', a vendor-based estimate, not UK finance data', 'ESTIMATE [U]', OFP + '; research/benchmarks.md 8.1'],
   ['P1', 'Cash on hand today', INPUTS.openingCash == null ? PH : gbp(INPUTS.openingCash), 'PLACEHOLDER', 'not in the repo'],
   ['P2', 'Current monthly burn', PH, 'PLACEHOLDER', 'not in the repo'],
   ['P3', 'Staff plan and what the raise pays for', PH, 'PLACEHOLDER', V2 + ' says "staff spreadsheet" is open'],
@@ -419,6 +425,25 @@ function pathToProfit() {
     signupsTotalNeeded: needed / b.conv,
     grid,
   };
+}
+
+/* ---------- growth and exposure scenario (consumer only, no churn) ---------- */
+function breakEvenFixed() {              // fixed-cost approximation: Year 3 costs held fixed, subscribers needed to cover them
+  const u = INPUTS, c = u.bp3.costY3, pl = u.bp3.subs[2];
+  const a = c / (u.netStripe * 12), v = c / (u.netStripeVat * 12);
+  return { cost: c, atStripe: Math.round(a), atStripeVat: Math.round(v), plan: pl, multiple: a / pl, multipleVat: v / pl };
+}
+function growthSubs(signupsPerMonth, conv, m) {   // sign-ups ramp from 0 to s by month 12, then hold; nobody leaves (churn is a placeholder)
+  const s = signupsPerMonth;
+  const cum = m <= 12 ? s * m * (m + 1) / 24 : s * 6.5 + s * (m - 12);
+  return cum * conv;
+}
+function growthScenario(o) {
+  const net = INPUTS.netStripe - INPUTS.ctsTypical, extra = o.extra || 0;
+  let rev = 0;
+  for (let m = 25; m <= 36; m++) rev += growthSubs(o.signups, o.conv, m) * net;
+  const costs = INPUTS.bp3.costY3 + extra;
+  return { subsM36: growthSubs(o.signups, o.conv, 36), rev, costs, net: rev - costs, netWithPartner: rev + bp3Split().partner - costs };
 }
 function paybackRows() {                 // illustrative acquisition cost per payer from the repo's ad benchmark (needs P-CAC)
   const per = INPUTS.netStripe - INPUTS.ctsTypical;
@@ -775,7 +800,27 @@ function render() {
   for (const g of pp.grid) out.push('| ' + gbp(g.cost) + (g.cost === b.costY3 ? ' (deck Year 3)' : '') + ' | ' + n(g.s399) + ' | ' + n(g.s599) + ' | ' + n(g.s599v) + ' | ' + n(g.s999) + ' |');
   out.push('', 'Read it against ' + n(pp.planAvgSubsY3) + ' average subscribers in the plan Year 3. The route to profit on consumers alone is a smaller cost base and more subscribers together: for example a ' + gbp(75000) + ' cost base needs ' + n(pp.grid[2].s599) + ' payers at ' + gbp2(INPUTS.price) + ', about ' + (pp.grid[2].s599 / pp.planAvgSubsY3).toFixed(1) + ' times the plan. Which cost lines Pete would cut or defer to get there, and whether the partnerships lead (P9) stays, are his to say.');
 
-  out.push('', '### 6. Reconciliation: every figure in circulation, with one recommended value', '',
+
+  const be2 = breakEvenFixed(), pb2 = paybackRows();
+  out.push('', '### 6. Growth and exposure scenario (consumer only; for slide 8 and the appendix)', '',
+    'All growth inputs here are ASSUMPTIONS, not plan figures and not results. Churn is ' + np + ' (P4), so nobody leaves in this table: every subscriber count is a ceiling. No partner revenue is included unless a column says so.', '',
+    '**Break-even arithmetic (fixed-cost approximation).** Hold the deck Year 3 costs of ' + gbp(be2.cost) + ' fixed. Subscribers needed to cover them, paying monthly: about ' + n(be2.atStripe) + ' at ' + gbp2(INPUTS.netStripe) + ' a month net of Stripe, and about ' + n(be2.atStripeVat) + ' once VAT-registered (' + gbp2(INPUTS.netStripeVat) + '). The plan has ' + be2.plan + ' subscribers at the end of Year 3, so ' + be2.multiple.toFixed(1) + ' times as many (' + be2.multipleVat.toFixed(1) + ' times if VAT-registered). This is an approximation: it treats Year 3 costs as fixed whatever the subscriber count, ignores cost to serve (section 5 includes it and needs about ' + n(pp.needed) + '), churn and the plan partner line, and counts subscribers on average through the year.', '',
+    '**Growth table.** Sign-ups ramp from nothing to the monthly figure by month 12, then hold to month 36. Subscribers at month 36 are sign-ups times the sign-up to payer rate. Year 3 net is consumer revenue (' + gbp2(INPUTS.netStripe - INPUTS.ctsTypical) + ' a subscriber a month, monthly plan) less the deck Year 3 costs plus an extra marketing line. The extra marketing line is a parameter, shown at ' + INPUTS.extraMarketing.map(gbp).join(', ') + ' a year, and is not linked to the exposure level, so the cost of extra growth is visible and not hidden.', '',
+    '| Exposure (ASSUMPTION) | Sign-ups a month | Sign-up to payer | Subscribers at month 36 | Y3 consumer revenue | Y3 net, extra marketing ' + gbp(INPUTS.extraMarketing[0]) + ' | ' + gbp(INPUTS.extraMarketing[1]) + ' | ' + gbp(INPUTS.extraMarketing[2]) + ' | Y3 net with the plan partner line (not agreed), extra ' + gbp(0) + ' |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+  for (const [label, sg] of INPUTS.exposure) for (const cv of INPUTS.growthConv) {
+    const g = INPUTS.extraMarketing.map(x => growthScenario({ signups: sg, conv: cv, extra: x }));
+    out.push('| ' + label + ' | ' + n(sg) + ' | ' + pct(cv) + ' | ' + n(g[0].subsM36) + ' | ' + gbp(g[0].rev) + ' | ' + g.map(x => gbp(x.net)).join(' | ') + ' | ' + gbp(g[0].netWithPartner) + ' |');
+  }
+  const beExp = INPUTS.exposure.map(([l, sg]) => [l, sg, INPUTS.growthConv.find(cv => growthScenario({ signups: sg, conv: cv, extra: 0 }).net >= 0)]);
+  out.push('', 'For comparison the plan has ' + be2.plan + ' subscribers at the end of Year 3 and ' + n(pp.planAvgSubsY3) + ' on average in Year 3. The table reaches more at the same sign-up pace and rate (' + n(growthSubs(600, 0.04, 36)) + ' at 600 a month and 4%) because it has no churn; why the plan is lower is not in the repo (' + np + ').',
+    beExp.some(x => x[2]) ? 'Consumer-only Year 3 break-even with no extra marketing is reached at: ' + beExp.filter(x => x[2]).map(x => x[0] + ' exposure (' + n(x[1]) + ' a month) at ' + pct(x[2])).join('; ') + '. Everything else stays loss-making in Year 3.' : 'No row reaches consumer-only break-even in Year 3 with no extra marketing.', '',
+    '**Paid-marketing payback check [U].** [U] = unverified. The repo benchmark puts one confirmed email from UK Meta ads at ' + gbp(INPUTS.cacEmail.low) + ' to ' + gbp(INPUTS.cacEmail.high) + ' (a strategist\'s estimate based on vendor data, not UK finance data). At the plan 4% that is ' + gbp(pb2[0].perPayer) + ' to ' + gbp(pb2[1].perPayer) + ' per paying subscriber, against about ' + gbp(INPUTS.netStripe * 12 - INPUTS.ctsTypical * 12).replace(/\.\d+$/, '') + ' net a year (' + gbp2(INPUTS.netStripe - INPUTS.ctsTypical) + ' a month). Payback is roughly ' + Math.round(pb2[0].paybackMonths) + ' to ' + Math.round(pb2[1].paybackMonths) + ' months with no churn. [U] Finding, not a conclusion: at these estimates paid ads do not pay back, so a growth case only works through near-zero-cost exposure (organic, community, partner and programme routes). Actual acquisition cost is ' + np + ' (P13).', '',
+    '**UNAGREED UPSIDE: exposure through an innovation-lab programme or a club community.** A sensitivity on sign-ups only: the mid and high exposure levels at the plan 4%, extra marketing ' + gbp(0) + '. No agreement, partnership, marketing support or programme place exists. The only fact is that a mutual NDA with an innovation-lab programme was signed on 14 Dec 2026 and conversations are opening. Nothing here may be shown as agreed.', '',
+    '| Sensitivity (UNAGREED UPSIDE) | Sign-ups a month | Subscribers at month 36 | Extra against the plan level | Y3 net, extra marketing ' + gbp(0) + ' |', '|---|---:|---:|---:|---:|');
+  { const lo = growthScenario({ signups: INPUTS.exposure[0][1], conv: INPUTS.bp3.conv });
+    for (const [label, sg] of INPUTS.exposure.slice(1)) { const g = growthScenario({ signups: sg, conv: INPUTS.bp3.conv }); out.push('| ' + label + ' exposure | ' + n(sg) + ' | ' + n(g.subsM36) + ' | +' + n(g.subsM36 - lo.subsM36) + ' | ' + gbp(g.net) + ' |'); } }
+
+  out.push('', '### 7. Reconciliation: every figure in circulation, with one recommended value', '',
     'Canonical means the value to use in the deck, chosen because it is the latest dated, best sourced and consistent with the code or Stripe. Where the repo cannot settle it the last column says what Pete must decide.', '',
     reconTable(), '',
     'The older notes in the repo (`docs/briefs/PITCH_DECK_V2_NOTES.md`, `PITCH_DECK_V4_NOTES.md`) quote the lean plan v2 and "deck v3 slide 16". Investors saw neither as the base case. Direction relayed from the exec-assistant session on 14 Dec (Pete, in chat): lead the new deck with a consumer-only base case, show partners as upside and sensitivity, and show the gaps honestly. The older figures should not appear on a slide.', '',
@@ -788,10 +833,10 @@ function render() {
     '| Y3 costs | ' + gbp(190000) + ' | ' + np + ' | ' + gbp(b.costY3) + ' |',
     '| Y3 net | ' + gbp(6000) + ' | ' + np + ' | ' + gbp(b.base[2] - b.costY3) + ' |');
 
-  out.push('', '### 7. Every assumption in one place', '',
-    'Status: PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan figures; CONVENTION = a modelling choice, not a fact; ESTIMATE = a repo estimate; PLACEHOLDER = not in the repo, needs Pete.', '',
+  out.push('', '### 8. Every assumption in one place', '',
+    'Status: ASSUMPTION = a growth input chosen for a scenario, not a plan figure; PLAN = a figure in the repo (source named); DERIVED = arithmetic on plan figures; CONVENTION = a modelling choice, not a fact; ESTIMATE = a repo estimate; PLACEHOLDER = not in the repo, needs Pete.', '',
     '**Reference scenario (Business Plan v3, live deck) and the choices made on it**', '',
-    assumptionTable(ASSUMPTIONS.filter(a => /^B|^C(7|8|9|1[0-4])$|^P11$|^P12$/.test(a[0]))), '',
+    assumptionTable(ASSUMPTIONS.filter(a => /^B|^C(7|8|9|1[0-4])$|^G[1-4]$|^P11$|^P12$/.test(a[0]))), '',
     '**Unit economics and missing inputs**', '',
     assumptionTable(ASSUMPTIONS.filter(a => /^A1[4-7]$|^P[1-6]$|^P8$|^P1[3-6]$/.test(a[0]))), '',
     '## Appendix: the older plans (superseded as the reference, kept because plan v2 is the only plan with a full cost base)', '',
@@ -818,4 +863,4 @@ if (require.main === module) {
   } else console.log(render());
 }
 
-module.exports = { RECON, bp3Split, bp3Scenario, bp3Run, bp3Row, bp3Rps, bp3Y2Consumer, bp3BreakEvenPartnerMultiple, runwayTest, runwayMonths, stripeNetFor, pricePoints, pathToProfit, paybackRows, churnRows, subscribersNeeded, LABEL, INPUTS, ASSUMPTIONS, PH, scenario, unitEconomics, payersNeeded, reconciliation, otherDerived, render, writeDoc, monthLabel, DOC, BLOCK_START, BLOCK_END };
+module.exports = { breakEvenFixed, growthSubs, growthScenario, RECON, bp3Split, bp3Scenario, bp3Run, bp3Row, bp3Rps, bp3Y2Consumer, bp3BreakEvenPartnerMultiple, runwayTest, runwayMonths, stripeNetFor, pricePoints, pathToProfit, paybackRows, churnRows, subscribersNeeded, LABEL, INPUTS, ASSUMPTIONS, PH, scenario, unitEconomics, payersNeeded, reconciliation, otherDerived, render, writeDoc, monthLabel, DOC, BLOCK_START, BLOCK_END };
