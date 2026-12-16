@@ -50,7 +50,7 @@ const seed = () => {
     ok(mo(c.dates[2]) - mo(k3) === 3 && /6 month buying window \(an assumption\)/.test(c.steps[2]), T + 'buying window 3 to 6 months moves keys 3 months later');
     const j = await p.evaluate(() => JSON.parse(localStorage.getItem('pos_journey')));
     ok(j.profile.depositTargetPct === 15 && j.profile.monthlyTakeHome === 2400 && j.profile.mortgageTermYears === 30 && j.rentMonthly === 900 && j.onboarded === true, T + 'old saved fields kept');
-    ok(j.profile.grossAnnualIncome === 55000 && j.profile.creditHealth === 'good' && j.profile.buyingWindowMonths === 6 && j.profile.region === 'eng' && j.profile.firstTimeBuyer === true, T + 'new fields saved additively');
+    ok(j.profile.grossAnnualIncome === 55000 && j.profile.creditHealth === 'good' && j.profile.buyingWindowMonths === 6 && !('region' in j.profile) && !('firstTimeBuyer' in j.profile), T + 'only the fields set are saved, added to the old ones');
     await p.fill('#hbk-window', '99'); await p.press('#hbk-window', 'Tab'); await p.waitForTimeout(200);
     ok((await p.evaluate(() => JSON.parse(localStorage.getItem('pos_journey')).profile.buyingWindowMonths)) === 6 && (await p.inputValue('#hbk-window')) === '6', T + 'an out-of-range window is refused and the field restored');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), T + 'no sideways scroll');

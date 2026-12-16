@@ -38,7 +38,7 @@ const seed = () => {
     ok(h.h2, w + ': H2 one progress tile, the Level 1 card (bar, stats, milestones; v0.8 merged the old Progress card into it)');
     ok(h.h3, w + ': H3 one "History" card: streak, then log, then reset');
     ok(h.h4, w + ': H4 "Your own design" is one collapsed card, locked: "Coming later as part of Pro", no upload or prompt');
-    ok(h.cards === 5, w + ': house panel has 5 cards (progress tile, Lifetime ISA tracker, plan, Mortgage ready check, What if planner; each of the last three is shown or hidden by its own script), was 7, then 3 (' + h.cards + ')');
+    ok(h.cards === 6, w + ': house panel has 6 cards (progress tile, Lifetime ISA tracker, plan, Road to your keys (v0.99), Mortgage ready check, What if planner; the last three are each shown or hidden by their own script), was 7, then 3, then 5 (' + h.cards + ')');
     await p.fill('#savingsInput', '100'); await p.click('#btnAdd'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => JSON.parse(localStorage.getItem('ht3')).saved === 8600), w + ': laying bricks from the plan card still saves');
     // Debt

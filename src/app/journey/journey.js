@@ -12,11 +12,10 @@ var journeyState = {
     interestRateEst: 4.5,
     depositTargetPct: 10,
     creditHealth: 'unknown',
-    efMonths: 3,
-    grossAnnualIncome: 0,     // added v0.99 (additive): gross yearly pay before tax, 0 = not entered
-    region: 'eng',            // eng | ni | sco | wal, for stamp duty (hbStampDuty)
-    firstTimeBuyer: true,
-    buyingWindowMonths: 3     // assumption: months from mortgage ready to keys
+    efMonths: 3
+    // v0.99 optional fields, saved only once the person sets them on the Road to your keys card (so saved data stays as it was):
+    // grossAnnualIncome (gross yearly pay, 0 or missing = not entered), region (eng | ni | sco | wal, for hbStampDuty; default eng),
+    // firstTimeBuyer (default true), buyingWindowMonths (assumption, months from mortgage ready to keys; default 3)
   },
   onboarded: false,
   stageOverride: null,

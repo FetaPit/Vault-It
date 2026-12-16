@@ -116,11 +116,11 @@
 .hbk-name{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.8rem,var(--vi-fs-3));color:var(--text)}
 .hbk-date{font-family:var(--font-fig);font-weight:700;font-size:18px;color:var(--teal);text-align:right;white-space:nowrap}
 .hbk-keys .hbk-date{color:var(--gold)}
-.hbk-none .hbk-date{font-family:'DM Sans',sans-serif;font-weight:500;font-size:max(.72rem,var(--vi-fs-2));color:var(--t2)}
+.hbk-none .hbk-date{font-family:'DM Sans',sans-serif;font-weight:500;font-size:max(.72rem,var(--vi-fs-3));color:var(--t2)}
 .hbk-sub{grid-column:1 / -1;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t2);overflow-wrap:anywhere}
 .hbk-borrow{font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t2);margin-top:12px}
 .hbk-in{margin-top:12px}
-.hbk-in summary{cursor:pointer;font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.7rem,var(--vi-fs-2));color:var(--teal);min-height:32px;display:flex;align-items:center}
+.hbk-in summary{cursor:pointer;font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.7rem,var(--vi-fs-3));color:var(--teal);min-height:32px;display:flex;align-items:center}
 #hb-keys .hbk-in .price-edit-row{max-width:640px}
 #hb-keys .hbk-in .price-edit-row label{min-width:11.5em}
 .hbk-sel{flex:1;width:100%;min-width:0;background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.82rem;padding:7px 10px}

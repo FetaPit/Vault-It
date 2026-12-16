@@ -65,9 +65,10 @@ const old = { profile: { monthlyTakeHome: 2400, mortgageTermYears: 30, interestR
 E = load({ income: 0, expenses: 0, price: 200000, ls: { pos_journey: JSON.stringify(old) } });
 const p = E.journeyState.profile;
 ok(p.monthlyTakeHome === 2400 && p.mortgageTermYears === 30 && p.depositTargetPct === 15 && p.efMonths === 6 && E.journeyState.rentMonthly === 900, 'F: old profile fields kept');
-ok(p.grossAnnualIncome === 0 && p.region === 'eng' && p.firstTimeBuyer === true && p.buyingWindowMonths === 3, 'F: new fields default (gross 0, England, first-time buyer, 3 months)');
+ok(!('grossAnnualIncome' in p) && !('region' in p) && !('firstTimeBuyer' in p) && !('buyingWindowMonths' in p), 'F: new fields are not written until set (saved data unchanged)');
+ok(E.jrnyBorrowBasis() === 'takehome' && E.jrnyStampDuty() === 0 && E.jrnyMilestones(NOW).keys.window === 3, 'F: missing fields read as defaults (no gross pay, England first-time buyer, 3 month window)');
 E.jrnySaveState(); const back = JSON.parse(E.store().pos_journey);
-ok(back.profile.depositTargetPct === 15 && back.rentMonthly === 900 && back.profile.region === 'eng', 'F: saving keeps the old fields and adds the new ones');
+ok(back.profile.depositTargetPct === 15 && back.rentMonthly === 900 && Object.keys(back.profile).join() === Object.keys(old.profile).join(), 'F: saving keeps the old fields and adds nothing unset');
 
 // G: owned (mortgage active) shows no milestones
 E = load(base); E.journeyState.mortgageActive = true; E.journeyState.mortgageBalance = 100000;
