@@ -6,6 +6,7 @@
 //   4. scenario maths: 0% partner is the consumer-only case, a delay never raises revenue, 2% never beats 4%
 //   5. missing inputs stay PLACEHOLDER [NEEDS PETE]; nothing is guessed
 //   6. the doc matches the script, and the truth rules hold (no "paying customers", no em dashes, no names)
+//   7. W2 additions: scenario table, runway claim test, unit economics, path to profit, reconciliation list, determinism, labels
 const fs = require('fs');
 const path = require('path');
 const m = require('../tools/deck5_model.js');
@@ -113,6 +114,109 @@ ok(/2 customers on paid plans, in their free trial/.test(doc), 'truth-rule wordi
 ok(/No partner claim until one is agreed in writing/.test(doc), 'no partner claim rule stated');
 ok(/Revenue to date is £0/.test(doc), 'revenue to date stated as £0');
 ok(/investor feedback/.test(doc), 'says "investor feedback"');
+
+
+// 7. W2: scenario table, runway claim, unit economics, path to profit, reconciliation
+// 7a. the Year 2 bounds and the monthly engine reproduce the deck year totals exactly
+const y2 = m.bp3Y2Consumer();
+ok(y2.lo < y2.hi && y2.lo > 0 && y2.hi < 55068, 'Year 2 consumer bounds sit inside Year 2 revenue');
+near(m.bp3Rps().y1, 6160 / 101, 1e-9, 'revenue per year-end subscriber, Year 1');
+for (const bd of ['lo', 'hi']) for (const mode of ['stress', 'lean']) {
+  const r = m.bp3Run({}, bd, mode);
+  [6160, 55068, 118270].forEach((v, y) => near(r.revY[y], v, 0.01, 'base run reproduces deck revenue Y' + (y + 1) + ' (' + bd + ', ' + mode + ')'));
+  near(r.costY[2], 149822, 0.01, 'Year 3 costs are the deck figure (' + bd + ', ' + mode + ')');
+  near(r.consY[0] + r.partY[0], 6160, 0.01, 'Year 1 is all consumer (' + bd + ')');
+}
+near(m.bp3Run({}, 'lo', 'stress').costY[0], 149822, 0.01, 'stress path: Year 1 costs equal the Year 3 rate');
+near(m.bp3Run({}, 'lo', 'lean').costY[0], 17500 * 149822 / 190000, 0.01, 'lean path: Year 1 costs follow the lean shape');
+// 7b. every case: no break-even, delay never raises revenue, 2% never beats 4%, 12 months never beats 6
+let bad = 0;
+for (const bd of ['lo', 'hi']) for (const c of [0.04, 0.02]) for (const sh of [0, 0.25, 0.5, 1]) {
+  const r0 = m.bp3Run({ conv: c, share: sh }, bd, 'stress');
+  const r6 = m.bp3Run({ conv: c, share: sh, delay: 6 }, bd, 'stress'), r12 = m.bp3Run({ conv: c, share: sh, delay: 12 }, bd, 'stress');
+  if (r6.revY.reduce((a, v) => a + v, 0) > r0.revY.reduce((a, v) => a + v, 0) + 1e-6) bad++;
+  if (r12.revY.reduce((a, v) => a + v, 0) > r6.revY.reduce((a, v) => a + v, 0) + 1e-6) bad++;
+  if (c === 0.02 && m.bp3Run({ conv: 0.04, share: sh }, bd, 'stress').revY[2] < r0.revY[2]) bad++;
+  for (const mode of ['stress', 'lean']) if (m.bp3Run({ conv: c, share: sh }, bd, mode).breakEven !== null) bad++;
+}
+ok(bad === 0, 'delay never raises revenue, 2% never beats 4%, no case breaks even in 36 months');
+const row50 = m.bp3Row({ share: 0.5 });
+near(row50.rev[2].lo, 118270 - 88702.5 / 2, 0.01, 'partner 50% halves the Year 3 partner line');
+near(m.bp3Row({ share: 0 }).rev[2].lo, 29567.5, 0.01, 'partner 0% is the consumer line');
+const d6 = m.bp3Row({ delay: 6 });
+ok(d6.rev[2].lo < 118270 && d6.rev[2].hi >= d6.rev[2].lo, 'a 6-month delay lowers Year 3 revenue and gives an ordered range');
+near(m.bp3Row({ delay: 12 }).rev[0].lo, 6160, 0.01, 'a delay leaves Year 1 (all consumer) alone');
+near(m.bp3Row({ share: 0, conv: 0.02 }).rev[0].lo, 3080, 0.01, 'consumer only at 2% halves Year 1');
+// 7c. runway claim
+const rt = m.runwayTest();
+near(rt.impliedBurn, 7812.5, 1e-9, 'the 32 month claim implies a burn of 7,812.50 a month');
+near(rt.impliedAnnual, 93750, 1e-9, 'implied burn is 93,750 a year');
+ok(rt.bounds.lo.stressRunway === 27 && rt.bounds.hi.stressRunway === 27, 'on the stress path 250,000 lasts 27 months, not 32');
+ok(rt.bounds.lo.leanRunway === 36, 'on the lean path 250,000 lasts the full 36 months');
+near(rt.bounds.lo.impliedMonthlyCost, (250000 + rt.bounds.lo.revToClaim) / 32, 1e-9, 'costs that make 250,000 last exactly 32 months');
+ok(rt.bounds.lo.impliedMonthlyCost / rt.y3Monthly > 0.95 && rt.bounds.lo.impliedMonthlyCost / rt.y3Monthly < 0.99, '32 months needs costs at about 97% of the Year 3 rate from day one');
+// plug the implied cost back in: cash must last exactly 32 months
+{
+  const c = rt.bounds.lo.impliedMonthlyCost, base = m.bp3Run({}, 'lo', 'stress');
+  const cum = base.rev.map((v, i, a) => a.slice(0, i + 1).reduce((x, y) => x + y, 0) - c * (i + 1));
+  near(cum[31], -250000, 0.01, 'at the implied cost the cash is gone at month 32');
+  ok(m.runwayMonths(cum, 250000) === 31 || m.runwayMonths(cum, 250000) === 32, 'runway at the implied cost is 32 months');
+}
+const rtText = m.render();
+ok(/Verdict: not supported by the repo/.test(rtText), 'runway verdict says plainly that it is not supported');
+ok(/runway to be confirmed/i.test(rtText), 'runway section recommends "runway to be confirmed" until burn is supplied');
+ok(m.runwayMonths([-10, -20, -300], 100) === 2 && m.runwayMonths([-10, -20], 100) === 36, 'runwayMonths counts full months before cash runs out');
+// smaller closes run out sooner on the stress path
+const rr = m.bp3Row({}).runway.stress;
+ok(rr[100000] < rr[150000] && rr[150000] < rr[250000], 'a smaller raise never lasts longer');
+// 7d. unit economics
+near(m.stripeNetFor(5.99, false), 5.66, 0.005, 'fee formula reproduces net of Stripe 5.66');
+near(m.stripeNetFor(5.99, true), 4.66, 0.005, 'fee formula reproduces net of Stripe 4.66 when VAT-registered');
+near(5.99 - m.stripeNetFor(5.99, false) - 0.33, 0, 0.005, 'fee formula reproduces the 0.33 fee');
+near(49.99 - m.stripeNetFor(49.99, false), 1.30, 0.005, 'fee formula reproduces the 1.30 annual fee');
+const pts = m.pricePoints();
+ok(pts.length === 6 && pts.every(p => p.net < p.price && p.netVat < p.net), 'six price points, VAT-registered net below net below price');
+near(pts.find(p => p.price === 5.99).contribution, 5.66 - 0.021, 0.005, 'contribution per payer at 5.99 after typical cost to serve');
+ok(/£37\.50/.test(rtText) && /£45\.00/.test(rtText) && /£0\.24/.test(rtText), 'unit economics cite infrastructure and heavy cost to serve');
+const pb = m.paybackRows();
+near(pb[0].perPayer, 400, 1e-9, 'illustrative acquisition cost per payer, low (16 / 4%)');
+near(pb[1].perPayer, 775, 1e-9, 'illustrative acquisition cost per payer, high (31 / 4%)');
+near(m.churnRows()[1].lifetime, (5.66 - 0.021) / 0.05, 1e-9, 'lifetime contribution at 5% churn is a sensitivity, arithmetic only');
+ok(m.INPUTS.churn === null && m.INPUTS.actualCac === null, 'churn and acquisition cost stay null (PLACEHOLDER)');
+// 7e. path to profit
+const pp = m.pathToProfit();
+ok(pp.needed === 2215 && pp.neededVat === 2692, 'consumer-only break-even needs 2,215 subscribers (2,692 if VAT-registered)');
+near(pp.multipleOfPlan, 2215 / 449, 1e-9, 'multiple of the plan average subscribers in Year 3');
+ok(Math.abs(pp.modelledConsumerY3 - pp.deckConsumerY3) / pp.deckConsumerY3 < 0.05, 'unit figures and the plan consumer line agree within 5%');
+ok(pp.extraSubsForGap === 467, '467 more average subscribers would close the Year 3 gap on the plan');
+let mono = true;
+for (let i = 1; i < pp.grid.length; i++) { const a = pp.grid[i - 1], b = pp.grid[i]; if (!(b.s599 < a.s599 && b.s399 < a.s399 && b.s999 < a.s999)) mono = false; }
+for (const g of pp.grid) if (!(g.s999 < g.s599 && g.s599 < g.s599v && g.s599v < g.s399 * 10 && g.s599 < g.s399)) mono = false;
+ok(mono, 'sensitivity grid: a lower cost base or a higher price needs fewer subscribers; VAT needs more');
+ok(m.subscribersNeeded(149822, 5.639) === 2215, 'subscribersNeeded rounds up');
+ok(Math.round(pp.monthsAtDeckSignups) === 92, 'at 600 sign-ups a month and 4%, 2,215 payers takes about 92 months with no churn');
+// 7f. reconciliation
+const R = m.RECON;
+ok(R.length >= 18 && R.every(r => r.length === 5 && r.every(c => String(c).trim().length > 0)), 'reconciliation rows have five filled cells');
+const acc = R.find(r => /^Accounts/.test(r[0]));
+ok(acc && /15 accounts/.test(acc[1]) && /16 accounts/.test(acc[1]) && /^\*\*15 accounts/.test(acc[2]), 'accounts 15 and 16 both listed, canonical is 15');
+ok(R.every(r => /^\*\*.+\*\*|\*\*/.test(r[2])), 'every row recommends one canonical value in bold');
+ok(['Forecast: Year 1, 2, 3 revenue', 'Year 3 costs', 'Runway', 'The raise', 'Price of the consumer plan', 'Customers and revenue today'].every(t => R.some(r => r[0] === t)), 'forecast, costs, runway, raise, price and customers are reconciled');
+ok(R.find(r => r[0] === 'Year 3 costs')[2] === '**£149,822**', 'canonical Year 3 costs are 149,822');
+ok(/2 customers on paid plans, in their free trial/.test(R.find(r => r[0] === 'Customers and revenue today')[2]), 'canonical customer wording');
+// 7g. labels, determinism, no invented figure
+const gen = m.render();
+const heads = gen.match(/^### .+$/gm) || [];
+const labels = gen.match(/^\*Model output, not trading data\.\*$/gm) || [];
+ok(heads.length >= 7 && labels.length === heads.length, 'every section carries the "Model output, not trading data" label (' + labels.length + ' of ' + heads.length + ')');
+ok(/^\*\*MODEL OUTPUT, NOT TRADING DATA/.test(gen), 'the output opens with the label');
+ok(m.render() === m.render(), 'render is deterministic');
+const src = fs.readFileSync(path.join(__dirname, '..', 'tools', 'deck5_model.js'), 'utf8');
+ok(!/Math\.random|new Date|Date\.now|require\('(https?|net|child_process)'\)/.test(src), 'script uses no clock, randomness or network');
+ok(/\[NEEDS PETE\]/.test(gen) && (gen.match(/\[NEEDS PETE\]/g) || []).length > 30, 'unknown costs print as [NEEDS PETE]');
+ok(/current monthly burn is \[NEEDS PETE\]/.test(gen), 'the current monthly burn is a placeholder, not a figure');
+ok(/Costs Y1 \/ Y2 \/ Y3/.test(gen) && /\[NEEDS PETE\] \/ \[NEEDS PETE\] \/ £149,822/.test(gen), 'scenario table shows Year 1 and Year 2 costs as placeholders');
+ok(/Year 3 net/.test(gen) && /Break-even month/.test(gen) && /Monthly net in month 36/.test(gen), 'scenario table has net and break-even columns');
 
 if (failed) { console.log('FAILURES ' + failed); process.exit(1); }
 console.log('ALL OK');
