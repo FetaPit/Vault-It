@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Vault-It · Investor deck, version 5</title>
+<meta name="description" content="Vault-It in ten slides and an appendix: the problem, one date, the business, the path to profit, and a £250,000 raise. Every figure labelled as example, model output or count.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Share+Tech+Mono&family=Syne:wght@700;800&display=swap">
+<style>
+/* Deck v5 (16 Dec 2026). Same 1920 x 1080 slide shell as the investor deck of November. Fonts for this deck: Syne for headlines and figures, DM Sans for body, Share Tech Mono for labels (master brief, 16 Dec 2026).
+   Body 32 px, labels 28 px, nothing smaller on the slide except the footer line. On a phone held upright the slides scale to the screen width and the page never scrolls sideways. */
+:root{color-scheme:dark;--teal:#44C0B9;--gold:#E8C56A;--red:#C8202A;--ink:#E8E8E8;--mut:#B6D8D6;--line:#15302F;
+ --pad:96px;--h2:50px;--h3:40px;--lead:36px;--txt:32px;--k:28px;--foot:18px;--gap:30px;--head:'Syne',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#04090f;color:var(--ink);font-family:'DM Sans',Arial,sans-serif;overflow-x:hidden}
+main{max-width:1280px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+header{position:sticky;top:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 16px;background:rgba(4,9,15,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header b{font:800 18px 'Syne',Arial,sans-serif;color:var(--ink)}header b span{color:var(--teal)}
+header a,footer a{color:var(--gold);font:16px 'Share Tech Mono',monospace;letter-spacing:1px;text-decoration:none;border:1px solid #C9A84C;border-radius:999px;padding:11px 18px;min-height:44px;display:inline-flex;align-items:center}
+.frame{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;border:1px solid var(--line)}
+.frame>section{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;transform:scale(var(--s,.5));overflow:hidden;padding:64px var(--pad) 150px;display:flex;flex-direction:column;gap:var(--gap)}
+section h1,section h2,section h3,section p,section ul{margin:0}
+section h2,section h3{font-family:var(--head);font-weight:800;color:var(--ink);line-height:1.12}
+section h2{font-size:var(--h2)}section h3{font-size:var(--h3);line-height:1.18}
+.k{font-family:'Share Tech Mono','Courier New',monospace;font-size:var(--k);letter-spacing:2px;color:var(--teal);line-height:1.3}
+.lead{font-size:var(--lead);line-height:1.34;color:var(--ink)}.txt{font-size:var(--txt);line-height:1.32;color:var(--mut)}.txt b,.lead b{color:var(--ink);font-weight:700}
+.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;letter-spacing:.5px;font-family:'Share Tech Mono','Courier New',monospace;font-size:var(--foot);line-height:1.35;color:#8FB7B4}
+.foot b{display:block;font:700 26px/1.3 'Share Tech Mono','Courier New',monospace;color:var(--ink);margin-bottom:6px}
+.fig{font-family:var(--head);font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1}
+.wm{font-family:var(--head);font-weight:800;color:var(--ink);line-height:1;margin:0}.wm span{color:var(--teal)}
+.t-red{color:var(--red)}.t-your{color:var(--teal)}.t-home{color:var(--gold)}
+.cols{display:flex;flex-direction:row;gap:var(--gap);align-items:stretch;min-width:0}.cols>*{min-width:0}.grow{flex:1}
+.card{border:1px solid var(--line);border-radius:18px;padding:26px 30px;display:flex;flex-direction:column;gap:12px;background:rgba(6,36,42,.4)}
+.card.gold{border-color:#C9A84C;background:#12100A}.card.hot{border-color:#2A5552}
+.pt{display:flex;flex-direction:column;gap:6px;padding:0 0 0 24px;border-left:4px solid var(--teal)}.pt.g{border-color:var(--gold)}.pt.r{border-color:var(--red)}
+.ph{border:2px dashed #C9A84C;color:var(--gold);font:28px/1.25 'Share Tech Mono',monospace;letter-spacing:1px;padding:14px 18px;text-align:center;margin:0}
+.tag{font:24px 'Share Tech Mono',monospace;color:#12100A;background:var(--gold);border-radius:999px;padding:3px 16px;letter-spacing:1px;display:inline-block;vertical-align:middle}
+.kv{display:flex;flex-direction:column;gap:2px}.kv p{display:flex;flex-direction:row;justify-content:space-between;gap:16px;font-size:32px;color:var(--mut);padding:7px 0;border-top:1px solid var(--line)}.kv b{color:var(--ink);font-weight:700}
+.persona{display:flex;flex-direction:row;align-items:center;gap:30px}.persona img{display:block;flex:none;width:170px;height:170px;border-radius:30px}
+.tb{display:flex;flex-direction:column}.tb .r{display:grid;gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:28px;line-height:1.2;color:var(--mut)}.tb .r>*{min-width:0}
+.tb .h{font:26px 'Share Tech Mono',monospace;color:var(--teal);letter-spacing:1px;border-bottom:2px solid #2A5552}.tb .r b{color:var(--ink);font-weight:700}.tb .r .n{font-family:'DM Sans',Arial,sans-serif;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;font-size:28px}.tb .r .n.neg{color:#F08A8F}
+.bar5{display:flex;height:54px;border-radius:12px;overflow:hidden;border:1px solid #2A5552}.bar5 i{display:block;height:100%}
+.fund{display:flex;gap:22px;align-items:baseline}.fund .fig{flex:none;width:130px;font-size:40px;font-family:'DM Sans',Arial,sans-serif}.fund .txt{font-size:28px}
+.rm{list-style:none;margin:0;padding:0 0 0 30px;border-left:2px solid var(--teal);display:flex;flex-direction:column}.rm li{position:relative;display:flex;gap:20px;font-size:30px;line-height:1.2;color:var(--ink);padding:10px 0;border-bottom:1px solid var(--line)}.rm li:last-child{border-bottom:0}.rm li::before{content:'';position:absolute;left:-39px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px #080D14}.rm li b{flex:0 0 190px;font:400 28px 'Share Tech Mono',monospace;letter-spacing:1px;color:var(--gold)}
+.logo-box{flex:none;display:flex;align-items:center;justify-content:center;width:120px;height:64px;border:2px dashed #C9A84C;border-radius:10px;color:var(--gold);font:18px 'Share Tech Mono',monospace;text-align:center}
+.shot{display:block;border-radius:16px;border:1px solid #2A5552;max-width:100%}
+.apx{font:26px 'Share Tech Mono',monospace;color:#12100A;background:var(--gold);border-radius:999px;padding:3px 18px;letter-spacing:1px;align-self:flex-start}
+footer{text-align:center;padding:8px 16px 32px;font:16px 'Share Tech Mono',monospace;color:#8FB7B4;display:flex;flex-direction:column;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:700px){main{padding:8px;gap:10px}.frame{border-radius:6px}header{padding:8px 10px}header a,footer a{font-size:13px;padding:8px 12px;min-height:40px}.rot{display:block!important}}
+.rot{display:none;margin:0;padding:10px 12px;border:1px solid #2A5552;border-radius:10px;background:rgba(6,36,42,.5);color:var(--mut);font:15px/1.35 'DM Sans',Arial,sans-serif}
+@media print{@page{size:1920px 1080px;margin:0}html,body{background:#000}header,footer,.rot{display:none}main{max-width:none;margin:0;padding:0;gap:0;display:block}.frame{width:1920px;height:1080px;aspect-ratio:auto;border:0;border-radius:0;break-after:page;page-break-after:always}.frame>section{transform:none}}
+</style></head><body>
+<header><b>Vault<span>-It</span> · Investor deck, version 5</b></header>
+<main>
+<p class="rot">Same layout as the PDF. Turn your phone sideways for a bigger view.</p>
+
+<!-- 1 OPEN -->
+<div class="frame"><section id="cover" style="background:#080808;flex-direction:row;align-items:center;gap:70px;padding-bottom:170px">
+<div style="flex:1;display:flex;flex-direction:column;gap:30px;min-width:0">
+<p class="k">PRE-SEED · INVESTOR DECK · VERSION 5 · DECEMBER 2026</p>
+<p class="wm" style="font-size:96px">Vault<span>-It</span></p>
+<h2 style="font-size:84px;line-height:1.08">Get out of the <span class="t-red">red</span> and into <span class="t-your">your</span> <span class="t-home">home</span>.</h2>
+<p class="lead">Vault-It gives renters in debt <b>one date for owning a home</b>, and shows what brings it closer.</p>
+<p class="txt">Pete Thickett, Founder · vault-it.co</p>
+</div>
+<div style="flex:none;width:640px;display:flex;flex-direction:column;gap:20px"><img src="pitch/house-still.jpg" alt="A to-scale 3D house, built brick by brick in the app" style="display:block;width:640px;height:520px;object-fit:cover;border-radius:24px;border:1px solid #2A5552"><p class="k" style="color:var(--gold)">THE HOUSE, BUILT BRICK BY BRICK IN THE APP</p></div>
+<p class="foot">Vault-It Ltd, company 17616791, incorporated 3 December 2026 · Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 2 PROBLEM -->
+<div class="frame"><section id="problem" style="background:#080D14;flex-direction:row;align-items:center;gap:64px">
+<div style="flex:1.05;display:flex;flex-direction:column;gap:22px;min-width:0">
+<p class="k">THE PROBLEM · ONE PERSON</p>
+<div class="persona"><img src="pitch/sam-persona.svg" alt="Sam"><div><h2 style="font-size:44px">Sam wants a home. Nobody can tell Sam when.</h2></div></div>
+<p class="lead"><b>Sam, 34, rents, owes £16,874.</b></p>
+<div class="kv"><p><span>Take-home pay a month</span><b>£2,300</b></p><p><span>Rent, bills and food</span><b>£1,850</b></p><p><span>Minimum debt payments</span><b>£384</b></p><p><span>Left after minimum payments</span><b style="color:var(--gold)">£66 a month</b></p></div>
+<p class="txt">An example built from published UK averages, not a real customer.</p></div>
+<div style="flex:.95;display:flex;flex-direction:column;gap:22px;min-width:0">
+<div class="card gold" style="gap:16px"><p class="k" style="color:var(--gold)">SAM IS NOT RARE</p><p class="fig" style="font-size:120px">about 8m</p><p class="lead">UK adults need debt advice: about 1 in 7.</p><p class="txt">Source and date in the appendix.</p></div>
+<p class="txt"><b>StepChange alone took on 163,916 new clients in 2025</b>, about 450 a day. Nobody gives them a date for a home.</p></div>
+<p class="foot"><b>Example from published averages (StepChange, 2025). Not a real customer.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 3 THREE DATES -->
+<div class="frame"><section id="dates" style="background:#0A1A1C">
+<p class="k">SAM ON THREE DATES · EXAMPLE, NOT A REAL CUSTOMER</p>
+<h2 style="font-size:46px">Three dates, not one. Deposit ready is not the date you get the keys.</h2>
+<div class="cols" style="align-items:stretch;flex:1;max-height:400px">
+<div class="card hot grow"><p class="k">1 · DEPOSIT READY</p><p class="fig" style="font-size:64px;margin:10px 0">OCT 2035</p><p class="txt">Deposit, stamp duty and fees saved. <b>£50 a month more:</b> Oct 2034.</p></div>
+<div class="card hot grow"><p class="k">2 · MORTGAGE READY</p><p class="fig" style="font-size:64px;margin:10px 0">MAY 2035</p><p class="txt">Debt cleared and income checks met, as the app reads them. <b>£50 a month more:</b> May 2034.</p></div>
+<div class="card gold grow"><p class="k" style="color:var(--gold)">3 · KEYS</p><p class="fig" style="font-size:64px;margin:10px 0">JAN 2036</p><p class="txt">From about this date, 3 months after the later of the two. <b>£50 a month more:</b> Jan 2035, a year sooner.</p></div></div>
+<p class="txt">Sam, 34, rents, owes £16,874. Today November 2026. Debt-free August 2031. Keys from about January 2036, 9 years 2 months away, with minimum payments only. <span class="tag">EXAMPLE</span></p>
+<p class="foot"><b>An estimate from what you enter, not a mortgage offer; lenders decide.</b>Example, not a real customer. From the app's engine: £200,000 home, 10% deposit, England, first-time buyer, fees £2,100, credit assumed good, lenders at 4.5 times a £40,000 gross salary (an assumption: the deck does not state Sam's gross pay), keys 3 months after the later of the two dates. Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 4 PRODUCT -->
+<div class="frame"><section id="product" style="background:#080808">
+<p class="k">THE APP · ONE SCREEN, ONE DATE</p>
+<h2 style="font-size:46px">Starts below zero. One forward date. A house built brick by brick.</h2>
+<div class="cols" style="flex:1;align-items:center;gap:56px">
+<div style="flex:none;width:980px;display:flex;flex-direction:column;gap:16px"><img class="shot" src="pitch/v5-visuals/img/app-promise-night-1100.png" alt="The real Vault-It Overview in its simplified view, Night theme: the house, the date line, the next step and net worth" style="width:980px"><p class="k" style="font-size:24px">THE SIMPLIFIED VIEW, AN OPTIONAL SETTING · REAL SCREENSHOT, SAM'S EXAMPLE INPUTS</p></div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div class="pt"><h3>Starts below zero</h3><p class="txt">Debt is the starting line.</p></div>
+<div class="pt g"><h3>One forward date</h3><p class="txt">The keys date moves with every payment.</p></div>
+<div class="pt"><h3>A to-scale 3D house</h3><p class="txt">Every pound saved lays a brick.</p></div>
+<div class="pt g"><h3>No bank login</h3><p class="txt">Figures are typed in by you. Nothing is read from your bank.</p></div>
+<p class="txt" style="color:var(--gold)">See a sample household, no sign-in: <b>vault-it.co/demo-a</b></p></div></div>
+<p class="foot"><b>Real screenshot of the simplified view, an optional setting, with example data.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 5 COMPETITION -->
+<div class="frame"><section id="compete" style="background:#0A1A1C;gap:18px;padding-top:56px">
+<p class="k">COMPETITION AND DIFFERENCE</p>
+<h2 style="font-size:40px">Our reading of public pages: these tools start once you have money or show the past. Not all rivals checked.</h2>
+<div class="cols" style="gap:44px;align-items:flex-start">
+<div style="flex:none;width:1100px;position:relative;padding-left:0">
+<svg viewBox="0 0 1100 440" width="1100" height="440" style="display:block" role="img" aria-label="Two-axis map: starts in debt or assumes money, against past or today or a forward date">
+<rect x="0" y="0" width="1100" height="440" rx="18" fill="rgba(6,36,42,.4)" stroke="#15302F"/><line x1="550" y1="0" x2="550" y2="440" stroke="#2A5552" stroke-dasharray="8 8"/><line x1="0" y1="220" x2="1100" y2="220" stroke="#2A5552" stroke-dasharray="8 8"/>
+<g font-family="Syne,Arial" font-weight="800"><circle cx="275" cy="110" r="92" fill="#12100A" stroke="#E8C56A" stroke-width="4"/><text x="275" y="112" text-anchor="middle" font-size="40" fill="#44C0B9">Vault<tspan fill="#E8C56A">-It</tspan></text><text x="275" y="150" text-anchor="middle" font-size="22" fill="#E8E8E8" font-family="DM Sans,Arial" font-weight="400">debt in, date ahead</text>
+<g font-size="30" fill="#E8E8E8" text-anchor="middle"><rect x="95" y="310" width="360" height="80" rx="40" fill="#0A1A1C" stroke="#8FB7B4"/><text x="275" y="360">Mouso</text><rect x="620" y="310" width="400" height="80" rx="40" fill="#0A1A1C" stroke="#8FB7B4"/><text x="820" y="360">Emma · Snoop · Plum</text><rect x="620" y="70" width="400" height="80" rx="40" fill="#0A1A1C" stroke="#8FB7B4"/><text x="820" y="120">Moneybox · Tembo</text></g></g></svg>
+<p class="k" style="font-size:24px;display:flex;justify-content:space-between;margin-top:8px"><span>◀ STARTS IN DEBT</span><span>FORWARD DATE ▲ · PAST OR TODAY ▼</span><span>ASSUMES YOU HAVE MONEY ▶</span></p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0">
+<div class="pt"><p class="txt"><b>Starts below zero.</b> Debt is the starting line. Savings apps start once you have money.</p></div>
+<div class="pt g"><p class="txt"><b>Moves live.</b> The keys date changes the moment a number does.</p></div>
+<div class="pt"><p class="txt"><b>Built in-house.</b> A to-scale 3D house on our own engine.</p></div>
+<div class="card hot" style="padding:16px 22px;gap:6px"><p class="k" style="color:var(--gold)">STILL TO PROVE</p><p class="txt">Whether the date changes what people save is the first thing this round measures.</p></div></div></div>
+<div class="card gold" style="padding:14px 26px"><p class="lead" style="font-size:30px">Today our edge is <b>focus, speed and no bank login</b>. Lasting defensibility depends on signed partners and user data, and we have neither yet.</p></div>
+<p class="foot"><b>Our reading from public pages, not proof; not all rivals checked. Mouso is named in earlier decks; our reading of its public page.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 6 MARKET -->
+<div class="frame"><section id="market" style="background:#080D14">
+<p class="k">THE CEILING, NOT THE FORECAST</p>
+<h2 style="font-size:46px">Millions are where Sam is. The ceiling is not the plan.</h2>
+<div style="display:flex;flex-direction:column;gap:30px;flex:1;justify-content:center">
+<div style="display:flex;align-items:center;gap:36px"><p class="fig" style="flex:none;width:400px;font-size:50px;white-space:nowrap">about 8m</p><div style="flex:none;width:660px;height:56px;background:linear-gradient(90deg,#44C0B9,#E8C56A);border-radius:8px"></div><p class="txt" style="white-space:nowrap">UK adults who need debt advice</p></div>
+<div style="display:flex;align-items:center;gap:36px"><p class="fig" style="flex:none;width:400px;font-size:56px">2.7m</p><div style="flex:none;width:212px;height:56px;background:linear-gradient(90deg,#44C0B9,#E8C56A);border-radius:8px"></div><p class="txt" style="white-space:nowrap">private renters in England who expect to buy</p></div>
+<div style="display:flex;align-items:center;gap:36px"><p class="fig" style="flex:none;width:400px;font-size:56px">341,068</p><div style="flex:none;width:27px;height:56px;background:linear-gradient(90deg,#44C0B9,#E8C56A);border-radius:8px"></div><p class="txt" style="white-space:nowrap">first-time buyers in 2024</p></div></div>
+<p class="txt" style="color:var(--gold)">Bars to scale. <b>Ceiling, not forecast.</b> We have no addressable-market estimate yet; these are ceilings.</p>
+<p class="foot"><b>Ceiling, not forecast.</b>Sources: debt advice need, source and date in the appendix · English Housing Survey 2024-25 (2.7m of 4.7m) · 341,068 first-time buyers 2024 (Halifax, 2025) · Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 7 BUSINESS -->
+<div class="frame"><section id="business" style="background:#080D14;gap:16px;padding-top:56px">
+<p class="k">THE BUSINESS · WHO PAYS, AND WHERE WE ARE</p>
+<h2 style="font-size:46px">Sam would pay £5.99 a month after a free 30-day trial. Partners come later.</h2>
+<div class="cols" style="gap:40px;flex:1">
+<div style="flex:1.1;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="pt g"><h3>Why that is fair for someone with £66 left</h3><p class="txt">Sam tests <b>£50 a month more</b>: keys from about <b>Jan 2036 to Jan 2035</b>, a year sooner. A free tier stays. Cost to serve is about <b>£0.02 a month</b> for a typical user (model doc; £0.24 for a heavy one).</p></div>
+<div class="pt"><h3>Partners later, not yet</h3><p class="txt">A mortgage broker, a building society or a debt charity might pay one day. No revenue partner agreed. Partner prices are assumptions, not contracts.</p></div>
+<div class="card hot" style="gap:8px"><p class="k">FIRST CHARGES DUE LATE DECEMBER</p><p class="txt"><b>2 customers on paid plans, in their free trial.</b> Nobody has been charged. Revenue to date is £0.</p></div></div>
+<div class="card" style="flex:.9;gap:10px"><p class="k" style="color:var(--gold)">HONEST TRACTION · COUNTED 7 DEC 2026</p>
+<div class="kv"><p><span>Accounts, including our own test accounts</span><b>15</b></p><p><span>With saved figures</span><b>11</b></p><p><span>Waiting list (8 confirmed)</span><b>11</b></p><p><span>Feedback logged since October</span><b>yes</b></p></div>
+<p class="txt" style="color:var(--gold)">Outside-user evidence is still thin. Next step: 10 to 20 outside users.</p></div></div>
+<p class="foot"><b>Counts: Vault-It database, 7 Dec 2026. Paid plans: Stripe, 3 Dec 2026.</b>Cost to serve: model output, not trading data · Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 8 PATH TO PROFIT -->
+<div class="frame"><section id="profit" style="background:#0A1A1C;gap:18px">
+<p class="k">PATH TO PROFIT · MODEL OUTPUT, NOT TRADING DATA</p>
+<h2 style="font-size:42px">No case breaks even inside 36 months; the plan depends on partners we have not approached.</h2>
+<div class="tb">
+<div class="r h" style="grid-template-columns:690px 1fr 1fr"><span>YEAR 3, COSTS £149,822</span><span>REVENUE</span><span>NET</span></div>
+<div class="r" style="grid-template-columns:690px 1fr 1fr"><b>Base plan v3: 4% pay, partners 100%</b><span class="n">£118,270</span><span class="n neg">−£31,552</span></div>
+<div class="r" style="grid-template-columns:690px 1fr 1fr"><b>Consumer only, 4% (partners 0%)</b><span class="n">£29,568</span><span class="n neg">−£120,254</span></div>
+<div class="r" style="grid-template-columns:690px 1fr 1fr"><b>Partners delayed 12 months</b><span class="n">£65,241 to £68,424</span><span class="n neg">−£84,581 to −£81,398</span></div></div>
+<p class="txt">Assumptions: 4% of sign-ups pay £5.99; 600 sign-ups a month by the end of year 1. Every other case is in the appendix forecast slide.</p>
+<div class="pt g"><p class="txt"><b>What would have to be true:</b> at Year 3 costs of £149,822 the plan needs about 2,206 subscribers on paid plans (about 2,679 once VAT-registered), against 580 in the plan: about 3.8 times as many. Model output, not trading data.</p></div>
+<div class="card gold" style="padding:18px 28px;gap:6px"><p class="txt" style="color:var(--ink)"><b>Runway: about 27 to 36 months</b> for the base plan on assumed costs; consumer only is shorter, about 20 to 21 months on the stress path. All to be confirmed with real monthly spend. An assumption, not a forecast. Years 1 and 2 costs: to confirm with Pete.</p></div>
+<p class="foot"><b>Model output, not trading data. No revenue partner agreed. Business plan v3, 19 Nov 2026; runway test in the model document.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 9 TEAM AND VISION -->
+<div class="frame"><section id="team" style="background:#080D14;gap:22px">
+<p class="k">TEAM AND VISION</p>
+<h2 style="font-size:46px">A designer who builds, and two seats open.</h2>
+<div class="cols" style="gap:44px;flex:1">
+<div class="card" style="flex:1.1;flex-direction:row;gap:30px;align-items:flex-start"><img src="pitch/founder.jpg" alt="Pete Thickett, founder" style="display:block;flex:none;width:230px;height:290px;object-fit:cover;border-radius:20px"><div style="display:flex;flex-direction:column;gap:10px;min-width:0"><h3>Pete Thickett</h3><p class="k" style="color:var(--gold)">FOUNDER · LINCOLN, UK</p><p class="txt">Designed and built the app, the brand and the 3D engine. 7+ years in brand, interactive and 3D. Former visual communications lead in a Ministry of Defence innovation team. Architecture degree.</p><p class="txt" style="font-size:28px;color:var(--ink);border-left:4px solid var(--gold);padding-left:18px">“I built Vault-It because no money app worked for how my brain works. So I turned getting out of debt and saving a deposit into a house you can watch go up, brick by brick.”</p></div></div>
+<div style="flex:.9;display:flex;flex-direction:column;gap:18px"><div class="pt g"><h3>Two seats open</h3><p class="txt">Technical co-founder: terms to be agreed. Partnerships lead.</p></div>
+<div class="card gold" style="gap:8px"><p class="k" style="color:var(--gold)">VISION, NOT FORECAST</p><p class="lead">Vault-It aims to give every household one live date to own their home. Further out, one place to plan the whole road, from debt to a mortgage-free home.</p></div></div></div>
+<p class="foot"><b>Vision, not forecast.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- 10 THE ASK -->
+<div class="frame"><section id="ask" style="background:#080D14;gap:18px">
+<p class="k">THE ASK · £250,000 IN ORDINARY SHARES · CLOSING MARCH 2027</p>
+<h2 style="font-size:46px">Each pot is tied to the risk it retires.</h2>
+<div class="cols" style="gap:44px;flex:1">
+<div style="flex:1.35;display:flex;flex-direction:column;gap:12px;min-width:0">
+<div class="bar5"><i style="width:63%;background:var(--teal)"></i><i style="width:10%;background:var(--gold)"></i><i style="width:9%;background:#6FA8DC"></i><i style="width:5%;background:#C8202A"></i><i style="width:13%;background:#8FB7B4"></i></div>
+<div class="fund"><b class="fig" style="color:var(--teal)">63%</b><p class="txt"><b>People · £158,000.</b> Delivery risk: the build does not rest on one person.</p></div>
+<div class="fund"><b class="fig">10%</b><p class="txt"><b>Marketing and partner sales · £25,000.</b> Demand risk: do partners and users on paid plans show up.</p></div>
+<div class="fund"><b class="fig" style="color:#6FA8DC">9%</b><p class="txt"><b>Security · £22,000.</b> Trust risk: independent review of how data is handled.</p></div>
+<div class="fund"><b class="fig" style="color:#F08A8F">5%</b><p class="txt"><b>Regulatory and legal · £12,000.</b> Regulatory risk: the FCA line and legal basis stay in order.</p></div>
+<div class="fund"><b class="fig" style="color:#8FB7B4">13%</b><p class="txt"><b>Running costs and contingency · £33,000.</b> Runway risk.</p></div></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:16px;min-width:0">
+<div class="card gold" style="gap:8px"><p class="k" style="color:var(--gold)">THE TERMS</p><p class="txt"><b>£250,000 in ordinary shares.</b> Valuation to be agreed. No terms are agreed yet. Aimed at SEIS: HMRC advance assurance is in preparation, not filed. Relief depends on each investor and on HMRC. Whether SEIS applies to a financial-planning product is a question for advice.</p></div>
+<div class="card hot" style="gap:8px"><p class="k">THE SECOND ASK · ONE INTRODUCTION</p><p class="lead" style="font-size:34px">A mortgage broker, a building society or a debt charity.</p></div></div></div>
+<p class="foot"><b>See a sample household, no sign-in: vault-it.co/demo-a · Pete Thickett · hello@vault-it.co</b>Percentages rounded · not an offer of securities · Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<!-- APPENDIX -->
+<div class="frame"><section id="a-reg" style="background:#080D14;gap:20px">
+<p class="apx">APPENDIX · REGULATORY POSITION</p>
+<h2 style="font-size:44px">Partner-led, and the FCA route is chosen before any introduction.</h2>
+<div style="display:flex;flex-direction:column;gap:14px;flex:1">
+<div class="pt"><p class="txt"><b>A planning tool.</b> Vault-It does not give advice and does not arrange or broker mortgages.</p></div>
+<div class="pt"><p class="txt"><b>No bank data.</b> Every figure is typed in by the user and is not verified.</p></div>
+<div class="pt g"><p class="txt"><b>Introductions need an FCA route first.</b> Either an appointed representative of an authorised firm, or our own authorisation. The partner-led route is not yet chosen.</p></div>
+<div class="pt r"><p class="txt"><b>Done:</b> the research and the cost ranges. <b>Not done:</b> no route chosen, no adviser instructed, no FCA adviser or authorised firm agreed. <b>No revenue partner is approached or agreed. The only thing signed is a mutual NDA with Lincoln City FC Innovation Lab (14 December 2026). A prospective partnership is being explored; nothing else is agreed.</b></p></div>
+<div class="pt"><p class="txt"><b>The decision ahead,</b> with an FCA consultant and an SEIS adviser: which route, and what it means for SEIS, before any broker pilot.</p></div></div>
+<p class="foot"><b>FCA application fees run from £280 to £2,820 for the permissions in play, plus adviser time and annual fees; the route and total cost are to be decided.</b>SEIS is aimed at, subject to HMRC advance assurance, which is in preparation and not filed. Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<div class="frame"><section id="a-acq" style="background:#0A1A1C;gap:18px">
+<p class="apx">APPENDIX · THE FIRST 1,000 AND A 4-WEEK TEST</p>
+<h2 style="font-size:44px">How we find the first 1,000, and how we will know it is working.</h2>
+<div class="cols" style="gap:40px;flex:1">
+<div style="flex:1;display:flex;flex-direction:column;gap:14px;min-width:0"><p class="k" style="color:var(--gold)">THE FIRST 1,000</p>
+<div class="pt"><p class="txt">Founder posts about the build and the example household.</p></div><div class="pt"><p class="txt">First-time-buyer communities, by invitation and not spam.</p></div><div class="pt"><p class="txt">A creator shortlist.</p></div><div class="pt"><p class="txt">Charity and building-society conversations, to learn, not to sell.</p></div></div>
+<div style="flex:1.1;display:flex;flex-direction:column;gap:14px;min-width:0"><p class="k" style="color:var(--gold)">JANUARY TEST · UNDER £500</p>
+<div class="pt g"><p class="txt"><b>Organic plus about £150 to £200</b> on one ad to the sign-up page. Judged by confirmed sign-ups.</p></div>
+<div class="pt g"><p class="txt"><b>10 recorded interviews</b> with written quote permission.</p></div>
+<div class="pt g"><p class="txt"><b>The 15 accounts' activity,</b> read for what people actually do.</p></div>
+<div class="pt g"><p class="txt"><b>One partner conversation</b> ending in a written reply.</p></div></div></div>
+<p class="txt" style="font-size:28px"><b>Paid marketing, an estimate:</b> at £16 to £31 per confirmed sign-up (an unverified estimate from published ad-cost benchmarks, not UK finance data), paid ads would take roughly 71 to 137 months to pay back at about £68 net a year per subscriber (£5.66 net per month x 12, model output). We are not planning paid acquisition at scale; growth has to come from low-cost exposure.</p>
+<p class="txt" style="color:var(--gold)"><b>Beyond the first 1,000 the plan relies on partner distribution, which is unproven.</b></p>
+<p class="foot"><b>A plan, not a result. Nothing here has run yet.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<div class="frame"><section id="a-fc" style="background:#080D14;gap:10px;padding-top:48px;padding-bottom:170px">
+<p class="apx">APPENDIX · FORECAST DETAIL · MODEL OUTPUT, NOT TRADING DATA</p>
+<h2 style="font-size:40px">Every case, years 1 to 3. None breaks even in 36 months.</h2>
+<div class="tb" style="gap:0">
+<div class="r h" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:22px"><span>CASE</span><span>Y1 REV</span><span>Y2 REV</span><span>Y3 REV</span><span>£250,000 LASTS</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>Base plan v3</b><span class="n">£6,160</span><span class="n">£55,068</span><span class="n">£118,270</span><span>27 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>Consumer only, 4%</b><span class="n">£6,160</span><span class="n">£16,211 to £19,395</span><span class="n">£29,568</span><span>21 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>Consumer only, 2%</b><span class="n">£3,080</span><span class="n">£8,106 to £9,697</span><span class="n">£14,784</span><span>20 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>4%, partners 25%</b><span class="n">£6,160</span><span class="n">£25,925 to £28,313</span><span class="n">£51,743</span><span>22 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>4%, partners 50%</b><span class="n">£6,160</span><span class="n">£35,640 to £37,231</span><span class="n">£73,919</span><span>23 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>4%, partners delayed 6 months</b><span class="n">£6,160</span><span class="n">£35,640 to £37,231</span><span class="n">£91,755 to £93,347</span><span>22 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>4%, partners delayed 12 months</b><span class="n">£6,160</span><span class="n">£16,211 to £19,395</span><span class="n">£65,241 to £68,424</span><span>21 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>2%, partners 50%</b><span class="n">£3,080</span><span class="n">£27,534</span><span class="n">£59,135</span><span>22 / 36+ mo</span></div>
+<div class="r" style="grid-template-columns:490px 160px 360px 360px 1fr;font-size:26px"><b>2%, partners delayed 12 months</b><span class="n">£3,080</span><span class="n">£8,106 to £9,697</span><span class="n">£50,457 to £53,641</span><span>20 / 36+ mo</span></div></div>
+<p class="txt" style="font-size:26px">Costs: Year 3 £149,822; Years 1 and 2 to confirm with Pete. Runway shows two cost paths, Year 3 costs from month 1 (stress) and a leaner shape (lean). The raise is taken as cash in month 1, which is generous.</p>
+<p class="foot"><b>Model output, not trading data. Business plan v3, 19 Nov 2026. No revenue partner agreed.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<div class="frame"><section id="a-gr" style="background:#0A1A1C;gap:10px;padding-top:48px;padding-bottom:170px">
+<p class="apx">APPENDIX · GROWTH SENSITIVITY · MODEL OUTPUT, NOT TRADING DATA</p>
+<h2 style="font-size:40px">What more sign-ups would do, consumer only. Only the biggest case clears Year 3 costs.</h2>
+<div class="tb"><div class="r h" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:22px"><span>SIGN-UPS</span><span>PAY</span><span>SUBSCRIBERS, MONTH 36</span><span>Y3 NET, EXTRA £0</span><span>EXTRA £10,000</span><span>EXTRA £25,000</span></div>
+<div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>600 a month</b><span class="n">2%</span><span class="n">366</span><span class="n neg">−£129,522</span><span class="n neg">−£139,522</span><span class="n neg">−£154,522</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>600 a month</b><span class="n">4%</span><span class="n">732</span><span class="n neg">−£109,221</span><span class="n neg">−£119,221</span><span class="n neg">−£134,221</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>600 a month</b><span class="n">6%</span><span class="n">1,098</span><span class="n neg">−£88,921</span><span class="n neg">−£98,921</span><span class="n neg">−£113,921</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>1,200 a month</b><span class="n">2%</span><span class="n">732</span><span class="n neg">−£109,221</span><span class="n neg">−£119,221</span><span class="n neg">−£134,221</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>1,200 a month</b><span class="n">4%</span><span class="n">1,464</span><span class="n neg">−£68,620</span><span class="n neg">−£78,620</span><span class="n neg">−£93,620</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>1,200 a month</b><span class="n">6%</span><span class="n">2,196</span><span class="n neg">−£28,020</span><span class="n neg">−£38,020</span><span class="n neg">−£53,020</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>1,800 a month</b><span class="n">2%</span><span class="n">1,098</span><span class="n neg">−£88,921</span><span class="n neg">−£98,921</span><span class="n neg">−£113,921</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>1,800 a month</b><span class="n">4%</span><span class="n">2,196</span><span class="n neg">−£28,020</span><span class="n neg">−£38,020</span><span class="n neg">−£53,020</span></div><div class="r" style="grid-template-columns:260px 200px 260px 260px 260px 1fr;font-size:28px"><b>1,800 a month</b><span class="n">6%</span><span class="n">3,294</span><span class="n">£32,882</span><span class="n">£22,882</span><span class="n">£7,882</span></div></div>
+<p class="txt" style="font-size:26px">Extra marketing a year is a parameter, not a plan. Sign-ups ramp to the monthly figure by month 12; churn is not modelled, so every subscriber count is a ceiling (to confirm with Pete). The plan shows 580 subscribers at the end of Year 3; the gap to these figures is not yet explained.</p>
+<p class="txt" style="font-size:26px;color:var(--gold)"><b>Unagreed upside:</b> We have signed a mutual NDA with Lincoln City FC Innovation Lab (14 December 2026). No partnership, marketing support or programme place is agreed; the higher sign-up rows are generic sensitivities, not a modelled programme.</p>
+<p class="foot"><b>Model output, not trading data. Section 6 of the model document. No partner revenue included.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<div class="frame"><section id="a-ui" style="background:#080808;gap:20px">
+<p class="apx">APPENDIX · THE PRODUCT</p>
+<h2 style="font-size:44px">The real app, Night theme, with example data.</h2>
+<div class="cols" style="gap:36px;flex:1;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;gap:12px"><img class="shot" src="pitch/live-nw.jpg" alt="The net worth view in the app, example data" style="width:100%"><p class="k" style="font-size:24px">NET WORTH, EXAMPLE DATA</p></div>
+<div style="flex:1;display:flex;flex-direction:column;gap:12px"><img class="shot" src="pitch/live-trk.jpg" alt="The house builder tracker in the app, example data" style="width:100%"><p class="k" style="font-size:24px">THE HOUSE TRACKER, EXAMPLE DATA</p></div>
+<div style="flex:none;width:420px;display:flex;flex-direction:column;gap:12px"><img class="shot" src="pitch/v5-visuals/img/app-promise-night-390.png" alt="The simplified view at phone width" style="width:420px"><p class="k" style="font-size:24px">SIMPLIFIED VIEW AT PHONE WIDTH</p></div></div>
+<p class="foot"><b>Real screens with example data, not customer data.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<div class="frame"><section id="a-road" style="background:#0A1A1C;gap:16px;padding-top:56px">
+<p class="apx">APPENDIX · ROADMAP · PLANS, NOT PROMISES</p>
+<ol class="rm">
+<li><b>NOW</b><span>Third-party security audit being scoped. Trust centre in development. No audit completed, no certification.</span></li>
+<li><b>NOW</b><span>White-label engine in development for B2B licensing (a plan)</span></li>
+<li><b>DEC 2026</b><span>Founding Member pre-sale opens (a plan)</span></li>
+<li><b>3 DEC 2026</b><span>Vault-It Ltd incorporated (17616791). HMRC advance assurance in preparation, not filed</span></li>
+<li><b>DEC to JAN</b><span>Security review of the app and payments scoped with a specialist</span></li>
+<li><b>JAN 2027</b><span style="display:flex;gap:18px;align-items:center"><span class="logo-box" role="img" aria-label="Lincoln City FC Innovation Lab logo, to add">LOGO TO ADD</span><span>Prospective partnership with Lincoln City FC Innovation Lab: visibility and early users (NDA signed December 2026; terms to be agreed)</span></span></li>
+<li><b>FEB 2027</b><span>Public launch on 22 February. Beta list target: 1,000</span></li>
+<li><b>MAR 2027</b><span>Round targeted to close. ISO 27001 is a plan, not held</span></li>
+<li><b>2027 ON</b><span>FCA route chosen before any broker referrals. Not yet chosen</span></li>
+<li><b>YEAR 1</b><span>Target: a first partner pilot. No revenue partner agreed</span></li>
+<li><b>APR 2029</b><span>First Time Buyer ISA replaces the Lifetime ISA for new savers</span></li></ol>
+<p class="foot"><b>Plans, not promises.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+
+<div class="frame"><section id="a-open" style="background:#080D14;gap:14px;padding-top:56px">
+<p class="apx">APPENDIX · SOURCES AND OPEN ITEMS</p>
+<h2 style="font-size:44px">What is still to confirm, and where each number comes from.</h2>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div class="pt"><p class="txt"><b>[U] Debt advice need.</b> The slides say about 8 million. The source on file is MaPS, March 2026 (8.4m); an earlier deck used 8.1m (MaPS fieldwork 2023). Check against the source before use.</p></div>
+<div class="pt"><p class="txt"><b>Accounts and waiting list.</b> 15 accounts, 11 with saved figures, waiting list 11 (8 confirmed), counted 7 Dec 2026, including our own test accounts. Re-count before sending.</p></div>
+<div class="pt"><p class="txt"><b>Feedback.</b> The count of feedback rounds is in a private log, not in the repo, so no number is shown.</p></div>
+<div class="pt"><p class="txt"><b>Mouso.</b> Named in earlier decks as a debt-interest tool; our reading of its public page. Needs one more check.</p></div>
+<div class="pt g"><p class="txt"><b>To confirm with Pete:</b> Year 1 and Year 2 costs; the runway on real monthly spend; the FCA route and total cost [U].</p></div>
+<div class="pt g"><p class="txt"><b>Logo.</b> The Lincoln City FC Innovation Lab logo is not added yet: the site could not be fetched from the build environment. Send the image and it goes in next to the January 2027 roadmap line.</p></div>
+<div class="pt"><p class="txt"><b>Fees and numbers.</b> The FCA fee range and total route cost are [U].</p></div>
+<div class="pt g"><p class="txt"><b>Sam's dates.</b> They assume a £40,000 gross salary, which the deck's £2,300 take-home may not support. Check the assumption before sending.</p></div>
+<div class="pt"><p class="txt"><b>Paid plans.</b> 2 customers on paid plans, in their free trial, nobody charged (Stripe check, 3 Dec 2026). Re-check before sending.</p></div></div>
+<p class="foot"><b>Model figures are model output, not trading data.</b>Not regulated by the FCA. Not financial advice.</p></section></div>
+</main>
+<footer><span>Vault-It Ltd, company 17616791, incorporated 3 December 2026 · Not regulated by the FCA. Not financial advice.</span></footer>
+<script>
+(function(){var frames=[].slice.call(document.querySelectorAll('.frame'));function fit(){frames.forEach(function(f){var w=f.clientWidth;if(w)f.style.setProperty('--s',w/1920)})}addEventListener('resize',fit);fit()})();
+</script>
+</body></html>
