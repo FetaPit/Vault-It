@@ -30,7 +30,7 @@ const norm = (s) => s.replace(/\s+/g, ' ').trim();
   for (const [name, h, other] of [['privacy', ph, 'terms'], ['terms', th, 'privacy']]) {
     ok(/<title>[^<]*(Privacy notice|Beta terms)[^<]*Vault-It<\/title>/.test(h) && new RegExp('<link rel="canonical" href="https://vault-it\\.co/' + name + '">').test(h), '3 ' + name + ': title and canonical address');
     ok(!/noindex/.test(h), '3 ' + name + ': search engines may index it (Google checks it)');
-    ok(/Not regulated by the FCA\. Not financial advice\./.test(h) && /A57, 11 St Mary’s Street, Lincoln LN5 7EQ/.test(h), '3 ' + name + ': FCA line and trader address');
+    ok(/Not regulated by the FCA\. Not financial advice\./.test(h) && /Registered office: 116 Cannon St, Lincoln, LN2 5EF/.test(h), '3 ' + name + ': FCA line and registered office');
     ok(new RegExp('href="/' + other + '"').test(h) && /href="\/"/.test(h) && /mailto:hello@vault-it\.co/.test(h), '3 ' + name + ': links home, to the other page and the contact address');
     ok(!/[—–]|&mdash;|&ndash;/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), '5 ' + name + ': no em or en dashes');
   }

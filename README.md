@@ -44,3 +44,6 @@ A single-file web app that takes you from debt to owning your home — one stage
 ---
 
 *Not financial advice. Consult a qualified advisor.*
+
+## Company
+Vault-It is a product of Vault-It Ltd (company number 17616791, registered in England and Wales), currently operated by PT Live Design while the business transfers. See `docs/COMPANY.md`.

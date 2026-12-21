@@ -29,5 +29,5 @@ const allowed = (period) => per[period].flatMap(planPrices).map((x) => '£' + x 
 const pence = [...new Set(page.match(/£\d+\.\d\d/g) || [])], okPence = per.month.concat(per.year).flatMap(planPrices).map((x) => '£' + x);
 ok(allowed('month').length === 4 && allowed('year').length === 4 && priced.length > 0 && priced.every((m) => allowed('month').includes(m) || allowed('year').includes(m)) && pence.every((x) => okPence.includes(x)) && !/£149|£99|£199/.test(page),
   'the sign-up page names only the plan prices the app charges (Vaulter and Pioneer, monthly and yearly, beta and after the beta), and no one-off price (' + [...new Set(priced)].concat(pence).join(', ') + ')');
-ok(/A57, 11 St Mary’s Street, Lincoln LN5 7EQ/.test(page) && /Lincoln LN5 7EQ/.test(app), 'trader address on the sign-up page and in the privacy notice');
+ok(/Vault-It Ltd, registered in England and Wales, company number 17616791\. Registered office: 116 Cannon St, Lincoln, LN2 5EF/.test(page) && /company number 17616791, registered office 116 Cannon Street, Lincoln LN2 5EF/.test(app), 'trader (company) name and registered office on the sign-up page and in the privacy notice (Vault-It Ltd, owner 11 Dec 2026)');
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASSED'); process.exit(fails ? 1 : 0);
