@@ -8,6 +8,7 @@ The single list of instructed work. Every session reads it at start and before e
 - A release is a task like any other: add it, then run it; it does not clear the queue.
 
 ## Open
+- [~] (cloud, Marketing) Generic eight-slide investor deck for the Lincoln City FC Innovation Lab contact (owner, 22 Dec 2026: make the eight-slide deck generic, no named individual investor, updated for the round now being discussed). Built privately (private artifact and Drive PDF), not in this public repo, because it carries valuation and terms. Session started 22 Dec.
 - [~] (cloud, Marketing, Sonnet, branch `v099/deck5-build`, W4 of 4, coordinated by David) Deck v5 W4, the build (owner, 13 Dec 2026 deck v5 line above; COO brief 16 Dec 2026): `site/pitch-eligent/matt-v5.html` (10-slide core plus appendix), its PDF `Vault-It-investor-deck-Dec-2026-v5.pdf`, `tests/test_pitch_v5.js`. Branch only, no release, nothing sent or shared.
 - [~] (cloud, Marketing, branch v099/deck5-regulatory) Deck v5 W3: regulatory position and truth gate (COO brief via exec assistant, 16 Dec 2026). Docs only: `docs/briefs/DECK5_REGULATORY.md` (one slide of partner-led route copy, SEIS wording note, truth-gate table for the alternate and Matt decks, owner decisions for an adviser). Not released, nothing sent.
 
