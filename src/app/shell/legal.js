@@ -1,5 +1,15 @@
 // ── TASK 5: PRIVACY + TERMS ─────────────────────────────────────
+// The Android app (Google Play policy, owner, 11 Dec 2026): the legal text keeps saying web payments are taken by Stripe, adds Google Play for purchases in the
+// app, and has no Stripe address or website address in it. The web text is untouched (viBillingSurface() is 'web').
+function _viPlayLegal(h) {
+  return String(h)
+    .replace(/handles payment when you choose a plan; we never see your card\. The Manage plan link[\s\S]*?from your account\./, 'handles payment for plans bought on the web, and <strong>Google Play</strong> handles payment for plans bought in the Android app; we never see your card.')
+    // Approved by the owner, 11 Dec 2026 ("Approve + add trial line"): section 6 of the terms for the Android app: Google Play only, no Lifetime licence, no free days, no cancel-by-email
+    .replace(/<p>Using Vault-It needs a plan:[\s\S]*?<\/p>/, '<p>Using Vault-It in the Android app needs a plan: Vaulter or Pioneer, each monthly or yearly, bought through Google Play.' + (typeof VI_PLAY_TRIAL_OFFER !== 'undefined' && VI_PLAY_TRIAL_OFFER ? ' First-time members may be offered a free trial through Google Play; it becomes a paid plan unless you cancel before it ends.' : '') + ' Pioneer includes the Pro features, which Vaulter does not. The sample needs no plan. Billing, cancelling and refunds for a plan bought in the Android app go through your subscriptions page in Google Play, under Google Play’s terms. A subscription renews until you cancel. If a plan ends or a payment fails, the app closes until you choose a plan again; nothing you entered is deleted and you can still download it. Your legal rights as a consumer, including any right to cancel and to a refund that the law gives you, are not affected. For help with the app, email hello@vault-it.co.</p>')
+    .replace('if you join on vault-it.co,', 'if you join the beta list,');
+}
 function showLegalModal(title, body) {
+  if (typeof viBillingSurface === 'function' && viBillingSurface() === 'play') body = _viPlayLegal(body);
   var existing = document.getElementById('legal-modal');
   if (existing) existing.remove();
   var modal = document.createElement('div');

@@ -5,6 +5,7 @@
 function isFounder() { return localStorage.getItem('vi_founder') === 'true'; }
 
 function purchaseFoundingLicence() {
+  if (viBillingSurface() === 'play') return;   // Founding Member is web only (owner, 11 Dec 2026): never offered in the Android app
   var link = VI_FOUNDING_LINK || localStorage.getItem('vi_founding_link') || '';
   if (!link) {
     showToast('Paste your Stripe £7.77 link in ⚙ Settings → Vault Network');

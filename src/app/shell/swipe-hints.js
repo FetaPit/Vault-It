@@ -110,7 +110,7 @@ async function verifyPioneerPurchase(){
     say('--t2','Checking your account…');
     var row=await _syncPioneerFromProfile(_supaUser.id);
     if(row&&(row.is_pioneer||row.is_founder)){ say('--gr','Confirmed: '+(row.is_founder?'your '+VI_PLANS.founder.name:'your '+VI_PLANS[row.plan==='monthly'?'monthly':'annual'].name+' plan')+' is active.'); setTimeout(function(){ closePaywall(); },1400); }
-    else if(row) say('--re','No payment found for this account yet. It can take a minute after checkout. If you paid with a different email, write to hello@vault-it.co and we will link it.');
+    else if(row) say('--re',viBillingSurface()==='play'?'No plan found for this account yet. It can take a minute. If you subscribed with a different email, write to hello@vault-it.co and we will link it.':'No payment found for this account yet. It can take a minute after checkout. If you paid with a different email, write to hello@vault-it.co and we will link it.');
     else say('--re','Could not reach Vault-It to check. Try again in a moment.');
     return;
   }

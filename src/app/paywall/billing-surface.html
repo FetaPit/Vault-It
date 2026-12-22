@@ -1,0 +1,41 @@
+<script>
+// ── BILLING SURFACE (owner, 11 Dec 2026; Google Play policy) ──
+// Where is this copy of the app being used: inside the Android app (a Trusted Web Activity, which sells through Google Play Billing) or on the web?
+// 'play' when the page was opened with ?src=twa (the TWA start URL) or from android-app://co.vaultit.app (the TWA referrer); otherwise 'web'.
+// In 'play' nothing may lead to another way to pay: no Stripe link, no Manage plan page, no Founding Member offer, no word about the website.
+// Remembered for this tab in sessionStorage only: a TWA shares Chrome's storage for the origin, so a localStorage flag would leak into ordinary
+// browser tabs. Nothing is ever cleared. A later option 3 may add 'choice'.
+var _viBillingSurface = '';
+function viBillingSurface() {
+  if (_viBillingSurface) return _viBillingSurface;
+  var play = false;
+  try { play = sessionStorage.getItem('vi_billing_surface') === 'play'; } catch (e) {}
+  if (!play) { try { play = new URLSearchParams(location.search).get('src') === 'twa'; } catch (e) {} }
+  if (!play) { try { play = (document.referrer || '').indexOf('android-app://co.vaultit.app') === 0; } catch (e) {} }
+  if (play) { try { sessionStorage.setItem('vi_billing_surface', 'play'); } catch (e) {} }
+  _viBillingSurface = play ? 'play' : 'web';
+  return _viBillingSurface;
+}
+if (viBillingSurface() === 'play') {
+  document.documentElement.classList.add('vi-play');
+  // no link to Stripe or to the website is left in the page: a Stripe link loses its address, an own-site link keeps only its path (the Android app stays on its own pages)
+  var viPlayScrub = function (root) {
+    try { [].forEach.call((root && root.querySelectorAll ? root : document).querySelectorAll('a[href]'), function (a) {
+      var h = a.getAttribute('href') || '';
+      if (/stripe\.com/i.test(h)) a.removeAttribute('href');
+      else if (/^https?:\/\/(app\.|www\.)?vault-it\.co/i.test(h)) a.setAttribute('href', h.replace(/^https?:\/\/[^\/]+/i, '') || '/');
+    }); } catch (e) {}
+  };
+  document.addEventListener('DOMContentLoaded', function () {
+    viPlayScrub(document);
+    try { new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) viPlayScrub(n); }); }); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  });
+}
+</script>
+<style id="vi-play-style">
+/* Android mode: what leads to another way to pay is not drawn (the web is untouched: .vi-play-note is only for Android) */
+html:not(.vi-play) .vi-play-note { display: none !important; }
+html.vi-play [data-play-hide], html.vi-play [data-manage-plan], html.vi-play [data-tier-card="founder"], html.vi-play #set-plan-founder,
+html.vi-play #nw-founding-card, html.vi-play .set-tier-terms, html.vi-play #set-plan-extras, html.vi-play #tw-sub, html.vi-play .wall-terms { display: none !important; }
+.vi-play-note { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--bd2); color: var(--t2); font-size: max(13.5px, var(--vi-fs-2)); line-height: 1.5; text-align: center; }
+</style>
