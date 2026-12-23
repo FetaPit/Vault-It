@@ -95,6 +95,18 @@ const SECURITY_TXT = [
   '',
 ].join('\n');
 
+// /.well-known/assetlinks.json (Digital Asset Links) on app.vault-it.co only: ties the Play wrapper (co.vaultit.app) to this origin so
+// the installed app opens without a browser address bar. The fingerprint is the PUBLIC Play App Signing certificate (Play Console,
+// App integrity), not the upload key. Served from here for the same reason as security.txt. Not exported (workerd entry points).
+const ASSETLINKS = JSON.stringify([{
+  relation: ['delegate_permission/common.handle_all_urls'],
+  target: {
+    namespace: 'android_app',
+    package_name: 'co.vaultit.app',
+    sha256_cert_fingerprints: ['F8:7B:54:BC:75:06:F4:96:82:6A:19:5C:F0:07:80:97:41:26:CB:E1:77:B9:7B:CC:79:95:C2:7F:8A:31:BC:EC'],
+  },
+}], null, 2) + '\n';
+
 function withHeaders(res, { file, prod } = {}) {
   const h = new Headers(res.headers);
   for (const [k, v] of Object.entries(SECURITY)) h.set(k, v);
@@ -117,6 +129,7 @@ export default {
     if (url.protocol === 'http:' && (kind === 'www' || kind === 'root' || kind === 'app')) {   // production is HTTPS only
       return withHeaders(Response.redirect('https://' + url.hostname.replace(/\.$/, '') + url.pathname + url.search, 301), { prod: true });
     }
+    if (kind === 'app' && url.pathname === '/.well-known/assetlinks.json') return withHeaders(new Response(request.method === 'HEAD' ? null : ASSETLINKS, { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }), { prod: true });
     if (kind && url.pathname === '/.well-known/security.txt') return withHeaders(new Response(request.method === 'HEAD' ? null : SECURITY_TXT, { status: 200, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' } }), { prod: kind !== 'preview' });
     const r = route(url.hostname, url.pathname);
     if (r.redirect) return withHeaders(Response.redirect(r.redirect + url.pathname + url.search, 301), { prod: true });

@@ -1,6 +1,6 @@
 // PWA hygiene for the Google Play (Trusted Web Activity) wrapper (owner, 8 Dec 2026: "start progressing the app for publishing on Google Play").
 // The manifest carries a stable id, scope, language, categories; maskable icons exist as real PNG files inside the safe zone, the built site
-// serves them, nothing 404s, no screenshots or outside hosts are added, and no real assetlinks.json is published yet (the signing key does not exist).
+// serves them, nothing 404s, no screenshots or outside hosts are added, and assetlinks.json is served by the Worker, see tests/test_assetlinks.mjs.
 // Run: node tests/test_pwa_manifest.js
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
@@ -44,7 +44,7 @@ const bm = JSON.parse(fs.readFileSync(path.join(DIST, 'app', 'manifest.webmanife
 ok(JSON.stringify(bm) === JSON.stringify(m), 'build output carries the same manifest');
 for (const i of bm.icons) if (!/^data:/.test(i.src)) ok(fs.existsSync(path.join(DIST, 'app', i.src.replace(/^\.\//, ''))), 'built app serves icon ' + i.src);
 ok(!/https?:\/\//.test(JSON.stringify(bm)), 'the manifest names no outside host');
-ok(!fs.existsSync(path.join(DIST, 'app', '.well-known', 'assetlinks.json')) && !fs.existsSync(path.join(ROOT, 'docs', 'play', 'assetlinks.json')), 'no real assetlinks.json is published (template only)');
+ok(!fs.existsSync(path.join(DIST, 'app', '.well-known', 'assetlinks.json')) && !fs.existsSync(path.join(ROOT, 'docs', 'play', 'assetlinks.json')), 'assetlinks.json is served by the Worker, not shipped as a file (tests/test_assetlinks.mjs checks it)');
 // the Play notes and the template
 const tpl = path.join(ROOT, 'docs', 'play', 'assetlinks.template.json'), rd = path.join(ROOT, 'docs', 'play', 'README.md');
 ok(fs.existsSync(tpl) && fs.existsSync(rd), 'docs/play has the assetlinks template and README');

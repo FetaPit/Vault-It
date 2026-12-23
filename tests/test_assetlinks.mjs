@@ -1,0 +1,29 @@
+// Digital Asset Links for the Play wrapper (owner, 23 Dec 2026, after uploading build 1 to Internal testing and sending the Play
+// App Signing SHA-256). https://app.vault-it.co/.well-known/assetlinks.json must answer 200 as application/json with no redirect,
+// name package co.vaultit.app and carry that fingerprint, so the installed app opens without a browser address bar.
+// Run: node tests/test_assetlinks.mjs
+import worker from '../worker/index.mjs';
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
+const FP = 'F8:7B:54:BC:75:06:F4:96:82:6A:19:5C:F0:07:80:97:41:26:CB:E1:77:B9:7B:CC:79:95:C2:7F:8A:31:BC:EC';
+const env = { ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) } };   // a file in the assets would answer 404 here
+const res = await worker.fetch(new Request('https://app.vault-it.co/.well-known/assetlinks.json'), env);
+ok(res.status === 200, 'app host answers 200 (' + res.status + ')');
+ok(/^application\/json/.test(res.headers.get('Content-Type') || ''), 'Content-Type is application/json (' + res.headers.get('Content-Type') + ')');
+let j = null; try { j = JSON.parse(await res.text()); } catch (e) { ok(false, 'body is JSON'); }
+if (j) {
+  ok(Array.isArray(j) && j.length === 1, 'one statement');
+  const s = j[0] || {};
+  ok(Array.isArray(s.relation) && s.relation[0] === 'delegate_permission/common.handle_all_urls', 'relation is handle_all_urls');
+  ok(s.target && s.target.namespace === 'android_app' && s.target.package_name === 'co.vaultit.app', 'target is android_app co.vaultit.app');
+  ok(s.target && JSON.stringify(s.target.sha256_cert_fingerprints) === JSON.stringify([FP]), 'carries the Play app signing fingerprint, 32 pairs');
+  ok(!/REPLACE/.test(JSON.stringify(j)), 'no template placeholder left');
+}
+const head = await worker.fetch(new Request('https://app.vault-it.co/.well-known/assetlinks.json', { method: 'HEAD' }), env);
+ok(head.status === 200, 'HEAD answers 200');
+const http = await worker.fetch(new Request('https://app.vault-it.co/.well-known/assetlinks.json'), env);
+ok(!http.redirected && http.status !== 301 && http.status !== 302, 'no redirect');
+for (const host of ['vault-it.co', 'www.vault-it.co']) {
+  const r = await worker.fetch(new Request('https://' + host + '/.well-known/assetlinks.json'), env);
+  ok(r.status !== 200, host + ': not published on the marketing host (' + r.status + ')');
+}
+console.log(fails ? 'FAILURES ' + fails : 'ALL PASS'); process.exit(fails ? 1 : 0);
