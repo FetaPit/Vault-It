@@ -826,6 +826,13 @@ async function _syncPioneerFromProfile(uid) {
     else if (res && res.row && !hand) viFreeApply(uid, null);   // on a paid plan: the paid wording, whatever the list says
     if (res && res.row && viRowOnPlan(res.row)) viQrTrialDrop();   // on a plan already: a QR code is not needed (the server would refuse it)
   } catch (e) {}
+  // the Android app only (Google Play, 11 Dec 2026): a Play plan lives in entitlements, not the profile, so when the profile and the free-access list both say
+  // no plan, vi_access (migration 022) is asked; a live Play plan is mirrored like a profile row and opens the wall. The web never asks.
+  try {
+    if (typeof viPlayAccessRead === 'function' && viBillingSurface() === 'play' && res && (res.none || res.row) && !res.free && !(res.row && viRowOnPlan(res.row))) {
+      var pa = await viPlayAccessRead(); if (pa) { viPaidApply(pa); res = { row: pa }; }
+    }
+  } catch (e) {}
   if (hand) _viFreeRead().then(function (fr) { viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // already open: only the end date for Settings, after the wall's answer
   if (recheck) _viFreeRead().then(function (fr) { if (fr.free) viFreeApply(uid, fr); try { _refreshPioneerSettingsUI(); } catch (e) {} }, function () {});   // the trial just granted: the server's own start and end, after the wall's answer
   try { viPlanAnswer(uid, res && res.old ? null : res); } catch (e) {}   // the card wall follows the server's answer (an older server cannot answer: closed)

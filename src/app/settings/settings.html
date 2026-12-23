@@ -31,10 +31,10 @@
           <a class="set-btn primary" id="set-manage-plan" data-manage-plan href="https://billing.stripe.com/p/login/4gM9AN3D0gvv5yR7SS2VG00" target="_blank" rel="noopener" aria-label="Manage plan (opens in a new tab)" style="display:none">Manage plan</a>
           <!-- the plan cards on every screen size: the Back Vault-It button is hidden on a phone (nav.css), so Settings opens the same cards (tester report, 20 Nov 2026) -->
           <button class="set-btn" type="button" data-plan-buy data-open-plans onclick="closeSettings();viShowCampaign()">See the plans</button>
-          <button class="set-btn" type="button" data-plan-buy onclick="closeSettings();showPaywall('assets')">Already paid?</button>
+          <button class="set-btn" type="button" data-play-hide data-plan-buy onclick="closeSettings();showPaywall('assets')">Already paid?</button>
         </div>
         <div class="settings-hint" data-manage-plan style="margin-top:6px;display:none">Manage plan opens a secure Stripe page in a new tab. Enter your email, then the code Stripe sends you, to cancel at the end of the period, update your card or see your invoices.</div>
-        <div class="settings-hint" style="margin-top:6px">Questions about your plan? Email <a class="set-nb" data-manage-sub href="mailto:hello@vault-it.co?subject=Manage%20or%20cancel%20my%20Vault-It%20plan" style="color:var(--em)">hello@vault-it.co</a> and we will change or cancel it for you.</div>
+        <div class="settings-hint" data-play-hide style="margin-top:6px">Questions about your plan? Email <a class="set-nb" data-manage-sub href="mailto:hello@vault-it.co?subject=Manage%20or%20cancel%20my%20Vault-It%20plan" style="color:var(--em)">hello@vault-it.co</a> and we will change or cancel it for you.</div>
       </div>
     </div>
 
@@ -140,8 +140,8 @@
       <div class="set-owner-test"><button class="set-btn" type="button" onclick="testApiKey('claude')">Test</button><span id="test-claude-result" class="settings-hint"></span></div>
       <label class="ov-kpi-lbl" for="set-meshy-key">Meshy AI key</label>
       <input type="password" id="set-meshy-key" class="al-inp" placeholder="msy_..." style="width:100%;margin:4px 0 10px">
-      <label class="ov-kpi-lbl" for="set-founding-link">Founding Licence Stripe link</label>
-      <input type="text" id="set-founding-link" class="al-inp" placeholder="https://buy.stripe.com/..." style="width:100%;margin:4px 0 10px">
+      <label class="ov-kpi-lbl" data-play-hide for="set-founding-link">Founding Licence Stripe link</label>
+      <input type="text" data-play-hide id="set-founding-link" class="al-inp" placeholder="https://buy.stripe.com/..." style="width:100%;margin:4px 0 10px">
       <label class="ov-kpi-lbl" for="set-nft-contract">Pioneer NFT contract address (Shibarium)</label>
       <input type="text" id="set-nft-contract" class="al-inp" placeholder="0x..." style="width:100%;margin:4px 0 10px">
       <div class="settings-hint" style="margin-bottom:10px">Keys are stored in this browser only and sent only to the service they belong to.</div>

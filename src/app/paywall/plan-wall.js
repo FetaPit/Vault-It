@@ -178,13 +178,15 @@ function viWallPaint() {
   try { viPricePaint(); } catch (e) {}   // names, prices, terms and buttons, all from VI_PLANS
   try {
     var lead = document.getElementById('wall-lead'), M = VI_PLANS.vaulter_month;
-    if (lead) { var trial = (viPlanTrial('vaulter_month') && viPlanTrial('vaulter_year') && viPlanTrial('pioneer_month') && viPlanTrial('pioneer_year'));
+    if (lead && viBillingSurface() === 'play') { viPlayEnsure(); lead.textContent = viPlayLead(); }   // Android: Google Play's state only, no word about the web
+    else if (lead) { var trial = (viPlanTrial('vaulter_month') && viPlanTrial('vaulter_year') && viPlanTrial('pioneer_month') && viPlanTrial('pioneer_year'));
       if (trial) lead.innerHTML = '<span class="wall-lead-title">Vaulter and Pioneer are <span class="vi-trial">free for ' + M.trialDays + ' days</span>.</span> Nothing is charged today. Cancel any time before day ' + (M.trialDays + 1) + ' and you pay nothing.';
       // some plans carry the 30-day trial and some charge at checkout (a device with vi_beta=false in the beta, 30 Nov 2026): the lead claims neither, each card says when you pay
       else if (['vaulter_month', 'vaulter_year', 'pioneer_month', 'pioneer_year'].some(function (k) { return viPlanTrial(k); })) lead.textContent = 'Every plan opens the whole app. Each plan below says when you pay.';
       else lead.textContent = 'Every plan opens the whole app. You pay at checkout.'; }
     var keep = document.getElementById('wall-keep');
-    var keepTxt = VI_BETA_OPEN ? 'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.'
+    var keepTxt = viBillingSurface() === 'play' ? '' : VI_BETA_OPEN ?   // Android: Google's prices, so no word about our beta prices
+      'You keep your discounted first movers’ price forever while you stay subscribed. Beta prices are open until ' + VI_BETA_ENDS_ON + '.'
       : viBetaHonour() ? 'Your free trial started in the beta, so you get the beta prices, kept while you stay subscribed.' : '';
     if (keep) { keep.textContent = keepTxt; keep.style.display = keepTxt ? '' : 'none'; }
     var qn = document.getElementById('wall-qr-note'), qt = viQrWallNote();
@@ -195,11 +197,20 @@ function viWallPaint() {
 }
 function viWallChoose(plan) {
   showUpgrade(plan);
+  if (viBillingSurface() === 'play') return;
   _viWallSay('The checkout has opened in a new tab. When you have paid, come back here: your vault opens once the payment reaches us.');
 }
 async function viWallCheck(btn) {
   var label = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
   _viWallSay('');
+  if (viBillingSurface() === 'play') {   // Android: a purchase play-verify has not answered yet is sent again; prices Google did not give are asked again
+    var handled = false; try { handled = await viPlayRecheck(); } catch (e) {}
+    if (!handled) { try { await viPlanCheck(); } catch (e) {} try { if (_viPlay.state === 'failed') await viPlayReload(); } catch (e) {} }
+    if (btn) { btn.disabled = false; btn.textContent = label; }
+    if (!handled && _viPlanState === 'off') _viWallSay('There is no plan on this account yet. If you have just bought one, give it a minute and check again.');
+    else if (!handled && _viPlanState === 'unreachable') _viWallSay('Still no answer from the server. Check your connection and try again.');
+    return;
+  }
   try { await viPlanCheck(); } catch (e) {}
   if (btn) { btn.disabled = false; btn.textContent = label; }
   if (_viPlanState === 'off') _viWallSay('There is no plan on this account yet. If you have just paid, give it a minute and check again. Questions: ' + VI_CANCEL_EMAIL);
@@ -249,7 +260,7 @@ var VI_QR_WELCOME_SUB = 'Two quick screens, then your plan. 30 days free, no car
 function viQrWelcomePaint() {
   var el = document.getElementById('wz-offer-sub'); if (!el) return;
   if (el.getAttribute('data-std') === null) el.setAttribute('data-std', el.textContent);   // the normal line, kept from the page itself
-  el.textContent = (viQrAccount() || viQrTrialCode()) ? VI_QR_WELCOME_SUB : el.getAttribute('data-std');
+  el.textContent = viBillingSurface() === 'play' ? 'Two quick screens, then your plan.' : (viQrAccount() || viQrTrialCode()) ? VI_QR_WELCOME_SUB : el.getAttribute('data-std');
 }
 // the sign-in card's banner and the small countdown on Overview (constants and a number only)
 function viQrTrialPaint() {
@@ -262,6 +273,7 @@ function viQrTrialPaint() {
 // ── Back from Stripe ──
 function _viPayPending() {   // the remembered return: { plan, t }, for half an hour
   try {
+    if (viBillingSurface() === 'play') return null;   // the Android app has no web checkout to come back from
     var raw = localStorage.getItem('vi_pay_pending'); if (!raw) return null;
     var p = JSON.parse(raw), age = p && typeof p.t === 'number' ? Date.now() - p.t : NaN, cur = _viPlanUid();
     if (age >= -60000 && age < VI_PAY_KEEP_MS && !(p.u && cur && p.u !== cur)) {            // in time, and not another account's
