@@ -96,14 +96,18 @@ const SECURITY_TXT = [
 ].join('\n');
 
 // /.well-known/assetlinks.json (Digital Asset Links) on app.vault-it.co only: ties the Play wrapper (co.vaultit.app) to this origin so
-// the installed app opens without a browser address bar. The fingerprint is the PUBLIC Play App Signing certificate (Play Console,
-// App integrity), not the upload key. Served from here for the same reason as security.txt. Not exported (workerd entry points).
+// the installed app opens without a browser address bar. The fingerprints are PUBLIC certificate fingerprints from the Play Console
+// (App integrity, Play app signing page). Served from here for the same reason as security.txt. Not exported (workerd entry points).
 const ASSETLINKS = JSON.stringify([{
   relation: ['delegate_permission/common.handle_all_urls'],
   target: {
     namespace: 'android_app',
     package_name: 'co.vaultit.app',
-    sha256_cert_fingerprints: ['F8:7B:54:BC:75:06:F4:96:82:6A:19:5C:F0:07:80:97:41:26:CB:E1:77:B9:7B:CC:79:95:C2:7F:8A:31:BC:EC'],
+    sha256_cert_fingerprints: [
+      'F8:7B:54:BC:75:06:F4:96:82:6A:19:5C:F0:07:80:97:41:26:CB:E1:77:B9:7B:CC:79:95:C2:7F:8A:31:BC:EC',
+      // second certificate on the same Play app signing page (25 Dec 2026): it was unclear which one signs the Play build, so both public fingerprints are listed
+      'CC:0E:C0:27:7D:BC:7E:36:C9:2B:9A:78:11:69:CA:A6:8C:E9:DC:1A:6C:D8:04:C2:ED:EE:B8:64:2A:37:90:00',
+    ],
   },
 }], null, 2) + '\n';
 

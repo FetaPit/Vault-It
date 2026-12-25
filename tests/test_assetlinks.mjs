@@ -5,6 +5,9 @@
 import worker from '../worker/index.mjs';
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
 const FP = 'F8:7B:54:BC:75:06:F4:96:82:6A:19:5C:F0:07:80:97:41:26:CB:E1:77:B9:7B:CC:79:95:C2:7F:8A:31:BC:EC';
+// 25 Dec 2026: the Play console page shows two certificates and the owner's screenshots left it unclear which one signs the Play build, so
+// both public SHA-256 fingerprints are published (the other is the second certificate on the same Play app signing page).
+const FP2 = 'CC:0E:C0:27:7D:BC:7E:36:C9:2B:9A:78:11:69:CA:A6:8C:E9:DC:1A:6C:D8:04:C2:ED:EE:B8:64:2A:37:90:00';
 const env = { ASSETS: { fetch: async () => new Response('Not found', { status: 404 }) } };   // a file in the assets would answer 404 here
 const res = await worker.fetch(new Request('https://app.vault-it.co/.well-known/assetlinks.json'), env);
 ok(res.status === 200, 'app host answers 200 (' + res.status + ')');
@@ -15,7 +18,7 @@ if (j) {
   const s = j[0] || {};
   ok(Array.isArray(s.relation) && s.relation[0] === 'delegate_permission/common.handle_all_urls', 'relation is handle_all_urls');
   ok(s.target && s.target.namespace === 'android_app' && s.target.package_name === 'co.vaultit.app', 'target is android_app co.vaultit.app');
-  ok(s.target && JSON.stringify(s.target.sha256_cert_fingerprints) === JSON.stringify([FP]), 'carries the Play app signing fingerprint, 32 pairs');
+  ok(s.target && JSON.stringify(s.target.sha256_cert_fingerprints) === JSON.stringify([FP, FP2]), 'carries both Play certificate fingerprints, 32 pairs each, the app signing one first');
   ok(!/REPLACE/.test(JSON.stringify(j)), 'no template placeholder left');
 }
 const head = await worker.fetch(new Request('https://app.vault-it.co/.well-known/assetlinks.json', { method: 'HEAD' }), env);
