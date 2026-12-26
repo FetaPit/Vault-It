@@ -104,6 +104,8 @@ const ASSETLINKS = JSON.stringify([{
     namespace: 'android_app',
     package_name: 'co.vaultit.app',
     sha256_cert_fingerprints: [
+      // the certificate that signs the build Play serves to phones (read from the signed universal APK, 26 Dec 2026)
+      'D7:A9:6C:17:4C:C7:FA:F3:D6:EF:C6:B7:A3:DE:31:B5:13:F1:D2:C1:6D:08:40:3C:6B:37:B6:0F:37:61:7F:E1',
       'F8:7B:54:BC:75:06:F4:96:82:6A:19:5C:F0:07:80:97:41:26:CB:E1:77:B9:7B:CC:79:95:C2:7F:8A:31:BC:EC',
       // second certificate on the same Play app signing page (25 Dec 2026): it was unclear which one signs the Play build, so both public fingerprints are listed
       'CC:0E:C0:27:7D:BC:7E:36:C9:2B:9A:78:11:69:CA:A6:8C:E9:DC:1A:6C:D8:04:C2:ED:EE:B8:64:2A:37:90:00',
