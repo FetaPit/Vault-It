@@ -13783,14 +13783,19 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
     <div id="wc-body"></div>
   </div>
 
-  <!-- Broker pack (owner, 30 Nov 2026, pick 4): one PDF of income, spending, debts and deposit, made on this device; Pro -->
+  <!-- Broker pack (owner, 30 Nov 2026, pick 4; rebuilt 27 Dec 2026): the member's own figures as a pack for a broker, made on this device; Pro -->
   <div class="ov-chart-card bp-card" id="bp-card" style="margin-top:16px">
     <div class="ov-chart-title">Broker pack</div>
-    <div id="bp-body">
-      <p class="bp-text">One PDF of your income, spending, debts and deposit, to share with a mortgage broker if you choose. It is made on this device from the figures you have entered.</p>
-      <p class="bp-fine">Not regulated by the FCA. Not financial advice.</p>
-    </div>
-    <button type="button" class="bp-btn" id="bp-btn" onclick="brokerPackMake()">Make my Broker pack</button>
+    <p class="bp-text">Walk into a broker meeting prepared. One clear pack from the figures you have entered:</p>
+    <ul class="bp-list">
+      <li>A one-page summary a broker can read in a minute</li>
+      <li>A readiness score with the reasons, and what to fix first</li>
+      <li>Debts, loan to value and your deposit saving history</li>
+      <li>A checklist of what to bring</li>
+    </ul>
+    <p class="bp-text">You see all of it first, remove what you like, and choose who gets it.</p>
+    <p class="bp-fine">Not regulated by the FCA. Not financial advice.</p>
+    <button type="button" class="bp-btn" id="bp-btn" onclick="brokerPackOpen()">Open my Broker pack</button>
     <div id="bp-gate" style="display:none">
       <div class="pro-gate-sub" style="margin:8px 0 12px">Part of Pioneer.</div>
       <button class="pro-gate-btn" type="button" onclick="showSettings()">Your plan</button>
@@ -16187,6 +16192,52 @@ body.vi-pop-open{overflow:hidden}
 .bp-card .bp-btn{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.8rem,var(--vi-fs-2,.9rem));min-height:44px;padding:10px 18px;cursor:pointer;color:var(--bg,#080808);background:var(--teal);border:1px solid var(--teal);border-radius:var(--r-btn,6px);max-width:100%}
 .bp-card .bp-btn:hover{filter:brightness(1.08)}
 .bp-card .bp-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bp-card .bp-list{margin:0 0 8px;padding-left:18px;color:var(--t2);line-height:1.6;font-size:var(--vi-fs-2,.9rem)}
+.bp-btn.alt{background:transparent;color:var(--text);font-family:'Chakra Petch',sans-serif}
+/* Broker pack screen: choices beside a preview of the file; one column on a phone */
+html.bp-open{overflow:hidden}
+#bp-modal{position:fixed;inset:0;z-index:4000;background:rgb(var(--panel-rgb) / .94);display:flex;justify-content:center;padding:12px;box-sizing:border-box}
+#bp-modal .bp-m-box{display:flex;flex-direction:column;width:min(1040px,100%);min-height:0;background:var(--surf);border:1px solid var(--teal);border-radius:12px;overflow:hidden;color:var(--text);font-family:'DM Sans',sans-serif;font-size:max(.85rem,var(--vi-fs-3))}
+#bp-modal .bp-m-head,#bp-modal .bp-m-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+#bp-modal h2{margin:0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.2rem}
+#bp-modal .bp-m-close{font-family:'Chakra Petch',sans-serif;font-weight:600;min-height:44px;padding:8px 14px;background:transparent;border:1px solid var(--t3);border-radius:6px;color:var(--text);cursor:pointer}
+#bp-modal .bp-m-cols{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);border-top:1px solid rgb(var(--ink-rgb) / .14);border-bottom:1px solid rgb(var(--ink-rgb) / .14)}
+#bp-modal .bp-m-side,#bp-modal .bp-m-doc{overflow:auto;padding:12px 14px;min-width:0}
+#bp-modal .bp-m-doc{border-left:1px solid rgb(var(--ink-rgb) / .14);overflow-wrap:anywhere}
+#bp-modal fieldset{border:0;padding:0;margin:0 0 10px}
+#bp-modal legend,#bp-modal summary{font-family:'Chakra Petch',sans-serif;font-weight:600;cursor:pointer;padding:8px 0}
+#bp-modal .bp-check{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer;line-height:1.35}
+#bp-modal .bp-check input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--teal)}
+#bp-modal .bp-consent{flex:1 1 320px;margin:0}
+#bp-modal .bp-field{display:block;margin:0 0 10px;color:var(--t2)}
+#bp-modal .bp-field span{display:block;margin-bottom:4px}
+#bp-modal .bp-field input,#bp-modal .bp-field select,#bp-modal .bp-field textarea{width:100%;box-sizing:border-box;min-height:40px;padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--t3);border-radius:6px;font:inherit;font-size:16px}
+#bp-modal .bp-m-btns{display:flex;gap:10px;flex-wrap:wrap}
+#bp-modal .bp-btn{font-weight:600;min-height:44px;padding:10px 18px;border-radius:6px;cursor:pointer;border:1px solid var(--teal);font-family:'Chakra Petch',sans-serif}
+#bp-modal .bp-btn:not(.alt){background:var(--teal);color:var(--bg)}
+#bp-modal .bp-btn:disabled{opacity:.4;cursor:default}
+#bp-modal :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bp-d-title{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.5rem}
+.bp-d-h{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.05rem;color:var(--teal);border-bottom:1px solid var(--teal);padding-bottom:4px;margin:18px 0 6px}
+.bp-d-sub{font-family:'Chakra Petch',sans-serif;font-weight:600;color:var(--t2);margin:12px 0 4px}
+.bp-d-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;line-height:1.4}
+.bp-d-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bp-d-row.b{font-weight:700}
+.bp-d-row.tot{border-top:1px solid rgb(var(--ink-rgb) / .35);margin-top:4px}
+.bp-d-note{margin:4px 0 6px;color:var(--t2);line-height:1.5}
+.bp-d-break{margin:20px 0 0;text-align:center;font-family:'Share Tech Mono',monospace;color:var(--t2);border-top:1px dashed var(--t3);padding-top:6px}
+.bp-d-scroll{overflow-x:auto}
+.bp-d-table{width:100%;border-collapse:collapse}
+.bp-d-table th,.bp-d-table td{text-align:right;padding:3px 0 3px 8px}
+.bp-d-table th:first-child,.bp-d-table td:first-child{text-align:left;padding-left:0}
+.bp-d-fca{margin-top:18px;font-weight:700}
+@media (max-width:700px){
+  #bp-modal{padding:0}
+  #bp-modal .bp-m-box{border-radius:0}
+  #bp-modal .bp-m-cols{display:block;overflow:auto}
+  #bp-modal .bp-m-side,#bp-modal .bp-m-doc{overflow:visible}
+  #bp-modal .bp-m-doc{border-left:0;border-top:1px solid rgb(var(--ink-rgb) / .14)}
+}
 /* Weekly Collectible (v0.98 Pro): a trading card in the Pioneer card family. Rarity colours: common teal, rare pioneer purple, legendary lifetime gold. */
 .wc-intro,.wc-p{font-family:'DM Sans',sans-serif;font-size:max(.8rem,var(--vi-fs-3));line-height:1.5;color:var(--t2);margin:0 0 10px;max-width:640px}
 .wc-fine{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--t2);margin:8px 0 0}
@@ -33976,11 +34027,123 @@ function syncProfileToList(user) {
   }
 }
 // ══════════════════════════════════════════════════════════════
-// BROKER PACK (owner, 30 Nov 2026, pick 4; confirmed 6 Dec 2026): one tap, one PDF of the user's income, spending, debts and deposit,
-// for them to share with a mortgage broker if they choose. Pro (viPro). Made on the device: the PDF is written here, by hand, in plain
-// PDF 1.4 with the built-in Helvetica faces, so no library and no outside host. It only presents figures already in the app (the
-// Budget lists, the Debt list, the House Builder deposit); the totals are the app's own (cfTotalIn, cfTotalOut, jrnyTotalDebt, depositTarget).
-// It says the figures were entered by the user and are not verified, and carries "Not regulated by the FCA. Not financial advice." on every page.
+// BROKER PACK MODEL: the pure money sums behind the Broker pack (Pro). No DOM, no storage, inputs are never written to.
+// bpmFigures(f) -> the figures; bpmScore(f, fig) -> a 0 to 100 score in six parts; bpmGaps(f, fig, score) -> what the lost points are.
+// The score is Vault-It's own count of the member's figures. It is not a credit score, and its wording states facts only.
+// Sums run in whole pence. Rounding never flatters: debt shares and months round up, progress and the average round down.
+// Worked case (tests/test_broker_pack_model.js): £17,500 to go at £166.66 a month (1,000 / 6) = 105.004, so 106 months.
+// ══════════════════════════════════════════════════════════════
+var BPM_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+var BPM_MAX_MONTHS = 600;   // past 50 years no month is named: the count still stands
+function bpmNum(v) { v = (typeof v === 'number' || typeof v === 'string') ? +v : 0; return isFinite(v) ? v : 0; }
+function bpmPence(v) { return Math.round(bpmNum(v) * 100) || 0; }
+function bpmPos(v) { return Math.max(0, bpmPence(v)); }
+function bpmUp1(x) { return Math.ceil(x * 10 - 1e-7) / 10 || 0; }
+function bpmDown1(x) { return Math.floor(x * 10 + 1e-7) / 10 || 0; }
+function bpmGbp(p) {   // whole pence in; whole pounds as £1,234, anything else with its pence so a sentence always adds up
+  var a = Math.abs(p), s = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+$)/g, ','), c = a % 100;
+  return (p < 0 ? '-' : '') + '\xA3' + s + (c ? '.' + (c < 10 ? '0' : '') + c : '');
+}
+function bpmMonthKey(s) {   // 'dd/mm/yyyy' (how deposits are logged) -> 'yyyy-mm'; null for anything that is not a real date
+  var x = String(s == null ? '' : s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); if (!x) return null;
+  var d = +x[1], m = +x[2], y = +x[3];
+  return (m >= 1 && m <= 12 && d >= 1 && d <= new Date(y, m, 0).getDate()) ? y + '-' + (m < 10 ? '0' : '') + m : null;
+}
+function bpmFigures(f) {
+  f = f || {};
+  var inP = bpmPos(f.totalIn), outP = bpmPos(f.spendOut), saveP = bpmPos(f.totalSave), priceP = bpmPos(f.price), savedP = bpmPos(f.saved);
+  var payP = 0, debtP = 0;
+  (Array.isArray(f.debts) ? f.debts : []).forEach(function (d) { var b = d ? bpmPos(d.balance) : 0; if (b > 0) { debtP += b; payP += bpmPos(d.min); } });
+  var pct = bpmNum(f.pct) > 0 ? bpmNum(f.pct) : 20;   // the same 20% default and £1 floor as depositTarget(); no price means no target
+  var goalP = priceP > 0 ? Math.max(100, Math.round(priceP * pct / 100)) : 0, gapP = Math.max(0, goalP - savedP);
+  var now = (Object.prototype.toString.call(f.today) === '[object Date]' && !isNaN(f.today.getTime())) ? f.today : new Date();
+  var at = now.getFullYear() * 12 + now.getMonth(), history = [], byKey = {}, i;
+  for (i = 5; i >= 0; i--) {
+    var y = Math.floor((at - i) / 12), m = (at - i) % 12, h = { key: y + '-' + (m < 9 ? '0' : '') + (m + 1), label: BPM_MONTHS[m] + ' ' + y, total: 0 };
+    history.push(h); byKey[h.key] = h;
+  }
+  (Array.isArray(f.deposits) ? f.deposits : []).forEach(function (d) { var k = d ? bpmMonthKey(d.date) : null; if (k && byKey[k]) byKey[k].total += bpmPence(d.amount); });
+  var sumP = 0, monthsSaved = 0;
+  history.forEach(function (h) { sumP += h.total; if (h.total > 0) monthsSaved++; h.total = h.total / 100; });
+  var avgP = Math.max(0, Math.floor(sumP / 6));
+  var months = !goalP ? null : gapP === 0 ? 0 : avgP > 0 ? Math.ceil(gapP / avgP) : null, end = at + (months || 0);
+  var r = f.ready && f.ready.ok ? f.ready : null;
+  return {
+    debtPayments: payP / 100, totalDebt: debtP / 100,
+    payShare: inP > 0 ? bpmUp1(payP * 100 / inP) : null, debtToIncome: inP > 0 ? bpmUp1(debtP * 100 / (inP * 12)) : null,
+    surplus: (inP - outP) / 100, unassigned: (inP - outP - saveP) / 100,
+    goal: goalP / 100, gap: gapP / 100, progress: goalP > 0 ? Math.min(100, Math.floor(savedP * 100 / goalP + 1e-9)) : null,
+    ltvNow: r && isFinite(r.ltvNow) ? r.ltvNow : null, ltvGoal: r && isFinite(r.ltvGoal) ? r.ltvGoal : null,
+    history: history, monthsSaved: monthsSaved, avgSaved: avgP / 100, monthsToGoal: months,
+    goalMonthLabel: months > 0 && months <= BPM_MAX_MONTHS ? BPM_MONTHS[end % 12] + ' ' + Math.floor(end / 12) : null   // null once the target is met
+  };
+}
+function bpmParts(f, fig) {   // each part with its reason (why) and what is missing (gap)
+  f = f || {};
+  var inP = bpmPos(f.totalIn), outP = bpmPos(f.spendOut), cashP = bpmPos(f.cash), savedP = bpmPos(f.saved);
+  var goalP = bpmPence(fig.goal), gapP = bpmPence(fig.gap), payP = bpmPence(fig.debtPayments), leftP = bpmPence(fig.surplus), parts = [];
+  function add(key, sec, label, pts, max, why, gap) { parts.push({ key: key, sec: sec, label: label, pts: pts, max: max, why: why, gap: gap }); }
+  // deposit: 30 points in proportion to progress, whole points only
+  var none = 'House price is not entered, so there is no deposit target to measure against.';
+  var dep = 'Deposit saved is ' + bpmGbp(savedP) + ' of a ' + bpmGbp(goalP) + ' target';
+  add('deposit', 'deposit', 'Deposit progress', goalP ? Math.min(30, Math.floor(savedP * 30 / goalP + 1e-9)) : 0, 30, goalP ? dep + ' (' + fig.progress + '%).' : none, goalP ? dep + ': ' + bpmGbp(gapP) + ' to go.' : none);
+  // debt payments: the displayed share (rounded up) sets the step, so the points always agree with the figure shown
+  var s = fig.payShare, why, gap, step;
+  if (s === null) { why = gap = 'Monthly income is not entered, so debt payments as a share of income cannot be worked out.'; }
+  else {
+    step = s > 30 ? 30 : s > 20 ? 20 : s > 10 ? 10 : 0;
+    var pay = 'Debt payments are ' + bpmGbp(payP) + ' a month, ' + s + '% of income';
+    why = payP ? pay + '.' : fig.totalDebt > 0 ? 'No monthly payment is entered against ' + bpmGbp(bpmPence(fig.totalDebt)) + ' of debt.' : 'No debts are entered, so debt payments are \xA30 a month.';
+    gap = step ? pay + ': the next score step is ' + step + '%, which is ' + bpmGbp(Math.floor(inP * step / 100 + 1e-9)) + ' a month.' : pay + ': full points are counted with no debt payments.';
+  }
+  if (s !== null && !payP && fig.totalDebt > 0) gap = why;
+  add('payments', 'debts', 'Debt payments', s === null ? 0 : payP === 0 ? (fig.totalDebt > 0 ? 0 : 20) : s <= 10 ? 16 : s <= 20 ? 10 : s <= 30 ? 5 : 0, 20, why, gap);
+  // left after spending
+  var share = inP > 0 ? leftP * 100 / inP : 0, lp = inP > 0 && outP > 0 && leftP > 0 ? (share >= 20 - 1e-9 ? 15 : share >= 10 - 1e-9 ? 10 : 5) : 0;
+  if (!inP) why = gap = 'Monthly income is not entered, so money left after spending cannot be worked out.';
+  else if (!outP) why = gap = 'No monthly spending is entered, so money left after spending cannot be worked out.';
+  else if (leftP <= 0) {
+    why = leftP < 0 ? 'Spending is ' + bpmGbp(-leftP) + ' a month more than income.' : 'Spending equals income, so \xA30 a month is left.';
+    gap = why.slice(0, -1) + ': the next score step is anything above \xA30 left.';
+  } else {
+    var left = 'Money left after spending is ' + bpmGbp(leftP) + ' a month, ' + bpmDown1(share) + '% of income'; step = lp === 10 ? 20 : 10;
+    why = left + '.';
+    gap = left + ': the next score step is ' + step + '%, which is ' + bpmGbp(Math.ceil(inP * step / 100 - 1e-9)) + ' a month.';
+  }
+  add('left', 'spending', 'Money left after spending', lp, 15, why, gap);
+  // rainy-day cash: may include the deposit money itself, so it is called cash and savings held
+  var held = 'Cash and savings held are ' + bpmGbp(cashP), three = 3 * outP;
+  if (f.cashEntered === false) { why = 'No cash or savings accounts are entered in Assets, so cash held cannot be compared.'; add('cash', 'deposit', 'Rainy-day cash', 0, 10, why, why); }
+  else add('cash', 'deposit', 'Rainy-day cash', outP > 0 && cashP >= three ? 10 : cashP >= 100000 ? 5 : 0, 10,
+    held + (outP ? ', and 3 months of spending is ' + bpmGbp(three) + '.' : ', and no monthly spending is entered to compare.'),
+    outP ? held + ' against ' + bpmGbp(three) + ' for 3 months of spending: ' + bpmGbp(Math.max(0, three - cashP)) + ' to go.' : held + ', and no monthly spending is entered, so 3 months of spending cannot be worked out.');
+  // saving history
+  var ms = fig.monthsSaved, log = 'Deposit savings are logged in ' + ms + ' of the last 6 calendar months';
+  add('history', 'deposit', 'Saving history', Math.min(15, Math.round(ms * 2.5)), 15, log + (fig.avgSaved > 0 ? ', ' + bpmGbp(bpmPence(fig.avgSaved)) + ' a month on average.' : '.'),
+    log + ': ' + (6 - ms) + (6 - ms === 1 ? ' month has' : ' months have') + ' no net saving.');
+  // figures filled in
+  var yes = [], no = [], fp = 0;
+  [['monthly income', inP, 4], ['monthly spending', outP, 3], ['house price', bpmPos(f.price), 3]].forEach(function (x) { if (x[1] > 0) { fp += x[2]; yes.push(x[0]); } else no.push(x[0] + ' (' + x[2] + ' points)'); });
+  gap = 'Not entered: ' + no.join(', ') + '.';
+  add('filled', 'income', 'Figures filled in', fp, 10, no.length ? (yes.length ? 'Entered: ' + yes.join(', ') + '. ' : '') + gap : 'Monthly income and spending are entered, and a house price is set.', gap);
+  return parts;
+}
+function bpmScore(f, fig) {
+  var parts = bpmParts(f, fig).map(function (p) { return { key: p.key, sec: p.sec, label: p.label, pts: p.pts, max: p.max, why: p.why }; });
+  return { score: parts.reduce(function (a, p) { return a + p.pts; }, 0), parts: parts };
+}
+function bpmGaps(f, fig, score) {   // most points lost first; ties keep the order of the parts
+  var text = {}; bpmParts(f, fig).forEach(function (p) { text[p.key] = p.gap; });
+  return score.parts.filter(function (p) { return p.pts < p.max; }).map(function (p, i) { return { key: p.key, sec: p.sec, text: text[p.key], lost: p.max - p.pts, i: i }; })
+    .sort(function (a, b) { return b.lost - a.lost || a.i - b.i; }).map(function (g) { return { key: g.key, sec: g.sec, text: g.text, lost: g.lost }; });
+}
+// ══════════════════════════════════════════════════════════════
+// BROKER PACK (owner, 30 Nov 2026, pick 4; rebuilt 27 Dec 2026: "distinctly useful and powerful ... and put it behind the paywall"). Pro (viPro).
+// Design: docs/BROKER_PACK.md. The member sees a preview of exactly what goes in the file, can remove sections, and must tick consent before
+// saving or sharing. Made on the device (plain PDF 1.4, built-in Helvetica), so no library and no outside host; the app sends it nowhere.
+// The preview and the PDF are drawn from the same list of blocks (bpDoc), so they cannot differ. The sums are in broker-pack-model.js.
+// The "About you" answers and ticks are kept only while the app is open: never saved, never synced.
+// It says the figures were entered by the member and are not verified, and carries "Not regulated by the FCA. Not financial advice." on every page.
 // ══════════════════════════════════════════════════════════════
 var BP_FCA = 'Not regulated by the FCA. Not financial advice.';
 // Helvetica widths (1000 units per em) for ASCII 32 to 126; the pound sign is 556. Used only to wrap and right-align.
@@ -34003,7 +34166,7 @@ function bpWrap(s, size, bold, max) {
   if (cur) lines.push(cur); return lines.length ? lines : [''];
 }
 function bpMoney(n) { n = +n || 0; return (n < 0 ? '-' : '') + '\xA3' + Math.round(Math.abs(n)).toLocaleString('en-GB'); }   // the app's own figures, always in pounds
-// What the pack shows, read from the saved figures. Nothing is worked out here beyond the sums the app already shows.
+// What the pack is made from: the saved figures and the app's own totals. Reading only.
 function brokerPackModel() {
   var by = (typeof cfItemsByGroup === 'function') ? cfItemsByGroup() : {};
   var spend = [], save = [];
@@ -34012,16 +34175,138 @@ function brokerPackModel() {
   });
   var income = (ovState.income || []).filter(function (r) { return (+r.amount || 0) > 0; }).map(function (r) { return { name: r.name, amount: +r.amount || 0 }; });
   var debts = (debtState.debts || []).map(function (d) { return { name: d.name, type: (typeof DEBT_TYPE_LABELS !== 'undefined' && DEBT_TYPE_LABELS[d.type]) || 'Loan', balance: +d.balance || 0, rate: +d.rate || 0, min: +d.min || 0 }; });
-  var user = null; try { user = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
-  return {
-    name: (user && user.name) || '', date: new Date(),
-    income: income, totalIn: cfTotalIn(), spend: spend, totalOut: cfTotalOut(), save: save, totalSave: cfTotalGrowth(),
-    debts: debts, totalDebt: jrnyTotalDebt(),
-    price: +state.target || 0, pct: +state.depositPct || 20, deposit: depositTarget(), saved: +state.saved || 0
-  };
+  var user = bpUser(), today = new Date(), price = +state.target || 0, pct = +state.depositPct || 20, saved = +state.saved || 0;
+  var f = { totalIn: cfTotalIn(), spendOut: cfTotalOut(), totalSave: cfTotalGrowth(), debts: debts, cash: jrnyTotalCash(), cashEntered: (alState.cashAccounts || []).length > 0 || jrnyTotalCash() > 0, price: price, pct: pct, saved: saved,
+    deposits: (state.deposits || []).filter(function (d) { return d && !d.adj; }), today: today, ready: hbReadyCheck(price, saved, pct) };
+  var fig = bpmFigures(f), score = bpmScore(f, fig);
+  return { name: (user && user.name) || '', date: today, income: income, spend: spend, save: save, debts: debts, price: price, pct: pct, saved: saved,
+    owner: state.houseMode === 'purchased', totalIn: f.totalIn, totalOut: f.spendOut, totalSave: f.totalSave, fig: fig, score: score, gaps: bpmGaps(f, fig, score) };
+}
+function bpUser() { try { return JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) { return null; } }
+var BP_SECTIONS = [['about', 'About you'], ['income', 'Income'], ['spending', 'Spending and savings'], ['debts', 'Debts'], ['deposit', 'Deposit, loan to value and saving history'], ['score', 'Readiness score'], ['gaps', 'Gaps to fix'], ['checklist', 'Checklist and what to bring']];
+var BP_ABOUT = [
+  ['employment', 'Work', ['Employed', 'Self-employed', 'Contract', 'Other']], ['jobTime', 'Time in this work (for example 2 years)'], ['grossPay', 'Pay before tax, each year, in pounds'],
+  ['buying', 'Buying', ['On my own', 'With someone else']], ['firstTime', 'First-time buyer', ['Yes', 'No']], ['note', 'Anything else you want the broker to know']];
+var BP_BRING = [['id', 'Photo ID (passport or driving licence)'], ['address', 'Proof of address'], ['pay', 'Payslips for the last 3 months'], ['bank', 'Bank statements for the last 3 months'],
+  ['savings', 'Proof of the deposit savings'], ['gift', 'A letter about any gifted deposit'], ['debtst', 'A recent statement for each debt'], ['credit', 'A copy of your credit report']];
+var bpUI = null;
+// the sections a score reason or gap draws figures from: it is shown only when all of them are shared
+var BP_NEEDS = { deposit: ['deposit'], payments: ['debts', 'income'], left: ['spending', 'income'], cash: ['deposit', 'spending'], history: ['deposit'], filled: ['income', 'spending', 'deposit'] };
+function bpShown(p, on) { return (BP_NEEDS[p.key] || [p.sec]).every(function (k) { return on[k]; }); }
+function bpState() {
+  var who = (bpUser() || {}).email || '';
+  if (!bpUI || bpUI.who !== who) { bpUI = { who: who, sec: {}, about: {}, ticks: {}, consent: false }; BP_SECTIONS.forEach(function (s) { bpUI.sec[s[0]] = true; }); }
+  return bpUI;
+}
+function bpPct(n) { return n == null ? 'Not known' : (Math.round(n * 10) / 10) + '%'; }
+function bpDate(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+function bpAboutRows(about) {
+  var out = [];
+  BP_ABOUT.forEach(function (a) {
+    var v = String(about[a[0]] || '').trim(); if (!v || a[0] === 'note') return;
+    if (a[0] === 'grossPay') { var n = +v.replace(/[^0-9.]/g, ''); if (!(n > 0)) return; v = bpMoney(n); }
+    out.push({ t: 'row', l: a[0] === 'grossPay' ? 'Pay before tax each year' : a[0] === 'jobTime' ? 'Time in this work' : a[1], r: v });
+  });
+  return out;
+}
+// Every block of the pack, for the sections that are switched on. Nothing from a removed section appears anywhere, the summary and the score reasons included.
+function bpDoc(m, ui) {
+  var on = ui.sec, f = m.fig, B = [], removed = BP_SECTIONS.filter(function (s) { return !on[s[0]]; }).map(function (s) { return s[1]; });
+  if (m.owner) on = Object.assign({}, on, { deposit: false, score: false });   // bought already: deposit, loan to value and the buyer score no longer apply
+  var owe = m.owner && on.debts ? 'Debt figures come from the Debt tracker: a mortgage is included only if it is listed there.' : '';
+  function h(v) { B.push({ t: 'h', v: v }); }
+  function row(l, r, o) { B.push({ t: 'row', l: l, r: r, bold: o && o.bold }); }
+  function total(l, r) { B.push({ t: 'total', l: l, r: r }); }
+  function note(v) { B.push({ t: 'note', v: v }); }
+  B.push({ t: 'title', v: 'Broker pack', sub: (m.name ? 'Prepared by ' + m.name + ' on ' : 'Prepared on ') + bpDate(m.date) + '. Amounts in pounds. Income and spending are monthly.' });
+  note('These figures were entered by the person who prepared this pack, in Vault-It. They are not verified: Vault-It has not checked them against any bank statement or other document. Please check them against your own records before you share this.');
+
+  h('Summary');
+  if (on.about) bpAboutRows(ui.about).forEach(function (r) { B.push(r); });
+  if (on.income) row('Take-home income each month', bpMoney(m.totalIn), { bold: true });
+  if (on.spending) { row('Spending each month', bpMoney(m.totalOut)); if (on.income) row('Left after spending, before saving', bpMoney(f.surplus)); }
+  if (on.debts) { row('Total debt', bpMoney(f.totalDebt), { bold: true }); row('Minimum debt payments each month', bpMoney(f.debtPayments)); if (on.income) row('Debt payments as a share of take-home', bpPct(f.payShare)); }
+  if (owe) note(owe);
+  if (on.deposit) {
+    row('House price target', bpMoney(m.price)); row('Deposit saved of target', bpMoney(m.saved) + ' of ' + bpMoney(f.goal), { bold: true });
+    row('Loan to value today', bpPct(f.ltvNow)); row('Months with savings added, last 6', f.monthsSaved + ' of 6');
+  }
+  if (on.score) row('Vault-It readiness score', m.score.score + ' out of 100', { bold: true });
+  if (on.gaps) {
+    var top = m.gaps.filter(function (g) { return bpShown(g, on); }).slice(0, 3);
+    if (top.length) { B.push({ t: 'sub', v: 'Main gaps' }); top.forEach(function (g) { note(g.text); }); }
+  }
+  if (m.owner) note('This person has already bought, so deposit, loan to value and readiness score figures are not included.');
+  if (removed.length) note('Left out by the person who prepared this pack: ' + removed.join(', ') + '.');
+  var cut = B.length;
+
+  if (on.about && String(ui.about.note || '').trim()) { h('A note from the buyer'); note(String(ui.about.note).trim()); }
+  if (on.income) {
+    h('Income');
+    if (!m.income.length) note('No income entered.');
+    m.income.forEach(function (r) { row(r.name, bpMoney(r.amount)); });
+    total('Total income', bpMoney(m.totalIn));
+  }
+  if (on.spending) {
+    h('Spending and savings');
+    if (!m.spend.length) note('No spending entered.');
+    m.spend.forEach(function (r) { row(r.name + '  (' + r.group + ')', bpMoney(r.amount)); });
+    total('Total spending', bpMoney(m.totalOut));
+    if (m.save.length) {
+      B.push({ t: 'sub', v: 'Saved and invested each month' });
+      m.save.forEach(function (r) { row(r.name + '  (' + r.group + ')', bpMoney(r.amount)); });
+      total('Total saved and invested', bpMoney(m.totalSave));
+    }
+  }
+  if (on.debts) {
+    h('Debts');
+    if (owe) note(owe);
+    if (!m.debts.length) note('No debts entered.');
+    else B.push({ t: 'table', head: ['Debt', 'Balance', 'Rate', 'Monthly minimum'], rows: m.debts.map(function (r) { return [r.name + '  (' + r.type + ')', bpMoney(r.balance), r.rate + '%', bpMoney(r.min)]; }) });
+    total('Total debt', bpMoney(f.totalDebt));
+    if (on.income) row('Total debt against a year of take-home pay', bpPct(f.debtToIncome));
+  }
+  if (on.deposit) {
+    h('Deposit and loan to value');
+    note('House price and deposit percentage are as set in the House Builder.');
+    row('House price target', bpMoney(m.price)); row('Deposit target (' + m.pct + '%)', bpMoney(f.goal)); row('Saved so far', bpMoney(m.saved));
+    row('Still to save', bpMoney(f.gap)); row('Loan to value today', bpPct(f.ltvNow)); row('Loan to value at the deposit target', bpPct(f.ltvGoal));
+    B.push({ t: 'sub', v: 'Added to the deposit, month by month' });
+    note('As logged in Vault-It. Money already held and first logged in one of these months counts here.');
+    f.history.forEach(function (x) { row(x.label, bpMoney(x.total)); });
+    row('Average a month over these 6 months', bpMoney(f.avgSaved), { bold: true });
+    B.push({ t: 'sub', v: 'When the deposit target could be reached' });
+    if (!m.price) note('No house price entered.');
+    else if (f.gap <= 0) note('The deposit target is reached.');
+    else if (f.goalMonthLabel) note('At the 6-month average, around ' + f.goalMonthLabel + '. This assumes the same amount every month, no interest or bonus, and the same house price. It is not a promise.');
+    else note('No date: nothing has been added to the deposit on average over these 6 months.');
+  }
+  if (on.score) {
+    h('Readiness score: ' + m.score.score + ' out of 100');
+    note('A measure made by Vault-It from the figures above. It is not a credit score and not a lender\'s view.');
+    m.score.parts.filter(function (p) { return bpShown(p, on); }).forEach(function (p) { row(p.label, p.pts + ' of ' + p.max, { bold: true }); note(p.why); });
+    if (m.score.parts.some(function (p) { return !bpShown(p, on); })) note('The score also counts parts that were left out of this pack.');
+  }
+  if (on.gaps) {
+    h('Gaps to fix');
+    var gaps = m.gaps.filter(function (g) { return bpShown(g, on); });
+    if (!gaps.length) note('No gaps in the parts shared here.');
+    gaps.forEach(function (g) { note('- ' + g.text); });
+  }
+  if (on.checklist) {
+    h('Checklist and what to bring');
+    BP_BRING.forEach(function (c) {
+      var label = c[0] === 'pay' && on.about && ui.about.employment === 'Self-employed' ? 'Tax calculations and tax year overviews for the last 2 years' : c[1];
+      row(label, ui.ticks[c[0]] ? 'Ready' : 'Not yet');
+    });
+    note('Lenders and brokers ask for different things. Ask which they need.');
+  }
+  if (B.length > cut) B.splice(cut, 0, { t: 'break' });
+  note('This pack only presents what the person entered and simple sums on it. It makes no assessment of what any lender would offer.');
+  return B;
 }
 // A tiny PDF writer: pages of text and rules in the built-in Helvetica faces.
-function bpPdf(m) {
+function bpPdf(blocks) {
   var PW = 595, PH = 842, MX = 48, MT = 56, MB = 64, IW = PW - 2 * MX, TEAL = '0 0.498 0.482', INK = '0.09 0.1 0.12', GREY = '0.42 0.45 0.48', RULE = '0.82 0.85 0.86';
   var pages = [], ops, y;
   function newPage() { ops = []; pages.push(ops); y = PH - MT; }
@@ -34032,9 +34317,9 @@ function bpPdf(m) {
   }
   function rule(yy, col, w) { ops.push((col || RULE) + ' RG ' + (w || 0.6) + ' w ' + MX + ' ' + yy.toFixed(2) + ' m ' + (PW - MX) + ' ' + yy.toFixed(2) + ' l S'); }
   function need(h) { if (y - h < MB) newPage(); }
-  function head(t) { need(60); y -= 12; text(t, MX, y, 12.5, true, TEAL); y -= 5; rule(y, TEAL, 0.9); y -= 15; }
+  function head(t) { need(96); y -= 12; text(t, MX, y, 12.5, true, TEAL); y -= 5; rule(y, TEAL, 0.9); y -= 15; }
   function row(l, r, o) {
-    o = o || {}; var size = o.size || 10, lines = bpWrap(l, size, o.bold, IW - 110);
+    o = o || {}; var size = o.size || 10, lines = bpWrap(l, size, o.bold, IW - Math.max(110, r == null ? 0 : bpW(bpClean(r), size, o.bold) + 14));
     need(lines.length * 13 + 4);
     lines.forEach(function (ln, i) { text(ln, MX, y, size, o.bold, o.col); if (i === 0 && r != null) text(r, PW - MX, y, size, o.bold, o.col, true); y -= 13; });
     if (o.line) { y += 3; rule(y); y -= 8; }
@@ -34045,44 +34330,23 @@ function bpPdf(m) {
 
   newPage();
   text('Vault-It', MX, y, 11, true, TEAL); text('vault-it.co', PW - MX, y, 9, false, GREY, true); y -= 30;
-  text('Broker pack', MX, y, 24, true); y -= 20;
-  var d = m.date, dd = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
-  text((m.name ? 'Prepared by ' + m.name + ' on ' : 'Prepared on ') + dd + '. Amounts in pounds. Income and spending are monthly.', MX, y, 10, false, GREY); y -= 16;
-  note('These figures were entered by the person who prepared this pack, in Vault-It. They are not verified: Vault-It has not checked them against any bank statement or other document. Please check them against your own records before you share this.', { size: 9 }); y -= 2;
-
-  head('Income');
-  if (!m.income.length) note('No income entered.');
-  m.income.forEach(function (r) { row(r.name, bpMoney(r.amount)); });
-  total('Total income', bpMoney(m.totalIn));
-
-  head('Spending');
-  if (!m.spend.length) note('No spending entered.');
-  m.spend.forEach(function (r) { row(r.name + '  (' + r.group + ')', bpMoney(r.amount)); });
-  total('Total spending', bpMoney(m.totalOut));
-  if (m.save.length) {
-    y -= 6; need(30); text('Saved and invested each month', MX, y, 10, true, GREY); y -= 14;
-    m.save.forEach(function (r) { row(r.name + '  (' + r.group + ')', bpMoney(r.amount)); });
-    total('Total saved and invested', bpMoney(m.totalSave));
-  }
-
-  head('Debts');
-  if (!m.debts.length) note('No debts entered.');
-  else {
-    need(24); var cx = [MX, 262, 380, 448, PW - MX];
-    cell('Debt', cx[0], 8.5, true); cell('Balance', cx[2], 8.5, true, true); cell('Rate', cx[3], 8.5, true, true); cell('Monthly minimum', cx[4], 8.5, true, true); y -= 4; rule(y + 2); y -= 11;
-    m.debts.forEach(function (r) {
-      var nm = bpWrap(r.name + '  (' + r.type + ')', 10, false, 208); need(nm.length * 13 + 4);
-      nm.forEach(function (ln, i) { text(ln, cx[0], y, 10); if (i === 0) { text(bpMoney(r.balance), cx[2], y, 10, false, undefined, true); text(r.rate + '%', cx[3], y, 10, false, undefined, true); text(bpMoney(r.min), cx[4], y, 10, false, undefined, true); } y -= 13; });
-    });
-  }
-  total('Total debt', bpMoney(m.totalDebt));
-
-  head('Deposit');
-  row('House price target', bpMoney(m.price));
-  row('Deposit target (' + m.pct + '%)', bpMoney(m.deposit));
-  row('Saved so far', bpMoney(m.saved));
-
-  y -= 14; note('This pack only presents the figures the person entered. It makes no assessment of what any lender would offer.');
+  blocks.forEach(function (b) {
+    if (b.t === 'title') { text(b.v, MX, y, 24, true); y -= 20; bpWrap(b.sub, 10, false, IW).forEach(function (ln) { text(ln, MX, y, 10, false, GREY); y -= 13; }); y -= 3; }
+    else if (b.t === 'h') head(b.v);
+    else if (b.t === 'row') row(b.l, b.r, { bold: b.bold });
+    else if (b.t === 'total') total(b.l, b.r);
+    else if (b.t === 'note') { note(b.v); y -= 2; }
+    else if (b.t === 'sub') { y -= 6; need(30); text(b.v, MX, y, 10, true, GREY); y -= 14; }
+    else if (b.t === 'break') newPage();
+    else if (b.t === 'table') {
+      need(24); var cx = [MX, 262, 380, 448, PW - MX];
+      cell(b.head[0], cx[0], 8.5, true); cell(b.head[1], cx[2], 8.5, true, true); cell(b.head[2], cx[3], 8.5, true, true); cell(b.head[3], cx[4], 8.5, true, true); y -= 4; rule(y + 2); y -= 11;
+      b.rows.forEach(function (r) {
+        var nm = bpWrap(r[0], 10, false, 208); need(nm.length * 13 + 4);
+        nm.forEach(function (ln, i) { text(ln, cx[0], y, 10); if (i === 0) { text(r[1], cx[2], y, 10, false, undefined, true); text(r[2], cx[3], y, 10, false, undefined, true); text(r[3], cx[4], y, 10, false, undefined, true); } y -= 13; });
+      });
+    }
+  });
   var n = pages.length;
   pages.forEach(function (o, i) {
     ops = o; rule(MB - 14, RULE, 0.6);
@@ -34108,22 +34372,104 @@ function bpPdf(m) {
   var bytes = new Uint8Array(out.length); for (k = 0; k < out.length; k++) bytes[k] = out.charCodeAt(k) & 255;   // one byte per character: offsets and /Length match
   return bytes;
 }
-function brokerPackMake() {
-  try {
-    var locked = false; try { locked = typeof viPro === 'function' && !viPro() && typeof viPaid === 'function' && viPaid(); } catch (e2) {}
-    if (locked) { showToast('The Broker pack is part of Pioneer.'); return; }
-    var m = brokerPackModel(), d = m.date, name = 'vault-it-broker-pack-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.pdf';
-    var blob = new Blob([bpPdf(m)], { type: 'application/pdf' }), url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    showToast('Broker pack saved to this device');
-  } catch (e) { showToast('Could not make the pack. Please try again.'); }
+// ── The screen: choose what goes in, see it, agree, then save or share ──
+function bpLocked() { try { return typeof viPro === 'function' && !viPro(); } catch (e) { return false; } }
+function bpEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function bpHtml(blocks) {
+  return blocks.map(function (b) {
+    if (b.t === 'title') return '<div class="bp-d-title">' + bpEsc(b.v) + '</div><p class="bp-d-note">' + bpEsc(b.sub) + '</p>';
+    if (b.t === 'h') return '<div class="bp-d-h">' + bpEsc(b.v) + '</div>';
+    if (b.t === 'sub') return '<div class="bp-d-sub">' + bpEsc(b.v) + '</div>';
+    if (b.t === 'row' || b.t === 'total') return '<div class="bp-d-row' + (b.bold || b.t === 'total' ? ' b' : '') + (b.t === 'total' ? ' tot' : '') + '"><span>' + bpEsc(b.l) + '</span><span>' + bpEsc(b.r) + '</span></div>';
+    if (b.t === 'note') return '<p class="bp-d-note">' + bpEsc(b.v) + '</p>';
+    if (b.t === 'break') return '<div class="bp-d-break">Detail pages</div>';
+    return '<div class="bp-d-scroll"><table class="bp-d-table"><tr>' + b.head.map(function (c) { return '<th>' + bpEsc(c) + '</th>'; }).join('') + '</tr>' + b.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + bpEsc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+  }).join('') + '<p class="bp-d-fca">' + BP_FCA + '</p>';
 }
-// The Overview card: the button for Pro, the "Part of Pioneer" gate for a Vaulter. Called from viBizGate (so a plan change repaints it).
+function bpPaint() {
+  var el = document.getElementById('bp-preview'); if (!el) return;
+  el.innerHTML = bpHtml(bpDoc(brokerPackModel(), bpState()));
+}
+function bpSync() {
+  var ui = bpState(), c = document.getElementById('bp-consent'), d = document.getElementById('bp-download'), s = document.getElementById('bp-share');
+  if (c) c.checked = ui.consent; if (d) d.disabled = !ui.consent; if (s) s.disabled = !ui.consent;
+}
+function bpChanged() { bpState().consent = false; bpSync(); bpPaint(); }   // anything changed: agree again to what is now shown
+function bpCanShare() { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] })); } catch (e) { return false; } }
+function brokerPackOpen() {
+  if (bpLocked()) { showToast('The Broker pack is part of Pioneer.'); return; }
+  brokerPackClose();
+  var ui = bpState(); ui.consent = false;
+  var secs = BP_SECTIONS.map(function (s) { return '<label class="bp-check"><input type="checkbox" data-bp-sec="' + s[0] + '"' + (ui.sec[s[0]] ? ' checked' : '') + '> <span>' + bpEsc(s[1]) + '</span></label>'; }).join('');
+  var about = BP_ABOUT.map(function (a) {
+    var v = bpEsc(ui.about[a[0]] || '');
+    var field = a[2] ? '<select data-bp-about="' + a[0] + '"><option value="">Leave out</option>' + a[2].map(function (o) { return '<option' + (o === ui.about[a[0]] ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'
+      : a[0] === 'note' ? '<textarea data-bp-about="note" rows="3" maxlength="400">' + v + '</textarea>'
+      : '<input type="text" data-bp-about="' + a[0] + '" maxlength="40"' + (a[0] === 'grossPay' ? ' inputmode="decimal"' : '') + ' value="' + v + '">';
+    return '<label class="bp-field"><span>' + bpEsc(a[1]) + '</span>' + field + '</label>';
+  }).join('');
+  var bring = BP_BRING.map(function (c) { return '<label class="bp-check"><input type="checkbox" data-bp-tick="' + c[0] + '"' + (ui.ticks[c[0]] ? ' checked' : '') + '> <span>' + bpEsc(c[1]) + '</span></label>'; }).join('');
+  var w = document.createElement('div'); w.id = 'bp-modal'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'bp-m-title');
+  w.innerHTML = '<div class="bp-m-box"><div class="bp-m-head"><h2 id="bp-m-title">Your Broker pack</h2><button type="button" class="bp-m-close" onclick="brokerPackClose()">Close</button></div>'
+    + '<div class="bp-m-cols"><div class="bp-m-side">'
+    + '<p class="bp-text">Only what you see in the preview goes in the file. Remove anything you do not want to share.</p>'
+    + '<fieldset><legend>Include</legend>' + secs + '</fieldset>'
+    + '<details><summary>About you (optional)</summary><p class="bp-text">Typed by you, kept only while the app is open, never saved.</p>' + about + '</details>'
+    + '<details><summary>Tick what you have ready</summary>' + bring + '</details>'
+    + '</div><div class="bp-m-doc" id="bp-preview" tabindex="0" aria-label="Preview of your pack"></div></div>'
+    + '<div class="bp-m-foot"><label class="bp-check bp-consent"><input type="checkbox" id="bp-consent"> <span>I have checked the preview and I choose to save or share it. Vault-It does not send it to anyone.</span></label>'
+    + '<div class="bp-m-btns"><button type="button" class="bp-btn" id="bp-download" onclick="brokerPackMake()">Download PDF</button>'
+    + (bpCanShare() ? '<button type="button" class="bp-btn alt" id="bp-share" onclick="brokerPackShare()">Share PDF</button>' : '') + '</div></div></div>';
+  document.body.appendChild(w); document.documentElement.classList.add('bp-open');
+  w.addEventListener('change', function (e) {
+    var t = e.target, s = t.getAttribute('data-bp-sec'), k = t.getAttribute('data-bp-tick');
+    if (t.id === 'bp-consent') { bpState().consent = t.checked; bpSync(); return; }
+    if (s) bpState().sec[s] = t.checked; else if (k) bpState().ticks[k] = t.checked; else if (!t.getAttribute('data-bp-about')) return;
+    bpChanged();
+  });
+  w.addEventListener('input', function (e) { var a = e.target.getAttribute('data-bp-about'); if (a) { bpState().about[a] = e.target.value; bpChanged(); } });
+  w.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.stopPropagation(); brokerPackClose(); return; }
+    if (e.key !== 'Tab') return;
+    var all = Array.prototype.filter.call(w.querySelectorAll('button,input,select,textarea,summary,#bp-preview'), function (x) { return !x.disabled && x.offsetParent !== null; });
+    var first = all[0], last = all[all.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  bpSync(); bpPaint(); w.querySelector('.bp-m-close').focus();
+}
+function brokerPackClose() {
+  var w = document.getElementById('bp-modal'); if (!w) return;
+  w.remove(); document.documentElement.classList.remove('bp-open');
+  var b = document.getElementById('bp-btn'); if (b && b.offsetParent !== null) b.focus();
+}
+// the PDF, only for a Pro member who has agreed to what the preview shows
+function bpFile() {
+  if (bpLocked()) { showToast('The Broker pack is part of Pioneer.'); return null; }
+  if (!bpState().consent) { showToast('Tick the box to agree before saving or sharing.'); return null; }
+  var m = brokerPackModel(), d = m.date, name = 'vault-it-broker-pack-' + d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + '.pdf';
+  return { name: name, blob: new Blob([bpPdf(bpDoc(m, bpState()))], { type: 'application/pdf' }) };
+}
+function bpSave(file) {
+  var url = URL.createObjectURL(file.blob), a = document.createElement('a');
+  a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  showToast('Broker pack saved to this device');
+}
+function brokerPackMake() {
+  try { var f = bpFile(); if (f) bpSave(f); } catch (e) { console.error('[Vault-It] brokerPackMake', e); showToast('Could not make the pack. Please try again.'); }
+}
+async function brokerPackShare() {   // the phone's share sheet: the member picks who gets it
+  try {
+    var f = bpFile(); if (!f) return;
+    await navigator.share({ files: [new File([f.blob], f.name, { type: 'application/pdf' })], title: 'My broker pack' });
+  } catch (e) { if (!e || e.name !== 'AbortError') showToast('Could not share. Use Download PDF instead.'); }
+}
+// The Overview card: the button for Pro; Free and Vaulter see what the pack is and where plans are. Called from viBizGate (so a plan change repaints it).
 function viBrokerPackGate() {
-  var locked = false; try { locked = typeof viPro === 'function' && !viPro() && typeof viPaid === 'function' && viPaid(); } catch (e) {}
-  var g = document.getElementById('bp-gate'), b = document.getElementById('bp-btn'), t = document.getElementById('bp-body');
-  if (g) g.style.display = locked ? '' : 'none'; if (b) b.style.display = locked ? 'none' : ''; if (t) t.style.display = locked ? 'none' : '';
+  var locked = bpLocked();
+  var g = document.getElementById('bp-gate'), b = document.getElementById('bp-btn');
+  if (g) g.style.display = locked ? '' : 'none'; if (b) b.style.display = locked ? 'none' : '';
+  if (locked) brokerPackClose();
 }
 // ═══════════════════════════════════════════════════════════════
 // WEEKLY COLLECTIBLE: v0.98 Pro (owner, 30 Nov 2026). Last week as a trading card. Cards are for fun and have no money value.

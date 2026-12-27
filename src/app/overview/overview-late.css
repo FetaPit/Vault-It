@@ -224,6 +224,52 @@ body.vi-pop-open{overflow:hidden}
 .bp-card .bp-btn{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:max(.8rem,var(--vi-fs-2,.9rem));min-height:44px;padding:10px 18px;cursor:pointer;color:var(--bg,#080808);background:var(--teal);border:1px solid var(--teal);border-radius:var(--r-btn,6px);max-width:100%}
 .bp-card .bp-btn:hover{filter:brightness(1.08)}
 .bp-card .bp-btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bp-card .bp-list{margin:0 0 8px;padding-left:18px;color:var(--t2);line-height:1.6;font-size:var(--vi-fs-2,.9rem)}
+.bp-btn.alt{background:transparent;color:var(--text);font-family:'Chakra Petch',sans-serif}
+/* Broker pack screen: choices beside a preview of the file; one column on a phone */
+html.bp-open{overflow:hidden}
+#bp-modal{position:fixed;inset:0;z-index:4000;background:rgb(var(--panel-rgb) / .94);display:flex;justify-content:center;padding:12px;box-sizing:border-box}
+#bp-modal .bp-m-box{display:flex;flex-direction:column;width:min(1040px,100%);min-height:0;background:var(--surf);border:1px solid var(--teal);border-radius:12px;overflow:hidden;color:var(--text);font-family:'DM Sans',sans-serif;font-size:max(.85rem,var(--vi-fs-3))}
+#bp-modal .bp-m-head,#bp-modal .bp-m-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px}
+#bp-modal h2{margin:0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.2rem}
+#bp-modal .bp-m-close{font-family:'Chakra Petch',sans-serif;font-weight:600;min-height:44px;padding:8px 14px;background:transparent;border:1px solid var(--t3);border-radius:6px;color:var(--text);cursor:pointer}
+#bp-modal .bp-m-cols{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr);border-top:1px solid rgb(var(--ink-rgb) / .14);border-bottom:1px solid rgb(var(--ink-rgb) / .14)}
+#bp-modal .bp-m-side,#bp-modal .bp-m-doc{overflow:auto;padding:12px 14px;min-width:0}
+#bp-modal .bp-m-doc{border-left:1px solid rgb(var(--ink-rgb) / .14);overflow-wrap:anywhere}
+#bp-modal fieldset{border:0;padding:0;margin:0 0 10px}
+#bp-modal legend,#bp-modal summary{font-family:'Chakra Petch',sans-serif;font-weight:600;cursor:pointer;padding:8px 0}
+#bp-modal .bp-check{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer;line-height:1.35}
+#bp-modal .bp-check input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--teal)}
+#bp-modal .bp-consent{flex:1 1 320px;margin:0}
+#bp-modal .bp-field{display:block;margin:0 0 10px;color:var(--t2)}
+#bp-modal .bp-field span{display:block;margin-bottom:4px}
+#bp-modal .bp-field input,#bp-modal .bp-field select,#bp-modal .bp-field textarea{width:100%;box-sizing:border-box;min-height:40px;padding:6px 8px;background:var(--bg);color:var(--text);border:1px solid var(--t3);border-radius:6px;font:inherit;font-size:16px}
+#bp-modal .bp-m-btns{display:flex;gap:10px;flex-wrap:wrap}
+#bp-modal .bp-btn{font-weight:600;min-height:44px;padding:10px 18px;border-radius:6px;cursor:pointer;border:1px solid var(--teal);font-family:'Chakra Petch',sans-serif}
+#bp-modal .bp-btn:not(.alt){background:var(--teal);color:var(--bg)}
+#bp-modal .bp-btn:disabled{opacity:.4;cursor:default}
+#bp-modal :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bp-d-title{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.5rem}
+.bp-d-h{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:1.05rem;color:var(--teal);border-bottom:1px solid var(--teal);padding-bottom:4px;margin:18px 0 6px}
+.bp-d-sub{font-family:'Chakra Petch',sans-serif;font-weight:600;color:var(--t2);margin:12px 0 4px}
+.bp-d-row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;line-height:1.4}
+.bp-d-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bp-d-row.b{font-weight:700}
+.bp-d-row.tot{border-top:1px solid rgb(var(--ink-rgb) / .35);margin-top:4px}
+.bp-d-note{margin:4px 0 6px;color:var(--t2);line-height:1.5}
+.bp-d-break{margin:20px 0 0;text-align:center;font-family:'Share Tech Mono',monospace;color:var(--t2);border-top:1px dashed var(--t3);padding-top:6px}
+.bp-d-scroll{overflow-x:auto}
+.bp-d-table{width:100%;border-collapse:collapse}
+.bp-d-table th,.bp-d-table td{text-align:right;padding:3px 0 3px 8px}
+.bp-d-table th:first-child,.bp-d-table td:first-child{text-align:left;padding-left:0}
+.bp-d-fca{margin-top:18px;font-weight:700}
+@media (max-width:700px){
+  #bp-modal{padding:0}
+  #bp-modal .bp-m-box{border-radius:0}
+  #bp-modal .bp-m-cols{display:block;overflow:auto}
+  #bp-modal .bp-m-side,#bp-modal .bp-m-doc{overflow:visible}
+  #bp-modal .bp-m-doc{border-left:0;border-top:1px solid rgb(var(--ink-rgb) / .14)}
+}
 /* Weekly Collectible (v0.98 Pro): a trading card in the Pioneer card family. Rarity colours: common teal, rare pioneer purple, legendary lifetime gold. */
 .wc-intro,.wc-p{font-family:'DM Sans',sans-serif;font-size:max(.8rem,var(--vi-fs-3));line-height:1.5;color:var(--t2);margin:0 0 10px;max-width:640px}
 .wc-fine{font-family:'Share Tech Mono',monospace;font-size:max(.7rem,var(--vi-fs-3));color:var(--t2);margin:8px 0 0}
