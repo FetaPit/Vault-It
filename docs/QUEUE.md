@@ -8,6 +8,20 @@ The single list of instructed work. Every session reads it at start and before e
 - A release is a task like any other: add it, then run it; it does not clear the queue.
 
 ## Open
+- [ ] (owner, Admin, by 31 Dec) Decide what happens to beta pricing on 31 Dec 2026 (owner, 28 Dec 2026, from "How can we progress vault it before 1st jan 2027"): plan v4 says Vaulter £3.99 a month or £39.99 a year and Pioneer move to £5.99 / £49.99 and £9.99 / £79.99 after 31 Dec. End as planned or extend a week, then check the site and Stripe match.
+- [ ] (owner, Admin) Register Vault-It Ltd with the ICO and pay the data protection fee (owner, 28 Dec 2026). About 15 minutes online. Check first whether it is already done.
+- [ ] (owner, Admin) Open a business bank account in Vault-It Ltd's name (owner, 28 Dec 2026). Keep it separate from PT Live Design.
+- [ ] (owner, Admin) Confirm the two Vaulter trial charges in Stripe (owner, 28 Dec 2026). Plan v4 needs this before anyone claims paying customers. A £39.99 payment email arrived 28 Dec.
+- [ ] (owner, Marketing) Add 3 to 5 more Android testers to the Play tester list and ask for feedback from Settings (owner, 28 Dec 2026).
+- [ ] (owner, Funding) Book the Business Lincolnshire Growth Hub and ask about a Lincoln City FC Innovation Lab intake (owner, 28 Dec 2026).
+- [ ] (cloud, Admin) Gmail drafts, none sent: enquiries to an accountant, a SEIS adviser and a trade mark attorney (owner, 28 Dec 2026, from the progress list). The owner gives the yes before anything sends.
+- [ ] (cloud, Partners) Gmail drafts, none sent: intro emails to Lincolnshire Credit Union and Longhurst Group about a sponsored-membership pilot (owner, 28 Dec 2026). No prices quoted; owner's yes before anything sends.
+- [ ] (owner, Marketing) Create the Vault-It LinkedIn company page and set up Google Search Console for vault-it.co and app.vault-it.co (owner, 28 Dec 2026). Copy was given in chat 28 Dec.
+- [ ] (owner, Security) Connect Aikido to the repo and work through the fix list (owner, 28 Dec 2026). About 30 minutes to connect; no certification claims.
+- [ ] (owner, Admin) Kevin Goodall mutual NDA: PandaDoc says unsigned after a week; decide whether to send one reminder (owner, 28 Dec 2026).
+- [ ] (owner, Funding) Reply to Russell Copley at Greenborough about meeting in the New Year (owner, 28 Dec 2026). Gmail draft waiting offering Tue 5 or Fri 8 Jan mornings; check the dates against the pete@ptlive.design calendar first.
+- [ ] (owner, Android) Review the broker pack build (owner, 27 Dec 2026): phone sign-off including Share, and yes or no on the readiness score weights in docs/BROKER_PACK.md on branch v098/broker-pack-pro.
+
 - [~] (cloud, Admin, Funding) Start Up Loan application pack (owner, 28 Dec 2026: "Start a new session to fill out british business banks loan"). New session prepares every answer and figure for the British Business Bank Start Up Loan form, in private Drive, from business plan v4 and the roadmap. The owner enters his personal details and submits it himself; the session never submits, never asks for ID, bank or password details in chat. Open points for the accountant: how the personal loan is lent on to the company and its SEIS interaction. Session: Vault-It · Setup: Start Up Loan application.
 
 - [ ] (cloud, Marketing) Add Vault-It to startup and app directories (owner, 28 Dec 2026: "What websites can we add vault-it start ups profile"). List given in chat 28 Dec (startup directories, UK sites, app and software directories, communities). Next: one consistent profile text (name Vault-It, tagline, link to vault-it.co, Play link after approval, FCA line), submit the free ones in order of reach, record each in a tracker in Drive. Rules: no fake reviews or testimonials, no claims we cannot back, no prices unless they match the Stripe links, no address beyond what Companies House already shows.
