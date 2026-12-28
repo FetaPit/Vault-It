@@ -35,7 +35,7 @@ Owner, 27 Dec 2026: make the broker pack a Pro feature that is distinctly useful
 | Months with money added to the deposit, last six | 15 |
 | Figures filled in (income, spending, price) | 10 |
 
-The bands are Vault-It's own choice, not a lender rule. They are for the owner to confirm.
+The bands are Vault-It's own choice, not a lender rule. The owner confirmed them on 28 Dec 2026 ("Keep").
 
 ## Rules
 - Only figures the member typed, and sums on them. Loan to value uses the Mortgage ready check's `hbReadyCheck`.
