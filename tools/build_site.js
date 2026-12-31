@@ -31,6 +31,8 @@ const SITE = {
             ['site/pitch-eligent/pitch/logo-full.png', 'pitch/logo-full.png'], ['site/pitch-eligent/pitch/logo-mid.png', 'pitch/logo-mid.png'], ['site/pitch-eligent/pitch/founder.jpg', 'pitch/founder.jpg'],
             // the short follow-up deck answering an investor's four questions (owner, 8 Nov 2026): vault-it.co/pitch-Eligent-answers (and a lower-case alias)
             ['site/pitch-eligent/answers.html', 'pitch-Eligent-answers.html'], ['site/pitch-eligent/answers.html', 'pitch-eligent-answers.html'],
+            // vault-it.co/investor: the private deck, encrypted (tools/encrypt_deck.js, docs/DECK_PRIVATE.md). Unlisted: see PRIVATE below
+            ['site/investor/index.html', 'investor.html'], ['brand/fonts/web/syne-var.woff2', 'fonts/syne-var.woff2'], ['brand/fonts/web/dm-sans-var.woff2', 'fonts/dm-sans-var.woff2'], ['brand/fonts/web/share-tech-mono-400.woff2', 'fonts/share-tech-mono-400.woff2'],
             // vault-it.co/pitch-Matt and its PDF copy taken down (owner, 21 Dec 2026: "Remove matt blacks pitch deck live link"); the source stays in site/pitch-eligent/matt.html, not published
             // vault-it.co/pitch-Matt-v5, its visuals, logo and PDF taken down (owner, 22 Dec 2026: "Take down pitch-Matt-v5 too"); sources stay in site/pitch-eligent, not published
             // the Vault-It Alternate deck: the pre-seed story in sixteen short slides, with a PDF copy (owner, 2 Dec 2026): vault-it.co/pitch-Alternate (and a lower-case alias)
@@ -44,9 +46,10 @@ const SITE = {
 };
 // the 3D model library (v0.9.1, E30): only what the app reads, same address as the app, so no outside host
 const MODELS = ['catalog.json', 'CREDITS.md'];
+const PRIVATE = ['/investor'];   // never indexed or listed in the sitemap
 const ROBOTS = { app: 'User-agent: *\nDisallow: /\n',
   // AI crawlers named so a later blanket rule cannot shut them out by accident (docs/SEO_GEO_STRATEGY.md, section 3)
-  landing: 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://vault-it.co/sitemap.xml\n' };
+  landing: ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'].map((a) => 'User-agent: ' + a + '\nAllow: /\n' + PRIVATE.map((p) => 'Disallow: ' + p + '\n').join('')).join('\n') + '\nSitemap: https://vault-it.co/sitemap.xml\n' };
 // the public pages worth indexing on vault-it.co (the pitch decks, the card and the sign-up follow-on pages are left out)
 const SITEMAP = ['/', '/privacy', '/terms', '/delete-account']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
 
