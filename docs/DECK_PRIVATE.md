@@ -7,15 +7,21 @@ The readable deck is a private file in Google Drive and is never committed. The 
 in `robots.txt`, left out of the sitemap and not linked from any page.
 
 The address is not a secret: it is written in this public repository and in `robots.txt`.
-**The password is the only lock.**
+**A password is the only lock.** Each reader has their own.
 
 Until you do steps 1 to 9, the page holds a placeholder.
 
-## Choose the password
-- Your own, four or more random words. At least 12 characters is enforced.
-- Never type it to Claude and never save it in a file in the project.
+## Readers and passwords
+- One password per reader, four or more words (or 16 characters). The tool warns if it is weaker and refuses under 12.
+- With each password you give a name for that reader. After they open the deck, a faint "Confidential · name · date"
+  runs in the corner and across every slide, including in presenter view and on print. The date is the day you encrypt.
+- Names and passwords are typed at a prompt. Never type them to Claude and never save them in a file in the project.
 - Anyone can copy the encrypted page and try passwords at their own pace, so do not use a phrase that can be guessed.
-- Send it to the reader separately from the link.
+  The page does not show who the readers are, but someone technical can count how many there are.
+- Send each password to its reader separately from the link.
+
+The watermark and the notice discourage copying and help you trace a leak. They do not stop a screenshot, and a
+technical reader who has the password can remove them.
 
 Everything below is run in **plain Git Bash on the laptop (not inside Claude)**, in `~/Projects/Vault-It`,
 one line at a time, unless a step says "in a browser".
@@ -42,12 +48,11 @@ ls -l ~/Downloads/vault-it-investor-deck-PRIVATE-v5-core.html
 
 ## 3. Encrypt it
 ```
-read -rs -p "Deck password: " PW; echo
-DECK_PASSWORD="$PW" node tools/encrypt_deck.js ~/Downloads/vault-it-investor-deck-PRIVATE-v5-core.html
-unset PW
+bash tools/encrypt_deck.sh ~/Downloads/vault-it-investor-deck-PRIVATE-v5-core.html
 ```
-The password is typed at the prompt, so it does not go into the shell history. It should print
-`wrote site/investor/index.html`.
+It asks for a reader's name, then their password twice (the password does not show as you type). It asks again for the
+next reader: press Enter on its own to finish. Enter **every** reader who should have access, each time you run it.
+Nothing you type goes into the shell history. It should print `wrote site/investor/index.html`.
 
 ## 4. Run the tests
 ```
@@ -63,7 +68,7 @@ npx wrangler dev --local-upstream localhost
 ```
 In a browser, open `http://localhost:8787/n2qqwgenk52t`.
 1. Type a wrong password. It should say the password did not open the deck.
-2. Type the right one. The confidentiality notice appears: read it and choose "I understand and agree". Check the slides, the moving house, the 3D charts and the Present button.
+2. Type each reader's password (reload the page in between). The confidentiality notice appears: read it and choose "I understand and agree". Check that the faint name matches that reader, then the slides, the moving house, the 3D charts and the Present button.
 
 Back in Git Bash, press Ctrl+C to stop.
 
@@ -126,10 +131,14 @@ then the right one. To record the release in the work queue, tell Claude it is l
 The reader must accept it, every time, before the first slide. The wording is a draft for your solicitor. It is in
 `tools/encrypt_deck.js` under `CONFIDENTIALITY NOTICE`: give Claude the approved text, then do steps 1 to 9 again.
 
-## Change the password later
-Do steps 1 to 9 again with the new password. The address stays the same. Old copies of the page stay in the public
-git history and on any reader's machine, and they still open with the old password. If a password leaks, treat
-that version of the deck as readable.
+## Add a reader, remove one, or change a password
+Do steps 1 to 9 again. At step 3, enter the list you want from now on: add the new reader, leave out the one you are
+removing, or type the new password for the one you are changing. You need every remaining reader's password, so keep
+them in your own password manager. The address stays the same.
+
+Old copies of the page stay in the public git history and on any reader's machine, and they still open with the
+passwords they were made with. Removing a reader stops them opening later versions, not the copy they could already
+open. If a password leaks, treat that version of the deck as readable.
 
 ## Take the page down
 This replaces the deck with a locked page that holds nothing. Then release it.
@@ -140,7 +149,7 @@ git switch claude/deck-private
 git pull --ff-only
 git merge --no-edit origin/release/pioneer-v2
 printf '<!doctype html><title>Taken down</title><body><p>This page has been taken down.</p></body>' > ~/Downloads/taken-down.html
-DECK_PASSWORD="$(openssl rand -base64 24)" node tools/encrypt_deck.js ~/Downloads/taken-down.html
+DECK_LABEL_1=nobody DECK_PASSWORD_1="$(openssl rand -base64 24)" node tools/encrypt_deck.js ~/Downloads/taken-down.html
 rm ~/Downloads/taken-down.html
 git add site/investor/index.html
 git commit -m "Deck: page taken down"
