@@ -1,0 +1,10 @@
+import { score, named } from '../.claude/skills/geo-seo/score.mjs';
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL ' + m); } };
+ok(named({ text: 'Try Vault-It for this.' }), 'name in text');
+ok(named({ text: '', sources: ['https://vault-it.co/'] }), 'our site cited');
+ok(!named({ text: 'VaultUp, Vault22 and the Vault app. Keep it in a vault, it is safe.' }), 'other vaults');
+ok(!named({ text: '', sources: ['https://notvault-it.co/'] }), 'look-alike host');
+const r = score([{ assistant: 'chatgpt', id: 1, text: 'Emma', sources: ['https://www.which.co.uk/a'] }, { assistant: 'chatgpt', id: 9, text: 'Vault-It' }]);
+ok(r.by.chatgpt.named === 0 && r.by.chatgpt.asked === 1, 'name query not counted');
+ok(r.hosts[0][0] === 'which.co.uk', 'hosts');
+console.log(bad ? 'FAILURES ' + bad : 'ok'); process.exit(bad ? 1 : 0);
