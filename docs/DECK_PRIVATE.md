@@ -40,19 +40,18 @@ npm install
 since; if it reports a conflict, run `git merge --abort` and ask Claude.
 
 ## 2. Get the deck
-**Check who each reader is first.** The v7 deck may only go to some readers: read the top of the "Deck v7" note in
-Google Drive. If any reader is not cleared for it, use `vault-it-investor-deck-PRIVATE-v6-core.html` instead, here and
-at steps 3 and 6.
+Use the v6 deck. Do not put the v7 deck on this page unless every reader is cleared for it (see the "Deck v7" note in
+Google Drive).
 
-In a browser: open Google Drive, search for `vault-it-investor-deck-PRIVATE-v7-core.html`, choose Download and
+In a browser: open Google Drive, search for `vault-it-investor-deck-PRIVATE-v6-core.html`, choose Download and
 save it in your `Downloads` folder under that name. Then in Git Bash:
 ```
-ls -l ~/Downloads/vault-it-investor-deck-PRIVATE-v7-core.html
+ls -l ~/Downloads/vault-it-investor-deck-PRIVATE-v6-core.html
 ```
 
 ## 3. Encrypt it
 ```
-bash tools/encrypt_deck.sh ~/Downloads/vault-it-investor-deck-PRIVATE-v7-core.html
+bash tools/encrypt_deck.sh ~/Downloads/vault-it-investor-deck-PRIVATE-v6-core.html
 ```
 It asks for a reader's name, then their password twice (the password does not show as you type). It asks again for the
 next reader: press Enter on its own to finish. Enter **every** reader who should have access, each time you run it.
@@ -86,7 +85,7 @@ git push origin claude/deck-private
 `git status --short` should show one line starting `M`: `site/investor/index.html`. Anything else, stop.
 Now delete the downloaded deck:
 ```
-rm ~/Downloads/vault-it-investor-deck-PRIVATE-v7-core.html
+rm ~/Downloads/vault-it-investor-deck-PRIVATE-v6-core.html
 ```
 
 ## 7. Checks before release
