@@ -21,6 +21,8 @@ const SITE = {
             ['site/sign-up/thanks.html', 'sign-up/thanks.html'],
             // trust page (DRAFT copy, docs/plans/TRUST_PAGE_V1_COPY.md), the plain page for AI crawlers, and the self-hosted Chakra Petch (OFL) the pages use
             ['site/llms.txt', 'llms.txt'],
+            // guides that answer the questions people ask search engines and AI assistants
+            ['site/guides/budgeting-without-connecting-your-bank.html', 'guides/budgeting-without-connecting-your-bank.html'],
             ['brand/fonts/chakra-petch/chakra-petch-300.woff2', 'fonts/chakra-petch-300.woff2'], ['brand/fonts/chakra-petch/chakra-petch-400.woff2', 'fonts/chakra-petch-400.woff2'],
             ['brand/fonts/chakra-petch/chakra-petch-700.woff2', 'fonts/chakra-petch-700.woff2'], ['brand/fonts/chakra-petch/chakra-petch-figures-700.woff2', 'fonts/chakra-petch-figures-700.woff2'], ['site/sign-up/confirm.html', 'sign-up/confirm.html'],
             ['site/sign-up/unsubscribe.html', 'sign-up/unsubscribe.html'], ['site/sign-up/style.css', 'sign-up/style.css'],
@@ -48,7 +50,7 @@ const ROBOTS = { app: 'User-agent: *\nDisallow: /\n',
   // AI crawlers named so a later blanket rule cannot shut them out by accident (docs/SEO_GEO_STRATEGY.md, section 3)
   landing: 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://vault-it.co/sitemap.xml\n' };
 // the public pages worth indexing on vault-it.co (the pitch decks, the card and the sign-up follow-on pages are left out)
-const SITEMAP = ['/', '/privacy', '/terms', '/delete-account']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
+const SITEMAP = ['/', '/privacy', '/terms', '/delete-account', '/guides/budgeting-without-connecting-your-bank']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
 
 function sha() {
   if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA;
