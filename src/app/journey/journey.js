@@ -119,12 +119,13 @@ function jrnyMinPays() {
 
 // hold: months at the start paying minimums only (the starter fund is being built). Defaults to the starter fund months.
 function jrnyDebtFreeMonths(hold) {
-  var debts = (debtState.debts||[]).filter(function(d){ return +d.balance > 0; });
+  // consumer debt only (owner, 31 Dec 2026): a mortgage or student loan does not have to clear before saving
+  var debts = (debtState.debts||[]).filter(function(d){ return +d.balance > 0 && fireIsConsumerDebt(d); });
   if (!debts.length) return 0;
   if (hold === undefined) hold = jrnyEFMonths() || 0;
   var income   = jrnyIncome();
   var expenses = jrnyExpenses();
-  var minPays  = debts.reduce(function(a,r){ return a + (+r.min||0); }, 0);
+  var minPays  = jrnyMinPays();   // every minimum is still paid, so all of them come off the spare money
   var surplus  = Math.max(0, income - expenses);
   var available = Math.max(0, surplus - minPays);
   var sorted = debts.slice().sort(function(a,b){ return (+b.rate||0) - (+a.rate||0); });
@@ -162,19 +163,16 @@ function jrnyDepositMonths() {
   if (gap <= 0) return 0;
   var surplus = jrnySurplus();
   if (surplus <= 0) return null;
-  var hasLISA = (alState.cashAccounts||[]).some(function(c){ return (c.type||'').toUpperCase() === 'LISA'; });
-  var eff = surplus + (hasLISA ? 83 : 0);
-  return Math.ceil(gap / eff);
+  // no Lifetime ISA bonus estimate (the House builder rule since v0.96: ask, do not calculate)
+  return Math.ceil(gap / surplus);
 }
+
+// First-time buyer stamp duty, England and Northern Ireland, from the app's one set of bands (house/mortgage.js).
+function jrnyStampDuty(price) { return hbStampDuty('eng', price, 'ftb'); }
 
 function jrnyKeysDate() {
   if (jrnyCalcStage() >= 5) return null;
-  var cursor = new Date();
-  var dp = jrnyDepositMonths() || 0;
-  cursor.setMonth(cursor.getMonth() + jrnySaveStartMonths());
-  cursor.setMonth(cursor.getMonth() + dp);
-  cursor.setMonth(cursor.getMonth() + 3);
-  return cursor;
+  return viAddMonths(new Date(), jrnySaveStartMonths() + (jrnyDepositMonths() || 0) + 3);
 }
 
 function jrnyMortgageReadiness() {
@@ -297,9 +295,7 @@ function renderJrnySVG(currentStage, selectedNode) {
   var now = new Date();
 
   function addM(base, months) {
-    var d = new Date(base);
-    d.setMonth(d.getMonth() + months);
-    return d;
+    return viAddMonths(base, months);
   }
 
   function stageDate(i) {
@@ -609,13 +605,13 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     var gap2 = Math.max(0, depositTarget2 - houseSaved2);
     var dp2 = jrnyDepositMonths();
     var hasLISA2 = (alState.cashAccounts||[]).some(function(c){ return (c.type||'').toUpperCase() === 'LISA'; });
-    var stampDuty = jrnyHouseTarget() > 250000 ? Math.round((jrnyHouseTarget() - 250000) * 0.05) : 0; // FTB relief
+    var stampDuty = jrnyStampDuty(jrnyHouseTarget());
     cells = [
       { lbl: 'Deposit Gap', val: gbpFmt(gap2), sub: gbpFmt(houseSaved2) + ' saved of ' + gbpFmt(depositTarget2) + ' target (' + (journeyState.profile.depositTargetPct||10) + '% of ' + gbpFmt(jrnyHouseTarget()) + ')', col: '#c9a84c' },
       { lbl: 'Keys In Hand', val: dp2 !== null ? jrnyFmtMonths(dp2) + ' to deposit' : 'Add data', sub: 'Then 3 months for mortgage application', col: '#44c0b9' },
       { lbl: 'LISA Bonus', val: hasLISA2 ? '£1,000/yr FREE' : 'Not using LISA', sub: hasLISA2 ? 'Government bonus added automatically. You\'re making the most of it.' : 'Add a LISA account in Assets tab. Worth £1,000/yr in free government money. Most people don\'t use it.', col: hasLISA2 ? '#3ecf8e' : '#c9a84c' },
       { lbl: 'Monthly Savings Needed', val: dp2 && dp2 > 0 ? gbpFmt(Math.ceil(gap2 / dp2)) + '/mo' : 'On track', sub: 'At your current surplus to clear the gap', col: '#44c0b9' },
-      { lbl: 'Stamp Duty (est.)', val: stampDuty > 0 ? gbpFmt(stampDuty) : 'None (FTB relief)', sub: 'First time buyer relief on properties up to £500k. Budget for this on top of your deposit.', col: stampDuty > 0 ? '#e0894a' : '#3ecf8e' },
+      { lbl: 'Stamp Duty (est.)', val: stampDuty > 0 ? gbpFmt(stampDuty) : 'None (FTB relief)', sub: 'First-time buyer, England and Northern Ireland. Budget for this on top of your deposit.', col: stampDuty > 0 ? '#e0894a' : '#3ecf8e' },
       { lbl: 'Help to Buy / Schemes', val: 'Check eligibility', sub: 'First Homes scheme (30-50% discount), Shared Ownership, Mortgage Guarantee. gov.uk/affordable-home-ownership-schemes', col: '#9b7ec8' }
     ];
     // LISA banner
@@ -639,14 +635,14 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     ];
   } else if (selectedIdx === 4) {
     var totalCost4 = jrnyHouseTarget();
-    var stampDuty4 = totalCost4 > 250000 ? Math.round((totalCost4 - 250000) * 0.05) : 0;
+    var stampDuty4 = jrnyStampDuty(totalCost4);
     var solicitor4 = 1500;
     var survey4 = 600;
     var total4 = jrnyDepositTarget() + stampDuty4 + solicitor4 + survey4;
     cells = [
       { lbl: 'Property Price', val: gbpFmt(jrnyHouseTarget()), sub: 'Set this in the House Builder tab. Update as your target changes.', col: '#44c0b9' },
       { lbl: 'Deposit', val: gbpFmt(jrnyDepositTarget()), sub: (journeyState.profile.depositTargetPct||10) + '% of purchase price', col: '#3ecf8e' },
-      { lbl: 'Stamp Duty (est.)', val: gbpFmt(stampDuty4), sub: 'First time buyer relief. Zero on first £250k. 5% on £250k-£925k portion.', col: stampDuty4 > 0 ? '#e0894a' : '#3ecf8e' },
+      { lbl: 'Stamp Duty (est.)', val: gbpFmt(stampDuty4), sub: 'First-time buyer, England and Northern Ireland. Nothing up to £300k, 5% from there to £500k.', col: stampDuty4 > 0 ? '#e0894a' : '#3ecf8e' },
       { lbl: 'Solicitor + Survey', val: gbpFmt(solicitor4 + survey4), sub: 'Conveyancing ~£1,500 + survey ~£600. Get 3 quotes. Cheap is not always good.', col: '#c9a84c' },
       { lbl: 'Total Cash Needed', val: gbpFmt(total4), sub: 'Deposit + stamp duty + legal fees. Have this ready before exchange.', col: '#e0894a' },
       { lbl: 'Application Checklist', val: 'Pre-check now', sub: 'Payslips x3, bank statements x3 months, P60, ID (passport/driving licence), credit report. Get these ready before you find a property.', col: '#9b7ec8' }

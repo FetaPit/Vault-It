@@ -79,7 +79,7 @@ function fireBuildStages(){
       // Owner, 3 Dec 2026: fixed £1,000 starter, built before clearing debt; the keys date counts it (jrnyEFMonths).
       st.why=function(){var w=[gbpFmt(cashSaved)+' of £1,000 in cash & savings (accounts in Assets & Liabilities plus your house deposit pot).'];
         var em=typeof jrnyEFMonths==='function'?jrnyEFMonths():null;
-        if(em>0){var d=new Date();d.setMonth(d.getMonth()+em);w.push('At what you have left after minimum debt payments, you reach £1,000 around '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'. Your keys date counts this.');}
+        if(em>0){var d=viAddMonths(new Date(),em);w.push('At what you have left after minimum debt payments, you reach £1,000 around '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'. Your keys date counts this.');}
         else if(em===null)w.push('Add your income and spending in the Budget tab to see when you reach £1,000.');
         return w;};
       st.long='A £1,000 safety net, saved before you clear debt, so a surprise bill does not go back on a card. Keep paying the minimums on every debt while you build it, then put everything spare into debt. Hold it in an easy-access savings account kept separate from your spending. Use it for essentials only (a broken boiler, car repair, lost income) and top it back up after you use it.';

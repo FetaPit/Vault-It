@@ -63,7 +63,7 @@ var KB=[
   {c:'Budget and debts',q:'Avalanche or snowball: which should I use?',k:'avalanche snowball method strategy pay off order',a:'<b>Avalanche</b> pays the highest interest rate first, which saves the most money. <b>Snowball</b> clears the smallest balance first for quick wins. Debt tracker shows the interest cost of both so you can compare.',act:[{l:'Show me',show:'debt'}]},
   {c:'Budget and debts',q:'How do I add a debt?',k:'add debt loan credit card overdraft finance bnpl',a:'Open <b>Debt tracker</b> and add the name, balance, interest rate (APR), minimum monthly payment and type.',act:[{l:'Show me',show:'debt'}]},
   {c:'Budget and debts',q:'What does "I’ve mapped every debt" do?',k:'mapped every debt tick roadmap unlock next step',a:'Tick it in Debt tracker once every debt you owe is listed. With no debts the tick reads <b>I don\'t have any debts</b>. On Pioneer, the tick tells the roadmap your debt picture is complete and unlocks the next step.',act:[{l:'Show me',show:'debt'}]},
-  {c:'Budget and debts',q:'How is my debt-free date worked out?',k:'debt free date when clear calculate',a:'Minimum payments on every debt, plus your spare monthly surplus on the highest-rate debt first, with interest added each month.'},
+  {c:'Budget and debts',q:'How is my debt-free date worked out?',k:'debt free date when clear calculate',a:'Minimum payments on your cards and loans, plus your spare monthly surplus on the highest-rate one first, with interest added each month. A mortgage or student loan is not counted.'},
   {c:'Budget and debts',q:'Where can I get free debt help?',k:'struggling help support debt charity stepchange',a:'Free, confidential help: <b>StepChange</b>, <b>National Debtline</b> and <b>MoneyHelper</b>. If you are struggling, talk to one of them before taking on new credit.'},
 
   {c:'House builder',q:'How does the house builder work?',k:'3d bricks build hologram colour levels house mortgage overpayment',a:'Pick a home type, price and deposit. <b>Level 1</b>: the house is drawn as a hologram and bricks go down as you save your deposit. When you buy, <b>Level 2</b> starts: add your monthly mortgage payment in the Budget and the house follows it, filling with colour as your share grows. Overpayments are never added for you: log each one in House builder. Level 3 is shown locked as part of Pro.',act:[{l:'Show me',show:'house'}]},
@@ -240,6 +240,9 @@ function search(query,limit){var ix=index(),qt=tok(query);if(!qt.length)return [
 var call=function(fn){try{return typeof window[fn]==='function'?window[fn]():undefined}catch(e){return undefined}};
 function snap(){var o={};
   o.nw=call('computeNetWorth');o.debt=call('jrnyTotalDebt');o.debtCount=(typeof debtState!=='undefined'&&debtState.debts)?debtState.debts.filter(function(d){return +d.balance>0}).length:0;
+  // debt-free dates count cards and loans only (journey.js), so the answers need that total too
+  var cards=(typeof debtState!=='undefined'&&debtState.debts||[]).filter(function(d){return +d.balance>0&&fireIsConsumerDebt(d)});
+  o.card=cards.reduce(function(a,d){return a+(+d.balance||0)},0);o.cardCount=cards.length;
   o.income=call('jrnyIncome');o.expenses=call('jrnyExpenses');o.surplus=call('jrnySurplus');o.saved=call('jrnyHouseSaved');o.target=call('jrnyHouseTarget');o.depTarget=call('jrnyDepositTarget');o.hbTarget=call('depositTarget');try{o.hbPct=+state.depositPct||null}catch(e){o.hbPct=null}
   o.depMonths=call('jrnyDepositMonths');o.debtMonths=call('jrnyDebtFreeMonths');o.efMonths=call('jrnyEFMonths');o.keys=call('jrnyKeysDate');o.maxMort=call('jrnyMaxMortgage');o.rag=call('jrnyMortgageReadiness');o.cash=call('jrnyTotalCash');
   var lv=document.getElementById('ach-level-name');o.level=lv?lv.textContent.trim():'';
@@ -257,11 +260,12 @@ var INTENTS=[
     return 'At your current pace you could get your keys around <b>'+mdate(o.keys)+'</b>. That allows '+(o.debtMonths?months(o.debtMonths)+' to clear your debts, ':'')+(o.depMonths?months(o.depMonths)+' to save your deposit ':'your deposit is saved ')+'and about three months to buy. It is an estimate from what you have entered.'}},
   {re:/debt[- ]?free|clear (my )?debts?|pay(ing)? off (my )?debts?/,show:'debt',fn:function(o){
     if(!o.debt)return 'You have no debts listed, so you are debt free in Vault-It. If that is not right, add them in Debt tracker.';
-    if(o.debtMonths===null)return 'With '+money(o.debt)+' owed and nothing spare after minimum payments, I cannot work out a debt-free date yet. Check your income, spending and minimum payments.';
-    return 'You owe <b>'+money(o.debt)+'</b> across '+o.debtCount+' debt'+(o.debtCount===1?'':'s')+'. Paying the highest interest first, you could be debt free in about <b>'+months(o.debtMonths)+'</b>.'}},
+    if(!o.card)return 'You have no cards or loans to clear. You owe <b>'+money(o.debt)+'</b> in a mortgage or student loan, which is not counted in a debt-free date.';
+    if(o.debtMonths===null)return 'With '+money(o.card)+' owed on cards and loans and nothing spare after minimum payments, I cannot work out a debt-free date yet. Check your income, spending and minimum payments.';
+    return 'You owe <b>'+money(o.card)+'</b> across '+o.cardCount+' card or loan debt'+(o.cardCount===1?'':'s')+'. Paying the highest interest first, you could be clear of '+(o.cardCount===1?'it':'them')+' in about <b>'+months(o.debtMonths)+'</b>.'+(o.debt-o.card>0.005?' A mortgage or student loan is not counted.':'')}},
   {re:/how much (do i owe|debt)|my debts?|total debt|what do i owe/,show:'debt',fn:function(o){
     if(!o.debt)return 'You have no debts listed. If you have some, add them in Debt tracker so your dates are accurate.';
-    return 'You owe <b>'+money(o.debt)+'</b> across '+o.debtCount+' debt'+(o.debtCount===1?'':'s')+(o.debtMonths?'. At your current pace that is cleared in about '+months(o.debtMonths)+'.':'.')}},
+    return 'You owe <b>'+money(o.debt)+'</b> across '+o.debtCount+' debt'+(o.debtCount===1?'':'s')+(o.card&&o.debtMonths?'. At your current pace '+(o.debt-o.card>0.005?'the '+money(o.card)+' on cards and loans':'that')+' is cleared in about '+months(o.debtMonths)+'.':'.')}},
   {re:/deposit|how much (have i|i've|ive) saved|my sav/,show:'house',fn:function(o){var t=o.hbTarget;if(!t||!o.hbPct)return null;var pct=Math.min(100,Math.round((o.saved||0)/t*100)),same=o.depTarget&&Math.abs(o.depTarget-t)<1;
     return 'You have saved <b>'+money(o.saved)+'</b> of your <b>'+money(t)+'</b> deposit ('+pct+'% there). That target is '+o.hbPct+'% of a '+money(o.target)+' home, as set in House builder. '+((o.saved||0)>=t?'Your deposit is complete.':same&&o.depMonths?'At your current pace it is done in about '+months(o.depMonths)+'.':'The roadmap on Overview plans with its own deposit figure, so its dates can differ.')}},
   {re:/surplus|left over|spare (money|cash)|my (income|spending|expenses|budget)|how much (do i|can i) (earn|spend|save)/,show:'budget',fn:function(o){
