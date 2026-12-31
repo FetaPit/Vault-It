@@ -129,6 +129,16 @@
       "task": "sec/ai-security-rules ready to merge, CI green; deploy needs the owner",
       "branch": "sec/ai-security-rules",
       "updated": "2026-12-13T11:25:00Z"
+    },
+    {
+      "id": "session-e2e-plan",
+      "kind": "session",
+      "name": "End-to-end encryption plan",
+      "floor": "eng",
+      "state": "waiting",
+      "task": "Plan ready. Must anyone at Vault-It read the sponsored form answers, and is a lost recovery code meaning lost figures acceptable?",
+      "branch": "claude/e2e-encryption-plan",
+      "updated": "2026-12-31T13:54:55Z"
     }
   ]
 }
