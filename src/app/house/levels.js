@@ -25,7 +25,7 @@ function hbBudget(){
   }catch(e){return{unassigned:0,saving:0,income:0};}
 }
 function hbMonthsTo(rem,monthly){if(rem<=0)return 0;if(!(monthly>0))return null;return Math.ceil(rem/monthly);}
-function hbMonthsTxt(n){if(n===null)return '–';if(n===0)return 'done';var d=new Date();d.setMonth(d.getMonth()+n);return n+' mo · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});}
+function hbMonthsTxt(n){if(n===null)return '–';if(n===0)return 'done';var d=viAddMonths(new Date(),n);return n+' mo · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});}
 function hbUseMonthly(v){state.monthly=Math.max(0,Math.round(v));save();updateUI();toast('Plan set to '+gbpFmt(state.monthly)+' a month');}
 
 function hbRenderLevels(){

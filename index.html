@@ -18333,7 +18333,7 @@ function hbBudget(){
   }catch(e){return{unassigned:0,saving:0,income:0};}
 }
 function hbMonthsTo(rem,monthly){if(rem<=0)return 0;if(!(monthly>0))return null;return Math.ceil(rem/monthly);}
-function hbMonthsTxt(n){if(n===null)return '–';if(n===0)return 'done';var d=new Date();d.setMonth(d.getMonth()+n);return n+' mo · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});}
+function hbMonthsTxt(n){if(n===null)return '–';if(n===0)return 'done';var d=viAddMonths(new Date(),n);return n+' mo · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});}
 function hbUseMonthly(v){state.monthly=Math.max(0,Math.round(v));save();updateUI();toast('Plan set to '+gbpFmt(state.monthly)+' a month');}
 
 function hbRenderLevels(){
@@ -19375,7 +19375,7 @@ function hbRenderReady(){
 //  visible on What if. Owner, 6 Dec 2026: build on a branch for v0.98 (Pioneer and Lifetime; a Vaulter sees "Part of Pioneer.").
 // Pure calculation: no DOM, no saved data. The extra amount is never stored; nothing here changes deposits, prices, house types or levels.
 //
-// wifSimulate(gap, monthly, debts, extra, mode) -> {depMonths, debtMonths, interest, stuck, order}
+// wifSimulate(gap, monthly, debts, extra, mode, method) -> {depMonths, debtMonths, interest, stuck, order}
 //  gap      £ still needed for the deposit (depositTarget() - state.saved). <= 0.005 means done: depMonths 0. Not a number: depMonths null.
 //  monthly  the House plan's monthly saving (state.monthly). Not a number or negative counts as 0. So does extra.
 //  debts    the app's debt objects {id,name,balance,rate (APR %),minPay or min}; minimum = minPay, else min, else 0; balance <= 0 skipped.
@@ -19400,14 +19400,14 @@ function hbRenderReady(){
 //  Save harder: deposit month 10 (£600 a month). Clear debt faster: £150 a month clears the card in month 8 (interest £84.21), then
 //  £650 a month to the deposit: month 11.
 var WIF_CAP = 600, WIF_EPS = 0.005;
-function wifSimulate(gap, monthly, debts, extra, mode) {
+function wifSimulate(gap, monthly, debts, extra, mode, method) {
   gap = parseFloat(gap);
   var m = parseFloat(monthly); m = isFinite(m) && m > 0 ? m : 0;
   var x = parseFloat(extra); x = isFinite(x) && x > 0 ? x : 0;
   if (mode !== 'debt' && mode !== 'save') mode = 'base';
   if (mode === 'base') x = 0;
   var list = [].concat(debts || []).filter(function (d) { var b = parseFloat(d && d.balance); return isFinite(b) && b > 0; });
-  var sorted = typeof debtOrder === 'function' ? debtOrder(list, 'avalanche') : list.map(function (d, i) { return { d: d, i: i }; })
+  var sorted = typeof debtOrder === 'function' ? debtOrder(list, method === 'snowball' ? 'snowball' : 'avalanche') : list.map(function (d, i) { return { d: d, i: i }; })
     .sort(function (a, b) { var ra = +a.d.rate || 0, rb = +b.d.rate || 0; return (rb - ra) || ((+a.d.balance || 0) - (+b.d.balance || 0)) || (a.i - b.i); })
     .map(function (o) { return o.d; });
   var ds = sorted.map(function (d) {
@@ -20121,7 +20121,7 @@ function hbuUpdate(){
   var bud=hbBudget(),ub=Math.round(bud.unassigned),sv=Math.round(bud.saving);
   var bb=document.getElementById('hbu-budbtns');
   if(bb)bb.innerHTML=(ub>0?'<button type="button" class="stk-btn" onclick="hbuBudgetUse('+ub+')">Use my unassigned '+hbMoney(ub)+'/mo</button> ':'')+(ub+sv>0&&sv>0?'<button type="button" class="stk-btn" onclick="hbuBudgetUse('+(ub+sv)+')">Use unassigned + savings '+hbMoney(ub+sv)+'/mo</button>':'');
-  var when=function(w){if(!w.ready)return 'not within the mortgage term';if(w.ready.months===0)return 'now';var d=new Date();d.setMonth(d.getMonth()+w.ready.months);return hbYM(w.ready.months)+' · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});};
+  var when=function(w){if(!w.ready)return 'not within the mortgage term';if(w.ready.months===0)return 'now';var d=viAddMonths(new Date(),w.ready.months);return hbYM(w.ready.months)+' · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});};
   var h='';
   h+='<div class="hbc-cards">'
     +hbuCard('Funds towards the move',hbMoney(now.funds),u.mode==='sell'?'net equity '+hbMoney(now.netEquity)+' + cash '+hbMoney(u.cashExtra):'cash only (home kept)')
@@ -20507,6 +20507,8 @@ var CF_GROUPS={
 };
 var CF_GROUP_ORDER=['ce','ve','cn','vn','sv','iv'];
 var CF_LEGACY={ce:'necessity',ve:'necessity',cn:'discretionary',vn:'discretionary',sv:'investment',iv:'investment'};
+// n months on from a date, without spilling into the month after when it starts on the 29th to 31st.
+function viAddMonths(from,n){var d=new Date(from),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return d;}
 var DEBT_TYPE_LABELS={credit:'Credit card',personal:'Personal loan',student:'Student loan',car:'Car finance',bnpl:'BNPL',overdraft:'Overdraft',mortgage:'Mortgage',other:'Loan'};
 // ── Roadmap iconography: inline duo-tone icons on a 24×24 grid (f = tinted fill, d = stroke) ──
 var _FSH='M12 3l7 2.5v6c0 4.4-3 7.7-7 9.5-4-1.8-7-5.1-7-9.5v-6z';
@@ -28485,31 +28487,12 @@ function debtPayoffMonths(debts, extra) {
   }
   return months;
 }
+// One pay-off calculation for the app (owner, 31 Dec 2026: figure fixes): the What if planner's. 'min' pays each debt its own minimum
+// and nothing else; a method also rolls freed minimums on to the next debt. months and interest are null when a debt never clears.
 function calcDebtInterestTotal(debts, method) {
   if (!debts || !debts.length) return { months: 0, interest: 0 };
-  var sorted = debtOrder(debts, method === 'avalanche' ? 'avalanche' : 'snowball').filter(function(d){ return (+d.balance||0) > 0; });
-  if (!sorted.length) return { months: 0, interest: 0 };
-  var ds = sorted.map(function(d){ return { balance: +d.balance, rate: +d.rate||0, min: parseFloat(d.minPay)||parseFloat(d.min)||5, orig: +d.balance }; });
-  var totalOrig = ds.reduce(function(s,d){ return s+d.orig; }, 0);
-  var months = 0, totalPaid = 0, maxM = 600;
-  var surplus = 0;
-  while (months < maxM && ds.some(function(d){ return d.balance > 0; })) {
-    var freed = surplus;
-    ds.forEach(function(d, i) {
-      if (d.balance > 0) {
-        var interest = d.balance * d.rate / 100 / 12;
-        var pay = d.min;
-        if (i === 0 || ds.slice(0,i).every(function(x){ return x.balance <= 0; })) pay += freed;
-        pay = Math.min(d.balance + interest, pay);
-        if (d.balance <= 0 && i > 0) { freed += d.min; }
-        totalPaid += pay;
-        d.balance = Math.max(0, d.balance + interest - pay);
-        if (d.balance <= 0) surplus += d.min;
-      }
-    });
-    months++;
-  }
-  return { months: months, interest: Math.max(0, totalPaid - totalOrig) };
+  var r = wifSimulate(0, 0, debts, 0, method === 'min' ? 'base' : 'debt', method);
+  return { months: r.debtMonths, interest: r.interest };
 }
 function updateDebtInterestPanel() {
   var debts = (debtState.debts||[]).filter(function(d){ return (+d.balance||0) > 0; });
@@ -28520,16 +28503,19 @@ function updateDebtInterestPanel() {
   var minOnly = calcDebtInterestTotal(debts, 'min');
   var aval = calcDebtInterestTotal(debts, _debtMethod === 'snowball' ? 'snowball' : 'avalanche'), _mName = _debtMethod === 'snowball' ? 'Snowball' : 'Avalanche';
   var pl = document.getElementById('debt-plan-lbl'); if (pl) pl.textContent = _mName + ' method';
-  var fmt = function(n){ return n < 1200 ? n + ' months' : (n/12).toFixed(1) + ' years'; };
+  var fmt = function(n){ return n === null ? 'Not cleared' : n + ' months'; };
+  var cost = function(n){ return n === null ? 'at these payments' : '£' + Math.round(n).toLocaleString('en-GB') + ' total interest'; };
   var mp = document.getElementById('debt-min-payoff'); if (mp) mp.textContent = fmt(minOnly.months);
-  var mi = document.getElementById('debt-min-interest'); if (mi) mi.textContent = '£' + Math.round(minOnly.interest).toLocaleString('en-GB') + ' total interest';
+  var mi = document.getElementById('debt-min-interest'); if (mi) mi.textContent = cost(minOnly.interest);
   var ap = document.getElementById('debt-aval-payoff'); if (ap) ap.textContent = fmt(aval.months);
-  var ai = document.getElementById('debt-aval-interest'); if (ai) ai.textContent = '£' + Math.round(aval.interest).toLocaleString('en-GB') + ' total interest';
-  var saving = Math.round(minOnly.interest - aval.interest);
+  var ai = document.getElementById('debt-aval-interest'); if (ai) ai.textContent = cost(aval.interest);
+  var saving = aval.months === null || minOnly.months === null ? 0 : Math.round(minOnly.interest - aval.interest);
   var is = document.getElementById('debt-interest-saving');
-  if (is) is.textContent = saving > 0 ? _mName + ' saves you £' + saving.toLocaleString('en-GB') + ' in interest, ' + (minOnly.months - aval.months) + ' months sooner' : 'Minimum payments work. Add extra monthly surplus to accelerate payoff.';
+  if (is) is.textContent = aval.months === null ? 'At these payments a debt does not clear. Check each minimum payment, or pay more.'
+    : minOnly.months === null ? _mName + ' clears what minimum payments alone do not.'
+    : saving > 0 ? _mName + ' saves you £' + saving.toLocaleString('en-GB') + ' in interest, ' + (minOnly.months - aval.months) + ' months sooner' : 'Minimum payments work. Add extra monthly surplus to accelerate payoff.';
   var kpiEl = document.getElementById('debt-payoff-kpi');
-  if (kpiEl) kpiEl.textContent = aval.months > 0 ? fmt(aval.months) : 'Debt-free!';
+  if (kpiEl) kpiEl.textContent = aval.months === 0 ? 'Debt-free!' : fmt(aval.months);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -30649,7 +30635,7 @@ function fireBuildStages(){
       // Owner, 3 Dec 2026: fixed £1,000 starter, built before clearing debt; the keys date counts it (jrnyEFMonths).
       st.why=function(){var w=[gbpFmt(cashSaved)+' of £1,000 in cash & savings (accounts in Assets & Liabilities plus your house deposit pot).'];
         var em=typeof jrnyEFMonths==='function'?jrnyEFMonths():null;
-        if(em>0){var d=new Date();d.setMonth(d.getMonth()+em);w.push('At what you have left after minimum debt payments, you reach £1,000 around '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'. Your keys date counts this.');}
+        if(em>0){var d=viAddMonths(new Date(),em);w.push('At what you have left after minimum debt payments, you reach £1,000 around '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'})+'. Your keys date counts this.');}
         else if(em===null)w.push('Add your income and spending in the Budget tab to see when you reach £1,000.');
         return w;};
       st.long='A £1,000 safety net, saved before you clear debt, so a surprise bill does not go back on a card. Keep paying the minimums on every debt while you build it, then put everything spare into debt. Hold it in an easy-access savings account kept separate from your spending. Use it for essentials only (a broken boiler, car repair, lost income) and top it back up after you use it.';
@@ -31856,12 +31842,13 @@ function jrnyMinPays() {
 
 // hold: months at the start paying minimums only (the starter fund is being built). Defaults to the starter fund months.
 function jrnyDebtFreeMonths(hold) {
-  var debts = (debtState.debts||[]).filter(function(d){ return +d.balance > 0; });
+  // consumer debt only (owner, 31 Dec 2026): a mortgage or student loan does not have to clear before saving
+  var debts = (debtState.debts||[]).filter(function(d){ return +d.balance > 0 && fireIsConsumerDebt(d); });
   if (!debts.length) return 0;
   if (hold === undefined) hold = jrnyEFMonths() || 0;
   var income   = jrnyIncome();
   var expenses = jrnyExpenses();
-  var minPays  = debts.reduce(function(a,r){ return a + (+r.min||0); }, 0);
+  var minPays  = jrnyMinPays();   // every minimum is still paid, so all of them come off the spare money
   var surplus  = Math.max(0, income - expenses);
   var available = Math.max(0, surplus - minPays);
   var sorted = debts.slice().sort(function(a,b){ return (+b.rate||0) - (+a.rate||0); });
@@ -31899,19 +31886,16 @@ function jrnyDepositMonths() {
   if (gap <= 0) return 0;
   var surplus = jrnySurplus();
   if (surplus <= 0) return null;
-  var hasLISA = (alState.cashAccounts||[]).some(function(c){ return (c.type||'').toUpperCase() === 'LISA'; });
-  var eff = surplus + (hasLISA ? 83 : 0);
-  return Math.ceil(gap / eff);
+  // no Lifetime ISA bonus estimate (the House builder rule since v0.96: ask, do not calculate)
+  return Math.ceil(gap / surplus);
 }
+
+// First-time buyer stamp duty, England and Northern Ireland, from the app's one set of bands (house/mortgage.js).
+function jrnyStampDuty(price) { return hbStampDuty('eng', price, 'ftb'); }
 
 function jrnyKeysDate() {
   if (jrnyCalcStage() >= 5) return null;
-  var cursor = new Date();
-  var dp = jrnyDepositMonths() || 0;
-  cursor.setMonth(cursor.getMonth() + jrnySaveStartMonths());
-  cursor.setMonth(cursor.getMonth() + dp);
-  cursor.setMonth(cursor.getMonth() + 3);
-  return cursor;
+  return viAddMonths(new Date(), jrnySaveStartMonths() + (jrnyDepositMonths() || 0) + 3);
 }
 
 function jrnyMortgageReadiness() {
@@ -32034,9 +32018,7 @@ function renderJrnySVG(currentStage, selectedNode) {
   var now = new Date();
 
   function addM(base, months) {
-    var d = new Date(base);
-    d.setMonth(d.getMonth() + months);
-    return d;
+    return viAddMonths(base, months);
   }
 
   function stageDate(i) {
@@ -32346,13 +32328,13 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     var gap2 = Math.max(0, depositTarget2 - houseSaved2);
     var dp2 = jrnyDepositMonths();
     var hasLISA2 = (alState.cashAccounts||[]).some(function(c){ return (c.type||'').toUpperCase() === 'LISA'; });
-    var stampDuty = jrnyHouseTarget() > 250000 ? Math.round((jrnyHouseTarget() - 250000) * 0.05) : 0; // FTB relief
+    var stampDuty = jrnyStampDuty(jrnyHouseTarget());
     cells = [
       { lbl: 'Deposit Gap', val: gbpFmt(gap2), sub: gbpFmt(houseSaved2) + ' saved of ' + gbpFmt(depositTarget2) + ' target (' + (journeyState.profile.depositTargetPct||10) + '% of ' + gbpFmt(jrnyHouseTarget()) + ')', col: '#c9a84c' },
       { lbl: 'Keys In Hand', val: dp2 !== null ? jrnyFmtMonths(dp2) + ' to deposit' : 'Add data', sub: 'Then 3 months for mortgage application', col: '#44c0b9' },
       { lbl: 'LISA Bonus', val: hasLISA2 ? '£1,000/yr FREE' : 'Not using LISA', sub: hasLISA2 ? 'Government bonus added automatically. You\'re making the most of it.' : 'Add a LISA account in Assets tab. Worth £1,000/yr in free government money. Most people don\'t use it.', col: hasLISA2 ? '#3ecf8e' : '#c9a84c' },
       { lbl: 'Monthly Savings Needed', val: dp2 && dp2 > 0 ? gbpFmt(Math.ceil(gap2 / dp2)) + '/mo' : 'On track', sub: 'At your current surplus to clear the gap', col: '#44c0b9' },
-      { lbl: 'Stamp Duty (est.)', val: stampDuty > 0 ? gbpFmt(stampDuty) : 'None (FTB relief)', sub: 'First time buyer relief on properties up to £500k. Budget for this on top of your deposit.', col: stampDuty > 0 ? '#e0894a' : '#3ecf8e' },
+      { lbl: 'Stamp Duty (est.)', val: stampDuty > 0 ? gbpFmt(stampDuty) : 'None (FTB relief)', sub: 'First-time buyer, England and Northern Ireland. Budget for this on top of your deposit.', col: stampDuty > 0 ? '#e0894a' : '#3ecf8e' },
       { lbl: 'Help to Buy / Schemes', val: 'Check eligibility', sub: 'First Homes scheme (30-50% discount), Shared Ownership, Mortgage Guarantee. gov.uk/affordable-home-ownership-schemes', col: '#9b7ec8' }
     ];
     // LISA banner
@@ -32376,14 +32358,14 @@ function renderJrnyPanel(selectedIdx, currentStage) {
     ];
   } else if (selectedIdx === 4) {
     var totalCost4 = jrnyHouseTarget();
-    var stampDuty4 = totalCost4 > 250000 ? Math.round((totalCost4 - 250000) * 0.05) : 0;
+    var stampDuty4 = jrnyStampDuty(totalCost4);
     var solicitor4 = 1500;
     var survey4 = 600;
     var total4 = jrnyDepositTarget() + stampDuty4 + solicitor4 + survey4;
     cells = [
       { lbl: 'Property Price', val: gbpFmt(jrnyHouseTarget()), sub: 'Set this in the House Builder tab. Update as your target changes.', col: '#44c0b9' },
       { lbl: 'Deposit', val: gbpFmt(jrnyDepositTarget()), sub: (journeyState.profile.depositTargetPct||10) + '% of purchase price', col: '#3ecf8e' },
-      { lbl: 'Stamp Duty (est.)', val: gbpFmt(stampDuty4), sub: 'First time buyer relief. Zero on first £250k. 5% on £250k-£925k portion.', col: stampDuty4 > 0 ? '#e0894a' : '#3ecf8e' },
+      { lbl: 'Stamp Duty (est.)', val: gbpFmt(stampDuty4), sub: 'First-time buyer, England and Northern Ireland. Nothing up to £300k, 5% from there to £500k.', col: stampDuty4 > 0 ? '#e0894a' : '#3ecf8e' },
       { lbl: 'Solicitor + Survey', val: gbpFmt(solicitor4 + survey4), sub: 'Conveyancing ~£1,500 + survey ~£600. Get 3 quotes. Cheap is not always good.', col: '#c9a84c' },
       { lbl: 'Total Cash Needed', val: gbpFmt(total4), sub: 'Deposit + stamp duty + legal fees. Have this ready before exchange.', col: '#e0894a' },
       { lbl: 'Application Checklist', val: 'Pre-check now', sub: 'Payslips x3, bank statements x3 months, P60, ID (passport/driving licence), credit report. Get these ready before you find a property.', col: '#9b7ec8' }
@@ -36847,7 +36829,7 @@ var KB=[
   {c:'Budget and debts',q:'Avalanche or snowball: which should I use?',k:'avalanche snowball method strategy pay off order',a:'<b>Avalanche</b> pays the highest interest rate first, which saves the most money. <b>Snowball</b> clears the smallest balance first for quick wins. Debt tracker shows the interest cost of both so you can compare.',act:[{l:'Show me',show:'debt'}]},
   {c:'Budget and debts',q:'How do I add a debt?',k:'add debt loan credit card overdraft finance bnpl',a:'Open <b>Debt tracker</b> and add the name, balance, interest rate (APR), minimum monthly payment and type.',act:[{l:'Show me',show:'debt'}]},
   {c:'Budget and debts',q:'What does "I’ve mapped every debt" do?',k:'mapped every debt tick roadmap unlock next step',a:'Tick it in Debt tracker once every debt you owe is listed. With no debts the tick reads <b>I don\'t have any debts</b>. On Pioneer, the tick tells the roadmap your debt picture is complete and unlocks the next step.',act:[{l:'Show me',show:'debt'}]},
-  {c:'Budget and debts',q:'How is my debt-free date worked out?',k:'debt free date when clear calculate',a:'Minimum payments on every debt, plus your spare monthly surplus on the highest-rate debt first, with interest added each month.'},
+  {c:'Budget and debts',q:'How is my debt-free date worked out?',k:'debt free date when clear calculate',a:'Minimum payments on your cards and loans, plus your spare monthly surplus on the highest-rate one first, with interest added each month. A mortgage or student loan is not counted.'},
   {c:'Budget and debts',q:'Where can I get free debt help?',k:'struggling help support debt charity stepchange',a:'Free, confidential help: <b>StepChange</b>, <b>National Debtline</b> and <b>MoneyHelper</b>. If you are struggling, talk to one of them before taking on new credit.'},
 
   {c:'House builder',q:'How does the house builder work?',k:'3d bricks build hologram colour levels house mortgage overpayment',a:'Pick a home type, price and deposit. <b>Level 1</b>: the house is drawn as a hologram and bricks go down as you save your deposit. When you buy, <b>Level 2</b> starts: add your monthly mortgage payment in the Budget and the house follows it, filling with colour as your share grows. Overpayments are never added for you: log each one in House builder. Level 3 is shown locked as part of Pro.',act:[{l:'Show me',show:'house'}]},
@@ -37024,6 +37006,9 @@ function search(query,limit){var ix=index(),qt=tok(query);if(!qt.length)return [
 var call=function(fn){try{return typeof window[fn]==='function'?window[fn]():undefined}catch(e){return undefined}};
 function snap(){var o={};
   o.nw=call('computeNetWorth');o.debt=call('jrnyTotalDebt');o.debtCount=(typeof debtState!=='undefined'&&debtState.debts)?debtState.debts.filter(function(d){return +d.balance>0}).length:0;
+  // debt-free dates count cards and loans only (journey.js), so the answers need that total too
+  var cards=(typeof debtState!=='undefined'&&debtState.debts||[]).filter(function(d){return +d.balance>0&&fireIsConsumerDebt(d)});
+  o.card=cards.reduce(function(a,d){return a+(+d.balance||0)},0);o.cardCount=cards.length;
   o.income=call('jrnyIncome');o.expenses=call('jrnyExpenses');o.surplus=call('jrnySurplus');o.saved=call('jrnyHouseSaved');o.target=call('jrnyHouseTarget');o.depTarget=call('jrnyDepositTarget');o.hbTarget=call('depositTarget');try{o.hbPct=+state.depositPct||null}catch(e){o.hbPct=null}
   o.depMonths=call('jrnyDepositMonths');o.debtMonths=call('jrnyDebtFreeMonths');o.efMonths=call('jrnyEFMonths');o.keys=call('jrnyKeysDate');o.maxMort=call('jrnyMaxMortgage');o.rag=call('jrnyMortgageReadiness');o.cash=call('jrnyTotalCash');
   var lv=document.getElementById('ach-level-name');o.level=lv?lv.textContent.trim():'';
@@ -37041,11 +37026,12 @@ var INTENTS=[
     return 'At your current pace you could get your keys around <b>'+mdate(o.keys)+'</b>. That allows '+(o.debtMonths?months(o.debtMonths)+' to clear your debts, ':'')+(o.depMonths?months(o.depMonths)+' to save your deposit ':'your deposit is saved ')+'and about three months to buy. It is an estimate from what you have entered.'}},
   {re:/debt[- ]?free|clear (my )?debts?|pay(ing)? off (my )?debts?/,show:'debt',fn:function(o){
     if(!o.debt)return 'You have no debts listed, so you are debt free in Vault-It. If that is not right, add them in Debt tracker.';
-    if(o.debtMonths===null)return 'With '+money(o.debt)+' owed and nothing spare after minimum payments, I cannot work out a debt-free date yet. Check your income, spending and minimum payments.';
-    return 'You owe <b>'+money(o.debt)+'</b> across '+o.debtCount+' debt'+(o.debtCount===1?'':'s')+'. Paying the highest interest first, you could be debt free in about <b>'+months(o.debtMonths)+'</b>.'}},
+    if(!o.card)return 'You have no cards or loans to clear. You owe <b>'+money(o.debt)+'</b> in a mortgage or student loan, which is not counted in a debt-free date.';
+    if(o.debtMonths===null)return 'With '+money(o.card)+' owed on cards and loans and nothing spare after minimum payments, I cannot work out a debt-free date yet. Check your income, spending and minimum payments.';
+    return 'You owe <b>'+money(o.card)+'</b> across '+o.cardCount+' card or loan debt'+(o.cardCount===1?'':'s')+'. Paying the highest interest first, you could be clear of '+(o.cardCount===1?'it':'them')+' in about <b>'+months(o.debtMonths)+'</b>.'+(o.debt-o.card>0.005?' A mortgage or student loan is not counted.':'')}},
   {re:/how much (do i owe|debt)|my debts?|total debt|what do i owe/,show:'debt',fn:function(o){
     if(!o.debt)return 'You have no debts listed. If you have some, add them in Debt tracker so your dates are accurate.';
-    return 'You owe <b>'+money(o.debt)+'</b> across '+o.debtCount+' debt'+(o.debtCount===1?'':'s')+(o.debtMonths?'. At your current pace that is cleared in about '+months(o.debtMonths)+'.':'.')}},
+    return 'You owe <b>'+money(o.debt)+'</b> across '+o.debtCount+' debt'+(o.debtCount===1?'':'s')+(o.card&&o.debtMonths?'. At your current pace '+(o.debt-o.card>0.005?'the '+money(o.card)+' on cards and loans':'that')+' is cleared in about '+months(o.debtMonths)+'.':'.')}},
   {re:/deposit|how much (have i|i've|ive) saved|my sav/,show:'house',fn:function(o){var t=o.hbTarget;if(!t||!o.hbPct)return null;var pct=Math.min(100,Math.round((o.saved||0)/t*100)),same=o.depTarget&&Math.abs(o.depTarget-t)<1;
     return 'You have saved <b>'+money(o.saved)+'</b> of your <b>'+money(t)+'</b> deposit ('+pct+'% there). That target is '+o.hbPct+'% of a '+money(o.target)+' home, as set in House builder. '+((o.saved||0)>=t?'Your deposit is complete.':same&&o.depMonths?'At your current pace it is done in about '+months(o.depMonths)+'.':'The roadmap on Overview plans with its own deposit figure, so its dates can differ.')}},
   {re:/surplus|left over|spare (money|cash)|my (income|spending|expenses|budget)|how much (do i|can i) (earn|spend|save)/,show:'budget',fn:function(o){

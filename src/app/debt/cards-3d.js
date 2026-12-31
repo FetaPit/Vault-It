@@ -482,31 +482,12 @@ function debtPayoffMonths(debts, extra) {
   }
   return months;
 }
+// One pay-off calculation for the app (owner, 31 Dec 2026: figure fixes): the What if planner's. 'min' pays each debt its own minimum
+// and nothing else; a method also rolls freed minimums on to the next debt. months and interest are null when a debt never clears.
 function calcDebtInterestTotal(debts, method) {
   if (!debts || !debts.length) return { months: 0, interest: 0 };
-  var sorted = debtOrder(debts, method === 'avalanche' ? 'avalanche' : 'snowball').filter(function(d){ return (+d.balance||0) > 0; });
-  if (!sorted.length) return { months: 0, interest: 0 };
-  var ds = sorted.map(function(d){ return { balance: +d.balance, rate: +d.rate||0, min: parseFloat(d.minPay)||parseFloat(d.min)||5, orig: +d.balance }; });
-  var totalOrig = ds.reduce(function(s,d){ return s+d.orig; }, 0);
-  var months = 0, totalPaid = 0, maxM = 600;
-  var surplus = 0;
-  while (months < maxM && ds.some(function(d){ return d.balance > 0; })) {
-    var freed = surplus;
-    ds.forEach(function(d, i) {
-      if (d.balance > 0) {
-        var interest = d.balance * d.rate / 100 / 12;
-        var pay = d.min;
-        if (i === 0 || ds.slice(0,i).every(function(x){ return x.balance <= 0; })) pay += freed;
-        pay = Math.min(d.balance + interest, pay);
-        if (d.balance <= 0 && i > 0) { freed += d.min; }
-        totalPaid += pay;
-        d.balance = Math.max(0, d.balance + interest - pay);
-        if (d.balance <= 0) surplus += d.min;
-      }
-    });
-    months++;
-  }
-  return { months: months, interest: Math.max(0, totalPaid - totalOrig) };
+  var r = wifSimulate(0, 0, debts, 0, method === 'min' ? 'base' : 'debt', method);
+  return { months: r.debtMonths, interest: r.interest };
 }
 function updateDebtInterestPanel() {
   var debts = (debtState.debts||[]).filter(function(d){ return (+d.balance||0) > 0; });
@@ -517,15 +498,18 @@ function updateDebtInterestPanel() {
   var minOnly = calcDebtInterestTotal(debts, 'min');
   var aval = calcDebtInterestTotal(debts, _debtMethod === 'snowball' ? 'snowball' : 'avalanche'), _mName = _debtMethod === 'snowball' ? 'Snowball' : 'Avalanche';
   var pl = document.getElementById('debt-plan-lbl'); if (pl) pl.textContent = _mName + ' method';
-  var fmt = function(n){ return n < 1200 ? n + ' months' : (n/12).toFixed(1) + ' years'; };
+  var fmt = function(n){ return n === null ? 'Not cleared' : n + ' months'; };
+  var cost = function(n){ return n === null ? 'at these payments' : '£' + Math.round(n).toLocaleString('en-GB') + ' total interest'; };
   var mp = document.getElementById('debt-min-payoff'); if (mp) mp.textContent = fmt(minOnly.months);
-  var mi = document.getElementById('debt-min-interest'); if (mi) mi.textContent = '£' + Math.round(minOnly.interest).toLocaleString('en-GB') + ' total interest';
+  var mi = document.getElementById('debt-min-interest'); if (mi) mi.textContent = cost(minOnly.interest);
   var ap = document.getElementById('debt-aval-payoff'); if (ap) ap.textContent = fmt(aval.months);
-  var ai = document.getElementById('debt-aval-interest'); if (ai) ai.textContent = '£' + Math.round(aval.interest).toLocaleString('en-GB') + ' total interest';
-  var saving = Math.round(minOnly.interest - aval.interest);
+  var ai = document.getElementById('debt-aval-interest'); if (ai) ai.textContent = cost(aval.interest);
+  var saving = aval.months === null || minOnly.months === null ? 0 : Math.round(minOnly.interest - aval.interest);
   var is = document.getElementById('debt-interest-saving');
-  if (is) is.textContent = saving > 0 ? _mName + ' saves you £' + saving.toLocaleString('en-GB') + ' in interest, ' + (minOnly.months - aval.months) + ' months sooner' : 'Minimum payments work. Add extra monthly surplus to accelerate payoff.';
+  if (is) is.textContent = aval.months === null ? 'At these payments a debt does not clear. Check each minimum payment, or pay more.'
+    : minOnly.months === null ? _mName + ' clears what minimum payments alone do not.'
+    : saving > 0 ? _mName + ' saves you £' + saving.toLocaleString('en-GB') + ' in interest, ' + (minOnly.months - aval.months) + ' months sooner' : 'Minimum payments work. Add extra monthly surplus to accelerate payoff.';
   var kpiEl = document.getElementById('debt-payoff-kpi');
-  if (kpiEl) kpiEl.textContent = aval.months > 0 ? fmt(aval.months) : 'Debt-free!';
+  if (kpiEl) kpiEl.textContent = aval.months === 0 ? 'Debt-free!' : fmt(aval.months);
 }
 
