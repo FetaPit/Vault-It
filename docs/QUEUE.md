@@ -9,6 +9,7 @@ The single list of instructed work. Every session reads it at start and before e
 
 ## Open
 - [ ] (owner, Admin, by 31 Dec) Decide what happens to beta pricing on 31 Dec 2026 (owner, 28 Dec 2026, from "How can we progress vault it before 1st jan 2027"): plan v4 says Vaulter £3.99 a month or £39.99 a year and Pioneer move to £5.99 / £49.99 and £9.99 / £79.99 after 31 Dec. End as planned or extend a week, then check the site and Stripe match.
+- [ ] (Build, money logic, Opus) Emergency fund keys date may be a month out on the 31st (found 31 Dec 2026 by the deck session: CI test `test_emergency_fund` fails on 31 Dec and passes with the browser clock set to 30 Dec, branch code unchanged). Likely a month-end date bug in the keys date or emergency fund months. Failing test first with the clock on the 31st, fix, check other 29th to 31st dates; money logic, fintech-dev.
 - [ ] (owner, Admin) Register Vault-It Ltd with the ICO and pay the data protection fee (owner, 28 Dec 2026). About 15 minutes online. Check first whether it is already done.
 - [ ] (owner, Admin) Open a business bank account in Vault-It Ltd's name (owner, 28 Dec 2026). Keep it separate from PT Live Design.
 - [ ] (owner, Admin) Confirm the two Vaulter trial charges in Stripe (owner, 28 Dec 2026). Plan v4 needs this before anyone claims paying customers. A £39.99 payment email arrived 28 Dec.
