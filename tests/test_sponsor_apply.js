@@ -40,9 +40,11 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL ' + m); }
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/apply-${scheme}-${w}.png`, fullPage: true });
     await page.click('button[type=submit]'); ok(!sent, 'nothing is sent with required answers missing');
     await page.fill('#first', 'Sam'); await page.fill('#email', `sam${w}@example.com`); await page.check('#adult');
-    for (const n of ['home', 'goal', 'when', 'pay', 'debt', 'saved', 'track', 'often', 'feedback']) await page.check(`input[name=${n}] >> nth=0`);
+    for (const n of ['home', 'goal', 'when', 'pay', 'debt', 'saved', 'track', 'often', 'feedback', 'priority', 'time', 'monthly']) await page.check(`input[name=${n}] >> nth=0`);
+    await page.check('input[name=tried] >> nth=0');
     for (const i of [0, 1, 2]) await page.click(`input[name=hard] >> nth=${i}`);
     ok(await page.locator('input[name=hard]:checked').count() === 2, 'at most two picks');
+    ok(/up to 2 years/.test(text) && /no cost to you/.test(text) && /how motivated/.test(text), w + ': says what a place gives and how places are chosen');
     await page.click('button[type=submit]'); await page.waitForSelector('#done:not([hidden])', { timeout: 5000 }).catch(() => ok(false, w + ': the thank-you shows'));
     ok(!errors.length, w + ': no page errors ' + errors.join());
     await page.close();
@@ -51,7 +53,7 @@ let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL ' + m); }
   ok(rows.length === 2 && rows[0].first_name === 'Sam' && rows[0].answers.hard.length === 2 && rows[0].privacy_version === 'apply-2026-12-31', 'both applications are stored');
   const good = sent;
   ok((await call(good)).s === 200 && (await db.query('select count(*)::int n from public.sponsor_applications')).rows[0].n === 2, 'a repeat answers the same and adds nothing');
-  for (const [m, b] of [['under 18', { ...good, adult: false }], ['bad email', { ...good, email: 'x' }], ['made-up option', { ...good, answers: { ...good.answers, pay: 'lots' } }], ['extra key', { ...good, answers: { ...good.answers, health: 'x' } }], ['three picks', { ...good, answers: { ...good.answers, hard: ['No clear plan', 'Irregular income', 'Debt payments'] } }], ['inherited key', { ...good, answers: { ...good.answers, constructor: 'x' } }], ['proto key', JSON.stringify(good).replace('"answers":{', '"answers":{"__proto__":"x",')], ['junk', 'nope']]) ok((await call(b)).s === 400, 'refused: ' + m);
+  for (const [m, b] of [['under 18', { ...good, adult: false }], ['bad email', { ...good, email: 'x' }], ['made-up option', { ...good, answers: { ...good.answers, pay: 'lots' } }], ['extra key', { ...good, answers: { ...good.answers, health: 'x' } }], ['three picks', { ...good, answers: { ...good.answers, hard: ['No clear plan', 'Irregular income', 'Debt payments'] } }], ['inherited key', { ...good, answers: { ...good.answers, constructor: 'x' } }], ['proto key', JSON.stringify(good).replace('"answers":{', '"answers":{"__proto__":"x",')], ['no motivation answers', { ...good, answers: { ...good.answers, priority: undefined } }], ['made-up tried', { ...good, answers: { ...good.answers, tried: ['x'] } }], ['junk', 'nope']]) ok((await call(b)).s === 400, 'refused: ' + m);
   await db.query("update public.sponsor_applications set created_at = now() - interval '13 months' where email = 'sam390@example.com'");
   await call({ ...good, email: 'new@example.com' });
   ok((await db.query("select count(*)::int n from public.sponsor_applications where email = 'sam390@example.com'")).rows[0].n === 0, 'answers older than 12 months are deleted');

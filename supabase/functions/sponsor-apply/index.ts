@@ -20,7 +20,11 @@ const OPTIONS: Record<string, string[]> = {
   track: ['I don’t', 'In my head', 'Paper or spreadsheet', 'A bank app', 'Another app'],
   often: ['Weekly', 'Monthly', 'Every few months', 'Not sure'],
   feedback: ['A short survey', 'A 20 minute call', 'No thanks'],
+  priority: ['It is my top priority', 'Very important', 'Fairly important', 'I am just looking'],
+  time: ['Under 10 minutes', '10 to 30 minutes', '30 to 60 minutes', 'Over an hour'],
+  monthly: ['Yes', 'I will try', 'Not sure'],
 }
+const TRIED = ['Made a budget', 'Paid off some debt', 'Saved regularly', 'Got money advice', 'Nothing yet']
 const HARD = ['No clear plan', 'Irregular income', 'Debt payments', 'Cost of living', 'Losing motivation', 'Something else']
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
@@ -55,8 +59,9 @@ Deno.serve(async (req: Request) => {
   const first = typeof body?.firstName === 'string' ? body.firstName.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 60) : ''
   const a = body?.answers
   const valid = email.length <= 254 && EMAIL_RE.test(email) && first && body.adult === true && a && typeof a === 'object'
-    && Object.keys(a).every((k) => k === 'hard' || Object.hasOwn(OPTIONS, k))
+    && Object.keys(a).every((k) => k === 'hard' || k === 'tried' || Object.hasOwn(OPTIONS, k))
     && Object.entries(OPTIONS).every(([k, list]) => list.includes(a[k]))
+    && Array.isArray(a.tried) && a.tried.length <= TRIED.length && a.tried.every((t: unknown) => TRIED.includes(t as string))
     && Array.isArray(a.hard) && a.hard.length <= 2 && a.hard.every((h: unknown) => HARD.includes(h as string))
   if (!valid) return reply(400, { error: 'Please check your answers.' })
 
