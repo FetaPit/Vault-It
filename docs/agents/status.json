@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-31T16:00:00Z",
+  "updated": "2026-12-31T17:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -146,10 +146,10 @@
       "name": "Notion HQ setup",
       "floor": "ops",
       "agent": "david",
-      "state": "working",
-      "task": "Step 1 done: Agents, Tasks, Sessions in Notion; now designing the full Notion build with Google Tasks and Calendar",
+      "state": "waiting",
+      "task": "Step 1 done, Notion build plan written. Pete: Business plan yes or no, Google Tasks route, Google Calendar route, which ventures are live?",
       "branch": "claude/magical-dijkstra-41yy4d",
-      "updated": "2026-12-31T16:00:00Z"
+      "updated": "2026-12-31T17:00:00Z"
     }
   ]
 }
