@@ -16,6 +16,55 @@ function encrypt(plain, password) {
   return { v: 1, iter: ITERATIONS, salt: salt.toString('base64'), iv: iv.toString('base64'), ct: ct.toString('base64') };
 }
 
+// ===== CONFIDENTIALITY NOTICE: the wording the reader must accept before the first slide. Draft, to be checked by a solicitor:
+// ===== drop the approved text in here, then encrypt the deck again (docs/DECK_PRIVATE.md).
+const NOTICE = {
+  title: 'Confidential',
+  body: [
+    'This presentation is shared with you under the non-disclosure agreement between you and Vault-It Ltd. Please do not copy, forward, screenshot or share it, or its password, with anyone else.',
+    'It is for discussion only. It is not an offer or an invitation to invest, and nothing in it is financial advice. Vault-It is not regulated by the FCA. Figures are estimates and plans, not promises.',
+  ],
+  button: 'I understand and agree',
+};
+// ===== end of notice wording
+
+// The notice goes inside the deck before it is encrypted. It opens every time (nothing is stored), hides the deck until accepted
+// and holds back the deck's keyboard shortcuts.
+const gate = () => `
+<style>
+html.vi-gate body>:not(#vi-notice),html.vi-gate body>:not(#vi-notice) *{visibility:hidden!important}
+#vi-notice{position:fixed;inset:0;z-index:2147483647;overflow:auto;display:flex;padding:20px 16px;box-sizing:border-box;background:#04090f;color:#E8E8E8;font:17px/1.5 'DM Sans',Arial,sans-serif;text-align:left}
+#vi-notice div{box-sizing:border-box;margin:auto;width:100%;max-width:520px;padding:28px 24px;background:#0A1018;border:1px solid #15302F;border-radius:16px}
+#vi-notice h2{margin:0 0 14px;padding:0;font:700 26px/1.2 'Chakra Petch','DM Sans',Arial,sans-serif;letter-spacing:0;text-transform:none;color:inherit}
+#vi-notice p{margin:0 0 14px;padding:0;font:inherit;color:inherit}
+#vi-notice button{width:100%;min-height:48px;margin-top:6px;border:0;border-radius:10px;background:#44C0B9;color:#00181A;font:700 17px 'Chakra Petch','DM Sans',Arial,sans-serif;cursor:pointer}
+#vi-notice button:focus-visible{outline:2px solid #44C0B9;outline-offset:3px}
+@media (prefers-color-scheme:light){#vi-notice{background:#F4F1EA;color:#101820}#vi-notice div{background:#fff;border-color:#CFD8D6}#vi-notice button{background:#0B6F6A;color:#fff}#vi-notice button:focus-visible{outline-color:#0B6F6A}}
+</style>
+<div id="vi-notice" role="dialog" aria-modal="true" aria-labelledby="vi-notice-title" aria-describedby="vi-notice-text"><div>
+<h2 id="vi-notice-title">${NOTICE.title}</h2>
+<section id="vi-notice-text" style="all:unset;display:block">${NOTICE.body.map((x) => '<p>' + x + '</p>').join('')}</section>
+<button type="button">${NOTICE.button}</button>
+</div></div>
+<script>
+(function () {
+  var root = document.documentElement, box = document.getElementById('vi-notice'), ok = box.querySelector('button');
+  var hold = function (e) { e.stopImmediatePropagation(); if (e.repeat) e.preventDefault(); };
+  var keys = ['keydown', 'keyup', 'keypress'];
+  root.classList.add('vi-gate');
+  keys.forEach(function (k) { window.addEventListener(k, hold, true); });
+  ok.addEventListener('click', function () {
+    box.remove(); root.classList.remove('vi-gate');
+    keys.forEach(function (k) { window.removeEventListener(k, hold, true); });
+    window.dispatchEvent(new Event('resize'));
+  });
+  ok.focus();
+})();
+</script>
+`;
+const BODY = /<body(\s[^>]*)?>/i;
+const withNotice = (plain) => String(plain).replace(BODY, (tag) => tag + gate());
+
 const page = (data) => `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
@@ -33,6 +82,7 @@ main{width:100%;max-width:420px;padding:32px 24px;background:var(--card);border:
 .mark{font:800 26px 'Syne',Arial,sans-serif;margin:0 0 4px}.mark b{font-weight:inherit;color:var(--teal)}.mark .dot{display:inline-block;width:.3em;height:.17em;background:var(--teal);border-radius:2px;margin:0 .07em;transform:translateY(-.06em)}
 .kicker{font:14px 'Share Tech Mono',monospace;letter-spacing:1px;color:var(--dim);margin:0 0 20px}
 h1{font:700 24px/1.2 'Chakra Petch','DM Sans',Arial,sans-serif;margin:0 0 16px}
+.nda{margin:0 0 20px;color:var(--dim)}
 label{display:block;margin:0 0 6px}
 input,button{width:100%;min-height:48px;border-radius:10px;font:inherit}
 input{padding:0 14px;background:var(--bg);color:var(--text);border:1px solid var(--line)}
@@ -46,6 +96,7 @@ input:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-o
 <p class="mark" role="img" aria-label="Vault-It">Vault<i class="dot"></i><b>It</b></p>
 <p class="kicker">PRIVATE INVESTOR DECK</p>
 <h1>Enter the password to open the deck</h1>
+<p class="nda">Confidential. Shared under a non-disclosure agreement. Please do not forward or copy.</p>
 <form id="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button id="go" type="submit">Open the deck</button></form>
 <p id="msg" role="alert"></p>
 <p class="foot">Not regulated by the FCA. Not financial advice.</p>
@@ -94,10 +145,11 @@ function main(argv) {
   if (password.length < MIN_PASSWORD) fail('set DECK_PASSWORD to at least ' + MIN_PASSWORD + ' characters');
   const plain = fs.readFileSync(src);
   if (!/^\s*<!doctype html/i.test(plain.subarray(0, 200).toString('utf8'))) fail('the deck must be a whole HTML page starting <!doctype html>');
+  if (!BODY.test(plain.toString('utf8'))) fail('the deck needs a <body> tag, where the confidentiality notice goes');
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, page(encrypt(plain, password)));
+  fs.writeFileSync(out, page(encrypt(Buffer.from(withNotice(plain.toString('utf8')), 'utf8'), password)));
   console.log('encrypt_deck: wrote ' + path.relative(process.cwd(), out) + ' (' + Math.round(fs.statSync(out).size / 1024) + ' KB). Commit that page only.');
 }
 
-module.exports = { encrypt, page, ITERATIONS, MIN_PASSWORD };
+module.exports = { encrypt, page, withNotice, NOTICE, ITERATIONS, MIN_PASSWORD };
 if (require.main === module) main(process.argv.slice(2));

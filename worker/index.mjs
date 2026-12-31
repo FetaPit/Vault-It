@@ -37,7 +37,7 @@ export function route(hostname, pathname) {
   if (kind === 'root') site = 'landing';
   else if (kind === 'app') site = 'app';
   else if (pathname === '/landing' || pathname.startsWith('/landing/')) { site = 'landing'; rest = pathname.slice('/landing'.length) || '/'; }   // previews: landing under /landing/
-  else if (/^\/(pitch(-|\/)|fonts\/|investor$)/i.test(pathname)) site = 'landing';   // previews: the pitch deck, its presenter and /pitch/ assets at the root, as on vault-it.co, so the presenter's popup and the deck's asset paths work
+  else if (/^\/(pitch(-|\/)|fonts\/|n2qqwgenk52t$)/i.test(pathname)) site = 'landing';   // previews: the pitch deck, its presenter and /pitch/ assets at the root, as on vault-it.co, so the presenter's popup and the deck's asset paths work
   else site = 'app';
   if (rest.endsWith('/')) rest += 'index.html';
   else if (!/\.[A-Za-z0-9]+$/.test(rest)) rest += '.html';       // /recover → /recover.html
@@ -117,7 +117,7 @@ function withHeaders(res, { file, prod } = {}) {
   const h = new Headers(res.headers);
   for (const [k, v] of Object.entries(SECURITY)) h.set(k, v);
   if (!prod) h.set('X-Robots-Tag', 'noindex');
-  if (file === '/landing/investor.html') h.set('X-Robots-Tag', 'noindex, nofollow');   // the private deck is never indexed
+  if (file === '/landing/n2qqwgenk52t.html') h.set('X-Robots-Tag', 'noindex, nofollow');   // the private deck is never indexed
   if (file && file.endsWith('.vcf') && res.status === 200) {   // contact cards (vault-it.co/pete): iPhone Safari opens text/vcard in its add-contact screen
     h.set('Content-Type', 'text/vcard; charset=utf-8');
     h.set('Content-Disposition', 'inline; filename="' + file.split('/').pop() + '"');
