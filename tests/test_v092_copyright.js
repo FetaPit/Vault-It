@@ -1,5 +1,5 @@
 // v0.9.2 copyright notices (Pete via David, 6 Nov): the exact line the app footer uses, "© 2026 PT Live Design. All rights reserved.", on the landing page,
-// the sign-up pages, the pitch page and its presenter, and in the HTML and plain-text sides of the auth and beta emails; LICENSE (proprietary, no licence
+// the sign-up pages, and in the HTML and plain-text sides of the auth and beta emails; LICENSE (proprietary, no licence
 // granted), NOTICE (third-party pieces) and "license": "UNLICENSED" with "private": true in package.json.
 // Run: node tests/test_v092_copyright.js
 const VI = require('./lib/vi');
@@ -14,12 +14,6 @@ const count = (s, t) => s.split(t).length - 1;
 const app = rd('index.html'); ok(app && app.includes('<span class="footer-cr">' + WEB + '</span>') && !app.includes(LINE), 'the app footer carries the Vault-It Ltd line (the source of the wording), not the PT Live Design one');
 for (const f of ['landing.html', 'site/sign-up/confirm.html', 'site/sign-up/thanks.html', 'site/sign-up/unsubscribe.html', 'site/trust.html']) {
   const s = rd(f); ok(s !== null && count(s, WEB) === 1 && count(s, LINE) === 0, f + ' carries the Vault-It Ltd line once and no PT Live Design copyright');
-  ok(s !== null && /Not regulated by the FCA\. Not financial advice\./i.test(s), f + ' still shows the FCA line');
-}
-// 6 Dec 2026 (owner, via the exec assistant): the decks and pitch pages say Vault-It Ltd only, no PT Live Design, so the pitch page and its presenter
-// carry the company footer instead of the old copyright line (test_pitch_no_ptlive.js guards the no-PT-Live part)
-for (const f of ['site/pitch-eligent/index.html', 'site/pitch-eligent/presenter.html']) {
-  const s = rd(f); ok(s !== null && count(s, LINE) === 0 && /Vault-It Ltd, company 17616791/.test(s), f + ' carries the Vault-It Ltd company footer, not the PT Live Design line');
   ok(s !== null && /Not regulated by the FCA\. Not financial advice\./i.test(s), f + ' still shows the FCA line');
 }
 const bl = rd('tools/build_legal.js') || ''; ok(count(bl, WEB) === 1 && count(bl, LINE) === 0, 'tools/build_legal.js (privacy, terms, delete-account footers) carries the Vault-It Ltd line');

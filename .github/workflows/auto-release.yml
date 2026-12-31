@@ -109,7 +109,7 @@ jobs:
             sleep 30
           done
           [ "${ok:-0}" = "1" ] || { echo "version.json never showed $SHA within 20 minutes."; exit 1; }
-          for u in "$APP/" "$SITE/" "$SITE/pitch-Eligent"; do
+          for u in "$APP/" "$SITE/" "$SITE/sign-up"; do
             code="$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$u")"
             echo "$u -> $code" | tee -a "$GITHUB_STEP_SUMMARY"
             [ "$code" = "200" ] || exit 1
