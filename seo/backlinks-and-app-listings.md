@@ -169,3 +169,58 @@ What every list checks before adding an app:
 3. Week 2: Flickr, Giphy, noti.st, Start.me and Disqus.
 4. Week 1, alongside the profiles: send the Tier 1 pitches (6 emails).
 5. Mid-January: once you have some reviews on ProvenExpert or Trustpilot, pitch Tier 2.
+
+---
+
+## Part 3: good links the Medium list missed
+
+Ranked by value to Vault-It.
+
+**Local (easiest strong links, because you're a real Lincoln company)**
+- Lincolnshire Chamber of Commerce: member directory
+- Lincs Growth Hub / Lincs Inspire: ask Kim for a case study or news mention
+- University of Lincoln Sparkhouse: their start-up directory and news
+- The Lincolnite / Lincolnshire Live: a founder-story pitch ("Lincoln designer builds app to get people out of debt")
+
+**Design (plays to your trade)**
+- Behance and Dribbble: the brand book and 3D house as a case study
+- CSS Design Awards / Awwwards: submit vault-it.co. Small fee, strong design links
+- ptlive.design: a Vault-It case study page linking across
+
+**Launch and startup directories**
+- Product Hunt (plan a launch day), BetaList, AlternativeTo (list as an alternative to Emma, Snoop and Moneyhub), Indie Hackers, SaaSHub, Crunchbase
+
+**Trust and entity, mainly for GEO**
+- Trustpilot, Google Business Profile, Bing Places, LinkedIn company page, Wikidata entry
+
+**Press and PR (best links of all)**
+- ResponseSource, Qwoted and Featured.com: answer UK journalist requests on money and debt
+- #journorequest on X: same thing, free
+- UK money podcasts: offer yourself as a founder guest
+
+**Apps**
+- Microsoft Store: package the web app with PWABuilder (free)
+- Google Play: same route via a Trusted Web Activity
+
+---
+
+## Part 4: how to do it
+
+**Set-up (30 minutes, once)**
+1. Make a sheet with these columns: Site | URL | Date | Profile link | Live? | Indexed? | Notes.
+2. Use one email for all of it, e.g. hello@vault-it.co, not your personal one.
+3. Get a logo square (512px), a banner (1500x500) and 6 to 10 house renders ready in one folder.
+
+**Each profile (about 10 minutes each)**
+1. Sign up, then fill in every field: logo, banner, location and socials. Empty profiles don't get indexed.
+2. Paste the matching write-up from Part 1, add the link, and save.
+3. Copy the public profile URL into the sheet.
+4. A week later, search Google for `site:[profile URL]`. If it shows up, mark it indexed. If not, add more content to the profile.
+
+**Pitches**
+1. Find the author's name on the article, then look for their email on the site's contact or "about" page, or on LinkedIn.
+2. Send the pitch from Part 2 with the blanks filled in. One email per site, no mass sends.
+3. Chase once after 7 days. Then leave it.
+
+**Check progress monthly**
+- Ahrefs, Google Search Console (Links report), and ask ChatGPT and Perplexity "best UK app to get out of debt and buy a house" to see if Vault-It appears.
