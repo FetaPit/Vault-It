@@ -24,4 +24,6 @@ argument-hint: "[next task, optional]"
 
 Facts only, no narration. Leave out anything already in CLAUDE.md. No code.
 
-3. Tell the user in one line: "Saved. Run /clear (same task) or start a new session (new task). The note loads automatically."
+3. If this repo has `docs/agents/NOTION_HQ.md` and the Notion connector is available, update this session's row in the Notion Sessions database (State, Doing = the Next task or open question, Last update now) and the status of the Tasks it touched, following that file. Otherwise skip this step.
+
+4. Tell the user in one line: "Saved. Run /clear (same task) or start a new session (new task). The note loads automatically."

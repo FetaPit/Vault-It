@@ -18,4 +18,6 @@ Each session or scheduled job updates its own entry in `docs/agents/status.json`
 | `branch` | branch or `-` |
 | `updated` | ISO 8601 UTC. A `working` entry older than 6 hours shows as stale (no glow) |
 
+Notion mirror (owner, 31 Dec 2026): the same entry also lives as your row in the Notion Sessions database; update both until the owner retires this file. See `docs/agents/NOTION_HQ.md`.
+
 Set `done` and leave the entry, or delete it when stale. No secrets, no personal data. British English, no em dashes.
