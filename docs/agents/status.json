@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-14T12:30:00Z",
+  "updated": "2026-12-31T16:00:00Z",
   "entries": [
     {
       "id": "session-a",
@@ -139,6 +139,17 @@
       "task": "Plan ready. Must anyone at Vault-It read the sponsored form answers, and is a lost recovery code meaning lost figures acceptable?",
       "branch": "claude/e2e-encryption-plan",
       "updated": "2026-12-31T13:54:55Z"
+    },
+    {
+      "id": "session-notion-hq",
+      "kind": "session",
+      "name": "Notion HQ setup",
+      "floor": "ops",
+      "agent": "david",
+      "state": "working",
+      "task": "Step 1 done: Agents, Tasks, Sessions in Notion; now designing the full Notion build with Google Tasks and Calendar",
+      "branch": "claude/magical-dijkstra-41yy4d",
+      "updated": "2026-12-31T16:00:00Z"
     }
   ]
 }
