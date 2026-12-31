@@ -18,7 +18,7 @@ ok(g.includes('<link rel="canonical" href="https://vault-it.co/' + SLUG + '">'),
 const text = g.replace(/<(script|style).*?<\/\1>/gs, ' ').replace(/<head>.*?<\/head>/s, ' ').replace(/<header.*?<\/header>/s, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 ok(text.split(' ').slice(0, 100).join(' ').includes('Yes, you can budget in the UK without linking your bank'), 'the answer is in the first 100 words');
 ok(text.includes('Not regulated by the FCA. Not financial advice.'), 'FCA line');
-ok(text.includes('£3.99 a month if you subscribe before 22 February 2027') && /payment card/.test(text) && /Sponsored membership/.test(text), 'trial terms and sponsored route');
+ok(text.includes('£3.99 a month if you subscribe before 22 February 2027') && /payment card/.test(text) && g.includes('href="../apply"'), 'trial terms and sponsored route');
 ok(!/—/.test(g) && !/\bsecure\b|PT Live/i.test(text), 'house copy rules');
 fs.rmSync(OUT, { recursive: true, force: true });
 console.log(bad ? 'FAILURES ' + bad : 'ok'); process.exit(bad ? 1 : 0);

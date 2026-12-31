@@ -328,3 +328,11 @@ The web page buys by product id only (Digital Goods API and Bubblewrap: no docum
 6. Release the app change that calls `play-verify` and reads `vi_access` (later steps).
 
 Tests: `tests/test_play_state.js` (mapper), `tests/test_play_server.js` (the three functions), `tests/test_entitlements_sql.js` (database, real Postgres).
+
+## sponsor-apply
+
+The application form at `vault-it.co/apply` (migration `023_sponsor_applications.sql` must be applied first). Stores answers only the server can read, deleted after 12 months. Sends no e-mail.
+
+Deploy: `supabase functions deploy sponsor-apply --no-verify-jwt`. Uses `TURNSTILE_SECRET` and `PIN_PEPPER` if set.
+
+Before release: enable the `pg_cron` extension, apply migration 023, then check the sweep exists (`select jobname from cron.job where jobname = 'sponsor-applications-sweep';`). The page says answers are kept for up to 12 months, which is only true with that job.
