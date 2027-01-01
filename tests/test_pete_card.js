@@ -102,7 +102,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   ok(wa && wa.href === 'https://wa.me/' + wa.tel && wa.tel === '447470074133' && /WhatsApp/.test(wa.text) && wa.icon && !wa.main, 'a WhatsApp button opens a chat with the card\'s mobile: ' + JSON.stringify(wa));
   const links = await p.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')).filter((h) => !/^(https?:|mailto:|tel:|#)/.test(h)));
   const paths = links.map((h) => new URL(h, 'https://vault-it.co/pete').pathname);
-  ok(['/pitch-Eligent', '/sign-up', '/'].every((x) => paths.includes(x)), 'links to the pitch deck, the beta sign-up and vault-it.co: ' + JSON.stringify(paths));
+  ok(['/sign-up', '/'].every((x) => paths.includes(x)) && !paths.some((x) => /pitch/i.test(x)), 'links to the beta sign-up and vault-it.co, and to no pitch deck (owner, 1 Jan 2027): ' + JSON.stringify(paths));
   ok([...p.hosts].every((h) => /^fonts\.(googleapis|gstatic)\.com$/.test(h)), 'no outside hosts besides Google Fonts: ' + [...p.hosts]);
   ok(p.errs.length === 0, 'no page errors: ' + p.errs.join(' | '));
 
@@ -123,7 +123,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   ok(own.length >= 8 && prev.every((x) => x.ok), 'every file the card uses also loads on a preview build: ' + JSON.stringify(prev.filter((x) => !x.ok)));
   // owner, 8 Nov: "join the beta sends to 404", "And so does the pitch deck" (on the preview)
   const prevLinks = links.map((u) => { const x = new URL(u, 'https://card-x-vault-it.ptlived.workers.dev/landing/pete'); const r = route(x.hostname, x.pathname); return { u, ok: r.site === 'landing' && !!r.file && fs.existsSync(path.join(DIST, r.file)) }; });
-  ok(links.length >= 4 && prevLinks.every((x) => x.ok), 'every link on the card (beta, pitch deck, vault-it.co) opens on a preview build too: ' + JSON.stringify(prevLinks.filter((x) => !x.ok)));
+  ok(links.length >= 3 && prevLinks.every((x) => x.ok), 'every link on the card (beta, vault-it.co) opens on a preview build too: ' + JSON.stringify(prevLinks.filter((x) => !x.ok)));
   const sw = fs.readFileSync(path.join(DIST, 'landing', 'pete-sw.js'), 'utf8');
   ok([...sw.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)].every((m) => /^fonts\.(googleapis|gstatic)\.com$/.test(m[1])) && !/\bpostMessage|sendBeacon|XMLHttpRequest/.test(sw), 'the offline helper only keeps the card and its fonts, and sends nothing anywhere');
   const swr = await wk.fetch(new Request('https://vault-it.co/pete-sw.js'), { ASSETS: fakeAssets });

@@ -2,10 +2,10 @@
 // The card registers it only when opened from the home screen, so people who just scan the card get nothing stored.
 // It keeps the card, its pictures, the contact file and its fonts on the phone so the card opens with no signal.
 // The house film is left to the network (videos ask for byte ranges); offline the still picture shows instead. Nothing is sent anywhere.
-const CACHE = 'pete-card-v1';
+const CACHE = 'pete-card-v2';
 // '/' on vault-it.co, '/landing/' on preview builds: the folder this helper is served from
 const BASE = new URL('./', self.location).pathname;
-const SHELL = ['pete', 'pete/house-corner.jpg', 'pete/ptlive.png', 'pete/pete-thickett-vault-it.vcf', 'pete/manifest.webmanifest', 'pete/icon-192.png', 'pete/icon-512.png', 'pitch/logo-mid.png'].map((p) => BASE + p);
+const SHELL = ['pete', 'pete/house-corner.jpg', 'pete/ptlive.png', 'pete/pete-thickett-vault-it.vcf', 'pete/manifest.webmanifest', 'pete/icon-192.png', 'pete/icon-512.png'].map((p) => BASE + p);
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com$/;
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
