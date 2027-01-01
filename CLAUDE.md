@@ -61,6 +61,16 @@ A new brand is being applied. Design files are in `brand/`. Open `brand/vault-it
 - Tagline: **Get out of the red and into your home.** Name is written **Vault-It** with a hyphen (owner, 30 Oct 2026: easy to type, matches vault-it.co). In the logo wordmark the hyphen is drawn as the brand brick.
 - One phase per session. Read only that phase's part of `brand/vault-it-brand-handover.md` (list its sections with `grep -n '^#' brand/vault-it-brand-handover.md`). Never Read `brand/vault-it-brand-book.html` (227 KB) whole: grep it.
 
+## Content goes where it belongs (owner, 1 Jan 2027: "ensure the content revisions aren't misapplied into any format going forward")
+
+Applies to every format: one-pagers, decks, documents, emails, web pages and app screens.
+
+1. **Place by meaning, never by space.** Each section has one job. New content goes in the section that does that job, or in a section of its own. Never drop it somewhere to fill a gap.
+2. **Keep the reading order.** Name the order before editing (for an investor page: problem, product, market, who pays, traction, milestones, ask) and put the new item in its place.
+3. **Fix gaps with layout.** Resize, reflow or rebalance. Do not move unrelated content in.
+4. **Check the rendered output before sending**, in every format exported: right section, order intact, nothing overlapping or clipped, page count as intended, and each changed figure or fact updated everywhere it appears.
+5. **Say what moved or was cut.** Name anything shortened or removed to make it fit. If the place asked for would break the order, say so in one line and propose the right one.
+
 ## Token budget
 - `index.html` is 25k lines; `Vault-It_v0.3_Alpha.html` is a legacy build (ignore unless asked). Never Read either without `offset`/`limit`. A line-numbered map is added at session start (`.claude/hooks/map.sh`); otherwise Grep first.
 - `index.html` between `<<HB3D_ENGINE` and `HB3D_ENGINE>>` is generated: edit `src/hb3d/*`, then `node tools/build_hb3d.js`.
