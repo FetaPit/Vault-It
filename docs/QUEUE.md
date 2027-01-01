@@ -29,7 +29,7 @@ The single list of instructed work. Every session reads it at start and before e
 - [ ] (owner, Funding) Book the Business Lincolnshire Growth Hub and ask about a Lincoln City FC Innovation Lab intake (owner, 28 Dec 2026).
 - [ ] (cloud, Admin) Gmail drafts, none sent: enquiries to an accountant, a SEIS adviser and a trade mark attorney (owner, 28 Dec 2026, from the progress list). The owner gives the yes before anything sends.
 - [ ] (cloud, Partners) Gmail drafts, none sent: intro emails to Lincolnshire Credit Union and Longhurst Group about a sponsored-membership pilot (owner, 28 Dec 2026). No prices quoted; owner's yes before anything sends.
-- [ ] (owner, Marketing) Create the Vault-It LinkedIn company page and set up Google Search Console for vault-it.co and app.vault-it.co (owner, 28 Dec 2026). Copy was given in chat 28 Dec.
+- [ ] (owner, Marketing) Create the Vault-It LinkedIn company page and set up Google Search Console for vault-it.co and app.vault-it.co (owner, 28 Dec 2026). Copy was given in chat 28 Dec. 1 Jan 2027: emails show https://www.vault-it.co/ verified in Search Console and Bing. Still to do: add the vault-it.co domain property (www redirects, so that property will show little) and submit the sitemap.
 - [ ] (owner, Security) Connect Aikido to the repo and work through the fix list (owner, 28 Dec 2026). About 30 minutes to connect; no certification claims.
 - [ ] (owner, Admin) Kevin Goodall mutual NDA: PandaDoc says unsigned after a week; decide whether to send one reminder (owner, 28 Dec 2026).
 - [ ] (owner, Funding) Reply to Russell Copley at Greenborough about meeting in the New Year (owner, 28 Dec 2026). Gmail draft waiting offering Tue 5 or Fri 8 Jan mornings; check the dates against the pete@ptlive.design calendar first.
