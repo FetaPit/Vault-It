@@ -80,6 +80,16 @@ A new brand is being applied. Design files are in `brand/`. Open `brand/vault-it
 - Tagline: **Get out of the red and into your home.** From 4 Nov 2026 (owner) every new comm and the pitch deck draw **red** with a thin neon red stroke and **home** with a thin gold gradient neon stroke: `brand/vault-it-tagline-neon.css`. Name is written **Vault-It** with a hyphen (owner, 30 Oct 2026: easy to type, matches vault-it.co). In the logo wordmark the hyphen is drawn as the brand brick. **Owner, 7 Nov 2026:** in every wordmark and logo lockup, **-It** is teal and **Vault** takes the text colour (decks, comms, emails, signatures, new assets); and the pitch deck draws the tagline with fills instead of the neon stroke: **red** dark red (`#C8202A`), **your** teal, **home** gold. Other comms keep the neon stroke until the owner says otherwise.
 - One phase per session. Read only that phase's part of `brand/vault-it-brand-handover.md` (list its sections with `grep -n '^#' brand/vault-it-brand-handover.md`). Never Read `brand/vault-it-brand-book.html` (227 KB) whole: grep it.
 
+## Content goes where it belongs (owner, 1 Jan 2027: "ensure the content revisions aren't misapplied into any format going forward")
+
+Applies to every format: one-pagers, decks, documents, emails, web pages and app screens.
+
+1. **Place by meaning, never by space.** Each section has one job. New content goes in the section that does that job, or in a section of its own. Never drop it somewhere to fill a gap.
+2. **Keep the reading order.** Name the order before editing (for an investor page: problem, product, market, who pays, traction, milestones, ask) and put the new item in its place.
+3. **Fix gaps with layout.** Resize, reflow or rebalance. Do not move unrelated content in.
+4. **Check the rendered output before sending**, in every format exported: right section, order intact, nothing overlapping or clipped, page count as intended, and each changed figure or fact updated everywhere it appears.
+5. **Say what moved or was cut.** Name anything shortened or removed to make it fit. If the place asked for would break the order, say so in one line and propose the right one.
+
 ## Token budget (full playbook: `docs/CLAUDE_EFFICIENCY.md`; never trade a test, screenshot or rule for tokens)
 - One queue item per fresh session, started from its brief; `/handoff` when it is done. Independent items can run as parallel sessions on their own branches, merged one at a time.
 - Cloud sessions keep the model they were created with (`opusplan` is CLI only): Sonnet for building, Opus for planning, 3D engine, money logic and hard bugs. Never switch model mid-session.
