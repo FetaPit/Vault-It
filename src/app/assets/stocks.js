@@ -783,7 +783,7 @@ async function _stkRefreshRun(silent){
       var q=res.quotes[h.sym];if(!q)return;
       var gbp=stkToGBP(q.price,q.currency);
       if(gbp==null)return;
-      h.price=gbp;h.px=q.price;h.ccy=q.currency;h.change=+q.changePct||0;h.updated=Date.now();
+      h.price=gbp;h.px=+q.price;h.ccy=q.currency;h.change=+q.changePct||0;h.updated=Date.now();
       if(q.name&&(!h.name||h.name===h.sym))h.name=q.name;
       n++;
     });
@@ -997,6 +997,8 @@ function stkShotDownscale(file){
   });
 }
 function stkShotNorm(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/(inc|corp|corporation|plc|ltd|group|holdings|co)$/,'');}
+// a figure read from a screenshot is a number or it is not there: a numeric string is converted, anything else is dropped
+function stkNum(v){if(typeof v==='string'&&v.trim())v=Number(v);return typeof v==='number'&&isFinite(v)?v:null;}
 async function stkShotPicked(inp){if(viBlockEdit())return;
   var files=Array.prototype.slice.call(inp.files||[],0,4);inp.value='';
   if(!files.length)return;
@@ -1018,6 +1020,7 @@ async function stkShotPicked(inp){if(viBlockEdit())return;
     // merge duplicates (overlapping scrolled screenshots): keep the row that has a value
     var seen={},rows=[];
     d.holdings.forEach(function(h){
+      h.value=stkNum(h.value);h.shares=stkNum(h.shares);h.pl=stkNum(h.pl);
       var k=stkShotNorm(h.name);if(!k)return;
       if(seen[k]!==undefined){var o=rows[seen[k]];if(!(o.value>0)&&h.value>0)rows[seen[k]]=h;return;}
       seen[k]=rows.length;rows.push(h);
