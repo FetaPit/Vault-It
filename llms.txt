@@ -1,0 +1,14 @@
+# Vault-It
+
+> Vault-It is a UK personal finance app that helps people get out of debt and save towards owning their home outright. It splits the journey into six stages, from Stage 0 (debt bigger than income) to Stage 6 (owning your home with no mortgage), and shows progress as a 3D house that builds as you save.
+
+- Made by Vault-It Ltd, a company registered in England and Wales (company number 17616791), based in Lincoln, UK. Founder: Pete Thickett.
+- Works in the browser on phone, tablet and desktop. Free to start, with a paid Pro plan.
+- Tracks debts, savings, net worth and house deposit progress in one place.
+- Bank connections are optional and read-only, through TrueLayer (FCA-authorised). You can use the app without connecting a bank.
+- Vault-It never holds or moves your money and does not give regulated financial advice.
+
+## Pages
+
+- [Home](https://vault-it.co/): the app
+- [Is Vault-It safe?](https://vault-it.co/safe): how Vault-It handles money, data and regulation
