@@ -24609,7 +24609,7 @@ async function _stkRefreshRun(silent){
       var q=res.quotes[h.sym];if(!q)return;
       var gbp=stkToGBP(q.price,q.currency);
       if(gbp==null)return;
-      h.price=gbp;h.px=q.price;h.ccy=q.currency;h.change=+q.changePct||0;h.updated=Date.now();
+      h.price=gbp;h.px=+q.price;h.ccy=q.currency;h.change=+q.changePct||0;h.updated=Date.now();
       if(q.name&&(!h.name||h.name===h.sym))h.name=q.name;
       n++;
     });
@@ -24823,6 +24823,8 @@ function stkShotDownscale(file){
   });
 }
 function stkShotNorm(n){return String(n||'').toLowerCase().replace(/[^a-z0-9]+/g,'').replace(/(inc|corp|corporation|plc|ltd|group|holdings|co)$/,'');}
+// a figure read from a screenshot is a number or it is not there: a numeric string is converted, anything else is dropped
+function stkNum(v){if(typeof v==='string'&&v.trim())v=Number(v);return typeof v==='number'&&isFinite(v)?v:null;}
 async function stkShotPicked(inp){if(viBlockEdit())return;
   var files=Array.prototype.slice.call(inp.files||[],0,4);inp.value='';
   if(!files.length)return;
@@ -24844,6 +24846,7 @@ async function stkShotPicked(inp){if(viBlockEdit())return;
     // merge duplicates (overlapping scrolled screenshots): keep the row that has a value
     var seen={},rows=[];
     d.holdings.forEach(function(h){
+      h.value=stkNum(h.value);h.shares=stkNum(h.shares);h.pl=stkNum(h.pl);
       var k=stkShotNorm(h.name);if(!k)return;
       if(seen[k]!==undefined){var o=rows[seen[k]];if(!(o.value>0)&&h.value>0)rows[seen[k]]=h;return;}
       seen[k]=rows.length;rows.push(h);
@@ -30207,9 +30210,9 @@ async function testApiKey(type){
       var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:10,messages:[{role:'user',content:'Hi'}]})});
       var d=await r.json();
       if(d.content){if(resultEl)resultEl.innerHTML='<span style="color:var(--gr)"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-check"/></svg> Claude API key valid</span>';}
-      else{if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ '+( d.error&&d.error.message||'Invalid key')+'</span>';}
+      else{if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ '+cfEsc(d.error&&d.error.message||'Invalid key')+'</span>';}
     }
-  }catch(e){if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ Error: '+e.message+'</span>';}
+  }catch(e){if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ Error: '+cfEsc(e.message)+'</span>';}
 }
 
 // ── YOUR OWN DESIGN: upload a GLB/GLTF, or generate one with Meshy AI ─────────
@@ -31422,7 +31425,7 @@ function renderIncomeStreams(){
       return '<label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;cursor:pointer;font-size:max(.58rem,var(--vi-fs-2));color:var(--t2)">'
         +'<input type="checkbox" '+(st.done?'checked':'')
         +' onchange="toggleStreamStep('+s.id+','+si+',this.checked)" style="margin-top:2px;flex-shrink:0">'
-        +'<span style="'+(st.done?'text-decoration:line-through;color:var(--t3)':'')+'">'+st.text+'</span></label>';
+        +'<span style="'+(st.done?'text-decoration:line-through;color:var(--t3)':'')+'">'+cfEsc(st.text)+'</span></label>';
     }).join(''):'<div style="font-size:max(.56rem,var(--vi-fs-2));color:var(--t3);padding:6px 0">No plan yet. Click "Generate Plan" to get a step-by-step guide from Claude AI.</div>';
     var doneSteps=s.steps.filter(function(st){return st.done;}).length;
     var pct=s.steps.length?Math.round(doneSteps/s.steps.length*100):0;
@@ -31717,7 +31720,7 @@ async function generateStreamSteps(streamId){
     }
   }catch(e){
     showToast('Claude API error: '+e.message);
-    if(stepsEl)stepsEl.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--re)">Error: '+e.message+'</div>';
+    if(stepsEl)stepsEl.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--re)">Error: '+cfEsc(e.message)+'</div>';
   }
 }
 

@@ -41,6 +41,7 @@ bash scripts/run-tests.sh all
 npm i playwright esbuild @electric-sql/pglite     # + a Chromium (npx playwright install chromium)
 node tests/crawl.js real 1280      # clicks every tab / sub-tab / button, reports JS errors (modes: real | new | demo, widths 390 | 820 | 1280)
 node tests/xss.js; node tests/xss.js attr; node tests/xss2.js   # user text can never inject script
+node tests/xss_ai.js   # model and edge-function replies (mocked) show as text; numbers sent as strings are stored as numbers
 node tests/test_safe.js            # sync: local-vs-cloud merge, blank-never-wins, sample data, retries, direct REST fallback
 node tests/test_sync.js            # every data key syncs; new device restores everything
 node tests/test_syncnow.js         # sync status, "Upload everything", not-backed-up banner

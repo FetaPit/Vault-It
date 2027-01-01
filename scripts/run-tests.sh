@@ -39,7 +39,7 @@ if [ -z "${VI_INDEX:-}" ]; then node "$ROOT/tools/build_app.js" --check || exit 
 if [ -z "${NODE_PATH:-}" ] && [ -d /usr/local/lib/node_modules_global/playwright ]; then export NODE_PATH=/usr/local/lib/node_modules_global; fi
 
 mkdir -p "$ROOT/shots/hb3d"   # screenshots are build output (not committed)
-all_tests() { ls tests/test_*.js tests/test_*.mjs tests/crawl.js tests/xss.js tests/xss_attr.js tests/xss2.js 2>/dev/null; }
+all_tests() { ls tests/test_*.js tests/test_*.mjs tests/crawl.js tests/xss.js tests/xss_attr.js tests/xss2.js tests/xss_ai.js 2>/dev/null; }
 is_browser() { grep -qE "require\(['\"]playwright['\"]\)|from ['\"]playwright['\"]|require\(['\"]\./xss(\.js)?['\"]\)" "$1"; }   # xss_attr.js runs the browser check in xss.js
 
 pick() {   # $1 = server|browser|all
