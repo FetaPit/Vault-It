@@ -69,7 +69,7 @@ function hbuUpdate(){
   var bud=hbBudget(),ub=Math.round(bud.unassigned),sv=Math.round(bud.saving);
   var bb=document.getElementById('hbu-budbtns');
   if(bb)bb.innerHTML=(ub>0?'<button type="button" class="stk-btn" onclick="hbuBudgetUse('+ub+')">Use my unassigned '+hbMoney(ub)+'/mo</button> ':'')+(ub+sv>0&&sv>0?'<button type="button" class="stk-btn" onclick="hbuBudgetUse('+(ub+sv)+')">Use unassigned + savings '+hbMoney(ub+sv)+'/mo</button>':'');
-  var when=function(w){if(!w.ready)return 'not within the mortgage term';if(w.ready.months===0)return 'now';var d=new Date();d.setMonth(d.getMonth()+w.ready.months);return hbYM(w.ready.months)+' · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});};
+  var when=function(w){if(!w.ready)return 'not within the mortgage term';if(w.ready.months===0)return 'now';var d=viAddMonths(new Date(),w.ready.months);return hbYM(w.ready.months)+' · '+d.toLocaleDateString('en-GB',{month:'short',year:'numeric'});};
   var h='';
   h+='<div class="hbc-cards">'
     +hbuCard('Funds towards the move',hbMoney(now.funds),u.mode==='sell'?'net equity '+hbMoney(now.netEquity)+' + cash '+hbMoney(u.cashExtra):'cash only (home kept)')

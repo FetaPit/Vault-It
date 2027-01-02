@@ -1,0 +1,5 @@
+# GitHub Pages (the older address) publishes this branch through Jekyll: leave the investor decks and the internal notes out of it.
+# The sources stay in the repository. Cloudflare does not read this file (tools/build_site.js lists what it publishes).
+exclude:
+  - site/pitch-eligent
+  - docs

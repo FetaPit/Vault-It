@@ -52,7 +52,7 @@ function renderIncomeStreams(){
       return '<label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;cursor:pointer;font-size:max(.58rem,var(--vi-fs-2));color:var(--t2)">'
         +'<input type="checkbox" '+(st.done?'checked':'')
         +' onchange="toggleStreamStep('+s.id+','+si+',this.checked)" style="margin-top:2px;flex-shrink:0">'
-        +'<span style="'+(st.done?'text-decoration:line-through;color:var(--t3)':'')+'">'+st.text+'</span></label>';
+        +'<span style="'+(st.done?'text-decoration:line-through;color:var(--t3)':'')+'">'+cfEsc(st.text)+'</span></label>';
     }).join(''):'<div style="font-size:max(.56rem,var(--vi-fs-2));color:var(--t3);padding:6px 0">No plan yet. Click "Generate Plan" to get a step-by-step guide from Claude AI.</div>';
     var doneSteps=s.steps.filter(function(st){return st.done;}).length;
     var pct=s.steps.length?Math.round(doneSteps/s.steps.length*100):0;
@@ -347,7 +347,7 @@ async function generateStreamSteps(streamId){
     }
   }catch(e){
     showToast('Claude API error: '+e.message);
-    if(stepsEl)stepsEl.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--re)">Error: '+e.message+'</div>';
+    if(stepsEl)stepsEl.innerHTML='<div style="font-size:max(.58rem,var(--vi-fs-2));color:var(--re)">Error: '+cfEsc(e.message)+'</div>';
   }
 }
 

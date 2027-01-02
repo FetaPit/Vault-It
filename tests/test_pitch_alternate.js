@@ -10,9 +10,10 @@ const SRC = path.join(ROOT, 'site/pitch-eligent/alternate.html');
 const IDS = ['cover', 'intro', 'problem', 'solution', 'product', 'team', 'vision', 'market', 'model', 'start', 'traction', 'competition', 'advantage', 'timeline', 'buys', 'ask', 'close'];
 (async () => {
   cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  require('../tools/pitch_files').addDecks(DIST);   // not published since 1 Jan 2027 (test_site checks); added here so the deck itself stays tested
   const L = (f) => path.join(DIST, 'landing', f);
   ok(fs.existsSync(L('pitch-Alternate.html')) && fs.existsSync(L('pitch-alternate.html')), 'the build publishes pitch-Alternate.html and its lower-case alias');
-  ok(fs.existsSync(L('pitch/Vault-It-alternate-deck-Dec-2026.pdf')), 'the PDF copy is published');
+  ok(fs.existsSync(L('pitch/Vault-It-alternate-deck-Dec-2026.pdf')), 'the PDF copy is there');
   const html = fs.readFileSync(SRC, 'utf8');
   ok(/<title>Vault-It Alternate deck<\/title>/.test(html), 'the deck is named Vault-It Alternate deck');
   ok(!/—/.test(html), 'no em dashes');

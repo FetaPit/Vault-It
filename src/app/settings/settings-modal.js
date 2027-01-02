@@ -73,8 +73,8 @@ async function testApiKey(type){
       var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':key,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:10,messages:[{role:'user',content:'Hi'}]})});
       var d=await r.json();
       if(d.content){if(resultEl)resultEl.innerHTML='<span style="color:var(--gr)"><svg class="vi-ic g" aria-hidden="true"><use href="#vi-check"/></svg> Claude API key valid</span>';}
-      else{if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ '+( d.error&&d.error.message||'Invalid key')+'</span>';}
+      else{if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ '+cfEsc(d.error&&d.error.message||'Invalid key')+'</span>';}
     }
-  }catch(e){if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ Error: '+e.message+'</span>';}
+  }catch(e){if(resultEl)resultEl.innerHTML='<span style="color:var(--re)">✗ Error: '+cfEsc(e.message)+'</span>';}
 }
 

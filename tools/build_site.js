@@ -21,22 +21,17 @@ const SITE = {
             ['site/sign-up/thanks.html', 'sign-up/thanks.html'],
             // trust page (DRAFT copy, docs/plans/TRUST_PAGE_V1_COPY.md), the plain page for AI crawlers, and the self-hosted Chakra Petch (OFL) the pages use
             ['site/llms.txt', 'llms.txt'],
+            // guides that answer the questions people ask search engines and AI assistants
+            ['site/guides/budgeting-without-connecting-your-bank.html', 'guides/budgeting-without-connecting-your-bank.html'],
             ['brand/fonts/chakra-petch/chakra-petch-300.woff2', 'fonts/chakra-petch-300.woff2'], ['brand/fonts/chakra-petch/chakra-petch-400.woff2', 'fonts/chakra-petch-400.woff2'],
             ['brand/fonts/chakra-petch/chakra-petch-700.woff2', 'fonts/chakra-petch-700.woff2'], ['brand/fonts/chakra-petch/chakra-petch-figures-700.woff2', 'fonts/chakra-petch-figures-700.woff2'], ['site/sign-up/confirm.html', 'sign-up/confirm.html'],
             ['site/sign-up/unsubscribe.html', 'sign-up/unsubscribe.html'], ['site/sign-up/style.css', 'sign-up/style.css'],
-            // investor pitch for the Eligent Club event: vault-it.co/pitch-Eligent (and a lower-case alias)
-            ['site/pitch-eligent/index.html', 'pitch-Eligent.html'], ['site/pitch-eligent/index.html', 'pitch-eligent.html'], ['site/pitch-eligent/presenter.html', 'pitch-Eligent-presenter.html'], ['site/pitch-eligent/presenter.html', 'pitch-eligent-presenter.html'],
+            // No investor deck is published (owner: Matt's on 21 and 22 Dec 2026, the rest on 1 Jan 2027, old ask and old prices).
+            // Sources stay in site/pitch-eligent; tools/pitch_files.js lists them for the deck tests and PDF tools.
+            // Seven /pitch/ files stay: the unreleased private deck (branch claude/deck-private) loads them. No pages, no PDFs.
             ['site/pitch-eligent/pitch/house-build.mp4', 'pitch/house-build.mp4'], ['site/pitch-eligent/pitch/house-still.jpg', 'pitch/house-still.jpg'],
             ['site/pitch-eligent/pitch/nw3d-live.js', 'pitch/nw3d-live.js'], ['site/pitch-eligent/pitch/live-nw.jpg', 'pitch/live-nw.jpg'], ['site/pitch-eligent/pitch/live-trk.jpg', 'pitch/live-trk.jpg'],
-            ['site/pitch-eligent/pitch/logo-full.png', 'pitch/logo-full.png'], ['site/pitch-eligent/pitch/logo-mid.png', 'pitch/logo-mid.png'], ['site/pitch-eligent/pitch/founder.jpg', 'pitch/founder.jpg'],
-            // the short follow-up deck answering an investor's four questions (owner, 8 Nov 2026): vault-it.co/pitch-Eligent-answers (and a lower-case alias)
-            ['site/pitch-eligent/answers.html', 'pitch-Eligent-answers.html'], ['site/pitch-eligent/answers.html', 'pitch-eligent-answers.html'],
-            // vault-it.co/pitch-Matt and its PDF copy taken down (owner, 21 Dec 2026: "Remove matt blacks pitch deck live link"); the source stays in site/pitch-eligent/matt.html, not published
-            // vault-it.co/pitch-Matt-v5, its visuals, logo and PDF taken down (owner, 22 Dec 2026: "Take down pitch-Matt-v5 too"); sources stay in site/pitch-eligent, not published
-            // the Vault-It Alternate deck: the pre-seed story in sixteen short slides, with a PDF copy (owner, 2 Dec 2026): vault-it.co/pitch-Alternate (and a lower-case alias)
-            ['site/pitch-eligent/alternate.html', 'pitch-Alternate.html'], ['site/pitch-eligent/alternate.html', 'pitch-alternate.html'], ['site/pitch-eligent/pitch/Vault-It-alternate-deck-Dec-2026.pdf', 'pitch/Vault-It-alternate-deck-Dec-2026.pdf'],
-            ['site/pitch-eligent/pitch/fonts/chakra-petch-400.woff2', 'pitch/fonts/chakra-petch-400.woff2'], ['site/pitch-eligent/pitch/fonts/chakra-petch-700.woff2', 'pitch/fonts/chakra-petch-700.woff2'], ['site/pitch-eligent/pitch/fonts/chakra-petch-figures-700.woff2', 'pitch/fonts/chakra-petch-figures-700.woff2'],
-            ['site/pitch-eligent/pitch/house-poster.jpg', 'pitch/house-poster.jpg'], ['site/pitch-eligent/pitch/clip-app.mp4', 'pitch/clip-app.mp4'], ['site/pitch-eligent/pitch/clip-app.jpg', 'pitch/clip-app.jpg'], ['site/pitch-eligent/pitch/sam-persona.svg', 'pitch/sam-persona.svg'],
+            ['site/pitch-eligent/pitch/logo-full.png', 'pitch/logo-full.png'], ['site/pitch-eligent/pitch/logo-mid.png', 'pitch/logo-mid.png'],
             // digital business card behind the printed card's QR code and NFC chip: vault-it.co/pete
             ['site/pete/index.html', 'pete.html'], ['site/pete/ptlive.png', 'pete/ptlive.png'], ['site/pete/house-corner.mp4', 'pete/house-corner.mp4'], ['site/pete/house-corner.jpg', 'pete/house-corner.jpg'], ['site/pete/pete-thickett-vault-it.vcf', 'pete/pete-thickett-vault-it.vcf'],
             // the card as a home-screen app: manifest, icons and the offline helper (served at /pete-sw.js so it can look after /pete)
@@ -47,8 +42,8 @@ const MODELS = ['catalog.json', 'CREDITS.md'];
 const ROBOTS = { app: 'User-agent: *\nDisallow: /\n',
   // AI crawlers named so a later blanket rule cannot shut them out by accident (docs/SEO_GEO_STRATEGY.md, section 3)
   landing: 'User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: https://vault-it.co/sitemap.xml\n' };
-// the public pages worth indexing on vault-it.co (the pitch decks, the card and the sign-up follow-on pages are left out)
-const SITEMAP = ['/', '/privacy', '/terms', '/delete-account']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
+// the public pages worth indexing on vault-it.co (the card and the sign-up follow-on pages are left out)
+const SITEMAP = ['/', '/privacy', '/terms', '/delete-account', '/guides/budgeting-without-connecting-your-bank']; // '/trust' joins once the owner approves the DRAFT copy (owner, 1 Dec 2026: hold it back)
 
 function sha() {
   if (process.env.WORKERS_CI_COMMIT_SHA) return process.env.WORKERS_CI_COMMIT_SHA;

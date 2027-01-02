@@ -9,6 +9,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
 
 (async () => {
   cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  require('../tools/pitch_files').addDecks(DIST);   // not published since 1 Jan 2027 (test_site checks); added here so the deck itself stays tested
   const { route } = await import(pathToFileURL(path.join(ROOT, 'worker', 'index.mjs')).href);
   const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.js': 'text/javascript' };
   const srv = http.createServer((req, res) => {

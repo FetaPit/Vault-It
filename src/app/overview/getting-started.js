@@ -41,9 +41,19 @@ function _viKeysBlock() {
   if (mins > spare) return 'Your minimum payments (' + _viPounds(mins) + ') are more than the ' + _viPounds(spare) + ' left over, so there is no date yet. Check your Budget, or get free debt help from the Debt tracker.';
   var em = jrnyEFMonths();
   if (em === null) return 'Nothing is left over after your minimum payments to build the £1,000 starter fund, so there is no date yet.';
-  if (jrnyDebtFreeMonths(em) === null) return 'At these figures your debts would take more than 50 years to clear, so there is no date yet.';
+  if (jrnyDebtFreeMonths(em) === null) return 'At these figures your cards and loans would take more than 50 years to clear, so there is no date yet.';
   if (jrnyDepositMonths() === null) return 'Nothing is left over each month to save, so there is no date yet.';
   return '';
+}
+// the card names only the steps this person has, in the order jrnyKeysDate counts them: the starter fund if it is not held yet, cards and
+// loans if any are owed (not a mortgage or student loan), the deposit if it is not saved yet
+function _viKeysSteps() {
+  var parts = [], saved = jrnyDepositMonths() === 0;
+  if (jrnyEFMonths() > 0) parts.push('a £1,000 starter fund (you have ' + _viPounds(jrnyTotalCash()) + ' in cash)');
+  if ((debtState.debts || []).some(function (d) { return +d.balance > 0 && fireIsConsumerDebt(d); })) parts.push('your cards and loans');
+  if (!saved) parts.push('the deposit');
+  var head = saved ? 'Your deposit is already saved. ' : '';
+  return head + (parts.length ? 'An estimate: ' + parts.join(', then ') + ', plus 3 months to apply and complete.' : 'An estimate: 3 months to apply and complete.');
 }
 function _viKeysHtml(steps) {
   var missing = steps.filter(function (s) { return !s.done; });
@@ -56,11 +66,10 @@ function _viKeysHtml(steps) {
   if (block) return '<p class="vi-keys-msg">' + block + '</p>';
   var types = { terraced: 'terraced house', semi: 'semi-detached house', detached: 'detached house', mansion: 'mansion', flat: 'flat', apartment: 'apartment' };
   var inc = jrnyIncome(), out = jrnyExpenses(), dep = +state.depositPct > 0 ? +state.depositPct : 20;
-  var lisa = jrnyDepositMonths() < Math.ceil(Math.max(0, jrnyDepositTarget() - jrnyHouseSaved()) / (inc - out));   // true only when the sum counted a Lifetime ISA bonus
   return '<p class="vi-keys-lbl">Your keys date</p><p class="vi-keys-date">' + jrnyFmtDate(jrnyKeysDate()) + '</p>'
     + '<p class="vi-keys-msg">From your figures: ' + _viPounds(inc) + ' comes in and ' + _viPounds(out) + ' goes out each month, leaving ' + _viPounds(inc - out) + '. A ' + (types[state.houseType] || 'home') + ' at '
     + _viPounds(jrnyHouseTarget()) + ' with a ' + (Math.round(dep * 10) / 10) + '% deposit (' + _viPounds(jrnyDepositTarget()) + '), ' + _viPounds(jrnyHouseSaved()) + ' saved so far.</p>'
-    + '<p class="vi-keys-msg">An estimate: a £1,000 starter fund first (you have ' + _viPounds(jrnyTotalCash()) + ' in cash), then your debts, then the deposit' + (lisa ? ' with £83 a month of Lifetime ISA bonus' : '') + ', plus 3 months to apply and complete.</p>';
+    + '<p class="vi-keys-msg">' + _viKeysSteps() + '</p>';
 }
 var _viKeysOpen = false;
 function viKeysShow() { _viKeysOpen = true; viStartSet('seen'); }

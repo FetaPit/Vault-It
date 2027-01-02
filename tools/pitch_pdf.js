@@ -7,6 +7,7 @@ const ROOT = process.cwd(), DIST = fs.mkdtempSync(path.join(require('os').tmpdir
 fs.mkdirSync(OUT, { recursive: true });
 (async () => {
   cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  require('./pitch_files').addDecks(DIST);   // the decks are not published (tools/pitch_files.js)
   const { route } = await import(pathToFileURL(path.join(ROOT, 'worker', 'index.mjs')).href);
   const T = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.mp4': 'video/mp4', '.js': 'text/javascript' };
   const srv = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'), m = route('vault-it.co', u.pathname), f = m.file && path.join(DIST, m.file);

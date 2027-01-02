@@ -12,7 +12,7 @@ async function open(b, o) {
   o = o || {};
   const ctx = await b.newContext({ viewport: { width: o.w || 390, height: 844 }, reducedMotion: 'reduce' });
   await routeThree(ctx); await ctx.route(/open\.er-api\.com|challenges\.cloudflare\.com|supabase\.co|google\.com\/s2/, r => r.abort());
-  const p = await ctx.newPage(); await p.clock.setFixedTime(new Date('2027-01-15T12:00:00')); p.on('pageerror', e => errs.push(e.message));
+  const p = await ctx.newPage(); await p.clock.setFixedTime(new Date(o.now || '2027-01-15T12:00:00')); p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript((d) => {
     if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear();
     localStorage.setItem('vi_declined_demo', 'true');
@@ -96,7 +96,7 @@ const noDebt = Object.assign({ manual: { noDebt: true } }, budget);
   ok(DATE.test(s.out) && /£200,000/.test(s.out), '7b once the price is set there is a date (' + s.out.slice(0, 80) + ')');
   // 7c a choice goes with the house: a financial reset clears it, and a value typed at sign-up does not outlive the house figures
   p = await open(b, { data: { ht3: { saved: 0, target: 200000, houseType: 'terraced', depositPct: 20, deposits: [], homeChosen: true } } }); p.on('dialog', d => d.accept());
-  await p.evaluate(() => resetVaultData()); await p.waitForTimeout(3500);
+  await Promise.all([p.waitForEvent('load', { timeout: 20000 }), p.evaluate(() => resetVaultData())]); await p.waitForTimeout(1500);
   ok(await p.evaluate(() => !state.homeChosen), '7c Reset financial data clears the home choice');
   p = await open(b, { data: { pos_ov1: noDebt, vi_user: { name: 'T', email: 't@t.com', goal: '2', house: 240000 } } });
   await p.click('#vi-keys-btn'); s = await read(p);
@@ -112,6 +112,28 @@ const noDebt = Object.assign({ manual: { noDebt: true } }, budget);
   await p.evaluate(() => { showTab('house'); document.getElementById('habit-mode-btn').click(); save(); showTab('overview'); }); await p.waitForTimeout(500);
   await p.click('#vi-keys-btn'); s = await read(p);
   ok(await p.evaluate(() => !!localStorage.getItem('ht3')) && !DATE.test(s.out), '7d a later save of the untouched house is not a choice (' + s.out + ')');
+  // 7e the card names only the steps that apply (coordinator, 2 Jan 2027), and matches the sum: cards and loans only, no Lifetime ISA bonus
+  const est = async (data, now) => { const q = await open(b, { data, now }); await q.click('#vi-keys-btn'); return { p: q, s: await read(q) }; };
+  const cash = (n, type) => ({ metals: { gold: 0, silver: 0, platinum: 0, palladium: 0 }, cashAccounts: [{ id: 1, name: 'Savings', type: type || 'Savings', balance: n, rate: 0 }], otherAssets: [], liabilities: [] });
+  const owe = (type) => ({ debts: [{ id: 1900000000000, name: 'Debt', balance: 900, original: 900, rate: 5, min: 30, type }] });
+  const mapped = Object.assign({ manual: { debtsMapped: true } }, budget);
+  let r = await est({ pos_ov1: noDebt, ht3: home });
+  ok(/starter fund/.test(r.s.out) && !/debts|cards and loans/.test(r.s.out), '7e no debts: no debt step (' + r.s.out.slice(-120) + ')');
+  r = await est({ pos_ov1: mapped, ht3: home, pos_debt1: owe('credit') });
+  ok(/then your cards and loans, then the deposit/.test(r.s.out), '7e a card: cards and loans, then the deposit (' + r.s.out.slice(-130) + ')');
+  r = await est({ pos_ov1: mapped, ht3: home, pos_debt1: owe('student'), pos_al1: cash(1500) });
+  ok(!/starter fund|cards and loans|your debts/.test(r.s.out) && /An estimate: the deposit, plus 3 months/.test(r.s.out), '7e student loan only with the starter fund held: the deposit alone (' + r.s.out.slice(-120) + ')');
+  r = await est({ pos_ov1: noDebt, ht3: home, pos_al1: cash(4000, 'LISA') });
+  ok(!/Lifetime ISA|£83/.test(r.s.out), '7e a Lifetime ISA adds no estimated bonus (' + r.s.out.slice(-120) + ')');
+  r = await est({ pos_ov1: noDebt, ht3: Object.assign({}, home, { saved: 48000 }), pos_al1: cash(1500) });
+  ok(/Your deposit is already saved/.test(r.s.out) && !/then the deposit|starter fund/.test(r.s.out), '7e deposit already saved says so (' + r.s.out.slice(-110) + ')');
+  // 7f the 29th to 31st: the month is 101 on from today's month, never one later
+  for (const now of ['2027-01-31T12:00:00', '2026-12-31T12:00:00', '2027-08-31T12:00:00', '2027-03-29T12:00:00']) {
+    r = await est({ pos_ov1: noDebt, ht3: home }, now);
+    const d = new Date(now); d.setDate(1); d.setMonth(d.getMonth() + 101);
+    const want = d.toLocaleDateString('en-US', { month: 'short' }) + ' ' + d.getFullYear();
+    ok(r.s.out.indexOf(want) >= 0, '7f on ' + now.slice(0, 10) + ' the date is ' + want + ' (' + r.s.out.slice(0, 40) + ')');
+  }
   // 8 hiding the list changes no figures, keeps the keys button, and Settings brings it back
   p = await open(b, { data: { pos_ov1: budget, ht3: home } });
   const snap = () => p.evaluate(() => ['pos_ov1', 'pos_debt1', 'ht3', 'pos_journey', 'pos_al1'].map(k => localStorage.getItem(k)).join('|'));

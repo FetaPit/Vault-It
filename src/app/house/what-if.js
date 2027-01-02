@@ -6,7 +6,7 @@
 //  visible on What if. Owner, 6 Dec 2026: build on a branch for v0.98 (Pioneer and Lifetime; a Vaulter sees "Part of Pioneer.").
 // Pure calculation: no DOM, no saved data. The extra amount is never stored; nothing here changes deposits, prices, house types or levels.
 //
-// wifSimulate(gap, monthly, debts, extra, mode) -> {depMonths, debtMonths, interest, stuck, order}
+// wifSimulate(gap, monthly, debts, extra, mode, method) -> {depMonths, debtMonths, interest, stuck, order}
 //  gap      £ still needed for the deposit (depositTarget() - state.saved). <= 0.005 means done: depMonths 0. Not a number: depMonths null.
 //  monthly  the House plan's monthly saving (state.monthly). Not a number or negative counts as 0. So does extra.
 //  debts    the app's debt objects {id,name,balance,rate (APR %),minPay or min}; minimum = minPay, else min, else 0; balance <= 0 skipped.
@@ -31,14 +31,14 @@
 //  Save harder: deposit month 10 (£600 a month). Clear debt faster: £150 a month clears the card in month 8 (interest £84.21), then
 //  £650 a month to the deposit: month 11.
 var WIF_CAP = 600, WIF_EPS = 0.005;
-function wifSimulate(gap, monthly, debts, extra, mode) {
+function wifSimulate(gap, monthly, debts, extra, mode, method) {
   gap = parseFloat(gap);
   var m = parseFloat(monthly); m = isFinite(m) && m > 0 ? m : 0;
   var x = parseFloat(extra); x = isFinite(x) && x > 0 ? x : 0;
   if (mode !== 'debt' && mode !== 'save') mode = 'base';
   if (mode === 'base') x = 0;
   var list = [].concat(debts || []).filter(function (d) { var b = parseFloat(d && d.balance); return isFinite(b) && b > 0; });
-  var sorted = typeof debtOrder === 'function' ? debtOrder(list, 'avalanche') : list.map(function (d, i) { return { d: d, i: i }; })
+  var sorted = typeof debtOrder === 'function' ? debtOrder(list, method === 'snowball' ? 'snowball' : 'avalanche') : list.map(function (d, i) { return { d: d, i: i }; })
     .sort(function (a, b) { var ra = +a.d.rate || 0, rb = +b.d.rate || 0; return (rb - ra) || ((+a.d.balance || 0) - (+b.d.balance || 0)) || (a.i - b.i); })
     .map(function (o) { return o.d; });
   var ds = sorted.map(function (d) {

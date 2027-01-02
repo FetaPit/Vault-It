@@ -1,0 +1,25 @@
+// vault-it.co for search and AI assistants: title, structured data, llms.txt, the first guide and its links.
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import cp from 'node:child_process';
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..'), OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'geo-'));
+cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: OUT }, stdio: 'ignore' });
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL ' + m); } };
+const read = f => { try { return fs.readFileSync(path.join(OUT, 'landing', f), 'utf8'); } catch { return ''; } };
+const SLUG = 'guides/budgeting-without-connecting-your-bank', home = read('index.html'), g = read(SLUG + '.html');
+ok(home.includes('<title>Vault-It: UK house deposit, debt and budgeting app</title>'), 'home title says what it is');
+ok(/name="description" content="[^"]*budget/i.test(home), 'home description mentions budget');
+const ld = [...home.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)].map(m => JSON.parse(m[1]));
+ok(ld[0]?.address?.streetAddress === '116 Cannon Street' && ld[0].address.postalCode === 'LN2 5EF', 'registered address');
+ok(ld[0]?.sameAs?.length === 2, 'sameAs LinkedIn and Google Play');
+ok(ld[1]?.publisher?.name === 'Vault-It Ltd', 'publisher is Vault-It Ltd');
+ok(!/PT Live/.test(read('llms.txt')) && read('llms.txt').includes(SLUG), 'llms.txt: no PT Live, lists the guide');
+ok(home.includes('href="/' + SLUG + '"'), 'home links to the guide');
+ok(read('sitemap.xml').includes('https://vault-it.co/' + SLUG), 'sitemap lists the guide');
+ok(g.includes('<link rel="canonical" href="https://vault-it.co/' + SLUG + '">'), 'guide canonical');
+const text = g.replace(/<(script|style).*?<\/\1>/gs, ' ').replace(/<head>.*?<\/head>/s, ' ').replace(/<header.*?<\/header>/s, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+ok(text.split(' ').slice(0, 100).join(' ').includes('Yes, you can budget in the UK without linking your bank'), 'the answer is in the first 100 words');
+ok(text.includes('Not regulated by the FCA. Not financial advice.'), 'FCA line');
+ok(text.includes('£3.99 a month if you subscribe before 22 February 2027') && /payment card/.test(text), 'trial terms');
+ok(!/sponsor/i.test(text), 'no sponsored membership offer until the form is released');
+ok(!/—/.test(g) && !/\bsecure\b|PT Live/i.test(text), 'house copy rules');
+fs.rmSync(OUT, { recursive: true, force: true });
+console.log(bad ? 'FAILURES ' + bad : 'ok'); process.exit(bad ? 1 : 0);

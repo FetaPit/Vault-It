@@ -10,6 +10,7 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
 
 (async () => {
   cp.execFileSync('node', [path.join(ROOT, 'tools', 'build_site.js')], { env: { ...process.env, SITE_OUT: DIST }, stdio: ['ignore', 'ignore', 'inherit'] });
+  require('../tools/pitch_files').addDecks(DIST);   // not published since 1 Jan 2027 (test_site checks); added here so the deck itself stays tested
   ok(fs.existsSync(path.join(DIST, 'landing', 'pitch-Eligent-answers.html')) && fs.existsSync(path.join(DIST, 'landing', 'pitch-eligent-answers.html')), 'the build publishes pitch-Eligent-answers.html and its lower-case alias');
   const { route } = await import(pathToFileURL(path.join(ROOT, 'worker', 'index.mjs')).href);
   const TYPES = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.js': 'text/javascript' };

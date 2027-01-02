@@ -2,7 +2,7 @@
 
 > Vault-It is the UK app that takes you from debt to owning your home outright, one stage at a time.
 
-Vault-It puts your debts, savings, house deposit and net worth on one map, and turns every pound you save towards your deposit into bricks on a 3D house. You type your own figures in: it never connects to your bank. It runs in the browser on a phone, tablet or computer. Built in the UK by PT Live Design, Lincoln.
+Vault-It puts your debts, savings, house deposit and net worth on one map, and turns every pound you save towards your deposit into bricks on a 3D house. You type your own figures in: it never connects to your bank. It runs in the browser on a phone, tablet or computer. Built in the UK by Vault-It Ltd, Lincoln (registered in England and Wales, company number 17616791).
 
 Not regulated by the FCA. Not financial advice. Forecasts and dates are estimates from the figures you enter.
 
@@ -25,6 +25,8 @@ Not regulated by the FCA. Not financial advice. Forecasts and dates are estimate
 ## Links
 - Home and plans: https://vault-it.co/
 - The app (sign up, 30 days free): https://app.vault-it.co/
+- Guide, budgeting without connecting your bank: https://vault-it.co/guides/budgeting-without-connecting-your-bank
+- Android app: https://play.google.com/store/apps/details?id=co.vaultit.app
 - Privacy notice: https://vault-it.co/privacy
 - Terms: https://vault-it.co/terms
 - Contact: hello@vault-it.co
