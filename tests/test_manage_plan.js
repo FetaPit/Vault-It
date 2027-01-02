@@ -47,13 +47,15 @@ const seed = (o) => {
       fcaText: fca ? fca.textContent.trim() : '', fcaShown: shown(fca), sideways: document.documentElement.scrollWidth > innerWidth + 1 };
   });
 
-  // ── 0  deleting the account does not cancel the plan at Stripe: the dialog says so, with the portal link (money review, 1 Jan 2027) ──
+  // ── 0  deleting the account cancels the plan (owner, 2 Jan 2027): the dialog says so, and a refusal says nothing was deleted ──
   for (const paid of [true, false]) {
     const p = await open({ paid });
-    const d = await p.evaluate(() => { closeSettings(); _supaUser = { id: 'x' }; openDeleteAccount(); const m = document.getElementById('delete-modal'), a = m.querySelector('a[href*="billing.stripe.com"]');
-      return { text: m.textContent, href: a ? a.getAttribute('href') : '' }; });
-    if (paid) ok(/Deleting your account does not cancel your plan/.test(d.text) && d.href === PORTAL, '0 on a plan the delete dialog says to cancel first and links the portal (' + d.href + ')');
-    else ok(!/does not cancel your plan/.test(d.text) && !d.href, '0 with no plan the delete dialog says nothing about plans');
+    const d = await p.evaluate(() => { closeSettings(); _supaUser = { id: 'x' }; openDeleteAccount(); const m = document.getElementById('delete-modal'); return m.textContent; });
+    ok(/monthly or yearly plan you pay for on the web is cancelled straight away/.test(d) && /not refunded automatically/.test(d) && /Google Play is not cancelled by us/.test(d) && !/does not cancel your plan/.test(d), '0 the delete dialog says the plan is cancelled, with no automatic refund, and how Play differs (paid ' + paid + ')');
+    const said = await p.evaluate(async () => { window._pinCall = async () => ({ error: 'billing' }); document.getElementById('del-typed').value = 'DELETE'; await confirmDeleteAccount(); return { t: document.getElementById('del-status').textContent, gone: !!window._viDeleted }; });
+    ok(/could not cancel your plan, so nothing has been deleted/.test(said.t) && /hello@vault-it\.co/.test(said.t) && !said.gone, '0 a billing refusal says nothing was deleted and who to email (' + said.t + ')');
+    const part = await p.evaluate(async () => { window._pinCall = async () => ({ error: 'server', cancelled: 1 }); await confirmDeleteAccount(); return document.getElementById('del-status').textContent; });
+    ok(/Your plan has already been cancelled/.test(part), '0 if erasing fails after the plan was cancelled, it says so (' + part + ')');
     await p.ctx.close();
   }
 

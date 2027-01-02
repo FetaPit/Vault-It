@@ -112,6 +112,13 @@ lockout as sign-in; if it has none, the sign-in must be within the last 15 minut
 `erase_user_data()` (migration 008 — order matters because `vault_data` archives rows into `vault_data_history` when deleted) and
 only then deletes the auth user (`500 partial` if that step fails — the data is already gone, a retry completes it) and sweeps once more.
 Limited to 10 per IP per hour.
+
+`delete` also ends the account's plan at Stripe (owner, 2 Jan 2027), after the identity checks and **before** anything is erased:
+`_shared/stripe-cancel.ts` cancels every live subscription of the account at once (no proration, no refund). The ids come from `profiles` and
+`subscription_billing` (migration 023; skipped while that table does not exist), plus Stripe's own list for each of those customers. Answers:
+`{ok:true, cancelled:n}`; `502 {error:'billing'}` when a plan could not be cancelled (nothing erased; pressing delete again is the retry); any error
+answer carries `cancelled:n` when n is above 0. Secret: `STRIPE_CANCEL_KEY`, a restricted Stripe key with Subscriptions: Write only. Without it an account
+with a Stripe record cannot be deleted (`billing`), so set the secret **before** deploying. Google Play plans are not cancelled here.
 Also run: `supabase/migrations/008_auth_rate_limit.sql` once (before deploying either function).
 
 
@@ -178,6 +185,10 @@ which the app adds to every Payment Link; else the Stripe customer; else the che
 prices and subscriptions carry), then the old `metadata.plan` names (monthly = Vaulter monthly, yearly = Pioneer yearly). The interval alone is
 never used to guess a tier. A checkout whose tier cannot be told changes nothing; a subscription event whose tier cannot be told still updates
 status and dates and leaves the tier as recorded. Test-mode events are ignored unless `STRIPE_ALLOW_TEST=1`.
+
+**A payment for a deleted account (2 Jan 2027).** When nobody matched a checkout and the account it names no longer exists, its new subscription is
+cancelled with the same helper and key (no refund: the log line says to check whether money was taken). If the account lookup or the cancel fails the answer
+is 500 and Stripe sends the event again. Without `STRIPE_CANCEL_KEY` it is logged, to cancel by hand. Test: `tests/test_delete_cancels_plan.mjs`.
 
 **Tier and billing (migration 015, 13 Nov 2026; written and tested, not applied).** `profiles.tier`, `profiles.billing` and `profiles.pro_kept`;
 `plan` stays as a mirror for older app builds (vaulter = monthly, pioneer = yearly, founder = founder). `pro_kept` is true for an account already on

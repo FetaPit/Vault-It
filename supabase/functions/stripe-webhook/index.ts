@@ -10,15 +10,22 @@
 //   yearly payment is not a Pioneer one. A checkout whose tier cannot be told changes nothing; a subscription event whose tier cannot be told
 //   still updates the status and dates and leaves the tier as it was.
 //   Order of work: apply migration 015, deploy this function, release the app, then switch the new Payment Links on.
+// A payment for an account that has been deleted (owner, 2 Jan 2027: deleting an account cancels the plan): someone paid and deleted before this event
+//   arrived, or paid through an old link afterwards. When stripe_apply matched nobody, the payment names an account and that account no longer exists, the
+//   new subscription is cancelled at once (_shared/stripe-cancel.ts; no refund, so any money taken is for a person to look at). If the account cannot be
+//   looked up or Stripe does not confirm, the answer is 500 and Stripe sends the event again. Without the secret STRIPE_CANCEL_KEY it is only logged.
 // Deploy with --no-verify-jwt (Stripe sends no Supabase token; the signature is the check). Secrets: STRIPE_WEBHOOK_SECRET
-// (several, comma-separated, while rotating), plus the usual SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.
+// (several, comma-separated, while rotating), STRIPE_CANCEL_KEY (restricted key, Subscriptions: Write only), plus the usual SUPABASE_URL /
+// SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { cancelPlans } from '../_shared/stripe-cancel.ts'
 
 const SECRETS       = (Deno.env.get('STRIPE_WEBHOOK_SECRET') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
 const SUPABASE_URL  = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_KEY   = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 const ALLOW_TEST    = Deno.env.get('STRIPE_ALLOW_TEST') === '1'
 const TOLERANCE_S   = 300
+const CANCEL_KEY    = (Deno.env.get('STRIPE_CANCEL_KEY') ?? '').trim()
 
 type Tier = { tier: string; billing: string }
 const T = (tier: string, billing: string): Tier => ({ tier, billing })
@@ -152,6 +159,27 @@ Deno.serve(async (req: Request) => {
   const { data, error } = await admin.rpc('stripe_apply', { p_event: ev.id, p_created: iso(ev.created) ?? new Date().toISOString(), ...args })
   if (error) { console.error('stripe-webhook: stripe_apply failed', ev.id, error.message); return json(500, { error: 'not applied' }) }   // Stripe retries
   if (data === 'no_user') console.warn('stripe-webhook: no account matched', ev.id, ev.type)
+  // the account in this payment has been deleted: end the plan it started
+  if (ev.type.startsWith('checkout.') && args.p_user && args.p_sub && (data === 'no_user' || data === 'duplicate')) {
+    let orphan = data === 'no_user'
+    if (!orphan) {   // sent again: only if the first delivery matched nobody (it may have gone to a living account by its customer or address)
+      const first = await admin.from('stripe_events').select('result').eq('id', ev.id).maybeSingle()
+      if (first.error) { console.error('stripe-webhook: first result not read', ev.id, first.error.code); return json(500, { error: 'not checked' }) }
+      orphan = first.data?.result === 'no_user'
+    }
+    if (orphan) {
+      const who = await admin.auth.admin.getUserById(args.p_user)
+      // only Supabase's own "user not found" means deleted; any other failure is not an answer
+      const absent = !!who.error && (who.error.code === 'user_not_found' || (who.error.status === 404 && /^user not found$/i.test(who.error.message)))
+      if (!absent && (who.error || !who.data?.user)) { console.error('stripe-webhook: account not looked up', ev.id, who.error?.status); return json(500, { error: 'not checked' }) }
+      if (absent && !CANCEL_KEY) console.error('stripe-webhook: STRIPE_CANCEL_KEY is not set, cancel by hand: a plan for a deleted account', ev.id, args.p_sub)
+      else if (absent) {
+        const r = await cancelPlans(CANCEL_KEY, [args.p_sub], [])
+        if (!r.ok) { console.error('stripe-webhook: plan of a deleted account not cancelled', ev.id, args.p_sub, r.reason); return json(500, { error: 'not cancelled' }) }
+        console.warn('stripe-webhook: plan of a deleted account cancelled, check whether money was taken', ev.id, args.p_sub)
+      }
+    }
+  }
   // the renewal reminder's facts (migration 023). A failure answers 500 so Stripe sends the event again (stripe_apply then says "duplicate" and the
   // note runs again): a lost cancel flag would send "you will be charged" to someone who cancelled. Before 023 is applied the function is missing: 200.
   const noteFailed = (e: { code?: string; message: string }) => {

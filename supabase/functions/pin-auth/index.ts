@@ -4,7 +4,8 @@
 //   { action: 'set',    pin, current? }    → { ok }            (JWT + re-authentication, see below)
 //   { action: 'remove', current? }         → { ok }            (JWT + re-authentication, see below)
 //   { action: 'login',  email, pin }       → { ok, token }  |  { error: 'invalid'|'locked'|'rate_limited', ... }
-//   { action: 'delete', pin? }             → { ok }            (needs the user's own session JWT; erases the account and its 3D files)
+//   { action: 'delete', pin? }             → { ok, cancelled } (needs the user's own session JWT; cancels the plan at Stripe, then erases the
+//                                              account and its 3D files)  |  { error: 'billing', cancelled? } 502: the plan could not be cancelled
 //
 // A successful login returns a one-time email OTP which the client exchanges for a real Supabase
 // session with auth.verifyOtp({ email, token, type: 'email' }). The OTP is only ever released
@@ -18,6 +19,11 @@
 // enumerate e-mail addresses or to spread guesses across many accounts from one machine.
 // 'delete' re-checks the PIN (same lockout) — or, for an account without a PIN, requires a sign-in
 // within the last 15 minutes — before erasing the account and everything stored about it.
+// 'delete' and the plan (owner, 2 Jan 2027): cancel first, then delete. After the identity checks every Stripe subscription of this account is ended at
+// once, no refund (_shared/stripe-cancel.ts). The Stripe ids come from our own tables (profiles, subscription_billing), never from the request, and no
+// e-mail is searched at Stripe. If a plan cannot be cancelled, or STRIPE_CANCEL_KEY is not set and the account has any Stripe id, the answer is
+// 'billing' and nothing is erased; pressing delete again is the retry. `cancelled` = plans ended by this request; it is also on an error answer when it
+// is above 0. An account with no Stripe id never calls Stripe. Google Play plans are not touched here (Google's own subscriptions page ends those).
 // 'set' / 'remove' are credential changes, so a session token alone is not enough either: they need a sign-in
 // within the last 15 minutes (covers first-time set after the e-mail code, and 'forgot PIN') or the CURRENT PIN
 // (`current`, same lockout). Without this a stolen token could install its own PIN and then pass 'delete'.
@@ -25,10 +31,12 @@
 // Deploy with --no-verify-jwt (the app calls it with its public key).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { cancelPlans } from '../_shared/stripe-cancel.ts'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? ''
 const SERVICE_KEY  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
 const PEPPER       = Deno.env.get('PIN_PEPPER') ?? SERVICE_KEY   // never stored in the database
+const STRIPE_KEY   = (Deno.env.get('STRIPE_CANCEL_KEY') ?? '').trim()   // restricted key, Subscriptions: Write only
 const ITERATIONS   = 120_000
 const MIN_MS       = 350                                         // uniform response time
 const PIN_RE       = /^\d{6}$/
@@ -151,6 +159,17 @@ async function handle(req: Request): Promise<Response> {
     } catch (e) { console.error('model files removal failed:', String((e as Error)?.message ?? e)); return false }
   }
 
+  // This account's Stripe ids, from our own tables only. null = they could not be read (the caller stops).
+  const stripeIds = async (uid: string): Promise<{ subs: string[]; customers: string[] } | null> => {
+    const prof = await admin.from('profiles').select('stripe_subscription_id, stripe_customer_id').eq('id', uid).maybeSingle()
+    if (prof.error) { console.error('delete: profile plan not read:', prof.error.code); return null }
+    const bill = await admin.from('subscription_billing').select('sub_id, customer_id').eq('user_id', uid)
+    // no such table yet = migration 023 not applied: the profile is all there is
+    if (bill.error && bill.error.code !== '42P01' && bill.error.code !== 'PGRST205') { console.error('delete: billing rows not read:', bill.error.code); return null }
+    const rows = bill.data ?? [], ids = (l: unknown[]) => [...new Set(l.filter((x): x is string => typeof x === 'string' && x !== ''))]
+    return { subs: ids([prof.data?.stripe_subscription_id, ...rows.map((b) => b.sub_id)]), customers: ids([prof.data?.stripe_customer_id, ...rows.map((b) => b.customer_id)]) }
+  }
+
   // ── who is calling (for set / remove / delete) ──
   const userFromJwt = async () => {
     const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
@@ -256,18 +275,38 @@ async function handle(req: Request): Promise<Response> {
       if (!freshLogin(user)) return json({ error: 'recent_login' }, 403)
     }
 
-    // the user's own 3D files first (bucket "models", migration 021): if they cannot be removed nothing else is erased, so a retry finishes the job
-    if (!(await wipeModels(user.id))) return json({ error: 'server' }, 500)
+    // the plan first: nothing is erased while Stripe could still take a charge
+    let cancelled = 0
+    const done = new Set<string>()
+    const endPlans = async (): Promise<boolean> => {
+      const ids = await stripeIds(user.id)
+      if (!ids) return false
+      const subs = ids.subs.filter((x) => !done.has(x)), customers = ids.customers.filter((x) => !done.has(x))
+      if (!subs.length && !customers.length) return true
+      if (!STRIPE_KEY) { console.error('delete: STRIPE_CANCEL_KEY is not set and the account has a Stripe record, nothing erased', user.id); return false }
+      const r = await cancelPlans(STRIPE_KEY, subs, customers)
+      cancelled += r.cancelled
+      if (!r.ok) { console.error('delete: plan not cancelled', user.id, r.reason); return false }
+      for (const x of [...subs, ...customers]) done.add(x)
+      return true
+    }
+    const stop = (error: string, status: number) => json(cancelled ? { error, cancelled } : { error }, status)
+    if (!(await endPlans())) return stop('billing', 502)
+
+    // the user's own 3D files next (bucket "models", migration 021): if they cannot be removed nothing else is erased, so a retry finishes the job
+    if (!(await wipeModels(user.id))) return stop('server', 500)
+    // a payment made on another device may have been recorded while the files were being removed: look once more (no Stripe call when nothing is new)
+    if (!(await endPlans())) return stop('server', 500)
     const { error: eraseErr } = await admin.rpc('erase_user_data', { p_user: user.id, p_email: mail })
-    if (eraseErr) { console.error('erase_user_data failed:', eraseErr.message); return json({ error: 'server' }, 500) }
+    if (eraseErr) { console.error('erase_user_data failed:', eraseErr.message); return stop('server', 500) }
     const { error: delErr } = await admin.auth.admin.deleteUser(user.id)
     // the data is already gone but the login is not: say so (a retry works — nothing is left to erase twice)
-    if (delErr) { console.error('deleteUser failed:', delErr.message); return json({ error: 'partial' }, 500) }
+    if (delErr) { console.error('deleteUser failed:', delErr.message); return stop('partial', 500) }
     // belt and braces: sweep again in case anything re-archived while the login was being removed (idempotent)
     const { error: sweepErr } = await admin.rpc('erase_user_data', { p_user: user.id, p_email: mail })
     if (sweepErr) console.error('post-delete sweep failed:', sweepErr.message)
     if (!(await wipeModels(user.id))) console.error('post-delete model sweep failed')   // an upload still in flight with the old sign-in
-    return json({ ok: true })
+    return json({ ok: true, cancelled })
   }
 
   return json({ error: 'bad_request' }, 400)

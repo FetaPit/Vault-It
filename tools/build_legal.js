@@ -44,9 +44,8 @@ function page(slug, n, other) {
 // vault-it.co/delete-account (owner, 8 Dec 2026): the public page Google Play asks for, where anyone can see how to delete their
 // account and data, in the app or by email. The steps are the app's own (src/app/auth/your-data.js, Settings > Danger zone) and the
 // retention facts are the Privacy notice's ("How long we keep it", "Your rights"), so it cannot say more than the app does.
-// <!-- OWNER TO CONFIRM: what happens to Stripe's own payment records and to an active subscription when an account is deleted
-//      is not stated in the notice, so this page does not say. Add it once confirmed. -->
-const DELETE_BODY = '<!-- OWNER TO CONFIRM: Stripe payment records and active subscriptions on deletion are not stated in the Privacy notice, so they are not described here. -->'
+// Deleting cancels the plan (owner, 2 Jan 2027; pin-auth). <!-- OWNER TO CONFIRM: how long Stripe keeps its own payment records is not stated here. -->
+const DELETE_BODY = '<!-- OWNER TO CONFIRM: how long Stripe keeps its own payment records is not stated in the Privacy notice, so it is not described here. -->'
   + '<p>This page is for anyone with a Vault-It account who wants it, and the data in it, deleted. Vault-It is run by Vault-It Ltd, a company registered in England and Wales, company number 17616791, registered office 116 Cannon Street, Lincoln LN2 5EF. We are the controller of your data. There are two ways to do it.</p>'
   + '<p class="del-h" style="--em:1">Option 1: delete it yourself in the app</p>'
   + '<p>This is the quickest. It takes effect straight away.</p>'
@@ -63,6 +62,9 @@ const DELETE_BODY = '<!-- OWNER TO CONFIRM: Stripe payment records and active su
   + '<p>If you cannot get into the app, email <a href="mailto:hello@vault-it.co?subject=Delete%20my%20account">hello@vault-it.co</a> from the email address you signed up with, with the subject <strong>Delete my account</strong>. We use that to check the request is yours. We aim to reply within one month, which is the time UK GDPR gives us.</p>'
   + '<p class="del-h" style="--em:1">What is deleted</p>'
   + '<p>Your account and everything in it: your budget, debts, assets, house plan, net worth history, saved versions and PIN, in the cloud and, if you delete in the app, on the device you use. It cannot be undone, so download your data first if you want to keep it. Other devices where you have used Vault-It keep their local copy until you clear it there.</p>'
+  + '<p class="del-h" style="--em:1">Your plan</p>'
+  + '<p>Deleting your account in the app cancels any monthly or yearly plan you pay for on the web straight away, so you are not charged again. If the plan cannot be cancelled, nothing is deleted and you can try again. If you ask us by email, we cancel the plan before we delete the account. What you have already paid, including a Lifetime licence, is not refunded automatically; your legal rights are not affected.</p>'
+  + '<p>A plan bought in the Android app is billed by Google Play and we cannot cancel it. Cancel it in the Play Store, under Payments and subscriptions.</p>'
   + '<p class="del-h" style="--em:1">What is kept, and for how long</p>'
   + '<p>Our email and hosting providers keep short-lived backups and delivery or access logs (which include your email address and IP address). These clear out within days. If you joined the beta list, we keep just your address on a do-not-email list so we do not write to you again.</p>'
   + '<p class="del-h" style="--em:1">More</p>'

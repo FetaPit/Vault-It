@@ -2,6 +2,7 @@ const fs=require('fs'); const esbuild=require('esbuild');
 let fails=0; const ok=(c,m)=>{ if(!c){fails++;console.log('FAIL:',m);} else console.log('ok  :',m); };
 let src=fs.readFileSync(require('path').join(require('./lib/vi').ROOT, 'supabase/functions/pin-auth/index.ts'),'utf8');
 src=src.replace(/import \{ createClient \} from [^\n]+\n/,'const createClient=globalThis.__createClient;\n');
+src=src.replace(/import \{[^}]*\} from '\.\.\/_shared\/stripe-cancel\.ts'\n/,()=>fs.readFileSync(require('path').join(require('./lib/vi').ROOT,'supabase/functions/_shared/stripe-cancel.ts'),'utf8').replace(/^export /gm,''));
 const js=esbuild.transformSync(src,{loader:'ts',format:'cjs'}).code;
 
 // ── in-memory stand-in for Supabase (mirrors the SQL in 004_user_pins.sql) ──
