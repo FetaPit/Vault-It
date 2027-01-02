@@ -21,5 +21,8 @@ ok(text.includes('Not regulated by the FCA. Not financial advice.'), 'FCA line')
 ok(text.includes('£3.99 a month if you subscribe before 22 February 2027') && /payment card/.test(text), 'trial terms');
 ok(!/sponsor/i.test(text), 'no sponsored membership offer until the form is released');
 ok(!/—/.test(g) && !/\bsecure\b|PT Live/i.test(text), 'house copy rules');
+const site = ld.find(x => x['@type'] === 'WebSite'), names = '["Vault It","VaultIt"]';
+ok(site && site.name === 'Vault-It' && site.url === 'https://vault-it.co/' && JSON.stringify(site.alternateName) === names, 'WebSite gives the other spellings of the name');
+ok(JSON.stringify(ld[0]?.alternateName) === names, 'Organization gives the other spellings of the name');
 fs.rmSync(OUT, { recursive: true, force: true });
 console.log(bad ? 'FAILURES ' + bad : 'ok'); process.exit(bad ? 1 : 0);
