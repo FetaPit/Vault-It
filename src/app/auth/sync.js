@@ -435,7 +435,7 @@ document.addEventListener('visibilitychange', function() { if (document.visibili
 // never sync to Supabase under the real user_id (QC-2).
 var _DEMO_DATA_KEYS = ['pos_ov1','pos_al1','pos_debt1','pos_biz1','pos_ach1',
   'pos4','pos_house','pos_journey','ht3','vi_jrny_events','vi_nw_history',
-  'vi_debt','vi_ov','vi_home_chosen'];
+  'vi_debt','vi_ov'];
 
 // Clear all demo-seeded data. Pass the real email when converting a demo
 // visitor into a signed-up account (keeps them as a real user so demo data

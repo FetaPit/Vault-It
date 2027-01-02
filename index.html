@@ -8667,15 +8667,15 @@ html, body { background: var(--bg); color: var(--tx); font-family: var(--font-bo
 .vi-start-box{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd2);border-radius:4px}
 .vi-start ol li.done .vi-start-box{border-color:var(--green);color:var(--green)}
 .vi-start-box .vi-ic{width:12px;height:12px}
-.vi-start-state{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-1));color:var(--t2)}
+.vi-start-state{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t2)}
 .vi-start-link{min-height:44px;padding:0;background:none;border:0;text-align:left;font-family:'DM Sans',sans-serif;font-size:max(.75rem,var(--vi-fs-3));color:var(--tx);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #vi-start-list:not([hidden])+#vi-keys-card:not([hidden]){border-top:1px solid var(--bd);padding-top:12px;margin-top:6px}
 #vi-keys-hide{margin-left:auto}
 .vi-keys-lbl{margin-top:4px!important;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.75rem,var(--vi-fs-3));color:var(--t2)}
 .vi-keys-date{font-family:'Chakra Petch Figures','Chakra Petch',sans-serif;font-weight:700;font-size:1.9rem;color:var(--teal);line-height:1.2}
-.vi-keys-msg{margin-top:8px!important;font-family:'DM Sans',sans-serif;font-size:max(.72rem,var(--vi-fs-2));color:var(--t2);line-height:1.6}
+.vi-keys-msg{margin-top:8px!important;font-family:'DM Sans',sans-serif;font-size:max(.72rem,var(--vi-fs-3));color:var(--t2);line-height:1.6}
 .vi-keys-need{margin:4px 0 0;padding-left:18px;color:var(--t2)}
-.vi-start-fine{margin-top:10px!important;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-1));color:var(--t3)}
+.vi-start-fine{margin-top:10px!important;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t3)}
 </style>
 <style>
 /* ── NEW TABS CSS ── */
@@ -17958,6 +17958,7 @@ document.getElementById('htypes').addEventListener('click',e=>{
   document.querySelectorAll('.hbtn').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');
   state.houseType=b.dataset.type;
+  state.homeChosen=true;   // the user's own choice, even when it keeps the default (overview/getting-started.js)
   state.target=state.prices[state.houseType];
   prevP=pct();
   updatePriceInput();
@@ -18080,7 +18081,7 @@ document.getElementById('btnSP').addEventListener('click',()=>{
   const v=parseInt((document.getElementById('priceInput').value||'').replace(/,/g,''));
   if(!v||v<1000){toast('Enter a valid price');return;}
   const vBase=Math.round(v/(window.VI_CURRENCY_RATE||1));
-  state.prices[state.houseType]=vBase;state.target=vBase;
+  state.prices[state.houseType]=vBase;state.target=vBase;state.homeChosen=true;
   updatePriceLabels();save();updateUI();
   const sym=window.VI_CURRENCY_SYMBOL||'£';
   toast(`${state.houseType[0].toUpperCase()+state.houseType.slice(1)} price set to ${sym}${v.toLocaleString()}`);
@@ -21410,7 +21411,7 @@ document.addEventListener('visibilitychange', function() { if (document.visibili
 // never sync to Supabase under the real user_id (QC-2).
 var _DEMO_DATA_KEYS = ['pos_ov1','pos_al1','pos_debt1','pos_biz1','pos_ach1',
   'pos4','pos_house','pos_journey','ht3','vi_jrny_events','vi_nw_history',
-  'vi_debt','vi_ov','vi_home_chosen'];
+  'vi_debt','vi_ov'];
 
 // Clear all demo-seeded data. Pass the real email when converting a demo
 // visitor into a signed-up account (keeps them as a real user so demo data
@@ -22952,7 +22953,6 @@ function resetVaultData() {if(viBlockEdit())return;
   try { if (typeof i3dCloudDropAll === 'function') i3dCloudDropAll(); } catch (e) {}   // and the items' 3D files kept with the account (model sync; noted first, so the reload below cannot lose them)
   _resetCloudKeys(dataKeys).then(function(cloudOk) {
     dataKeys.forEach(function(k) { localStorage.removeItem(k); });
-    localStorage.removeItem('vi_home_chosen');   // the house it described is gone (this device only, never in the account)
     try { var d = _lsJSON('vi_dirty', []).filter(function(k) { return dataKeys.indexOf(k) < 0; }); _lsOrig.call(localStorage, 'vi_dirty', JSON.stringify(d)); } catch (e) {}
     try { invClearAll(); } catch(e) {}
     showToast(cloudOk ? 'Financial data cleared here and in your account ✓ (earlier versions stay restorable for up to 180 days)' : 'Cleared on this device. Your account copy could not be reached. Sign in and reset again to clear it there too.');
@@ -32990,6 +32990,7 @@ function wStep2Submit() {
     state.houseType = _wHouse;
     if (house > 0) state.prices[_wHouse] = Math.round(house);   // typed in £ (the welcome screens are pounds only), stored in £
     state.target = state.prices[_wHouse];
+    if (!(house > 0)) state.homeChosen = true;   // a tile with no value keeps the default price: still the user's choice
     try { prevP = pct(); updatePriceLabels(); updatePriceInput(); updateMilestoneLabels(); updateFloorSelector(); save(); updateUI(); hbtPaint(); } catch (e) {}
   } else if (house > 0 && typeof state !== 'undefined' && state && state.prices) {
     // no house type picked: the value becomes the current type's price, as Set price does, so it survives the reload (shell/init.js sets target from prices)
@@ -34402,19 +34403,14 @@ function viStartShowAgain() { try { localStorage.removeItem(VI_START_KEY); } cat
 function _viPounds(n) { return (window.VI_CURRENCY_SYMBOL || '£') + Math.round((+n || 0) * (window.VI_CURRENCY_RATE || 1)).toLocaleString('en-GB'); }
 function _viSum(list) { return (list || []).reduce(function (a, r) { return a + (+r.amount || 0); }, 0); }
 // The House builder starts on a £200,000 terraced home with a 20% deposit that nobody chose: not the user's figure until they pick a home
-// type, set a price or deposit, or typed a home value at sign-up. Keeping a default by picking it or pressing Set price changes no figure, so the tap is remembered.
-var VI_HOME_KEY = 'vi_home_chosen';
-document.addEventListener('click', function (e) {
-  var t = e.target && e.target.closest ? e.target.closest('#w-htypes .w-ht, #htypes .hbtn, #btnSP') : null;
-  if (t) try { if (localStorage.getItem('vi_demo_mode') !== 'true') localStorage.setItem(VI_HOME_KEY, '1'); } catch (x) {}
-}, true);
+// type, set a price or deposit, or typed a home value at sign-up. Keeping a default changes no figure, so picking a type or pressing Set
+// price marks the saved house (state.homeChosen, house/tracker.js; welcome/welcome.js for a tile with no value). It goes when the house does.
 function _viHomeChosen() {
-  try { if (localStorage.getItem(VI_HOME_KEY)) return true; } catch (e) {}
-  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
   var type = state.houseType;
+  if (state.homeChosen || type !== 'terraced' || +state.prices[type] !== DEFAULTS[type] || +state.depositPct !== 20) return true;
+  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
   // the value typed at sign-up counts only while the House builder still holds it (a financial reset keeps the profile, not the house)
-  try { if (u && +u.house > 0 && localStorage.getItem('ht3') && +u.house === +state.prices[type]) return true; } catch (e) {}
-  return type !== 'terraced' || +state.prices[type] !== DEFAULTS[type] || +state.depositPct !== 20;
+  try { return !!(u && +u.house > 0 && localStorage.getItem('ht3') && +u.house === +state.prices[type]); } catch (e) { return false; }
 }
 function viStartSteps() {
   var debts = debtState.debts || [], libs = (alState.liabilities || []).length;

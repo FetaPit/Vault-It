@@ -152,13 +152,13 @@
 .vi-start-box{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd2);border-radius:4px}
 .vi-start ol li.done .vi-start-box{border-color:var(--green);color:var(--green)}
 .vi-start-box .vi-ic{width:12px;height:12px}
-.vi-start-state{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-1));color:var(--t2)}
+.vi-start-state{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t2)}
 .vi-start-link{min-height:44px;padding:0;background:none;border:0;text-align:left;font-family:'DM Sans',sans-serif;font-size:max(.75rem,var(--vi-fs-3));color:var(--tx);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #vi-start-list:not([hidden])+#vi-keys-card:not([hidden]){border-top:1px solid var(--bd);padding-top:12px;margin-top:6px}
 #vi-keys-hide{margin-left:auto}
 .vi-keys-lbl{margin-top:4px!important;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.75rem,var(--vi-fs-3));color:var(--t2)}
 .vi-keys-date{font-family:'Chakra Petch Figures','Chakra Petch',sans-serif;font-weight:700;font-size:1.9rem;color:var(--teal);line-height:1.2}
-.vi-keys-msg{margin-top:8px!important;font-family:'DM Sans',sans-serif;font-size:max(.72rem,var(--vi-fs-2));color:var(--t2);line-height:1.6}
+.vi-keys-msg{margin-top:8px!important;font-family:'DM Sans',sans-serif;font-size:max(.72rem,var(--vi-fs-3));color:var(--t2);line-height:1.6}
 .vi-keys-need{margin:4px 0 0;padding-left:18px;color:var(--t2)}
-.vi-start-fine{margin-top:10px!important;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-1));color:var(--t3)}
+.vi-start-fine{margin-top:10px!important;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-2));color:var(--t3)}
 </style>

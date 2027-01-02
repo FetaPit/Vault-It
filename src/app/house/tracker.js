@@ -217,6 +217,7 @@ document.getElementById('htypes').addEventListener('click',e=>{
   document.querySelectorAll('.hbtn').forEach(x=>x.classList.remove('active'));
   b.classList.add('active');
   state.houseType=b.dataset.type;
+  state.homeChosen=true;   // the user's own choice, even when it keeps the default (overview/getting-started.js)
   state.target=state.prices[state.houseType];
   prevP=pct();
   updatePriceInput();
@@ -339,7 +340,7 @@ document.getElementById('btnSP').addEventListener('click',()=>{
   const v=parseInt((document.getElementById('priceInput').value||'').replace(/,/g,''));
   if(!v||v<1000){toast('Enter a valid price');return;}
   const vBase=Math.round(v/(window.VI_CURRENCY_RATE||1));
-  state.prices[state.houseType]=vBase;state.target=vBase;
+  state.prices[state.houseType]=vBase;state.target=vBase;state.homeChosen=true;
   updatePriceLabels();save();updateUI();
   const sym=window.VI_CURRENCY_SYMBOL||'£';
   toast(`${state.houseType[0].toUpperCase()+state.houseType.slice(1)} price set to ${sym}${v.toLocaleString()}`);

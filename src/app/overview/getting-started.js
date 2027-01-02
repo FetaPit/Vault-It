@@ -15,19 +15,14 @@ function viStartShowAgain() { try { localStorage.removeItem(VI_START_KEY); } cat
 function _viPounds(n) { return (window.VI_CURRENCY_SYMBOL || '£') + Math.round((+n || 0) * (window.VI_CURRENCY_RATE || 1)).toLocaleString('en-GB'); }
 function _viSum(list) { return (list || []).reduce(function (a, r) { return a + (+r.amount || 0); }, 0); }
 // The House builder starts on a £200,000 terraced home with a 20% deposit that nobody chose: not the user's figure until they pick a home
-// type, set a price or deposit, or typed a home value at sign-up. Keeping a default by picking it or pressing Set price changes no figure, so the tap is remembered.
-var VI_HOME_KEY = 'vi_home_chosen';
-document.addEventListener('click', function (e) {
-  var t = e.target && e.target.closest ? e.target.closest('#w-htypes .w-ht, #htypes .hbtn, #btnSP') : null;
-  if (t) try { if (localStorage.getItem('vi_demo_mode') !== 'true') localStorage.setItem(VI_HOME_KEY, '1'); } catch (x) {}
-}, true);
+// type, set a price or deposit, or typed a home value at sign-up. Keeping a default changes no figure, so picking a type or pressing Set
+// price marks the saved house (state.homeChosen, house/tracker.js; welcome/welcome.js for a tile with no value). It goes when the house does.
 function _viHomeChosen() {
-  try { if (localStorage.getItem(VI_HOME_KEY)) return true; } catch (e) {}
-  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
   var type = state.houseType;
+  if (state.homeChosen || type !== 'terraced' || +state.prices[type] !== DEFAULTS[type] || +state.depositPct !== 20) return true;
+  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
   // the value typed at sign-up counts only while the House builder still holds it (a financial reset keeps the profile, not the house)
-  try { if (u && +u.house > 0 && localStorage.getItem('ht3') && +u.house === +state.prices[type]) return true; } catch (e) {}
-  return type !== 'terraced' || +state.prices[type] !== DEFAULTS[type] || +state.depositPct !== 20;
+  try { return !!(u && +u.house > 0 && localStorage.getItem('ht3') && +u.house === +state.prices[type]); } catch (e) { return false; }
 }
 function viStartSteps() {
   var debts = debtState.debts || [], libs = (alState.liabilities || []).length;

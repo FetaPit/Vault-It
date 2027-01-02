@@ -94,17 +94,24 @@ const noDebt = Object.assign({ manual: { noDebt: true } }, budget);
   ok(!DATE.test(s.out) && /home you are saving for/i.test(s.out), '7b the untouched £200,000 home gives no date (' + s.out + ')');
   await p.evaluate(() => showTab('house')); await p.waitForTimeout(600); await p.click('#btnSP'); await p.evaluate(() => showTab('overview')); await p.waitForTimeout(500); s = await read(p);
   ok(DATE.test(s.out) && /£200,000/.test(s.out), '7b once the price is set there is a date (' + s.out.slice(0, 80) + ')');
-  // 7c a tap in the sample is not this user's choice, and neither choice survives a wipe or a financial reset
-  p = await open(b, { data: { vi_demo_mode: true } });
-  await p.evaluate(() => showTab('house')); await p.waitForTimeout(600); await p.click('#btnSP');
-  ok(await p.evaluate(() => localStorage.getItem('vi_home_chosen')) === null, '7c a tap on the sample is not remembered');
-  ok(await p.evaluate(() => _DEMO_DATA_KEYS.indexOf('vi_home_chosen') >= 0), '7c the sample wipe clears the home choice');
-  p = await open(b, { data: { vi_home_chosen: 1 } }); p.on('dialog', d => d.accept());
+  // 7c a choice goes with the house: a financial reset clears it, and a value typed at sign-up does not outlive the house figures
+  p = await open(b, { data: { ht3: { saved: 0, target: 200000, houseType: 'terraced', depositPct: 20, deposits: [], homeChosen: true } } }); p.on('dialog', d => d.accept());
   await p.evaluate(() => resetVaultData()); await p.waitForTimeout(3500);
-  ok(await p.evaluate(() => localStorage.getItem('vi_home_chosen')) === null, '7c Reset financial data clears the home choice');
+  ok(await p.evaluate(() => !state.homeChosen), '7c Reset financial data clears the home choice');
   p = await open(b, { data: { pos_ov1: noDebt, vi_user: { name: 'T', email: 't@t.com', goal: '2', house: 240000 } } });
   await p.click('#vi-keys-btn'); s = await read(p);
   ok(!DATE.test(s.out) && /home you are saving for/i.test(s.out), '7c a home typed at sign-up does not outlive the house figures (' + s.out + ')');
+  // 7d sign-up: a tile alone counts; a deposit pot alone does not, and neither does any later save of the untouched house
+  const signed = { name: 'T', email: 't@t.com', goal: '2', house: 0, checkin: { day: 1 } };
+  const dflt = { saved: 0, target: 200000, houseType: 'terraced', depositPct: 20, deposits: [] };
+  p = await open(b, { data: { pos_ov1: noDebt, vi_user: signed, ht3: Object.assign({ homeChosen: true }, dflt) } }); await p.click('#vi-keys-btn'); s = await read(p);
+  ok(DATE.test(s.out), '7d a terraced tile tapped at sign-up gives a date (' + s.out.slice(0, 60) + ')');
+  p = await open(b, { data: { pos_ov1: noDebt, vi_user: signed, ht3: Object.assign({}, dflt, { saved: 500 }) } }); await p.click('#vi-keys-btn'); s = await read(p);
+  ok(!DATE.test(s.out), '7d a pot alone at sign-up is not a chosen home (' + s.out + ')');
+  p = await open(b, { data: { pos_ov1: noDebt, vi_user: signed } });
+  await p.evaluate(() => { showTab('house'); document.getElementById('habit-mode-btn').click(); save(); showTab('overview'); }); await p.waitForTimeout(500);
+  await p.click('#vi-keys-btn'); s = await read(p);
+  ok(await p.evaluate(() => !!localStorage.getItem('ht3')) && !DATE.test(s.out), '7d a later save of the untouched house is not a choice (' + s.out + ')');
   // 8 hiding the list changes no figures, keeps the keys button, and Settings brings it back
   p = await open(b, { data: { pos_ov1: budget, ht3: home } });
   const snap = () => p.evaluate(() => ['pos_ov1', 'pos_debt1', 'ht3', 'pos_journey', 'pos_al1'].map(k => localStorage.getItem(k)).join('|'));

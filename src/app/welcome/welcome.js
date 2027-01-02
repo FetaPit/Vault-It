@@ -279,6 +279,7 @@ function wStep2Submit() {
     state.houseType = _wHouse;
     if (house > 0) state.prices[_wHouse] = Math.round(house);   // typed in £ (the welcome screens are pounds only), stored in £
     state.target = state.prices[_wHouse];
+    if (!(house > 0)) state.homeChosen = true;   // a tile with no value keeps the default price: still the user's choice
     try { prevP = pct(); updatePriceLabels(); updatePriceInput(); updateMilestoneLabels(); updateFloorSelector(); save(); updateUI(); hbtPaint(); } catch (e) {}
   } else if (house > 0 && typeof state !== 'undefined' && state && state.prices) {
     // no house type picked: the value becomes the current type's price, as Set price does, so it survives the reload (shell/init.js sets target from prices)
