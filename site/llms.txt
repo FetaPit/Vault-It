@@ -25,6 +25,7 @@ Not regulated by the FCA. Not financial advice. Forecasts and dates are estimate
 ## Links
 - Home and plans: https://vault-it.co/
 - The app (sign up, 30 days free): https://app.vault-it.co/
+- House deposit calculator (free, no account): https://vault-it.co/house-deposit-calculator
 - Guide, budgeting without connecting your bank: https://vault-it.co/guides/budgeting-without-connecting-your-bank
 - Android app: https://play.google.com/store/apps/details?id=co.vaultit.app
 - Privacy notice: https://vault-it.co/privacy

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#080808"><title>House deposit calculator (UK): when could you reach it? | Vault-It</title><meta name="description" content="Free UK house deposit calculator. Type your own figures to see the month you could reach your deposit, and how much sooner if you save more each month."><link rel="canonical" href="https://vault-it.co/house-deposit-calculator"><meta property="og:type" content="website"><meta property="og:title" content="House deposit calculator (UK)"><meta property="og:description" content="Free UK house deposit calculator. Type your own figures to see the month you could reach your deposit, and how much sooner if you save more each month."><meta property="og:url" content="https://vault-it.co/house-deposit-calculator"><meta property="og:image" content="https://vault-it.co/og-image.png"><script>(function(){try{var t=localStorage.getItem("vi-theme");if(!t&&window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)t="light";if(t==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}})();</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "House deposit calculator", "url": "https://vault-it.co/house-deposit-calculator", "description": "Free UK house deposit calculator. Type your own figures to see the month you could reach your deposit, and how much sooner if you save more each month.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "inLanguage": "en-GB", "datePublished": "2027-01-02", "dateModified": "2027-01-02", "author": {"@type": "Person", "name": "Pete Thickett"}, "publisher": {"@type": "Organization", "name": "Vault-It Ltd", "url": "https://vault-it.co/"}}</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Share+Tech+Mono&display=swap" rel="stylesheet"><link rel="stylesheet" href="sign-up/style.css"><style>@font-face{font-family:"Chakra Petch";font-weight:400;font-display:swap;src:url(fonts/chakra-petch-400.woff2) format("woff2")}@font-face{font-family:"Chakra Petch";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-700.woff2) format("woff2")}@font-face{font-family:"Chakra Petch Figures";font-weight:700;font-display:swap;src:url(fonts/chakra-petch-figures-700.woff2) format("woff2")}
+h1,h2{font-family:"Chakra Petch",var(--font-display)}h2{font-size:1.2rem;margin:30px 0 10px;color:var(--text)}.lede{color:var(--text);font-size:1.08rem}.by{font-size:.85rem}ul,ol{color:var(--muted);padding-left:20px;margin-bottom:14px}li{margin-bottom:6px}main{overflow-wrap:break-word}.btn{font-family:"Chakra Petch",var(--font-display);font-size:15px;letter-spacing:.06em}
+#calc{display:grid;gap:16px;min-width:0}#calc h2{margin:0;font-family:"Chakra Petch",var(--font-display)}fieldset{border:0;min-width:0}.f label,legend{display:block;color:var(--text);font-size:.95rem;font-weight:500;margin-bottom:6px;padding:0}
+.box{display:flex;align-items:center;border:1px solid var(--faint);border-radius:10px;background:var(--bg);padding:0 14px;min-height:50px}.box:focus-within{outline:2px solid var(--gold);outline-offset:2px}.box input{flex:1;min-width:0;width:100%;height:48px;border:0;background:none;color:var(--text);font:17px var(--font-body);outline:0;padding:0 6px}.box span{color:var(--muted)}
+.modes{display:flex;flex-wrap:wrap;gap:4px 20px;margin-bottom:6px}.modes label{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;color:var(--text);font-size:.95rem;cursor:pointer}.modes input{width:20px;height:20px;accent-color:var(--teal)}.hint{font-size:.85rem;margin:6px 0 0}.priv{font-size:.9rem;margin:0}
+@media(min-width:620px){#calc{grid-template-columns:1fr 1fr;align-items:end}#calc h2,#calc fieldset,#calc .priv,#calc .wide{grid-column:1/-1}}
+.kd{background:linear-gradient(135deg,#F3DC94 0%,#E8C56A 45%,#CFA544 100%);color:#1A1400;border-radius:18px;padding:22px;margin:22px 0;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center}.kd p,.kd h2{color:#1A1400;margin:0}.kd h2{font-size:1rem}.kd #kd-date{font:700 clamp(1.7rem,8vw,2.7rem)/1.15 "Chakra Petch Figures","Chakra Petch",var(--font-display)}.kd #kd-date.wait{font-size:1.25rem;line-height:1.3}.kd .key{width:64px;height:64px;border-radius:12px;background:#141006;display:block;padding:6px}.kd .full{grid-column:1/-1}.kd #kd-more{border-top:1px solid rgba(26,20,0,.35);margin-top:8px;padding-top:10px;font-weight:700}.kd .small{font-size:.88rem;margin-top:8px}
+figure{margin:0 0 18px}figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:var(--panel)}figcaption{color:var(--muted);font-size:.88rem;margin-top:8px}#hb-note{color:var(--text);font-size:1rem;margin-bottom:10px}</style></head>
+<body><header><div class="bar"><a class="lockup" href="/" aria-label="Vault-It home"><span class="wm">Vault<i class="dot"></i><b>It</b></span></a></div></header>
+<main><h1>House deposit calculator</h1>
+<p class="lede"><strong>To work out your house deposit, multiply the home price by the deposit percentage.</strong> Take off what you have saved, divide the rest by what you save each month, and you have the months to go. Type your own figures and the calculator does it for you.</p>
+<p class="by">By Pete Thickett, founder of Vault-It. Last updated 2 January 2027.</p>
+<section class="card" id="calc" aria-labelledby="calc-h"><h2 id="calc-h">Your figures</h2>
+<div class="f wide"><label for="dc-price" id="dc-price-lbl">Home price</label><div class="box"><span id="dc-price-pre" aria-hidden="true">£</span><input id="dc-price" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<fieldset><legend>Deposit as</legend><div class="modes"><label for="dc-mode-pct"><input type="radio" name="dc-mode" id="dc-mode-pct" checked autocomplete="off">A percentage</label><label for="dc-mode-amt"><input type="radio" name="dc-mode" id="dc-mode-amt" autocomplete="off">An amount</label></div>
+<div class="f"><label for="dc-dep" id="dc-dep-lbl">Deposit percentage</label><div class="box"><span id="dc-dep-pre" aria-hidden="true" hidden>£</span><input id="dc-dep" type="text" inputmode="decimal" autocomplete="off"><span id="dc-dep-post" aria-hidden="true">%</span></div></div></fieldset>
+<div class="f"><label for="dc-saved" id="dc-saved-lbl">Saved so far</label><div class="box"><span id="dc-saved-pre" aria-hidden="true">£</span><input id="dc-saved" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div class="f"><label for="dc-monthly" id="dc-monthly-lbl">You save each month</label><div class="box"><span id="dc-monthly-pre" aria-hidden="true">£</span><input id="dc-monthly" type="text" inputmode="decimal" autocomplete="off"></div></div>
+<div class="f wide"><label for="dc-extra" id="dc-extra-lbl">Extra you could save each month (optional)</label><div class="box"><span id="dc-extra-pre" aria-hidden="true">£</span><input id="dc-extra" type="text" inputmode="decimal" autocomplete="off" aria-describedby="dc-extra-h"></div><p class="hint" id="dc-extra-h">See how much sooner it could be.</p></div>
+<p class="priv">Worked out on this page, on your device. Your figures are not sent to us or saved.</p>
+<noscript><p class="err">The calculator needs JavaScript switched on. The sum above works by hand too.</p></noscript></section>
+<section class="kd" aria-labelledby="kd-h"><h2 id="kd-h">Your keys date: when your deposit could be ready</h2><img class="key" src="img/deposit/key.webp" width="64" height="64" alt="">
+<div class="full" aria-live="polite" aria-atomic="true"><p id="kd-date" class="wait">Type your figures above</p><p id="kd-sum"></p><p id="kd-more" hidden></p></div>
+<p class="full small">An estimate from your figures only. It marks your deposit, not the day you get your keys. It leaves out interest, house price changes, any Lifetime ISA bonus, Stamp Duty, legal and moving costs, and the time it takes to find a home, get a mortgage and complete.</p></section>
+<h2>Watch the house go up as you save</h2>
+<p id="hb-note"></p>
+<figure><img id="hb-img" width="720" height="598" alt=""><noscript><img src="img/deposit/house-50-night.webp" width="720" height="598" alt="House builder in the Vault-It app: a terraced house at 50% of its deposit"></noscript><figcaption>Illustration: a still picture from the House builder in the Vault-It app, using sample data. In the app the house is 3D and rises with each deposit you record.</figcaption></figure>
+<p><a class="btn" href="https://app.vault-it.co/">Start 30 days free</a></p>
+<p>Vault-It starts with a 30-day free trial, and you need a payment card to start it. After that it costs from £3.99 a month if you subscribe before 22 February 2027, a beta price you keep while you stay subscribed. Cancel before day 31 and you pay nothing: use Manage plan in Settings or email <a href="mailto:hello@vault-it.co">hello@vault-it.co</a>.</p>
+<h2>How the sum works</h2>
+<ol><li>Home price times deposit percentage gives your deposit.</li><li>Deposit minus what you have saved gives what is left.</li><li>What is left, divided by what you save each month and rounded up, gives the number of months.</li><li>We count that many months on from this month, with your first payment next month.</li></ol>
+<h2>What to plan for as well</h2>
+<ul><li>Buying costs on top of the deposit, such as legal fees, a survey, moving and any Stamp Duty.</li><li>Time to find a home, get a mortgage and complete after the deposit is ready.</li><li>House prices can rise or fall while you save. Change the price and check again.</li></ul>
+<p>Not sure where the monthly saving will come from? Start with a budget: <a href="/guides/budgeting-without-connecting-your-bank">budgeting without connecting your bank</a>.</p>
+<h2>If money is tight</h2>
+<p>If you are missing payments or borrowing to cover bills, get free debt advice first: <a href="https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/help-if-youre-struggling-with-debt" rel="noopener">MoneyHelper</a>, StepChange, National Debtline or Citizens Advice.</p>
+</main>
+<footer><p class="fca">Not regulated by the FCA. Not financial advice.</p><p>Vault-It Ltd, registered in England and Wales, company number 17616791. Registered office: 116 Cannon St, Lincoln, LN2 5EF.</p><p><a href="/">Home</a> · <a href="/privacy">Privacy notice</a> · <a href="/terms">Beta terms</a></p></footer><script>(function () {
+  // Every sum runs here, in the browser. Nothing is sent or saved.
+  var $ = function (i) { return document.getElementById(i); }, MAX = 600;   // 50 years of months
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'day' : 'night';
+  // null = left blank, NaN = not a figure we can read (a % in a pounds box, or a £ in the percentage box, is one of those)
+  function num(id) { var v = $(id).value.replace(id === 'dc-dep' && !amt() ? /[%\s]/g : /[£\s]/g, ''); if (!v) return null; return /^(\d+|\d{1,3}(,\d{3})+)(\.\d{1,2})?$/.test(v) ? +v.replace(/,/g, '') : NaN; }
+  function pence(n) { return Math.round(n * 100); }
+  function gbp(p) { return '£' + (p / 100).toLocaleString('en-GB', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function months(left, each) { return Math.ceil(left / each); }   // whole pence, so pennies never add a month
+  function when(n) { var t = new Date(), i = t.getMonth() + n; return MONTHS[i % 12] + ' ' + (t.getFullYear() + Math.floor(i / 12)); }   // counts months, never days, so the 29th to 31st cannot slip
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function span(n) { var y = Math.floor(n / 12), m = n % 12; return [y && plural(y, 'year'), m && plural(m, 'month')].filter(Boolean).join(' and '); }
+  function amt() { return $('dc-mode-amt').checked; }
+  function picture(stage, note) {
+    $('hb-note').textContent = note; var src = 'img/deposit/house-' + stage + '-' + theme + '.webp', i = $('hb-img');
+    if (i.getAttribute('src') !== src) { i.src = src; i.alt = stage === 0 ? 'House builder in the Vault-It app: an empty plot with the outline of a terraced house' : 'House builder in the Vault-It app: a terraced house at ' + stage + '% of its deposit'; }
+  }
+  function show(date, sum, more, wait) { $('kd-date').textContent = date; $('kd-date').className = wait ? 'wait' : ''; $('kd-sum').textContent = sum; $('kd-more').textContent = more || ''; $('kd-more').hidden = !more; }
+  function work() {
+    var a = amt(), price = num('dc-price'), dep = num('dc-dep'), saved = num('dc-saved'), each = num('dc-monthly'), extra = num('dc-extra'), target = null, ask = '';
+    if ([price, dep, saved, each].some(function (n) { return n !== n; })) ask = 'Use numbers only: pounds in the £ boxes, a percentage in the % box, and no minus sign.';
+    else if (price === 0 && !a) ask = 'The home price needs to be more than £0.';
+    else if (dep === 0) ask = 'The deposit needs to be more than 0.';
+    else if (!a && dep > 100) ask = 'A deposit percentage cannot be more than 100%.';
+    else if (a && price !== null && dep !== null && dep > price) ask = 'That deposit is more than the home price. Check both figures.';
+    else if (dep !== null && (a || price !== null)) target = a ? pence(dep) : Math.round(price * dep);
+    if (target !== null && target < 1) { ask = 'Check the home price and deposit: they come to nothing.'; target = null; }
+    if (target !== null && saved !== null) {
+      var pct = Math.min(100, Math.floor(pence(saved) * 1000 / target) / 10), stage = Math.floor(pct / 25) * 25;
+      picture(stage, 'You have saved ' + pct + '% of your deposit.' + (stage === 0 ? ' The first picture of the walls comes at 25%.' : stage === 100 ? ' This is the finished house.' : ' This is the house at ' + stage + '%.'));
+    } else picture(50, 'An example: the house at 50% of its deposit. Type your figures to see your own stage.');
+    if (ask) return show('Check your figures', ask, '', true);
+    if (target === null) return show('Type your figures above', 'Your date needs ' + (a ? 'the deposit' : 'the home price and deposit') + ', what you have saved and what you save each month.', '', true);
+    var head = 'Your deposit is ' + gbp(target) + '. ';
+    if (saved === null) return show('Nearly there', head + 'Now type what you have saved so far. Type 0 if you are starting today.', '', true);
+    var left = target - pence(saved);
+    if (left <= 0) return show('Deposit reached', head + 'You already have that much saved.', '', true);
+    head += 'You have ' + gbp(left) + ' left to save. ';
+    if (each === null) return show('Nearly there', head + 'Now type what you save each month.', '', true);
+    if (each === 0) return show('No date yet', head + 'With nothing going in each month, there is no date to show.', '', true);
+    var n = months(left, pence(each)), more = '';
+    if (extra !== extra) more = 'Use numbers only for the extra amount.';
+    else if (extra) {
+      var e2 = pence(each) + pence(extra), n2 = months(left, e2);
+      if (n2 <= MAX) more = 'If you saved ' + gbp(e2) + ' a month, your deposit could be ready in ' + when(n2) + (n2 === n ? ', the same month.' : n > MAX ? '.' : ', ' + span(n - n2) + ' sooner.');
+    }
+    if (n > MAX) return show('More than 50 years away', head + 'That is too far off for a useful date.', more, true);
+    show(when(n), head + 'At ' + gbp(pence(each)) + ' a month that takes ' + span(n) + ', with the first payment next month.', more);
+  }
+  function mode() { var a = amt(); $('dc-dep').value = ''; $('dc-dep-pre').hidden = !a; $('dc-dep-post').hidden = a; $('dc-dep-lbl').textContent = a ? 'Deposit amount, in pounds' : 'Deposit percentage'; $('dc-price-lbl').textContent = a ? 'Home price (optional)' : 'Home price'; work(); }
+  $('calc').addEventListener('input', function (e) { if (e.target.type !== 'radio') work(); });
+  $('dc-mode-pct').addEventListener('change', mode); $('dc-mode-amt').addEventListener('change', mode);
+  work();
+})();</script></body></html>
