@@ -69,7 +69,8 @@ function jrnyHouseTarget() {
 }
 
 function jrnyDepositTarget() {
-  return jrnyHouseTarget() * ((journeyState.profile.depositTargetPct || 10) / 100);
+  // the share the user set in the House builder (owner, 1 Nov: deposit figures line up with what the user decides)
+  return jrnyHouseTarget() * (((typeof state !== 'undefined' && state && +state.depositPct > 0) ? +state.depositPct : 20) / 100);
 }
 
 function jrnyEFTarget() {

@@ -43,6 +43,20 @@
   <!-- The QR free trial's gentle countdown (owner, 28 Nov 2026): "Free trial: 12 days left", only during a trial (viQrTrialPaint) -->
   <p id="ov-qr-trial" class="ov-qr-trial" hidden></p>
 
+  <!-- Getting started and the keys date button (owner, 27 Dec 2026): one next step, the rest folded (overview/getting-started.js) -->
+  <section class="ov-chart-card vi-start" id="vi-start" aria-label="Getting started" hidden>
+    <div id="vi-start-list">
+      <div class="vi-start-hd"><h2 class="ov-chart-title">Getting started</h2><button type="button" class="vi-start-hide" id="vi-start-hide" onclick="viStartSet('off')">Hide this list</button></div>
+      <div class="vi-start-next"><p id="vi-start-lead"></p><button type="button" class="vi-start-btn" id="vi-start-go">Go</button></div>
+      <details id="vi-start-all"><summary id="vi-start-sum">All steps</summary><ol id="vi-start-steps"></ol></details>
+    </div>
+    <div id="vi-keys-card">
+      <div class="vi-keys-row"><button type="button" class="vi-start-btn" id="vi-keys-btn" onclick="viKeysShow()">Show my keys date</button><button type="button" class="vi-start-hide" id="vi-keys-hide" onclick="viStartSet('koff')">Hide</button></div>
+      <div id="vi-keys-out" aria-live="polite"></div>
+    </div>
+    <p class="vi-start-fine">Not regulated by the FCA. Not financial advice.</p>
+  </section>
+
   <!-- KPI Strip -->
   <div class="ov-kpis">
     <div class="ov-kpi ov-kpi-nw">

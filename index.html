@@ -8648,6 +8648,34 @@ html, body { background: var(--bg); color: var(--tx); font-family: var(--font-bo
 .ov-qr-trial { margin: 0 0 10px; font-family: 'Share Tech Mono', monospace; font-size: max(.66rem, var(--vi-fs-2)); letter-spacing: .03em; color: var(--t2); }
 .ov-qr-trial::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 7px; vertical-align: 1px; background: var(--brass); transform: rotate(45deg); }
 .ov-qr-trial[hidden] { display: none; }
+/* Getting started and the keys date button (owner, 27 Dec 2026) */
+.vi-start{margin-bottom:14px}
+.vi-start[hidden],.vi-start [hidden]{display:none!important}
+.vi-start p{margin:0}
+.vi-start-hd,.vi-start-next,.vi-keys-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.vi-start-hd h2{margin:0}
+.vi-start-next{margin-top:10px}
+.vi-start-next p{flex:1;min-width:200px;font-family:'DM Sans',sans-serif;font-size:max(.75rem,var(--vi-fs-3));color:var(--tx);line-height:1.5}
+.vi-start-next p b{display:block;font-family:'Chakra Petch',sans-serif;font-weight:700}
+.vi-start-next p span{color:var(--t2)}
+.vi-start-btn{min-height:44px;padding:10px 20px;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.75rem,var(--vi-fs-3));color:var(--tx);background:rgb(var(--teal-rgb) / .16);border:1px solid var(--teal);border-radius:6px;cursor:pointer}
+.vi-start-btn.quiet{background:transparent;border-color:var(--bd2)}
+.vi-start-hide{min-height:44px;padding:0 6px;background:none;border:0;font-family:'Share Tech Mono',monospace;font-size:max(.62rem,var(--vi-fs-2));color:var(--t2);text-decoration:underline;cursor:pointer}
+.vi-start summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:max(.65rem,var(--vi-fs-2));color:var(--t2)}
+.vi-start ol{list-style:none;margin:0;padding:0}
+.vi-start ol li{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--bd)}
+.vi-start-box{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--bd2);border-radius:4px}
+.vi-start ol li.done .vi-start-box{border-color:var(--green);color:var(--green)}
+.vi-start-box .vi-ic{width:12px;height:12px}
+.vi-start-state{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-1));color:var(--t2)}
+.vi-start-link{min-height:44px;padding:0;background:none;border:0;text-align:left;font-family:'DM Sans',sans-serif;font-size:max(.75rem,var(--vi-fs-3));color:var(--tx);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#vi-start-list:not([hidden])+#vi-keys-card:not([hidden]){border-top:1px solid var(--bd);padding-top:12px;margin-top:6px}
+#vi-keys-hide{margin-left:auto}
+.vi-keys-lbl{margin-top:4px!important;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.75rem,var(--vi-fs-3));color:var(--t2)}
+.vi-keys-date{font-family:'Chakra Petch Figures','Chakra Petch',sans-serif;font-weight:700;font-size:1.9rem;color:var(--teal);line-height:1.2}
+.vi-keys-msg{margin-top:8px!important;font-family:'DM Sans',sans-serif;font-size:max(.72rem,var(--vi-fs-2));color:var(--t2);line-height:1.6}
+.vi-keys-need{margin:4px 0 0;padding-left:18px;color:var(--t2)}
+.vi-start-fine{margin-top:10px!important;font-family:'Share Tech Mono',monospace;font-size:max(.6rem,var(--vi-fs-1));color:var(--t3)}
 </style>
 <style>
 /* ── NEW TABS CSS ── */
@@ -13660,6 +13688,20 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
   <!-- The QR free trial's gentle countdown (owner, 28 Nov 2026): "Free trial: 12 days left", only during a trial (viQrTrialPaint) -->
   <p id="ov-qr-trial" class="ov-qr-trial" hidden></p>
 
+  <!-- Getting started and the keys date button (owner, 27 Dec 2026): one next step, the rest folded (overview/getting-started.js) -->
+  <section class="ov-chart-card vi-start" id="vi-start" aria-label="Getting started" hidden>
+    <div id="vi-start-list">
+      <div class="vi-start-hd"><h2 class="ov-chart-title">Getting started</h2><button type="button" class="vi-start-hide" id="vi-start-hide" onclick="viStartSet('off')">Hide this list</button></div>
+      <div class="vi-start-next"><p id="vi-start-lead"></p><button type="button" class="vi-start-btn" id="vi-start-go">Go</button></div>
+      <details id="vi-start-all"><summary id="vi-start-sum">All steps</summary><ol id="vi-start-steps"></ol></details>
+    </div>
+    <div id="vi-keys-card">
+      <div class="vi-keys-row"><button type="button" class="vi-start-btn" id="vi-keys-btn" onclick="viKeysShow()">Show my keys date</button><button type="button" class="vi-start-hide" id="vi-keys-hide" onclick="viStartSet('koff')">Hide</button></div>
+      <div id="vi-keys-out" aria-live="polite"></div>
+    </div>
+    <p class="vi-start-fine">Not regulated by the FCA. Not financial advice.</p>
+  </section>
+
   <!-- KPI Strip -->
   <div class="ov-kpis">
     <div class="ov-kpi ov-kpi-nw">
@@ -14922,6 +14964,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
       <div class="set-btns">
         <button class="set-btn primary" id="set-tour-replay" type="button" onclick="viTourReplay()">Replay the app tour</button>
         <button class="set-btn" type="button" onclick="closeSettings();viHelpOpen('faq')">Open help and FAQs</button>
+        <button class="set-btn" id="set-start-show" type="button" onclick="viStartShowAgain()">Show getting started again</button>
       </div>
       <div class="settings-hint" id="set-build" data-build="local" style="margin-top:10px;font-family:'Share Tech Mono',monospace;letter-spacing:.04em">Build: local build</div>
     </div>
@@ -16970,6 +17013,7 @@ function gbpFmt(n) {
 // UPDATE KPIs
 // ═══════════════════════════════════════════════════════════════
 function updateKPIs() {
+  if (typeof viStartPaint === 'function') viStartPaint();
   var assets   = totalAssets() + alTotalAssets();
   var debtOnly = totalDebts() + debtTotal();
   var nw       = computeNetWorth();
@@ -21366,7 +21410,7 @@ document.addEventListener('visibilitychange', function() { if (document.visibili
 // never sync to Supabase under the real user_id (QC-2).
 var _DEMO_DATA_KEYS = ['pos_ov1','pos_al1','pos_debt1','pos_biz1','pos_ach1',
   'pos4','pos_house','pos_journey','ht3','vi_jrny_events','vi_nw_history',
-  'vi_debt','vi_ov'];
+  'vi_debt','vi_ov','vi_home_chosen'];
 
 // Clear all demo-seeded data. Pass the real email when converting a demo
 // visitor into a signed-up account (keeps them as a real user so demo data
@@ -22908,6 +22952,7 @@ function resetVaultData() {if(viBlockEdit())return;
   try { if (typeof i3dCloudDropAll === 'function') i3dCloudDropAll(); } catch (e) {}   // and the items' 3D files kept with the account (model sync; noted first, so the reload below cannot lose them)
   _resetCloudKeys(dataKeys).then(function(cloudOk) {
     dataKeys.forEach(function(k) { localStorage.removeItem(k); });
+    localStorage.removeItem('vi_home_chosen');   // the house it described is gone (this device only, never in the account)
     try { var d = _lsJSON('vi_dirty', []).filter(function(k) { return dataKeys.indexOf(k) < 0; }); _lsOrig.call(localStorage, 'vi_dirty', JSON.stringify(d)); } catch (e) {}
     try { invClearAll(); } catch(e) {}
     showToast(cloudOk ? 'Financial data cleared here and in your account ✓ (earlier versions stay restorable for up to 180 days)' : 'Cleared on this device. Your account copy could not be reached. Sign in and reset again to clear it there too.');
@@ -31806,7 +31851,8 @@ function jrnyHouseTarget() {
 }
 
 function jrnyDepositTarget() {
-  return jrnyHouseTarget() * ((journeyState.profile.depositTargetPct || 10) / 100);
+  // the share the user set in the House builder (owner, 1 Nov: deposit figures line up with what the user decides)
+  return jrnyHouseTarget() * (((typeof state !== 'undefined' && state && +state.depositPct > 0) ? +state.depositPct : 20) / 100);
 }
 
 function jrnyEFTarget() {
@@ -34339,6 +34385,110 @@ if (typeof updateUI === 'function') (function () { var _u = updateUI; updateUI =
 // a plan change (viBizGate) and opening Overview repaint the card too, as the Broker pack card does
 if (typeof viBizGate === 'function') (function () { var _g = viBizGate; viBizGate = function () { var r = _g.apply(this, arguments); try { wcRender(); } catch (e) {} return r; }; })();
 if (typeof showTab === 'function') (function () { var _s = showTab; showTab = function (id) { var r = _s.apply(this, arguments); if (id === 'overview') try { wcRender(); } catch (e) {} return r; }; })();
+// GETTING STARTED + KEYS DATE BUTTON (owner, 27 Dec 2026: "Need to create a to do list for a user when joining and a prompt button once a
+// user has completed the budget so the user can have their keys date based on their figures"). One next step leads; the rest is folded.
+// Every tick is read from the user's saved figures. The date is the app's own jrnyKeysDate (journey/journey.js) and is shown only when
+// every figure behind it is there; otherwise the card says what is missing. Nothing here writes a figure: vi_getting_started holds only
+// what was hidden or already looked at, tied to the email.
+var VI_START_KEY = 'vi_getting_started';
+function viStartFlags() {
+  var e = ''; try { e = _viEmail(); } catch (x) {}
+  var f = null; try { f = JSON.parse(localStorage.getItem(VI_START_KEY) || 'null'); } catch (x) {}
+  return f && f.e === e ? f : { e: e };
+}
+function viStartSet(k) { var f = viStartFlags(); f[k] = 1; try { localStorage.setItem(VI_START_KEY, JSON.stringify(f)); } catch (e) {} viStartPaint(); }
+function viStartShowAgain() { try { localStorage.removeItem(VI_START_KEY); } catch (e) {} closeSettings(); showTab('overview'); window.scrollTo(0, 0); }
+// the figures behind a date are shown to the pound (gbpFmt shortens £1,500 to £1.5k)
+function _viPounds(n) { return (window.VI_CURRENCY_SYMBOL || '£') + Math.round((+n || 0) * (window.VI_CURRENCY_RATE || 1)).toLocaleString('en-GB'); }
+function _viSum(list) { return (list || []).reduce(function (a, r) { return a + (+r.amount || 0); }, 0); }
+// The House builder starts on a £200,000 terraced home with a 20% deposit that nobody chose: not the user's figure until they pick a home
+// type, set a price or deposit, or typed a home value at sign-up. Keeping a default by picking it or pressing Set price changes no figure, so the tap is remembered.
+var VI_HOME_KEY = 'vi_home_chosen';
+document.addEventListener('click', function (e) {
+  var t = e.target && e.target.closest ? e.target.closest('#w-htypes .w-ht, #htypes .hbtn, #btnSP') : null;
+  if (t) try { if (localStorage.getItem('vi_demo_mode') !== 'true') localStorage.setItem(VI_HOME_KEY, '1'); } catch (x) {}
+}, true);
+function _viHomeChosen() {
+  try { if (localStorage.getItem(VI_HOME_KEY)) return true; } catch (e) {}
+  var u = null; try { u = JSON.parse(localStorage.getItem('vi_user') || 'null'); } catch (e) {}
+  var type = state.houseType;
+  // the value typed at sign-up counts only while the House builder still holds it (a financial reset keeps the profile, not the house)
+  try { if (u && +u.house > 0 && localStorage.getItem('ht3') && +u.house === +state.prices[type]) return true; } catch (e) {}
+  return type !== 'terraced' || +state.prices[type] !== DEFAULTS[type] || +state.depositPct !== 20;
+}
+function viStartSteps() {
+  var debts = debtState.debts || [], libs = (alState.liabilities || []).length;
+  return [
+    { k: 'income', done: _viSum(ovState.income) > 0, tab: 'budget', title: 'Add your take-home pay', why: 'What comes in each month.', go: 'Add income', need: 'your take-home pay' },
+    { k: 'spend', done: _viSum(ovState.expenses) > 0, tab: 'budget', title: 'Add your monthly spending', why: 'What goes out each month.', go: 'Add spending', need: 'your monthly spending' },
+    { k: 'debts', done: (debts.length > 0 || libs > 0) ? fireDebtsConfirmed() : fireMan('noDebt'), tab: 'debt', title: 'List your debts, or tick that you have none',
+      why: 'Add each one, then tick the box that says your list is complete.', go: 'Open Debt tracker', need: 'your debts, with the box ticked to say the list is complete' },
+    { k: 'home', done: _viHomeChosen(), tab: 'house', title: 'Choose your home and deposit', why: 'Set the price you are aiming for and the share you will put down.', go: 'Open House builder', need: 'the home you are saving for' }
+  ];
+}
+// why there is no date, in plain words; '' when every sum behind it works
+function _viKeysBlock() {
+  var spare = jrnyIncome() - jrnyExpenses(), mins = jrnyMinPays();
+  if (spare <= 0) return 'Nothing is left over each month on these figures, so there is no date yet. Check your Budget.';
+  if (mins > spare) return 'Your minimum payments (' + _viPounds(mins) + ') are more than the ' + _viPounds(spare) + ' left over, so there is no date yet. Check your Budget, or get free debt help from the Debt tracker.';
+  var em = jrnyEFMonths();
+  if (em === null) return 'Nothing is left over after your minimum payments to build the £1,000 starter fund, so there is no date yet.';
+  if (jrnyDebtFreeMonths(em) === null) return 'At these figures your debts would take more than 50 years to clear, so there is no date yet.';
+  if (jrnyDepositMonths() === null) return 'Nothing is left over each month to save, so there is no date yet.';
+  return '';
+}
+function _viKeysHtml(steps) {
+  var missing = steps.filter(function (s) { return !s.done; });
+  if (missing.length) {
+    return '<p class="vi-keys-msg"><b>Still needed before there is a date:</b></p><ul class="vi-keys-need">' + missing.map(function (s) {
+      return '<li><button type="button" class="vi-start-link" onclick="showTab(\'' + s.tab + '\')">' + s.need.charAt(0).toUpperCase() + s.need.slice(1) + '</button></li>';
+    }).join('') + '</ul>';
+  }
+  var block = _viKeysBlock();
+  if (block) return '<p class="vi-keys-msg">' + block + '</p>';
+  var types = { terraced: 'terraced house', semi: 'semi-detached house', detached: 'detached house', mansion: 'mansion', flat: 'flat', apartment: 'apartment' };
+  var inc = jrnyIncome(), out = jrnyExpenses(), dep = +state.depositPct > 0 ? +state.depositPct : 20;
+  var lisa = jrnyDepositMonths() < Math.ceil(Math.max(0, jrnyDepositTarget() - jrnyHouseSaved()) / (inc - out));   // true only when the sum counted a Lifetime ISA bonus
+  return '<p class="vi-keys-lbl">Your keys date</p><p class="vi-keys-date">' + jrnyFmtDate(jrnyKeysDate()) + '</p>'
+    + '<p class="vi-keys-msg">From your figures: ' + _viPounds(inc) + ' comes in and ' + _viPounds(out) + ' goes out each month, leaving ' + _viPounds(inc - out) + '. A ' + (types[state.houseType] || 'home') + ' at '
+    + _viPounds(jrnyHouseTarget()) + ' with a ' + (Math.round(dep * 10) / 10) + '% deposit (' + _viPounds(jrnyDepositTarget()) + '), ' + _viPounds(jrnyHouseSaved()) + ' saved so far.</p>'
+    + '<p class="vi-keys-msg">An estimate: a £1,000 starter fund first (you have ' + _viPounds(jrnyTotalCash()) + ' in cash), then your debts, then the deposit' + (lisa ? ' with £83 a month of Lifetime ISA bonus' : '') + ', plus 3 months to apply and complete.</p>';
+}
+var _viKeysOpen = false;
+function viKeysShow() { _viKeysOpen = true; viStartSet('seen'); }
+function viStartPaint() {
+  var el = document.getElementById('vi-start'); if (!el) return;
+  try {
+    var f = viStartFlags(), demo = localStorage.getItem('vi_demo_mode') === 'true';
+    jrnyLoadState();
+    var steps = viStartSteps(), done = steps.filter(function (s) { return s.done; }).length;
+    var list = !demo && !f.off && done < steps.length;
+    var keys = !demo && !f.koff && steps[0].done && steps[1].done && jrnyCalcStage() < 5;
+    el.hidden = !(list || keys);
+    document.getElementById('vi-start-list').hidden = !list;
+    document.getElementById('vi-keys-card').hidden = !keys;
+    if (list) {
+      var next = steps.filter(function (s) { return !s.done; })[0];
+      var lead = document.getElementById('vi-start-lead'), go = document.getElementById('vi-start-go');
+      lead.innerHTML = '<b>Next: ' + next.title.charAt(0).toLowerCase() + next.title.slice(1) + '</b><span>' + next.why + '</span>';
+      go.textContent = next.go; go.onclick = function () { showTab(next.tab); };
+      go.className = 'vi-start-btn' + (keys ? ' quiet' : '');   // once the budget is in, the keys date button is the one to press
+      document.getElementById('vi-start-sum').textContent = 'All steps (' + done + ' of ' + steps.length + ' done)';
+      document.getElementById('vi-start-steps').innerHTML = steps.map(function (s) {
+        return '<li class="' + (s.done ? 'done' : '') + '"><span class="vi-start-box" aria-hidden="true">' + (s.done ? '<svg class="vi-ic"><use href="#vi-check"/></svg>' : '') + '</span>'
+          + '<button type="button" class="vi-start-link" onclick="showTab(\'' + s.tab + '\')">' + s.title + '</button><span class="vi-start-state">' + (s.done ? 'Done' : 'To do') + '</span></li>';
+      }).join('');
+    }
+    if (keys) {
+      var show = _viKeysOpen || !!f.seen;
+      var out = document.getElementById('vi-keys-out'), btn = document.getElementById('vi-keys-btn');
+      out.innerHTML = show ? _viKeysHtml(steps) : '';
+      btn.hidden = show;
+      document.getElementById('vi-keys-hide').hidden = list;   // while the list is up its own Hide leads
+    }
+  } catch (e) { el.hidden = true; }
+}
+window.addEventListener('load', function () { setTimeout(viStartPaint, 0); });
 // ── TASK 5: PRIVACY + TERMS ─────────────────────────────────────
 // The Android app (Google Play policy, owner, 11 Dec 2026): the legal text keeps saying web payments are taken by Stripe, adds Google Play for purchases in the
 // app, and has no Stripe address or website address in it. The web text is untouched (viBillingSurface() is 'web').

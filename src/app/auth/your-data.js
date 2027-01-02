@@ -6,6 +6,7 @@ function resetVaultData() {if(viBlockEdit())return;
   try { if (typeof i3dCloudDropAll === 'function') i3dCloudDropAll(); } catch (e) {}   // and the items' 3D files kept with the account (model sync; noted first, so the reload below cannot lose them)
   _resetCloudKeys(dataKeys).then(function(cloudOk) {
     dataKeys.forEach(function(k) { localStorage.removeItem(k); });
+    localStorage.removeItem('vi_home_chosen');   // the house it described is gone (this device only, never in the account)
     try { var d = _lsJSON('vi_dirty', []).filter(function(k) { return dataKeys.indexOf(k) < 0; }); _lsOrig.call(localStorage, 'vi_dirty', JSON.stringify(d)); } catch (e) {}
     try { invClearAll(); } catch(e) {}
     showToast(cloudOk ? 'Financial data cleared here and in your account ✓ (earlier versions stay restorable for up to 180 days)' : 'Cleared on this device. Your account copy could not be reached. Sign in and reset again to clear it there too.');

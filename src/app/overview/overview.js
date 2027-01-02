@@ -145,6 +145,7 @@ function gbpFmt(n) {
 // UPDATE KPIs
 // ═══════════════════════════════════════════════════════════════
 function updateKPIs() {
+  if (typeof viStartPaint === 'function') viStartPaint();
   var assets   = totalAssets() + alTotalAssets();
   var debtOnly = totalDebts() + debtTotal();
   var nw       = computeNetWorth();

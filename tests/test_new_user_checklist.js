@@ -1,0 +1,129 @@
+// New-user to-do list and keys date button (owner, 27 Dec 2026: "Need to create a to do list for a user when joining and a prompt
+// button once a user has completed the budget so the user can have their keys date based on their figures"). The card leads with
+// one next step, ticks from saved data, goes when finished or hidden, and only gives a date when every figure it needs is there.
+// Run: node tests/test_new_user_checklist.js
+require('./lib/vi');
+const { chromium } = require('playwright'); const routeThree = require('./three_route');
+const APP = process.env.VI_APP || require('./lib/vi').FILE_URL;
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m); } else console.log('ok  :', m); };
+const errs = [];
+
+async function open(b, o) {
+  o = o || {};
+  const ctx = await b.newContext({ viewport: { width: o.w || 390, height: 844 }, reducedMotion: 'reduce' });
+  await routeThree(ctx); await ctx.route(/open\.er-api\.com|challenges\.cloudflare\.com|supabase\.co|google\.com\/s2/, r => r.abort());
+  const p = await ctx.newPage(); await p.clock.setFixedTime(new Date('2027-01-15T12:00:00')); p.on('pageerror', e => errs.push(e.message));
+  await p.addInitScript((d) => {
+    if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear();
+    localStorage.setItem('vi_declined_demo', 'true');
+    localStorage.setItem('vi_session', JSON.stringify({ email: 't@t.com', expiry: Date.now() + 864e5 }));
+    localStorage.setItem('vi_user', JSON.stringify({ name: 'T', email: 't@t.com', goal: '2' }));
+    for (const k in d) localStorage.setItem(k, JSON.stringify(d[k]));
+  }, o.data || {});
+  await p.goto(APP); await p.waitForTimeout(1800);
+  await p.addStyleTag({ content: '#welcome-overlay,#login-overlay,#pro-offer-modal,#tester-welcome{display:none!important}' });
+  await p.evaluate(() => showTab('overview')); await p.waitForTimeout(500);
+  return p;
+}
+const read = (p) => p.evaluate(() => {
+  const vis = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); };
+  const txt = (s) => { const e = document.querySelector(s); return e && e.getClientRects().length ? e.innerText.replace(/\s+/g, ' ').trim() : ''; };
+  return { card: vis('#vi-start'), list: vis('#vi-start-list'), lead: txt('#vi-start-lead'), go: vis('#vi-start-go'), btn: vis('#vi-keys-btn'), out: txt('#vi-keys-out'),
+    all: txt('#vi-start'), open: !!(document.querySelector('#vi-start-all') || {}).open, done: document.querySelectorAll('#vi-start-all li.done').length,
+    rows: document.querySelectorAll('#vi-start-all li').length, tab: (document.querySelector('.tab-panel.active') || {}).id,
+    side: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+});
+const DATE = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d\b/;
+const inc = { income: [{ id: 1, name: 'Take-home', amount: 2000, cat: 'salary' }], expenses: [] };
+const budget = { income: inc.income, expenses: [{ id: 2, name: 'Rent', amount: 1500, type: 'ce', category: 'necessity' }] };
+const home = { saved: 0, target: 240000, houseType: 'terraced', depositPct: 20, deposits: [], prices: { terraced: 240000 } };
+const noDebt = Object.assign({ manual: { noDebt: true } }, budget);
+
+(async () => {
+  const b = await chromium.launch();
+  // 1 a new user: one next step, the rest folded, no keys button yet
+  let p = await open(b); let s = await read(p);
+  ok(s.card && s.list && /take-home/i.test(s.lead) && s.go, '1 empty account: the card leads with take-home pay (' + s.lead + ')');
+  ok(!s.open && s.rows === 4 && s.done === 0, '1 the four steps are folded away, none ticked (' + s.rows + '/' + s.done + ')');
+  ok(!s.btn && !DATE.test(s.all), '1 no keys button and no date before the budget');
+  ok(/Not regulated by the FCA\. Not financial advice\./.test(s.all), '1 the FCA line is on the card');
+  ok(s.all.indexOf('—') < 0, '1 no em dash');
+  ok(!s.side, '1 no sideways scroll at 390');
+  await p.click('#vi-start-go'); await p.waitForTimeout(300);
+  ok((await read(p)).tab === 'tab-budget', '1 the button opens the Budget');
+  // 2 income only
+  p = await open(b, { data: { pos_ov1: inc } }); s = await read(p);
+  ok(/spending/i.test(s.lead) && s.done === 1 && !s.btn, '2 with income only the next step is spending, no button (' + s.lead + ')');
+  // 3 budget done, debts and home missing: the button names them and gives no date
+  p = await open(b, { data: { pos_ov1: budget } }); s = await read(p);
+  ok(s.btn && !s.out && s.done === 2 && /debts/i.test(s.lead), '3 budget done: the keys button shows, the next step is debts (' + s.lead + ')');
+  await p.click('#vi-keys-btn'); await p.waitForTimeout(200); s = await read(p);
+  ok(/still needed/i.test(s.out) && /debt/i.test(s.out) && /home/i.test(s.out) && !DATE.test(s.out), '3 it says what is missing and shows no date (' + s.out + ')');
+  // 4 everything there: the app's own keys date, on the user's deposit percentage
+  p = await open(b, { data: { pos_ov1: noDebt, ht3: home } }); s = await read(p);
+  ok(!s.list && s.btn, '4 all four done: the list goes, the keys button stays');
+  await p.click('#vi-keys-btn'); await p.waitForTimeout(200); s = await read(p);
+  // £48,000 deposit / £500 spare = 96 months, 2 months for the £1,000 starter fund, 3 to apply
+  const exp = await p.evaluate(() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + 101); return { mine: jrnyFmtDate(d), app: jrnyFmtDate(jrnyKeysDate()), dep: jrnyDepositTarget(), hb: depositTarget() }; });
+  ok(exp.dep === 48000 && exp.dep === exp.hb, '4 the keys date deposit is the House Builder one, 20% (' + exp.dep + ')');
+  ok(s.out.indexOf(exp.app) >= 0 && exp.app === exp.mine, '4 the date is jrnyKeysDate, 101 months on (' + exp.app + ' / ' + exp.mine + ')');
+  ok(/£2,000/.test(s.out) && /£1,500/.test(s.out) && /£240,000/.test(s.out) && /20% deposit/.test(s.out) && /£48,000/.test(s.out), '4 the figures used are shown');
+  ok(!s.side, '4 no sideways scroll with the date up');
+  await p.reload(); await p.waitForTimeout(1800);
+  await p.addStyleTag({ content: '#welcome-overlay,#login-overlay,#pro-offer-modal,#tester-welcome{display:none!important}' });
+  await p.evaluate(() => showTab('overview')); await p.waitForTimeout(400); s = await read(p);
+  ok(s.out.indexOf(exp.app) >= 0, '4 after a reload the date is still there');
+  // 5 the user's own percentage moves it
+  p = await open(b, { data: { pos_ov1: noDebt, ht3: Object.assign({}, home, { depositPct: 10 }) } }); await p.click('#vi-keys-btn'); s = await read(p);
+  ok(/10% deposit/.test(s.out) && /£24,000/.test(s.out) && s.out.indexOf(exp.app) < 0, '5 a 10% deposit gives an earlier date (' + s.out.slice(0, 60) + ')');
+  // 6 nothing left over: no date
+  p = await open(b, { data: { pos_ov1: { income: inc.income, expenses: [{ id: 2, name: 'Rent', amount: 2100, type: 'ce' }], manual: { noDebt: true } }, ht3: home } });
+  await p.click('#vi-keys-btn'); s = await read(p);
+  ok(!DATE.test(s.out) && /left over/i.test(s.out), '6 spending over income: no date, and it says why (' + s.out + ')');
+  // 6b minimum payments take more than is left: no date
+  p = await open(b, { data: { pos_ov1: Object.assign({ manual: { debtsMapped: true } }, budget), ht3: home, pos_debt1: { debts: [{ id: 1900000000000, name: 'Card', balance: 9000, original: 9000, rate: 20, min: 600, type: 'credit' }] } } });
+  await p.click('#vi-keys-btn'); s = await read(p);
+  ok(!DATE.test(s.out) && /minimum payments/i.test(s.out), '6b minimum payments above what is left: no date (' + s.out + ')');
+  // 7 debts listed but the list not confirmed
+  p = await open(b, { data: { pos_ov1: budget, ht3: home, pos_debt1: { debts: [{ id: 1900000000000, name: 'Card', balance: 900, original: 900, rate: 20, min: 30, type: 'credit' }] } } });
+  await p.click('#vi-keys-btn'); s = await read(p);
+  ok(!DATE.test(s.out) && /tick/i.test(s.out), '7 unconfirmed debt list: asks for the tick, no date (' + s.out + ')');
+  // 7b a saved house nobody chose (a deposit pot alone) is not a home; setting its price is
+  p = await open(b, { data: { pos_ov1: noDebt, ht3: { saved: 500, target: 200000, houseType: 'terraced', depositPct: 20, deposits: [] } } });
+  await p.click('#vi-keys-btn'); s = await read(p);
+  ok(!DATE.test(s.out) && /home you are saving for/i.test(s.out), '7b the untouched £200,000 home gives no date (' + s.out + ')');
+  await p.evaluate(() => showTab('house')); await p.waitForTimeout(600); await p.click('#btnSP'); await p.evaluate(() => showTab('overview')); await p.waitForTimeout(500); s = await read(p);
+  ok(DATE.test(s.out) && /£200,000/.test(s.out), '7b once the price is set there is a date (' + s.out.slice(0, 80) + ')');
+  // 7c a tap in the sample is not this user's choice, and neither choice survives a wipe or a financial reset
+  p = await open(b, { data: { vi_demo_mode: true } });
+  await p.evaluate(() => showTab('house')); await p.waitForTimeout(600); await p.click('#btnSP');
+  ok(await p.evaluate(() => localStorage.getItem('vi_home_chosen')) === null, '7c a tap on the sample is not remembered');
+  ok(await p.evaluate(() => _DEMO_DATA_KEYS.indexOf('vi_home_chosen') >= 0), '7c the sample wipe clears the home choice');
+  p = await open(b, { data: { vi_home_chosen: 1 } }); p.on('dialog', d => d.accept());
+  await p.evaluate(() => resetVaultData()); await p.waitForTimeout(3500);
+  ok(await p.evaluate(() => localStorage.getItem('vi_home_chosen')) === null, '7c Reset financial data clears the home choice');
+  p = await open(b, { data: { pos_ov1: noDebt, vi_user: { name: 'T', email: 't@t.com', goal: '2', house: 240000 } } });
+  await p.click('#vi-keys-btn'); s = await read(p);
+  ok(!DATE.test(s.out) && /home you are saving for/i.test(s.out), '7c a home typed at sign-up does not outlive the house figures (' + s.out + ')');
+  // 8 hiding the list changes no figures, keeps the keys button, and Settings brings it back
+  p = await open(b, { data: { pos_ov1: budget, ht3: home } });
+  const snap = () => p.evaluate(() => ['pos_ov1', 'pos_debt1', 'ht3', 'pos_journey', 'pos_al1'].map(k => localStorage.getItem(k)).join('|'));
+  const before = await snap();
+  await p.click('#vi-start-hide'); await p.waitForTimeout(200); s = await read(p);
+  ok(s.card && !s.list && s.btn, '8 hidden: the list goes, the keys button stays');
+  await p.click('#vi-keys-hide'); await p.waitForTimeout(200); s = await read(p);
+  ok(!s.card, '8 and the keys card can be hidden too');
+  ok(before === await snap(), '8 no saved figures changed');
+  await p.reload(); await p.waitForTimeout(1800); await p.evaluate(() => showTab('overview')); await p.waitForTimeout(400);
+  ok(!(await read(p)).card, '8 still hidden after a reload');
+  await p.addStyleTag({ content: '#welcome-overlay,#login-overlay,#pro-offer-modal,#tester-welcome{display:none!important}' });
+  await p.evaluate(() => { showSettings(); }); await p.waitForTimeout(400);
+  await p.click('#set-start-show'); await p.waitForTimeout(400); s = await read(p);
+  ok(s.card && s.list && s.btn, '8 Settings brings both back');
+  // 9 the sample is not the user's figures: no card on the demo
+  p = await open(b, { data: { vi_demo_mode: true } }); s = await read(p);
+  ok(!s.card, '9 no card on the sample');
+  ok(errs.length === 0, 'no page errors ' + errs.slice(0, 3).join(' | '));
+  await b.close();
+  console.log(fails ? 'FAILURES ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
+})();

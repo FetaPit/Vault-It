@@ -602,6 +602,11 @@
    "offset": 1
   },
   {
+   "file": "overview/getting-started.js",
+   "anchor": "// GETTING STARTED + KEYS DATE BUTTON",
+   "offset": 0
+  },
+  {
    "file": "shell/legal.js",
    "anchor": "// ── TASK 5: PRIVAC",
    "offset": 0
