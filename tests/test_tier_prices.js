@@ -49,8 +49,8 @@ const X = {
   founder: { now: '£99', after: '£199', trial: null, checkout: 'founder_tester', full: 'founder_after_beta', name: 'Lifetime licence', tier: 'lifetime' }
 };
 X.pioneer_year = X.annual;   // the modal's cards use the plan keys, Settings and the paywall the aliases
-const TRIAL = (pl) => 'Free for 30 days, then ' + X[pl].now + ' ' + X[pl].per + '. Your card is taken now and first charged on day 31. Cancel before then and you pay nothing.';
-const CANCEL = 'To cancel, email hello@vault-it.co.';
+const TRIAL = (pl) => 'Free for 30 days, then ' + X[pl].now + ' ' + X[pl].per + '. Your card is taken now and first charged on day 31. Cancel any time online before day 31 for no charge: Settings, Your plan, Manage plan.';
+const CANCEL = 'Or email hello@vault-it.co.';
 // (the plans pop-up went with the in-app trial, 12 Nov 2026; the wall's own plan cards are checked in test_card_wall.js)
 const SURF = { settings: ['monthly', 'annual', 'founder'], paywall: ['monthly', 'annual'], camp: ['vaulter_year', 'pioneer_year', 'founder'] };
 const ROOT = { settings: '#settings-modal', paywall: '#paywall-modal', camp: '#vi-campaign-modal' };
