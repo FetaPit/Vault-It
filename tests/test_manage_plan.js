@@ -47,6 +47,16 @@ const seed = (o) => {
       fcaText: fca ? fca.textContent.trim() : '', fcaShown: shown(fca), sideways: document.documentElement.scrollWidth > innerWidth + 1 };
   });
 
+  // ── 0  deleting the account does not cancel the plan at Stripe: the dialog says so, with the portal link (money review, 1 Jan 2027) ──
+  for (const paid of [true, false]) {
+    const p = await open({ paid });
+    const d = await p.evaluate(() => { closeSettings(); _supaUser = { id: 'x' }; openDeleteAccount(); const m = document.getElementById('delete-modal'), a = m.querySelector('a[href*="billing.stripe.com"]');
+      return { text: m.textContent, href: a ? a.getAttribute('href') : '' }; });
+    if (paid) ok(/Deleting your account does not cancel your plan/.test(d.text) && d.href === PORTAL, '0 on a plan the delete dialog says to cancel first and links the portal (' + d.href + ')');
+    else ok(!/does not cancel your plan/.test(d.text) && !d.href, '0 with no plan the delete dialog says nothing about plans');
+    await p.ctx.close();
+  }
+
   // ── 1  signed in, on a plan ──
   for (const theme of ['dark', 'light']) for (const w of [390, 1100]) {
     const tag = theme + ' ' + w + ': ';

@@ -12,6 +12,7 @@ export type Mail = {
   text?: string
   replyTo?: string
   headers?: Record<string, string>
+  idempotencyKey?: string   // Resend only: the same key is not sent twice
 }
 export type MailResult = { ok: boolean; status: number }
 
@@ -46,6 +47,7 @@ export async function sendMail(m: Mail, timeoutMs = 10000): Promise<MailResult> 
       headers = { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY') ?? ''}`, 'Content-Type': 'application/json' }
       body = { from: m.from, to: m.to, subject: m.subject }
       if (m.replyTo) body.reply_to = m.replyTo
+      if (m.idempotencyKey) headers['Idempotency-Key'] = m.idempotencyKey
     }
     if (m.html) body.html = m.html
     if (m.text) body.text = m.text

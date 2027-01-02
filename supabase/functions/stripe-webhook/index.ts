@@ -152,5 +152,30 @@ Deno.serve(async (req: Request) => {
   const { data, error } = await admin.rpc('stripe_apply', { p_event: ev.id, p_created: iso(ev.created) ?? new Date().toISOString(), ...args })
   if (error) { console.error('stripe-webhook: stripe_apply failed', ev.id, error.message); return json(500, { error: 'not applied' }) }   // Stripe retries
   if (data === 'no_user') console.warn('stripe-webhook: no account matched', ev.id, ev.type)
+  // the renewal reminder's facts (migration 023). A failure answers 500 so Stripe sends the event again (stripe_apply then says "duplicate" and the
+  // note runs again): a lost cancel flag would send "you will be charged" to someone who cancelled. Before 023 is applied the function is missing: 200.
+  const noteFailed = (e: { code?: string; message: string }) => {
+    console.warn('stripe-webhook: subscription note failed (migration 023 applied?)', ev.id, e.message)
+    return e.code !== 'PGRST202' && e.code !== '42883'
+  }
+  if (ev.type.startsWith('checkout.') && args.p_sub && args.p_user) {
+    const link = await admin.rpc('stripe_link_subscription', { p_sub: args.p_sub, p_customer: args.p_customer, p_user: args.p_user })
+    if (link.error && noteFailed(link.error)) return json(500, { error: 'not noted' })
+  }
+  if (ev.type.startsWith('customer.subscription.')) {
+    const o = ev.data?.object ?? {}, item = o.items?.data?.[0] ?? {}, price = item.price ?? item.plan ?? {}
+    const interval = price.recurring?.interval ?? price.interval
+    const end = o.current_period_end ?? item.current_period_end
+    const next = o.status === 'trialing' ? (o.trial_end ?? end) : end
+    // a cancel date later than the next charge does not stop that charge
+    const cancels = o.cancel_at_period_end === true || (typeof o.cancel_at === 'number' && o.cancel_at > 0 && (typeof next !== 'number' || o.cancel_at <= next))
+    const qty = Number.isInteger(item.quantity) && item.quantity > 0 ? item.quantity : 1
+    const note = await admin.rpc('stripe_note_subscription', {
+      p_sub: idOf(o.id), p_customer: idOf(o.customer), p_status: ev.type === 'customer.subscription.deleted' ? 'canceled' : String(o.status ?? ''),
+      p_cancel: cancels, p_period_end: iso(end), p_trial_end: iso(o.trial_end), p_billing: interval === 'year' ? 'year' : interval === 'month' ? 'month' : null,
+      p_amount: Number.isInteger(price.unit_amount) ? price.unit_amount * qty : null, p_created: iso(ev.created),
+      p_tier: args.p_tier, p_discounted: !!o.discount || (Array.isArray(o.discounts) && o.discounts.length > 0) })
+    if (note.error && noteFailed(note.error)) return json(500, { error: 'not noted' })
+  }
   return json(200, { result: data })
 })

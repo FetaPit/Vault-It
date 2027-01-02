@@ -258,7 +258,11 @@ free-access list, not opted out, not sent already), `email.ts` (the two emails, 
 - `GET` or `POST` with `?stop=<user id>.<signature>` is the stop link in every email (also sent as `List-Unsubscribe` with one-click POST). The signature is an HMAC of the user id under `TRIAL_REMINDERS_KEY`. The answer is plain text (Supabase serves HTML from the function address as text).
 - No figures from anyone's vault are read. The emails carry the day reached, what Vault-It is for and the plan prices.
 - Secrets: `TRIAL_REMINDERS_KEY` (new, required), `RESEND_API_KEY` (already set); optional `REMINDER_FROM` (default `Vault-It <hello@vault-it.co>`, which needs the vault-it.co domain verified in Resend), `APP_URL`.
-- Order, each with the owner's yes: apply 019, set the secret, `supabase functions deploy trial-reminders --no-verify-jwt`, a dry run, then the schedule in `docs/TRIAL_REMINDERS_DEPLOY.sql`.
+- Order, each with the owner's yes: apply 019, set the secret, `supabase functions deploy trial-reminders --no-verify-jwt`, a dry run, then the schedule in `docs/TRIAL_REMINDERS_DEPLOY.sql`. Full steps: `docs/CANCEL_AND_REMINDERS_DEPLOY.md`.
+
+## Renewal reminders (renewal-reminders)
+
+Before the first charge and each yearly renewal. Database side: migration `023_renewal_reminders.sql`, filled by `stripe-webhook`. Secret `RENEWAL_REMINDERS_KEY`. Deploy, dry run, schedule and undo: `docs/CANCEL_AND_REMINDERS_DEPLOY.md`.
 
 ## Help centre (help-ask; tester-feedback for unanswered questions)
 

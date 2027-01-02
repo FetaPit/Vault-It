@@ -99,7 +99,7 @@ const look = (p) => p.evaluate(() => {
 });
 const settingsLine = (p) => p.evaluate(() => { showSettings(); const l = document.getElementById('set-plan-line'); const t = l ? l.textContent : ''; closeSettings(); return t; });
 const WELCOME_QR = 'Two quick screens, then your plan. 30 days free, no card needed. On day 31 you choose a plan; your figures are kept.';
-const WELCOME_STD = 'Two quick screens, then your plan. Monthly and yearly: your card is taken at checkout and first charged on day 31. Cancel before then and you pay nothing.';
+const WELCOME_STD = 'Two quick screens, then your plan. Monthly and yearly: your card is taken at checkout and first charged on day 31. Cancel any time online before day 31 for no charge.';
 const londonDay = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 const longDate = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 const welcomeThrough = async (p) => {

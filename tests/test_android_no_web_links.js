@@ -128,7 +128,7 @@ const seed = (o) => {
   p = await open({ w: 1100 });
   const wl = await p.evaluate(() => { showPrivacy(); const a = document.getElementById('legal-modal').textContent; document.getElementById('legal-modal').remove(); showTerms(); const b = document.getElementById('legal-modal').textContent; return a + ' ' + b; });
   ok(/billing\.stripe\.com/.test(wl) && /vault-it\.co/.test(wl) && !/Google Play/.test(wl), '4 web: the privacy notice and terms are exactly as before (Stripe portal address, no Google Play)');
-  ok(/or a Lifetime licence \(one payment\)\./.test(wl) && /payment is taken by Stripe\. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31/.test(wl) && /You can cancel at any time by emailing hello@vault-it\.co\./.test(wl), '4 web: terms section 6 is word for word as before');
+  ok(/or a Lifetime licence \(one payment\)\./.test(wl) && /payment is taken by Stripe\. Vaulter and Pioneer start with 30 days free: your card is taken at checkout and first charged on day 31/.test(wl) && /You can cancel at any time online: Settings, Your plan, Manage plan/.test(wl) && /Or email hello@vault-it\.co\./.test(wl), '4 web: terms section 6 says cancel online (self-serve cancel, 6 Dec 2026), email as fallback');
   await p.ctx.close();
   p = await open({ paid: true, w: 1100 });
   await p.evaluate(() => showSettings()); await p.waitForTimeout(500);

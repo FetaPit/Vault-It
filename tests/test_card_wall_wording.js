@@ -41,7 +41,7 @@ let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL:', m)
     ok(W.col === W.teal && W.freeCol === W.gold && W.teal !== W.gold, T + '1 it is teal with "free" in gold (' + W.col + ' / ' + W.freeCol + ')');
     ok(/Chakra Petch/.test(W.font) && W.font === W.freeFont && (!W.otherFont || W.font === W.otherFont) && W.weight === W.freeWeight, T + '1 in the screen\'s heading font, family unchanged (' + W.font.slice(0, 30) + ', ' + W.weight + ')');
     ok(!/no card|whole app/i.test(W.text + ' ' + W.sub), T + '1 "The whole app, no card" is gone');
-    ok(/card is taken/i.test(W.sub) && /first charged on day 31/.test(W.sub) && /cancel before then and you pay nothing/i.test(W.sub), T + '1 the line under it says when the card is taken and first charged, and that cancelling before then costs nothing (' + W.sub + ')');
+    ok(/card is taken/i.test(W.sub) && /first charged on day 31/.test(W.sub) && /cancel any time online before day 31 for no charge/i.test(W.sub), T + '1 the line under it says when the card is taken and first charged, and that cancelling before then costs nothing (' + W.sub + ')');
     ok(!/keep editing|After 30 days, pick a plan/i.test(W.sub), T + '1 no promise of using the app before a plan is chosen');
     ok(!W.sideways && W.fit, T + '1 no sideways scroll, the heading fits');
     if (theme === 'dark' && w === 390) {

@@ -51,7 +51,7 @@ const MOCK = (sess) => `
     });
     const A = await grab(), LA = await layout();
     ok(A.hot === 'free for 30 days' && A.hotCol === A.gold, T + '1 the lead paragraph has "free for 30 days" in gold (' + A.hot + ' / ' + A.hotCol + ')');
-    ok(/nothing is charged today/i.test(A.lead) && /Cancel any time before day 31 and you pay nothing/i.test(A.lead) && A.lead.length <= 140, T + '1 and says in few words that nothing is charged today and cancelling before day 31 costs nothing (' + A.lead.length + ' characters: ' + A.lead + ')');
+    ok(/nothing is charged today/i.test(A.lead) && /Cancel any time online before day 31 for no charge/i.test(A.lead) && A.lead.length <= 140, T + '1 and says in few words that nothing is charged today and cancelling before day 31 costs nothing (' + A.lead.length + ' characters: ' + A.lead + ')');
     const tr = A.terms.filter((t) => /^Free for 30 days, then/.test(t.text));
     ok(tr.length >= 2 && tr.every((t) => t.hot === 'Free for 30 days' && t.col === A.gold), T + '2 every trial card has "Free for 30 days" in gold in its terms (' + tr.length + ' cards)');
     ok(A.year.pressed === 'true' && A.year.border === A.gold && parseFloat(A.year.bw) >= 1 && A.year.bg === A.gold, T + '3 Yearly (chosen): gold border, filled gold (' + A.year.border + ' / ' + A.year.bg + ')');
