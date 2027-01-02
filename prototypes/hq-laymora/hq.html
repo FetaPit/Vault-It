@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#080808;font-family:"DM Sans",Arial}#v{position:relative;width:100vw;height:100vh}#o{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hb3d-over{display:none!important}</style><div id=v></div><svg id=o></svg>
+<script src="../../src/hb3d/kit.js"></script><script src="../../src/hb3d/brand.js"></script><script src="../../src/hb3d/house_gl.js"></script><script src="hq.js"></script>
+<script>HB3D.forceFullGL=true;var fl=+(location.hash.slice(1)||0),t0=performance.now(),M=HB3D.build('hq',fl?{floor:fl}:{}),t1=performance.now();var V=new HB3D.HouseGL(document.getElementById('v'),{azimuth:fl?0:36});V.show(M);V.setState({p:1,mode:'complete',eq:1});V.start();V._auto=false;
+window.R={build:Math.round(t1-t0),show:Math.round(performance.now()-t1),inst:M.instances,bricks:M.counts.bricks,h:+M.height.toFixed(1),mb:+(V.gpuBytes()/1e6).toFixed(1),desks:HB3D.HQD.length};
+window.lab=function(){var s='',D=HB3D.HQD,c={working:'#44c0b9',waiting:'#e8c56a',idle:'#8b969c',done:'#3ecf8e'},L=D[0],a=V.project(L.x,L.y-1.4,L.z);
+D.slice(1).forEach(function(d){var q=V.project(d.x,d.y-1.4,d.z),my=(a.y+q.y)/2;s+='<path d="M'+a.x+' '+a.y+'V'+my+'H'+q.x+'V'+q.y+'" fill="none" stroke="#e8c56a" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/>'});
+D.forEach(function(d){var q=V.project(d.x,d.y-1.4,d.z-1.35),w=d.n.length*8.2+34;s+='<g transform="translate('+(q.x-w/2)+','+(q.y-28)+')"><rect width="'+w+'" height="25" rx="5" fill="#0b1216" stroke="'+(d.lead?'#e8c56a':'#2a4a4b')+'"/><circle cx="14" cy="12.5" r="5" fill="'+c[d.st]+'"/><text x="26" y="17" fill="#e8e8e8" font-size="14">'+d.n+'</text></g>'});
+document.getElementById('o').innerHTML=s}</script>

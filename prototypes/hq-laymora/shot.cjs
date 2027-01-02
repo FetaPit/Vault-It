@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader']});
+const one=async(h,f,w,ht,js)=>{const p=await b.newPage({viewport:{width:w,height:ht},reducedMotion:'reduce'});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+__dirname+'/hq.html#'+h);await p.waitForTimeout(1500);await p.evaluate(js);await p.waitForTimeout(1500);if(h)await p.evaluate(()=>lab());console.log(f,JSON.stringify(await p.evaluate(()=>window.R)));await p.screenshot({path:__dirname+'/'+f+'.png'});await p.close()};
+const cam=(pi,y,ty,z)=>`V._touch=performance.now();V.pitch=${pi};V.yawA=${y};${ty?`V.tgt[1]=${ty}/.075;`:''}V.dist=V.fitDist*${z};V._viewChanged();V.wake()`;
+await Promise.all([one(0,'a',1000,1250,cam(.2,.62,0,.8)),one(0,'b',1200,820,cam(.3,.5,12.6,.34)),one(3,'c',1200,900,cam(1.5,0,0,.72)),one(6,'d',1200,900,cam(1.5,0,0,.72))]);await b.close()})()
