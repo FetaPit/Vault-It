@@ -38,6 +38,8 @@ const ROOT = path.join(__dirname, '..'), DIST = fs.mkdtempSync(path.join(require
   // No investor deck is published (owner, 1 Jan 2027: old ask and old prices); the sources stay in site/pitch-eligent
   for (const p of require('../tools/pitch_files').DECKS.map(([, to]) => '/' + to.replace(/\.html$/, '')).filter((p) => !/^\/pitch\/(house-build|house-still|nw3d-live|live-nw|live-trk|logo-full|logo-mid)\./.test(p)).concat('/pitch-Matt', '/pitch-Matt-v5', '/pitch-Eligent.html')) { r = await get('https://vault-it.co' + p); if (r.s !== 404) ok(false, p + ' still published → ' + r.s); }
   ok(/site\/pitch-eligent/.test(fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8')), 'GitHub Pages (the older address) is told to leave the decks out');
+  ok(/^ {2}- docs$/m.test(fs.readFileSync(path.join(ROOT, '_config.yml'), 'utf8')), 'and the internal notes in docs/');
+  ok(!['index.html', 'landing.html', 'recover.html', 'sw.js', 'manifest.webmanifest'].some((f) => /(href=|src=|fetch\()\s*["'](\.?\/)?docs\//.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))), 'the app and public pages load nothing from docs/');
   ok(!/pitch/i.test(fs.readFileSync(path.join(ROOT, '.github/workflows/auto-release.yml'), 'utf8')), 'the release live check does not expect a deck to answer');
   for (const p of ['/sign-up/thanks', '/sign-up/confirm', '/sign-up/unsubscribe', '/sign-up/style.css']) { r = await get('https://vault-it.co' + p); if (r.s !== 200) ok(false, p + ' → ' + r.s); }
   ok(true, 'the follow-on pages and images are served');
