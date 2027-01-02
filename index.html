@@ -8653,7 +8653,7 @@ html, body { background: var(--bg); color: var(--tx); font-family: var(--font-bo
 .vi-start[hidden],.vi-start [hidden]{display:none!important}
 .vi-start p{margin:0}
 .vi-start-hd,.vi-start-next,.vi-keys-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
-.vi-start-hd h2{margin:0}
+.vi-start-title{margin:0;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:max(.75rem,var(--vi-fs-3));letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
 .vi-start-next{margin-top:10px}
 .vi-start-next p{flex:1;min-width:200px;font-family:'DM Sans',sans-serif;font-size:max(.75rem,var(--vi-fs-3));color:var(--tx);line-height:1.5}
 .vi-start-next p b{display:block;font-family:'Chakra Petch',sans-serif;font-weight:700}
@@ -13691,7 +13691,7 @@ html[data-theme="light"] .wall-mark .wall-mark-day{display:block}
   <!-- Getting started and the keys date button (owner, 27 Dec 2026): one next step, the rest folded (overview/getting-started.js) -->
   <section class="ov-chart-card vi-start" id="vi-start" aria-label="Getting started" hidden>
     <div id="vi-start-list">
-      <div class="vi-start-hd"><h2 class="ov-chart-title">Getting started</h2><button type="button" class="vi-start-hide" id="vi-start-hide" onclick="viStartSet('off')">Hide this list</button></div>
+      <div class="vi-start-hd"><h2 class="vi-start-title">Getting started</h2><button type="button" class="vi-start-hide" id="vi-start-hide" onclick="viStartSet('off')">Hide this list</button></div>
       <div class="vi-start-next"><p id="vi-start-lead"></p><button type="button" class="vi-start-btn" id="vi-start-go">Go</button></div>
       <details id="vi-start-all"><summary id="vi-start-sum">All steps</summary><ol id="vi-start-steps"></ol></details>
     </div>
